@@ -25533,7 +25533,7 @@
             }
           }
         },
-        "description": "Replaces who gets the flag in one environment: its switch, overrides, rules and fallthrough, read in that order. Setting `test` gives test a configuration of its own; until then it follows production. Fails with `invalid_request` (`invalid_environment`) when a variant named is not one of the flag's, or an end user or rule id is listed twice, and with `conflict` (`feature_flag_managed_by_experiment`) for an experiment's flag.",
+        "description": "Replaces who gets the flag in one environment: its switch, overrides, rules and fallthrough, read in that order. Setting `test` gives test a configuration of its own; until then it follows production. An override or a rule can name every member of a static cohort with `identityType` `cohort` and the cohort's id as `identityValue`; a member's own override wins over their cohort's. Fails with `invalid_request` (`invalid_environment`) when a variant named is not one of the flag's, an end user or rule id is listed twice, or a cohort newly named is not a static cohort of the project, and with `conflict` (`feature_flag_managed_by_experiment`) for an experiment's flag.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -26019,12 +26019,12 @@
             "in": "path",
             "schema": {
               "type": "string",
-              "pattern": "^(?:person_id|distinct_id|email|external_id):[\\s\\S]*?$",
-              "description": "The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`.",
+              "pattern": "^(?:person_id|distinct_id|email|external_id|cohort):[\\s\\S]*?$",
+              "description": "The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`; or a static cohort, as `cohort:{cohortId}`.",
               "example": "email:alice@example.com"
             },
             "required": true,
-            "description": "The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`.",
+            "description": "The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`; or a static cohort, as `cohort:{cohortId}`.",
             "example": "email:ada@example.com"
           },
           {
@@ -26111,6 +26111,16 @@
                         "code": "variant_requires_enabled",
                         "message": "An override that pins a variant turns the flag on; set isEnabled to true.",
                         "param": "variantKey"
+                      }
+                    }
+                  },
+                  "invalid_environment": {
+                    "summary": "invalid_environment",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_environment",
+                        "message": "The flag has no variant annual-first."
                       }
                     }
                   }
@@ -26230,7 +26240,7 @@
             }
           }
         },
-        "description": "Fixes the flag on or off for one end user, `{identityType}:{identityValue}` in the path, in an `environment`, optionally in one variant by its `variantKey`, whatever the rules say. Replaces the end user's override there, answering 201 when there was none. In `test` it gives test a configuration of its own, started from production's. Works on an experiment's flag in `production`, to put a tester in an arm. Fails with `invalid_request` (`unknown_variant`) when the flag has no such variant, `invalid_request` (`variant_requires_enabled`) for a variant with `isEnabled: false`, and `conflict` (`feature_flag_managed_by_experiment`) for an experiment's flag in `test`.",
+        "description": "Fixes the flag on or off for one end user, `{identityType}:{identityValue}` in the path, or for every member of a static cohort, `cohort:{cohortId}`, in an `environment`, optionally in one variant by its `variantKey`, whatever the rules say. Replaces the end user's override there, answering 201 when there was none. In `test` it gives test a configuration of its own, started from production's. Works on an experiment's flag in `production`, to put a tester in an arm. Fails with `invalid_request` (`unknown_variant`) when the flag has no such variant, `invalid_request` (`variant_requires_enabled`) for a variant with `isEnabled: false`, `invalid_request` (`invalid_environment`) for a cohort that is not a static cohort of the project, and `conflict` (`feature_flag_managed_by_experiment`) for an experiment's flag in `test`.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -26278,12 +26288,12 @@
             "in": "path",
             "schema": {
               "type": "string",
-              "pattern": "^(?:person_id|distinct_id|email|external_id):[\\s\\S]*?$",
-              "description": "The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`.",
+              "pattern": "^(?:person_id|distinct_id|email|external_id|cohort):[\\s\\S]*?$",
+              "description": "The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`; or a static cohort, as `cohort:{cohortId}`.",
               "example": "email:alice@example.com"
             },
             "required": true,
-            "description": "The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`.",
+            "description": "The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`; or a static cohort, as `cohort:{cohortId}`.",
             "example": "email:ada@example.com"
           },
           {
@@ -26429,7 +26439,7 @@
             }
           }
         },
-        "description": "Removes one end user's override in an `environment`, so the flag evaluates for them as for anyone. Fails with `not_found` (`feature_flag_override_not_found`) when there is none."
+        "description": "Removes one end user's or cohort's override in an `environment`, so the flag evaluates for them as for anyone. Fails with `not_found` (`feature_flag_override_not_found`) when there is none."
       }
     },
     "/api/v1/projects/{projectId}/feature-flag-overrides": {
@@ -26475,12 +26485,12 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "pattern": "^(?:person_id|distinct_id|email|external_id):[\\s\\S]*?$",
-              "description": "The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`.",
+              "pattern": "^(?:person_id|distinct_id|email|external_id|cohort):[\\s\\S]*?$",
+              "description": "The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`; or a static cohort, as `cohort:{cohortId}`.",
               "example": "email:alice@example.com"
             },
             "required": true,
-            "description": "The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`.",
+            "description": "The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`; or a static cohort, as `cohort:{cohortId}`.",
             "example": "email:ada@example.com"
           }
         ],
@@ -26647,7 +26657,7 @@
             }
           }
         },
-        "description": "Lists one end user's overrides across the project's flags in use and both environments; name them by `identity`, `{identityType}:{identityValue}`. Test's are listed for flags whose test has a configuration of its own."
+        "description": "Lists one end user's overrides across the project's flags in use and both environments; name them by `identity`, `{identityType}:{identityValue}`. `cohort:{cohortId}` lists the overrides naming that cohort; a person's list does not include their cohorts' overrides. Test's are listed for flags whose test has a configuration of its own."
       }
     },
     "/api/v1/projects/{projectId}/ingest-policy": {
@@ -95145,8 +95155,8 @@
       },
       "FeatureFlagIdentityType": {
         "type": "string",
-        "enum": ["person_id", "distinct_id", "email", "external_id"],
-        "description": "How the end user is named: by their `person_id`, a `distinct_id` your app knows them by, their `email`, or an `external_id`."
+        "enum": ["person_id", "distinct_id", "email", "external_id", "cohort"],
+        "description": "How the end user is named: by their `person_id`, a `distinct_id` your app knows them by, their `email`, or an `external_id`. `cohort` names every member of a static cohort, by the cohort's id."
       },
       "FeatureFlagEnvironmentName": {
         "type": "string",

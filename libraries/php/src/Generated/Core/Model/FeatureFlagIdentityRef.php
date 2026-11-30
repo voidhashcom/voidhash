@@ -13,7 +13,7 @@ class FeatureFlagIdentityRef
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * How the end user is named: by their `person_id`, a `distinct_id` your app knows them by, their `email`, or an `external_id`.
+     * How the end user is named: by their `person_id`, a `distinct_id` your app knows them by, their `email`, or an `external_id`. `cohort` names every member of a static cohort, by the cohort's id.
      *
      * @var string
      */
@@ -25,7 +25,7 @@ class FeatureFlagIdentityRef
      */
     protected $identityValue;
     /**
-     * How the end user is named: by their `person_id`, a `distinct_id` your app knows them by, their `email`, or an `external_id`.
+     * How the end user is named: by their `person_id`, a `distinct_id` your app knows them by, their `email`, or an `external_id`. `cohort` names every member of a static cohort, by the cohort's id.
      *
      * @return string
      */
@@ -34,7 +34,7 @@ class FeatureFlagIdentityRef
         return $this->identityType;
     }
     /**
-     * How the end user is named: by their `person_id`, a `distinct_id` your app knows them by, their `email`, or an `external_id`.
+     * How the end user is named: by their `person_id`, a `distinct_id` your app knows them by, their `email`, or an `external_id`. `cohort` names every member of a static cohort, by the cohort's id.
      *
      * @param string $identityType
      *

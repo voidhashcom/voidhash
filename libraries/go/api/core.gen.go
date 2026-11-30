@@ -2279,6 +2279,7 @@ const (
 
 // Defines values for FeatureFlagIdentityType.
 const (
+	Cohort     FeatureFlagIdentityType = "cohort"
 	DistinctId FeatureFlagIdentityType = "distinct_id"
 	Email      FeatureFlagIdentityType = "email"
 	ExternalId FeatureFlagIdentityType = "external_id"
@@ -10616,7 +10617,7 @@ type FeatureFlagEnvironmentName string
 
 // FeatureFlagEnvironmentOverrideJsonEncoding defines model for FeatureFlagEnvironmentOverrideJsonEncoding.
 type FeatureFlagEnvironmentOverrideJsonEncoding struct {
-	// IdentityType How the end user is named: by their `person_id`, a `distinct_id` your app knows them by, their `email`, or an `external_id`.
+	// IdentityType How the end user is named: by their `person_id`, a `distinct_id` your app knows them by, their `email`, or an `external_id`. `cohort` names every member of a static cohort, by the cohort's id.
 	IdentityType FeatureFlagIdentityType `json:"identityType"`
 
 	// IdentityValue The end user's identity of that type.
@@ -10691,14 +10692,14 @@ type FeatureFlagEvaluationsJsonEncoding struct {
 
 // FeatureFlagIdentityRef An end user, named by one of their identities.
 type FeatureFlagIdentityRef struct {
-	// IdentityType How the end user is named: by their `person_id`, a `distinct_id` your app knows them by, their `email`, or an `external_id`.
+	// IdentityType How the end user is named: by their `person_id`, a `distinct_id` your app knows them by, their `email`, or an `external_id`. `cohort` names every member of a static cohort, by the cohort's id.
 	IdentityType FeatureFlagIdentityType `json:"identityType"`
 
 	// IdentityValue The end user's identity of that type.
 	IdentityValue string `json:"identityValue"`
 }
 
-// FeatureFlagIdentityType How the end user is named: by their `person_id`, a `distinct_id` your app knows them by, their `email`, or an `external_id`.
+// FeatureFlagIdentityType How the end user is named: by their `person_id`, a `distinct_id` your app knows them by, their `email`, or an `external_id`. `cohort` names every member of a static cohort, by the cohort's id.
 type FeatureFlagIdentityType string
 
 // FeatureFlagJsonEncoding defines model for FeatureFlagJsonEncoding.
@@ -10740,7 +10741,7 @@ type FeatureFlagOverrideJsonEncoding struct {
 	// FeatureFlagId The flag it fixes, `ff_...`.
 	FeatureFlagId string `json:"featureFlagId"`
 
-	// IdentityType How the end user is named: by their `person_id`, a `distinct_id` your app knows them by, their `email`, or an `external_id`.
+	// IdentityType How the end user is named: by their `person_id`, a `distinct_id` your app knows them by, their `email`, or an `external_id`. `cohort` names every member of a static cohort, by the cohort's id.
 	IdentityType FeatureFlagIdentityType `json:"identityType"`
 
 	// IdentityValue The end user's identity of that type.
@@ -13718,7 +13719,7 @@ type PutFeatureFlagEnvironmentBodyJsonEncoding struct {
 
 	// Overrides End users fixed to an answer, at most 1000; omitted, none.
 	Overrides *[]struct {
-		// IdentityType How the end user is named: by their `person_id`, a `distinct_id` your app knows them by, their `email`, or an `external_id`.
+		// IdentityType How the end user is named: by their `person_id`, a `distinct_id` your app knows them by, their `email`, or an `external_id`. `cohort` names every member of a static cohort, by the cohort's id.
 		IdentityType FeatureFlagIdentityType `json:"identityType"`
 
 		// IdentityValue The end user's identity of that type.
@@ -16808,7 +16809,7 @@ type FeatureFlagsListOverridesByIdentityParams struct {
 	// Limit How many items to return, from 1 to 100. Defaults to 50.
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 
-	// Identity The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`.
+	// Identity The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`; or a static cohort, as `cohort:{cohortId}`.
 	Identity string `form:"identity" json:"identity"`
 }
 

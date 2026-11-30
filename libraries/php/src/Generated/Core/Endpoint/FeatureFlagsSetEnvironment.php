@@ -8,7 +8,7 @@ class FeatureFlagsSetEnvironment extends \Voidhash\Generated\Core\Runtime\Client
     protected $featureFlagId;
     protected $environment;
     /**
-     * Replaces who gets the flag in one environment: its switch, overrides, rules and fallthrough, read in that order. Setting `test` gives test a configuration of its own; until then it follows production. Fails with `invalid_request` (`invalid_environment`) when a variant named is not one of the flag's, or an end user or rule id is listed twice, and with `conflict` (`feature_flag_managed_by_experiment`) for an experiment's flag.
+     * Replaces who gets the flag in one environment: its switch, overrides, rules and fallthrough, read in that order. Setting `test` gives test a configuration of its own; until then it follows production. An override or a rule can name every member of a static cohort with `identityType` `cohort` and the cohort's id as `identityValue`; a member's own override wins over their cohort's. Fails with `invalid_request` (`invalid_environment`) when a variant named is not one of the flag's, an end user or rule id is listed twice, or a cohort newly named is not a static cohort of the project, and with `conflict` (`feature_flag_managed_by_experiment`) for an experiment's flag.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $featureFlagId The flag's id, `ff_...`.
      * @param string $environment The environment whose configuration is meant: `production`, or `test`, which a test key reads.

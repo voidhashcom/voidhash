@@ -1999,7 +1999,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\FeatureFlagsClearEnvironment($projectId, $featureFlagId, $environment), $fetch);
     }
     /**
-     * Replaces who gets the flag in one environment: its switch, overrides, rules and fallthrough, read in that order. Setting `test` gives test a configuration of its own; until then it follows production. Fails with `invalid_request` (`invalid_environment`) when a variant named is not one of the flag's, or an end user or rule id is listed twice, and with `conflict` (`feature_flag_managed_by_experiment`) for an experiment's flag.
+     * Replaces who gets the flag in one environment: its switch, overrides, rules and fallthrough, read in that order. Setting `test` gives test a configuration of its own; until then it follows production. An override or a rule can name every member of a static cohort with `identityType` `cohort` and the cohort's id as `identityValue`; a member's own override wins over their cohort's. Fails with `invalid_request` (`invalid_environment`) when a variant named is not one of the flag's, an end user or rule id is listed twice, or a cohort newly named is not a static cohort of the project, and with `conflict` (`feature_flag_managed_by_experiment`) for an experiment's flag.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $featureFlagId The flag's id, `ff_...`.
      * @param string $environment The environment whose configuration is meant: `production`, or `test`, which a test key reads.
@@ -2041,10 +2041,10 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\FeatureFlagsListOverrides($projectId, $featureFlagId, $queryParameters), $fetch);
     }
     /**
-     * Removes one end user's override in an `environment`, so the flag evaluates for them as for anyone. Fails with `not_found` (`feature_flag_override_not_found`) when there is none.
+     * Removes one end user's or cohort's override in an `environment`, so the flag evaluates for them as for anyone. Fails with `not_found` (`feature_flag_override_not_found`) when there is none.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $featureFlagId The flag's id, `ff_...`.
-     * @param string $identity The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`.
+     * @param string $identity The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`; or a static cohort, as `cohort:{cohortId}`.
      * @param array{
      *    "environment"?: string, //The environment whose overrides are meant: `production`, the default, or `test`. Setting or removing one in `test` gives test a configuration of its own, started from production's.
      * } $queryParameters
@@ -2063,10 +2063,10 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\FeatureFlagsRemoveOverride($projectId, $featureFlagId, $identity, $queryParameters), $fetch);
     }
     /**
-     * Fixes the flag on or off for one end user, `{identityType}:{identityValue}` in the path, in an `environment`, optionally in one variant by its `variantKey`, whatever the rules say. Replaces the end user's override there, answering 201 when there was none. In `test` it gives test a configuration of its own, started from production's. Works on an experiment's flag in `production`, to put a tester in an arm. Fails with `invalid_request` (`unknown_variant`) when the flag has no such variant, `invalid_request` (`variant_requires_enabled`) for a variant with `isEnabled: false`, and `conflict` (`feature_flag_managed_by_experiment`) for an experiment's flag in `test`.
+     * Fixes the flag on or off for one end user, `{identityType}:{identityValue}` in the path, or for every member of a static cohort, `cohort:{cohortId}`, in an `environment`, optionally in one variant by its `variantKey`, whatever the rules say. Replaces the end user's override there, answering 201 when there was none. In `test` it gives test a configuration of its own, started from production's. Works on an experiment's flag in `production`, to put a tester in an arm. Fails with `invalid_request` (`unknown_variant`) when the flag has no such variant, `invalid_request` (`variant_requires_enabled`) for a variant with `isEnabled: false`, `invalid_request` (`invalid_environment`) for a cohort that is not a static cohort of the project, and `conflict` (`feature_flag_managed_by_experiment`) for an experiment's flag in `test`.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $featureFlagId The flag's id, `ff_...`.
-     * @param string $identity The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`.
+     * @param string $identity The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`; or a static cohort, as `cohort:{cohortId}`.
      * @param \Voidhash\Generated\Core\Model\PutFeatureFlagOverrideBodyJsonEncoding $requestBody
      * @param array{
      *    "environment"?: string, //The environment whose overrides are meant: `production`, the default, or `test`. Setting or removing one in `test` gives test a configuration of its own, started from production's.
@@ -2086,12 +2086,12 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\FeatureFlagsUpsertOverride($projectId, $featureFlagId, $identity, $requestBody, $queryParameters), $fetch);
     }
     /**
-     * Lists one end user's overrides across the project's flags in use and both environments; name them by `identity`, `{identityType}:{identityValue}`. Test's are listed for flags whose test has a configuration of its own.
+     * Lists one end user's overrides across the project's flags in use and both environments; name them by `identity`, `{identityType}:{identityValue}`. `cohort:{cohortId}` lists the overrides naming that cohort; a person's list does not include their cohorts' overrides. Test's are listed for flags whose test has a configuration of its own.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param array{
      *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
      *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
-     *    "identity": string, //The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`.
+     *    "identity": string, //The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`; or a static cohort, as `cohort:{cohortId}`.
      * } $queryParameters
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
      * @throws \Voidhash\Generated\Core\Exception\FeatureFlagsListOverridesByIdentityBadRequestException

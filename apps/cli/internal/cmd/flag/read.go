@@ -230,7 +230,7 @@ voidhash flag evaluate alice@example.com --platform ios --app-version 2.4.1 --co
 			return err
 		}
 		projectID := target.Project.Id
-		who, err := requireIdentity(ctx, app, cli.ArgAt(args, 0), "voidhash flag evaluate <person>")
+		who, err := requireIdentity(ctx, app, cli.ArgAt(args, 0), "voidhash flag evaluate <person>", false)
 		if err != nil {
 			return err
 		}

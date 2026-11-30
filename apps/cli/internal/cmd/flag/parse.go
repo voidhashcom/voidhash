@@ -101,11 +101,23 @@ func parseIdentity(input string) identity {
 	}
 }
 
+// parseTarget reads whom an override or a rule names: an end user as
+// parseIdentity reads one, or every member of a static cohort, cohort:<id>.
+// Evaluating looks at one end user, so only overrides and rules take it.
+func parseTarget(input string) identity {
+	value := strings.TrimSpace(input)
+	if id, ok := strings.CutPrefix(value, "cohort:"); ok && id != "" {
+		return identity{Type: "cohort", Value: id}
+	}
+	return parseIdentity(value)
+}
+
 // segment is the identity as the override routes take it in their path. The
 // API client escapes it.
 func (i identity) segment() string { return i.Type + ":" + i.Value }
 
-// label is the identity as messages name it: "distinct id device-1".
+// label is the identity as messages name it: "distinct id device-1",
+// "cohort coh_1".
 func (i identity) label() string { return identityLabel(i.Type, i.Value) }
 
 func identityLabel(identityType, value string) string {

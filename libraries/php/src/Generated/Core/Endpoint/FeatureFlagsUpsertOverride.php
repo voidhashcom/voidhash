@@ -8,10 +8,10 @@ class FeatureFlagsUpsertOverride extends \Voidhash\Generated\Core\Runtime\Client
     protected $featureFlagId;
     protected $identity;
     /**
-     * Fixes the flag on or off for one end user, `{identityType}:{identityValue}` in the path, in an `environment`, optionally in one variant by its `variantKey`, whatever the rules say. Replaces the end user's override there, answering 201 when there was none. In `test` it gives test a configuration of its own, started from production's. Works on an experiment's flag in `production`, to put a tester in an arm. Fails with `invalid_request` (`unknown_variant`) when the flag has no such variant, `invalid_request` (`variant_requires_enabled`) for a variant with `isEnabled: false`, and `conflict` (`feature_flag_managed_by_experiment`) for an experiment's flag in `test`.
+     * Fixes the flag on or off for one end user, `{identityType}:{identityValue}` in the path, or for every member of a static cohort, `cohort:{cohortId}`, in an `environment`, optionally in one variant by its `variantKey`, whatever the rules say. Replaces the end user's override there, answering 201 when there was none. In `test` it gives test a configuration of its own, started from production's. Works on an experiment's flag in `production`, to put a tester in an arm. Fails with `invalid_request` (`unknown_variant`) when the flag has no such variant, `invalid_request` (`variant_requires_enabled`) for a variant with `isEnabled: false`, `invalid_request` (`invalid_environment`) for a cohort that is not a static cohort of the project, and `conflict` (`feature_flag_managed_by_experiment`) for an experiment's flag in `test`.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $featureFlagId The flag's id, `ff_...`.
-     * @param string $identity The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`.
+     * @param string $identity The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`; or a static cohort, as `cohort:{cohortId}`.
      * @param \Voidhash\Generated\Core\Model\PutFeatureFlagOverrideBodyJsonEncoding $requestBody
      * @param array{
      *    "environment"?: string, //The environment whose overrides are meant: `production`, the default, or `test`. Setting or removing one in `test` gives test a configuration of its own, started from production's.

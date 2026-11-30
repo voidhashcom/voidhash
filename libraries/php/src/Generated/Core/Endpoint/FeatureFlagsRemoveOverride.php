@@ -8,10 +8,10 @@ class FeatureFlagsRemoveOverride extends \Voidhash\Generated\Core\Runtime\Client
     protected $featureFlagId;
     protected $identity;
     /**
-     * Removes one end user's override in an `environment`, so the flag evaluates for them as for anyone. Fails with `not_found` (`feature_flag_override_not_found`) when there is none.
+     * Removes one end user's or cohort's override in an `environment`, so the flag evaluates for them as for anyone. Fails with `not_found` (`feature_flag_override_not_found`) when there is none.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $featureFlagId The flag's id, `ff_...`.
-     * @param string $identity The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`.
+     * @param string $identity The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`; or a static cohort, as `cohort:{cohortId}`.
      * @param array{
      *    "environment"?: string, //The environment whose overrides are meant: `production`, the default, or `test`. Setting or removing one in `test` gives test a configuration of its own, started from production's.
      * } $queryParameters

@@ -6,12 +6,12 @@ class FeatureFlagsListOverridesByIdentity extends \Voidhash\Generated\Core\Runti
 {
     protected $projectId;
     /**
-     * Lists one end user's overrides across the project's flags in use and both environments; name them by `identity`, `{identityType}:{identityValue}`. Test's are listed for flags whose test has a configuration of its own.
+     * Lists one end user's overrides across the project's flags in use and both environments; name them by `identity`, `{identityType}:{identityValue}`. `cohort:{cohortId}` lists the overrides naming that cohort; a person's list does not include their cohorts' overrides. Test's are listed for flags whose test has a configuration of its own.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param array{
      *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
      *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
-     *    "identity": string, //The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`.
+     *    "identity": string, //The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`; or a static cohort, as `cohort:{cohortId}`.
      * } $queryParameters
      */
     public function __construct(string $projectId, array $queryParameters = [])

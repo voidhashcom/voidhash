@@ -22,14 +22,21 @@ func newOverride(app *cli.App) *cobra.Command {
 		Short: "Fix a flag for one end user, whatever its rules say.",
 		Long: `Fix a flag for one end user (on, off or a variant) in production, or in test with --env test, whatever its rules and rollout say. 'clear' lets the flag decide for them again.
 
+cohort:<id> names every member of a static cohort of the project instead of one end user.
+
 A flag that is off in an environment stays off there for everyone, overrides included.
 
 With -q it prints the flag's id, since an override has none of its own. With --json it prints the override, or the flag after 'clear'.`,
 		Example: `voidhash flag override new-checkout alice@example.com on
 voidhash flag override button-color device-1234 blue --env test --note QA
+voidhash flag override new-checkout cohort:coh_123 on
 voidhash flag override new-checkout alice@example.com clear`,
 	}
-	cli.SetArgs(cmd, flagArg, personArg,
+	cli.SetArgs(cmd, flagArg, cli.Arg{
+		Name:     "person",
+		Help:     "The end user: an email, a distinct id or a person id (person_…); prefix email:, distinct_id:, person_id: or external_id: to say which; cohort:<id> names every member of a static cohort",
+		Optional: true,
+	},
 		cli.Arg{Name: "setting", Help: "on, off, a variant (its value, label or id), or clear", Optional: true})
 	note := cmd.Flags().String("note", "", "Why, such as QA")
 	env := addEnvFlag(cmd)
@@ -55,7 +62,7 @@ voidhash flag override new-checkout alice@example.com clear`,
 			return cli.Usagef("%s assigns the arms of experiment %s.", flag.Key, *flag.ExperimentID).
 				WithHint("An experiment has one configuration, which test follows; leave out --env.")
 		}
-		who, err := requireIdentity(ctx, app, cli.ArgAt(args, 1), usage)
+		who, err := requireIdentity(ctx, app, cli.ArgAt(args, 1), usage, true)
 		if err != nil {
 			return err
 		}
@@ -72,8 +79,12 @@ voidhash flag override new-checkout alice@example.com clear`,
 		if setting := strings.TrimSpace(cli.ArgAt(args, 2)); setting != "" {
 			typed = &setting
 		}
+		asked := who.Value
+		if who.Type == "cohort" {
+			asked = who.label()
+		}
 		chosen, err := cli.RequireChoice(ctx, app, typed, cli.ChoicePrompt[string]{
-			What: "what they get (<setting>)", Message: fmt.Sprintf("What should %s get in %s?", who.Value, *env),
+			What: "what they get (<setting>)", Message: fmt.Sprintf("What should %s get in %s?", asked, *env),
 			Usage: usage, Choices: choices,
 		})
 		if err != nil {
@@ -155,13 +166,14 @@ A condition is written '<what> <how> [<values>]': what is platform, app_version,
 
 Rules are read in order after overrides; the first matching an end user decides.`,
 		Example: `voidhash flag rule add new-checkout alice@example.com device-1234 --rollout 100% --name "Beta testers"
+voidhash flag rule add new-checkout cohort:coh_123 --rollout 100% --name "Early access"
 voidhash flag rule add new-checkout --when 'country in DE,AT' --when 'app_version >= 2.4' --rollout 50%
 voidhash flag rule add button-color --when 'trait:plan in pro' --rollout 100% --variant blue --first
 voidhash flag rule add new-checkout --when 'trait:beta is set' --rollout 100% --env test`,
 	}
 	cli.SetArgs(cmd, flagArg, cli.Arg{
 		Name:     "person",
-		Help:     "The end users the rule names: emails, distinct ids or person ids; prefix email:, distinct_id:, person_id: or external_id: to say which",
+		Help:     "The end users the rule names: emails, distinct ids or person ids; prefix email:, distinct_id:, person_id: or external_id: to say which; cohort:<id> names every member of a static cohort",
 		Optional: true, Variadic: true,
 	})
 	when := cli.AddStringsFlag(cmd, "when", "", "A `condition` the rule also matches everyone by, such as 'country in DE,AT' or 'trait:beta is set'; all must hold")
@@ -207,11 +219,11 @@ voidhash flag rule add new-checkout --when 'trait:beta is set' --rollout 100% --
 		var named []identity
 		if len(args) > 1 {
 			for _, input := range args[1:] {
-				named = append(named, parseIdentity(input))
+				named = append(named, parseTarget(input))
 			}
 		} else if len(conditions) == 0 {
 			// A rule by conditions alone names nobody, so nobody is asked for.
-			who, err := requireIdentity(ctx, app, "", ruleAddUsage)
+			who, err := requireIdentity(ctx, app, "", ruleAddUsage, true)
 			if err != nil {
 				return err
 			}
@@ -378,7 +390,12 @@ voidhash flag rule remove new-checkout "Beta testers" --env test`,
 		}
 		if *env == "production" && before.IsEnabled {
 			matched := "The end users it matches"
-			if len(removed.Conditions) == 0 {
+			namesCohort := false
+			for _, one := range removed.Identities {
+				namesCohort = namesCohort || one.IdentityType == "cohort"
+			}
+			// A cohort names any number of end users, so they are not counted.
+			if len(removed.Conditions) == 0 && !namesCohort {
 				matched = "The " + plural(len(removed.Identities), "end user") + " it names"
 			}
 			if err := app.ConfirmChange(ctx, *yes, fmt.Sprintf(

@@ -14,7 +14,8 @@ Usage:
 Arguments:
   flag    The flag's key or id
   person  The end users the rule names: emails, distinct ids or person ids; prefix email:,
-          distinct_id:, person_id: or external_id: to say which
+          distinct_id:, person_id: or external_id: to say which; cohort:<id> names every member of a
+          static cohort
 
 Flags:
       --env <production|test>  The environment: production, or test, which apps using a test key
@@ -41,6 +42,7 @@ Global flags:
 
 Examples:
   voidhash flag rule add new-checkout alice@example.com device-1234 --rollout 100% --name "Beta testers"
+  voidhash flag rule add new-checkout cohort:coh_123 --rollout 100% --name "Early access"
   voidhash flag rule add new-checkout --when 'country in DE,AT' --when 'app_version >= 2.4' --rollout 50%
   voidhash flag rule add button-color --when 'trait:plan in pro' --rollout 100% --variant blue --first
   voidhash flag rule add new-checkout --when 'trait:beta is set' --rollout 100% --env test

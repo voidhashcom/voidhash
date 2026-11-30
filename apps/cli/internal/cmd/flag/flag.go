@@ -362,13 +362,18 @@ func keyTakenHint(key string) string {
 	return fmt.Sprintf("Choose another --key, or bring back the archived flag with 'voidhash flag restore %s'.", key)
 }
 
-// requireIdentity is the end user a command names, asked for on a terminal.
-func requireIdentity(ctx context.Context, app *cli.App, input, usage string) (identity, error) {
+// requireIdentity is the end user a command names, asked for on a terminal;
+// with cohorts, it may name a static cohort instead (cohort:<id>).
+func requireIdentity(ctx context.Context, app *cli.App, input, usage string, cohorts bool) (identity, error) {
+	message, parse := "Email, distinct id or person id", parseIdentity
+	if cohorts {
+		message, parse = "Email, distinct id, person id or cohort:<id>", parseTarget
+	}
 	text, err := app.RequireText(ctx, input, cli.TextPrompt{
-		What: "the end user (<person>)", Message: "Email, distinct id or person id", Usage: usage,
+		What: "the end user (<person>)", Message: message, Usage: usage,
 	})
 	if err != nil {
 		return identity{}, err
 	}
-	return parseIdentity(text), nil
+	return parse(text), nil
 }

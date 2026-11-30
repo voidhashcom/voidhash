@@ -1,6 +1,8 @@
 Fix a flag for one end user (on, off or a variant) in production, or in test with --env test,
 whatever its rules and rollout say. 'clear' lets the flag decide for them again.
 
+cohort:<id> names every member of a static cohort of the project instead of one end user.
+
 A flag that is off in an environment stays off there for everyone, overrides included.
 
 With -q it prints the flag's id, since an override has none of its own. With --json it prints the
@@ -12,7 +14,8 @@ Usage:
 Arguments:
   flag     The flag's key or id
   person   The end user: an email, a distinct id or a person id (person_…); prefix email:,
-           distinct_id:, person_id: or external_id: to say which
+           distinct_id:, person_id: or external_id: to say which; cohort:<id> names every member of
+           a static cohort
   setting  on, off, a variant (its value, label or id), or clear
 
 Flags:
@@ -34,4 +37,5 @@ Global flags:
 Examples:
   voidhash flag override new-checkout alice@example.com on
   voidhash flag override button-color device-1234 blue --env test --note QA
+  voidhash flag override new-checkout cohort:coh_123 on
   voidhash flag override new-checkout alice@example.com clear
