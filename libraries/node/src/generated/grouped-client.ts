@@ -29,9 +29,35 @@ export const groupCoreClient = <ProjectIdError>(
       ),
   },
   adAccounts: {
+    activateManagement: (request: {
+      params: { readonly adAccountId: string };
+      payload: Parameters<VoidhashCoreClient["adAccountsActivateManagement"]>[2];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adAccountsActivateManagement(
+          resolvedProjectId,
+          request.params["adAccountId"],
+          request.payload,
+        ),
+      ),
     create: (request: { payload: Parameters<VoidhashCoreClient["adAccountsCreate"]>[1] }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
         client.adAccountsCreate(resolvedProjectId, request.payload),
+      ),
+    createImage: (request: {
+      params: { readonly adAccountId: string };
+      payload: Parameters<VoidhashCoreClient["adAccountsCreateImage"]>[2];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adAccountsCreateImage(
+          resolvedProjectId,
+          request.params["adAccountId"],
+          request.payload,
+        ),
+      ),
+    deactivateManagement: (request: { params: { readonly adAccountId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adAccountsDeactivateManagement(resolvedProjectId, request.params["adAccountId"]),
       ),
     delete: (request: { params: { readonly adAccountId: string } }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
@@ -40,6 +66,14 @@ export const groupCoreClient = <ProjectIdError>(
     get: (request: { params: { readonly adAccountId: string } }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
         client.adAccountsGet(resolvedProjectId, request.params["adAccountId"]),
+      ),
+    getManagementOptions: (request: { params: { readonly adAccountId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adAccountsGetManagementOptions(resolvedProjectId, request.params["adAccountId"]),
+      ),
+    getManagementSettings: (request: { params: { readonly adAccountId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adAccountsGetManagementSettings(resolvedProjectId, request.params["adAccountId"]),
       ),
     list: (request?: { params?: { readonly cursor?: string; readonly limit?: number } }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
@@ -54,8 +88,98 @@ export const groupCoreClient = <ProjectIdError>(
       Effect.flatMap(projectId, (resolvedProjectId) =>
         client.adAccountsQueryAvailable(resolvedProjectId, request.payload),
       ),
+    updateManagementSettings: (request: {
+      params: { readonly adAccountId: string };
+      payload: Parameters<VoidhashCoreClient["adAccountsUpdateManagementSettings"]>[2];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adAccountsUpdateManagementSettings(
+          resolvedProjectId,
+          request.params["adAccountId"],
+          request.payload,
+        ),
+      ),
   },
   ads: {
+    archiveAd: (request: { params: { readonly adId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adsArchiveAd(resolvedProjectId, request.params["adId"]),
+      ),
+    archiveAdGroup: (request: { params: { readonly adGroupId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adsArchiveAdGroup(resolvedProjectId, request.params["adGroupId"]),
+      ),
+    archiveCampaign: (request: { params: { readonly campaignId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adsArchiveCampaign(resolvedProjectId, request.params["campaignId"]),
+      ),
+    createAd: (request: {
+      params?: { readonly "idempotency-key"?: string };
+      payload: Parameters<VoidhashCoreClient["adsCreateAd"]>[1]["payload"];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adsCreateAd(resolvedProjectId, {
+          params: { "idempotency-key": request.params?.["idempotency-key"] },
+          payload: request.payload,
+        }),
+      ),
+    createAdGroup: (request: {
+      params?: { readonly "idempotency-key"?: string };
+      payload: Parameters<VoidhashCoreClient["adsCreateAdGroup"]>[1]["payload"];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adsCreateAdGroup(resolvedProjectId, {
+          params: { "idempotency-key": request.params?.["idempotency-key"] },
+          payload: request.payload,
+        }),
+      ),
+    createCampaign: (request: {
+      params?: { readonly "idempotency-key"?: string };
+      payload: Parameters<VoidhashCoreClient["adsCreateCampaign"]>[1]["payload"];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adsCreateCampaign(resolvedProjectId, {
+          params: { "idempotency-key": request.params?.["idempotency-key"] },
+          payload: request.payload,
+        }),
+      ),
+    deleteAd: (request: { params: { readonly adId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adsDeleteAd(resolvedProjectId, request.params["adId"]),
+      ),
+    deleteAdGroup: (request: { params: { readonly adGroupId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adsDeleteAdGroup(resolvedProjectId, request.params["adGroupId"]),
+      ),
+    deleteCampaign: (request: { params: { readonly campaignId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adsDeleteCampaign(resolvedProjectId, request.params["campaignId"]),
+      ),
+    duplicateAd: (request: {
+      params: { readonly adId: string };
+      payload: Parameters<VoidhashCoreClient["adsDuplicateAd"]>[2];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adsDuplicateAd(resolvedProjectId, request.params["adId"], request.payload),
+      ),
+    duplicateAdGroup: (request: {
+      params: { readonly adGroupId: string };
+      payload: Parameters<VoidhashCoreClient["adsDuplicateAdGroup"]>[2];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adsDuplicateAdGroup(resolvedProjectId, request.params["adGroupId"], request.payload),
+      ),
+    duplicateCampaign: (request: {
+      params: { readonly campaignId: string };
+      payload: Parameters<VoidhashCoreClient["adsDuplicateCampaign"]>[2];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adsDuplicateCampaign(
+          resolvedProjectId,
+          request.params["campaignId"],
+          request.payload,
+        ),
+      ),
     getAd: (request: { params: { readonly adId: string } }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
         client.adsGetAd(resolvedProjectId, request.params["adId"]),
@@ -63,6 +187,10 @@ export const groupCoreClient = <ProjectIdError>(
     getAdGroup: (request: { params: { readonly adGroupId: string } }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
         client.adsGetAdGroup(resolvedProjectId, request.params["adGroupId"]),
+      ),
+    getAdGroupTargeting: (request: { params: { readonly adGroupId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adsGetAdGroupTargeting(resolvedProjectId, request.params["adGroupId"]),
       ),
     getCampaign: (request: { params: { readonly campaignId: string } }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
@@ -95,7 +223,8 @@ export const groupCoreClient = <ProjectIdError>(
           | "off_by_parent"
           | "scheduled"
           | "ended"
-          | "account_issue";
+          | "account_issue"
+          | "unknown";
         readonly destination?: "website" | "app_store" | "web_to_app" | "mixed";
         readonly search?: string;
         readonly campaignId?: string;
@@ -130,7 +259,8 @@ export const groupCoreClient = <ProjectIdError>(
           | "off_by_parent"
           | "scheduled"
           | "ended"
-          | "account_issue";
+          | "account_issue"
+          | "unknown";
         readonly destination?: "website" | "app_store" | "web_to_app" | "mixed";
         readonly search?: string;
         readonly campaignId?: string;
@@ -167,7 +297,8 @@ export const groupCoreClient = <ProjectIdError>(
           | "off_by_parent"
           | "scheduled"
           | "ended"
-          | "account_issue";
+          | "account_issue"
+          | "unknown";
         readonly destination?: "website" | "app_store" | "web_to_app" | "mixed";
         readonly search?: string;
       };
@@ -202,6 +333,31 @@ export const groupCoreClient = <ProjectIdError>(
     }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
         client.adsReportPerformance(resolvedProjectId, request.payload),
+      ),
+    syncCampaign: (request: { params: { readonly campaignId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adsSyncCampaign(resolvedProjectId, request.params["campaignId"]),
+      ),
+    updateAd: (request: {
+      params: { readonly adId: string };
+      payload: Parameters<VoidhashCoreClient["adsUpdateAd"]>[2];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adsUpdateAd(resolvedProjectId, request.params["adId"], request.payload),
+      ),
+    updateAdGroup: (request: {
+      params: { readonly adGroupId: string };
+      payload: Parameters<VoidhashCoreClient["adsUpdateAdGroup"]>[2];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adsUpdateAdGroup(resolvedProjectId, request.params["adGroupId"], request.payload),
+      ),
+    updateCampaign: (request: {
+      params: { readonly campaignId: string };
+      payload: Parameters<VoidhashCoreClient["adsUpdateCampaign"]>[2];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adsUpdateCampaign(resolvedProjectId, request.params["campaignId"], request.payload),
       ),
     updateSettings: (request: {
       payload: Parameters<VoidhashCoreClient["adsUpdateSettings"]>[1];
@@ -516,6 +672,20 @@ export const groupCoreClient = <ProjectIdError>(
       ),
   },
   assets: {
+    create: (request: { payload: Parameters<VoidhashCoreClient["assetsCreate"]>[1] }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.assetsCreate(resolvedProjectId, request.payload),
+      ),
+    createUpload: (request: {
+      params?: { readonly "idempotency-key"?: string };
+      payload: Parameters<VoidhashCoreClient["assetsCreateUpload"]>[1]["payload"];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.assetsCreateUpload(resolvedProjectId, {
+          params: { "idempotency-key": request.params?.["idempotency-key"] },
+          payload: request.payload,
+        }),
+      ),
     get: (request: { params: { readonly assetId: string } }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
         client.assetsGet(resolvedProjectId, request.params["assetId"]),

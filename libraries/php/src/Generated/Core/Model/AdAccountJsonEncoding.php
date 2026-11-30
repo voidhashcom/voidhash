@@ -103,6 +103,12 @@ class AdAccountJsonEncoding
      */
     protected $spendCap;
     /**
+     * Whether its campaigns, ad groups and ads can be created and changed through Voidhash; someone turns it on in its management settings.
+     *
+     * @var bool
+     */
+    protected $isManagementEnabled;
+    /**
      * When the account was first connected, as an ISO 8601 timestamp.
      *
      * @var string
@@ -436,6 +442,28 @@ class AdAccountJsonEncoding
     {
         $this->initialized['spendCap'] = true;
         $this->spendCap = $spendCap;
+        return $this;
+    }
+    /**
+     * Whether its campaigns, ad groups and ads can be created and changed through Voidhash; someone turns it on in its management settings.
+     *
+     * @return bool
+     */
+    public function getIsManagementEnabled(): bool
+    {
+        return $this->isManagementEnabled;
+    }
+    /**
+     * Whether its campaigns, ad groups and ads can be created and changed through Voidhash; someone turns it on in its management settings.
+     *
+     * @param bool $isManagementEnabled
+     *
+     * @return self
+     */
+    public function setIsManagementEnabled(bool $isManagementEnabled): self
+    {
+        $this->initialized['isManagementEnabled'] = true;
+        $this->isManagementEnabled = $isManagementEnabled;
         return $this;
     }
     /**

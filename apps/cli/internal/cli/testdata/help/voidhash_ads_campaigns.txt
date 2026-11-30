@@ -1,5 +1,6 @@
 List the campaigns synced from your ad accounts, or show one campaign with its ad groups and ads.
-Voidhash reads them from the ad platform; change them there.
+'voidhash ads campaign', 'voidhash ads ad-group' and 'voidhash ads ad' create and change them, once
+managing is on for the ad account ('voidhash ads management').
 
 Usage:
   voidhash ads campaigns [campaign] [flags]

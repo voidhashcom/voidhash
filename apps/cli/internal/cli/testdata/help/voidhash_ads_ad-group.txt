@@ -1,0 +1,29 @@
+Create and change ad groups (Meta's ad sets): whom a campaign's ads reach, what they optimize for,
+when they run and, unless the campaign has one, their budget. 'voidhash ads campaigns <campaign>'
+shows a campaign's.
+
+Usage:
+  voidhash ads ad-group <command> [flags]
+
+Aliases:
+  ad-group, ad-set, adset
+
+Commands:
+  create     Create an ad group in a campaign, paused.
+  edit       Change an ad group's name, budget, schedule or bid.
+  pause      Stop an ad group from spending until it is resumed.
+  resume     Let an ad group spend. Asks first.
+  duplicate  Copy an ad group, paused.
+  archive    Archive an ad group: it stops for good and keeps its numbers. Asks first.
+  delete     Delete an ad group from Meta, for good. Asks first.
+
+Flags:
+  -h, --help  Show help for this command
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Run 'voidhash ads ad-group <command> --help' for more about a command.

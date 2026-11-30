@@ -20,6 +20,7 @@ import (
 type delivery struct {
 	DeliveryStatus  string `json:"deliveryStatus"`
 	DeliveryReasons []struct {
+		Code    string `json:"code"`
 		Message string `json:"message"`
 	} `json:"deliveryReasons"`
 }
@@ -65,6 +66,8 @@ type budget struct {
 	Amount   float64 `json:"amount"`
 	Currency string  `json:"currency"`
 	Period   string  `json:"period"`
+	// Level is where it is set: "campaign" or "ad_group".
+	Level string `json:"level"`
 }
 
 func budgetOf(b *budget) string {
@@ -116,7 +119,7 @@ var campaignKind = cli.ItemKind[campaign]{
 // objectFilter narrows a listing of campaigns, ad groups or ads; the three
 // take the same filters.
 type objectFilter struct {
-	adAccountID, status, deliveryStatus, destination, search, campaignID string
+	adAccountID, status, deliveryStatus, destination, search, campaignID, adGroupID string
 }
 
 func optional[T ~string](value string) *T {
@@ -170,7 +173,7 @@ func newCampaigns(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "campaigns",
 		Short: "List the campaigns synced from your ad accounts, or show one.",
-		Long:  "List the campaigns synced from your ad accounts, or show one campaign with its ad groups and ads. Voidhash reads them from the ad platform; change them there.",
+		Long:  "List the campaigns synced from your ad accounts, or show one campaign with its ad groups and ads. 'voidhash ads campaign', 'voidhash ads ad-group' and 'voidhash ads ad' create and change them, once managing is on for the ad account ('voidhash ads management').",
 		Example: `voidhash ads campaigns
 voidhash ads campaigns --delivery not-delivering
 voidhash ads campaigns "Spring sale"

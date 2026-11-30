@@ -1,0 +1,36 @@
+Change a campaign's name, budget, bid strategy or spending limit. Only what you pass changes. What
+may spend more says the most it can spend and asks first; --yes skips the question: a higher budget,
+another bid strategy, and a higher or no spending limit. They are compared with what is set on Meta
+now; when Meta cannot be read and Voidhash last read it more than 5 minutes ago, any new budget or
+spending limit asks.
+
+Usage:
+  voidhash ads campaign edit [campaign] [flags]
+
+Arguments:
+  campaign  The campaign's name or id
+
+Flags:
+      --bid-strategy <lowest-cost|cost-cap|bid-cap|min-roas>
+                                 How its budget is bid
+      --budget <amount>          Its new daily budget, as an amount in the account's currency: 1200
+                                 or 1200.50
+      --clear-spending-limit     Remove the spending limit
+  -h, --help                     Show help for this command
+      --json                     Print the API objects as JSON, for scripts
+      --name <name>              Its new name
+      --project <project>        Project to act on: its id, slug, organization/slug or name
+                                 (default: this directory's project, then your default project)
+  -q, --quiet                    Print only ids, one per line
+      --spending-limit <amount>  The most it may ever spend, as an amount
+  -y, --yes                      Start or raise spending without asking for confirmation
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash ads campaign edit "Czechia sales" --budget 1200
+  voidhash ads campaign edit 120210000000000001 --name "Czechia and Slovakia" --spending-limit 50000

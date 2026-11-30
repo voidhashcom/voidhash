@@ -1,0 +1,50 @@
+Rename an ad, or replace what it shows: a new creative from --image with its texts and link,
+--creative or --post. Meta reviews the ad again when what it shows changes. A new creative takes
+everything it shows, texts included; on a terminal you are asked for what is missing.
+
+Usage:
+  voidhash ads ad edit [ad] [flags]
+
+Arguments:
+  ad  The ad's name or id
+
+Flags:
+      --button <learn-more|shop-now|sign-up|subscribe|download|install-app|use-app|get-offer|order-now|book-now|contact-us|apply-now|buy-now|play-game|watch-more|no-button>
+                                     The button it shows (default: learn-more)
+      --creative <id>                Show a creative the ad account has, by its id, instead of a new
+                                     one
+      --description <description>    A description below the headline; up to 5 (can be repeated)
+      --display-link <address>       The address shown instead of the link's domain
+      --enhancements                 Let Meta change the creative on its own (Advantage+ creative)
+      --headline <headline>          A headline; up to 5 (can be repeated)
+  -h, --help                         Show help for this command
+      --image <file>                 Show this image file instead, a JPEG or PNG of up to 30 MB
+      --instagram <username>         The Instagram account it runs as: its username or id (default:
+                                     the account's)
+      --json                         Print the API objects as JSON, for scripts
+      --link <address>               The full web address it sends people to
+      --name <name>                  Its new name
+      --page <page>                  The Facebook Page it runs as: its name or id (default: the
+                                     account's)
+      --post <page-id_post-id>       Show a post of a Page, as page-id_post-id, instead of a new
+                                     creative
+      --project <project>            Project to act on: its id, slug, organization/slug or name
+                                     (default: this directory's project, then your default project)
+  -q, --quiet                        Print only ids, one per line
+      --text <text>                  A primary text, shown above the image; up to 5, and Meta shows
+                                     what performs best (can be repeated)
+      --url-parameters <parameters>  The parameters added to the link (default: the account's, which
+                                     carry Voidhash's tracking)
+      --video <id>                   Show this video of the ad account, by its id, with the image as
+                                     its thumbnail
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash ads ad edit summer-hero --name "Hero, June"
+  voidhash ads ad edit summer-hero --image hero-2.png --text "Train at home, 10 minutes a day." --headline "Start today" --link https://example.app/start
+  voidhash ads ad edit 120210000000000003 --creative 120210000000000004

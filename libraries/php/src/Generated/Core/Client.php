@@ -93,6 +93,117 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdAccountsQueryAvailable($projectId, $requestBody), $fetch);
     }
     /**
+     * Reads whether the account's ads can be created and changed through Voidhash, what new ads use unless a request says otherwise, and the daily budget limit. Fails with `not_found` (`ad_account_not_found`). Needs `project:ads:read`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $adAccountId The connected ad account's id in Voidhash, `ad_acct_...`.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsGetManagementSettingsBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsGetManagementSettingsUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsGetManagementSettingsForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsGetManagementSettingsNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsGetManagementSettingsInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdManagementSettingsJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adAccountsGetManagementSettings(string $projectId, string $adAccountId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdAccountsGetManagementSettings($projectId, $adAccountId), $fetch);
+    }
+    /**
+     * Changes what new ads of the account use unless a request says otherwise, and the daily budget limit. Ads that exist stay as they are. Anyone who manages the project's ads can lower the limit; only a person can raise it, in Studio. Fails with `permission_denied` (`permission_denied`) for the CLI, a secret key, a bot or an AI agent that raises it. Fails with `invalid_request` (`invalid_ad_settings`) for an id, name, limit or URL parameters that cannot be used, where `message` says what to change, and `not_found` (`ad_account_not_found`). Needs `project:ads:manage`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $adAccountId The connected ad account's id in Voidhash, `ad_acct_...`.
+     * @param \Voidhash\Generated\Core\Model\UpdateAdManagementSettingsBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsUpdateManagementSettingsBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsUpdateManagementSettingsUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsUpdateManagementSettingsForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsUpdateManagementSettingsNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsUpdateManagementSettingsInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdManagementSettingsJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adAccountsUpdateManagementSettings(string $projectId, string $adAccountId, \Voidhash\Generated\Core\Model\UpdateAdManagementSettingsBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdAccountsUpdateManagementSettings($projectId, $adAccountId, $requestBody), $fetch);
+    }
+    /**
+     * Turns on creating and changing the account's ads through Voidhash, with the daily budget limit every budget set through it is held within, once the platform confirms that the account's token may manage ads. Turning it on again sets the limit. Only a person can, in Studio: the limit is there to catch a script's or an agent's mistake. Fails with `permission_denied` (`permission_denied`) for the CLI, a secret key, a bot or an AI agent. Fails with `invalid_request` (`invalid_ad_settings`) for a limit that cannot be used, `not_found` (`ad_account_not_found`), `conflict` (`ad_account_reconnect_required`) when the account's token no longer works or may not manage ads, where `message` says which permissions it lacks and how to connect the account again, `invalid_request` (`ad_platform_rejected`) when the platform refuses the check, and `unavailable` (`ad_platform_unavailable`) when the platform cannot be reached or limits requests, with `Retry-After` when it says for how long. Needs `project:ads:manage`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $adAccountId The connected ad account's id in Voidhash, `ad_acct_...`.
+     * @param \Voidhash\Generated\Core\Model\ActivateAdManagementBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsActivateManagementBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsActivateManagementUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsActivateManagementForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsActivateManagementNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsActivateManagementConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsActivateManagementInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsActivateManagementServiceUnavailableException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdManagementSettingsJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adAccountsActivateManagement(string $projectId, string $adAccountId, \Voidhash\Generated\Core\Model\ActivateAdManagementBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdAccountsActivateManagement($projectId, $adAccountId, $requestBody), $fetch);
+    }
+    /**
+     * Turns off creating and changing the account's ads through Voidhash. Its ads keep running as they are, and its settings are kept. Fails with `not_found` (`ad_account_not_found`). Needs `project:ads:manage`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $adAccountId The connected ad account's id in Voidhash, `ad_acct_...`.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsDeactivateManagementBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsDeactivateManagementUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsDeactivateManagementForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsDeactivateManagementNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsDeactivateManagementInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdManagementSettingsJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adAccountsDeactivateManagement(string $projectId, string $adAccountId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdAccountsDeactivateManagement($projectId, $adAccountId), $fetch);
+    }
+    /**
+     * Reads, live from the platform, what there is to choose from when creating ads of the account: its Pages, Instagram accounts, datasets and custom audiences, the smallest daily budget it takes and its EU transparency names. Fails with `not_found` (`ad_account_not_found`), `conflict` (`ad_account_reconnect_required`) when the account's token no longer works or may not manage ads, `invalid_request` (`ad_platform_rejected`) when the platform refuses, and `unavailable` (`ad_platform_unavailable`) when the platform cannot be reached or limits requests, with `Retry-After` when it says for how long. Needs `project:ads:manage`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $adAccountId The connected ad account's id in Voidhash, `ad_acct_...`.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsGetManagementOptionsBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsGetManagementOptionsUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsGetManagementOptionsForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsGetManagementOptionsNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsGetManagementOptionsConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsGetManagementOptionsInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsGetManagementOptionsServiceUnavailableException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdManagementOptionsJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adAccountsGetManagementOptions(string $projectId, string $adAccountId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdAccountsGetManagementOptions($projectId, $adAccountId), $fetch);
+    }
+    /**
+     * Registers an image of the project's asset library with the ad account, so a new creative can show it. Registering the same image again answers the same one, so it is safe to repeat. Reading the asset needs `project:files:read`. Fails with `not_found` (`ad_account_not_found`), `not_found` (`asset_not_found`), `invalid_request` (`invalid_ad_request`) for anything but a JPEG or PNG of up to 30 MB, `conflict` (`ad_management_disabled`) while managing ads is off for the account, `conflict` (`ad_account_reconnect_required`) when the account's token no longer works or may not manage ads, `invalid_request` (`ad_platform_rejected`) when the platform refuses the image, and `unavailable` (`ad_platform_unavailable`) when the platform cannot be reached or limits requests, with `Retry-After` when it says for how long. Needs `project:ads:manage`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $adAccountId The connected ad account's id in Voidhash, `ad_acct_...`.
+     * @param \Voidhash\Generated\Core\Model\CreateAdImageBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsCreateImageBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsCreateImageUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsCreateImageForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsCreateImageNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsCreateImageConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsCreateImageInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\AdAccountsCreateImageServiceUnavailableException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdImageJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adAccountsCreateImage(string $projectId, string $adAccountId, \Voidhash\Generated\Core\Model\CreateAdImageBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdAccountsCreateImage($projectId, $adAccountId, $requestBody), $fetch);
+    }
+    /**
      * Computes up to 20 of the built-in insights (revenue, MRR, churn, trials, persons, retention and more) over a time range, each with an optional filter, breakdown and granularity. Each result carries the caller's `key` and the absolute time range it covered. A monetary insight reports in the organization's reporting currency (USD until one is chosen in its settings), names it in `summary.currency`, and gives its amounts in integer minor units of it, such as cents. A secret key reports its own environment's events and revenue; a person's own credentials choose with `x-environment`: `production` (the default), `test` or `all`. Fails with `invalid_request` (`unknown_insight`, `unsupported_filter`, `unsupported_breakdown`, `invalid_time_range` or `invalid_report_request`) with a message saying what to change.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param \Voidhash\Generated\Core\Model\InsightsReportBodyJsonEncoding $requestBody
@@ -5759,6 +5870,25 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AssetsList($projectId, $queryParameters), $fetch);
     }
     /**
+     * Adds an uploaded file to the project's library once its bytes are checked. Only whoever started the upload can finish it, and finishing it again answers the same asset. Fails with `not_found` (`upload_not_found`) for an upload the project does not have or someone else started, `conflict` (`upload_incomplete`) while the file has not reached storage, is still being checked, or was refused or expired before (`message` says which), `invalid_request` (`invalid_file`) for a file that is not what it was said to be, `conflict` (`asset_limit_reached`) when the library is full, and `unavailable` (`file_storage_unavailable`). Needs `project:files:write`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param \Voidhash\Generated\Core\Model\CreateAssetBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AssetsCreateBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AssetsCreateUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AssetsCreateForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AssetsCreateNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AssetsCreateConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AssetsCreateInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\AssetsCreateServiceUnavailableException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AssetJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function assetsCreate(string $projectId, \Voidhash\Generated\Core\Model\CreateAssetBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AssetsCreate($projectId, $requestBody), $fetch);
+    }
+    /**
      * Reads one asset, with the public URL it is served from. Fails with `not_found` (`asset_not_found`) for an id the project has no asset under.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $assetId The asset's id, `asset_...` or `pw_asset_...`.
@@ -5791,6 +5921,28 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
     public function assetsGetPreview(string $projectId, string $assetId, string $fetch = self::FETCH_OBJECT)
     {
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AssetsGetPreview($projectId, $assetId), $fetch);
+    }
+    /**
+     * Starts adding a file to the project's library. The answer describes the request that sends the file straight to storage; send it, then create the asset from the upload. Nothing is added before that. A person, or an app acting as one, can upload; a secret key cannot. Fails with `invalid_request` (`invalid_file`) for a type or size the library does not take, `conflict` (`idempotency_key_reused`) for a key already used for another file, `conflict` (`upload_finished`) for one whose file has been added or refused, `unavailable` (`file_storage_unavailable`), and `permission_denied` (`permission_denied`) without permission to change the project's files. Needs `project:files:write`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param \Voidhash\Generated\Core\Model\CreateAssetUploadBodyJsonEncoding $requestBody
+     * @param array{
+     *    "idempotency-key"?: string, //Names this upload, up to 128 characters, so sending the request again answers the same upload instead of starting another.
+     * } $headerParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AssetsCreateUploadBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AssetsCreateUploadUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AssetsCreateUploadForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AssetsCreateUploadNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AssetsCreateUploadConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AssetsCreateUploadInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\AssetsCreateUploadServiceUnavailableException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AssetUploadJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function assetsCreateUpload(string $projectId, \Voidhash\Generated\Core\Model\CreateAssetUploadBodyJsonEncoding $requestBody, array $headerParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AssetsCreateUpload($projectId, $requestBody, $headerParameters), $fetch);
     }
     /**
      * Lists who can be assigned to a task or mentioned in a comment: the members of the project's organization, then the bots added to the project. A person's own assistant bot isn't here: it acts as that person.
@@ -6691,6 +6843,47 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsListCampaigns($projectId, $queryParameters), $fetch);
     }
     /**
+     * Creates a campaign on the platform. With `budget`, its ad groups share a campaign budget; without one, each has its own. Created paused unless `status` is `on`. Sending the same request again with the same `Idempotency-Key` answers the object the first one made; without one, or with anything changed in the body, a repeat makes another. The answer is the object as read back from the platform. When only reading it back fails, the change was made all the same: the answer then shows what was asked for, with the delivery reason `not_read_back` and, unless it is paused or removed, the delivery status `unknown`, until the next sync. Fails with `not_found` (`ad_account_not_found`). Fails with `conflict` (`ad_write_outcome_unknown`) when the platform did not answer, so it may or may not have been made: look at the account's campaigns before sending anything again. Fails with `conflict` (`ad_management_disabled`) while managing ads through Voidhash is off for the account, `conflict` (`ad_account_reconnect_required`) when the account's token no longer works or may not manage ads, `invalid_request` (`invalid_ad_request`) for a request that breaks a rule, where `message` says what to change, `invalid_request` (`ad_platform_rejected`) when the platform refuses it, with its own explanation in `message`, and `unavailable` (`ad_platform_unavailable`) when the platform cannot be reached or limits requests, with `Retry-After` when it says for how long; nothing was changed then. Needs `project:ads:manage` and `project:ads:read`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param \Voidhash\Generated\Core\Model\CreateAdCampaignBodyJsonEncoding $requestBody
+     * @param array{
+     *    "idempotency-key"?: string, //Names this create, 1 to 64 letters, digits, `_` or `-`. Sending the same request again with the same key answers the object the first one made instead of making another. The key counts together with the body: the same key with anything changed in the body is another create. Send one whenever you may retry.
+     * } $headerParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdsCreateCampaignBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdsCreateCampaignUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdsCreateCampaignForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdsCreateCampaignNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdsCreateCampaignConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AdsCreateCampaignInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\AdsCreateCampaignServiceUnavailableException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdCampaignJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adsCreateCampaign(string $projectId, \Voidhash\Generated\Core\Model\CreateAdCampaignBodyJsonEncoding $requestBody, array $headerParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsCreateCampaign($projectId, $requestBody, $headerParameters), $fetch);
+    }
+    /**
+     * Deletes a campaign with its ad groups and ads from the platform, for good. Its numbers stay in the reports. Fails with `not_found` (`campaign_not_found`). Fails with `conflict` (`ad_management_disabled`) while managing ads through Voidhash is off for the account, `conflict` (`ad_account_reconnect_required`) when the account's token no longer works or may not manage ads, `invalid_request` (`invalid_ad_request`) for a request that breaks a rule, where `message` says what to change, `invalid_request` (`ad_platform_rejected`) when the platform refuses it, with its own explanation in `message`, and `unavailable` (`ad_platform_unavailable`) when the platform cannot be reached or limits requests, with `Retry-After` when it says for how long; nothing was changed then. Needs `project:ads:manage` and `project:ads:read`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $campaignId The platform's id of the campaign.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdsDeleteCampaignBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDeleteCampaignUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDeleteCampaignForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDeleteCampaignNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDeleteCampaignConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDeleteCampaignInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDeleteCampaignServiceUnavailableException
+     *
+     * @return ($fetch is 'object' ? null : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adsDeleteCampaign(string $projectId, string $campaignId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsDeleteCampaign($projectId, $campaignId), $fetch);
+    }
+    /**
      * Reads one synced campaign by the platform's id. Fails with `not_found` (`campaign_not_found`). Needs `project:ads:read`.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $campaignId The platform's id of the campaign.
@@ -6706,6 +6899,26 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
     public function adsGetCampaign(string $projectId, string $campaignId, string $fetch = self::FETCH_OBJECT)
     {
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsGetCampaign($projectId, $campaignId), $fetch);
+    }
+    /**
+     * Changes a campaign's name, status, budget amount, bid strategy or spending limit. A budget is changed where it is set: a campaign whose ad groups hold the budgets refuses one. The answer is the object as read back from the platform. When only reading it back fails, the change was made all the same: the answer then shows what was asked for, with the delivery reason `not_read_back` and, unless it is paused or removed, the delivery status `unknown`, until the next sync. Fails with `not_found` (`campaign_not_found`). Fails with `conflict` (`ad_management_disabled`) while managing ads through Voidhash is off for the account, `conflict` (`ad_account_reconnect_required`) when the account's token no longer works or may not manage ads, `invalid_request` (`invalid_ad_request`) for a request that breaks a rule, where `message` says what to change, `invalid_request` (`ad_platform_rejected`) when the platform refuses it, with its own explanation in `message`, and `unavailable` (`ad_platform_unavailable`) when the platform cannot be reached or limits requests, with `Retry-After` when it says for how long; nothing was changed then. Needs `project:ads:manage` and `project:ads:read`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $campaignId The platform's id of the campaign.
+     * @param \Voidhash\Generated\Core\Model\UpdateAdCampaignBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdsUpdateCampaignBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdsUpdateCampaignUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdsUpdateCampaignForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdsUpdateCampaignNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdsUpdateCampaignConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AdsUpdateCampaignInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\AdsUpdateCampaignServiceUnavailableException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdCampaignJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adsUpdateCampaign(string $projectId, string $campaignId, \Voidhash\Generated\Core\Model\UpdateAdCampaignBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsUpdateCampaign($projectId, $campaignId, $requestBody), $fetch);
     }
     /**
      * Lists synced ad groups (Meta: ad sets), ordered by name; `campaignId` lists one campaign's. Filter by `adAccountId`, `status`, `deliveryStatus`, `destination`, or `search` (the name, ignoring case, or the exact id). Fails with `invalid_request` (`ad_account_not_connected`) for a filter naming an account the project has not connected. Needs `project:ads:read`.
@@ -6734,6 +6947,47 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsListAdGroups($projectId, $queryParameters), $fetch);
     }
     /**
+     * Creates an ad group (Meta: ad set) in a campaign: its audience, placements, schedule, bidding and, unless the campaign has one, its budget. An ad group optimizing for conversions counts them on the website with the account's dataset unless `datasetId` or `app` says otherwise. Created paused unless `status` is `on`. Sending the same request again with the same `Idempotency-Key` answers the object the first one made; without one, or with anything changed in the body, a repeat makes another. The answer is the object as read back from the platform. When only reading it back fails, the change was made all the same: the answer then shows what was asked for, with the delivery reason `not_read_back` and, unless it is paused or removed, the delivery status `unknown`, until the next sync. Fails with `not_found` (`campaign_not_found`). Fails with `conflict` (`ad_write_outcome_unknown`) when the platform did not answer, so it may or may not have been made: look at the account's campaigns before sending anything again. Fails with `conflict` (`ad_management_disabled`) while managing ads through Voidhash is off for the account, `conflict` (`ad_account_reconnect_required`) when the account's token no longer works or may not manage ads, `invalid_request` (`invalid_ad_request`) for a request that breaks a rule, where `message` says what to change, `invalid_request` (`ad_platform_rejected`) when the platform refuses it, with its own explanation in `message`, and `unavailable` (`ad_platform_unavailable`) when the platform cannot be reached or limits requests, with `Retry-After` when it says for how long; nothing was changed then. Needs `project:ads:manage` and `project:ads:read`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param \Voidhash\Generated\Core\Model\CreateAdGroupBodyJsonEncoding $requestBody
+     * @param array{
+     *    "idempotency-key"?: string, //Names this create, 1 to 64 letters, digits, `_` or `-`. Sending the same request again with the same key answers the object the first one made instead of making another. The key counts together with the body: the same key with anything changed in the body is another create. Send one whenever you may retry.
+     * } $headerParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdsCreateAdGroupBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdsCreateAdGroupUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdsCreateAdGroupForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdsCreateAdGroupNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdsCreateAdGroupConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AdsCreateAdGroupInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\AdsCreateAdGroupServiceUnavailableException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdGroupJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adsCreateAdGroup(string $projectId, \Voidhash\Generated\Core\Model\CreateAdGroupBodyJsonEncoding $requestBody, array $headerParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsCreateAdGroup($projectId, $requestBody, $headerParameters), $fetch);
+    }
+    /**
+     * Deletes an ad group with its ads from the platform, for good. Its numbers stay in the reports. Fails with `not_found` (`ad_group_not_found`). Fails with `conflict` (`ad_management_disabled`) while managing ads through Voidhash is off for the account, `conflict` (`ad_account_reconnect_required`) when the account's token no longer works or may not manage ads, `invalid_request` (`invalid_ad_request`) for a request that breaks a rule, where `message` says what to change, `invalid_request` (`ad_platform_rejected`) when the platform refuses it, with its own explanation in `message`, and `unavailable` (`ad_platform_unavailable`) when the platform cannot be reached or limits requests, with `Retry-After` when it says for how long; nothing was changed then. Needs `project:ads:manage` and `project:ads:read`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $adGroupId The platform's id of the ad group (Meta: ad set).
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdsDeleteAdGroupBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDeleteAdGroupUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDeleteAdGroupForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDeleteAdGroupNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDeleteAdGroupConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDeleteAdGroupInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDeleteAdGroupServiceUnavailableException
+     *
+     * @return ($fetch is 'object' ? null : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adsDeleteAdGroup(string $projectId, string $adGroupId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsDeleteAdGroup($projectId, $adGroupId), $fetch);
+    }
+    /**
      * Reads one synced ad group by the platform's id. Fails with `not_found` (`ad_group_not_found`). Needs `project:ads:read`.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $adGroupId The platform's id of the ad group (Meta: ad set).
@@ -6749,6 +7003,26 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
     public function adsGetAdGroup(string $projectId, string $adGroupId, string $fetch = self::FETCH_OBJECT)
     {
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsGetAdGroup($projectId, $adGroupId), $fetch);
+    }
+    /**
+     * Changes an ad group's name, status, budget amount, schedule, bid, or its targeting and placements, which are replaced together. A budget is changed where it is set. The answer is the object as read back from the platform. When only reading it back fails, the change was made all the same: the answer then shows what was asked for, with the delivery reason `not_read_back` and, unless it is paused or removed, the delivery status `unknown`, until the next sync. Fails with `not_found` (`ad_group_not_found`). Fails with `conflict` (`ad_management_disabled`) while managing ads through Voidhash is off for the account, `conflict` (`ad_account_reconnect_required`) when the account's token no longer works or may not manage ads, `invalid_request` (`invalid_ad_request`) for a request that breaks a rule, where `message` says what to change, `invalid_request` (`ad_platform_rejected`) when the platform refuses it, with its own explanation in `message`, and `unavailable` (`ad_platform_unavailable`) when the platform cannot be reached or limits requests, with `Retry-After` when it says for how long; nothing was changed then. Needs `project:ads:manage` and `project:ads:read`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $adGroupId The platform's id of the ad group (Meta: ad set).
+     * @param \Voidhash\Generated\Core\Model\UpdateAdGroupBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdsUpdateAdGroupBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdsUpdateAdGroupUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdsUpdateAdGroupForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdsUpdateAdGroupNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdsUpdateAdGroupConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AdsUpdateAdGroupInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\AdsUpdateAdGroupServiceUnavailableException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdGroupJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adsUpdateAdGroup(string $projectId, string $adGroupId, \Voidhash\Generated\Core\Model\UpdateAdGroupBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsUpdateAdGroup($projectId, $adGroupId, $requestBody), $fetch);
     }
     /**
      * Lists synced ads, ordered by name; `campaignId` or `adGroupId` lists those under one. Filter by `adAccountId`, `status`, `deliveryStatus`, `destination`, or `search` (the name, ignoring case, or the exact id). Fails with `invalid_request` (`ad_account_not_connected`) for a filter naming an account the project has not connected. Needs `project:ads:read`.
@@ -6778,6 +7052,47 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsListAds($projectId, $queryParameters), $fetch);
     }
     /**
+     * Creates an ad in an ad group, showing a new creative, a creative of the account or a post of a Page. A new creative's link carries the account's URL parameters unless the request gives its own. Created paused unless `status` is `on`. Sending the same request again with the same `Idempotency-Key` answers the object the first one made; without one, or with anything changed in the body, a repeat makes another. The answer is the object as read back from the platform. When only reading it back fails, the change was made all the same: the answer then shows what was asked for, with the delivery reason `not_read_back` and, unless it is paused or removed, the delivery status `unknown`, until the next sync. Fails with `not_found` (`ad_group_not_found`) and `not_found` (`creative_not_found`). Fails with `conflict` (`ad_write_outcome_unknown`) when the platform did not answer, so it may or may not have been made: look at the account's campaigns before sending anything again. Fails with `conflict` (`ad_management_disabled`) while managing ads through Voidhash is off for the account, `conflict` (`ad_account_reconnect_required`) when the account's token no longer works or may not manage ads, `invalid_request` (`invalid_ad_request`) for a request that breaks a rule, where `message` says what to change, `invalid_request` (`ad_platform_rejected`) when the platform refuses it, with its own explanation in `message`, and `unavailable` (`ad_platform_unavailable`) when the platform cannot be reached or limits requests, with `Retry-After` when it says for how long; nothing was changed then. Needs `project:ads:manage` and `project:ads:read`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param \Voidhash\Generated\Core\Model\CreateAdBodyJsonEncoding $requestBody
+     * @param array{
+     *    "idempotency-key"?: string, //Names this create, 1 to 64 letters, digits, `_` or `-`. Sending the same request again with the same key answers the object the first one made instead of making another. The key counts together with the body: the same key with anything changed in the body is another create. Send one whenever you may retry.
+     * } $headerParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdsCreateAdBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdsCreateAdUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdsCreateAdForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdsCreateAdNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdsCreateAdConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AdsCreateAdInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\AdsCreateAdServiceUnavailableException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adsCreateAd(string $projectId, \Voidhash\Generated\Core\Model\CreateAdBodyJsonEncoding $requestBody, array $headerParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsCreateAd($projectId, $requestBody, $headerParameters), $fetch);
+    }
+    /**
+     * Deletes an ad from the platform, for good. Its numbers stay in the reports. Fails with `not_found` (`ad_not_found`). Fails with `conflict` (`ad_management_disabled`) while managing ads through Voidhash is off for the account, `conflict` (`ad_account_reconnect_required`) when the account's token no longer works or may not manage ads, `invalid_request` (`invalid_ad_request`) for a request that breaks a rule, where `message` says what to change, `invalid_request` (`ad_platform_rejected`) when the platform refuses it, with its own explanation in `message`, and `unavailable` (`ad_platform_unavailable`) when the platform cannot be reached or limits requests, with `Retry-After` when it says for how long; nothing was changed then. Needs `project:ads:manage` and `project:ads:read`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $adId The platform's id of the ad.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdsDeleteAdBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDeleteAdUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDeleteAdForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDeleteAdNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDeleteAdConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDeleteAdInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDeleteAdServiceUnavailableException
+     *
+     * @return ($fetch is 'object' ? null : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adsDeleteAd(string $projectId, string $adId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsDeleteAd($projectId, $adId), $fetch);
+    }
+    /**
      * Reads one synced ad by the platform's id, with its landing URL and the tracking parameters it lacks. Fails with `not_found` (`ad_not_found`). Needs `project:ads:read`.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $adId The platform's id of the ad.
@@ -6793,6 +7108,181 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
     public function adsGetAd(string $projectId, string $adId, string $fetch = self::FETCH_OBJECT)
     {
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsGetAd($projectId, $adId), $fetch);
+    }
+    /**
+     * Changes an ad's name or status, or replaces what it shows, which the platform reviews again. The answer is the object as read back from the platform. When only reading it back fails, the change was made all the same: the answer then shows what was asked for, with the delivery reason `not_read_back` and, unless it is paused or removed, the delivery status `unknown`, until the next sync. Fails with `not_found` (`ad_not_found`). Fails with `not_found` (`creative_not_found`). Fails with `conflict` (`ad_write_outcome_unknown`) when the platform did not answer, so it may or may not have been made: look at the account's campaigns before sending anything again. Fails with `conflict` (`ad_management_disabled`) while managing ads through Voidhash is off for the account, `conflict` (`ad_account_reconnect_required`) when the account's token no longer works or may not manage ads, `invalid_request` (`invalid_ad_request`) for a request that breaks a rule, where `message` says what to change, `invalid_request` (`ad_platform_rejected`) when the platform refuses it, with its own explanation in `message`, and `unavailable` (`ad_platform_unavailable`) when the platform cannot be reached or limits requests, with `Retry-After` when it says for how long; nothing was changed then. Needs `project:ads:manage` and `project:ads:read`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $adId The platform's id of the ad.
+     * @param \Voidhash\Generated\Core\Model\UpdateAdBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdsUpdateAdBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdsUpdateAdUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdsUpdateAdForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdsUpdateAdNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdsUpdateAdConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AdsUpdateAdInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\AdsUpdateAdServiceUnavailableException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adsUpdateAd(string $projectId, string $adId, \Voidhash\Generated\Core\Model\UpdateAdBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsUpdateAd($projectId, $adId, $requestBody), $fetch);
+    }
+    /**
+     * Copies a campaign with its live ad groups and ads, all paused. Should copying fail midway, what was copied stays, paused, and the error says so. A repeat makes another copy. The answer is the object as read back from the platform. When only reading it back fails, the change was made all the same: the answer then shows what was asked for, with the delivery reason `not_read_back` and, unless it is paused or removed, the delivery status `unknown`, until the next sync. Fails with `not_found` (`campaign_not_found`). Fails with `conflict` (`ad_write_outcome_unknown`) when the platform did not answer, so it may or may not have been made: look at the account's campaigns before sending anything again. Fails with `conflict` (`ad_management_disabled`) while managing ads through Voidhash is off for the account, `conflict` (`ad_account_reconnect_required`) when the account's token no longer works or may not manage ads, `invalid_request` (`invalid_ad_request`) for a request that breaks a rule, where `message` says what to change, `invalid_request` (`ad_platform_rejected`) when the platform refuses it, with its own explanation in `message`, and `unavailable` (`ad_platform_unavailable`) when the platform cannot be reached or limits requests, with `Retry-After` when it says for how long; nothing was changed then. Needs `project:ads:manage` and `project:ads:read`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $campaignId The platform's id of the campaign.
+     * @param \Voidhash\Generated\Core\Model\DuplicateAdCampaignBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdsDuplicateCampaignBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDuplicateCampaignUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDuplicateCampaignForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDuplicateCampaignNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDuplicateCampaignConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDuplicateCampaignInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDuplicateCampaignServiceUnavailableException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdCampaignJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adsDuplicateCampaign(string $projectId, string $campaignId, \Voidhash\Generated\Core\Model\DuplicateAdCampaignBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsDuplicateCampaign($projectId, $campaignId, $requestBody), $fetch);
+    }
+    /**
+     * Reads a campaign with its ad groups and ads from the platform now, so the reads answer what is set there at this moment rather than at the last sync. Send it before deciding on a change from the current budget or status. Nothing changes on the platform, so it is safe to repeat. Fails with `not_found` (`campaign_not_found`). Fails with `conflict` (`ad_management_disabled`) while managing ads through Voidhash is off for the account, `conflict` (`ad_account_reconnect_required`) when the account's token no longer works or may not manage ads, `invalid_request` (`invalid_ad_request`) for a request that breaks a rule, where `message` says what to change, `invalid_request` (`ad_platform_rejected`) when the platform refuses it, with its own explanation in `message`, and `unavailable` (`ad_platform_unavailable`) when the platform cannot be reached or limits requests, with `Retry-After` when it says for how long; nothing was changed then. Needs `project:ads:manage` and `project:ads:read`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $campaignId The platform's id of the campaign.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdsSyncCampaignBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdsSyncCampaignUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdsSyncCampaignForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdsSyncCampaignNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdsSyncCampaignConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AdsSyncCampaignInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\AdsSyncCampaignServiceUnavailableException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdCampaignSyncJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adsSyncCampaign(string $projectId, string $campaignId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsSyncCampaign($projectId, $campaignId), $fetch);
+    }
+    /**
+     * Archives a campaign with its ad groups and ads. It stops delivering and keeps its numbers, and can afterwards only be deleted. This cannot be undone. The answer is the object as read back from the platform. When only reading it back fails, the change was made all the same: the answer then shows what was asked for, with the delivery reason `not_read_back` and, unless it is paused or removed, the delivery status `unknown`, until the next sync. Fails with `not_found` (`campaign_not_found`). Fails with `conflict` (`ad_management_disabled`) while managing ads through Voidhash is off for the account, `conflict` (`ad_account_reconnect_required`) when the account's token no longer works or may not manage ads, `invalid_request` (`invalid_ad_request`) for a request that breaks a rule, where `message` says what to change, `invalid_request` (`ad_platform_rejected`) when the platform refuses it, with its own explanation in `message`, and `unavailable` (`ad_platform_unavailable`) when the platform cannot be reached or limits requests, with `Retry-After` when it says for how long; nothing was changed then. Needs `project:ads:manage` and `project:ads:read`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $campaignId The platform's id of the campaign.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdsArchiveCampaignBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdsArchiveCampaignUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdsArchiveCampaignForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdsArchiveCampaignNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdsArchiveCampaignConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AdsArchiveCampaignInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\AdsArchiveCampaignServiceUnavailableException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdCampaignJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adsArchiveCampaign(string $projectId, string $campaignId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsArchiveCampaign($projectId, $campaignId), $fetch);
+    }
+    /**
+     * Reads, live from the platform, whom an ad group's ads reach and where they show, to change part of it: an update replaces both whole. Fails with `not_found` (`ad_group_not_found`). Fails with `conflict` (`ad_management_disabled`) while managing ads through Voidhash is off for the account, `conflict` (`ad_account_reconnect_required`) when the account's token no longer works or may not manage ads, `invalid_request` (`invalid_ad_request`) for a request that breaks a rule, where `message` says what to change, `invalid_request` (`ad_platform_rejected`) when the platform refuses it, with its own explanation in `message`, and `unavailable` (`ad_platform_unavailable`) when the platform cannot be reached or limits requests, with `Retry-After` when it says for how long; nothing was changed then. Needs `project:ads:manage` and `project:ads:read`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $adGroupId The platform's id of the ad group (Meta: ad set).
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdsGetAdGroupTargetingBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdsGetAdGroupTargetingUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdsGetAdGroupTargetingForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdsGetAdGroupTargetingNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdsGetAdGroupTargetingConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AdsGetAdGroupTargetingInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\AdsGetAdGroupTargetingServiceUnavailableException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdGroupTargetingJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adsGetAdGroupTargeting(string $projectId, string $adGroupId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsGetAdGroupTargeting($projectId, $adGroupId), $fetch);
+    }
+    /**
+     * Copies an ad group with its live ads, all paused, into its own campaign or another of the same account. A copy with its own budget fits only a campaign without one. A repeat makes another copy. The answer is the object as read back from the platform. When only reading it back fails, the change was made all the same: the answer then shows what was asked for, with the delivery reason `not_read_back` and, unless it is paused or removed, the delivery status `unknown`, until the next sync. Fails with `not_found` (`ad_group_not_found`). Fails with `not_found` (`campaign_not_found`). Fails with `conflict` (`ad_write_outcome_unknown`) when the platform did not answer, so it may or may not have been made: look at the account's campaigns before sending anything again. Fails with `conflict` (`ad_management_disabled`) while managing ads through Voidhash is off for the account, `conflict` (`ad_account_reconnect_required`) when the account's token no longer works or may not manage ads, `invalid_request` (`invalid_ad_request`) for a request that breaks a rule, where `message` says what to change, `invalid_request` (`ad_platform_rejected`) when the platform refuses it, with its own explanation in `message`, and `unavailable` (`ad_platform_unavailable`) when the platform cannot be reached or limits requests, with `Retry-After` when it says for how long; nothing was changed then. Needs `project:ads:manage` and `project:ads:read`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $adGroupId The platform's id of the ad group (Meta: ad set).
+     * @param \Voidhash\Generated\Core\Model\DuplicateAdGroupBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdsDuplicateAdGroupBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDuplicateAdGroupUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDuplicateAdGroupForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDuplicateAdGroupNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDuplicateAdGroupConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDuplicateAdGroupInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDuplicateAdGroupServiceUnavailableException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdGroupJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adsDuplicateAdGroup(string $projectId, string $adGroupId, \Voidhash\Generated\Core\Model\DuplicateAdGroupBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsDuplicateAdGroup($projectId, $adGroupId, $requestBody), $fetch);
+    }
+    /**
+     * Archives an ad group with its ads. It stops delivering and keeps its numbers, and can afterwards only be deleted. This cannot be undone. The answer is the object as read back from the platform. When only reading it back fails, the change was made all the same: the answer then shows what was asked for, with the delivery reason `not_read_back` and, unless it is paused or removed, the delivery status `unknown`, until the next sync. Fails with `not_found` (`ad_group_not_found`). Fails with `conflict` (`ad_management_disabled`) while managing ads through Voidhash is off for the account, `conflict` (`ad_account_reconnect_required`) when the account's token no longer works or may not manage ads, `invalid_request` (`invalid_ad_request`) for a request that breaks a rule, where `message` says what to change, `invalid_request` (`ad_platform_rejected`) when the platform refuses it, with its own explanation in `message`, and `unavailable` (`ad_platform_unavailable`) when the platform cannot be reached or limits requests, with `Retry-After` when it says for how long; nothing was changed then. Needs `project:ads:manage` and `project:ads:read`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $adGroupId The platform's id of the ad group (Meta: ad set).
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdsArchiveAdGroupBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdsArchiveAdGroupUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdsArchiveAdGroupForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdsArchiveAdGroupNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdsArchiveAdGroupConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AdsArchiveAdGroupInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\AdsArchiveAdGroupServiceUnavailableException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdGroupJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adsArchiveAdGroup(string $projectId, string $adGroupId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsArchiveAdGroup($projectId, $adGroupId), $fetch);
+    }
+    /**
+     * Copies an ad, paused, into its own ad group or another of the same account. A repeat makes another copy. The answer is the object as read back from the platform. When only reading it back fails, the change was made all the same: the answer then shows what was asked for, with the delivery reason `not_read_back` and, unless it is paused or removed, the delivery status `unknown`, until the next sync. Fails with `not_found` (`ad_not_found`). Fails with `not_found` (`ad_group_not_found`). Fails with `conflict` (`ad_write_outcome_unknown`) when the platform did not answer, so it may or may not have been made: look at the account's campaigns before sending anything again. Fails with `conflict` (`ad_management_disabled`) while managing ads through Voidhash is off for the account, `conflict` (`ad_account_reconnect_required`) when the account's token no longer works or may not manage ads, `invalid_request` (`invalid_ad_request`) for a request that breaks a rule, where `message` says what to change, `invalid_request` (`ad_platform_rejected`) when the platform refuses it, with its own explanation in `message`, and `unavailable` (`ad_platform_unavailable`) when the platform cannot be reached or limits requests, with `Retry-After` when it says for how long; nothing was changed then. Needs `project:ads:manage` and `project:ads:read`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $adId The platform's id of the ad.
+     * @param \Voidhash\Generated\Core\Model\DuplicateAdBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdsDuplicateAdBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDuplicateAdUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDuplicateAdForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDuplicateAdNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDuplicateAdConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDuplicateAdInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\AdsDuplicateAdServiceUnavailableException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adsDuplicateAd(string $projectId, string $adId, \Voidhash\Generated\Core\Model\DuplicateAdBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsDuplicateAd($projectId, $adId, $requestBody), $fetch);
+    }
+    /**
+     * Archives an ad. It stops delivering and keeps its numbers, and can afterwards only be deleted. This cannot be undone. The answer is the object as read back from the platform. When only reading it back fails, the change was made all the same: the answer then shows what was asked for, with the delivery reason `not_read_back` and, unless it is paused or removed, the delivery status `unknown`, until the next sync. Fails with `not_found` (`ad_not_found`). Fails with `conflict` (`ad_management_disabled`) while managing ads through Voidhash is off for the account, `conflict` (`ad_account_reconnect_required`) when the account's token no longer works or may not manage ads, `invalid_request` (`invalid_ad_request`) for a request that breaks a rule, where `message` says what to change, `invalid_request` (`ad_platform_rejected`) when the platform refuses it, with its own explanation in `message`, and `unavailable` (`ad_platform_unavailable`) when the platform cannot be reached or limits requests, with `Retry-After` when it says for how long; nothing was changed then. Needs `project:ads:manage` and `project:ads:read`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $adId The platform's id of the ad.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdsArchiveAdBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdsArchiveAdUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdsArchiveAdForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdsArchiveAdNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdsArchiveAdConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AdsArchiveAdInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\AdsArchiveAdServiceUnavailableException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adsArchiveAd(string $projectId, string $adId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsArchiveAd($projectId, $adId), $fetch);
     }
     /**
      * Shows one image of a synced creative, by the platform's id, as a model can look at it: an image, a video's poster frame, or the platform's small thumbnail when nothing larger was synced, upright, at most 1568 pixels on its longest side, as base64 JPEG. `media` picks which of its images and videos, from 0. It is fetched from the platform's CDN at the link the last sync stored. Fails with `not_found` (`creative_not_found`), `not_found` (`creative_image_not_found`) when no link to the image was synced or it is hosted outside the platform, `invalid_request` (`media_out_of_range` or `image_unreadable`), `invalid_request` (`image_too_large`) for an image over 30 MB, `unavailable` (`creative_image_expired`) when the platform no longer serves the link, which a later sync renews, and `unavailable` (`creative_image_unavailable`). Needs `project:ads:read`.
@@ -6900,7 +7390,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsReportCohorts($projectId, $requestBody), $fetch);
     }
     /**
-     * What changed in the project's ads over a period of up to 7 days, as the hourly syncs found it: decisions (objects created, turned on, paused or removed, and budget and bid strategy changes) with their values before and after; what each campaign, ad group or ad delivered between syncs, normally per hour; and the platform's revisions of days that had already ended, mostly conversions attributed late. Everything is as the platform reports it, in each ad account's currency (minor units) and time zone. History starts when Voidhash began keeping it (`historySince`). The most recent 2,000 deliveries and revisions are kept, with a `too_many_objects` warning when there were more. Safe to repeat. Fails with `invalid_request` (`invalid_report`) for a period it cannot report on. Needs `project:ads:read`.
+     * What changed in the project's ads over a period of up to 7 days, as the hourly syncs and the changes made through Voidhash show it: decisions (objects created, turned on, paused or removed, and budget and bid strategy changes) with their values before and after and who made them when that was through Voidhash and recorded; what each campaign, ad group or ad delivered between syncs, normally per hour; and the platform's revisions of days that had already ended, mostly conversions attributed late. Everything is as the platform reports it, in each ad account's currency (minor units) and time zone. History starts when Voidhash began keeping it (`historySince`). The most recent 2,000 deliveries and revisions are kept, with a `too_many_objects` warning when there were more. Safe to repeat. Fails with `invalid_request` (`invalid_report`) for a period it cannot report on. Needs `project:ads:read`.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param \Voidhash\Generated\Core\Model\AdsChangesReportBodyJsonEncoding $requestBody
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)

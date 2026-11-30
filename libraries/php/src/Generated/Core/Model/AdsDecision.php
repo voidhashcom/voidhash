@@ -31,6 +31,12 @@ class AdsDecision
      */
     protected $detectedAt;
     /**
+     * Who made it through Voidhash: `user:<id>` for a person, `bot:<key>` for a project's bot, such as `bot:ad_manager`, or `key:<id>` for a secret key; null when it was made outside Voidhash, or through it but not recorded, such as a change whose answer was lost or that could not be read back, which a later sync found.
+     *
+     * @var string|null
+     */
+    protected $madeBy;
+    /**
      * The connected ad account of the object, `ad_acct_...`.
      *
      * @var string
@@ -148,6 +154,28 @@ class AdsDecision
     {
         $this->initialized['detectedAt'] = true;
         $this->detectedAt = $detectedAt;
+        return $this;
+    }
+    /**
+     * Who made it through Voidhash: `user:<id>` for a person, `bot:<key>` for a project's bot, such as `bot:ad_manager`, or `key:<id>` for a secret key; null when it was made outside Voidhash, or through it but not recorded, such as a change whose answer was lost or that could not be read back, which a later sync found.
+     *
+     * @return string|null
+     */
+    public function getMadeBy(): ?string
+    {
+        return $this->madeBy;
+    }
+    /**
+     * Who made it through Voidhash: `user:<id>` for a person, `bot:<key>` for a project's bot, such as `bot:ad_manager`, or `key:<id>` for a secret key; null when it was made outside Voidhash, or through it but not recorded, such as a change whose answer was lost or that could not be read back, which a later sync found.
+     *
+     * @param string|null $madeBy
+     *
+     * @return self
+     */
+    public function setMadeBy(?string $madeBy): self
+    {
+        $this->initialized['madeBy'] = true;
+        $this->madeBy = $madeBy;
         return $this;
     }
     /**

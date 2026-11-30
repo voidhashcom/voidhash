@@ -50,7 +50,7 @@ Analytics and ads:
   events, event            The events your apps send: list, watch and choose which are stored.
   insights, insight        Revenue, subscription, trial and churn metrics.
   analytics                Acquisition, cohorts, tracking health, charts and alerts.
-  ads, ad                  Paid acquisition: ad accounts, campaigns, reports and what needs
+  ads, ad                  Paid acquisition: ad accounts, campaigns, ads, reports and what needs
                            attention.
 
 Your backend:

@@ -222,6 +222,14 @@ const (
 	AcquisitionSignupSurfaceSurfaceWeb     AcquisitionSignupSurfaceSurface = "web"
 )
 
+// Defines values for AdBidStrategyInput.
+const (
+	AdBidStrategyInputBidCap     AdBidStrategyInput = "bid_cap"
+	AdBidStrategyInputCostCap    AdBidStrategyInput = "cost_cap"
+	AdBidStrategyInputLowestCost AdBidStrategyInput = "lowest_cost"
+	AdBidStrategyInputMinRoas    AdBidStrategyInput = "min_roas"
+)
+
 // Defines values for AdBudgetLevel.
 const (
 	AdBudgetLevelAdGroup  AdBudgetLevel = "ad_group"
@@ -232,6 +240,32 @@ const (
 const (
 	AdBudgetPeriodDaily    AdBudgetPeriod = "daily"
 	AdBudgetPeriodLifetime AdBudgetPeriod = "lifetime"
+)
+
+// Defines values for AdBudgetPeriodInput.
+const (
+	AdBudgetPeriodInputDaily    AdBudgetPeriodInput = "daily"
+	AdBudgetPeriodInputLifetime AdBudgetPeriodInput = "lifetime"
+)
+
+// Defines values for AdCallToAction.
+const (
+	AdCallToActionApplyNow   AdCallToAction = "apply_now"
+	AdCallToActionBookNow    AdCallToAction = "book_now"
+	AdCallToActionBuyNow     AdCallToAction = "buy_now"
+	AdCallToActionContactUs  AdCallToAction = "contact_us"
+	AdCallToActionDownload   AdCallToAction = "download"
+	AdCallToActionGetOffer   AdCallToAction = "get_offer"
+	AdCallToActionInstallApp AdCallToAction = "install_app"
+	AdCallToActionLearnMore  AdCallToAction = "learn_more"
+	AdCallToActionNoButton   AdCallToAction = "no_button"
+	AdCallToActionOrderNow   AdCallToAction = "order_now"
+	AdCallToActionPlayGame   AdCallToAction = "play_game"
+	AdCallToActionShopNow    AdCallToAction = "shop_now"
+	AdCallToActionSignUp     AdCallToAction = "sign_up"
+	AdCallToActionSubscribe  AdCallToAction = "subscribe"
+	AdCallToActionUseApp     AdCallToAction = "use_app"
+	AdCallToActionWatchMore  AdCallToAction = "watch_more"
 )
 
 // Defines values for AdCampaignJsonEncodingBidStrategy.
@@ -253,6 +287,19 @@ const (
 	AdCampaignJsonEncodingObjectiveOther        AdCampaignJsonEncodingObjective = "other"
 	AdCampaignJsonEncodingObjectiveSales        AdCampaignJsonEncodingObjective = "sales"
 	AdCampaignJsonEncodingObjectiveTraffic      AdCampaignJsonEncodingObjective = "traffic"
+)
+
+// Defines values for AdConversionLocation.
+const (
+	AdConversionLocationApp     AdConversionLocation = "app"
+	AdConversionLocationWebsite AdConversionLocation = "website"
+)
+
+// Defines values for AdCreativeInputKind.
+const (
+	AdCreativeInputKindExisting AdCreativeInputKind = "existing"
+	AdCreativeInputKindNew      AdCreativeInputKind = "new"
+	AdCreativeInputKindPagePost AdCreativeInputKind = "page_post"
 )
 
 // Defines values for AdCreativePreviewJsonEncodingSource.
@@ -281,6 +328,7 @@ const (
 	AdDeliveryStatusPaused          AdDeliveryStatus = "paused"
 	AdDeliveryStatusRejected        AdDeliveryStatus = "rejected"
 	AdDeliveryStatusScheduled       AdDeliveryStatus = "scheduled"
+	AdDeliveryStatusUnknown         AdDeliveryStatus = "unknown"
 )
 
 // Defines values for AdDestination.
@@ -289,6 +337,12 @@ const (
 	AdDestinationMixed    AdDestination = "mixed"
 	AdDestinationWebToApp AdDestination = "web_to_app"
 	AdDestinationWebsite  AdDestination = "website"
+)
+
+// Defines values for AdGender.
+const (
+	AdGenderFemale AdGender = "female"
+	AdGenderMale   AdGender = "male"
 )
 
 // Defines values for AdGroupJsonEncodingBidStrategy.
@@ -320,9 +374,52 @@ const (
 	AdGroupJsonEncodingOptimizationEventViewContent          AdGroupJsonEncodingOptimizationEvent = "view_content"
 )
 
+// Defines values for AdObjectiveInput.
+const (
+	AdObjectiveInputAppPromotion AdObjectiveInput = "app_promotion"
+	AdObjectiveInputAwareness    AdObjectiveInput = "awareness"
+	AdObjectiveInputEngagement   AdObjectiveInput = "engagement"
+	AdObjectiveInputLeads        AdObjectiveInput = "leads"
+	AdObjectiveInputSales        AdObjectiveInput = "sales"
+	AdObjectiveInputTraffic      AdObjectiveInput = "traffic"
+)
+
+// Defines values for AdOptimizationEventInput.
+const (
+	AdOptimizationEventInputAddToCart            AdOptimizationEventInput = "add_to_cart"
+	AdOptimizationEventInputAppInstall           AdOptimizationEventInput = "app_install"
+	AdOptimizationEventInputCompleteRegistration AdOptimizationEventInput = "complete_registration"
+	AdOptimizationEventInputImpressions          AdOptimizationEventInput = "impressions"
+	AdOptimizationEventInputInitiateCheckout     AdOptimizationEventInput = "initiate_checkout"
+	AdOptimizationEventInputLandingPageView      AdOptimizationEventInput = "landing_page_view"
+	AdOptimizationEventInputLead                 AdOptimizationEventInput = "lead"
+	AdOptimizationEventInputLinkClick            AdOptimizationEventInput = "link_click"
+	AdOptimizationEventInputPurchase             AdOptimizationEventInput = "purchase"
+	AdOptimizationEventInputReach                AdOptimizationEventInput = "reach"
+	AdOptimizationEventInputStartTrial           AdOptimizationEventInput = "start_trial"
+	AdOptimizationEventInputSubscribe            AdOptimizationEventInput = "subscribe"
+	AdOptimizationEventInputThruplay             AdOptimizationEventInput = "thruplay"
+	AdOptimizationEventInputViewContent          AdOptimizationEventInput = "view_content"
+)
+
+// Defines values for AdPlacementsKind.
+const (
+	AdPlacementsKindAutomatic AdPlacementsKind = "automatic"
+	AdPlacementsKindSelected  AdPlacementsKind = "selected"
+)
+
 // Defines values for AdPlatform.
 const (
 	Meta AdPlatform = "meta"
+)
+
+// Defines values for AdPublisherPlatform.
+const (
+	AdPublisherPlatformAudienceNetwork AdPublisherPlatform = "audience_network"
+	AdPublisherPlatformFacebook        AdPublisherPlatform = "facebook"
+	AdPublisherPlatformInstagram       AdPublisherPlatform = "instagram"
+	AdPublisherPlatformMessenger       AdPublisherPlatform = "messenger"
+	AdPublisherPlatformThreads         AdPublisherPlatform = "threads"
 )
 
 // Defines values for AdStatus.
@@ -330,6 +427,12 @@ const (
 	AdStatusOn      AdStatus = "on"
 	AdStatusPaused  AdStatus = "paused"
 	AdStatusRemoved AdStatus = "removed"
+)
+
+// Defines values for AdStatusInput.
+const (
+	AdStatusInputOn     AdStatusInput = "on"
+	AdStatusInputPaused AdStatusInput = "paused"
 )
 
 // Defines values for AdSyncStatus.
@@ -4856,6 +4959,12 @@ type AcquisitionSignupSurface struct {
 // AcquisitionSignupSurfaceSurface The surface people signed up on: `web`, `ios`, `android` or `unknown`.
 type AcquisitionSignupSurfaceSurface string
 
+// ActivateAdManagementBodyJsonEncoding defines model for ActivateAdManagementBodyJsonEncoding.
+type ActivateAdManagementBodyJsonEncoding struct {
+	// DailyBudgetLimit The most any one daily budget may be set to through Voidhash, a positive whole number of minor units of the account's currency.
+	DailyBudgetLimit int `json:"dailyBudgetLimit"`
+}
+
 // ActivityJsonEncoding defines model for ActivityJsonEncoding.
 type ActivityJsonEncoding struct {
 	Actor       string                 `json:"actor"`
@@ -4883,6 +4992,9 @@ type AdAccountJsonEncoding struct {
 
 	// Id The connected account's id in Voidhash, `ad_acct_...`.
 	Id string `json:"id"`
+
+	// IsManagementEnabled Whether its campaigns, ad groups and ads can be created and changed through Voidhash; someone turns it on in its management settings.
+	IsManagementEnabled bool `json:"isManagementEnabled"`
 
 	// LastSyncError Why the last sync failed; cleared by a successful sync.
 	LastSyncError *string `json:"lastSyncError"`
@@ -4936,6 +5048,18 @@ type AdAmount struct {
 	Currency string `json:"currency"`
 }
 
+// AdAttributionWindow How long after a click or a view the platform credits conversions to an ad.
+type AdAttributionWindow struct {
+	// ClickDays Days after a click a conversion is credited to it: 1 or 7.
+	ClickDays int `json:"clickDays"`
+
+	// ViewDays Days after a view a conversion is credited to it: 0 or 1.
+	ViewDays int `json:"viewDays"`
+}
+
+// AdBidStrategyInput How the platform bids: `lowest_cost`, `cost_cap` and `bid_cap` (which need an ad group's `bidAmount`) or `min_roas` (which needs its `minRoas`).
+type AdBidStrategyInput string
+
 // AdBudget The budget that funds an object: its own, or the one of the parent it shares.
 type AdBudget struct {
 	// Amount The budget, in minor units of `currency`.
@@ -4957,6 +5081,21 @@ type AdBudgetLevel string
 // AdBudgetPeriod `daily` for a budget per day, `lifetime` for one over the whole schedule.
 type AdBudgetPeriod string
 
+// AdBudgetInput A budget, spent each day or over the object's whole schedule.
+type AdBudgetInput struct {
+	// Amount The budget, a positive whole number of minor units of the ad account's currency: 5000 for 50.00 USD.
+	Amount int `json:"amount"`
+
+	// Period `daily` for a budget per day, `lifetime` for one over the whole schedule.
+	Period AdBudgetPeriodInput `json:"period"`
+}
+
+// AdBudgetPeriodInput `daily` for a budget per day, `lifetime` for one over the whole schedule.
+type AdBudgetPeriodInput string
+
+// AdCallToAction The button an ad shows.
+type AdCallToAction string
+
 // AdCampaignJsonEncoding defines model for AdCampaignJsonEncoding.
 type AdCampaignJsonEncoding struct {
 	// AdAccountId The connected ad account it belongs to, `ad_acct_...`.
@@ -4974,7 +5113,7 @@ type AdCampaignJsonEncoding struct {
 	// DeliveryReasons Why it delivers the way it does, blocking reasons first; empty when nothing holds it back.
 	DeliveryReasons Arrays5 `json:"deliveryReasons"`
 
-	// DeliveryStatus Whether an object delivers: `delivering`; `learning` or `learning_limited` (running, still learning or unable to finish learning); `not_delivering` (on, but stopped by an issue, or none of its children deliver); `in_review` or `rejected` (the platform's ad review); `paused`; `off_by_parent` (on, but a parent is off); `scheduled` or `ended` (before its start or after its end, removed objects included); `account_issue` (the ad account cannot deliver).
+	// DeliveryStatus Whether an object delivers: `delivering`; `learning` or `learning_limited` (running, still learning or unable to finish learning); `not_delivering` (on, but stopped by an issue, or none of its children deliver); `in_review` or `rejected` (the platform's ad review); `paused`; `off_by_parent` (on, but a parent is off); `scheduled` or `ended` (before its start or after its end, removed objects included); `account_issue` (the ad account cannot deliver); `unknown` (only in the answer to a change that was made but could not be read back, see the reason `not_read_back`).
 	DeliveryStatus AdDeliveryStatus `json:"deliveryStatus"`
 
 	// Destination Where ads send people: `website`; `app_store`; `web_to_app`, a website landing page under one of the project's web-to-app prefixes; or `mixed` for a campaign or ad group whose ads go to different places.
@@ -5023,6 +5162,80 @@ type AdCampaignJsonEncodingBidStrategy string
 // AdCampaignJsonEncodingObjective What the campaign is set to achieve: `awareness`, `traffic`, `engagement`, `leads`, `app_promotion`, `sales`, or `other`; null when the platform reports none.
 type AdCampaignJsonEncodingObjective string
 
+// AdCampaignSyncJsonEncoding defines model for AdCampaignSyncJsonEncoding.
+type AdCampaignSyncJsonEncoding struct {
+	Campaign AdCampaignJsonEncoding `json:"campaign"`
+
+	// IsBudgetSharingEnabled Whether each ad group may also spend up to 20% of the others' daily budgets (Meta's ad set budget sharing), so a daily budget's ceiling is 20% higher. Campaigns made through Voidhash have it off. Null when the platform does not say.
+	IsBudgetSharingEnabled *bool `json:"isBudgetSharingEnabled"`
+}
+
+// AdConversionApp The app whose installs or events an ad group counts.
+type AdConversionApp struct {
+	// ApplicationId The app's id on the platform (Meta: the Facebook app id).
+	ApplicationId string `json:"applicationId"`
+
+	// StoreUrl The app's App Store or Google Play page.
+	StoreUrl string `json:"storeUrl"`
+}
+
+// AdConversionLocation Where an ad group's conversions happen: on a `website` or in an `app`.
+type AdConversionLocation string
+
+// AdCreativeInput What an ad shows.
+type AdCreativeInput struct {
+	// CallToAction The button an ad shows.
+	CallToAction *AdCallToAction `json:"callToAction,omitempty"`
+
+	// CreativeId For `existing`: a synced creative of the same ad account, by the platform's id.
+	CreativeId *string `json:"creativeId"`
+
+	// Descriptions For `new`: up to 5 descriptions, different ones; the platform shows the combinations that perform best.
+	Descriptions *[]string `json:"descriptions"`
+
+	// DisplayLink For `new`: the link shown instead of the landing page's domain.
+	DisplayLink *string `json:"displayLink"`
+
+	// HasEnhancements For `new`: whether the platform may change the creative on its own (Meta's Advantage+ creative). False unless given.
+	HasEnhancements *bool `json:"hasEnhancements"`
+
+	// Headlines For `new`, required: 1 to 5 headlines, different ones; the platform shows the combinations that perform best.
+	Headlines *[]string `json:"headlines"`
+
+	// ImageHash For `new`, required: the image shown, by the `id` that registering it answered. With `videoId`, the video's thumbnail.
+	ImageHash *string `json:"imageHash"`
+
+	// InstagramAccountId For `new`: the Instagram account the ad runs as; the account's default unless given.
+	InstagramAccountId *string `json:"instagramAccountId"`
+
+	// Kind `new` makes a creative from the fields below, `existing` shows the creative `creativeId`, and `page_post` the post `postId` of a Page.
+	Kind AdCreativeInputKind `json:"kind"`
+
+	// LinkUrl For `new`, required: the full web address the ad sends people to.
+	LinkUrl *string `json:"linkUrl"`
+
+	// Name For `new`: the creative's name; the ad's unless given.
+	Name *string `json:"name"`
+
+	// PageId For `new`: the Facebook Page the ad runs as; the account's default unless given.
+	PageId *string `json:"pageId"`
+
+	// PostId For `page_post`: the post, as `{page id}_{post id}`.
+	PostId *string `json:"postId"`
+
+	// PrimaryTexts For `new`, required: 1 to 5 primary texts, different ones; the platform shows the combinations that perform best.
+	PrimaryTexts *[]string `json:"primaryTexts"`
+
+	// UrlParameters For `new`: the URL parameters added to the link; the account's defaults unless given. Without `campaign_id`, `adset_id` and `ad_id`, Voidhash cannot tie people to the ad.
+	UrlParameters *string `json:"urlParameters"`
+
+	// VideoId For `new`: a video already in the ad account, by the platform's id, shown instead of the image, which is then its thumbnail.
+	VideoId *string `json:"videoId"`
+}
+
+// AdCreativeInputKind `new` makes a creative from the fields below, `existing` shows the creative `creativeId`, and `page_post` the post `postId` of a Page.
+type AdCreativeInputKind string
+
 // AdCreativePreviewJsonEncoding defines model for AdCreativePreviewJsonEncoding.
 type AdCreativePreviewJsonEncoding struct {
 	// Image A copy of an image small enough for a model to look at: upright, at most 1568 pixels on its longest side, and a JPEG on white.
@@ -5043,10 +5256,10 @@ type AdCreativePreviewJsonEncodingSource string
 
 // AdDeliveryReason One reason an object delivers less (`limiting`) or not at all (`blocking`).
 type AdDeliveryReason struct {
-	// Code Voidhash's code for the reason, such as `learning_limited` or `rejected`.
+	// Code Voidhash's code for the reason, such as `learning_limited` or `rejected`. `not_read_back` is in the answer to a change that was made, but that could not be read back from the platform yet: the object shows what was asked for, and the next sync reads the rest. Do not send the change again.
 	Code string `json:"code"`
 
-	// Message The platform's own text.
+	// Message The platform's own text, or Voidhash's for `not_read_back`.
 	Message string `json:"message"`
 
 	// Severity `blocking` when it stops delivery, `limiting` when it only reduces it.
@@ -5056,11 +5269,14 @@ type AdDeliveryReason struct {
 // AdDeliveryReasonSeverity `blocking` when it stops delivery, `limiting` when it only reduces it.
 type AdDeliveryReasonSeverity string
 
-// AdDeliveryStatus Whether an object delivers: `delivering`; `learning` or `learning_limited` (running, still learning or unable to finish learning); `not_delivering` (on, but stopped by an issue, or none of its children deliver); `in_review` or `rejected` (the platform's ad review); `paused`; `off_by_parent` (on, but a parent is off); `scheduled` or `ended` (before its start or after its end, removed objects included); `account_issue` (the ad account cannot deliver).
+// AdDeliveryStatus Whether an object delivers: `delivering`; `learning` or `learning_limited` (running, still learning or unable to finish learning); `not_delivering` (on, but stopped by an issue, or none of its children deliver); `in_review` or `rejected` (the platform's ad review); `paused`; `off_by_parent` (on, but a parent is off); `scheduled` or `ended` (before its start or after its end, removed objects included); `account_issue` (the ad account cannot deliver); `unknown` (only in the answer to a change that was made but could not be read back, see the reason `not_read_back`).
 type AdDeliveryStatus string
 
 // AdDestination Where ads send people: `website`; `app_store`; `web_to_app`, a website landing page under one of the project's web-to-app prefixes; or `mixed` for a campaign or ad group whose ads go to different places.
 type AdDestination string
+
+// AdGender A gender ads are shown to.
+type AdGender string
 
 // AdGroupJsonEncoding defines model for AdGroupJsonEncoding.
 type AdGroupJsonEncoding struct {
@@ -5085,7 +5301,7 @@ type AdGroupJsonEncoding struct {
 	// DeliveryReasons Why it delivers the way it does, blocking reasons first; empty when nothing holds it back.
 	DeliveryReasons Arrays5 `json:"deliveryReasons"`
 
-	// DeliveryStatus Whether an object delivers: `delivering`; `learning` or `learning_limited` (running, still learning or unable to finish learning); `not_delivering` (on, but stopped by an issue, or none of its children deliver); `in_review` or `rejected` (the platform's ad review); `paused`; `off_by_parent` (on, but a parent is off); `scheduled` or `ended` (before its start or after its end, removed objects included); `account_issue` (the ad account cannot deliver).
+	// DeliveryStatus Whether an object delivers: `delivering`; `learning` or `learning_limited` (running, still learning or unable to finish learning); `not_delivering` (on, but stopped by an issue, or none of its children deliver); `in_review` or `rejected` (the platform's ad review); `paused`; `off_by_parent` (on, but a parent is off); `scheduled` or `ended` (before its start or after its end, removed objects included); `account_issue` (the ad account cannot deliver); `unknown` (only in the answer to a change that was made but could not be read back, see the reason `not_read_back`).
 	DeliveryStatus AdDeliveryStatus `json:"deliveryStatus"`
 
 	// Destination Where ads send people: `website`; `app_store`; `web_to_app`, a website landing page under one of the project's web-to-app prefixes; or `mixed` for a campaign or ad group whose ads go to different places.
@@ -5143,6 +5359,33 @@ type AdGroupJsonEncodingBidStrategy string
 // AdGroupJsonEncodingOptimizationEvent The event the platform optimizes delivery for, which is also what it counts as a result, such as `purchase` or `app_install`; null when it reports none.
 type AdGroupJsonEncodingOptimizationEvent string
 
+// AdGroupTargetingJsonEncoding defines model for AdGroupTargetingJsonEncoding.
+type AdGroupTargetingJsonEncoding struct {
+	// AdGroupId The ad group's id on the platform.
+	AdGroupId string `json:"adGroupId"`
+
+	// Placements Where an ad group's ads show.
+	Placements AdPlacements `json:"placements"`
+
+	// Targeting Whom an ad group's ads reach.
+	Targeting AdTargeting `json:"targeting"`
+
+	// UnsupportedSettings Targeting the ad group has that cannot be set through Voidhash, such as interests or cities, by the platform's names. Replacing its targeting would drop them, so change such an ad group on the platform.
+	UnsupportedSettings []string `json:"unsupportedSettings"`
+}
+
+// AdImageJsonEncoding defines model for AdImageJsonEncoding.
+type AdImageJsonEncoding struct {
+	// AdAccountId The ad account it is registered with, `ad_acct_...`.
+	AdAccountId string `json:"adAccountId"`
+
+	// Id The platform's hash of the image, what a new creative takes as `imageHash`. The same image always has the same.
+	Id string `json:"id"`
+
+	// Url Where the platform serves it; null when the platform does not say.
+	Url *string `json:"url"`
+}
+
 // AdJsonEncoding defines model for AdJsonEncoding.
 type AdJsonEncoding struct {
 	// AdAccountId The connected ad account it belongs to, `ad_acct_...`.
@@ -5166,7 +5409,7 @@ type AdJsonEncoding struct {
 	// DeliveryReasons Why it delivers the way it does, blocking reasons first; empty when nothing holds it back.
 	DeliveryReasons Arrays5 `json:"deliveryReasons"`
 
-	// DeliveryStatus Whether an object delivers: `delivering`; `learning` or `learning_limited` (running, still learning or unable to finish learning); `not_delivering` (on, but stopped by an issue, or none of its children deliver); `in_review` or `rejected` (the platform's ad review); `paused`; `off_by_parent` (on, but a parent is off); `scheduled` or `ended` (before its start or after its end, removed objects included); `account_issue` (the ad account cannot deliver).
+	// DeliveryStatus Whether an object delivers: `delivering`; `learning` or `learning_limited` (running, still learning or unable to finish learning); `not_delivering` (on, but stopped by an issue, or none of its children deliver); `in_review` or `rejected` (the platform's ad review); `paused`; `off_by_parent` (on, but a parent is off); `scheduled` or `ended` (before its start or after its end, removed objects included); `account_issue` (the ad account cannot deliver); `unknown` (only in the answer to a change that was made but could not be read back, see the reason `not_read_back`).
 	DeliveryStatus AdDeliveryStatus `json:"deliveryStatus"`
 
 	// Destination Where ads send people: `website`; `app_store`; `web_to_app`, a website landing page under one of the project's web-to-app prefixes; or `mixed` for a campaign or ad group whose ads go to different places.
@@ -5212,8 +5455,143 @@ type AdJsonEncoding struct {
 	UrlParameters *string `json:"urlParameters"`
 }
 
+// AdManagementAudience A custom audience of the account, to target or leave out.
+type AdManagementAudience struct {
+	// ApproximateSize The platform's estimate of how many people it reaches, as a range; null when it gives none.
+	ApproximateSize *struct {
+		// Lower The lower end of the estimate.
+		Lower int `json:"lower"`
+
+		// Upper The upper end of the estimate.
+		Upper int `json:"upper"`
+	} `json:"approximateSize"`
+
+	// Id The audience's id.
+	Id string `json:"id"`
+
+	// Kind The platform's kind of audience, such as `custom` (a customer list), `website` or `lookalike`; null when it gives none.
+	Kind *string `json:"kind"`
+
+	// Name Its name on the platform; null when the platform gives none.
+	Name *string `json:"name"`
+}
+
+// AdManagementDataset A dataset (Meta pixel) conversions can be counted with.
+type AdManagementDataset struct {
+	// Id The dataset's id.
+	Id string `json:"id"`
+
+	// Name Its name on the platform; null when the platform gives none.
+	Name *string `json:"name"`
+}
+
+// AdManagementInstagramAccount An Instagram account the account may run ads as.
+type AdManagementInstagramAccount struct {
+	// Id The Instagram account's id.
+	Id string `json:"id"`
+
+	// Username Its username, without the @; null when the platform gives none.
+	Username *string `json:"username"`
+}
+
+// AdManagementOptionsJsonEncoding defines model for AdManagementOptionsJsonEncoding.
+type AdManagementOptionsJsonEncoding struct {
+	// Currency ISO 4217 code of the account, which every amount is in.
+	Currency string `json:"currency"`
+
+	// CustomAudiences The account's custom audiences.
+	CustomAudiences []AdManagementAudience `json:"customAudiences"`
+
+	// Datasets Datasets (Meta pixels) conversions can be counted with.
+	Datasets []AdManagementDataset `json:"datasets"`
+
+	// InstagramAccounts Instagram accounts the account may run ads as.
+	InstagramAccounts []AdManagementInstagramAccount `json:"instagramAccounts"`
+
+	// MinimumDailyBudget The smallest daily budget the platform takes for the account, in minor units of `currency`; null when it does not say.
+	MinimumDailyBudget *int `json:"minimumDailyBudget"`
+
+	// Pages Facebook Pages the account may run ads as.
+	Pages []AdManagementPage `json:"pages"`
+
+	// PlatformDsaDefaults The EU transparency names the platform itself fills in when neither Voidhash's settings nor a request gives any.
+	PlatformDsaDefaults struct {
+		// Beneficiary Who benefits from the ads, as the account has it; null when it has none.
+		Beneficiary *string `json:"beneficiary"`
+
+		// Payor Who pays for the ads, as the account has it; null when it has none.
+		Payor *string `json:"payor"`
+	} `json:"platformDsaDefaults"`
+}
+
+// AdManagementPage A Facebook Page the account may run ads as.
+type AdManagementPage struct {
+	// Id The Page's id.
+	Id string `json:"id"`
+
+	// Name Its name on the platform; null when the platform gives none.
+	Name *string `json:"name"`
+}
+
+// AdManagementSettingsJsonEncoding defines model for AdManagementSettingsJsonEncoding.
+type AdManagementSettingsJsonEncoding struct {
+	// AdAccountId The connected ad account the settings are for, `ad_acct_...`.
+	AdAccountId string `json:"adAccountId"`
+
+	// Currency ISO 4217 code of the account, which every amount of its ads is in.
+	Currency string `json:"currency"`
+
+	// DailyBudgetLimit The most any one daily budget, or a lifetime budget's average per day left of its schedule, may be, in minor units of `currency`. It catches an amount entered a hundred times too large. Always set while managing is on; null when none was ever set.
+	DailyBudgetLimit *int `json:"dailyBudgetLimit"`
+
+	// DatasetId The dataset (Meta pixel) new ad groups count website conversions with unless a request names another; null without a default.
+	DatasetId *string `json:"datasetId"`
+
+	// DsaBeneficiary Who benefits from ads shown in the EU, as the Digital Services Act asks; null to leave it to the platform's own default.
+	DsaBeneficiary *string `json:"dsaBeneficiary"`
+
+	// DsaPayor Who pays for ads shown in the EU, as the Digital Services Act asks; null to leave it to the platform's own default.
+	DsaPayor *string `json:"dsaPayor"`
+
+	// EnabledAt When managing was turned on, as an ISO 8601 timestamp; null while it is off.
+	EnabledAt *string `json:"enabledAt"`
+
+	// InstagramAccountId The Instagram account new ads run as unless a request names another; null without a default.
+	InstagramAccountId *string `json:"instagramAccountId"`
+
+	// IsEnabled Whether campaigns, ad groups and ads of the account can be created and changed through Voidhash. Off until someone turns it on.
+	IsEnabled bool `json:"isEnabled"`
+
+	// PageId The Facebook Page new ads run as unless a request names another; null without a default.
+	PageId *string `json:"pageId"`
+
+	// UrlParameters The URL parameters added to new ads' links unless a request gives its own. Voidhash's defaults carry the tracking its attribution reads.
+	UrlParameters string `json:"urlParameters"`
+}
+
+// AdObjectiveInput What a new campaign is to achieve: `awareness`, `traffic`, `engagement`, `leads`, `app_promotion` or `sales`.
+type AdObjectiveInput string
+
+// AdOptimizationEventInput The event a new ad group optimizes delivery for. Conversions (`purchase`, `subscribe`, `start_trial`, `complete_registration`, `lead`, `add_to_cart`, `initiate_checkout`, `view_content`) are counted on a website or in an app, `app_install` in an app.
+type AdOptimizationEventInput string
+
+// AdPlacements Where an ad group's ads show.
+type AdPlacements struct {
+	// Kind `automatic` lets the platform choose where ads show; `selected` shows them only on `publisherPlatforms`.
+	Kind AdPlacementsKind `json:"kind"`
+
+	// PublisherPlatforms The platforms ads show on, at least one, when `kind` is `selected`.
+	PublisherPlatforms *[]AdPublisherPlatform `json:"publisherPlatforms"`
+}
+
+// AdPlacementsKind `automatic` lets the platform choose where ads show; `selected` shows them only on `publisherPlatforms`.
+type AdPlacementsKind string
+
 // AdPlatform The ad platform: `meta` (Facebook and Instagram ads), the only one today.
 type AdPlatform string
+
+// AdPublisherPlatform A platform ads show on.
+type AdPublisherPlatform string
 
 // AdSettingsJsonEncoding defines model for AdSettingsJsonEncoding.
 type AdSettingsJsonEncoding struct {
@@ -5227,8 +5605,35 @@ type AdSettingsJsonEncoding struct {
 // AdStatus What the advertiser set on the platform: `on`, `paused` or `removed`.
 type AdStatus string
 
+// AdStatusInput What an object can be set to; archiving or deleting it removes it.
+type AdStatusInput string
+
 // AdSyncStatus How the account's sync stands: `pending` until the first sync finishes, `ok` after a successful one, `error` when the last sync failed and is retried, `stopped` when the token was revoked or lost access and the account must be connected again.
 type AdSyncStatus string
+
+// AdTargeting Whom an ad group's ads reach.
+type AdTargeting struct {
+	// AgeMax The oldest age reached, up to 65, where 65 means 65 and older; 65 unless given.
+	AgeMax *int `json:"ageMax"`
+
+	// AgeMin The youngest age reached, from 18; 18 unless given.
+	AgeMin *int `json:"ageMin"`
+
+	// Countries ISO 3166 country codes in capitals, such as `CZ`; at least one.
+	Countries []string `json:"countries"`
+
+	// CustomAudienceIds Custom audiences reached, by the platform's ids.
+	CustomAudienceIds *[]string `json:"customAudienceIds"`
+
+	// ExcludedCustomAudienceIds Custom audiences left out, by the platform's ids.
+	ExcludedCustomAudienceIds *[]string `json:"excludedCustomAudienceIds"`
+
+	// Genders Genders reached; everyone when empty or left out.
+	Genders *[]AdGender `json:"genders"`
+
+	// IsAudienceExpansionEnabled Whether the platform may reach people beyond the ages and audiences given when it expects better results there (Meta's Advantage+ audience). True unless given; people left out stay left out.
+	IsAudienceExpansionEnabled *bool `json:"isAudienceExpansionEnabled"`
+}
 
 // AddAnalyticsCohortPeopleBodyJsonEncoding defines model for AddAnalyticsCohortPeopleBodyJsonEncoding.
 type AddAnalyticsCohortPeopleBodyJsonEncoding struct {
@@ -5536,7 +5941,7 @@ type AdsCreativeRow struct {
 	// Ctr Link clicks per impression, as a decimal.
 	Ctr *float32 `json:"ctr"`
 
-	// DeliveryStatus Whether an object delivers: `delivering`; `learning` or `learning_limited` (running, still learning or unable to finish learning); `not_delivering` (on, but stopped by an issue, or none of its children deliver); `in_review` or `rejected` (the platform's ad review); `paused`; `off_by_parent` (on, but a parent is off); `scheduled` or `ended` (before its start or after its end, removed objects included); `account_issue` (the ad account cannot deliver).
+	// DeliveryStatus Whether an object delivers: `delivering`; `learning` or `learning_limited` (running, still learning or unable to finish learning); `not_delivering` (on, but stopped by an issue, or none of its children deliver); `in_review` or `rejected` (the platform's ad review); `paused`; `off_by_parent` (on, but a parent is off); `scheduled` or `ended` (before its start or after its end, removed objects included); `account_issue` (the ad account cannot deliver); `unknown` (only in the answer to a change that was made but could not be read back, see the reason `not_read_back`).
 	DeliveryStatus AdDeliveryStatus `json:"deliveryStatus"`
 
 	// Fatigue Signs of fatigue: frequency rising while CTR falls; null without them.
@@ -5727,6 +6132,9 @@ type AdsDecision struct {
 
 	// Level The level of the ad hierarchy: `campaign`, `ad_group` (Meta: ad set) or `ad`.
 	Level AdsReportLevel `json:"level"`
+
+	// MadeBy Who made it through Voidhash: `user:<id>` for a person, `bot:<key>` for a project's bot, such as `bot:ad_manager`, or `key:<id>` for a secret key; null when it was made outside Voidhash, or through it but not recorded, such as a change whose answer was lost or that could not be read back, which a later sync found.
+	MadeBy *string `json:"madeBy"`
 
 	// Name The object's name on the platform.
 	Name string `json:"name"`
@@ -6037,7 +6445,7 @@ type AdsPerformanceRow struct {
 	// CampaignId The platform's id of its campaign, or its own for a campaign.
 	CampaignId string `json:"campaignId"`
 
-	// DeliveryStatus Whether an object delivers: `delivering`; `learning` or `learning_limited` (running, still learning or unable to finish learning); `not_delivering` (on, but stopped by an issue, or none of its children deliver); `in_review` or `rejected` (the platform's ad review); `paused`; `off_by_parent` (on, but a parent is off); `scheduled` or `ended` (before its start or after its end, removed objects included); `account_issue` (the ad account cannot deliver).
+	// DeliveryStatus Whether an object delivers: `delivering`; `learning` or `learning_limited` (running, still learning or unable to finish learning); `not_delivering` (on, but stopped by an issue, or none of its children deliver); `in_review` or `rejected` (the platform's ad review); `paused`; `off_by_parent` (on, but a parent is off); `scheduled` or `ended` (before its start or after its end, removed objects included); `account_issue` (the ad account cannot deliver); `unknown` (only in the answer to a change that was made but could not be read back, see the reason `not_read_back`).
 	DeliveryStatus AdDeliveryStatus `json:"deliveryStatus"`
 
 	// Destination Where ads send people: `website`; `app_store`; `web_to_app`, a website landing page under one of the project's web-to-app prefixes; or `mixed` for a campaign or ad group whose ads go to different places.
@@ -8549,6 +8957,21 @@ type AssetJsonEncoding struct {
 // AssetKind What kind of file the asset is: an `image` or `video` by its content type, a `font` uploaded as one, or a `document` for anything else.
 type AssetKind string
 
+// AssetUploadJsonEncoding defines model for AssetUploadJsonEncoding.
+type AssetUploadJsonEncoding struct {
+	// ExpiresAt When the URL stops working, as an ISO 8601 timestamp.
+	ExpiresAt string `json:"expiresAt"`
+
+	// Headers The headers to send, exactly as they are, besides `content-length`, which must be the size given.
+	Headers map[string]string `json:"headers"`
+
+	// Id The upload's id, `upload_...`, which creating the asset takes.
+	Id string `json:"id"`
+
+	// Url Where to send the file's bytes, as the body of a `PUT` request. The URL carries its own short-lived permission: send no Voidhash credential to it, and keep it to yourself.
+	Url string `json:"url"`
+}
+
 // AuditLogEntryJsonEncoding defines model for AuditLogEntryJsonEncoding.
 type AuditLogEntryJsonEncoding struct {
 	// Action What happened to the entity: `created`, `updated`, `deleted`, `archived`, `restored`, `enabled`, `disabled`, `published`, `started`, `paused`, `completed`, `withdrawn`, `override_set`, `override_removed`, `target_added` or `target_removed`.
@@ -9482,6 +9905,108 @@ type ConnectedAppJsonEncoding struct {
 // ConnectedAppJsonEncodingKind `cli` for the Voidhash CLI, `mcp` for an app connected over MCP.
 type ConnectedAppJsonEncodingKind string
 
+// CreateAdBodyJsonEncoding defines model for CreateAdBodyJsonEncoding.
+type CreateAdBodyJsonEncoding struct {
+	// AdGroupId The ad group to create it in, by the platform's id.
+	AdGroupId string `json:"adGroupId"`
+
+	// Creative What an ad shows.
+	Creative AdCreativeInput `json:"creative"`
+
+	// Name The ad's name, 1 to 400 characters.
+	Name string `json:"name"`
+
+	// Status What an object can be set to; archiving or deleting it removes it.
+	Status *AdStatusInput `json:"status,omitempty"`
+}
+
+// CreateAdCampaignBodyJsonEncoding defines model for CreateAdCampaignBodyJsonEncoding.
+type CreateAdCampaignBodyJsonEncoding struct {
+	// AdAccountId The connected ad account to create it in, `ad_acct_...`.
+	AdAccountId string `json:"adAccountId"`
+
+	// BidStrategy How the platform bids: `lowest_cost`, `cost_cap` and `bid_cap` (which need an ad group's `bidAmount`) or `min_roas` (which needs its `minRoas`).
+	BidStrategy *AdBidStrategyInput `json:"bidStrategy,omitempty"`
+
+	// Budget A budget, spent each day or over the object's whole schedule.
+	Budget *AdBudgetInput `json:"budget,omitempty"`
+
+	// Name The campaign's name, 1 to 400 characters.
+	Name string `json:"name"`
+
+	// Objective What a new campaign is to achieve: `awareness`, `traffic`, `engagement`, `leads`, `app_promotion` or `sales`.
+	Objective AdObjectiveInput `json:"objective"`
+
+	// SpendCap The most the campaign may ever spend, in minor units of the account's currency; no limit unless given.
+	SpendCap *int `json:"spendCap"`
+
+	// Status What an object can be set to; archiving or deleting it removes it.
+	Status *AdStatusInput `json:"status,omitempty"`
+}
+
+// CreateAdGroupBodyJsonEncoding defines model for CreateAdGroupBodyJsonEncoding.
+type CreateAdGroupBodyJsonEncoding struct {
+	// App The app whose installs or events an ad group counts.
+	App *AdConversionApp `json:"app,omitempty"`
+
+	// AttributionWindow How long after a click or a view the platform credits conversions to an ad.
+	AttributionWindow *AdAttributionWindow `json:"attributionWindow,omitempty"`
+
+	// BidAmount The bid cap or target cost of `bid_cap` and `cost_cap`, in minor units of the account's currency.
+	BidAmount *int `json:"bidAmount"`
+
+	// BidStrategy How the platform bids: `lowest_cost`, `cost_cap` and `bid_cap` (which need an ad group's `bidAmount`) or `min_roas` (which needs its `minRoas`).
+	BidStrategy *AdBidStrategyInput `json:"bidStrategy,omitempty"`
+
+	// Budget A budget, spent each day or over the object's whole schedule.
+	Budget *AdBudgetInput `json:"budget,omitempty"`
+
+	// CampaignId The campaign to create it in, by the platform's id.
+	CampaignId string `json:"campaignId"`
+
+	// ConversionLocation Where an ad group's conversions happen: on a `website` or in an `app`.
+	ConversionLocation *AdConversionLocation `json:"conversionLocation,omitempty"`
+
+	// DatasetId The dataset (Meta pixel) website conversions are counted with; the account's default unless given.
+	DatasetId *string `json:"datasetId"`
+
+	// DsaBeneficiary Who benefits from ads shown in the EU; the account's default unless given. Give it with `dsaPayor`.
+	DsaBeneficiary *string `json:"dsaBeneficiary"`
+
+	// DsaPayor Who pays for ads shown in the EU; the account's default unless given. Give it with `dsaBeneficiary`.
+	DsaPayor *string `json:"dsaPayor"`
+
+	// EndsAt When it ends, as an ISO 8601 timestamp. Required with a lifetime budget; otherwise it runs on unless given.
+	EndsAt *string `json:"endsAt"`
+
+	// MinRoas The return on ad spend `min_roas` aims for, from 0.01 to 1000, such as 1.5.
+	MinRoas *float32 `json:"minRoas"`
+
+	// Name The ad group's name, 1 to 400 characters.
+	Name string `json:"name"`
+
+	// OptimizationEvent The event a new ad group optimizes delivery for. Conversions (`purchase`, `subscribe`, `start_trial`, `complete_registration`, `lead`, `add_to_cart`, `initiate_checkout`, `view_content`) are counted on a website or in an app, `app_install` in an app.
+	OptimizationEvent AdOptimizationEventInput `json:"optimizationEvent"`
+
+	// Placements Where an ad group's ads show.
+	Placements *AdPlacements `json:"placements,omitempty"`
+
+	// StartsAt When it starts, as an ISO 8601 timestamp; right away unless given.
+	StartsAt *string `json:"startsAt"`
+
+	// Status What an object can be set to; archiving or deleting it removes it.
+	Status *AdStatusInput `json:"status,omitempty"`
+
+	// Targeting Whom an ad group's ads reach.
+	Targeting AdTargeting `json:"targeting"`
+}
+
+// CreateAdImageBodyJsonEncoding defines model for CreateAdImageBodyJsonEncoding.
+type CreateAdImageBodyJsonEncoding struct {
+	// AssetId The asset of the project's library to register, a JPEG or PNG of up to 30 MB; `POST /assets/uploads` adds one.
+	AssetId string `json:"assetId"`
+}
+
 // CreateAnalyticsAlertBodyJsonEncoding defines model for CreateAnalyticsAlertBodyJsonEncoding.
 type CreateAnalyticsAlertBodyJsonEncoding struct {
 	// Currency For a money metric only: the ISO 4217 code its `threshold` is in, one the organization could report in, such as `EUR`; the organization's reporting currency (USD until one is chosen) when omitted. The alert is measured in it whatever the organization reports in later.
@@ -9565,6 +10090,24 @@ type CreateApiKeyBodyJsonEncoding struct {
 	// Name What the key is for, 1 to 255 characters.
 	Name   string  `json:"name"`
 	Scopes *Arrays `json:"scopes,omitempty"`
+}
+
+// CreateAssetBodyJsonEncoding defines model for CreateAssetBodyJsonEncoding.
+type CreateAssetBodyJsonEncoding struct {
+	// UploadId The upload whose file has been sent to storage, `upload_...`.
+	UploadId string `json:"uploadId"`
+}
+
+// CreateAssetUploadBodyJsonEncoding defines model for CreateAssetUploadBodyJsonEncoding.
+type CreateAssetUploadBodyJsonEncoding struct {
+	// ContentType The file's media type: `image/png`, `image/jpeg`, `image/webp`, `image/gif`, `video/mp4`, `video/webm`, `video/quicktime`, `application/pdf`, `text/plain` or `text/csv`.
+	ContentType string `json:"contentType"`
+
+	// Name The file's name, 1 to 255 characters, which the asset gets.
+	Name string `json:"name"`
+
+	// SizeBytes The file's exact size in bytes, up to 104857600 (100 MB). Storage takes no other.
+	SizeBytes int `json:"sizeBytes"`
 }
 
 // CreateAutomationBodyJsonEncoding defines model for CreateAutomationBodyJsonEncoding.
@@ -10154,6 +10697,30 @@ type DevSessionJsonEncoding struct {
 
 	// Url The origin of the run's server on the loopback interface.
 	Url string `json:"url"`
+}
+
+// DuplicateAdBodyJsonEncoding defines model for DuplicateAdBodyJsonEncoding.
+type DuplicateAdBodyJsonEncoding struct {
+	// AdGroupId The ad group of the same ad account to copy it into, by the platform's id; its own unless given.
+	AdGroupId *string `json:"adGroupId"`
+
+	// Name The copy's name; the platform names it after the original unless given.
+	Name *string `json:"name"`
+}
+
+// DuplicateAdCampaignBodyJsonEncoding defines model for DuplicateAdCampaignBodyJsonEncoding.
+type DuplicateAdCampaignBodyJsonEncoding struct {
+	// Name The copy's name; the platform names it after the original unless given.
+	Name *string `json:"name"`
+}
+
+// DuplicateAdGroupBodyJsonEncoding defines model for DuplicateAdGroupBodyJsonEncoding.
+type DuplicateAdGroupBodyJsonEncoding struct {
+	// CampaignId The campaign of the same ad account to copy it into, by the platform's id; its own unless given.
+	CampaignId *string `json:"campaignId"`
+
+	// Name The copy's name; the platform names it after the original unless given.
+	Name *string `json:"name"`
 }
 
 // DuplicatePaywallBodyJsonEncoding defines model for DuplicatePaywallBodyJsonEncoding.
@@ -15516,6 +16083,90 @@ type UnregisterDeviceBodyJsonEncoding struct {
 	PushDeviceTokenId string `json:"pushDeviceTokenId"`
 }
 
+// UpdateAdBodyJsonEncoding defines model for UpdateAdBodyJsonEncoding.
+type UpdateAdBodyJsonEncoding struct {
+	// Creative What an ad shows.
+	Creative *AdCreativeInput `json:"creative,omitempty"`
+
+	// Name The ad's new name, 1 to 400 characters. Left out, it stays as it is.
+	Name *string `json:"name"`
+
+	// Status What an object can be set to; archiving or deleting it removes it.
+	Status *AdStatusInput `json:"status,omitempty"`
+}
+
+// UpdateAdCampaignBodyJsonEncoding defines model for UpdateAdCampaignBodyJsonEncoding.
+type UpdateAdCampaignBodyJsonEncoding struct {
+	// BidStrategy How the platform bids: `lowest_cost`, `cost_cap` and `bid_cap` (which need an ad group's `bidAmount`) or `min_roas` (which needs its `minRoas`).
+	BidStrategy *AdBidStrategyInput `json:"bidStrategy,omitempty"`
+
+	// BudgetAmount The new budget, in minor units of the account's currency; its period stays. Only when the campaign has a campaign budget. Left out, it stays as it is.
+	BudgetAmount *int `json:"budgetAmount"`
+
+	// Name The campaign's new name, 1 to 400 characters. Left out, it stays as it is.
+	Name *string `json:"name"`
+
+	// SpendCap The most the campaign may ever spend, in minor units of the account's currency; null removes the limit. Left out, it stays as it is.
+	SpendCap *int `json:"spendCap"`
+
+	// Status What an object can be set to; archiving or deleting it removes it.
+	Status *AdStatusInput `json:"status,omitempty"`
+}
+
+// UpdateAdGroupBodyJsonEncoding defines model for UpdateAdGroupBodyJsonEncoding.
+type UpdateAdGroupBodyJsonEncoding struct {
+	// BidAmount The new bid cap or target cost, in minor units of the account's currency. Left out, it stays as it is.
+	BidAmount *int `json:"bidAmount"`
+
+	// BudgetAmount The new budget, in minor units of the account's currency; its period stays. Only when the ad group has its own budget. Left out, it stays as it is.
+	BudgetAmount *int `json:"budgetAmount"`
+
+	// EndsAt When it ends, as an ISO 8601 timestamp. Left out, it stays as it is.
+	EndsAt *string `json:"endsAt"`
+
+	// MinRoas The new return on ad spend `min_roas` aims for, from 0.01 to 1000. Left out, it stays as it is.
+	MinRoas *float32 `json:"minRoas"`
+
+	// Name The ad group's new name, 1 to 400 characters. Left out, it stays as it is.
+	Name *string `json:"name"`
+
+	// Placements Where an ad group's ads show.
+	Placements *AdPlacements `json:"placements,omitempty"`
+
+	// StartsAt When it starts, as an ISO 8601 timestamp, before it has started. Left out, it stays as it is.
+	StartsAt *string `json:"startsAt"`
+
+	// Status What an object can be set to; archiving or deleting it removes it.
+	Status *AdStatusInput `json:"status,omitempty"`
+
+	// Targeting Whom an ad group's ads reach.
+	Targeting *AdTargeting `json:"targeting,omitempty"`
+}
+
+// UpdateAdManagementSettingsBodyJsonEncoding defines model for UpdateAdManagementSettingsBodyJsonEncoding.
+type UpdateAdManagementSettingsBodyJsonEncoding struct {
+	// DailyBudgetLimit The most any one daily budget may be set to, a positive whole number of minor units of the account's currency. Budgets already set stay. Only a person can raise it, in Studio; null removes it, which needs managing to be off. Left out, it stays as it is.
+	DailyBudgetLimit *int `json:"dailyBudgetLimit"`
+
+	// DatasetId The dataset (Meta pixel) new ad groups count website conversions with, by the platform's id; null removes the default. Left out, it stays as it is.
+	DatasetId *string `json:"datasetId"`
+
+	// DsaBeneficiary Who benefits from ads shown in the EU, up to 512 characters; null removes it. Set the beneficiary and the payor together. Left out, it stays as it is.
+	DsaBeneficiary *string `json:"dsaBeneficiary"`
+
+	// DsaPayor Who pays for ads shown in the EU, up to 512 characters; null removes it. Set the beneficiary and the payor together. Left out, it stays as it is.
+	DsaPayor *string `json:"dsaPayor"`
+
+	// InstagramAccountId The Instagram account new ads run as, by the platform's id; null removes the default. Left out, it stays as it is.
+	InstagramAccountId *string `json:"instagramAccountId"`
+
+	// PageId The Facebook Page new ads run as, by the platform's id; null removes the default. Left out, it stays as it is.
+	PageId *string `json:"pageId"`
+
+	// UrlParameters The URL parameters added to new ads' links. They must carry `campaign_id`, `adset_id` and `ad_id`, which Voidhash's attribution reads; null returns to Voidhash's defaults. Left out, they stay as they are.
+	UrlParameters *string `json:"urlParameters"`
+}
+
 // UpdateAdSettingsBodyJsonEncoding defines model for UpdateAdSettingsBodyJsonEncoding.
 type UpdateAdSettingsBodyJsonEncoding struct {
 	// WebToAppLandingPrefixes Replaces the list. At most 20 host-and-path prefixes of up to 255 characters, such as `example.app/start`; a scheme, `www.` and a trailing slash are ignored. Left out, the list stays as it is.
@@ -16423,6 +17074,12 @@ type AdsListAdGroupsParams struct {
 	CampaignId *string `form:"campaignId,omitempty" json:"campaignId,omitempty"`
 }
 
+// AdsCreateAdGroupParams defines parameters for AdsCreateAdGroup.
+type AdsCreateAdGroupParams struct {
+	// IdempotencyKey Names this create, 1 to 64 letters, digits, `_` or `-`. Sending the same request again with the same key answers the object the first one made instead of making another. The key counts together with the body: the same key with anything changed in the body is another create. Send one whenever you may retry.
+	IdempotencyKey *string `json:"idempotency-key,omitempty"`
+}
+
 // AdsListAdsParams defines parameters for AdsListAds.
 type AdsListAdsParams struct {
 	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
@@ -16453,6 +17110,12 @@ type AdsListAdsParams struct {
 	AdGroupId *string `form:"adGroupId,omitempty" json:"adGroupId,omitempty"`
 }
 
+// AdsCreateAdParams defines parameters for AdsCreateAd.
+type AdsCreateAdParams struct {
+	// IdempotencyKey Names this create, 1 to 64 letters, digits, `_` or `-`. Sending the same request again with the same key answers the object the first one made instead of making another. The key counts together with the body: the same key with anything changed in the body is another create. Send one whenever you may retry.
+	IdempotencyKey *string `json:"idempotency-key,omitempty"`
+}
+
 // AdsListCampaignsParams defines parameters for AdsListCampaigns.
 type AdsListCampaignsParams struct {
 	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
@@ -16475,6 +17138,12 @@ type AdsListCampaignsParams struct {
 
 	// Search Only objects whose name contains this text, ignoring case, or whose id is exactly it. At most 200 characters.
 	Search *string `form:"search,omitempty" json:"search,omitempty"`
+}
+
+// AdsCreateCampaignParams defines parameters for AdsCreateCampaign.
+type AdsCreateCampaignParams struct {
+	// IdempotencyKey Names this create, 1 to 64 letters, digits, `_` or `-`. Sending the same request again with the same key answers the object the first one made instead of making another. The key counts together with the body: the same key with anything changed in the body is another create. Send one whenever you may retry.
+	IdempotencyKey *string `json:"idempotency-key,omitempty"`
 }
 
 // AdsGetCreativePreviewParams defines parameters for AdsGetCreativePreview.
@@ -16601,6 +17270,12 @@ type AssetsListParams struct {
 
 	// Url Only the asset served from exactly this URL, such as an image a task description shows.
 	Url *string `form:"url,omitempty" json:"url,omitempty"`
+}
+
+// AssetsCreateUploadParams defines parameters for AssetsCreateUpload.
+type AssetsCreateUploadParams struct {
+	// IdempotencyKey Names this upload, up to 128 characters, so sending the request again answers the same upload instead of starting another.
+	IdempotencyKey *string `json:"idempotency-key,omitempty"`
 }
 
 // AuditLogListParams defines parameters for AuditLogList.
@@ -18417,6 +19092,42 @@ type AdAccountsCreateJSONRequestBody = ConnectAdAccountBodyJsonEncoding
 // AdAccountsQueryAvailableJSONRequestBody defines body for AdAccountsQueryAvailable for application/json ContentType.
 type AdAccountsQueryAvailableJSONRequestBody = QueryAvailableAdAccountsBodyJsonEncoding
 
+// AdAccountsActivateManagementJSONRequestBody defines body for AdAccountsActivateManagement for application/json ContentType.
+type AdAccountsActivateManagementJSONRequestBody = ActivateAdManagementBodyJsonEncoding
+
+// AdAccountsCreateImageJSONRequestBody defines body for AdAccountsCreateImage for application/json ContentType.
+type AdAccountsCreateImageJSONRequestBody = CreateAdImageBodyJsonEncoding
+
+// AdAccountsUpdateManagementSettingsJSONRequestBody defines body for AdAccountsUpdateManagementSettings for application/json ContentType.
+type AdAccountsUpdateManagementSettingsJSONRequestBody = UpdateAdManagementSettingsBodyJsonEncoding
+
+// AdsCreateAdGroupJSONRequestBody defines body for AdsCreateAdGroup for application/json ContentType.
+type AdsCreateAdGroupJSONRequestBody = CreateAdGroupBodyJsonEncoding
+
+// AdsUpdateAdGroupJSONRequestBody defines body for AdsUpdateAdGroup for application/json ContentType.
+type AdsUpdateAdGroupJSONRequestBody = UpdateAdGroupBodyJsonEncoding
+
+// AdsDuplicateAdGroupJSONRequestBody defines body for AdsDuplicateAdGroup for application/json ContentType.
+type AdsDuplicateAdGroupJSONRequestBody = DuplicateAdGroupBodyJsonEncoding
+
+// AdsCreateAdJSONRequestBody defines body for AdsCreateAd for application/json ContentType.
+type AdsCreateAdJSONRequestBody = CreateAdBodyJsonEncoding
+
+// AdsUpdateAdJSONRequestBody defines body for AdsUpdateAd for application/json ContentType.
+type AdsUpdateAdJSONRequestBody = UpdateAdBodyJsonEncoding
+
+// AdsDuplicateAdJSONRequestBody defines body for AdsDuplicateAd for application/json ContentType.
+type AdsDuplicateAdJSONRequestBody = DuplicateAdBodyJsonEncoding
+
+// AdsCreateCampaignJSONRequestBody defines body for AdsCreateCampaign for application/json ContentType.
+type AdsCreateCampaignJSONRequestBody = CreateAdCampaignBodyJsonEncoding
+
+// AdsUpdateCampaignJSONRequestBody defines body for AdsUpdateCampaign for application/json ContentType.
+type AdsUpdateCampaignJSONRequestBody = UpdateAdCampaignBodyJsonEncoding
+
+// AdsDuplicateCampaignJSONRequestBody defines body for AdsDuplicateCampaign for application/json ContentType.
+type AdsDuplicateCampaignJSONRequestBody = DuplicateAdCampaignBodyJsonEncoding
+
 // MetaMeasurementUpdateSettingsJSONRequestBody defines body for MetaMeasurementUpdateSettings for application/json ContentType.
 type MetaMeasurementUpdateSettingsJSONRequestBody = UpdateMetaMeasurementSettingsBodyJsonEncoding
 
@@ -18497,6 +19208,12 @@ type ApiKeysUpdateJSONRequestBody = UpdateApiKeyBodyJsonEncoding
 
 // ApiKeysRotateJSONRequestBody defines body for ApiKeysRotate for application/json ContentType.
 type ApiKeysRotateJSONRequestBody = RotateApiKeyBodyJsonEncoding
+
+// AssetsCreateJSONRequestBody defines body for AssetsCreate for application/json ContentType.
+type AssetsCreateJSONRequestBody = CreateAssetBodyJsonEncoding
+
+// AssetsCreateUploadJSONRequestBody defines body for AssetsCreateUpload for application/json ContentType.
+type AssetsCreateUploadJSONRequestBody = CreateAssetUploadBodyJsonEncoding
 
 // AutomationsCreateJSONRequestBody defines body for AutomationsCreate for application/json ContentType.
 type AutomationsCreateJSONRequestBody = CreateAutomationBodyJsonEncoding
@@ -23745,23 +24462,116 @@ type ClientInterface interface {
 	// AdAccountsGet request
 	AdAccountsGet(ctx context.Context, projectId string, adAccountId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// AdAccountsActivateManagementWithBody request with any body
+	AdAccountsActivateManagementWithBody(ctx context.Context, projectId string, adAccountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AdAccountsActivateManagement(ctx context.Context, projectId string, adAccountId string, body AdAccountsActivateManagementJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdAccountsDeactivateManagement request
+	AdAccountsDeactivateManagement(ctx context.Context, projectId string, adAccountId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdAccountsCreateImageWithBody request with any body
+	AdAccountsCreateImageWithBody(ctx context.Context, projectId string, adAccountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AdAccountsCreateImage(ctx context.Context, projectId string, adAccountId string, body AdAccountsCreateImageJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdAccountsGetManagementOptions request
+	AdAccountsGetManagementOptions(ctx context.Context, projectId string, adAccountId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdAccountsGetManagementSettings request
+	AdAccountsGetManagementSettings(ctx context.Context, projectId string, adAccountId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdAccountsUpdateManagementSettingsWithBody request with any body
+	AdAccountsUpdateManagementSettingsWithBody(ctx context.Context, projectId string, adAccountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AdAccountsUpdateManagementSettings(ctx context.Context, projectId string, adAccountId string, body AdAccountsUpdateManagementSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// AdsListAdGroups request
 	AdsListAdGroups(ctx context.Context, projectId string, params *AdsListAdGroupsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdsCreateAdGroupWithBody request with any body
+	AdsCreateAdGroupWithBody(ctx context.Context, projectId string, params *AdsCreateAdGroupParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AdsCreateAdGroup(ctx context.Context, projectId string, params *AdsCreateAdGroupParams, body AdsCreateAdGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdsDeleteAdGroup request
+	AdsDeleteAdGroup(ctx context.Context, projectId string, adGroupId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// AdsGetAdGroup request
 	AdsGetAdGroup(ctx context.Context, projectId string, adGroupId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// AdsUpdateAdGroupWithBody request with any body
+	AdsUpdateAdGroupWithBody(ctx context.Context, projectId string, adGroupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AdsUpdateAdGroup(ctx context.Context, projectId string, adGroupId string, body AdsUpdateAdGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdsArchiveAdGroup request
+	AdsArchiveAdGroup(ctx context.Context, projectId string, adGroupId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdsDuplicateAdGroupWithBody request with any body
+	AdsDuplicateAdGroupWithBody(ctx context.Context, projectId string, adGroupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AdsDuplicateAdGroup(ctx context.Context, projectId string, adGroupId string, body AdsDuplicateAdGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdsGetAdGroupTargeting request
+	AdsGetAdGroupTargeting(ctx context.Context, projectId string, adGroupId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// AdsListAds request
 	AdsListAds(ctx context.Context, projectId string, params *AdsListAdsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdsCreateAdWithBody request with any body
+	AdsCreateAdWithBody(ctx context.Context, projectId string, params *AdsCreateAdParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AdsCreateAd(ctx context.Context, projectId string, params *AdsCreateAdParams, body AdsCreateAdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdsDeleteAd request
+	AdsDeleteAd(ctx context.Context, projectId string, adId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// AdsGetAd request
 	AdsGetAd(ctx context.Context, projectId string, adId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// AdsUpdateAdWithBody request with any body
+	AdsUpdateAdWithBody(ctx context.Context, projectId string, adId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AdsUpdateAd(ctx context.Context, projectId string, adId string, body AdsUpdateAdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdsArchiveAd request
+	AdsArchiveAd(ctx context.Context, projectId string, adId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdsDuplicateAdWithBody request with any body
+	AdsDuplicateAdWithBody(ctx context.Context, projectId string, adId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AdsDuplicateAd(ctx context.Context, projectId string, adId string, body AdsDuplicateAdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// AdsListCampaigns request
 	AdsListCampaigns(ctx context.Context, projectId string, params *AdsListCampaignsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// AdsCreateCampaignWithBody request with any body
+	AdsCreateCampaignWithBody(ctx context.Context, projectId string, params *AdsCreateCampaignParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AdsCreateCampaign(ctx context.Context, projectId string, params *AdsCreateCampaignParams, body AdsCreateCampaignJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdsDeleteCampaign request
+	AdsDeleteCampaign(ctx context.Context, projectId string, campaignId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// AdsGetCampaign request
 	AdsGetCampaign(ctx context.Context, projectId string, campaignId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdsUpdateCampaignWithBody request with any body
+	AdsUpdateCampaignWithBody(ctx context.Context, projectId string, campaignId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AdsUpdateCampaign(ctx context.Context, projectId string, campaignId string, body AdsUpdateCampaignJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdsArchiveCampaign request
+	AdsArchiveCampaign(ctx context.Context, projectId string, campaignId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdsDuplicateCampaignWithBody request with any body
+	AdsDuplicateCampaignWithBody(ctx context.Context, projectId string, campaignId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AdsDuplicateCampaign(ctx context.Context, projectId string, campaignId string, body AdsDuplicateCampaignJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdsSyncCampaign request
+	AdsSyncCampaign(ctx context.Context, projectId string, campaignId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// AdsGetCreativePreview request
 	AdsGetCreativePreview(ctx context.Context, projectId string, creativeId string, params *AdsGetCreativePreviewParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -23975,6 +24785,16 @@ type ClientInterface interface {
 
 	// AssetsList request
 	AssetsList(ctx context.Context, projectId string, params *AssetsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AssetsCreateWithBody request with any body
+	AssetsCreateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AssetsCreate(ctx context.Context, projectId string, body AssetsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AssetsCreateUploadWithBody request with any body
+	AssetsCreateUploadWithBody(ctx context.Context, projectId string, params *AssetsCreateUploadParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AssetsCreateUpload(ctx context.Context, projectId string, params *AssetsCreateUploadParams, body AssetsCreateUploadJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// AssetsGet request
 	AssetsGet(ctx context.Context, projectId string, assetId string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -25709,8 +26529,152 @@ func (c *Client) AdAccountsGet(ctx context.Context, projectId string, adAccountI
 	return c.Client.Do(req)
 }
 
+func (c *Client) AdAccountsActivateManagementWithBody(ctx context.Context, projectId string, adAccountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdAccountsActivateManagementRequestWithBody(c.Server, projectId, adAccountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdAccountsActivateManagement(ctx context.Context, projectId string, adAccountId string, body AdAccountsActivateManagementJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdAccountsActivateManagementRequest(c.Server, projectId, adAccountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdAccountsDeactivateManagement(ctx context.Context, projectId string, adAccountId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdAccountsDeactivateManagementRequest(c.Server, projectId, adAccountId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdAccountsCreateImageWithBody(ctx context.Context, projectId string, adAccountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdAccountsCreateImageRequestWithBody(c.Server, projectId, adAccountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdAccountsCreateImage(ctx context.Context, projectId string, adAccountId string, body AdAccountsCreateImageJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdAccountsCreateImageRequest(c.Server, projectId, adAccountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdAccountsGetManagementOptions(ctx context.Context, projectId string, adAccountId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdAccountsGetManagementOptionsRequest(c.Server, projectId, adAccountId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdAccountsGetManagementSettings(ctx context.Context, projectId string, adAccountId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdAccountsGetManagementSettingsRequest(c.Server, projectId, adAccountId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdAccountsUpdateManagementSettingsWithBody(ctx context.Context, projectId string, adAccountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdAccountsUpdateManagementSettingsRequestWithBody(c.Server, projectId, adAccountId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdAccountsUpdateManagementSettings(ctx context.Context, projectId string, adAccountId string, body AdAccountsUpdateManagementSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdAccountsUpdateManagementSettingsRequest(c.Server, projectId, adAccountId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) AdsListAdGroups(ctx context.Context, projectId string, params *AdsListAdGroupsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAdsListAdGroupsRequest(c.Server, projectId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdsCreateAdGroupWithBody(ctx context.Context, projectId string, params *AdsCreateAdGroupParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsCreateAdGroupRequestWithBody(c.Server, projectId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdsCreateAdGroup(ctx context.Context, projectId string, params *AdsCreateAdGroupParams, body AdsCreateAdGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsCreateAdGroupRequest(c.Server, projectId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdsDeleteAdGroup(ctx context.Context, projectId string, adGroupId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsDeleteAdGroupRequest(c.Server, projectId, adGroupId)
 	if err != nil {
 		return nil, err
 	}
@@ -25733,8 +26697,116 @@ func (c *Client) AdsGetAdGroup(ctx context.Context, projectId string, adGroupId 
 	return c.Client.Do(req)
 }
 
+func (c *Client) AdsUpdateAdGroupWithBody(ctx context.Context, projectId string, adGroupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsUpdateAdGroupRequestWithBody(c.Server, projectId, adGroupId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdsUpdateAdGroup(ctx context.Context, projectId string, adGroupId string, body AdsUpdateAdGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsUpdateAdGroupRequest(c.Server, projectId, adGroupId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdsArchiveAdGroup(ctx context.Context, projectId string, adGroupId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsArchiveAdGroupRequest(c.Server, projectId, adGroupId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdsDuplicateAdGroupWithBody(ctx context.Context, projectId string, adGroupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsDuplicateAdGroupRequestWithBody(c.Server, projectId, adGroupId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdsDuplicateAdGroup(ctx context.Context, projectId string, adGroupId string, body AdsDuplicateAdGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsDuplicateAdGroupRequest(c.Server, projectId, adGroupId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdsGetAdGroupTargeting(ctx context.Context, projectId string, adGroupId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsGetAdGroupTargetingRequest(c.Server, projectId, adGroupId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) AdsListAds(ctx context.Context, projectId string, params *AdsListAdsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAdsListAdsRequest(c.Server, projectId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdsCreateAdWithBody(ctx context.Context, projectId string, params *AdsCreateAdParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsCreateAdRequestWithBody(c.Server, projectId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdsCreateAd(ctx context.Context, projectId string, params *AdsCreateAdParams, body AdsCreateAdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsCreateAdRequest(c.Server, projectId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdsDeleteAd(ctx context.Context, projectId string, adId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsDeleteAdRequest(c.Server, projectId, adId)
 	if err != nil {
 		return nil, err
 	}
@@ -25757,6 +26829,66 @@ func (c *Client) AdsGetAd(ctx context.Context, projectId string, adId string, re
 	return c.Client.Do(req)
 }
 
+func (c *Client) AdsUpdateAdWithBody(ctx context.Context, projectId string, adId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsUpdateAdRequestWithBody(c.Server, projectId, adId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdsUpdateAd(ctx context.Context, projectId string, adId string, body AdsUpdateAdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsUpdateAdRequest(c.Server, projectId, adId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdsArchiveAd(ctx context.Context, projectId string, adId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsArchiveAdRequest(c.Server, projectId, adId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdsDuplicateAdWithBody(ctx context.Context, projectId string, adId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsDuplicateAdRequestWithBody(c.Server, projectId, adId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdsDuplicateAd(ctx context.Context, projectId string, adId string, body AdsDuplicateAdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsDuplicateAdRequest(c.Server, projectId, adId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) AdsListCampaigns(ctx context.Context, projectId string, params *AdsListCampaignsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAdsListCampaignsRequest(c.Server, projectId, params)
 	if err != nil {
@@ -25769,8 +26901,116 @@ func (c *Client) AdsListCampaigns(ctx context.Context, projectId string, params 
 	return c.Client.Do(req)
 }
 
+func (c *Client) AdsCreateCampaignWithBody(ctx context.Context, projectId string, params *AdsCreateCampaignParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsCreateCampaignRequestWithBody(c.Server, projectId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdsCreateCampaign(ctx context.Context, projectId string, params *AdsCreateCampaignParams, body AdsCreateCampaignJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsCreateCampaignRequest(c.Server, projectId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdsDeleteCampaign(ctx context.Context, projectId string, campaignId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsDeleteCampaignRequest(c.Server, projectId, campaignId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) AdsGetCampaign(ctx context.Context, projectId string, campaignId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAdsGetCampaignRequest(c.Server, projectId, campaignId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdsUpdateCampaignWithBody(ctx context.Context, projectId string, campaignId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsUpdateCampaignRequestWithBody(c.Server, projectId, campaignId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdsUpdateCampaign(ctx context.Context, projectId string, campaignId string, body AdsUpdateCampaignJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsUpdateCampaignRequest(c.Server, projectId, campaignId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdsArchiveCampaign(ctx context.Context, projectId string, campaignId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsArchiveCampaignRequest(c.Server, projectId, campaignId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdsDuplicateCampaignWithBody(ctx context.Context, projectId string, campaignId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsDuplicateCampaignRequestWithBody(c.Server, projectId, campaignId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdsDuplicateCampaign(ctx context.Context, projectId string, campaignId string, body AdsDuplicateCampaignJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsDuplicateCampaignRequest(c.Server, projectId, campaignId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdsSyncCampaign(ctx context.Context, projectId string, campaignId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsSyncCampaignRequest(c.Server, projectId, campaignId)
 	if err != nil {
 		return nil, err
 	}
@@ -26731,6 +27971,54 @@ func (c *Client) ApiKeysRotate(ctx context.Context, projectId string, apiKeyId s
 
 func (c *Client) AssetsList(ctx context.Context, projectId string, params *AssetsListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAssetsListRequest(c.Server, projectId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AssetsCreateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAssetsCreateRequestWithBody(c.Server, projectId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AssetsCreate(ctx context.Context, projectId string, body AssetsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAssetsCreateRequest(c.Server, projectId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AssetsCreateUploadWithBody(ctx context.Context, projectId string, params *AssetsCreateUploadParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAssetsCreateUploadRequestWithBody(c.Server, projectId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AssetsCreateUpload(ctx context.Context, projectId string, params *AssetsCreateUploadParams, body AssetsCreateUploadJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAssetsCreateUploadRequest(c.Server, projectId, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -33175,6 +34463,291 @@ func NewAdAccountsGetRequest(server string, projectId string, adAccountId string
 	return req, nil
 }
 
+// NewAdAccountsActivateManagementRequest calls the generic AdAccountsActivateManagement builder with application/json body
+func NewAdAccountsActivateManagementRequest(server string, projectId string, adAccountId string, body AdAccountsActivateManagementJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAdAccountsActivateManagementRequestWithBody(server, projectId, adAccountId, "application/json", bodyReader)
+}
+
+// NewAdAccountsActivateManagementRequestWithBody generates requests for AdAccountsActivateManagement with any type of body
+func NewAdAccountsActivateManagementRequestWithBody(server string, projectId string, adAccountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "adAccountId", runtime.ParamLocationPath, adAccountId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/accounts/%s/activate-management", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAdAccountsDeactivateManagementRequest generates requests for AdAccountsDeactivateManagement
+func NewAdAccountsDeactivateManagementRequest(server string, projectId string, adAccountId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "adAccountId", runtime.ParamLocationPath, adAccountId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/accounts/%s/deactivate-management", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAdAccountsCreateImageRequest calls the generic AdAccountsCreateImage builder with application/json body
+func NewAdAccountsCreateImageRequest(server string, projectId string, adAccountId string, body AdAccountsCreateImageJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAdAccountsCreateImageRequestWithBody(server, projectId, adAccountId, "application/json", bodyReader)
+}
+
+// NewAdAccountsCreateImageRequestWithBody generates requests for AdAccountsCreateImage with any type of body
+func NewAdAccountsCreateImageRequestWithBody(server string, projectId string, adAccountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "adAccountId", runtime.ParamLocationPath, adAccountId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/accounts/%s/images", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAdAccountsGetManagementOptionsRequest generates requests for AdAccountsGetManagementOptions
+func NewAdAccountsGetManagementOptionsRequest(server string, projectId string, adAccountId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "adAccountId", runtime.ParamLocationPath, adAccountId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/accounts/%s/management-options", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAdAccountsGetManagementSettingsRequest generates requests for AdAccountsGetManagementSettings
+func NewAdAccountsGetManagementSettingsRequest(server string, projectId string, adAccountId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "adAccountId", runtime.ParamLocationPath, adAccountId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/accounts/%s/management-settings", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAdAccountsUpdateManagementSettingsRequest calls the generic AdAccountsUpdateManagementSettings builder with application/json body
+func NewAdAccountsUpdateManagementSettingsRequest(server string, projectId string, adAccountId string, body AdAccountsUpdateManagementSettingsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAdAccountsUpdateManagementSettingsRequestWithBody(server, projectId, adAccountId, "application/json", bodyReader)
+}
+
+// NewAdAccountsUpdateManagementSettingsRequestWithBody generates requests for AdAccountsUpdateManagementSettings with any type of body
+func NewAdAccountsUpdateManagementSettingsRequestWithBody(server string, projectId string, adAccountId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "adAccountId", runtime.ParamLocationPath, adAccountId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/accounts/%s/management-settings", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewAdsListAdGroupsRequest generates requests for AdsListAdGroups
 func NewAdsListAdGroupsRequest(server string, projectId string, params *AdsListAdGroupsParams) (*http.Request, error) {
 	var err error
@@ -33343,6 +34916,109 @@ func NewAdsListAdGroupsRequest(server string, projectId string, params *AdsListA
 	return req, nil
 }
 
+// NewAdsCreateAdGroupRequest calls the generic AdsCreateAdGroup builder with application/json body
+func NewAdsCreateAdGroupRequest(server string, projectId string, params *AdsCreateAdGroupParams, body AdsCreateAdGroupJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAdsCreateAdGroupRequestWithBody(server, projectId, params, "application/json", bodyReader)
+}
+
+// NewAdsCreateAdGroupRequestWithBody generates requests for AdsCreateAdGroup with any type of body
+func NewAdsCreateAdGroupRequestWithBody(server string, projectId string, params *AdsCreateAdGroupParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/ad-groups", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.IdempotencyKey != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithLocation("simple", false, "idempotency-key", runtime.ParamLocationHeader, *params.IdempotencyKey)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("idempotency-key", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewAdsDeleteAdGroupRequest generates requests for AdsDeleteAdGroup
+func NewAdsDeleteAdGroupRequest(server string, projectId string, adGroupId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "adGroupId", runtime.ParamLocationPath, adGroupId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/ad-groups/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewAdsGetAdGroupRequest generates requests for AdsGetAdGroup
 func NewAdsGetAdGroupRequest(server string, projectId string, adGroupId string) (*http.Request, error) {
 	var err error
@@ -33367,6 +35043,196 @@ func NewAdsGetAdGroupRequest(server string, projectId string, adGroupId string) 
 	}
 
 	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/ad-groups/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAdsUpdateAdGroupRequest calls the generic AdsUpdateAdGroup builder with application/json body
+func NewAdsUpdateAdGroupRequest(server string, projectId string, adGroupId string, body AdsUpdateAdGroupJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAdsUpdateAdGroupRequestWithBody(server, projectId, adGroupId, "application/json", bodyReader)
+}
+
+// NewAdsUpdateAdGroupRequestWithBody generates requests for AdsUpdateAdGroup with any type of body
+func NewAdsUpdateAdGroupRequestWithBody(server string, projectId string, adGroupId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "adGroupId", runtime.ParamLocationPath, adGroupId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/ad-groups/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAdsArchiveAdGroupRequest generates requests for AdsArchiveAdGroup
+func NewAdsArchiveAdGroupRequest(server string, projectId string, adGroupId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "adGroupId", runtime.ParamLocationPath, adGroupId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/ad-groups/%s/archive", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAdsDuplicateAdGroupRequest calls the generic AdsDuplicateAdGroup builder with application/json body
+func NewAdsDuplicateAdGroupRequest(server string, projectId string, adGroupId string, body AdsDuplicateAdGroupJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAdsDuplicateAdGroupRequestWithBody(server, projectId, adGroupId, "application/json", bodyReader)
+}
+
+// NewAdsDuplicateAdGroupRequestWithBody generates requests for AdsDuplicateAdGroup with any type of body
+func NewAdsDuplicateAdGroupRequestWithBody(server string, projectId string, adGroupId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "adGroupId", runtime.ParamLocationPath, adGroupId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/ad-groups/%s/duplicate", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAdsGetAdGroupTargetingRequest generates requests for AdsGetAdGroupTargeting
+func NewAdsGetAdGroupTargetingRequest(server string, projectId string, adGroupId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "adGroupId", runtime.ParamLocationPath, adGroupId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/ad-groups/%s/targeting", pathParam0, pathParam1)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -33568,6 +35434,109 @@ func NewAdsListAdsRequest(server string, projectId string, params *AdsListAdsPar
 	return req, nil
 }
 
+// NewAdsCreateAdRequest calls the generic AdsCreateAd builder with application/json body
+func NewAdsCreateAdRequest(server string, projectId string, params *AdsCreateAdParams, body AdsCreateAdJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAdsCreateAdRequestWithBody(server, projectId, params, "application/json", bodyReader)
+}
+
+// NewAdsCreateAdRequestWithBody generates requests for AdsCreateAd with any type of body
+func NewAdsCreateAdRequestWithBody(server string, projectId string, params *AdsCreateAdParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/ads", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.IdempotencyKey != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithLocation("simple", false, "idempotency-key", runtime.ParamLocationHeader, *params.IdempotencyKey)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("idempotency-key", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewAdsDeleteAdRequest generates requests for AdsDeleteAd
+func NewAdsDeleteAdRequest(server string, projectId string, adId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "adId", runtime.ParamLocationPath, adId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/ads/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewAdsGetAdRequest generates requests for AdsGetAd
 func NewAdsGetAdRequest(server string, projectId string, adId string) (*http.Request, error) {
 	var err error
@@ -33605,6 +35574,155 @@ func NewAdsGetAdRequest(server string, projectId string, adId string) (*http.Req
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewAdsUpdateAdRequest calls the generic AdsUpdateAd builder with application/json body
+func NewAdsUpdateAdRequest(server string, projectId string, adId string, body AdsUpdateAdJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAdsUpdateAdRequestWithBody(server, projectId, adId, "application/json", bodyReader)
+}
+
+// NewAdsUpdateAdRequestWithBody generates requests for AdsUpdateAd with any type of body
+func NewAdsUpdateAdRequestWithBody(server string, projectId string, adId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "adId", runtime.ParamLocationPath, adId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/ads/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAdsArchiveAdRequest generates requests for AdsArchiveAd
+func NewAdsArchiveAdRequest(server string, projectId string, adId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "adId", runtime.ParamLocationPath, adId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/ads/%s/archive", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAdsDuplicateAdRequest calls the generic AdsDuplicateAd builder with application/json body
+func NewAdsDuplicateAdRequest(server string, projectId string, adId string, body AdsDuplicateAdJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAdsDuplicateAdRequestWithBody(server, projectId, adId, "application/json", bodyReader)
+}
+
+// NewAdsDuplicateAdRequestWithBody generates requests for AdsDuplicateAd with any type of body
+func NewAdsDuplicateAdRequestWithBody(server string, projectId string, adId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "adId", runtime.ParamLocationPath, adId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/ads/%s/duplicate", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -33761,6 +35879,109 @@ func NewAdsListCampaignsRequest(server string, projectId string, params *AdsList
 	return req, nil
 }
 
+// NewAdsCreateCampaignRequest calls the generic AdsCreateCampaign builder with application/json body
+func NewAdsCreateCampaignRequest(server string, projectId string, params *AdsCreateCampaignParams, body AdsCreateCampaignJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAdsCreateCampaignRequestWithBody(server, projectId, params, "application/json", bodyReader)
+}
+
+// NewAdsCreateCampaignRequestWithBody generates requests for AdsCreateCampaign with any type of body
+func NewAdsCreateCampaignRequestWithBody(server string, projectId string, params *AdsCreateCampaignParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/campaigns", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.IdempotencyKey != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithLocation("simple", false, "idempotency-key", runtime.ParamLocationHeader, *params.IdempotencyKey)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("idempotency-key", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewAdsDeleteCampaignRequest generates requests for AdsDeleteCampaign
+func NewAdsDeleteCampaignRequest(server string, projectId string, campaignId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "campaignId", runtime.ParamLocationPath, campaignId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/campaigns/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewAdsGetCampaignRequest generates requests for AdsGetCampaign
 func NewAdsGetCampaignRequest(server string, projectId string, campaignId string) (*http.Request, error) {
 	var err error
@@ -33795,6 +36016,196 @@ func NewAdsGetCampaignRequest(server string, projectId string, campaignId string
 	}
 
 	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAdsUpdateCampaignRequest calls the generic AdsUpdateCampaign builder with application/json body
+func NewAdsUpdateCampaignRequest(server string, projectId string, campaignId string, body AdsUpdateCampaignJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAdsUpdateCampaignRequestWithBody(server, projectId, campaignId, "application/json", bodyReader)
+}
+
+// NewAdsUpdateCampaignRequestWithBody generates requests for AdsUpdateCampaign with any type of body
+func NewAdsUpdateCampaignRequestWithBody(server string, projectId string, campaignId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "campaignId", runtime.ParamLocationPath, campaignId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/campaigns/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAdsArchiveCampaignRequest generates requests for AdsArchiveCampaign
+func NewAdsArchiveCampaignRequest(server string, projectId string, campaignId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "campaignId", runtime.ParamLocationPath, campaignId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/campaigns/%s/archive", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAdsDuplicateCampaignRequest calls the generic AdsDuplicateCampaign builder with application/json body
+func NewAdsDuplicateCampaignRequest(server string, projectId string, campaignId string, body AdsDuplicateCampaignJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAdsDuplicateCampaignRequestWithBody(server, projectId, campaignId, "application/json", bodyReader)
+}
+
+// NewAdsDuplicateCampaignRequestWithBody generates requests for AdsDuplicateCampaign with any type of body
+func NewAdsDuplicateCampaignRequestWithBody(server string, projectId string, campaignId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "campaignId", runtime.ParamLocationPath, campaignId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/campaigns/%s/duplicate", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAdsSyncCampaignRequest generates requests for AdsSyncCampaign
+func NewAdsSyncCampaignRequest(server string, projectId string, campaignId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "campaignId", runtime.ParamLocationPath, campaignId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/campaigns/%s/sync", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -36679,6 +39090,115 @@ func NewAssetsListRequest(server string, projectId string, params *AssetsListPar
 	req, err := http.NewRequest("GET", queryURL.String(), nil)
 	if err != nil {
 		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAssetsCreateRequest calls the generic AssetsCreate builder with application/json body
+func NewAssetsCreateRequest(server string, projectId string, body AssetsCreateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAssetsCreateRequestWithBody(server, projectId, "application/json", bodyReader)
+}
+
+// NewAssetsCreateRequestWithBody generates requests for AssetsCreate with any type of body
+func NewAssetsCreateRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/assets", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAssetsCreateUploadRequest calls the generic AssetsCreateUpload builder with application/json body
+func NewAssetsCreateUploadRequest(server string, projectId string, params *AssetsCreateUploadParams, body AssetsCreateUploadJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAssetsCreateUploadRequestWithBody(server, projectId, params, "application/json", bodyReader)
+}
+
+// NewAssetsCreateUploadRequestWithBody generates requests for AssetsCreateUpload with any type of body
+func NewAssetsCreateUploadRequestWithBody(server string, projectId string, params *AssetsCreateUploadParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/assets/uploads", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.IdempotencyKey != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithLocation("simple", false, "idempotency-key", runtime.ParamLocationHeader, *params.IdempotencyKey)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("idempotency-key", headerParam0)
+		}
+
 	}
 
 	return req, nil
@@ -54486,23 +57006,116 @@ type ClientWithResponsesInterface interface {
 	// AdAccountsGetWithResponse request
 	AdAccountsGetWithResponse(ctx context.Context, projectId string, adAccountId string, reqEditors ...RequestEditorFn) (*AdAccountsGetResponse, error)
 
+	// AdAccountsActivateManagementWithBodyWithResponse request with any body
+	AdAccountsActivateManagementWithBodyWithResponse(ctx context.Context, projectId string, adAccountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdAccountsActivateManagementResponse, error)
+
+	AdAccountsActivateManagementWithResponse(ctx context.Context, projectId string, adAccountId string, body AdAccountsActivateManagementJSONRequestBody, reqEditors ...RequestEditorFn) (*AdAccountsActivateManagementResponse, error)
+
+	// AdAccountsDeactivateManagementWithResponse request
+	AdAccountsDeactivateManagementWithResponse(ctx context.Context, projectId string, adAccountId string, reqEditors ...RequestEditorFn) (*AdAccountsDeactivateManagementResponse, error)
+
+	// AdAccountsCreateImageWithBodyWithResponse request with any body
+	AdAccountsCreateImageWithBodyWithResponse(ctx context.Context, projectId string, adAccountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdAccountsCreateImageResponse, error)
+
+	AdAccountsCreateImageWithResponse(ctx context.Context, projectId string, adAccountId string, body AdAccountsCreateImageJSONRequestBody, reqEditors ...RequestEditorFn) (*AdAccountsCreateImageResponse, error)
+
+	// AdAccountsGetManagementOptionsWithResponse request
+	AdAccountsGetManagementOptionsWithResponse(ctx context.Context, projectId string, adAccountId string, reqEditors ...RequestEditorFn) (*AdAccountsGetManagementOptionsResponse, error)
+
+	// AdAccountsGetManagementSettingsWithResponse request
+	AdAccountsGetManagementSettingsWithResponse(ctx context.Context, projectId string, adAccountId string, reqEditors ...RequestEditorFn) (*AdAccountsGetManagementSettingsResponse, error)
+
+	// AdAccountsUpdateManagementSettingsWithBodyWithResponse request with any body
+	AdAccountsUpdateManagementSettingsWithBodyWithResponse(ctx context.Context, projectId string, adAccountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdAccountsUpdateManagementSettingsResponse, error)
+
+	AdAccountsUpdateManagementSettingsWithResponse(ctx context.Context, projectId string, adAccountId string, body AdAccountsUpdateManagementSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*AdAccountsUpdateManagementSettingsResponse, error)
+
 	// AdsListAdGroupsWithResponse request
 	AdsListAdGroupsWithResponse(ctx context.Context, projectId string, params *AdsListAdGroupsParams, reqEditors ...RequestEditorFn) (*AdsListAdGroupsResponse, error)
+
+	// AdsCreateAdGroupWithBodyWithResponse request with any body
+	AdsCreateAdGroupWithBodyWithResponse(ctx context.Context, projectId string, params *AdsCreateAdGroupParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdsCreateAdGroupResponse, error)
+
+	AdsCreateAdGroupWithResponse(ctx context.Context, projectId string, params *AdsCreateAdGroupParams, body AdsCreateAdGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*AdsCreateAdGroupResponse, error)
+
+	// AdsDeleteAdGroupWithResponse request
+	AdsDeleteAdGroupWithResponse(ctx context.Context, projectId string, adGroupId string, reqEditors ...RequestEditorFn) (*AdsDeleteAdGroupResponse, error)
 
 	// AdsGetAdGroupWithResponse request
 	AdsGetAdGroupWithResponse(ctx context.Context, projectId string, adGroupId string, reqEditors ...RequestEditorFn) (*AdsGetAdGroupResponse, error)
 
+	// AdsUpdateAdGroupWithBodyWithResponse request with any body
+	AdsUpdateAdGroupWithBodyWithResponse(ctx context.Context, projectId string, adGroupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdsUpdateAdGroupResponse, error)
+
+	AdsUpdateAdGroupWithResponse(ctx context.Context, projectId string, adGroupId string, body AdsUpdateAdGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*AdsUpdateAdGroupResponse, error)
+
+	// AdsArchiveAdGroupWithResponse request
+	AdsArchiveAdGroupWithResponse(ctx context.Context, projectId string, adGroupId string, reqEditors ...RequestEditorFn) (*AdsArchiveAdGroupResponse, error)
+
+	// AdsDuplicateAdGroupWithBodyWithResponse request with any body
+	AdsDuplicateAdGroupWithBodyWithResponse(ctx context.Context, projectId string, adGroupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdsDuplicateAdGroupResponse, error)
+
+	AdsDuplicateAdGroupWithResponse(ctx context.Context, projectId string, adGroupId string, body AdsDuplicateAdGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*AdsDuplicateAdGroupResponse, error)
+
+	// AdsGetAdGroupTargetingWithResponse request
+	AdsGetAdGroupTargetingWithResponse(ctx context.Context, projectId string, adGroupId string, reqEditors ...RequestEditorFn) (*AdsGetAdGroupTargetingResponse, error)
+
 	// AdsListAdsWithResponse request
 	AdsListAdsWithResponse(ctx context.Context, projectId string, params *AdsListAdsParams, reqEditors ...RequestEditorFn) (*AdsListAdsResponse, error)
+
+	// AdsCreateAdWithBodyWithResponse request with any body
+	AdsCreateAdWithBodyWithResponse(ctx context.Context, projectId string, params *AdsCreateAdParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdsCreateAdResponse, error)
+
+	AdsCreateAdWithResponse(ctx context.Context, projectId string, params *AdsCreateAdParams, body AdsCreateAdJSONRequestBody, reqEditors ...RequestEditorFn) (*AdsCreateAdResponse, error)
+
+	// AdsDeleteAdWithResponse request
+	AdsDeleteAdWithResponse(ctx context.Context, projectId string, adId string, reqEditors ...RequestEditorFn) (*AdsDeleteAdResponse, error)
 
 	// AdsGetAdWithResponse request
 	AdsGetAdWithResponse(ctx context.Context, projectId string, adId string, reqEditors ...RequestEditorFn) (*AdsGetAdResponse, error)
 
+	// AdsUpdateAdWithBodyWithResponse request with any body
+	AdsUpdateAdWithBodyWithResponse(ctx context.Context, projectId string, adId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdsUpdateAdResponse, error)
+
+	AdsUpdateAdWithResponse(ctx context.Context, projectId string, adId string, body AdsUpdateAdJSONRequestBody, reqEditors ...RequestEditorFn) (*AdsUpdateAdResponse, error)
+
+	// AdsArchiveAdWithResponse request
+	AdsArchiveAdWithResponse(ctx context.Context, projectId string, adId string, reqEditors ...RequestEditorFn) (*AdsArchiveAdResponse, error)
+
+	// AdsDuplicateAdWithBodyWithResponse request with any body
+	AdsDuplicateAdWithBodyWithResponse(ctx context.Context, projectId string, adId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdsDuplicateAdResponse, error)
+
+	AdsDuplicateAdWithResponse(ctx context.Context, projectId string, adId string, body AdsDuplicateAdJSONRequestBody, reqEditors ...RequestEditorFn) (*AdsDuplicateAdResponse, error)
+
 	// AdsListCampaignsWithResponse request
 	AdsListCampaignsWithResponse(ctx context.Context, projectId string, params *AdsListCampaignsParams, reqEditors ...RequestEditorFn) (*AdsListCampaignsResponse, error)
 
+	// AdsCreateCampaignWithBodyWithResponse request with any body
+	AdsCreateCampaignWithBodyWithResponse(ctx context.Context, projectId string, params *AdsCreateCampaignParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdsCreateCampaignResponse, error)
+
+	AdsCreateCampaignWithResponse(ctx context.Context, projectId string, params *AdsCreateCampaignParams, body AdsCreateCampaignJSONRequestBody, reqEditors ...RequestEditorFn) (*AdsCreateCampaignResponse, error)
+
+	// AdsDeleteCampaignWithResponse request
+	AdsDeleteCampaignWithResponse(ctx context.Context, projectId string, campaignId string, reqEditors ...RequestEditorFn) (*AdsDeleteCampaignResponse, error)
+
 	// AdsGetCampaignWithResponse request
 	AdsGetCampaignWithResponse(ctx context.Context, projectId string, campaignId string, reqEditors ...RequestEditorFn) (*AdsGetCampaignResponse, error)
+
+	// AdsUpdateCampaignWithBodyWithResponse request with any body
+	AdsUpdateCampaignWithBodyWithResponse(ctx context.Context, projectId string, campaignId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdsUpdateCampaignResponse, error)
+
+	AdsUpdateCampaignWithResponse(ctx context.Context, projectId string, campaignId string, body AdsUpdateCampaignJSONRequestBody, reqEditors ...RequestEditorFn) (*AdsUpdateCampaignResponse, error)
+
+	// AdsArchiveCampaignWithResponse request
+	AdsArchiveCampaignWithResponse(ctx context.Context, projectId string, campaignId string, reqEditors ...RequestEditorFn) (*AdsArchiveCampaignResponse, error)
+
+	// AdsDuplicateCampaignWithBodyWithResponse request with any body
+	AdsDuplicateCampaignWithBodyWithResponse(ctx context.Context, projectId string, campaignId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdsDuplicateCampaignResponse, error)
+
+	AdsDuplicateCampaignWithResponse(ctx context.Context, projectId string, campaignId string, body AdsDuplicateCampaignJSONRequestBody, reqEditors ...RequestEditorFn) (*AdsDuplicateCampaignResponse, error)
+
+	// AdsSyncCampaignWithResponse request
+	AdsSyncCampaignWithResponse(ctx context.Context, projectId string, campaignId string, reqEditors ...RequestEditorFn) (*AdsSyncCampaignResponse, error)
 
 	// AdsGetCreativePreviewWithResponse request
 	AdsGetCreativePreviewWithResponse(ctx context.Context, projectId string, creativeId string, params *AdsGetCreativePreviewParams, reqEditors ...RequestEditorFn) (*AdsGetCreativePreviewResponse, error)
@@ -54716,6 +57329,16 @@ type ClientWithResponsesInterface interface {
 
 	// AssetsListWithResponse request
 	AssetsListWithResponse(ctx context.Context, projectId string, params *AssetsListParams, reqEditors ...RequestEditorFn) (*AssetsListResponse, error)
+
+	// AssetsCreateWithBodyWithResponse request with any body
+	AssetsCreateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AssetsCreateResponse, error)
+
+	AssetsCreateWithResponse(ctx context.Context, projectId string, body AssetsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*AssetsCreateResponse, error)
+
+	// AssetsCreateUploadWithBodyWithResponse request with any body
+	AssetsCreateUploadWithBodyWithResponse(ctx context.Context, projectId string, params *AssetsCreateUploadParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AssetsCreateUploadResponse, error)
+
+	AssetsCreateUploadWithResponse(ctx context.Context, projectId string, params *AssetsCreateUploadParams, body AssetsCreateUploadJSONRequestBody, reqEditors ...RequestEditorFn) (*AssetsCreateUploadResponse, error)
 
 	// AssetsGetWithResponse request
 	AssetsGetWithResponse(ctx context.Context, projectId string, assetId string, reqEditors ...RequestEditorFn) (*AssetsGetResponse, error)
@@ -56937,6 +59560,174 @@ func (r AdAccountsGetResponse) StatusCode() int {
 	return 0
 }
 
+type AdAccountsActivateManagementResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AdManagementSettingsJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+	JSON503      *UnavailableErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdAccountsActivateManagementResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdAccountsActivateManagementResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdAccountsDeactivateManagementResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AdManagementSettingsJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdAccountsDeactivateManagementResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdAccountsDeactivateManagementResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdAccountsCreateImageResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *AdImageJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+	JSON503      *UnavailableErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdAccountsCreateImageResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdAccountsCreateImageResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdAccountsGetManagementOptionsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AdManagementOptionsJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+	JSON503      *UnavailableErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdAccountsGetManagementOptionsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdAccountsGetManagementOptionsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdAccountsGetManagementSettingsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AdManagementSettingsJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdAccountsGetManagementSettingsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdAccountsGetManagementSettingsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdAccountsUpdateManagementSettingsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AdManagementSettingsJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdAccountsUpdateManagementSettingsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdAccountsUpdateManagementSettingsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type AdsListAdGroupsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -56970,6 +59761,63 @@ func (r AdsListAdGroupsResponse) StatusCode() int {
 	return 0
 }
 
+type AdsCreateAdGroupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *AdGroupJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+	JSON503      *UnavailableErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdsCreateAdGroupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdsCreateAdGroupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdsDeleteAdGroupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+	JSON503      *UnavailableErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdsDeleteAdGroupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdsDeleteAdGroupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type AdsGetAdGroupResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -56991,6 +59839,122 @@ func (r AdsGetAdGroupResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r AdsGetAdGroupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdsUpdateAdGroupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AdGroupJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+	JSON503      *UnavailableErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdsUpdateAdGroupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdsUpdateAdGroupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdsArchiveAdGroupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AdGroupJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+	JSON503      *UnavailableErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdsArchiveAdGroupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdsArchiveAdGroupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdsDuplicateAdGroupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *AdGroupJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+	JSON503      *UnavailableErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdsDuplicateAdGroupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdsDuplicateAdGroupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdsGetAdGroupTargetingResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AdGroupTargetingJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+	JSON503      *UnavailableErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdsGetAdGroupTargetingResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdsGetAdGroupTargetingResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -57030,6 +59994,63 @@ func (r AdsListAdsResponse) StatusCode() int {
 	return 0
 }
 
+type AdsCreateAdResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *AdJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+	JSON503      *UnavailableErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdsCreateAdResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdsCreateAdResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdsDeleteAdResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+	JSON503      *UnavailableErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdsDeleteAdResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdsDeleteAdResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type AdsGetAdResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -57051,6 +60072,93 @@ func (r AdsGetAdResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r AdsGetAdResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdsUpdateAdResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AdJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+	JSON503      *UnavailableErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdsUpdateAdResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdsUpdateAdResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdsArchiveAdResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AdJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+	JSON503      *UnavailableErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdsArchiveAdResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdsArchiveAdResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdsDuplicateAdResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *AdJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+	JSON503      *UnavailableErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdsDuplicateAdResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdsDuplicateAdResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -57090,6 +60198,63 @@ func (r AdsListCampaignsResponse) StatusCode() int {
 	return 0
 }
 
+type AdsCreateCampaignResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *AdCampaignJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+	JSON503      *UnavailableErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdsCreateCampaignResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdsCreateCampaignResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdsDeleteCampaignResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+	JSON503      *UnavailableErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdsDeleteCampaignResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdsDeleteCampaignResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type AdsGetCampaignResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -57111,6 +60276,122 @@ func (r AdsGetCampaignResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r AdsGetCampaignResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdsUpdateCampaignResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AdCampaignJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+	JSON503      *UnavailableErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdsUpdateCampaignResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdsUpdateCampaignResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdsArchiveCampaignResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AdCampaignJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+	JSON503      *UnavailableErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdsArchiveCampaignResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdsArchiveCampaignResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdsDuplicateCampaignResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *AdCampaignJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+	JSON503      *UnavailableErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdsDuplicateCampaignResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdsDuplicateCampaignResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdsSyncCampaignResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AdCampaignSyncJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+	JSON503      *UnavailableErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdsSyncCampaignResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdsSyncCampaignResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -58611,6 +61892,64 @@ func (r AssetsListResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r AssetsListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AssetsCreateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *AssetJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+	JSON503      *UnavailableErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AssetsCreateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AssetsCreateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AssetsCreateUploadResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *AssetUploadJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+	JSON503      *UnavailableErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AssetsCreateUploadResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AssetsCreateUploadResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -66804,6 +70143,84 @@ func (c *ClientWithResponses) AdAccountsGetWithResponse(ctx context.Context, pro
 	return ParseAdAccountsGetResponse(rsp)
 }
 
+// AdAccountsActivateManagementWithBodyWithResponse request with arbitrary body returning *AdAccountsActivateManagementResponse
+func (c *ClientWithResponses) AdAccountsActivateManagementWithBodyWithResponse(ctx context.Context, projectId string, adAccountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdAccountsActivateManagementResponse, error) {
+	rsp, err := c.AdAccountsActivateManagementWithBody(ctx, projectId, adAccountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdAccountsActivateManagementResponse(rsp)
+}
+
+func (c *ClientWithResponses) AdAccountsActivateManagementWithResponse(ctx context.Context, projectId string, adAccountId string, body AdAccountsActivateManagementJSONRequestBody, reqEditors ...RequestEditorFn) (*AdAccountsActivateManagementResponse, error) {
+	rsp, err := c.AdAccountsActivateManagement(ctx, projectId, adAccountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdAccountsActivateManagementResponse(rsp)
+}
+
+// AdAccountsDeactivateManagementWithResponse request returning *AdAccountsDeactivateManagementResponse
+func (c *ClientWithResponses) AdAccountsDeactivateManagementWithResponse(ctx context.Context, projectId string, adAccountId string, reqEditors ...RequestEditorFn) (*AdAccountsDeactivateManagementResponse, error) {
+	rsp, err := c.AdAccountsDeactivateManagement(ctx, projectId, adAccountId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdAccountsDeactivateManagementResponse(rsp)
+}
+
+// AdAccountsCreateImageWithBodyWithResponse request with arbitrary body returning *AdAccountsCreateImageResponse
+func (c *ClientWithResponses) AdAccountsCreateImageWithBodyWithResponse(ctx context.Context, projectId string, adAccountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdAccountsCreateImageResponse, error) {
+	rsp, err := c.AdAccountsCreateImageWithBody(ctx, projectId, adAccountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdAccountsCreateImageResponse(rsp)
+}
+
+func (c *ClientWithResponses) AdAccountsCreateImageWithResponse(ctx context.Context, projectId string, adAccountId string, body AdAccountsCreateImageJSONRequestBody, reqEditors ...RequestEditorFn) (*AdAccountsCreateImageResponse, error) {
+	rsp, err := c.AdAccountsCreateImage(ctx, projectId, adAccountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdAccountsCreateImageResponse(rsp)
+}
+
+// AdAccountsGetManagementOptionsWithResponse request returning *AdAccountsGetManagementOptionsResponse
+func (c *ClientWithResponses) AdAccountsGetManagementOptionsWithResponse(ctx context.Context, projectId string, adAccountId string, reqEditors ...RequestEditorFn) (*AdAccountsGetManagementOptionsResponse, error) {
+	rsp, err := c.AdAccountsGetManagementOptions(ctx, projectId, adAccountId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdAccountsGetManagementOptionsResponse(rsp)
+}
+
+// AdAccountsGetManagementSettingsWithResponse request returning *AdAccountsGetManagementSettingsResponse
+func (c *ClientWithResponses) AdAccountsGetManagementSettingsWithResponse(ctx context.Context, projectId string, adAccountId string, reqEditors ...RequestEditorFn) (*AdAccountsGetManagementSettingsResponse, error) {
+	rsp, err := c.AdAccountsGetManagementSettings(ctx, projectId, adAccountId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdAccountsGetManagementSettingsResponse(rsp)
+}
+
+// AdAccountsUpdateManagementSettingsWithBodyWithResponse request with arbitrary body returning *AdAccountsUpdateManagementSettingsResponse
+func (c *ClientWithResponses) AdAccountsUpdateManagementSettingsWithBodyWithResponse(ctx context.Context, projectId string, adAccountId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdAccountsUpdateManagementSettingsResponse, error) {
+	rsp, err := c.AdAccountsUpdateManagementSettingsWithBody(ctx, projectId, adAccountId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdAccountsUpdateManagementSettingsResponse(rsp)
+}
+
+func (c *ClientWithResponses) AdAccountsUpdateManagementSettingsWithResponse(ctx context.Context, projectId string, adAccountId string, body AdAccountsUpdateManagementSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*AdAccountsUpdateManagementSettingsResponse, error) {
+	rsp, err := c.AdAccountsUpdateManagementSettings(ctx, projectId, adAccountId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdAccountsUpdateManagementSettingsResponse(rsp)
+}
+
 // AdsListAdGroupsWithResponse request returning *AdsListAdGroupsResponse
 func (c *ClientWithResponses) AdsListAdGroupsWithResponse(ctx context.Context, projectId string, params *AdsListAdGroupsParams, reqEditors ...RequestEditorFn) (*AdsListAdGroupsResponse, error) {
 	rsp, err := c.AdsListAdGroups(ctx, projectId, params, reqEditors...)
@@ -66811,6 +70228,32 @@ func (c *ClientWithResponses) AdsListAdGroupsWithResponse(ctx context.Context, p
 		return nil, err
 	}
 	return ParseAdsListAdGroupsResponse(rsp)
+}
+
+// AdsCreateAdGroupWithBodyWithResponse request with arbitrary body returning *AdsCreateAdGroupResponse
+func (c *ClientWithResponses) AdsCreateAdGroupWithBodyWithResponse(ctx context.Context, projectId string, params *AdsCreateAdGroupParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdsCreateAdGroupResponse, error) {
+	rsp, err := c.AdsCreateAdGroupWithBody(ctx, projectId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsCreateAdGroupResponse(rsp)
+}
+
+func (c *ClientWithResponses) AdsCreateAdGroupWithResponse(ctx context.Context, projectId string, params *AdsCreateAdGroupParams, body AdsCreateAdGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*AdsCreateAdGroupResponse, error) {
+	rsp, err := c.AdsCreateAdGroup(ctx, projectId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsCreateAdGroupResponse(rsp)
+}
+
+// AdsDeleteAdGroupWithResponse request returning *AdsDeleteAdGroupResponse
+func (c *ClientWithResponses) AdsDeleteAdGroupWithResponse(ctx context.Context, projectId string, adGroupId string, reqEditors ...RequestEditorFn) (*AdsDeleteAdGroupResponse, error) {
+	rsp, err := c.AdsDeleteAdGroup(ctx, projectId, adGroupId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsDeleteAdGroupResponse(rsp)
 }
 
 // AdsGetAdGroupWithResponse request returning *AdsGetAdGroupResponse
@@ -66822,6 +70265,58 @@ func (c *ClientWithResponses) AdsGetAdGroupWithResponse(ctx context.Context, pro
 	return ParseAdsGetAdGroupResponse(rsp)
 }
 
+// AdsUpdateAdGroupWithBodyWithResponse request with arbitrary body returning *AdsUpdateAdGroupResponse
+func (c *ClientWithResponses) AdsUpdateAdGroupWithBodyWithResponse(ctx context.Context, projectId string, adGroupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdsUpdateAdGroupResponse, error) {
+	rsp, err := c.AdsUpdateAdGroupWithBody(ctx, projectId, adGroupId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsUpdateAdGroupResponse(rsp)
+}
+
+func (c *ClientWithResponses) AdsUpdateAdGroupWithResponse(ctx context.Context, projectId string, adGroupId string, body AdsUpdateAdGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*AdsUpdateAdGroupResponse, error) {
+	rsp, err := c.AdsUpdateAdGroup(ctx, projectId, adGroupId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsUpdateAdGroupResponse(rsp)
+}
+
+// AdsArchiveAdGroupWithResponse request returning *AdsArchiveAdGroupResponse
+func (c *ClientWithResponses) AdsArchiveAdGroupWithResponse(ctx context.Context, projectId string, adGroupId string, reqEditors ...RequestEditorFn) (*AdsArchiveAdGroupResponse, error) {
+	rsp, err := c.AdsArchiveAdGroup(ctx, projectId, adGroupId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsArchiveAdGroupResponse(rsp)
+}
+
+// AdsDuplicateAdGroupWithBodyWithResponse request with arbitrary body returning *AdsDuplicateAdGroupResponse
+func (c *ClientWithResponses) AdsDuplicateAdGroupWithBodyWithResponse(ctx context.Context, projectId string, adGroupId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdsDuplicateAdGroupResponse, error) {
+	rsp, err := c.AdsDuplicateAdGroupWithBody(ctx, projectId, adGroupId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsDuplicateAdGroupResponse(rsp)
+}
+
+func (c *ClientWithResponses) AdsDuplicateAdGroupWithResponse(ctx context.Context, projectId string, adGroupId string, body AdsDuplicateAdGroupJSONRequestBody, reqEditors ...RequestEditorFn) (*AdsDuplicateAdGroupResponse, error) {
+	rsp, err := c.AdsDuplicateAdGroup(ctx, projectId, adGroupId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsDuplicateAdGroupResponse(rsp)
+}
+
+// AdsGetAdGroupTargetingWithResponse request returning *AdsGetAdGroupTargetingResponse
+func (c *ClientWithResponses) AdsGetAdGroupTargetingWithResponse(ctx context.Context, projectId string, adGroupId string, reqEditors ...RequestEditorFn) (*AdsGetAdGroupTargetingResponse, error) {
+	rsp, err := c.AdsGetAdGroupTargeting(ctx, projectId, adGroupId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsGetAdGroupTargetingResponse(rsp)
+}
+
 // AdsListAdsWithResponse request returning *AdsListAdsResponse
 func (c *ClientWithResponses) AdsListAdsWithResponse(ctx context.Context, projectId string, params *AdsListAdsParams, reqEditors ...RequestEditorFn) (*AdsListAdsResponse, error) {
 	rsp, err := c.AdsListAds(ctx, projectId, params, reqEditors...)
@@ -66829,6 +70324,32 @@ func (c *ClientWithResponses) AdsListAdsWithResponse(ctx context.Context, projec
 		return nil, err
 	}
 	return ParseAdsListAdsResponse(rsp)
+}
+
+// AdsCreateAdWithBodyWithResponse request with arbitrary body returning *AdsCreateAdResponse
+func (c *ClientWithResponses) AdsCreateAdWithBodyWithResponse(ctx context.Context, projectId string, params *AdsCreateAdParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdsCreateAdResponse, error) {
+	rsp, err := c.AdsCreateAdWithBody(ctx, projectId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsCreateAdResponse(rsp)
+}
+
+func (c *ClientWithResponses) AdsCreateAdWithResponse(ctx context.Context, projectId string, params *AdsCreateAdParams, body AdsCreateAdJSONRequestBody, reqEditors ...RequestEditorFn) (*AdsCreateAdResponse, error) {
+	rsp, err := c.AdsCreateAd(ctx, projectId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsCreateAdResponse(rsp)
+}
+
+// AdsDeleteAdWithResponse request returning *AdsDeleteAdResponse
+func (c *ClientWithResponses) AdsDeleteAdWithResponse(ctx context.Context, projectId string, adId string, reqEditors ...RequestEditorFn) (*AdsDeleteAdResponse, error) {
+	rsp, err := c.AdsDeleteAd(ctx, projectId, adId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsDeleteAdResponse(rsp)
 }
 
 // AdsGetAdWithResponse request returning *AdsGetAdResponse
@@ -66840,6 +70361,49 @@ func (c *ClientWithResponses) AdsGetAdWithResponse(ctx context.Context, projectI
 	return ParseAdsGetAdResponse(rsp)
 }
 
+// AdsUpdateAdWithBodyWithResponse request with arbitrary body returning *AdsUpdateAdResponse
+func (c *ClientWithResponses) AdsUpdateAdWithBodyWithResponse(ctx context.Context, projectId string, adId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdsUpdateAdResponse, error) {
+	rsp, err := c.AdsUpdateAdWithBody(ctx, projectId, adId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsUpdateAdResponse(rsp)
+}
+
+func (c *ClientWithResponses) AdsUpdateAdWithResponse(ctx context.Context, projectId string, adId string, body AdsUpdateAdJSONRequestBody, reqEditors ...RequestEditorFn) (*AdsUpdateAdResponse, error) {
+	rsp, err := c.AdsUpdateAd(ctx, projectId, adId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsUpdateAdResponse(rsp)
+}
+
+// AdsArchiveAdWithResponse request returning *AdsArchiveAdResponse
+func (c *ClientWithResponses) AdsArchiveAdWithResponse(ctx context.Context, projectId string, adId string, reqEditors ...RequestEditorFn) (*AdsArchiveAdResponse, error) {
+	rsp, err := c.AdsArchiveAd(ctx, projectId, adId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsArchiveAdResponse(rsp)
+}
+
+// AdsDuplicateAdWithBodyWithResponse request with arbitrary body returning *AdsDuplicateAdResponse
+func (c *ClientWithResponses) AdsDuplicateAdWithBodyWithResponse(ctx context.Context, projectId string, adId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdsDuplicateAdResponse, error) {
+	rsp, err := c.AdsDuplicateAdWithBody(ctx, projectId, adId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsDuplicateAdResponse(rsp)
+}
+
+func (c *ClientWithResponses) AdsDuplicateAdWithResponse(ctx context.Context, projectId string, adId string, body AdsDuplicateAdJSONRequestBody, reqEditors ...RequestEditorFn) (*AdsDuplicateAdResponse, error) {
+	rsp, err := c.AdsDuplicateAd(ctx, projectId, adId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsDuplicateAdResponse(rsp)
+}
+
 // AdsListCampaignsWithResponse request returning *AdsListCampaignsResponse
 func (c *ClientWithResponses) AdsListCampaignsWithResponse(ctx context.Context, projectId string, params *AdsListCampaignsParams, reqEditors ...RequestEditorFn) (*AdsListCampaignsResponse, error) {
 	rsp, err := c.AdsListCampaigns(ctx, projectId, params, reqEditors...)
@@ -66849,6 +70413,32 @@ func (c *ClientWithResponses) AdsListCampaignsWithResponse(ctx context.Context, 
 	return ParseAdsListCampaignsResponse(rsp)
 }
 
+// AdsCreateCampaignWithBodyWithResponse request with arbitrary body returning *AdsCreateCampaignResponse
+func (c *ClientWithResponses) AdsCreateCampaignWithBodyWithResponse(ctx context.Context, projectId string, params *AdsCreateCampaignParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdsCreateCampaignResponse, error) {
+	rsp, err := c.AdsCreateCampaignWithBody(ctx, projectId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsCreateCampaignResponse(rsp)
+}
+
+func (c *ClientWithResponses) AdsCreateCampaignWithResponse(ctx context.Context, projectId string, params *AdsCreateCampaignParams, body AdsCreateCampaignJSONRequestBody, reqEditors ...RequestEditorFn) (*AdsCreateCampaignResponse, error) {
+	rsp, err := c.AdsCreateCampaign(ctx, projectId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsCreateCampaignResponse(rsp)
+}
+
+// AdsDeleteCampaignWithResponse request returning *AdsDeleteCampaignResponse
+func (c *ClientWithResponses) AdsDeleteCampaignWithResponse(ctx context.Context, projectId string, campaignId string, reqEditors ...RequestEditorFn) (*AdsDeleteCampaignResponse, error) {
+	rsp, err := c.AdsDeleteCampaign(ctx, projectId, campaignId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsDeleteCampaignResponse(rsp)
+}
+
 // AdsGetCampaignWithResponse request returning *AdsGetCampaignResponse
 func (c *ClientWithResponses) AdsGetCampaignWithResponse(ctx context.Context, projectId string, campaignId string, reqEditors ...RequestEditorFn) (*AdsGetCampaignResponse, error) {
 	rsp, err := c.AdsGetCampaign(ctx, projectId, campaignId, reqEditors...)
@@ -66856,6 +70446,58 @@ func (c *ClientWithResponses) AdsGetCampaignWithResponse(ctx context.Context, pr
 		return nil, err
 	}
 	return ParseAdsGetCampaignResponse(rsp)
+}
+
+// AdsUpdateCampaignWithBodyWithResponse request with arbitrary body returning *AdsUpdateCampaignResponse
+func (c *ClientWithResponses) AdsUpdateCampaignWithBodyWithResponse(ctx context.Context, projectId string, campaignId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdsUpdateCampaignResponse, error) {
+	rsp, err := c.AdsUpdateCampaignWithBody(ctx, projectId, campaignId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsUpdateCampaignResponse(rsp)
+}
+
+func (c *ClientWithResponses) AdsUpdateCampaignWithResponse(ctx context.Context, projectId string, campaignId string, body AdsUpdateCampaignJSONRequestBody, reqEditors ...RequestEditorFn) (*AdsUpdateCampaignResponse, error) {
+	rsp, err := c.AdsUpdateCampaign(ctx, projectId, campaignId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsUpdateCampaignResponse(rsp)
+}
+
+// AdsArchiveCampaignWithResponse request returning *AdsArchiveCampaignResponse
+func (c *ClientWithResponses) AdsArchiveCampaignWithResponse(ctx context.Context, projectId string, campaignId string, reqEditors ...RequestEditorFn) (*AdsArchiveCampaignResponse, error) {
+	rsp, err := c.AdsArchiveCampaign(ctx, projectId, campaignId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsArchiveCampaignResponse(rsp)
+}
+
+// AdsDuplicateCampaignWithBodyWithResponse request with arbitrary body returning *AdsDuplicateCampaignResponse
+func (c *ClientWithResponses) AdsDuplicateCampaignWithBodyWithResponse(ctx context.Context, projectId string, campaignId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdsDuplicateCampaignResponse, error) {
+	rsp, err := c.AdsDuplicateCampaignWithBody(ctx, projectId, campaignId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsDuplicateCampaignResponse(rsp)
+}
+
+func (c *ClientWithResponses) AdsDuplicateCampaignWithResponse(ctx context.Context, projectId string, campaignId string, body AdsDuplicateCampaignJSONRequestBody, reqEditors ...RequestEditorFn) (*AdsDuplicateCampaignResponse, error) {
+	rsp, err := c.AdsDuplicateCampaign(ctx, projectId, campaignId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsDuplicateCampaignResponse(rsp)
+}
+
+// AdsSyncCampaignWithResponse request returning *AdsSyncCampaignResponse
+func (c *ClientWithResponses) AdsSyncCampaignWithResponse(ctx context.Context, projectId string, campaignId string, reqEditors ...RequestEditorFn) (*AdsSyncCampaignResponse, error) {
+	rsp, err := c.AdsSyncCampaign(ctx, projectId, campaignId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsSyncCampaignResponse(rsp)
 }
 
 // AdsGetCreativePreviewWithResponse request returning *AdsGetCreativePreviewResponse
@@ -67549,6 +71191,40 @@ func (c *ClientWithResponses) AssetsListWithResponse(ctx context.Context, projec
 		return nil, err
 	}
 	return ParseAssetsListResponse(rsp)
+}
+
+// AssetsCreateWithBodyWithResponse request with arbitrary body returning *AssetsCreateResponse
+func (c *ClientWithResponses) AssetsCreateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AssetsCreateResponse, error) {
+	rsp, err := c.AssetsCreateWithBody(ctx, projectId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAssetsCreateResponse(rsp)
+}
+
+func (c *ClientWithResponses) AssetsCreateWithResponse(ctx context.Context, projectId string, body AssetsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*AssetsCreateResponse, error) {
+	rsp, err := c.AssetsCreate(ctx, projectId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAssetsCreateResponse(rsp)
+}
+
+// AssetsCreateUploadWithBodyWithResponse request with arbitrary body returning *AssetsCreateUploadResponse
+func (c *ClientWithResponses) AssetsCreateUploadWithBodyWithResponse(ctx context.Context, projectId string, params *AssetsCreateUploadParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AssetsCreateUploadResponse, error) {
+	rsp, err := c.AssetsCreateUploadWithBody(ctx, projectId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAssetsCreateUploadResponse(rsp)
+}
+
+func (c *ClientWithResponses) AssetsCreateUploadWithResponse(ctx context.Context, projectId string, params *AssetsCreateUploadParams, body AssetsCreateUploadJSONRequestBody, reqEditors ...RequestEditorFn) (*AssetsCreateUploadResponse, error) {
+	rsp, err := c.AssetsCreateUpload(ctx, projectId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAssetsCreateUploadResponse(rsp)
 }
 
 // AssetsGetWithResponse request returning *AssetsGetResponse
@@ -73408,6 +77084,414 @@ func ParseAdAccountsGetResponse(rsp *http.Response) (*AdAccountsGetResponse, err
 	return response, nil
 }
 
+// ParseAdAccountsActivateManagementResponse parses an HTTP response from a AdAccountsActivateManagementWithResponse call
+func ParseAdAccountsActivateManagementResponse(rsp *http.Response) (*AdAccountsActivateManagementResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdAccountsActivateManagementResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdManagementSettingsJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest UnavailableErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdAccountsDeactivateManagementResponse parses an HTTP response from a AdAccountsDeactivateManagementWithResponse call
+func ParseAdAccountsDeactivateManagementResponse(rsp *http.Response) (*AdAccountsDeactivateManagementResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdAccountsDeactivateManagementResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdManagementSettingsJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdAccountsCreateImageResponse parses an HTTP response from a AdAccountsCreateImageWithResponse call
+func ParseAdAccountsCreateImageResponse(rsp *http.Response) (*AdAccountsCreateImageResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdAccountsCreateImageResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest AdImageJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest UnavailableErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdAccountsGetManagementOptionsResponse parses an HTTP response from a AdAccountsGetManagementOptionsWithResponse call
+func ParseAdAccountsGetManagementOptionsResponse(rsp *http.Response) (*AdAccountsGetManagementOptionsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdAccountsGetManagementOptionsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdManagementOptionsJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest UnavailableErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdAccountsGetManagementSettingsResponse parses an HTTP response from a AdAccountsGetManagementSettingsWithResponse call
+func ParseAdAccountsGetManagementSettingsResponse(rsp *http.Response) (*AdAccountsGetManagementSettingsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdAccountsGetManagementSettingsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdManagementSettingsJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdAccountsUpdateManagementSettingsResponse parses an HTTP response from a AdAccountsUpdateManagementSettingsWithResponse call
+func ParseAdAccountsUpdateManagementSettingsResponse(rsp *http.Response) (*AdAccountsUpdateManagementSettingsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdAccountsUpdateManagementSettingsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdManagementSettingsJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseAdsListAdGroupsResponse parses an HTTP response from a AdsListAdGroupsWithResponse call
 func ParseAdsListAdGroupsResponse(rsp *http.Response) (*AdsListAdGroupsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -73475,6 +77559,149 @@ func ParseAdsListAdGroupsResponse(rsp *http.Response) (*AdsListAdGroupsResponse,
 	return response, nil
 }
 
+// ParseAdsCreateAdGroupResponse parses an HTTP response from a AdsCreateAdGroupWithResponse call
+func ParseAdsCreateAdGroupResponse(rsp *http.Response) (*AdsCreateAdGroupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdsCreateAdGroupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest AdGroupJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest UnavailableErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdsDeleteAdGroupResponse parses an HTTP response from a AdsDeleteAdGroupWithResponse call
+func ParseAdsDeleteAdGroupResponse(rsp *http.Response) (*AdsDeleteAdGroupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdsDeleteAdGroupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest UnavailableErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseAdsGetAdGroupResponse parses an HTTP response from a AdsGetAdGroupWithResponse call
 func ParseAdsGetAdGroupResponse(rsp *http.Response) (*AdsGetAdGroupResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -73530,6 +77757,306 @@ func ParseAdsGetAdGroupResponse(rsp *http.Response) (*AdsGetAdGroupResponse, err
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdsUpdateAdGroupResponse parses an HTTP response from a AdsUpdateAdGroupWithResponse call
+func ParseAdsUpdateAdGroupResponse(rsp *http.Response) (*AdsUpdateAdGroupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdsUpdateAdGroupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdGroupJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest UnavailableErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdsArchiveAdGroupResponse parses an HTTP response from a AdsArchiveAdGroupWithResponse call
+func ParseAdsArchiveAdGroupResponse(rsp *http.Response) (*AdsArchiveAdGroupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdsArchiveAdGroupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdGroupJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest UnavailableErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdsDuplicateAdGroupResponse parses an HTTP response from a AdsDuplicateAdGroupWithResponse call
+func ParseAdsDuplicateAdGroupResponse(rsp *http.Response) (*AdsDuplicateAdGroupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdsDuplicateAdGroupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest AdGroupJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest UnavailableErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdsGetAdGroupTargetingResponse parses an HTTP response from a AdsGetAdGroupTargetingWithResponse call
+func ParseAdsGetAdGroupTargetingResponse(rsp *http.Response) (*AdsGetAdGroupTargetingResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdsGetAdGroupTargetingResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdGroupTargetingJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest UnavailableErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
 
 	}
 
@@ -73603,6 +78130,149 @@ func ParseAdsListAdsResponse(rsp *http.Response) (*AdsListAdsResponse, error) {
 	return response, nil
 }
 
+// ParseAdsCreateAdResponse parses an HTTP response from a AdsCreateAdWithResponse call
+func ParseAdsCreateAdResponse(rsp *http.Response) (*AdsCreateAdResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdsCreateAdResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest AdJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest UnavailableErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdsDeleteAdResponse parses an HTTP response from a AdsDeleteAdWithResponse call
+func ParseAdsDeleteAdResponse(rsp *http.Response) (*AdsDeleteAdResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdsDeleteAdResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest UnavailableErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseAdsGetAdResponse parses an HTTP response from a AdsGetAdWithResponse call
 func ParseAdsGetAdResponse(rsp *http.Response) (*AdsGetAdResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -73658,6 +78328,231 @@ func ParseAdsGetAdResponse(rsp *http.Response) (*AdsGetAdResponse, error) {
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdsUpdateAdResponse parses an HTTP response from a AdsUpdateAdWithResponse call
+func ParseAdsUpdateAdResponse(rsp *http.Response) (*AdsUpdateAdResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdsUpdateAdResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest UnavailableErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdsArchiveAdResponse parses an HTTP response from a AdsArchiveAdWithResponse call
+func ParseAdsArchiveAdResponse(rsp *http.Response) (*AdsArchiveAdResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdsArchiveAdResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest UnavailableErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdsDuplicateAdResponse parses an HTTP response from a AdsDuplicateAdWithResponse call
+func ParseAdsDuplicateAdResponse(rsp *http.Response) (*AdsDuplicateAdResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdsDuplicateAdResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest AdJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest UnavailableErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
 
 	}
 
@@ -73731,6 +78626,149 @@ func ParseAdsListCampaignsResponse(rsp *http.Response) (*AdsListCampaignsRespons
 	return response, nil
 }
 
+// ParseAdsCreateCampaignResponse parses an HTTP response from a AdsCreateCampaignWithResponse call
+func ParseAdsCreateCampaignResponse(rsp *http.Response) (*AdsCreateCampaignResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdsCreateCampaignResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest AdCampaignJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest UnavailableErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdsDeleteCampaignResponse parses an HTTP response from a AdsDeleteCampaignWithResponse call
+func ParseAdsDeleteCampaignResponse(rsp *http.Response) (*AdsDeleteCampaignResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdsDeleteCampaignResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest UnavailableErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseAdsGetCampaignResponse parses an HTTP response from a AdsGetCampaignWithResponse call
 func ParseAdsGetCampaignResponse(rsp *http.Response) (*AdsGetCampaignResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -73786,6 +78824,306 @@ func ParseAdsGetCampaignResponse(rsp *http.Response) (*AdsGetCampaignResponse, e
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdsUpdateCampaignResponse parses an HTTP response from a AdsUpdateCampaignWithResponse call
+func ParseAdsUpdateCampaignResponse(rsp *http.Response) (*AdsUpdateCampaignResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdsUpdateCampaignResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdCampaignJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest UnavailableErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdsArchiveCampaignResponse parses an HTTP response from a AdsArchiveCampaignWithResponse call
+func ParseAdsArchiveCampaignResponse(rsp *http.Response) (*AdsArchiveCampaignResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdsArchiveCampaignResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdCampaignJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest UnavailableErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdsDuplicateCampaignResponse parses an HTTP response from a AdsDuplicateCampaignWithResponse call
+func ParseAdsDuplicateCampaignResponse(rsp *http.Response) (*AdsDuplicateCampaignResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdsDuplicateCampaignResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest AdCampaignJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest UnavailableErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdsSyncCampaignResponse parses an HTTP response from a AdsSyncCampaignWithResponse call
+func ParseAdsSyncCampaignResponse(rsp *http.Response) (*AdsSyncCampaignResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdsSyncCampaignResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdCampaignSyncJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest UnavailableErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
 
 	}
 
@@ -77178,6 +82516,156 @@ func ParseAssetsListResponse(rsp *http.Response) (*AssetsListResponse, error) {
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAssetsCreateResponse parses an HTTP response from a AssetsCreateWithResponse call
+func ParseAssetsCreateResponse(rsp *http.Response) (*AssetsCreateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AssetsCreateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest AssetJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest UnavailableErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAssetsCreateUploadResponse parses an HTTP response from a AssetsCreateUploadWithResponse call
+func ParseAssetsCreateUploadResponse(rsp *http.Response) (*AssetsCreateUploadResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AssetsCreateUploadResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest AssetUploadJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest UnavailableErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
 
 	}
 

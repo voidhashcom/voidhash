@@ -1,0 +1,25 @@
+Create ads from image files, a creative or a Page post, and change ads. 'voidhash ads campaigns
+<campaign>' shows a campaign's.
+
+Usage:
+  voidhash ads ad <command> [flags]
+
+Commands:
+  create     Create ads in an ad group, one for each image, paused.
+  edit       Rename an ad, or replace what it shows.
+  pause      Stop an ad from spending until it is resumed.
+  resume     Let an ad spend. Asks first.
+  duplicate  Copy an ad, paused.
+  archive    Archive an ad: it stops for good and keeps its numbers. Asks first.
+  delete     Delete an ad from Meta, for good. Asks first.
+
+Flags:
+  -h, --help  Show help for this command
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Run 'voidhash ads ad <command> --help' for more about a command.

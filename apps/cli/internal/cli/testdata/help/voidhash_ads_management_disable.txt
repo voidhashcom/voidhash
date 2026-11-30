@@ -1,0 +1,25 @@
+Stop letting an ad account's campaigns, ad groups and ads be created and changed through Voidhash.
+Its ads keep running as they are, and its settings are kept. Only a person can turn it on again, in
+Studio.
+
+Usage:
+  voidhash ads management disable [account] [flags]
+
+Arguments:
+  account  The ad account's name, act_ id or id (default: the only one connected)
+
+Flags:
+  -h, --help               Show help for this command
+      --json               Print the API objects as JSON, for scripts
+      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
+                           directory's project, then your default project)
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash ads management disable
+  voidhash ads management disable act_1234567890

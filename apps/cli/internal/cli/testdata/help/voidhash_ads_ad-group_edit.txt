@@ -1,0 +1,39 @@
+Change an ad group's name, budget, schedule or bid. Only what you pass changes. What may spend more
+says the most it can spend and asks first; --yes skips the question: a higher budget or bid, a lower
+return to aim for, an earlier start, a later end, and fewer days for a lifetime budget. They are
+compared with what is set on Meta now; when Meta cannot be read and Voidhash last read it more than
+5 minutes ago, any of them asks.
+
+A budget shared by the campaign's ad groups is changed on the campaign.
+
+Usage:
+  voidhash ads ad-group edit [ad-group] [flags]
+
+Arguments:
+  ad-group  The ad group's name or id
+
+Flags:
+      --bid <amount>       Its new bid cap or target cost, as an amount
+      --budget <amount>    Its own new budget, as an amount in the account's currency: per day, or
+                           in all when it has a lifetime budget
+      --ends <time>        When it ends, as a day (its end) or time in the account's time zone
+  -h, --help               Show help for this command
+      --json               Print the API objects as JSON, for scripts
+      --min-roas <return>  The new return on ad spend min-roas aims for, such as 1.5
+      --name <name>        Its new name
+      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
+                           directory's project, then your default project)
+  -q, --quiet              Print only ids, one per line
+      --starts <time>      When it starts, as a day or time in the account's time zone, before it
+                           has started
+  -y, --yes                Start or raise spending without asking for confirmation
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash ads ad-group edit "Czechia broad" --budget 600
+  voidhash ads ad-group edit "Christmas" --ends 2026-12-26 --name "Christmas, extended"

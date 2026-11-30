@@ -1,5 +1,10 @@
-Paid acquisition: connect ad accounts, see campaigns and reports, and find what needs attention.
-Voidhash reads ads; it never changes them.
+Paid acquisition: connect ad accounts, see campaigns and reports, find what needs attention, and
+create and change campaigns, ad groups (Meta's ad sets) and ads.
+
+Voidhash changes ads only in an ad account someone turned managing on for, with a daily budget
+limit, in Studio; 'voidhash ads management view' shows where. Everything is created paused unless
+--status on says otherwise, and whatever starts or raises spending says the most it can spend and
+asks first. Amounts are typed in the ad account's currency, as people write them: 1000 or 1000.50.
 
 Usage:
   voidhash ads <command> [flags]
@@ -8,14 +13,20 @@ Aliases:
   ads, ad
 
 Commands:
-  accounts     List the connected ad accounts and how their syncs are doing.
-  connect      Connect a Meta ad account with a system user token.
-  disconnect   Disconnect an ad account and delete what was synced from it.
-  campaigns    List the campaigns synced from your ad accounts, or show one.
-  report       Ads reports: performance, creatives and cohorts.
-  issues       What needs attention in your ads.
-  settings     The project's ads settings.
-  measurement  What Voidhash tells Meta: the Conversions API and the install referrer key.
+  accounts                 List the connected ad accounts and how their syncs are doing.
+  connect                  Connect a Meta ad account with a system user token.
+  disconnect               Disconnect an ad account and delete what was synced from it.
+  campaigns                List the campaigns synced from your ad accounts, or show one.
+  management               Whether Voidhash may create and change an ad account's ads, and what new
+                           ads use.
+  campaign                 Create and change campaigns.
+  ad-group, ad-set, adset  Create and change ad groups (Meta's ad sets).
+  ad                       Create ads from image files, and change ads.
+  report                   Ads reports: performance, creatives and cohorts.
+  issues                   What needs attention in your ads.
+  settings                 The project's ads settings.
+  measurement              What Voidhash tells Meta: the Conversions API and the install referrer
+                           key.
 
 Flags:
   -h, --help  Show help for this command

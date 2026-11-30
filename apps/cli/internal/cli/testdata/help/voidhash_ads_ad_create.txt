@@ -1,0 +1,62 @@
+Create ads in an ad group, one for each image file, paused unless --status on says otherwise, which
+asks first. They share the texts, headlines, button and link, and each is named after its file
+unless --name names it. With --creative or --post, one ad shows what exists already.
+
+An ad is not created when the ad group has one with its name, so when some could not be created,
+running the same command again creates only those.
+
+Every file is checked before anything is uploaded. Uploading takes a person signed in with 'voidhash
+login'.
+
+Usage:
+  voidhash ads ad create [images...] [flags]
+
+Arguments:
+  images  JPEG or PNG files of up to 30 MB, one ad for each
+
+Flags:
+      --ad-group <ad-group>          The ad group to create them in: its name or id
+      --button <learn-more|shop-now|sign-up|subscribe|download|install-app|use-app|get-offer|order-now|book-now|contact-us|apply-now|buy-now|play-game|watch-more|no-button>
+                                     The button it shows (default: learn-more)
+      --creative <id>                Show a creative the ad account has, by its id, instead of a new
+                                     one
+      --description <description>    A description below the headline; up to 5 (can be repeated)
+      --display-link <address>       The address shown instead of the link's domain
+      --enhancements                 Let Meta change the creative on its own (Advantage+ creative)
+      --headline <headline>          A headline; up to 5 (can be repeated)
+  -h, --help                         Show help for this command
+      --instagram <username>         The Instagram account it runs as: its username or id (default:
+                                     the account's)
+      --json                         Print the API objects as JSON, for scripts
+      --link <address>               The full web address it sends people to
+      --name <name>                  The ad's name, instead of its file's; with several images, one
+                                     for each, in order (can be repeated)
+      --page <page>                  The Facebook Page it runs as: its name or id (default: the
+                                     account's)
+      --post <page-id_post-id>       Show a post of a Page, as page-id_post-id, instead of a new
+                                     creative
+      --project <project>            Project to act on: its id, slug, organization/slug or name
+                                     (default: this directory's project, then your default project)
+  -q, --quiet                        Print only ids, one per line
+      --status <on|paused>           Create it paused, or on: it then spends as soon as what it is
+                                     in is on, and you are asked first (default: paused)
+      --text <text>                  A primary text, shown above the image; up to 5, and Meta shows
+                                     what performs best (can be repeated)
+      --url-parameters <parameters>  The parameters added to the link (default: the account's, which
+                                     carry Voidhash's tracking)
+      --video <id>                   Show this video of the ad account, by its id, with the image as
+                                     its thumbnail
+  -y, --yes                          Start or raise spending without asking for confirmation
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash ads ad create
+  voidhash ads ad create summer-*.png --ad-group "Czechia broad" --text "Train at home, 10 minutes a day." --headline "Start today" --button sign-up --link https://example.app/start
+  voidhash ads ad create hero.jpg --name "Hero, June" --ad-group 120210000000000001 --text "First" --text "Second" --headline "Start today" --link https://example.app/start
+  voidhash ads ad create --name "Best seller" --creative 120210000000000004 --ad-group "Czechia broad"
+  voidhash ads ad create --name "Launch post" --post 104857600000001_122100000000001 --ad-group "Czechia broad"

@@ -37,6 +37,9 @@ class AdAccountJsonEncodingNormalizer implements DenormalizerInterface, Normaliz
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
+        if (\array_key_exists('isManagementEnabled', $data) && \is_int($data['isManagementEnabled'])) {
+            $data['isManagementEnabled'] = (bool) $data['isManagementEnabled'];
+        }
         if (\array_key_exists('id', $data)) {
             $object->setId($data['id']);
         }
@@ -100,6 +103,9 @@ class AdAccountJsonEncodingNormalizer implements DenormalizerInterface, Normaliz
         elseif (\array_key_exists('spendCap', $data) && $data['spendCap'] === null) {
             $object->setSpendCap(null);
         }
+        if (\array_key_exists('isManagementEnabled', $data)) {
+            $object->setIsManagementEnabled($data['isManagementEnabled']);
+        }
         if (\array_key_exists('createdAt', $data)) {
             $object->setCreatedAt($data['createdAt']);
         }
@@ -123,6 +129,7 @@ class AdAccountJsonEncodingNormalizer implements DenormalizerInterface, Normaliz
         $dataArray['lastSyncError'] = $data->getLastSyncError();
         $dataArray['nextSyncAt'] = $data->getNextSyncAt();
         $dataArray['spendCap'] = $this->normalizer->normalize($data->getSpendCap(), 'json', $context);
+        $dataArray['isManagementEnabled'] = $data->getIsManagementEnabled();
         $dataArray['createdAt'] = $data->getCreatedAt();
         return $dataArray;
     }

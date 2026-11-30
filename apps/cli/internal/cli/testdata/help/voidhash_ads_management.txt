@@ -1,0 +1,26 @@
+Whether campaigns, ad groups and ads of an ad account can be created and changed through Voidhash,
+the daily budget limit they are held within, and what new ads use: the Page, Instagram account,
+dataset and URL parameters.
+
+A person turns managing on, and sets and raises the limit, in Studio: the limit holds whoever runs
+commands here, scripts and agents included. The account has to be connected with a system user token
+that grants ads_management, pages_show_list and pages_manage_ads.
+
+Usage:
+  voidhash ads management <command> [flags]
+
+Commands:
+  view       Show whether managing is on, its limit and defaults, and what there is to choose from.
+  edit       Set what new ads of an ad account use, or lower its daily budget limit.
+  disable    Stop letting an ad account's ads be created and changed through Voidhash.
+
+Flags:
+  -h, --help  Show help for this command
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Run 'voidhash ads management <command> --help' for more about a command.

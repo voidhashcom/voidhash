@@ -206,13 +206,47 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\AdDeliveryReason::class => \Voidhash\Generated\Core\Normalizer\AdDeliveryReasonNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\DuplicateAdBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\DuplicateAdBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\UpdateAdBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\UpdateAdBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdCreativeInput::class => \Voidhash\Generated\Core\Normalizer\AdCreativeInputNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\CreateAdBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreateAdBodyJsonEncodingNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\AdGroupJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\AdGroupJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\AdGroupJsonEncodingLearning::class => \Voidhash\Generated\Core\Normalizer\AdGroupJsonEncodingLearningNormalizer::class,
         
         \Voidhash\Generated\Core\Model\AdAmount::class => \Voidhash\Generated\Core\Normalizer\AdAmountNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\DuplicateAdGroupBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\DuplicateAdGroupBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\UpdateAdGroupBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\UpdateAdGroupBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdPlacements::class => \Voidhash\Generated\Core\Normalizer\AdPlacementsNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdTargeting::class => \Voidhash\Generated\Core\Normalizer\AdTargetingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdGroupTargetingJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\AdGroupTargetingJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\CreateAdGroupBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreateAdGroupBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdAttributionWindow::class => \Voidhash\Generated\Core\Normalizer\AdAttributionWindowNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdConversionApp::class => \Voidhash\Generated\Core\Normalizer\AdConversionAppNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdBudgetInput::class => \Voidhash\Generated\Core\Normalizer\AdBudgetInputNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\AdCampaignJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\AdCampaignJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdCampaignSyncJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\AdCampaignSyncJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\DuplicateAdCampaignBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\DuplicateAdCampaignBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\UpdateAdCampaignBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\UpdateAdCampaignBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\CreateAdCampaignBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreateAdCampaignBodyJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\TrackingDomainJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\TrackingDomainJsonEncodingNormalizer::class,
         
@@ -331,6 +365,12 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         \Voidhash\Generated\Core\Model\ParticipantJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ParticipantJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\AssetJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\AssetJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\CreateAssetBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreateAssetBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AssetUploadJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\AssetUploadJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\CreateAssetUploadBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreateAssetUploadBodyJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\FileEntryJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\FileEntryJsonEncodingNormalizer::class,
         
@@ -1340,6 +1380,30 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\AnalyticsBreakdown::class => \Voidhash\Generated\Core\Normalizer\AnalyticsBreakdownNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\AdImageJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\AdImageJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\CreateAdImageBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreateAdImageBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdManagementOptionsJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\AdManagementOptionsJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdManagementOptionsJsonEncodingPlatformDsaDefaults::class => \Voidhash\Generated\Core\Normalizer\AdManagementOptionsJsonEncodingPlatformDsaDefaultsNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdManagementAudience::class => \Voidhash\Generated\Core\Normalizer\AdManagementAudienceNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdManagementAudienceApproximateSize::class => \Voidhash\Generated\Core\Normalizer\AdManagementAudienceApproximateSizeNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdManagementDataset::class => \Voidhash\Generated\Core\Normalizer\AdManagementDatasetNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdManagementInstagramAccount::class => \Voidhash\Generated\Core\Normalizer\AdManagementInstagramAccountNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdManagementPage::class => \Voidhash\Generated\Core\Normalizer\AdManagementPageNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdManagementSettingsJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\AdManagementSettingsJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ActivateAdManagementBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ActivateAdManagementBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\UpdateAdManagementSettingsBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\UpdateAdManagementSettingsBodyJsonEncodingNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\AvailableAdAccountsJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\AvailableAdAccountsJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\AvailableAdAccountsJsonEncodingToken::class => \Voidhash\Generated\Core\Normalizer\AvailableAdAccountsJsonEncodingTokenNormalizer::class,
@@ -1638,10 +1702,27 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\AdJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\AdBudget::class => false,
             \Voidhash\Generated\Core\Model\AdDeliveryReason::class => false,
+            \Voidhash\Generated\Core\Model\DuplicateAdBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\UpdateAdBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\AdCreativeInput::class => false,
+            \Voidhash\Generated\Core\Model\CreateAdBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\AdGroupJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\AdGroupJsonEncodingLearning::class => false,
             \Voidhash\Generated\Core\Model\AdAmount::class => false,
+            \Voidhash\Generated\Core\Model\DuplicateAdGroupBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\UpdateAdGroupBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\AdPlacements::class => false,
+            \Voidhash\Generated\Core\Model\AdTargeting::class => false,
+            \Voidhash\Generated\Core\Model\AdGroupTargetingJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\CreateAdGroupBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\AdAttributionWindow::class => false,
+            \Voidhash\Generated\Core\Model\AdConversionApp::class => false,
+            \Voidhash\Generated\Core\Model\AdBudgetInput::class => false,
             \Voidhash\Generated\Core\Model\AdCampaignJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\AdCampaignSyncJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\DuplicateAdCampaignBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\UpdateAdCampaignBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\CreateAdCampaignBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\TrackingDomainJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\TrackingDomainDnsRecordJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\CreateTrackingDomainBodyJsonEncoding::class => false,
@@ -1701,6 +1782,9 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\BoardColumnSummaryJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ParticipantJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\AssetJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\CreateAssetBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\AssetUploadJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\CreateAssetUploadBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\FileEntryJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\UpdateFileBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\CreateFileBodyJsonEncoding::class => false,
@@ -2205,6 +2289,18 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\AnalyticsFilterAnd::class => false,
             \Voidhash\Generated\Core\Model\AnalyticsFilterPredicate::class => false,
             \Voidhash\Generated\Core\Model\AnalyticsBreakdown::class => false,
+            \Voidhash\Generated\Core\Model\AdImageJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\CreateAdImageBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\AdManagementOptionsJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\AdManagementOptionsJsonEncodingPlatformDsaDefaults::class => false,
+            \Voidhash\Generated\Core\Model\AdManagementAudience::class => false,
+            \Voidhash\Generated\Core\Model\AdManagementAudienceApproximateSize::class => false,
+            \Voidhash\Generated\Core\Model\AdManagementDataset::class => false,
+            \Voidhash\Generated\Core\Model\AdManagementInstagramAccount::class => false,
+            \Voidhash\Generated\Core\Model\AdManagementPage::class => false,
+            \Voidhash\Generated\Core\Model\AdManagementSettingsJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ActivateAdManagementBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\UpdateAdManagementSettingsBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\AvailableAdAccountsJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\AvailableAdAccountsJsonEncodingToken::class => false,
             \Voidhash\Generated\Core\Model\AvailableAdAccount::class => false,

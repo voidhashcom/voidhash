@@ -1,5 +1,7 @@
-Connect a Meta ad account with a system user access token that grants ads_read. The token is asked
-for without showing it, or piped in with --token-stdin; it is never passed as a flag's value.
+Connect a Meta ad account with a system user access token that grants ads_read. To create and change
+campaigns and ads from Voidhash too, it also grants ads_management, pages_show_list and
+pages_manage_ads. Connecting an account again replaces its token. The token is asked for without
+showing it, or piped in with --token-stdin; it is never passed as a flag's value.
 
 Without an account, you choose from the accounts the token reads. The first sync starts right away
 and reads --backfill-days of history.

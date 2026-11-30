@@ -1,0 +1,28 @@
+Show whether managing an ad account's ads is on, the daily budget limit, what new ads use, and what
+there is to choose from: the account's Pages, Instagram accounts, datasets and custom audiences,
+read from Meta now.
+
+--json prints the settings object with what there is to choose from added as options, or null when
+Meta could not be read.
+
+Usage:
+  voidhash ads management view [account] [flags]
+
+Arguments:
+  account  The ad account's name, act_ id or id (default: the only one connected)
+
+Flags:
+  -h, --help               Show help for this command
+      --json               Print the API objects as JSON, for scripts
+      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
+                           directory's project, then your default project)
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash ads management view
+  voidhash ads management view act_1234567890 --json

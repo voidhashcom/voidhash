@@ -1,0 +1,25 @@
+Create and change campaigns. 'voidhash ads campaigns' lists them, and shows one with its ad groups
+and ads.
+
+Usage:
+  voidhash ads campaign <command> [flags]
+
+Commands:
+  create     Create a campaign, paused.
+  edit       Change a campaign's name, budget, bid strategy or spending limit.
+  pause      Stop a campaign from spending until it is resumed.
+  resume     Let a campaign spend. Asks first.
+  duplicate  Copy a campaign, paused.
+  archive    Archive a campaign: it stops for good and keeps its numbers. Asks first.
+  delete     Delete a campaign from Meta, for good. Asks first.
+
+Flags:
+  -h, --help  Show help for this command
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Run 'voidhash ads campaign <command> --help' for more about a command.

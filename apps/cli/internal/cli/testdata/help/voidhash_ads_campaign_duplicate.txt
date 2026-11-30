@@ -1,0 +1,24 @@
+Copy a campaign with its ad groups and ads, all paused. Running it again makes another copy.
+
+Usage:
+  voidhash ads campaign duplicate [campaign] [flags]
+
+Arguments:
+  campaign  The campaign's name or id
+
+Flags:
+  -h, --help               Show help for this command
+      --json               Print the API objects as JSON, for scripts
+      --name <name>        The copy's name (default: Meta names it after the original)
+      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
+                           directory's project, then your default project)
+  -q, --quiet              Print only ids, one per line
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash ads campaign duplicate "Czechia sales" --name "Czechia sales 2"

@@ -1,0 +1,40 @@
+Create a campaign, paused unless --status on says otherwise, which asks first.
+
+With --budget, its ad groups share that daily budget; without one, each ad group has its own. A
+budget over a whole schedule is set on an ad group.
+
+Usage:
+  voidhash ads campaign create [name] [flags]
+
+Arguments:
+  name  The campaign's name
+
+Flags:
+      --account <account>        The ad account to create it in: its name, act_ id or id (default:
+                                 the only one connected)
+      --bid-strategy <lowest-cost|cost-cap|bid-cap|min-roas>
+                                 How the campaign's budget is bid (default: lowest-cost)
+      --budget <amount>          The daily budget its ad groups share, as an amount in the account's
+                                 currency: 1000 or 1000.50; none for a budget on each ad group
+  -h, --help                     Show help for this command
+      --json                     Print the API objects as JSON, for scripts
+      --objective <awareness|traffic|engagement|leads|app-promotion|sales>
+                                 What it is to achieve (default: sales)
+      --project <project>        Project to act on: its id, slug, organization/slug or name
+                                 (default: this directory's project, then your default project)
+  -q, --quiet                    Print only ids, one per line
+      --spending-limit <amount>  The most it may ever spend, as an amount (default: no limit)
+      --status <on|paused>       Create it paused, or on: it then spends as soon as what it is in is
+                                 on, and you are asked first (default: paused)
+  -y, --yes                      Start or raise spending without asking for confirmation
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash ads campaign create
+  voidhash ads campaign create "Czechia sales" --budget 1000
+  voidhash ads campaign create "App installs" --objective app-promotion --budget none --account act_1234567890

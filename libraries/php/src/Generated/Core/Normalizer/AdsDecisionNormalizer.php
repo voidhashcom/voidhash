@@ -46,6 +46,12 @@ class AdsDecisionNormalizer implements DenormalizerInterface, NormalizerInterfac
         if (\array_key_exists('detectedAt', $data)) {
             $object->setDetectedAt($data['detectedAt']);
         }
+        if (\array_key_exists('madeBy', $data) && $data['madeBy'] !== null) {
+            $object->setMadeBy($data['madeBy']);
+        }
+        elseif (\array_key_exists('madeBy', $data) && $data['madeBy'] === null) {
+            $object->setMadeBy(null);
+        }
         if (\array_key_exists('adAccountId', $data)) {
             $object->setAdAccountId($data['adAccountId']);
         }
@@ -84,6 +90,7 @@ class AdsDecisionNormalizer implements DenormalizerInterface, NormalizerInterfac
         $dataArray['kind'] = $data->getKind();
         $dataArray['changedAt'] = $data->getChangedAt();
         $dataArray['detectedAt'] = $data->getDetectedAt();
+        $dataArray['madeBy'] = $data->getMadeBy();
         $dataArray['adAccountId'] = $data->getAdAccountId();
         $dataArray['level'] = $data->getLevel();
         $dataArray['id'] = $data->getId();

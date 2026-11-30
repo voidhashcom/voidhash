@@ -1,6 +1,6 @@
-// Package ads holds `voidhash ads`: the ad accounts a project reads, their
-// campaigns and reports, what needs attention, and what Voidhash tells the
-// ad platform back.
+// Package ads holds `voidhash ads`: the ad accounts a project connects, their
+// campaigns and reports, what needs attention, creating and changing
+// campaigns, ad groups and ads, and what Voidhash tells the ad platform back.
 package ads
 
 import (
@@ -22,10 +22,12 @@ func New(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "ads",
 		Aliases: []string{"ad"},
-		Short:   "Paid acquisition: ad accounts, campaigns, reports and what needs attention.",
-		Long:    "Paid acquisition: connect ad accounts, see campaigns and reports, and find what needs attention. Voidhash reads ads; it never changes them.",
+		Short:   "Paid acquisition: ad accounts, campaigns, ads, reports and what needs attention.",
+		Long: `Paid acquisition: connect ad accounts, see campaigns and reports, find what needs attention, and create and change campaigns, ad groups (Meta's ad sets) and ads.
+
+Voidhash changes ads only in an ad account someone turned managing on for, with a daily budget limit, in Studio; 'voidhash ads management view' shows where. Everything is created paused unless --status on says otherwise, and whatever starts or raises spending says the most it can spend and asks first. Amounts are typed in the ad account's currency, as people write them: 1000 or 1000.50.`,
 	}
-	cmd.AddCommand(newAccounts(app), newConnect(app), newDisconnect(app), newCampaigns(app), newReport(app), newIssues(app), newSettings(app), newMeasurement(app))
+	cmd.AddCommand(newAccounts(app), newConnect(app), newDisconnect(app), newCampaigns(app), newManagement(app), newCampaign(app), newAdGroup(app), newAd(app), newReport(app), newIssues(app), newSettings(app), newMeasurement(app))
 	return cmd
 }
 
@@ -40,6 +42,8 @@ type account struct {
 	SyncStatus          string  `json:"syncStatus"`
 	LastSyncSucceededAt *string `json:"lastSyncSucceededAt"`
 	LastSyncError       *string `json:"lastSyncError"`
+	// IsManagementEnabled is nil on a server that does not manage ads.
+	IsManagementEnabled *bool `json:"isManagementEnabled"`
 }
 
 var accountKind = cli.ItemKind[account]{
@@ -122,6 +126,12 @@ func newAccounts(app *cli.App) *cobra.Command {
 				}
 				return app.FormatTimeAgo(*item.LastSyncSucceededAt)
 			}},
+			{Header: "MANAGING", Cell: func(item account) string {
+				if item.IsManagementEnabled != nil && *item.IsManagementEnabled {
+					return "on"
+				}
+				return "off"
+			}},
 			{Header: "ID", Cell: func(item account) string { return item.ID }},
 		}, accounts.Items, "No ad accounts connected. Connect a Meta ad account with 'voidhash ads connect'.")
 		for _, item := range accounts.Items {
@@ -171,7 +181,7 @@ func newConnect(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "connect",
 		Short: "Connect a Meta ad account with a system user token.",
-		Long: `Connect a Meta ad account with a system user access token that grants ads_read. The token is asked for without showing it, or piped in with --token-stdin; it is never passed as a flag's value.
+		Long: `Connect a Meta ad account with a system user access token that grants ads_read. To create and change campaigns and ads from Voidhash too, it also grants ads_management, pages_show_list and pages_manage_ads. Connecting an account again replaces its token. The token is asked for without showing it, or piped in with --token-stdin; it is never passed as a flag's value.
 
 Without an account, you choose from the accounts the token reads. The first sync starts right away and reads --backfill-days of history.`,
 		Example: `voidhash ads connect
@@ -200,7 +210,7 @@ voidhash ads connect 1234567890 --token-stdin --backfill-days 365 < token.txt`,
 		projectID := target.Project.Id
 		token, err := readSecret(ctx, app, *tokenStdin, secretPrompt{
 			What:      "access token",
-			Message:   "Meta system user access token (with ads_read)",
+			Message:   "Meta system user access token (with ads_read; to change ads, also " + managementPermissions + ")",
 			PipeUsage: connectUsage,
 		})
 		if err != nil {

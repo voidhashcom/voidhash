@@ -13,7 +13,7 @@ class AdDeliveryReason
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * Voidhash's code for the reason, such as `learning_limited` or `rejected`.
+     * Voidhash's code for the reason, such as `learning_limited` or `rejected`. `not_read_back` is in the answer to a change that was made, but that could not be read back from the platform yet: the object shows what was asked for, and the next sync reads the rest. Do not send the change again.
      *
      * @var string
      */
@@ -25,13 +25,13 @@ class AdDeliveryReason
      */
     protected $severity;
     /**
-     * The platform's own text.
+     * The platform's own text, or Voidhash's for `not_read_back`.
      *
      * @var string
      */
     protected $message;
     /**
-     * Voidhash's code for the reason, such as `learning_limited` or `rejected`.
+     * Voidhash's code for the reason, such as `learning_limited` or `rejected`. `not_read_back` is in the answer to a change that was made, but that could not be read back from the platform yet: the object shows what was asked for, and the next sync reads the rest. Do not send the change again.
      *
      * @return string
      */
@@ -40,7 +40,7 @@ class AdDeliveryReason
         return $this->code;
     }
     /**
-     * Voidhash's code for the reason, such as `learning_limited` or `rejected`.
+     * Voidhash's code for the reason, such as `learning_limited` or `rejected`. `not_read_back` is in the answer to a change that was made, but that could not be read back from the platform yet: the object shows what was asked for, and the next sync reads the rest. Do not send the change again.
      *
      * @param string $code
      *
@@ -75,7 +75,7 @@ class AdDeliveryReason
         return $this;
     }
     /**
-     * The platform's own text.
+     * The platform's own text, or Voidhash's for `not_read_back`.
      *
      * @return string
      */
@@ -84,7 +84,7 @@ class AdDeliveryReason
         return $this->message;
     }
     /**
-     * The platform's own text.
+     * The platform's own text, or Voidhash's for `not_read_back`.
      *
      * @param string $message
      *
