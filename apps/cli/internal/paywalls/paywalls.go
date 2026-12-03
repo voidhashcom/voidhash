@@ -84,6 +84,13 @@ type Build struct {
 		MissingTexts int    `json:"missingTexts"`
 		Texts        int    `json:"texts"`
 	} `json:"missingTranslations"`
+	// Warnings are what keeps a ready build from working as end users expect,
+	// though it deploys: a screen they cannot leave, a product the project
+	// cannot sell in a store it sells through, no working store connection.
+	Warnings []struct {
+		Code    string `json:"code"`
+		Message string `json:"message"`
+	} `json:"warnings"`
 	// TestArms are the arms of running and paused experiments that show the
 	// paywall, with the build each keeps in each environment; the same for
 	// every build of the paywall.
@@ -405,6 +412,17 @@ func MissingTranslationWarnings(build Build) []string {
 	var lines []string
 	for _, gap := range build.MissingTranslations {
 		lines = append(lines, fmt.Sprintf("Not fully translated in %s: %d of %d texts have no translation, so people reading it see the paywall's own language there.", gap.Locale, gap.MissingTexts, gap.Texts))
+	}
+	return lines
+}
+
+// BuildWarnings says, one line each, what keeps a ready build from working as
+// end users expect: it deploys, but they may be unable to leave it or to buy
+// what it shows.
+func BuildWarnings(build Build) []string {
+	lines := make([]string, len(build.Warnings))
+	for index, warning := range build.Warnings {
+		lines[index] = warning.Message
 	}
 	return lines
 }

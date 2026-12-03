@@ -87,6 +87,36 @@ func requireShowable(ctx context.Context, app *cli.App, projectID, input, usage 
 	return showable{paywall: paywall, build: live}, nil
 }
 
+// makeFor makes paywall for location when it is not yet, as Studio does before it places a
+// paywall, and says so: a paywall is shown, pinned or matched by a rule only at a location it is
+// made for, and what its design may exchange with the app comes from those locations. A location
+// whose interface does not agree with the paywall's other locations, or lacks what its design
+// uses, is refused with what to change.
+func makeFor(ctx context.Context, app *cli.App, projectID string, paywall paywalls.Paywall, location paywalls.Location) error {
+	made, err := cli.ListAll[struct {
+		ID string `json:"id"`
+	}](ctx, app, func(c *api.Client, page cli.Page) (*http.Response, error) {
+		return c.PaywallsListLocations(ctx, projectID, paywall.Id, &api.PaywallsListLocationsParams{Cursor: page.Cursor, Limit: page.Limit})
+	})
+	if err != nil {
+		return err
+	}
+	for _, one := range made.Items {
+		if one.ID == location.ID {
+			return nil
+		}
+	}
+	if err := cli.Call(ctx, app, func(c *api.Client) (*http.Response, error) {
+		return c.PaywallsAddLocation(ctx, projectID, paywall.Id, location.ID)
+	}); err != nil {
+		return cli.APIError(err, map[string]string{
+			"paywall_location_incompatible": fmt.Sprintf("Change the paywall's design or %s's interface in the dashboard ('voidhash open paywall %s'), then try again.", label(location), paywall.Slug),
+		})
+	}
+	app.Notef("Made %s for %s, so it can be shown there.", paywallLabel(paywall), label(location))
+	return nil
+}
+
 // testRunningHint is what to do when a running experiment holds a location.
 const testRunningHint = "Pause the experiment first ('voidhash experiment pause <experiment>'): everyone then sees its control arm, and the change can go ahead."
 
@@ -392,6 +422,9 @@ voidhash location create --name Settings --slug settings --show pro`,
 				fmt.Sprintf("Show a paywall there: 'voidhash location show %s <paywall>'", made.Slug),
 				fmt.Sprintf("Your app asks for it as %q.", made.Slug),
 			}, "\n"))
+		}
+		if err := makeFor(ctx, app, projectID, shown.paywall, made); err != nil {
+			return err
 		}
 		if err := cli.Call(ctx, app, func(c *api.Client) (*http.Response, error) {
 			return c.PaywallLocationsSetShowing(ctx, projectID, made.ID, nil, api.SetPaywallLocationShowingBodyJsonEncoding{PaywallId: shown.paywall.Id})

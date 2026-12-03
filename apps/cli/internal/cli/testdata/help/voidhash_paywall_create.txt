@@ -2,6 +2,13 @@ Create a paywall or onboarding flow, empty or starting as a template's design ('
 template list'). It is designed in the dashboard, and nobody sees it until it is deployed and a
 location shows it.
 
+A template that sells products or opens links is made ready to build: --product names the project's
+product (its slug or id) the design sells in place of each of the template's products, and --link
+the address of each page it links to, such as your Terms of Use. A template product the project has
+a product of the same slug for sells that one. What is missing is asked for on a terminal; without
+one, the command fails with exit code 2, naming every flag still needed and the project's products,
+and creates nothing.
+
 Usage:
   voidhash paywall create [flags]
 
@@ -10,7 +17,12 @@ Flags:
       --json                       Print the API objects as JSON, for scripts
       --kind <paywall|onboarding>  A paywall (the default, or the template's purpose), or
                                    onboarding, a flow of screens
+      --link <link=address>        With --template, the web address one of its links opens, as
+                                   link=address (can be repeated)
       --name <name>                What people see, such as Summer sale
+      --product <template-product=product>
+                                   With --template, the project's product to sell in place of one of
+                                   the template's, as template-product=product (can be repeated)
       --project <project>          Project to act on: its id, slug, organization/slug or name
                                    (default: this directory's project, then your default project)
   -q, --quiet                      Print only ids, one per line
@@ -27,5 +39,7 @@ Global flags:
 
 Examples:
   voidhash paywall create --name "Summer sale"
-  voidhash paywall create --name "Summer sale" --template plan-picker
+  voidhash paywall create --name "Summer sale" --template plan-picker \
+  --product pro_yearly=pro-annual --product pro_monthly=pro-monthly \
+  --link terms-of-use=https://example.com/terms --link privacy-policy=https://example.com/privacy
   voidhash paywall create --name Welcome --slug welcome --kind onboarding

@@ -111,6 +111,13 @@ class PaywallBuildJsonEncodingNormalizer implements DenormalizerInterface, Norma
             }
             $object->setMissingTranslations($values_1);
         }
+        if (\array_key_exists('warnings', $data)) {
+            $values_2 = [];
+            foreach ($data['warnings'] as $value_2) {
+                $values_2[] = $this->denormalizer->denormalize($value_2, \Voidhash\Generated\Core\Model\PaywallBuildWarning::class, 'json', $context);
+            }
+            $object->setWarnings($values_2);
+        }
         if (\array_key_exists('createdByUserId', $data) && $data['createdByUserId'] !== null) {
             $object->setCreatedByUserId($data['createdByUserId']);
         }
@@ -154,6 +161,11 @@ class PaywallBuildJsonEncodingNormalizer implements DenormalizerInterface, Norma
             $values_1[] = $this->normalizer->normalize($value_1, 'json', $context);
         }
         $dataArray['missingTranslations'] = $values_1;
+        $values_2 = [];
+        foreach ($data->getWarnings() as $value_2) {
+            $values_2[] = $this->normalizer->normalize($value_2, 'json', $context);
+        }
+        $dataArray['warnings'] = $values_2;
         $dataArray['createdByUserId'] = $data->getCreatedByUserId();
         $dataArray['createdAt'] = $data->getCreatedAt();
         $dataArray['finishedAt'] = $data->getFinishedAt();

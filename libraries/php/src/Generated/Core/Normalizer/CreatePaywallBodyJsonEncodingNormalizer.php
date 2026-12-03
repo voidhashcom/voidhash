@@ -52,6 +52,26 @@ class CreatePaywallBodyJsonEncodingNormalizer implements DenormalizerInterface, 
         elseif (\array_key_exists('template', $data) && $data['template'] === null) {
             $object->setTemplate(null);
         }
+        if (\array_key_exists('templateProducts', $data) && $data['templateProducts'] !== null) {
+            $values = new \ArrayObject([], \ArrayObject::ARRAY_AS_PROPS);
+            foreach ($data['templateProducts'] as $key => $value) {
+                $values[$key] = $value;
+            }
+            $object->setTemplateProducts($values);
+        }
+        elseif (\array_key_exists('templateProducts', $data) && $data['templateProducts'] === null) {
+            $object->setTemplateProducts(null);
+        }
+        if (\array_key_exists('templateLinks', $data) && $data['templateLinks'] !== null) {
+            $values_1 = new \ArrayObject([], \ArrayObject::ARRAY_AS_PROPS);
+            foreach ($data['templateLinks'] as $key_1 => $value_1) {
+                $values_1[$key_1] = $value_1;
+            }
+            $object->setTemplateLinks($values_1);
+        }
+        elseif (\array_key_exists('templateLinks', $data) && $data['templateLinks'] === null) {
+            $object->setTemplateLinks(null);
+        }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
@@ -64,6 +84,20 @@ class CreatePaywallBodyJsonEncodingNormalizer implements DenormalizerInterface, 
         }
         if ($data->isInitialized('template')) {
             $dataArray['template'] = $data->getTemplate();
+        }
+        if ($data->isInitialized('templateProducts')) {
+            $values = [];
+            foreach ($data->getTemplateProducts() as $key => $value) {
+                $values[$key] = $value;
+            }
+            $dataArray['templateProducts'] = $values;
+        }
+        if ($data->isInitialized('templateLinks')) {
+            $values_1 = [];
+            foreach ($data->getTemplateLinks() as $key_1 => $value_1) {
+                $values_1[$key_1] = $value_1;
+            }
+            $dataArray['templateLinks'] = $values_1;
         }
         return $dataArray;
     }

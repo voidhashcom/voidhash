@@ -131,11 +131,20 @@ private const val FLAGS_CACHE_STALE_TIME_MS = 1000L * 60 * 5
 private const val PAYWALL_CACHE_TTL_MS = 1000L * 60 * 60 * 24 * 7
 
 /**
- * 5 minutes — after this a location's cached answer, a flow or "nothing here", is refreshed behind
- * the read: a release withdrawn or a location switched off reaches an online device within this
- * window of its next presentation, foreground or reconnect.
+ * 5 minutes — after this a location's cached answer of a flow is refreshed behind the read: a
+ * release withdrawn or a location switched off reaches an online device within this window of its
+ * next presentation, foreground or reconnect.
  */
 private const val PAYWALL_CACHE_STALE_TIME_MS = 1000L * 60 * 5
+
+/**
+ * 1 minute — the same for an answer of "nothing here": a paywall published at the location, or a
+ * build the app can draw deployed to it, reaches an online device within this window. Shorter than
+ * a flow's, since an app that got nothing shows its own screen until then; no shorter than the
+ * foreground refresh's interval, so an app presenting the location over and over asks at most once
+ * a minute.
+ */
+private const val EMPTY_PAYWALL_CACHE_STALE_TIME_MS = 1000L * 60
 
 /** 90 days — a flow's saved variables outlive any break between two presentations. */
 private const val FLOW_STATE_TTL_MS = 1000L * 60 * 60 * 24 * 90
@@ -4073,7 +4082,7 @@ class VoidhashClient internal constructor(
                     paywallCacheKey(distinctId, location, engine, revision),
                     raw,
                     ttlMs = PAYWALL_CACHE_TTL_MS,
-                    staleTimeMs = PAYWALL_CACHE_STALE_TIME_MS,
+                    staleTimeMs = if (raw == null) EMPTY_PAYWALL_CACHE_STALE_TIME_MS else PAYWALL_CACHE_STALE_TIME_MS,
                 )
             }
         }

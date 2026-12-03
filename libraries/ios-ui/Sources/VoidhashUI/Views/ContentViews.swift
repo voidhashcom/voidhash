@@ -561,14 +561,19 @@
     }
 
     /// A `scrollView`: UIKit scrolls the subviews, which are placed in content coordinates.
-    final class ScrollNodeView: NodeView {
+    final class ScrollNodeView: NodeView, UIScrollViewDelegate {
         let scrollView = UIScrollView()
 
         required init(id: Int32, kind: NodeKind, host: NodeHost?) {
             super.init(id: id, kind: kind, host: host)
             scrollView.contentInsetAdjustmentBehavior = .never
             scrollView.clipsToBounds = true
+            scrollView.delegate = self
             addSubview(scrollView)
+        }
+
+        func scrollViewDidScroll(_ scrollView: UIScrollView) {
+            host?.scrolled(self)
         }
 
         override var contentHost: UIView {

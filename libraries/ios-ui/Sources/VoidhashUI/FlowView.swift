@@ -116,6 +116,15 @@
         /// recorded, besides ``onError``; the SDK reports it as the flow's health.
         package var onImageMismatch: ((String) -> Void)?
 
+        /// Called when what the flow shows in ``watchedArea`` may have changed: a screen came,
+        /// went or settled, a view there changed, scrolled or showed its image, or the view
+        /// changed size. Not for what changes elsewhere, such as an animation below the area.
+        package var onWatchedAreaChange: (() -> Void)?
+
+        /// The area, in the view's coordinates, whose changes ``onWatchedAreaChange`` reports:
+        /// the presenter's status bar.
+        package var watchedArea: CGRect?
+
         /// Receives the reason, once, when the flow can no longer be shown: several frames
         /// in a row failed. A flow in that state takes no input either, its own close
         /// control included, so take the view down. It changes nothing more until another
@@ -174,6 +183,9 @@
         var safeAreaOverride: UIEdgeInsets? {
             didSet { updateViewport() }
         }
+
+        /// The safe area of the window the view is about to be shown in, until it is in it.
+        private var safeAreaBeforeWindow: UIEdgeInsets?
 
         /// Creates the view and its views core.
         ///
@@ -265,6 +277,7 @@
             transitions.onDismissed = { [weak self] screen in
                 self?.screenEvent(screen.id, "dismissed", closing: false)
             }
+            transitions.onSettled = { [weak self] in self?.onWatchedAreaChange?() }
             keyboardInset = FlowKeyboardInset(view: self) { [weak self] in
                 self?.keyboardInsetChanged()
             }
@@ -387,7 +400,28 @@
 
         override public func layoutSubviews() {
             super.layoutSubviews()
+            if bounds.size != laidOutSize {
+                laidOutSize = bounds.size
+                onWatchedAreaChange?()
+            }
             updateViewport()
+        }
+
+        /// The size the view was last laid out at.
+        private var laidOutSize: CGSize = .zero
+
+        /// Shows the flow's first frame now, laid out at `size` within `safeArea`, before the
+        /// view is in the window it is about to fill, so what it shows can be read before the
+        /// end user sees it. Does nothing once the view is in a window.
+        package func drawFirstFrame(size: CGSize, safeArea: UIEdgeInsets) {
+            guard window == nil, surface != nil else {
+                return
+            }
+            safeAreaBeforeWindow = safeArea
+            frame = CGRect(origin: .zero, size: size)
+            layoutIfNeeded()
+            updateViewport()
+            runFrame(at: CACurrentMediaTime())
         }
 
         override public func safeAreaInsetsDidChange() {
@@ -398,6 +432,7 @@
         override public func didMoveToWindow() {
             super.didMoveToWindow()
             if window != nil {
+                safeAreaBeforeWindow = nil
                 // The window decides the appearance the view inherits.
                 postContext()
                 updateViewport()
@@ -414,7 +449,7 @@
                 return
             }
             tree.layoutRoot(in: CGRect(origin: .zero, size: bounds.size))
-            let insets = safeAreaOverride ?? safeAreaInsets
+            let insets = safeAreaOverride ?? safeAreaBeforeWindow ?? safeAreaInsets
             vhv_surface_set_viewport(
                 surface,
                 Float(bounds.width), Float(bounds.height),
@@ -614,6 +649,20 @@
                 }
             }
             transitions.update(screens: tree.screens)
+            let screensMoved =
+                changes.reset || !changes.enteredScreens.isEmpty
+                || !changes.closingScreens.isEmpty || !changes.deletedScreens.isEmpty
+            if screensMoved || changes.changed.contains(where: showsInWatchedArea) {
+                onWatchedAreaChange?()
+            }
+        }
+
+        /// Whether `view` shows anything in ``watchedArea``.
+        private func showsInWatchedArea(_ view: UIView) -> Bool {
+            guard let watchedArea, view.window === window, !view.isHidden else {
+                return false
+            }
+            return view.convert(view.bounds, to: self).intersects(watchedArea)
         }
 
         // MARK: - Text fields and the keyboard
@@ -677,9 +726,12 @@
 
         // MARK: - Accessibility
 
-        /// The escape gesture goes back, as the platform's back gesture does.
+        /// The escape gesture goes back, as Android's back does: from a screen pushed inside the
+        /// flow to the one before, and from its first screen it asks the flow to close, which a
+        /// close attempt the design sets may answer first. While a purchase or restore waits for
+        /// the store, the flow does neither.
         override public func accessibilityPerformEscape() -> Bool {
-            guard transitions.canGoBack else {
+            guard surface != nil else {
                 return false
             }
             postMessage(#"{"version":1,"type":"back","payload":{}}"#)
@@ -773,6 +825,12 @@
         }
 
         /// Tells the core and every view showing `url` that it is loaded.
+        func scrolled(_ node: NodeView) {
+            if showsInWatchedArea(node) {
+                onWatchedAreaChange?()
+            }
+        }
+
         func showLoadedImage(_ url: String) {
             guard let surface else {
                 return
@@ -780,6 +838,7 @@
             var bytes = Array(url.utf8)
             _ = vhv_surface_image_loaded(surface, &bytes, bytes.count)
             tree.imageLoaded(url)
+            onWatchedAreaChange?()
             requestFrames()
         }
 

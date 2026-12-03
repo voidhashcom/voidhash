@@ -129,10 +129,16 @@ public actor VoidhashClient {
     private static let personCacheTtlMilliseconds: Double = 1000 * 60 * 60 * 24 * 2
     private static let flagsCacheStaleTimeMilliseconds: Double = 1000 * 60 * 5
     private static let paywallCacheTtlMilliseconds: Double = 1000 * 60 * 60 * 24 * 7
-    /// How long a location's answer, a flow or "nothing here", counts as fresh: a release
-    /// withdrawn or a location switched off reaches an online device within this window, at its
-    /// next presentation or foreground.
+    /// How long a location's answer of a flow counts as fresh: a release withdrawn or a location
+    /// switched off reaches an online device within this window, at its next presentation or
+    /// foreground.
     private static let paywallCacheStaleTimeMilliseconds: Double = 1000 * 60 * 5
+    /// How long a location's answer of "nothing here" counts as fresh: a paywall published at
+    /// the location, or a build the app can draw deployed to it, reaches an online device within
+    /// this window, at its next presentation or foreground. Shorter than a flow's, since an app
+    /// that got nothing shows its own screen until then; no shorter than the foreground refresh's
+    /// interval, so an app presenting the location over and over asks at most once a minute.
+    private static let emptyPaywallCacheStaleTimeMilliseconds: Double = 1000 * 60
     /// Debounce between foreground-triggered refreshes.
     private static let foregroundRefreshDebounceMilliseconds: Double = 60_000
     /// Locations remembered for preload on the next launch.
@@ -4095,7 +4101,7 @@ public actor VoidhashClient {
                 unassignedKey,
                 value: true,
                 ttl: VoidhashClient.paywallCacheTtlMilliseconds,
-                staleTime: VoidhashClient.paywallCacheStaleTimeMilliseconds
+                staleTime: VoidhashClient.emptyPaywallCacheStaleTimeMilliseconds
             )
             await cacheManager.delete(assignedKey)
         }

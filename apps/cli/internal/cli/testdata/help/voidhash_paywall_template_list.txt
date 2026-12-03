@@ -1,6 +1,7 @@
-List the templates a new paywall or onboarding flow can start from, with what each holds and the
-slugs of the products it sells. A paywall made from one needs products with those slugs, or others
-chosen in the dashboard, before it can be deployed.
+List the templates a new paywall or onboarding flow can start from, with what each holds, the
+products it sells and the links it opens. 'voidhash paywall create --template <template>' takes the
+project's product for each with --product and each link's address with --link, so the paywall can be
+built right away.
 
 Usage:
   voidhash paywall template list [flags]

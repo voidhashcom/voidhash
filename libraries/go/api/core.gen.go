@@ -10333,6 +10333,12 @@ type CreatePaywallBodyJsonEncoding struct {
 
 	// Template The id of a template the design starts as, one `paywall_templates.list` lists for the flow's purpose, such as `plan-picker`; without it the design starts as one empty screen.
 	Template *string `json:"template"`
+
+	// TemplateLinks With `template`, the web address each of its links opens, by link id (its `links`), such as your Terms of Use page. A link left out has no address, and a build fails on it until one is entered in the designer.
+	TemplateLinks *map[string]string `json:"templateLinks"`
+
+	// TemplateProducts With `template`, the project's products the design sells: by the slug the template sells each product as (its `products`), the id or slug of the project's product to sell instead. A template product left out keeps its slug, and a build fails on it unless the project has a product of that slug.
+	TemplateProducts *map[string]string `json:"templateProducts"`
 }
 
 // CreatePaywallBuildBodyJsonEncoding defines model for CreatePaywallBuildBodyJsonEncoding.
@@ -12918,6 +12924,9 @@ type PaywallBuildJsonEncoding struct {
 	// TestArms Each arm of a running or paused experiment that shows the paywall, in each environment, with the build it keeps there; the same for every build of the paywall. Deploying a build changes none of them: an arm keeps the build it started with until it is deployed another one (`experiments.deployVariant`). An arm with `keptBuildNumber` null shows the deployed build.
 	TestArms []PaywallBuildTestArm `json:"testArms"`
 
+	// Warnings What keeps a ready build from working as end users expect, though it deploys: `no-way-out`, a screen of the design an end user cannot leave without buying (as built); `product-not-in-store`, a product it sells that has no store product in the App Store or Google Play while the project sells there; `no-store-connected`, a project with no App Store or Google Play connection turned on; and `store-connections-failing`, a project whose store connections all fail their connection check. The store warnings follow the project as it is now. Empty when there is nothing to warn of, while building, and for a failed build.
+	Warnings []PaywallBuildWarning `json:"warnings"`
+
 	// WithdrawnAt When the build was withdrawn, as an ISO 8601 timestamp; null when it is not withdrawn.
 	WithdrawnAt *string `json:"withdrawnAt"`
 }
@@ -12972,6 +12981,18 @@ type PaywallBuildTestArm struct {
 
 // PaywallBuildTestArmEnvironment The environment: `production`, or `test`, which a test key reads.
 type PaywallBuildTestArmEnvironment string
+
+// PaywallBuildWarning defines model for PaywallBuildWarning.
+type PaywallBuildWarning struct {
+	// Code What it is: `no-way-out`, `product-not-in-store`, `no-store-connected` or `store-connections-failing`.
+	Code string `json:"code"`
+
+	// Message What it means for end users and what to do, in a sentence or two.
+	Message string `json:"message"`
+
+	// NodeId The design node it is about, for `no-way-out` the screen.
+	NodeId *string `json:"nodeId"`
+}
 
 // PaywallBuildWithdrawalJsonEncoding defines model for PaywallBuildWithdrawalJsonEncoding.
 type PaywallBuildWithdrawalJsonEncoding struct {
@@ -13512,11 +13533,29 @@ type PaywallTemplateJsonEncoding struct {
 	// Kind What the flow is for: `paywall`, `onboarding`, `feedback`, `reactivation` or `custom`. It labels and groups flows, and decides nothing a flow may do.
 	Kind PaywallKind `json:"kind"`
 
+	// Links The links the design opens, which have no address until one is given with `templateLinks` or entered in the designer.
+	Links []struct {
+		// Id The link's id: its key in `templateLinks`.
+		Id string `json:"id"`
+
+		// Label What the link opens.
+		Label string `json:"label"`
+	} `json:"links"`
+
 	// Name The template's name.
 	Name string `json:"name"`
 
-	// ProductSlugs The slugs of the products the design sells. Create products with these slugs, or choose other products in the designer.
+	// ProductSlugs The slugs the design sells its products as, the keys of `templateProducts`; the same as `products`' slugs.
 	ProductSlugs []string `json:"productSlugs"`
+
+	// Products The products the design sells. Choose the project's product for each with `templateProducts` when creating a paywall.
+	Products []struct {
+		// Role What the design sells it as.
+		Role string `json:"role"`
+
+		// Slug The slug the design sells it as: its key in `templateProducts`.
+		Slug string `json:"slug"`
+	} `json:"products"`
 }
 
 // PaywallUseJsonEncoding defines model for PaywallUseJsonEncoding.

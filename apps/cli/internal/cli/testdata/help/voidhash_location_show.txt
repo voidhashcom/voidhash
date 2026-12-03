@@ -1,5 +1,9 @@
 Show a paywall's live build at a location from now on. Deploying a newer build of the paywall
-updates the location too.
+updates the location too. A paywall not yet made for the location is made for it first, as the
+dashboard does. That applies in every environment, --env test included, as a paywall's locations are
+not per environment; it changes no build and nothing any app is served: what the paywall's design
+may exchange with apps follows the location from its next build. A location whose interface doesn't
+fit the paywall's design is refused with what to change.
 
 Asks first when it replaces what end users see there; --yes skips that. With --env test only apps
 using a test key see it, production keeps what it shows, and nothing is asked.

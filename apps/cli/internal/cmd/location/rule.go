@@ -94,7 +94,7 @@ func newRuleAdd(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "add",
 		Short: "Show another paywall at a location to everyone its --when conditions hold for.",
-		Long: `Show another paywall at a location to everyone its --when conditions hold for, in place of what the location shows everyone else; they are outside an experiment running there. Rules are read in order after pins, and the first that matches decides. With --env test, only apps using a test key are answered.
+		Long: `Show another paywall at a location to everyone its --when conditions hold for, in place of what the location shows everyone else; they are outside an experiment running there. Rules are read in order after pins, and the first that matches decides. With --env test, only apps using a test key are answered. A paywall not yet made for the location is made for it first, as the dashboard does. That applies in every environment, --env test included, as a paywall's locations are not per environment; it changes no build and nothing any app is served: what the paywall's design may exchange with apps follows the location from its next build. A location whose interface doesn't fit the paywall's design is refused with what to change.
 
 A condition is '<what> <how> [<values>]'. What is platform, app_version, os_version, country, locale or trait:<key>. How is in, not in, >=, <, is set or is not set. Values are separated by commas. Repeat --when; all conditions must hold.`,
 		Example: `voidhash location rule add home annual --when 'country in DE,AT' --name Germany
@@ -158,6 +158,9 @@ voidhash location rule add home pro --when 'platform in ios' --env test`,
 		}
 		if !*first {
 			rules = append(rules, added)
+		}
+		if err := makeFor(ctx, app, projectID, chosen.paywall, location); err != nil {
+			return err
 		}
 		saved, err := replaceRules(ctx, app, projectID, location.ID, *env, rules)
 		if err != nil {

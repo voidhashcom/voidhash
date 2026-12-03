@@ -722,11 +722,17 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\PaywallTemplateJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\PaywallTemplateJsonEncodingNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\PaywallTemplateJsonEncodingProductsItem::class => \Voidhash\Generated\Core\Normalizer\PaywallTemplateJsonEncodingProductsItemNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\PaywallTemplateJsonEncodingLinksItem::class => \Voidhash\Generated\Core\Normalizer\PaywallTemplateJsonEncodingLinksItemNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\PaywallSupportedLocationJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\PaywallSupportedLocationJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\LocationProblem::class => \Voidhash\Generated\Core\Normalizer\LocationProblemNormalizer::class,
         
         \Voidhash\Generated\Core\Model\PaywallBuildJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\PaywallBuildJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\PaywallBuildWarning::class => \Voidhash\Generated\Core\Normalizer\PaywallBuildWarningNormalizer::class,
         
         \Voidhash\Generated\Core\Model\PaywallBuildMissingTranslation::class => \Voidhash\Generated\Core\Normalizer\PaywallBuildMissingTranslationNormalizer::class,
         
@@ -1960,9 +1966,12 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\UpdatePerkBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\CreatePerkBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\PaywallTemplateJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\PaywallTemplateJsonEncodingProductsItem::class => false,
+            \Voidhash\Generated\Core\Model\PaywallTemplateJsonEncodingLinksItem::class => false,
             \Voidhash\Generated\Core\Model\PaywallSupportedLocationJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\LocationProblem::class => false,
             \Voidhash\Generated\Core\Model\PaywallBuildJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\PaywallBuildWarning::class => false,
             \Voidhash\Generated\Core\Model\PaywallBuildMissingTranslation::class => false,
             \Voidhash\Generated\Core\Model\PaywallBuildFailure::class => false,
             \Voidhash\Generated\Core\Model\FlowPackageDiagnostic::class => false,

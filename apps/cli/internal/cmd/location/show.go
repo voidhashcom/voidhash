@@ -19,7 +19,7 @@ func newShow(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "show",
 		Short: "Show a paywall's live build at a location from now on.",
-		Long: `Show a paywall's live build at a location from now on. Deploying a newer build of the paywall updates the location too.
+		Long: `Show a paywall's live build at a location from now on. Deploying a newer build of the paywall updates the location too. A paywall not yet made for the location is made for it first, as the dashboard does. That applies in every environment, --env test included, as a paywall's locations are not per environment; it changes no build and nothing any app is served: what the paywall's design may exchange with apps follows the location from its next build. A location whose interface doesn't fit the paywall's design is refused with what to change.
 
 Asks first when it replaces what end users see there; --yes skips that. With --env test only apps using a test key see it, production keeps what it shows, and nothing is asked.`,
 		Example: `voidhash location show home pro
@@ -59,6 +59,9 @@ voidhash location show home summer-sale --env test`,
 			return err
 		}
 		setShowing := func() error {
+			if err := makeFor(ctx, app, projectID, chosen.paywall, location); err != nil {
+				return err
+			}
 			err := cli.Call(ctx, app, func(c *api.Client) (*http.Response, error) {
 				return c.PaywallLocationsSetShowing(ctx, projectID, location.ID,
 					&api.PaywallLocationsSetShowingParams{Environment: environmentOf(*env)},

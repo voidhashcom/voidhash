@@ -60,7 +60,17 @@ internal fun presentInDialog(
     dialog.window?.let(::drawEdgeToEdge)
     // The icons follow what the flow draws under the bars, over the window's black, whatever the
     // app's theme asks of its own bars.
-    val bars = dialog.window?.let { window -> SystemBarContrast(window, view, Color.BLACK) }
+    val bars = dialog.window?.let { window ->
+        SystemBarContrast(
+            window, view, Color.BLACK,
+            beforeFirstReading = { (view as? FlowView)?.runPendingFrame() },
+            initial = iconsOf(activity.window),
+        )
+    }
+    if (view is FlowView && bars != null) {
+        view.watchedAreas = bars::areas
+        view.onWatchedAreaChange = bars::changed
+    }
     if (overLoading != null) {
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         // Until the loading state ends it is what shows under the bars.

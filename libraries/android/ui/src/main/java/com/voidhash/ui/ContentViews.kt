@@ -687,6 +687,7 @@ internal class ScrollNodeView(context: Context, nodeId: Int, kind: NodeKind, hos
         (if (horizontal) HorizontalScrollView(context) else ScrollView(context)).apply {
             isNestedScrollingEnabled = true
             addView(content)
+            setOnScrollChangeListener { _, _, _, _, _ -> host?.scrolled(this@ScrollNodeView) }
         }
 
     override fun refreshContent(change: Change) {

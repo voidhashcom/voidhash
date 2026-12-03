@@ -24,6 +24,9 @@ internal class TransitionCoordinator(private val container: ViewGroup) {
     /** Called when the end user dismissed a screen by a drag or a tap on its backdrop. */
     var onDismissed: ((NodeView) -> Unit)? = null
 
+    /** Called when a screen's animation came to rest where it was going. */
+    var onSettled: (() -> Unit)? = null
+
     /** Whether to cross-fade instead of moving: Remove animations is on. Read when a transition starts. */
     var reduceMotion: () -> Boolean = { reducedMotion(container.context) }
 
@@ -485,6 +488,7 @@ internal class TransitionCoordinator(private val container: ViewGroup) {
         state.velocity = 0f
         apply(state)
         animation.completion()
+        onSettled?.invoke()
     }
 
     private fun postFrame() {

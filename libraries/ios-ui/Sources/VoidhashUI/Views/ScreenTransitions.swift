@@ -37,6 +37,8 @@
     @MainActor
     final class TransitionCoordinator: ScreenTransitioning {
         var onDismissed: ((NodeView) -> Void)?
+        /// Called when a screen's animation came to rest where it was going.
+        var onSettled: (() -> Void)?
         /// Whether Reduce Motion is on; read when a transition starts.
         var reduceMotion: () -> Bool = { UIAccessibility.isReduceMotionEnabled }
         /// The clock springs are timed on, which their animators run by.
@@ -412,6 +414,7 @@
                 let settled = state.settled
                 state.settled = nil
                 settled?()
+                onSettled?()
             }
         }
 
@@ -500,7 +503,7 @@
                 }
                 self.apply(state)
             }
-            animator.addCompletion { [weak state, weak animator] position in
+            animator.addCompletion { [weak self, weak state, weak animator] position in
                 guard let state, let animator, state.animator === animator, position == .end else {
                     return
                 }
@@ -508,6 +511,7 @@
                 let settled = state.settled
                 state.settled = nil
                 settled?()
+                self?.onSettled?()
             }
             animator.startAnimation()
         }

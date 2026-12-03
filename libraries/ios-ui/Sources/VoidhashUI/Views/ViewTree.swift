@@ -18,6 +18,8 @@
             var issues: [String] = []
             /// The batch reset the tree.
             var reset = false
+            /// Views the batch created, changed the props of or moved.
+            var changed: [NodeView] = []
         }
 
         let root: NodeView
@@ -189,6 +191,7 @@
             for node in dirty.values {
                 node.refresh()
             }
+            changes.changed = Array(dirty.values)
             renderBlurs()
             showsPackage = true
             announceLiveRegions()

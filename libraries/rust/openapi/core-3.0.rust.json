@@ -39411,6 +39411,17 @@
                         "param": "template"
                       }
                     }
+                  },
+                  "paywall_template_choice_invalid": {
+                    "summary": "paywall_template_choice_invalid",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "paywall_template_choice_invalid",
+                        "message": "There is no product \"pro-anual\" in this project to sell as \"pro_yearly\". Choose one of the project's products by its id or slug, or create one first.",
+                        "param": "templateProducts"
+                      }
+                    }
                   }
                 }
               }
@@ -39539,7 +39550,7 @@
             }
           }
         },
-        "description": "Creates a paywall, or an onboarding flow with `kind: onboarding`, whose design is one empty screen, or a copy of a `template` from `paywall_templates.list`. Either way it is made for no location and has no builds. The slug cannot change afterwards. Fails with `conflict` (`paywall_slug_taken`) when the slug is in use, and `invalid_request` (`paywall_template_not_found`) when there is no such template for the flow's purpose, and `conflict` (`flow_limit_reached`) when the project already holds 1,000 flows, archived ones included.",
+        "description": "Creates a paywall, or an onboarding flow with `kind: onboarding`, whose design is one empty screen, or a copy of a `template` from `paywall_templates.list`, selling the project's products chosen in `templateProducts` and linking to the addresses in `templateLinks`. Either way it is made for no location and has no builds. The slug cannot change afterwards. Fails with `conflict` (`paywall_slug_taken`) when the slug is in use, and `invalid_request` (`paywall_template_not_found`) when there is no such template for the flow's purpose, and `invalid_request` (`paywall_template_choice_invalid`) when `templateProducts` or `templateLinks` names a product or link the template does not have, a product that is not the project's, or an address that is not a web page's, and `conflict` (`flow_limit_reached`) when the project already holds 1,000 flows, archived ones included.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -40954,6 +40965,7 @@
                           "exampleNodeIds": ["subtitle", "badge-label"]
                         }
                       ],
+                      "warnings": [],
                       "createdByUserId": "user_k3m8q1z6v9c2x5b7n4w0e8r1",
                       "createdAt": "2026-03-10T11:03:30.000Z",
                       "finishedAt": "2026-03-10T11:03:41.000Z"
@@ -40983,6 +40995,7 @@
                         ]
                       },
                       "missingTranslations": [],
+                      "warnings": [],
                       "createdByUserId": "user_k3m8q1z6v9c2x5b7n4w0e8r1",
                       "createdAt": "2026-03-10T10:51:02.000Z",
                       "finishedAt": "2026-03-10T10:51:09.000Z"
@@ -41170,6 +41183,7 @@
                   "testArms": [],
                   "failure": null,
                   "missingTranslations": [],
+                  "warnings": [],
                   "createdByUserId": "user_k3m8q1z6v9c2x5b7n4w0e8r1",
                   "createdAt": "2026-03-10T11:03:30.000Z",
                   "finishedAt": null
@@ -41446,6 +41460,7 @@
                       "exampleNodeIds": ["subtitle", "badge-label"]
                     }
                   ],
+                  "warnings": [],
                   "createdByUserId": "user_k3m8q1z6v9c2x5b7n4w0e8r1",
                   "createdAt": "2026-03-10T11:03:30.000Z",
                   "finishedAt": "2026-03-10T11:03:41.000Z"
@@ -41653,6 +41668,7 @@
                       "exampleNodeIds": ["subtitle", "badge-label"]
                     }
                   ],
+                  "warnings": [],
                   "createdByUserId": "user_k3m8q1z6v9c2x5b7n4w0e8r1",
                   "createdAt": "2026-03-10T11:03:30.000Z",
                   "finishedAt": "2026-03-10T11:03:41.000Z"
@@ -41895,6 +41911,7 @@
                         "exampleNodeIds": ["subtitle", "badge-label"]
                       }
                     ],
+                    "warnings": [],
                     "createdByUserId": "user_k3m8q1z6v9c2x5b7n4w0e8r1",
                     "createdAt": "2026-03-10T11:03:30.000Z",
                     "finishedAt": "2026-03-10T11:03:41.000Z"
@@ -42151,6 +42168,7 @@
                       "exampleNodeIds": ["subtitle", "badge-label"]
                     }
                   ],
+                  "warnings": [],
                   "createdByUserId": "user_k3m8q1z6v9c2x5b7n4w0e8r1",
                   "createdAt": "2026-03-10T11:03:30.000Z",
                   "finishedAt": "2026-03-10T11:03:41.000Z"
@@ -42381,6 +42399,7 @@
                       "exampleNodeIds": ["subtitle", "badge-label"]
                     }
                   ],
+                  "warnings": [],
                   "createdByUserId": "user_k3m8q1z6v9c2x5b7n4w0e8r1",
                   "createdAt": "2026-03-10T11:03:30.000Z",
                   "finishedAt": "2026-03-10T11:03:41.000Z"
@@ -42621,6 +42640,7 @@
                       "exampleNodeIds": ["subtitle", "badge-label"]
                     }
                   ],
+                  "warnings": [],
                   "createdByUserId": "user_k3m8q1z6v9c2x5b7n4w0e8r1",
                   "createdAt": "2026-03-10T11:03:30.000Z",
                   "finishedAt": "2026-03-10T11:03:41.000Z"
@@ -43501,7 +43521,27 @@
                       "name": "Plan picker",
                       "description": "A one-screen paywall: a headline, three benefits, a yearly and a monthly plan to choose between, a button that buys the chosen plan, and Restore purchases.",
                       "kind": "paywall",
-                      "productSlugs": ["pro_yearly", "pro_monthly"]
+                      "productSlugs": ["pro_yearly", "pro_monthly"],
+                      "products": [
+                        {
+                          "slug": "pro_yearly",
+                          "role": "The yearly plan"
+                        },
+                        {
+                          "slug": "pro_monthly",
+                          "role": "The monthly plan"
+                        }
+                      ],
+                      "links": [
+                        {
+                          "id": "terms-of-use",
+                          "label": "Terms of Use"
+                        },
+                        {
+                          "id": "privacy-policy",
+                          "label": "Privacy Policy"
+                        }
+                      ]
                     }
                   ],
                   "pageInfo": {
@@ -99545,11 +99585,69 @@
             "items": {
               "type": "string"
             },
-            "description": "The slugs of the products the design sells. Create products with these slugs, or choose other products in the designer.",
+            "description": "The slugs the design sells its products as, the keys of `templateProducts`; the same as `products`' slugs.",
             "example": ["pro_yearly", "pro_monthly"]
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slug": {
+                  "type": "string",
+                  "description": "The slug the design sells it as: its key in `templateProducts`."
+                },
+                "role": {
+                  "type": "string",
+                  "description": "What the design sells it as."
+                }
+              },
+              "required": ["slug", "role"],
+              "additionalProperties": false
+            },
+            "description": "The products the design sells. Choose the project's product for each with `templateProducts` when creating a paywall.",
+            "example": [
+              {
+                "slug": "pro_yearly",
+                "role": "The yearly plan"
+              },
+              {
+                "slug": "pro_monthly",
+                "role": "The monthly plan"
+              }
+            ]
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The link's id: its key in `templateLinks`."
+                },
+                "label": {
+                  "type": "string",
+                  "description": "What the link opens."
+                }
+              },
+              "required": ["id", "label"],
+              "additionalProperties": false
+            },
+            "description": "The links the design opens, which have no address until one is given with `templateLinks` or entered in the designer.",
+            "example": [
+              {
+                "id": "terms-of-use",
+                "label": "Terms of Use"
+              },
+              {
+                "id": "privacy-policy",
+                "label": "Privacy Policy"
+              }
+            ]
           }
         },
-        "required": ["id", "name", "description", "kind", "productSlugs"],
+        "required": ["id", "name", "description", "kind", "productSlugs", "products", "links"],
         "additionalProperties": false
       },
       "PaywallKind": {
@@ -99737,6 +99835,13 @@
             },
             "description": "The languages of the design a ready build shows partly untranslated, at most 50: texts without a translation show the design's own language. Never a reason a build fails or a deploy is refused. Empty when every language is translated, while building, for a failed build, and for builds made before this was recorded."
           },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaywallBuildWarning"
+            },
+            "description": "What keeps a ready build from working as end users expect, though it deploys: `no-way-out`, a screen of the design an end user cannot leave without buying (as built); `product-not-in-store`, a product it sells that has no store product in the App Store or Google Play while the project sells there; `no-store-connected`, a project with no App Store or Google Play connection turned on; and `store-connections-failing`, a project whose store connections all fail their connection check. The store warnings follow the project as it is now. Empty when there is nothing to warn of, while building, and for a failed build."
+          },
           "createdByUserId": {
             "description": "The team member who started the build, `user_...`; null when they no longer exist.",
             "nullable": true,
@@ -99769,10 +99874,32 @@
           "withdrawnAt",
           "failure",
           "missingTranslations",
+          "warnings",
           "createdByUserId",
           "createdAt",
           "finishedAt"
         ],
+        "additionalProperties": false
+      },
+      "PaywallBuildWarning": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "What it is: `no-way-out`, `product-not-in-store`, `no-store-connected` or `store-connections-failing`.",
+            "example": "product-not-in-store"
+          },
+          "message": {
+            "type": "string",
+            "description": "What it means for end users and what to do, in a sentence or two."
+          },
+          "nodeId": {
+            "description": "The design node it is about, for `no-way-out` the screen.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": ["code", "message"],
         "additionalProperties": false
       },
       "PaywallBuildMissingTranslation": {
@@ -100259,6 +100386,30 @@
             "type": "string",
             "minLength": 1,
             "example": "plan-picker"
+          },
+          "templateProducts": {
+            "description": "With `template`, the project's products the design sells: by the slug the template sells each product as (its `products`), the id or slug of the project's product to sell instead. A template product left out keeps its slug, and a build fails on it unless the project has a product of that slug.",
+            "nullable": true,
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "example": {
+              "pro_yearly": "pro-annual",
+              "pro_monthly": "pro-monthly"
+            }
+          },
+          "templateLinks": {
+            "description": "With `template`, the web address each of its links opens, by link id (its `links`), such as your Terms of Use page. A link left out has no address, and a build fails on it until one is entered in the designer.",
+            "nullable": true,
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "example": {
+              "terms-of-use": "https://example.com/terms",
+              "privacy-policy": "https://example.com/privacy"
+            }
           }
         },
         "required": ["name", "slug"],

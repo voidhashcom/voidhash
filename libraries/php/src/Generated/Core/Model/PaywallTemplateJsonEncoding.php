@@ -37,11 +37,23 @@ class PaywallTemplateJsonEncoding
      */
     protected $kind;
     /**
-     * The slugs of the products the design sells. Create products with these slugs, or choose other products in the designer.
+     * The slugs the design sells its products as, the keys of `templateProducts`; the same as `products`' slugs.
      *
      * @var list<string>
      */
     protected $productSlugs;
+    /**
+     * The products the design sells. Choose the project's product for each with `templateProducts` when creating a paywall.
+     *
+     * @var list<PaywallTemplateJsonEncodingProductsItem>
+     */
+    protected $products;
+    /**
+     * The links the design opens, which have no address until one is given with `templateLinks` or entered in the designer.
+     *
+     * @var list<PaywallTemplateJsonEncodingLinksItem>
+     */
+    protected $links;
     /**
      * The template's id, which `paywalls.create` takes as `template`.
      *
@@ -131,7 +143,7 @@ class PaywallTemplateJsonEncoding
         return $this;
     }
     /**
-     * The slugs of the products the design sells. Create products with these slugs, or choose other products in the designer.
+     * The slugs the design sells its products as, the keys of `templateProducts`; the same as `products`' slugs.
      *
      * @return list<string>
      */
@@ -140,7 +152,7 @@ class PaywallTemplateJsonEncoding
         return $this->productSlugs;
     }
     /**
-     * The slugs of the products the design sells. Create products with these slugs, or choose other products in the designer.
+     * The slugs the design sells its products as, the keys of `templateProducts`; the same as `products`' slugs.
      *
      * @param list<string> $productSlugs
      *
@@ -150,6 +162,50 @@ class PaywallTemplateJsonEncoding
     {
         $this->initialized['productSlugs'] = true;
         $this->productSlugs = $productSlugs;
+        return $this;
+    }
+    /**
+     * The products the design sells. Choose the project's product for each with `templateProducts` when creating a paywall.
+     *
+     * @return list<PaywallTemplateJsonEncodingProductsItem>
+     */
+    public function getProducts(): array
+    {
+        return $this->products;
+    }
+    /**
+     * The products the design sells. Choose the project's product for each with `templateProducts` when creating a paywall.
+     *
+     * @param list<PaywallTemplateJsonEncodingProductsItem> $products
+     *
+     * @return self
+     */
+    public function setProducts(array $products): self
+    {
+        $this->initialized['products'] = true;
+        $this->products = $products;
+        return $this;
+    }
+    /**
+     * The links the design opens, which have no address until one is given with `templateLinks` or entered in the designer.
+     *
+     * @return list<PaywallTemplateJsonEncodingLinksItem>
+     */
+    public function getLinks(): array
+    {
+        return $this->links;
+    }
+    /**
+     * The links the design opens, which have no address until one is given with `templateLinks` or entered in the designer.
+     *
+     * @param list<PaywallTemplateJsonEncodingLinksItem> $links
+     *
+     * @return self
+     */
+    public function setLinks(array $links): self
+    {
+        $this->initialized['links'] = true;
+        $this->links = $links;
         return $this;
     }
 }

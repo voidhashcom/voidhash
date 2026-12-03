@@ -17,6 +17,13 @@ import VoidhashCore
         var onFailure: ((String) -> Void)? { get set }
         /// Receives the URL of an image the package pins that arrived as other bytes.
         var onImageMismatch: ((String) -> Void)? { get set }
+        /// Called when what the view shows in ``watchedArea`` may have changed.
+        var onWatchedAreaChange: (() -> Void)? { get set }
+        /// The area, in the view's coordinates, whose changes ``onWatchedAreaChange`` reports.
+        var watchedArea: CGRect? { get set }
+        /// Shows the first frame now, laid out at `size` within `safeArea`, before the view is in
+        /// the window it is about to fill.
+        func drawFirstFrame(size: CGSize, safeArea: UIEdgeInsets)
         /// Validates `package` and shows it.
         func load(package: Data) throws
         /// Shows `package` with `runtimeModule`, which ``prepareRuntimeModule(_:)`` got ready,
@@ -529,6 +536,24 @@ import VoidhashCore
         /// Leaves the loading state on the VoiceOver escape gesture, whatever view the app gave it.
         private var onEscape: (@MainActor () -> Void)?
 
+        /// The status bar style for what the controller draws under it, from the loading state's
+        /// first frame to the flow's last; see ``StatusBarContrast``.
+        private var statusBar: StatusBarContrast?
+        /// Where the status bar is over the controller's view; tests set their own before the view
+        /// loads. Before the view is in its window, the window it is presented in answers.
+        lazy var statusBarArea: @MainActor (UIView) -> CGRect? = { [weak self] view in
+            StatusBarContrast.statusBarArea(of: view, in: view.window ?? self?.windowToFill)
+        }
+        /// How many times what is drawn under the status bar was read.
+        var statusBarSamples: Int { statusBar?.samples ?? 0 }
+
+        /// Light or dark content by what is drawn under the status bar, on every iOS version:
+        /// on iOS 18 and earlier the system's default follows light or dark mode instead, which a
+        /// dark paywall in light mode would make unreadable.
+        override package var preferredStatusBarStyle: UIStatusBarStyle {
+            return statusBar?.style ?? .default
+        }
+
         package init(locationSlug: String, flowView: View) {
             self.locationSlug = locationSlug
             self.flowView = flowView
@@ -573,6 +598,65 @@ import VoidhashCore
             view = container
         }
 
+        override package func viewDidLoad() {
+            super.viewDidLoad()
+            let statusBar = StatusBarContrast(view: view, barArea: statusBarArea)
+            statusBar.onChange = { [weak self] in self?.setNeedsStatusBarAppearanceUpdate() }
+            self.statusBar = statusBar
+            flowView?.onWatchedAreaChange = { [weak self] in self?.watchedAreaChanged() }
+        }
+
+        /// Whether the controller is on its way onto the screen. What is under the status bar
+        /// then is the presentation's, not yet the flow's: the flow's first frame was read before
+        /// it began, and the screen is read again once it ended.
+        private var isAppearing = false
+
+        private func watchedAreaChanged() {
+            if !isAppearing {
+                statusBar?.changed()
+            }
+        }
+
+        /// The window the controller fills once presented, before its view is in it.
+        private var windowToFill: UIWindow? {
+            return presentingViewController?.viewIfLoaded?.window
+        }
+
+        override package func viewWillAppear(_ animated: Bool) {
+            super.viewWillAppear(animated)
+            isAppearing = true
+            // UIKit asks for the style as the presentation begins, before the view is on screen:
+            // the flow shows its first frame now, at the size it will have, so that the style is
+            // read from what the end user will see first.
+            if view.window == nil, let window = windowToFill {
+                if let flowView {
+                    flowView.drawFirstFrame(size: window.bounds.size, safeArea: window.safeAreaInsets)
+                } else {
+                    view.frame = window.bounds
+                    view.layoutIfNeeded()
+                }
+            }
+            flowView?.watchedArea = statusBar?.area
+            // Read now, which answers every change so far.
+            statusBar?.stop()
+            statusBar?.sample()
+        }
+
+        override package func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            isAppearing = false
+            statusBar?.changed()
+        }
+
+        override package func viewDidLayoutSubviews() {
+            super.viewDidLayoutSubviews()
+            let area = statusBar?.area
+            if let flowView, flowView.watchedArea != area {
+                flowView.watchedArea = area
+                watchedAreaChanged()
+            }
+        }
+
         /// Shows `flowView` in place of the loading state: a quick cross-fade, or at once with
         /// Reduce Motion. The flow leaves the screen as a flow presented directly does.
         package func show(flowView: View, locationSlug: String) {
@@ -581,6 +665,9 @@ import VoidhashCore
             onEscape = nil
             (view as? LoadingContainerView)?.onEscape = nil
             modalTransitionStyle = .coverVertical
+            flowView.onWatchedAreaChange = { [weak self] in self?.watchedAreaChanged() }
+            flowView.watchedArea = statusBar?.area
+            statusBar?.changed()
             flowView.frame = view.bounds
             flowView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
             guard let loadingView else {
@@ -596,13 +683,19 @@ import VoidhashCore
             } else {
                 UIView.animate(
                     withDuration: 0.2, animations: { loadingView.alpha = 0 },
-                    completion: { _ in loadingView.removeFromSuperview() })
+                    completion: { [weak statusBar] _ in
+                        loadingView.removeFromSuperview()
+                        // The loading state has left: what is under the bar is the flow's.
+                        statusBar?.changed()
+                    })
             }
             UIAccessibility.post(notification: .screenChanged, argument: nil)
         }
 
         override package func viewDidDisappear(_ animated: Bool) {
             super.viewDidDisappear(animated)
+            isAppearing = false
+            statusBar?.stop()
             // The view also disappears under a full-screen controller the app presents on top
             // of the flow, which is still presented then.
             if isBeingDismissed || presentedViewController == nil {

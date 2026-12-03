@@ -24,6 +24,9 @@ internal class ViewTree(private val context: Context, private val host: NodeHost
 
         /** The batch reset the tree. */
         var reset = false
+
+        /** Views the batch created, changed the props of or moved. */
+        val changed = ArrayList<NodeView>()
     }
 
     val root = NodeView(context, 0, NodeKind.VIEW, host)
@@ -171,6 +174,7 @@ internal class ViewTree(private val context: Context, private val host: NodeHost
             TextInputNodeView.hideKeyboard(root)
         }
         for (node in dirty.values) node.refresh()
+        changes.changed.addAll(dirty.values)
         showsPackage = true
         updateAccessibility()
         return changes

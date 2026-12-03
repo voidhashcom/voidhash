@@ -25,8 +25,8 @@ func newTemplate(app *cli.App) *cobra.Command {
 func newTemplateList(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
-		Short: "List the templates, with the products each one sells.",
-		Long:  "List the templates a new paywall or onboarding flow can start from, with what each holds and the slugs of the products it sells. A paywall made from one needs products with those slugs, or others chosen in the dashboard, before it can be deployed.",
+		Short: "List the templates, with the products each one sells and the links it opens.",
+		Long:  "List the templates a new paywall or onboarding flow can start from, with what each holds, the products it sells and the links it opens. 'voidhash paywall create --template <template>' takes the project's product for each with --product and each link's address with --link, so the paywall can be built right away.",
 		Example: `voidhash paywall template list
 voidhash paywall template list --kind onboarding -q`,
 	}
@@ -70,6 +70,16 @@ voidhash paywall template list --kind onboarding -q`,
 					return "-"
 				}
 				return strings.Join(t.ProductSlugs, ", ")
+			}},
+			{Header: "LINKS", Cell: func(t api.PaywallTemplateJsonEncoding) string {
+				if len(t.Links) == 0 {
+					return "-"
+				}
+				ids := make([]string, len(t.Links))
+				for index, link := range t.Links {
+					ids[index] = link.Id
+				}
+				return strings.Join(ids, ", ")
 			}},
 			{Header: "DESCRIPTION", Cell: func(t api.PaywallTemplateJsonEncoding) string { return t.Description }},
 		}, templates.Items, "No templates for that purpose. 'voidhash paywall create' starts a blank one.")

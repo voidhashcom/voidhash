@@ -51,7 +51,7 @@ func newPin(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "pin",
 		Short: "Show one end user a paywall of their own at a location.",
-		Long: `Show one end user a paywall of their own at a location, whatever it shows everyone else; they are outside an experiment running there. Pinning them again changes their pin.
+		Long: `Show one end user a paywall of their own at a location, whatever it shows everyone else; they are outside an experiment running there. Pinning them again changes their pin. A paywall not yet made for the location is made for it first, as the dashboard does. That applies in every environment, --env test included, as a paywall's locations are not per environment; it changes no build and nothing any app is served: what the paywall's design may exchange with apps follows the location from its next build. A location whose interface doesn't fit the paywall's design is refused with what to change.
 
 With --env test the pin answers apps using a test key only. A pin shows only where the location shows something.`,
 		Example: `voidhash location pin home ada@example.com pro --note QA
@@ -88,6 +88,9 @@ voidhash location pin home distinct_id:device-qa pro --env test`,
 		}
 		chosen, err := requireShowable(ctx, app, projectID, cli.ArgAt(args, 2), usage)
 		if err != nil {
+			return err
+		}
+		if err := makeFor(ctx, app, projectID, chosen.paywall, location); err != nil {
 			return err
 		}
 		body := api.PutPaywallLocationPinBodyJsonEncoding{PaywallId: chosen.paywall.Id}

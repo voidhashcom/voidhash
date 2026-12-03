@@ -251,22 +251,28 @@ voidhash paywall view "Summer sale" --json`,
 	return cmd
 }
 
-const createUsage = "voidhash paywall create --name <name> [--slug <slug>] [--kind onboarding]"
+const createUsage = "voidhash paywall create --name <name> [--slug <slug>] [--kind onboarding] [--template <template> --product <template product>=<product> --link <link>=<address>]"
 
 // newCreate creates `voidhash paywall create [--name] [--slug] [--kind]`.
 func newCreate(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "create",
 		Short: "Create a paywall or onboarding flow, empty or from a template.",
-		Long:  "Create a paywall or onboarding flow, empty or starting as a template's design ('voidhash paywall template list'). It is designed in the dashboard, and nobody sees it until it is deployed and a location shows it.",
+		Long: `Create a paywall or onboarding flow, empty or starting as a template's design ('voidhash paywall template list'). It is designed in the dashboard, and nobody sees it until it is deployed and a location shows it.
+
+A template that sells products or opens links is made ready to build: --product names the project's product (its slug or id) the design sells in place of each of the template's products, and --link the address of each page it links to, such as your Terms of Use. A template product the project has a product of the same slug for sells that one. What is missing is asked for on a terminal; without one, the command fails with exit code 2, naming every flag still needed and the project's products, and creates nothing.`,
 		Example: `voidhash paywall create --name "Summer sale"
-voidhash paywall create --name "Summer sale" --template plan-picker
+voidhash paywall create --name "Summer sale" --template plan-picker \
+  --product pro_yearly=pro-annual --product pro_monthly=pro-monthly \
+  --link terms-of-use=https://example.com/terms --link privacy-policy=https://example.com/privacy
 voidhash paywall create --name Welcome --slug welcome --kind onboarding`,
 	}
 	name := cmd.Flags().String("name", "", "What people see, such as Summer sale")
 	slug := cmd.Flags().String("slug", "", "How analytics name it (default: made from the name); it cannot change later")
 	kind := cli.AddChoiceFlag(cmd, "kind", "", []string{"paywall", "onboarding"}, "paywall", "A paywall (the default, or the template's purpose), or onboarding, a flow of screens")
 	template := cmd.Flags().String("template", "", "A `template` whose design it starts as, such as plan-picker; 'voidhash paywall template list' lists them")
+	productFlags := cmd.Flags().StringArray("product", nil, "With --template, the project's product to sell in place of one of the template's, as `template-product=product`")
+	linkFlags := cmd.Flags().StringArray("link", nil, "With --template, the web address one of its links opens, as `link=address`")
 	project := cli.AddProjectFlag(cmd)
 	output := cli.AddOutputFlags(cmd)
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
@@ -294,6 +300,9 @@ voidhash paywall create --name Welcome --slug welcome --kind onboarding`,
 				}
 			}
 		}
+		if *template == "" && (len(*productFlags) > 0 || len(*linkFlags) > 0) {
+			return cli.Usagef("--product and --link choose what a template sells and links to; pass --template too.")
+		}
 		body := api.CreatePaywallBodyJsonEncoding{Name: paywallName, Slug: paywallSlug}
 		// With a template, the purpose is the template's unless --kind names one.
 		if *template == "" || cmd.Flags().Changed("kind") {
@@ -302,14 +311,32 @@ voidhash paywall create --name Welcome --slug welcome --kind onboarding`,
 		}
 		if *template != "" {
 			body.Template = template
+			// A template the server does not have is refused there, naming the ones it has.
+			found, err := findTemplate(ctx, app, target.Project.Id, *template)
+			if err != nil {
+				return err
+			}
+			if found != nil && (len(found.Products) > 0 || len(found.Links) > 0) {
+				choices, err := chooseTemplateChoices(ctx, app, target.Project.Id, *found, *productFlags, *linkFlags)
+				if err != nil {
+					return err
+				}
+				if len(choices.Products) > 0 {
+					body.TemplateProducts = &choices.Products
+				}
+				if len(choices.Links) > 0 {
+					body.TemplateLinks = &choices.Links
+				}
+			}
 		}
 		created, err := cli.Fetch[paywalls.Paywall](ctx, app, func(c *api.Client) (*http.Response, error) {
 			return c.PaywallsCreate(ctx, target.Project.Id, body)
 		})
 		if err != nil {
 			return cli.APIError(err, map[string]string{
-				"paywall_slug_taken":         fmt.Sprintf("Choose another --slug; 'voidhash paywall view %s' shows the paywall that has it.", paywallSlug),
-				"paywall_template_not_found": "'voidhash paywall template list' lists the templates and their purposes.",
+				"paywall_slug_taken":              fmt.Sprintf("Choose another --slug; 'voidhash paywall view %s' shows the paywall that has it.", paywallSlug),
+				"paywall_template_not_found":      "'voidhash paywall template list' lists the templates and their purposes.",
+				"paywall_template_choice_invalid": "'voidhash product list' lists the project's products; a link's address is a web page's, such as https://example.com/terms.",
 			})
 		}
 		made := created.Value
@@ -319,15 +346,12 @@ voidhash paywall create --name Welcome --slug welcome --kind onboarding`,
 		}
 		design := fmt.Sprintf("  Design it in the dashboard: 'voidhash open paywall %s'", made.Slug)
 		if *template != "" {
-			design = fmt.Sprintf("  Make it yours in the dashboard, where its issues say what it still needs: 'voidhash open paywall %s'", made.Slug)
+			design = fmt.Sprintf("  Make it yours in the dashboard: 'voidhash open paywall %s'", made.Slug)
 		}
 		lines := []string{
 			fmt.Sprintf("Created %s %s. %s", strings.ToLower(paywalls.KindLabel(made)), label(made), start),
 			"Next:",
 			design,
-		}
-		if products := templateProducts(ctx, app, target.Project.Id, *template); len(products) > 0 {
-			lines = append(lines, fmt.Sprintf("  Give it products: create %s with 'voidhash product create', or choose others in the dashboard", strings.Join(products, " and ")))
 		}
 		lines = append(lines,
 			fmt.Sprintf("  Make the design live: 'voidhash paywall deploy %s'", made.Slug),
@@ -391,26 +415,6 @@ voidhash paywall duplicate summer-sale --name "Summer sale B" --slug summer-sale
 		}, "\n"))
 	}
 	return cmd
-}
-
-// templateProducts is the slugs of the products template `id` sells, or none when there is no
-// template or it cannot be read: the next steps then leave products out.
-func templateProducts(ctx context.Context, app *cli.App, projectID, id string) []string {
-	if id == "" {
-		return nil
-	}
-	templates, err := cli.ListAll[api.PaywallTemplateJsonEncoding](ctx, app, func(c *api.Client, page cli.Page) (*http.Response, error) {
-		return c.PaywallTemplatesList(ctx, projectID, &api.PaywallTemplatesListParams{Cursor: page.Cursor, Limit: page.Limit})
-	})
-	if err != nil {
-		return nil
-	}
-	for _, template := range templates.Items {
-		if template.Id == id {
-			return template.ProductSlugs
-		}
-	}
-	return nil
 }
 
 // newEdit creates `voidhash paywall edit <paywall> --name <name>`.
@@ -496,7 +500,7 @@ func newBuild(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "build",
 		Short: "Build the paywall's current design without deploying it.",
-		Long:  "Build the paywall's current design without deploying it. --wait waits for the result, shows why a build failed, and warns of a language whose texts have no translation, which a build never fails on. Starting a build needs you signed in as yourself; a project key cannot.",
+		Long:  "Build the paywall's current design without deploying it. --wait waits for the result, shows why a build failed, and warns of what a build never fails on: a screen an end user cannot leave without buying, a product the project cannot sell in the App Store or Google Play where it sells, no working store connection, and a language whose texts have no translation. Starting a build needs you signed in as yourself; a project key cannot.",
 		Example: `voidhash paywall build pro --wait
 voidhash paywall build pro -q`,
 	}
@@ -539,6 +543,9 @@ voidhash paywall build pro -q`,
 			return app.PrintItem(mode, build, fmt.Sprintf("Started %s of %s. Deploy it once it is ready: 'voidhash paywall deploy %s --build %d'.",
 				paywalls.BuildLabel(number), label(paywall), paywall.Slug, number))
 		}
+		for _, warning := range paywalls.BuildWarnings(build.Value) {
+			app.Warnf("%s", warning)
+		}
 		for _, warning := range paywalls.MissingTranslationWarnings(build.Value) {
 			app.Warnf("%s", warning)
 		}
@@ -559,7 +566,7 @@ func newDeploy(app *cli.App) *cobra.Command {
 
 Asks first when a location shows the paywall and the deploy reaches production, because end users see the change on their next visit; --yes skips that. Without a terminal and without --yes, nothing is built.
 
-Warns, and deploys anyway, when a language of the design has texts without a translation: end users reading it see the design's own language there.
+Warns, and deploys anyway, when a screen of the design gives end users no way to leave without buying (App Review rejects such a paywall unless it is meant as a hard paywall), when a product it sells has no App Store or Google Play product in a store the project sells through (end users there see it without a price and cannot buy it), when the project has no working store connection, and when a language of the design has texts without a translation (end users reading it see the design's own language there).
 
 An arm of a running or paused experiment keeps the build it started with; the result names each one. 'voidhash experiment deploy-arm' moves an arm to another build.`,
 		Example: `voidhash paywall deploy pro --env test
@@ -651,6 +658,9 @@ voidhash paywall deploy pro --build 2 --yes`,
 			if before.Number > ready.Number {
 				replacing = "rolling back from " + paywalls.BuildLabel(before.Number)
 			}
+		}
+		for _, warning := range paywalls.BuildWarnings(ready) {
+			app.Warnf("%s", warning)
 		}
 		for _, warning := range paywalls.MissingTranslationWarnings(ready) {
 			app.Warnf("%s", warning)

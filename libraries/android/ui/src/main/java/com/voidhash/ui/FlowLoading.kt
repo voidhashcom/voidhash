@@ -145,7 +145,7 @@ internal class LoadingDialog(
             window.setWindowAnimations(android.R.style.Animation_Toast)
             // An app's own view may draw anything; where it draws nothing the theme's background
             // is what the end user most likely sees.
-            bars = SystemBarContrast(window, view, backgroundOf(activity))
+            bars = SystemBarContrast(window, view, backgroundOf(activity), initial = iconsOf(activity.window))
         }
         dialog.setCancelable(true)
         dialog.setCanceledOnTouchOutside(false)

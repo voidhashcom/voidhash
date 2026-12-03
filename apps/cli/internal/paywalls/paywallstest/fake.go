@@ -5,6 +5,7 @@ package paywallstest
 import (
 	"fmt"
 	"net/url"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -41,7 +42,13 @@ type Project struct {
 	// ServedInstead is the build a withdrawal says the locations showing a
 	// withdrawn build serve instead; nil says they serve no paywall.
 	ServedInstead *int
-	nextID        int
+	// Products are the project's products, which a paywall made from a
+	// template sells.
+	Products []M
+	// NotMadeFor names, as "paywall id/location id", the locations a paywall
+	// is not made for; every other pair is.
+	NotMadeFor []string
+	nextID     int
 }
 
 func paywall(id, slug, name string) M {
@@ -189,10 +196,33 @@ func (p *Project) Install(api *clitest.FakeAPI) {
 		p.Paywalls = append(p.Paywalls, created)
 		return clitest.JSON(201, created)
 	})
+	api.Handle("GET "+base+"/products", func(r *clitest.Request) clitest.Answer { return clitest.Paginate(r, anyOf(p.Products)) })
+	api.Handle("GET "+base+"/paywalls/{paywallId}/locations", func(r *clitest.Request) clitest.Answer {
+		madeFor := []any{}
+		for _, location := range p.Locations {
+			if !slices.Contains(p.NotMadeFor, r.Param("paywallId")+"/"+location["id"].(string)) {
+				madeFor = append(madeFor, M{"id": location["id"], "slug": location["slug"], "name": location["name"]})
+			}
+		}
+		return clitest.Paginate(r, madeFor)
+	})
+	api.Handle("PUT "+base+"/paywalls/{paywallId}/locations/{paywallLocationId}", func(r *clitest.Request) clitest.Answer {
+		pair := r.Param("paywallId") + "/" + r.Param("paywallLocationId")
+		p.NotMadeFor = slices.DeleteFunc(p.NotMadeFor, func(one string) bool { return one == pair })
+		return clitest.JSON(201, M{"id": r.Param("paywallLocationId")})
+	})
 	api.Handle("GET "+base+"/paywall-templates", func(r *clitest.Request) clitest.Answer {
 		templates := []any{
-			M{"id": "plan-picker", "name": "Plan picker", "description": "A one-screen paywall.", "kind": "paywall", "productSlugs": []any{"pro_yearly", "pro_monthly"}},
-			M{"id": "welcome-tour", "name": "Welcome tour", "description": "Three onboarding screens.", "kind": "onboarding", "productSlugs": []any{}},
+			M{
+				"id": "plan-picker", "name": "Plan picker", "description": "A one-screen paywall.", "kind": "paywall",
+				"productSlugs": []any{"pro_yearly", "pro_monthly"},
+				"products": []any{
+					M{"slug": "pro_yearly", "role": "The yearly plan"},
+					M{"slug": "pro_monthly", "role": "The monthly plan"},
+				},
+				"links": []any{M{"id": "terms-of-use", "label": "Terms of Use"}},
+			},
+			M{"id": "welcome-tour", "name": "Welcome tour", "description": "Three onboarding screens.", "kind": "onboarding", "productSlugs": []any{}, "products": []any{}, "links": []any{}},
 		}
 		if kind := r.Query.Get("kind"); kind != "" {
 			kept := []any{}

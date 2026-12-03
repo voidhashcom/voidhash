@@ -66,6 +66,8 @@
         /// The component in external view `id` wants `size` (`NaN` on an axis it leaves to
         /// the layout).
         func componentSize(_ id: Int32, _ size: CGSize)
+        /// The content of scroll view `node` moved.
+        func scrolled(_ node: NodeView)
     }
 
     extension NodeHost {
@@ -78,6 +80,8 @@
         func writeComponentProp(_ id: Int32, name: String, json: String) {}
 
         func componentSize(_ id: Int32, _ size: CGSize) {}
+
+        func scrolled(_ node: NodeView) {}
     }
 
     /// One view of the tree: frame, transform, opacity, decoration, clipping, hit-testing,

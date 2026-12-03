@@ -5,7 +5,7 @@ Usage:
   voidhash paywall template <command> [flags]
 
 Commands:
-  list       List the templates, with the products each one sells.
+  list       List the templates, with the products each one sells and the links it opens.
 
 Flags:
   -h, --help  Show help for this command

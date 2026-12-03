@@ -56,6 +56,20 @@ class PaywallTemplateJsonEncodingNormalizer implements DenormalizerInterface, No
             }
             $object->setProductSlugs($values);
         }
+        if (\array_key_exists('products', $data)) {
+            $values_1 = [];
+            foreach ($data['products'] as $value_1) {
+                $values_1[] = $this->denormalizer->denormalize($value_1, \Voidhash\Generated\Core\Model\PaywallTemplateJsonEncodingProductsItem::class, 'json', $context);
+            }
+            $object->setProducts($values_1);
+        }
+        if (\array_key_exists('links', $data)) {
+            $values_2 = [];
+            foreach ($data['links'] as $value_2) {
+                $values_2[] = $this->denormalizer->denormalize($value_2, \Voidhash\Generated\Core\Model\PaywallTemplateJsonEncodingLinksItem::class, 'json', $context);
+            }
+            $object->setLinks($values_2);
+        }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
@@ -70,6 +84,16 @@ class PaywallTemplateJsonEncodingNormalizer implements DenormalizerInterface, No
             $values[] = $value;
         }
         $dataArray['productSlugs'] = $values;
+        $values_1 = [];
+        foreach ($data->getProducts() as $value_1) {
+            $values_1[] = $this->normalizer->normalize($value_1, 'json', $context);
+        }
+        $dataArray['products'] = $values_1;
+        $values_2 = [];
+        foreach ($data->getLinks() as $value_2) {
+            $values_2[] = $this->normalizer->normalize($value_2, 'json', $context);
+        }
+        $dataArray['links'] = $values_2;
         return $dataArray;
     }
     public function getSupportedTypes(?string $format = null): array

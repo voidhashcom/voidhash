@@ -1,5 +1,6 @@
 package com.voidhash.ui
 
+import android.annotation.TargetApi
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -8,6 +9,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.view.PixelCopy
 import android.view.View
 import android.view.ViewTreeObserver
 import android.view.Window
@@ -31,20 +33,32 @@ internal data class SystemBarIcons(val darkStatusBar: Boolean, val darkNavigatio
 }
 
 /**
- * Keeps [window]'s system bar icons readable over what [content] draws behind them, as iOS does
+ * Keeps [window]'s system bar icons readable over what [content] shows behind them, as iOS does
  * over a flow: dark icons over a light background, light ones over a dark one, for the status bar
  * and the navigation bar each.
  *
- * It reads what is drawn, not what a screen declares: a colour, a gradient, an image, content
- * scrolled under a bar, a screen moving in. The background under a bar is the average of what is
- * drawn there, over [base] where [content] draws nothing, and is light above a luminance of one
- * half. It reads it again whenever the window draws, at most every [SAMPLE_INTERVAL_MS], and once
- * more after the last change, so the icons follow screens, transitions and images as they land.
+ * It reads what is shown, not what a screen declares: a colour, a gradient, an image, content
+ * scrolled under a bar, a screen that moved in. The background under a bar is the average of what
+ * is shown there, over [base] where [content] draws nothing, and is light above a luminance of one
+ * half.
+ *
+ * It reads only when told that what is under a bar may have changed ([changed]; the flow view
+ * tells it of a screen coming, going or settling, and of a view under a bar that changed,
+ * scrolled or showed its image) and when [content] is laid out anew: at most every
+ * [SAMPLE_INTERVAL_MS], once more after the last change, never frame by frame. So a decorative
+ * animation elsewhere on the screen costs nothing.
+ *
+ * One reading is bounded by the size of the bars, not by the views: from Android 8, [PixelCopy]
+ * copies each bar's strip of the window as it was last drawn, at an eighth of its size, so
+ * hardware-drawn content (a blur, a hardware bitmap, a TextureView) reads as the end user sees
+ * it. Before Android 8, and for the first reading, which comes before the window's first frame,
+ * the views are drawn in software instead. What neither reaches (a SurfaceView, which has its own
+ * surface) reads as [base]. A reading that fails keeps the icons as they are.
  *
  * The window's own theme (an app theme asking for light bars, say) no longer decides: the icons
- * start as they are for [base] and follow what is drawn from the first frame. The appearance is
- * the window's own: it never reaches the activity's window, whose bars are as the app set them
- * again once this window is gone. Main thread.
+ * start as they are for what is shown first and follow it. The appearance is the window's own: it
+ * never reaches the activity's window, whose bars are as the app set them again once this window
+ * is gone. Main thread.
  */
 internal class SystemBarContrast(
     private val window: Window,
@@ -52,12 +66,23 @@ internal class SystemBarContrast(
     private val base: Int,
     /** The status bar's and the navigation bar's areas in [content]'s pixels; `null` for one not shown. */
     private val barAreas: (View) -> Pair<Rect?, Rect?> = ::systemBarAreas,
+    /** Brings [content] up to date before the first reading, such as a flow's first frame. */
+    private val beforeFirstReading: () -> Unit = {},
+    /**
+     * The icons until the first reading, which comes before the window's first frame: those the
+     * end user sees now, so that nothing changes before what is shown is known.
+     */
+    initial: SystemBarIcons = SystemBarIcons.over(base),
 ) {
     /** The icons the bars draw now. */
-    var icons: SystemBarIcons = SystemBarIcons.over(base)
+    var icons: SystemBarIcons = initial
         private set
 
-    /** Icons set from outside, which stay until [follow]; `null` while following what is drawn. */
+    /** How many times what is shown under the bars was read. */
+    var samples = 0
+        private set
+
+    /** Icons set from outside, which stay until [follow]; `null` while following what is shown. */
     private var held: SystemBarIcons? = null
 
     private val handler = Handler(Looper.getMainLooper())
@@ -68,22 +93,34 @@ internal class SystemBarContrast(
     private var pending = false
     private var sampledAt = Long.MIN_VALUE / 2
 
-    /** A small picture of a bar's area, reused between samples. */
+    /** Whether the window has drawn since [content] was attached, so [PixelCopy] has it. */
+    private var drawn = false
+
+    /** A small picture of a bar's area, reused between software readings. */
     private var picture: Bitmap? = null
 
-    /** Before every frame the window draws, which a traversal skips when nothing changed. */
-    private val onDraw = ViewTreeObserver.OnPreDrawListener {
-        schedule()
-        true
+    /** Before the first frame: the first reading, in software, so the first frame has its icons. */
+    private val firstFrame = object : ViewTreeObserver.OnPreDrawListener {
+        override fun onPreDraw(): Boolean {
+            content.viewTreeObserver.removeOnPreDrawListener(this)
+            beforeFirstReading()
+            sample()
+            drawn = true
+            return true
+        }
+    }
+    private val layout = View.OnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+        // The first layout is read before the first frame.
+        if (drawn && (left != oldLeft || top != oldTop || right != oldRight || bottom != oldBottom)) changed()
     }
     private val attachment = object : View.OnAttachStateChangeListener {
         override fun onViewAttachedToWindow(view: View) {
-            view.viewTreeObserver.addOnPreDrawListener(onDraw)
-            schedule()
+            drawn = false
+            view.viewTreeObserver.addOnPreDrawListener(firstFrame)
         }
 
         override fun onViewDetachedFromWindow(view: View) {
-            view.viewTreeObserver.removeOnPreDrawListener(onDraw)
+            view.viewTreeObserver.removeOnPreDrawListener(firstFrame)
             handler.removeCallbacks(sampling)
             pending = false
         }
@@ -92,36 +129,50 @@ internal class SystemBarContrast(
     init {
         useIcons(window, icons)
         content.addOnAttachStateChangeListener(attachment)
+        content.addOnLayoutChangeListener(layout)
         if (content.isAttachedToWindow) attachment.onViewAttachedToWindow(content)
     }
 
-    /** Shows [icons] whatever is drawn, until [follow]; for a window something else shows through. */
+    /** Shows [icons] whatever is shown, until [follow]; for a window something else shows through. */
     fun hold(icons: SystemBarIcons) {
         held = icons
         show(icons)
     }
 
-    /** Follows what is drawn again, from now. */
+    /** Follows what is shown again, from now. */
     fun follow() {
         held = null
         sampledAt = Long.MIN_VALUE / 2
-        schedule()
+        changed()
     }
 
-    private fun schedule() {
+    /**
+     * What is under a bar may have changed: it is read once, within [SAMPLE_INTERVAL_MS] of the
+     * last reading. Changes meanwhile wait for the same reading.
+     */
+    fun changed() {
         if (pending || held != null) return
         pending = true
         val wait = (sampledAt + SAMPLE_INTERVAL_MS - SystemClock.uptimeMillis()).coerceAtLeast(0)
         handler.postDelayed(sampling, wait)
     }
 
-    /** Reads what is drawn under the bars now and sets their icons for it. */
+    /** The bars' areas over [content] now, in its pixels, for the views that report changes under them. */
+    fun areas(): List<Rect> = if (content.isAttachedToWindow) barAreas(content).toList().filterNotNull() else emptyList()
+
+    /** Reads what is shown under the bars now and sets their icons for it. */
     internal fun sample() {
         if (held != null || !content.isAttachedToWindow || content.width == 0 || content.height == 0) return
         sampledAt = SystemClock.uptimeMillis()
+        samples += 1
         val (statusBar, navigationBar) = barAreas(content)
-        val status = statusBar?.let(::luminanceUnder)
-        val navigation = navigationBar?.let(::luminanceUnder)
+        if (drawn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            statusBar?.let { area -> copy(area) { show(icons.copy(darkStatusBar = SystemBarIcons.isLight(it))) } }
+            navigationBar?.let { area -> copy(area) { show(icons.copy(darkNavigationBar = SystemBarIcons.isLight(it))) } }
+            return
+        }
+        val status = statusBar?.let(::drawnLuminance)
+        val navigation = navigationBar?.let(::drawnLuminance)
         show(
             SystemBarIcons(
                 status?.let(SystemBarIcons::isLight) ?: icons.darkStatusBar,
@@ -131,21 +182,45 @@ internal class SystemBarContrast(
     }
 
     private fun show(next: SystemBarIcons) {
-        if (next == icons) return
+        if (held != null && next != held || next == icons) return
         icons = next
         useIcons(window, next)
     }
 
+    /** The size a bar's [area] is read at. */
+    private fun pictureSize(area: Rect): Pair<Int, Int> =
+        max(1, ceil(area.width() * SAMPLE_SCALE).toInt()) to max(1, ceil(area.height() * SAMPLE_SCALE).toInt())
+
     /**
-     * The average luminance of what [content] draws in [area] over [base], from a picture an
+     * Copies what the window last showed in [area], in [content]'s pixels, and hands its average
+     * luminance over [base] to [read]; nothing when the copy fails.
+     */
+    @TargetApi(Build.VERSION_CODES.O)
+    private fun copy(area: Rect, read: (Double) -> Unit) {
+        val location = IntArray(2).also(content::getLocationInWindow)
+        val source = Rect(area).apply { offset(location[0], location[1]) }
+        val decor = window.decorView
+        if (!source.intersect(0, 0, decor.width, decor.height)) return
+        val (width, height) = pictureSize(source)
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        try {
+            PixelCopy.request(window, source, bitmap, { result ->
+                if (result == PixelCopy.SUCCESS && held == null) read(averageLuminance(bitmap))
+            }, handler)
+        } catch (error: IllegalArgumentException) {
+            // The window has no surface any more.
+        }
+    }
+
+    /**
+     * The average luminance of what [content] draws in [area] over [base], drawn in software at an
      * eighth of its size; `null` when the area is empty or cannot be drawn in software (an app's
      * view holding a hardware bitmap).
      */
-    private fun luminanceUnder(area: Rect): Double? {
+    private fun drawnLuminance(area: Rect): Double? {
         val clipped = Rect(area)
         if (!clipped.intersect(0, 0, content.width, content.height)) return null
-        val width = max(1, ceil(clipped.width() * SAMPLE_SCALE).toInt())
-        val height = max(1, ceil(clipped.height() * SAMPLE_SCALE).toInt())
+        val (width, height) = pictureSize(clipped)
         val bitmap = picture?.takeIf { it.width == width && it.height == height }
             ?: Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { picture = it }
         bitmap.eraseColor(base)
@@ -157,18 +232,52 @@ internal class SystemBarContrast(
         } catch (error: IllegalArgumentException) {
             return null
         }
-        val pixels = IntArray(width * height)
-        bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
-        return pixels.sumOf(::luminance) / pixels.size
+        return averageLuminance(bitmap)
+    }
+
+    /** The average luminance of [bitmap]'s pixels, over [base] where they are see-through. */
+    private fun averageLuminance(bitmap: Bitmap): Double {
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        return pixels.sumOf { pixel -> luminance(over(pixel, base)) } / pixels.size
     }
 
     companion object {
-        /** How often at most what is drawn under the bars is read again while the window keeps drawing. */
+        /** How often at most what is under the bars is read again while it changes. */
         const val SAMPLE_INTERVAL_MS = 100L
 
         /** The size of the picture read, relative to the bar's area. */
         private const val SAMPLE_SCALE = 0.125f
     }
+}
+
+/** [color] over the opaque [background]. */
+internal fun over(color: Int, background: Int): Int {
+    val alpha = Color.alpha(color)
+    if (alpha == 255) return color
+    fun channel(top: Int, bottom: Int) = (top * alpha + bottom * (255 - alpha)) / 255
+    return Color.rgb(
+        channel(Color.red(color), Color.red(background)),
+        channel(Color.green(color), Color.green(background)),
+        channel(Color.blue(color), Color.blue(background)),
+    )
+}
+
+/** The system bar icons [window] asks for now. */
+internal fun iconsOf(window: Window): SystemBarIcons {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        val appearance = window.insetsController?.systemBarsAppearance ?: 0
+        return SystemBarIcons(
+            appearance and WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS != 0,
+            appearance and WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS != 0,
+        )
+    }
+    @Suppress("DEPRECATION")
+    val flags = window.decorView.systemUiVisibility
+    @Suppress("DEPRECATION")
+    val lightNavigation = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && flags and View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR != 0
+    @Suppress("DEPRECATION")
+    return SystemBarIcons(flags and View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR != 0, lightNavigation)
 }
 
 /** Sets [window]'s system bar icons to [icons], on every API level the SDK runs on. */

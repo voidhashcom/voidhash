@@ -11,6 +11,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.util.AttributeSet
+import android.graphics.Rect
 import android.graphics.RectF
 import android.view.Choreographer
 import android.view.MotionEvent
@@ -139,6 +140,30 @@ class FlowView internal constructor(
     /** Moves screens in and out, and the drags and back gestures that move them. */
     internal val transitions = TransitionCoordinator(this).apply {
         onDismissed = { screen -> screenEvent(screen.nodeId, "dismissed", closing = false) }
+        onSettled = { onWatchedAreaChange?.invoke() }
+    }
+
+    /**
+     * Called when what the flow shows in [watchedAreas] may have changed: a screen came, went or
+     * settled, a view there changed, scrolled or showed its image, or the view changed size. Not
+     * for what changes elsewhere, such as an animation away from the areas.
+     */
+    internal var onWatchedAreaChange: (() -> Unit)? = null
+
+    /** The areas, in the view's pixels, whose changes [onWatchedAreaChange] reports: the system bars. */
+    internal var watchedAreas: () -> List<Rect> = { emptyList() }
+
+    /** Whether [view] shows anything in [watchedAreas]. */
+    private fun showsInWatchedAreas(view: View): Boolean {
+        if (!view.isShown) return false
+        val areas = watchedAreas()
+        if (areas.isEmpty()) return false
+        val origin = IntArray(2).also(::getLocationInWindow)
+        val location = IntArray(2).also(view::getLocationInWindow)
+        val left = location[0] - origin[0]
+        val top = location[1] - origin[1]
+        val bounds = Rect(left, top, left + view.width, top + view.height)
+        return areas.any { Rect.intersects(it, bounds) }
     }
 
     /** A completed predictive back gesture waits for the flow's answer to the `back` it posted. */
@@ -424,6 +449,16 @@ class FlowView internal constructor(
 
     // region Frames
 
+    /**
+     * Runs the frame that is due now rather than at the next vsync, so the first frame the window
+     * draws already shows the flow; the system bars' first reading is taken from it.
+     */
+    internal fun runPendingFrame() {
+        if (!framePosted) return
+        Choreographer.getInstance().removeFrameCallback(frameCallback)
+        frameCallback.doFrame(System.nanoTime())
+    }
+
     private fun scheduleFrame() {
         wakeHandler.removeCallbacks(wake)
         if (framePosted || handle == 0L || failed) return
@@ -506,6 +541,9 @@ class FlowView internal constructor(
         if (changes.reset || changes.enteredScreens.isNotEmpty() || changes.closingScreens.isNotEmpty()) {
             sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED)
         }
+        val screensMoved = changes.reset || changes.enteredScreens.isNotEmpty() ||
+            changes.closingScreens.isNotEmpty() || changes.deletedScreens.isNotEmpty()
+        if (screensMoved || changes.changed.any(::showsInWatchedAreas)) onWatchedAreaChange?.invoke()
     }
 
     private fun screenEvent(id: Int, event: String, closing: Boolean) {
@@ -671,6 +709,7 @@ class FlowView internal constructor(
         if (handle == 0L) return
         ViewsNative.nativeImageLoaded(handle, url)
         viewTree.imageLoaded(url)
+        onWatchedAreaChange?.invoke()
         scheduleFrame()
     }
 
@@ -806,6 +845,10 @@ class FlowView internal constructor(
                 listener?.onWarning("The flow refused a native component's write of \"$key\"; later failures of it are not reported")
             }
             scheduleFrame()
+        }
+
+        override fun scrolled(node: NodeView) {
+            if (showsInWatchedAreas(node)) onWatchedAreaChange?.invoke()
         }
 
         override fun componentSize(nodeId: Int, width: Float, height: Float) {

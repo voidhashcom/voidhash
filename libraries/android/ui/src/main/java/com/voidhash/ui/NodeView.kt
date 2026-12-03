@@ -98,6 +98,9 @@ internal interface NodeHost {
      * pixels; `NaN` leaves an axis to the layout.
      */
     fun componentSize(nodeId: Int, width: Float, height: Float)
+
+    /** The content of scroll view [node] moved. */
+    fun scrolled(node: NodeView) {}
 }
 
 /**
