@@ -561,6 +561,9 @@ export interface FlushResult {
 /** Feature flag answer of a disabled client: no flags were ever evaluated. */
 const DISABLED_FEATURE_FLAGS: FeatureFlagsResult = { flags: [], isStale: false };
 
+/** Where the JavaScript runtime holds {@link liveClients}. */
+const LIVE_CLIENTS = Symbol.for("@voidhash/react-native/live-clients");
+
 /**
  * The client that owns each storage namespace (publishable key and base URL)
  * right now. A client that initializes ends the one it replaces first, so two
@@ -568,8 +571,18 @@ const DISABLED_FEATURE_FLAGS: FeatureFlagsResult = { flags: [], isStale: false }
  * native client per process, every client shares {@link PROCESS_SLOT} instead,
  * so a client of another project is ended as well: its native client stops
  * when the next one starts.
+ *
+ * Kept on the JavaScript runtime rather than in this module: a module
+ * evaluated again in the same runtime (Fast Refresh of linked package sources,
+ * or a second copy of the SDK in one bundle) must still find, and end, the
+ * client the earlier evaluation started. A new runtime (a full reload) starts
+ * empty; the native SDK then retires the client the old runtime left over the
+ * same storage.
  */
-const liveClients = MutableHashMap.empty<string, VoidhashClient>();
+const runtimeState: typeof globalThis & {
+  [LIVE_CLIENTS]?: MutableHashMap.MutableHashMap<string, VoidhashClient>;
+} = globalThis;
+const liveClients = (runtimeState[LIVE_CLIENTS] ??= MutableHashMap.empty());
 
 /** The key in {@link liveClients} of the one client a process can run. */
 const PROCESS_SLOT = "process";
@@ -828,6 +841,8 @@ export interface VoidhashClientSetup {
   readonly oneNativeClientPerProcess: boolean;
   /** `Platform.OS`: the `appStore` actions run on `ios` only, the `googlePlay` ones on `android`. */
   readonly platform: string;
+  /** The npm package the app installs, which a failure that needs a new native build names. */
+  readonly packageName: string;
   readonly appStoreMessages: "automatic" | "deferWhileFlowPresented";
   readonly purchaseIntents: "purchaseWhenReady" | "manual";
 }
@@ -1035,6 +1050,7 @@ export class VoidhashClient {
       makeNativeClientAdapter({
         atomRegistry: this.atomRegistry,
         native,
+        packageName: this.setup.packageName,
         onAnalyticsConsentChanged: (consent) => {
           this.analyticsConsent = consent;
           if (consent === "granted") this.analyticsConsentDeniedReported = false;
@@ -1349,7 +1365,7 @@ export class VoidhashClient {
         Result.err(
           new VoidhashError(
             "FAILED_TO_INITIALIZE_VOIDHASH_CLIENT",
-            "FAILED_TO_INITIALIZE_VOIDHASH_CLIENT: the Voidhash native module is missing. Rebuild the app after installing @voidhash/react-native.",
+            `FAILED_TO_INITIALIZE_VOIDHASH_CLIENT: the Voidhash native module is missing. Rebuild the app after installing ${this.setup.packageName}.`,
           ),
         ),
       );

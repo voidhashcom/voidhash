@@ -1257,7 +1257,8 @@ class VoidhashClient internal constructor(
      * A receipt accepted here was bought while Voidhash could not be reached, so the person the
      * device holds, or its remembered "no person", predates it: the person is refreshed as after
      * a purchase. A purchase this SDK started is then finished by a store scan: until Google Play
-     * consumes a consumable, it cannot be bought again.
+     * consumes a consumable, it cannot be bought again. The simulated purchases of development
+     * mode that Voidhash has not recorded yet go after the receipts, and count as receipts.
      */
     private suspend fun drainOutbox(joinRunning: Boolean = false) {
         if (!outboxDrainMutex.tryLock()) {
@@ -1300,6 +1301,10 @@ class VoidhashClient internal constructor(
                         acceptedStartedBySdk = true
                     }
                 }
+            } + if (orchestrator.hasPendingDevelopmentPurchases()) {
+                orchestrator.deliverPendingDevelopmentPurchases().recorded
+            } else {
+                0
             }
         } finally {
             outboxDrainMutex.unlock()
@@ -1315,7 +1320,8 @@ class VoidhashClient internal constructor(
     private fun outboxWorkDue(): Boolean {
         val now = sdkClock.now()
         return personWrites.hasDue(now) && gate?.isBlocked(apiClient.circuitKey) != true ||
-            outbox.hasDue(now) && gate?.isBlocked(apiClient.transactionCircuitKey) != true
+            (outbox.hasDue(now) || orchestrator.hasPendingDevelopmentPurchases()) &&
+            gate?.isBlocked(apiClient.transactionCircuitKey) != true
     }
 
     /**
@@ -3678,6 +3684,12 @@ class VoidhashClient internal constructor(
         takenOverBy?.let { return it.dismissFlow() }
         flowCoordinator?.dismiss()
     }
+
+    /**
+     * Runs [action] on the main thread once the flow on screen has left it; `null` when no flow
+     * is on screen. See [FlowCoordinator.whenFlowLeaves].
+     */
+    internal fun whenFlowLeaves(action: () -> Unit): (() -> Unit)? = flowCoordinator?.whenFlowLeaves(action)
 
     /**
      * Closes the flow on screen and cancels one still loading, whose `presentFlow` returns

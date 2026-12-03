@@ -1,7 +1,12 @@
 // Parts are ripped from https://github.com/pingdotgg/uploadthing/blob/main/packages/shared/src/types.ts
+//
+// Nothing in the SDK uses these types any more: it makes no HTTP request from JavaScript. React
+// Native's entry point still exports them for apps that import them; they name the fetch globals
+// React Native declares, and NitroUI's entry point leaves them out.
 
 /**
  * A subset of the standard RequestInit properties needed by voidhash internally.
+ * @deprecated Unused by the SDK, which makes no HTTP request from JavaScript.
  * @see RequestInit from lib.dom.d.ts
  */
 export interface RequestInitEsque {
@@ -23,6 +28,7 @@ export interface RequestInitEsque {
 
 /**
  * A subset of the standard Response properties needed by voidhash internally.
+ * @deprecated Unused by the SDK, which makes no HTTP request from JavaScript.
  * @see Response from lib.dom.d.ts
  */
 export interface ResponseEsque {
@@ -45,10 +51,12 @@ export interface ResponseEsque {
   clone: () => ResponseEsque;
 }
 
+/** @deprecated Unused by the SDK, which makes no HTTP request from JavaScript. */
 export type MaybeUrl = string | URL;
 
 /**
  * A subset of the standard fetch function type needed by voidhash internally.
+ * @deprecated Unused by the SDK, which makes no HTTP request from JavaScript.
  * @see fetch from lib.dom.d.ts
  */
 export type FetchEsque = (
@@ -56,7 +64,7 @@ export type FetchEsque = (
   init?: RequestInit | RequestInitEsque,
 ) => Promise<ResponseEsque>;
 
-// API
+/** @deprecated Unused by the SDK, which makes no HTTP request from JavaScript. */
 export interface PersonResponse {
   personId: string;
   name: Option.Option<string>;
@@ -64,6 +72,7 @@ export interface PersonResponse {
   distinctId: Option.Option<string>;
 }
 
+/** @deprecated Unused by the SDK, which makes no HTTP request from JavaScript. */
 export interface PaywallProduct {
   paywallProductId: string;
   productId: string;
@@ -73,6 +82,7 @@ export interface PaywallProduct {
   webCheckoutAvailable: boolean;
 }
 
+/** @deprecated Unused by the SDK, which makes no HTTP request from JavaScript. */
 export interface ConfigurationResponse {
   paywalls: {
     paywallId: string;
@@ -103,6 +113,7 @@ export interface ConfigurationResponse {
   }[];
 }
 
+/** @deprecated Unused by the SDK, which makes no HTTP request from JavaScript. */
 export interface CheckoutSessionResponse {
   checkoutSessionId: string;
   checkoutUrl: string;

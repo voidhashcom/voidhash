@@ -5,7 +5,7 @@
   "support": "best-effort",
   "detect": {
     "dependencies": ["vite"],
-    "without": ["next", "expo", "react-native", "react"]
+    "without": ["next", "expo", "react-native", "react", "nitro-ui-core"]
   },
   "guide": "web.md",
   "docs": "https://voidhash.com/docs/sdks/web/quickstart",

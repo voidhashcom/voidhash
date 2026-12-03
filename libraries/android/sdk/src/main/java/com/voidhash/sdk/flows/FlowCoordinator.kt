@@ -42,6 +42,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.EmptyCoroutineContext
@@ -669,6 +670,13 @@ internal class FlowCoordinator(
     }
 
     /**
+     * Runs [action] on the main thread once the flow on screen, or being put on it, has left it,
+     * however it ends; returns what stops waiting for that, or `null` when there is no such flow.
+     * What the SDK shows over a flow goes with it, as the test purchase sheet does.
+     */
+    fun whenFlowLeaves(action: () -> Unit): (() -> Unit)? = active.get()?.whenEnded(action)
+
+    /**
      * Changes inputs of the flow on screen: [values] by name, each a string, number, boolean or
      * list of strings.
      * Inputs it does not name keep their values. Does nothing when no flow is on screen.
@@ -1199,6 +1207,17 @@ internal class FlowCoordinator(
         val configured = AtomicBoolean(false)
         val actionInFlight = AtomicBoolean(false)
 
+        /** What runs on the main thread once the presentation ended; see [whenEnded]. */
+        private val endWatchers = CopyOnWriteArrayList<() -> Unit>()
+
+        /** Runs [action] on the main thread once the presentation ended, at once if it has; returns what stops waiting. */
+        fun whenEnded(action: () -> Unit): () -> Unit {
+            endWatchers.add(action)
+            // Ended meanwhile, its end may have run the watchers before this one was added.
+            if (ended.get() && endWatchers.remove(action)) onMain(action)
+            return { endWatchers.remove(action) }
+        }
+
         /** Whether a runtime of this presentation reported `ready` before. */
         val readied = AtomicBoolean(false)
 
@@ -1393,6 +1412,8 @@ internal class FlowCoordinator(
                 val presented = session
                 session = null
                 presented?.dismiss()
+                // Each once, whoever got to it first: one added as it ended runs it itself.
+                for (watcher in endWatchers) if (endWatchers.remove(watcher)) watcher()
             }
         }
 

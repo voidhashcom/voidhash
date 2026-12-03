@@ -1,0 +1,35 @@
+// NitroUI applies this script to the app's runtime library, which compiles this package's Kotlin
+// (`src/main/java`) and its generated specs. It is not a Gradle project of its own: `project` and
+// `projectDir` are the runtime library's, and the app forbids repositories declared here, so this
+// script only adds dependencies. The Android SDK's and renderer's own manifests and shrinking rules
+// come with their artifacts, so this package declares neither.
+
+// An artifact of the Android SDK this package runs on: from Maven Central at this package's own
+// version, since the SDKs are released together under one version. An app that builds the SDK from
+// source (`libraries/android` of the public repository) includes its modules `core`, `sdk` and `ui`
+// as projects named after their artifacts (`:voidhash-core`, `:voidhash`, `:voidhash-ui`), with the
+// extra properties `voidhash.coreProjectPath` and `voidhash.sdkProjectPath` naming the first two,
+// and gets those instead. Including its build (`includeBuild`) substitutes the artifacts too, but
+// only when the app uses the same Android Gradle plugin version as that build.
+def voidhashSdk(artifact) {
+  def sourceProject = rootProject.findProject(":${artifact}")
+  if (sourceProject != null) {
+    return sourceProject
+  }
+  // This script's own file, not the runtime library's directory: `package.json` is next to `android/`.
+  def manifestFile = new File(buildscript.sourceFile.parentFile.parentFile, "package.json")
+  def manifest = new groovy.json.JsonSlurper().parse(manifestFile)
+  // A prerelease build names, in `voidhash.nativeSdkVersion`, the released version it runs on.
+  def version = manifest.voidhash?.nativeSdkVersion ?: manifest.version
+  return "com.voidhash:${artifact}:${version}"
+}
+
+dependencies {
+  // `api`, as in the React Native package: the app's own native code can use the SDK directly.
+  // The SDK brings Google Play Billing.
+  api voidhashSdk("voidhash")
+  // The flow renderer `presentFlow()` needs, for every app, so paywalls work without a setting.
+  // The SDK finds it through a service entry once it is on the classpath; its native library
+  // ships for every ABI NitroUI builds, and the app's ABI filter keeps only those it builds.
+  api voidhashSdk("voidhash-ui")
+}

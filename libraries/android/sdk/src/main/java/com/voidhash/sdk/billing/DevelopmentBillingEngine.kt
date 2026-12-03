@@ -2,7 +2,9 @@ package com.voidhash.sdk.billing
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.Application
 import android.graphics.Typeface
+import android.os.Bundle
 import android.view.Gravity
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -38,12 +40,24 @@ private const val DEV_PURCHASE_LATENCY_MS = 600L
  *
  * Like the real store's port, a purchase fails with a [VoidhashException] only: whatever
  * presenting the sheet throws is reported as `BILLING_ERROR`.
+ *
+ * The sheet goes with what it is shown over, as on iOS: a flow on screen leaving it (the app
+ * dismissing it, say), or the activity being destroyed, takes the sheet along, and the purchase
+ * ends as cancelled by the user. Nothing is bought that the app was told did not happen. The real
+ * store's sheet stays until the user answers it; what is bought there reaches the app through its
+ * transaction updates.
  */
 class DevelopmentBillingEngine(
     private val activityProvider: () -> Activity?,
     private val onWarning: (String) -> Unit = {},
 ) : BillingEnginePort {
     private val catalog = LinkedHashMap<String, RuntimeDevelopmentConfiguration>()
+
+    /**
+     * Runs an action on the main thread once the flow on screen has left it, returning what stops
+     * waiting; `null` when no flow is on screen. The SDK sets it to its flows'.
+     */
+    internal var whenFlowLeaves: (action: () -> Unit) -> (() -> Unit)? = { null }
 
     /** Replaces the purchasable catalog from a freshly resolved schema. */
     fun updateCatalog(schema: RuntimeSchema) {
@@ -138,7 +152,8 @@ class DevelopmentBillingEngine(
 
     /**
      * Presents the confirmation sheet above whatever is on screen (including
-     * a presented flow) and suspends until the user picks an action. Call on the main thread.
+     * a presented flow) and suspends until the user picks an action, or the flow or activity it
+     * covers goes away, which cancels it. Call on the main thread.
      */
     private suspend fun presentConfirmationSheet(
         activity: Activity,
@@ -199,6 +214,37 @@ class DevelopmentBillingEngine(
         continuation.invokeOnCancellation {
             dialog.dismiss()
         }
-        dialog.show()
+        // Gone with what it covers, unanswered: the purchase is cancelled (`cancel()` reaches the
+        // cancel listener).
+        val stopFollowingFlow = whenFlowLeaves { dialog.cancel() }
+        val lifecycle = object : Application.ActivityLifecycleCallbacks {
+            override fun onActivityDestroyed(destroyed: Activity) {
+                if (destroyed === activity) dialog.cancel()
+            }
+
+            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
+
+            override fun onActivityStarted(activity: Activity) {}
+
+            override fun onActivityResumed(activity: Activity) {}
+
+            override fun onActivityPaused(activity: Activity) {}
+
+            override fun onActivityStopped(activity: Activity) {}
+
+            override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
+        }
+        activity.application?.registerActivityLifecycleCallbacks(lifecycle)
+        dialog.setOnDismissListener {
+            stopFollowingFlow?.invoke()
+            activity.application?.unregisterActivityLifecycleCallbacks(lifecycle)
+        }
+        try {
+            dialog.show()
+        } catch (error: RuntimeException) {
+            stopFollowingFlow?.invoke()
+            activity.application?.unregisterActivityLifecycleCallbacks(lifecycle)
+            throw error
+        }
     }
 }

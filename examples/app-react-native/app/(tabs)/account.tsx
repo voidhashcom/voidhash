@@ -11,7 +11,7 @@ import { useNotes } from "../../lib/notes";
 import { useTheme } from "../../lib/theme";
 import { voidhash } from "../../lib/voidhash";
 
-const FLAG_KEYS = [NEW_ONBOARDING_FLAG];
+const FLAG_KEYS = [NEW_ONBOARDING_FLAG] as const;
 
 const formatDate = (millis: number | undefined) =>
   millis === undefined ? "never" : new Date(millis).toLocaleDateString();

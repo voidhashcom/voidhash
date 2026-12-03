@@ -6,7 +6,7 @@
   "detect": {
     "dependencies": ["react"],
     "anyDependency": ["vite", "@vitejs/plugin-react", "@vitejs/plugin-react-swc"],
-    "without": ["next", "expo", "react-native"]
+    "without": ["next", "expo", "react-native", "nitro-ui-core"]
   },
   "guide": "web.md",
   "docs": "https://voidhash.com/docs/sdks/web/quickstart",

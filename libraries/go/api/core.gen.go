@@ -3763,6 +3763,7 @@ const (
 const (
 	SdkDevelopmentPurchaseParamsXSdkAndroid     SdkDevelopmentPurchaseParamsXSdk = "android"
 	SdkDevelopmentPurchaseParamsXSdkIos         SdkDevelopmentPurchaseParamsXSdk = "ios"
+	SdkDevelopmentPurchaseParamsXSdkNitroUi     SdkDevelopmentPurchaseParamsXSdk = "nitro-ui"
 	SdkDevelopmentPurchaseParamsXSdkReactNative SdkDevelopmentPurchaseParamsXSdk = "react-native"
 	SdkDevelopmentPurchaseParamsXSdkWeb         SdkDevelopmentPurchaseParamsXSdk = "web"
 )
@@ -3800,6 +3801,7 @@ const (
 const (
 	SdkEvaluateFeatureFlagsParamsXSdkAndroid     SdkEvaluateFeatureFlagsParamsXSdk = "android"
 	SdkEvaluateFeatureFlagsParamsXSdkIos         SdkEvaluateFeatureFlagsParamsXSdk = "ios"
+	SdkEvaluateFeatureFlagsParamsXSdkNitroUi     SdkEvaluateFeatureFlagsParamsXSdk = "nitro-ui"
 	SdkEvaluateFeatureFlagsParamsXSdkReactNative SdkEvaluateFeatureFlagsParamsXSdk = "react-native"
 	SdkEvaluateFeatureFlagsParamsXSdkWeb         SdkEvaluateFeatureFlagsParamsXSdk = "web"
 )
@@ -3837,6 +3839,7 @@ const (
 const (
 	SdkIdentifyPersonParamsXSdkAndroid     SdkIdentifyPersonParamsXSdk = "android"
 	SdkIdentifyPersonParamsXSdkIos         SdkIdentifyPersonParamsXSdk = "ios"
+	SdkIdentifyPersonParamsXSdkNitroUi     SdkIdentifyPersonParamsXSdk = "nitro-ui"
 	SdkIdentifyPersonParamsXSdkReactNative SdkIdentifyPersonParamsXSdk = "react-native"
 	SdkIdentifyPersonParamsXSdkWeb         SdkIdentifyPersonParamsXSdk = "web"
 )
@@ -3874,6 +3877,7 @@ const (
 const (
 	SdkGetPersonParamsXSdkAndroid     SdkGetPersonParamsXSdk = "android"
 	SdkGetPersonParamsXSdkIos         SdkGetPersonParamsXSdk = "ios"
+	SdkGetPersonParamsXSdkNitroUi     SdkGetPersonParamsXSdk = "nitro-ui"
 	SdkGetPersonParamsXSdkReactNative SdkGetPersonParamsXSdk = "react-native"
 	SdkGetPersonParamsXSdkWeb         SdkGetPersonParamsXSdk = "web"
 )
@@ -3911,6 +3915,7 @@ const (
 const (
 	SdkSyncPersonAttributesParamsXSdkAndroid     SdkSyncPersonAttributesParamsXSdk = "android"
 	SdkSyncPersonAttributesParamsXSdkIos         SdkSyncPersonAttributesParamsXSdk = "ios"
+	SdkSyncPersonAttributesParamsXSdkNitroUi     SdkSyncPersonAttributesParamsXSdk = "nitro-ui"
 	SdkSyncPersonAttributesParamsXSdkReactNative SdkSyncPersonAttributesParamsXSdk = "react-native"
 	SdkSyncPersonAttributesParamsXSdkWeb         SdkSyncPersonAttributesParamsXSdk = "web"
 )
@@ -3948,6 +3953,7 @@ const (
 const (
 	SdkSignPromotionalOfferParamsXSdkAndroid     SdkSignPromotionalOfferParamsXSdk = "android"
 	SdkSignPromotionalOfferParamsXSdkIos         SdkSignPromotionalOfferParamsXSdk = "ios"
+	SdkSignPromotionalOfferParamsXSdkNitroUi     SdkSignPromotionalOfferParamsXSdk = "nitro-ui"
 	SdkSignPromotionalOfferParamsXSdkReactNative SdkSignPromotionalOfferParamsXSdk = "react-native"
 	SdkSignPromotionalOfferParamsXSdkWeb         SdkSignPromotionalOfferParamsXSdk = "web"
 )
@@ -3985,6 +3991,7 @@ const (
 const (
 	SdkRefreshDeviceParamsXSdkAndroid     SdkRefreshDeviceParamsXSdk = "android"
 	SdkRefreshDeviceParamsXSdkIos         SdkRefreshDeviceParamsXSdk = "ios"
+	SdkRefreshDeviceParamsXSdkNitroUi     SdkRefreshDeviceParamsXSdk = "nitro-ui"
 	SdkRefreshDeviceParamsXSdkReactNative SdkRefreshDeviceParamsXSdk = "react-native"
 	SdkRefreshDeviceParamsXSdkWeb         SdkRefreshDeviceParamsXSdk = "web"
 )
@@ -4022,6 +4029,7 @@ const (
 const (
 	SdkRegisterDeviceParamsXSdkAndroid     SdkRegisterDeviceParamsXSdk = "android"
 	SdkRegisterDeviceParamsXSdkIos         SdkRegisterDeviceParamsXSdk = "ios"
+	SdkRegisterDeviceParamsXSdkNitroUi     SdkRegisterDeviceParamsXSdk = "nitro-ui"
 	SdkRegisterDeviceParamsXSdkReactNative SdkRegisterDeviceParamsXSdk = "react-native"
 	SdkRegisterDeviceParamsXSdkWeb         SdkRegisterDeviceParamsXSdk = "web"
 )
@@ -4059,6 +4067,7 @@ const (
 const (
 	SdkUnregisterDeviceParamsXSdkAndroid     SdkUnregisterDeviceParamsXSdk = "android"
 	SdkUnregisterDeviceParamsXSdkIos         SdkUnregisterDeviceParamsXSdk = "ios"
+	SdkUnregisterDeviceParamsXSdkNitroUi     SdkUnregisterDeviceParamsXSdk = "nitro-ui"
 	SdkUnregisterDeviceParamsXSdkReactNative SdkUnregisterDeviceParamsXSdk = "react-native"
 	SdkUnregisterDeviceParamsXSdkWeb         SdkUnregisterDeviceParamsXSdk = "web"
 )
@@ -4096,6 +4105,7 @@ const (
 const (
 	SdkResolvePaywallParamsXSdkAndroid     SdkResolvePaywallParamsXSdk = "android"
 	SdkResolvePaywallParamsXSdkIos         SdkResolvePaywallParamsXSdk = "ios"
+	SdkResolvePaywallParamsXSdkNitroUi     SdkResolvePaywallParamsXSdk = "nitro-ui"
 	SdkResolvePaywallParamsXSdkReactNative SdkResolvePaywallParamsXSdk = "react-native"
 	SdkResolvePaywallParamsXSdkWeb         SdkResolvePaywallParamsXSdk = "web"
 )
@@ -4133,6 +4143,7 @@ const (
 const (
 	SdkGetSdkSchemaParamsXSdkAndroid     SdkGetSdkSchemaParamsXSdk = "android"
 	SdkGetSdkSchemaParamsXSdkIos         SdkGetSdkSchemaParamsXSdk = "ios"
+	SdkGetSdkSchemaParamsXSdkNitroUi     SdkGetSdkSchemaParamsXSdk = "nitro-ui"
 	SdkGetSdkSchemaParamsXSdkReactNative SdkGetSdkSchemaParamsXSdk = "react-native"
 	SdkGetSdkSchemaParamsXSdkWeb         SdkGetSdkSchemaParamsXSdk = "web"
 )
@@ -18117,7 +18128,7 @@ type SdkDevelopmentPurchaseParams struct {
 	// XPreferredLocales The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
 	XPreferredLocales *string `json:"x-preferred-locales,omitempty"`
 
-	// XSdk The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+	// XSdk The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
 	XSdk SdkDevelopmentPurchaseParamsXSdk `json:"x-sdk"`
 
 	// XSdkVersion The version of the SDK making the request, such as `1.4.0`.
@@ -18198,7 +18209,7 @@ type SdkEvaluateFeatureFlagsParams struct {
 	// XPreferredLocales The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
 	XPreferredLocales *string `json:"x-preferred-locales,omitempty"`
 
-	// XSdk The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+	// XSdk The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
 	XSdk SdkEvaluateFeatureFlagsParamsXSdk `json:"x-sdk"`
 
 	// XSdkVersion The version of the SDK making the request, such as `1.4.0`.
@@ -18279,7 +18290,7 @@ type SdkIdentifyPersonParams struct {
 	// XPreferredLocales The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
 	XPreferredLocales *string `json:"x-preferred-locales,omitempty"`
 
-	// XSdk The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+	// XSdk The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
 	XSdk SdkIdentifyPersonParamsXSdk `json:"x-sdk"`
 
 	// XSdkVersion The version of the SDK making the request, such as `1.4.0`.
@@ -18360,7 +18371,7 @@ type SdkGetPersonParams struct {
 	// XPreferredLocales The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
 	XPreferredLocales *string `json:"x-preferred-locales,omitempty"`
 
-	// XSdk The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+	// XSdk The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
 	XSdk SdkGetPersonParamsXSdk `json:"x-sdk"`
 
 	// XSdkVersion The version of the SDK making the request, such as `1.4.0`.
@@ -18441,7 +18452,7 @@ type SdkSyncPersonAttributesParams struct {
 	// XPreferredLocales The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
 	XPreferredLocales *string `json:"x-preferred-locales,omitempty"`
 
-	// XSdk The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+	// XSdk The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
 	XSdk SdkSyncPersonAttributesParamsXSdk `json:"x-sdk"`
 
 	// XSdkVersion The version of the SDK making the request, such as `1.4.0`.
@@ -18522,7 +18533,7 @@ type SdkSignPromotionalOfferParams struct {
 	// XPreferredLocales The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
 	XPreferredLocales *string `json:"x-preferred-locales,omitempty"`
 
-	// XSdk The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+	// XSdk The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
 	XSdk SdkSignPromotionalOfferParamsXSdk `json:"x-sdk"`
 
 	// XSdkVersion The version of the SDK making the request, such as `1.4.0`.
@@ -18603,7 +18614,7 @@ type SdkRefreshDeviceParams struct {
 	// XPreferredLocales The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
 	XPreferredLocales *string `json:"x-preferred-locales,omitempty"`
 
-	// XSdk The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+	// XSdk The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
 	XSdk SdkRefreshDeviceParamsXSdk `json:"x-sdk"`
 
 	// XSdkVersion The version of the SDK making the request, such as `1.4.0`.
@@ -18684,7 +18695,7 @@ type SdkRegisterDeviceParams struct {
 	// XPreferredLocales The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
 	XPreferredLocales *string `json:"x-preferred-locales,omitempty"`
 
-	// XSdk The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+	// XSdk The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
 	XSdk SdkRegisterDeviceParamsXSdk `json:"x-sdk"`
 
 	// XSdkVersion The version of the SDK making the request, such as `1.4.0`.
@@ -18765,7 +18776,7 @@ type SdkUnregisterDeviceParams struct {
 	// XPreferredLocales The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
 	XPreferredLocales *string `json:"x-preferred-locales,omitempty"`
 
-	// XSdk The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+	// XSdk The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
 	XSdk SdkUnregisterDeviceParamsXSdk `json:"x-sdk"`
 
 	// XSdkVersion The version of the SDK making the request, such as `1.4.0`.
@@ -18846,7 +18857,7 @@ type SdkResolvePaywallParams struct {
 	// XPreferredLocales The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
 	XPreferredLocales *string `json:"x-preferred-locales,omitempty"`
 
-	// XSdk The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+	// XSdk The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
 	XSdk SdkResolvePaywallParamsXSdk `json:"x-sdk"`
 
 	// XSdkVersion The version of the SDK making the request, such as `1.4.0`.
@@ -18939,7 +18950,7 @@ type SdkGetSdkSchemaParams struct {
 	// XPreferredLocales The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
 	XPreferredLocales *string `json:"x-preferred-locales,omitempty"`
 
-	// XSdk The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+	// XSdk The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
 	XSdk SdkGetSdkSchemaParamsXSdk `json:"x-sdk"`
 
 	// XSdkVersion The version of the SDK making the request, such as `1.4.0`.
@@ -19025,7 +19036,7 @@ type SdkSyncTransactionParams struct {
 	// XPreferredLocales The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
 	XPreferredLocales *string `json:"x-preferred-locales,omitempty"`
 
-	// XSdk The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+	// XSdk The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
 	XSdk *string `json:"x-sdk,omitempty"`
 
 	// XSdkVersion The version of the SDK making the request, such as `1.4.0`.

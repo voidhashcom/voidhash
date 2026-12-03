@@ -1,0 +1,8 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "environment": "bare",
+  "cxxNamespace": ["voidhash"],
+  "apple": { "moduleName": "NitroVoidhash" },
+  "android": { "namespace": ["voidhash"], "cxxLibName": "NitroVoidhash" },
+  "ignorePaths": ["**/node_modules", "**/.build", "**/.swiftpm"]
+}

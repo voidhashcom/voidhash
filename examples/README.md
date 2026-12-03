@@ -11,6 +11,7 @@ in your language and still recognise the shape of the others.
 | [`backend-rust`](./backend-rust)         | [`voidhash`](../libraries/rust)                       | Rust (axum) HTTP service |
 | [`backend-php`](./backend-php)           | [`voidhash/voidhash-php`](../libraries/php)           | PHP HTTP service         |
 | [`app-react-native`](./app-react-native) | [`@voidhash/react-native`](../libraries/react-native) | Expo app                 |
+| [`app-nitro-ui`](./app-nitro-ui)         | [`@voidhash/nitro-ui`](../libraries/nitro-ui)         | NitroUI app              |
 | [`app-ios`](./app-ios)                   | [iOS SDK (Swift package)](../libraries/ios)           | SwiftUI app              |
 | [`app-android`](./app-android)           | [`com.voidhash:voidhash`](../libraries/android)       | Jetpack Compose app      |
 | [`app-web`](./app-web)                   | [`@voidhash/web`](../libraries/web)                   | Vite website             |
@@ -99,7 +100,7 @@ Two credentials are in play, which is worth knowing before you copy any of it:
 
 ## What the apps do
 
-`app-react-native`, `app-ios` and `app-android` are the same three screens:
+`app-react-native`, `app-nitro-ui`, `app-ios` and `app-android` are the same three screens:
 
 - **Notes** — the note list, the free-quota banner, and an Export button that
   presents the `onboarding` paywall when the user is not Pro.
@@ -109,7 +110,7 @@ Two credentials are in play, which is worth knowing before you copy any of it:
 - **Account** — sign in (`identify`), person attributes, entitlement grants, the
   `nimbus-new-onboarding` flag, and sign out (`reset`).
 
-All three run in **development mode** in debug builds, so you can complete a
+All four run in **development mode** in debug builds, so you can complete a
 purchase on a simulator with no App Store Connect or Play Console setup.
 
 ## Getting a key

@@ -1,0 +1,24 @@
+// The package's own source, scripts and tests, with the React Native SDK's
+// shared facade they import. `tests/types` is compiled on its own
+// (`pnpm test:types`): it augments the package as an app does.
+{
+  "compilerOptions": {
+    "lib": ["DOM", "DOM.Iterable", "ESNext"],
+    "types": ["node"],
+    "jsx": "react-jsx",
+    "target": "esnext",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "moduleDetection": "force",
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitReturns": true,
+    "noUnusedLocals": true
+  },
+  "include": ["src", "scripts", "tests", "vitest.unit.mts"],
+  "exclude": ["**/node_modules/**", "tests/types"]
+}

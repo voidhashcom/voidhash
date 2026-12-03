@@ -23,7 +23,7 @@ import (
 
 const configured = `The files are listed under "types" in voidhash.json, each with its "language" (typescript, swift or kotlin) and "output" path. Without any, one TypeScript declaration file is written to voidhash.gen.d.ts.
 
-A TypeScript file types the Voidhash SDKs the package.json in this directory depends on, @voidhash/react-native and @voidhash/web, or @voidhash/react-native without either. It also lists the project's feature flag keys, leaving archived flags out, and the text values of their variants; a flag or variant added since the file was written is not in it.`
+A TypeScript file types the Voidhash SDKs the package.json in this directory depends on, @voidhash/react-native, @voidhash/nitro-ui and @voidhash/web, or @voidhash/react-native without any of them. It also lists the project's feature flag keys, leaving archived flags out, and the text values of their variants; a flag or variant added since the file was written is not in it.`
 
 // New creates `voidhash types`.
 func New(app *cli.App) *cobra.Command {

@@ -392,7 +392,9 @@ object Voidhash {
         // Building a port opens nothing: the store is connected by `initialize()` and the
         // purchase calls, which an inert client never makes.
         val billing: BillingEnginePort = if (developmentMode) {
-            DevelopmentBillingEngine(activityProvider = { currentActivity.get() }, onWarning = warn)
+            DevelopmentBillingEngine(activityProvider = { currentActivity.get() }, onWarning = warn).apply {
+                whenFlowLeaves = { action -> clientRef.get()?.whenFlowLeaves(action) }
+            }
         } else {
             platform.playBilling(applicationContext, { currentActivity.get() }, warn)
         }

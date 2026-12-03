@@ -8,7 +8,7 @@ import VoidhashCore
 /// ``VoidhashNativeClientCore``; this class only maps Nitro's types onto it and its answers back,
 /// and reports every failure as a `"<CODE>: <detail>"` message.
 final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
-    private let core = VoidhashNativeClientCore()
+    private let core = VoidhashNativeClientCore(sdkName: "react-native")
 
     // MARK: - Lifecycle
 
@@ -385,7 +385,7 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
         return Self.promise { [core] in try await core.dismissFlow() }
     }
 
-    // MARK: - Mapping
+    // MARK: - Promises
 
     /// Runs `work` as a Nitro promise whose rejection message is `"<CODE>: <detail>"`.
     private static func promise<Value>(
@@ -402,179 +402,6 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
 
     private static func bridged(_ error: any Error) -> RuntimeError {
         return RuntimeError.error(withMessage: NativeClientError.from(error).description)
-    }
-
-    private static func consent(_ consent: NativeAnalyticsConsent) -> AnalyticsConsent {
-        return AnalyticsConsent(rawValue: consent.stringValue) ?? .pending
-    }
-
-    private static func consent(_ consent: AnalyticsConsent) -> NativeAnalyticsConsent {
-        return NativeAnalyticsConsent(fromString: consent.rawValue) ?? .pending
-    }
-
-    private static func writeStatus(_ status: PersonWriteStatus) -> NativeWriteStatus {
-        return NativeWriteStatus(fromString: status.rawValue) ?? .deferred
-    }
-
-    private static func identity(_ change: VoidhashIdentityChange) -> NativeIdentityChange {
-        return NativeIdentityChange(
-            distinctId: change.distinctId, previousDistinctId: change.previousDistinctId,
-            generation: Double(change.generation))
-    }
-
-    private static func person(_ person: NativePersonPayload) -> NativePersonState {
-        return NativePersonState(
-            distinctId: person.distinctId, generation: Double(person.generation),
-            personJson: person.personJson, isStale: person.isStale, isExpired: person.isExpired,
-            reason: NativeFreshnessReason(fromString: person.reason.rawValue) ?? .refreshfailed)
-    }
-
-    private static func flags(_ flags: NativeFlagsPayload) -> NativeFeatureFlagsResult {
-        return NativeFeatureFlagsResult(
-            distinctId: flags.distinctId, generation: Double(flags.generation),
-            flagKeys: flags.flagKeys,
-            flags: flags.flags.map { flag in
-                NativeFeatureFlag(
-                    key: flag.key, enabled: flag.enabled, variantKey: flag.variantKey,
-                    payloadJson: flag.payloadJson)
-            },
-            isStale: flags.isStale)
-    }
-
-    private static func flushStatus(_ status: FlushStatus) -> NativeFlushStatus {
-        return NativeFlushStatus(
-            flushed: Double(status.flushed), pending: Double(status.pending),
-            lastErrorMessage: status.lastError)
-    }
-
-    private static func price(_ price: VoidhashPrice) -> NativePrice {
-        return NativePrice(
-            amount: NativeStoreJson.number(price.amount),
-            amountMicros: Double(price.amountMicros), currencyCode: price.currencyCode,
-            formatted: price.formatted)
-    }
-
-    private static func period(_ period: VoidhashPeriod) -> NativePeriod {
-        return NativePeriod(
-            unit: NativePeriodUnit(fromString: period.unit.rawValue) ?? .unknown,
-            count: Double(period.count), iso8601: period.iso8601)
-    }
-
-    private static func offer(_ offer: VoidhashOffer) -> NativeOffer {
-        return NativeOffer(
-            id: offer.id, kind: NativeOfferKind(fromString: offer.kind.rawValue) ?? .unknown,
-            phases: offer.phases.map { phase in
-                NativePricingPhase(
-                    paymentMode: NativePaymentMode(fromString: phase.paymentMode.rawValue)
-                        ?? .unknown,
-                    price: price(phase.price), period: period(phase.period),
-                    cycles: Double(phase.cycles))
-            },
-            price: offer.price.map(price))
-    }
-
-    private static func product(_ product: VoidhashProduct) -> NativeProduct {
-        return NativeProduct(
-            productId: product.productId, slug: product.slug,
-            store: NativeStore(fromString: product.store.rawValue) ?? .unknown,
-            storeProductId: product.storeProductId,
-            type: NativeProductType(fromString: product.type.rawValue) ?? .unknown,
-            name: product.name, displayName: product.displayName,
-            description: product.description, price: price(product.price),
-            subscription: product.subscription.map { subscription in
-                NativeSubscriptionInfo(
-                    period: period(subscription.period), groupId: subscription.groupId,
-                    introOffer: subscription.introOffer.map(offer),
-                    pricePerDay: price(subscription.pricePerDay),
-                    pricePerWeek: price(subscription.pricePerWeek),
-                    pricePerMonth: price(subscription.pricePerMonth),
-                    pricePerYear: price(subscription.pricePerYear))
-            },
-            offers: product.offers.map(offer),
-            appStoreJson: product.appStore.map(NativeStoreJson.product), googlePlayJson: nil)
-    }
-
-    private static func millis(_ date: Date) -> Double {
-        return (date.timeIntervalSince1970 * 1000).rounded()
-    }
-
-    private static func transaction(_ transaction: VoidhashTransaction) -> NativeTransaction {
-        return NativeTransaction(
-            id: transaction.id, originalId: transaction.originalId,
-            productSlug: transaction.productSlug, storeProductId: transaction.storeProductId,
-            store: NativeStore(fromString: transaction.store.rawValue) ?? .unknown,
-            purchasedAt: millis(transaction.purchasedAt),
-            expiresAt: transaction.expiresAt.map(millis),
-            quantity: Double(transaction.quantity), isRenewal: transaction.isRenewal,
-            offer: transaction.offer.map { offer in
-                NativeTransactionOffer(
-                    id: offer.id,
-                    kind: offer.kind.map {
-                        NativeTransactionOfferKind(fromString: $0.rawValue) ?? .unknown
-                    },
-                    paymentMode: offer.paymentMode.map {
-                        NativePaymentMode(fromString: $0.rawValue) ?? .unknown
-                    })
-            },
-            environment: NativeEnvironment(fromString: transaction.environment.rawValue)
-                ?? .unknown,
-            appStoreJson: transaction.appStore.map(NativeStoreJson.transaction),
-            googlePlayJson: nil)
-    }
-
-    private static func diagnostic(_ diagnostic: VoidhashDiagnostic) -> NativeDiagnostic {
-        return NativeDiagnostic(
-            kind: NativeDiagnosticKind(
-                fromString: VoidhashNativeClientCore.diagnosticKind(diagnostic.kind))
-                ?? .configuration,
-            code: diagnostic.code,
-            operation: VoidhashNativeClientCore.diagnosticOperation(diagnostic.operation),
-            retryable: diagnostic.retryable, httpStatus: diagnostic.httpStatus.map(Double.init),
-            message: diagnostic.message)
-    }
-
-    private static func event(_ event: NativeClientCoreEvent) -> NativeClientEvent {
-        var identity: NativeIdentityChange?
-        var person: NativePersonState?
-        var flags: NativeFeatureFlagsResult?
-        var schemaJson: String?
-        var consent: NativeAnalyticsConsent?
-        var diagnostic: NativeDiagnostic?
-        var transaction: NativeTransactionUpdate?
-        var purchaseIntent: NativePurchaseIntent?
-        let type: NativeClientEventType
-        switch event {
-        case .identity(let change):
-            type = .identity
-            identity = Self.identity(change)
-        case .person(let state):
-            type = .person
-            person = Self.person(state)
-        case .flags(let result):
-            type = .flags
-            flags = Self.flags(result)
-        case .schema(let json):
-            type = .schema
-            schemaJson = json
-        case .consent(let value):
-            type = .consent
-            consent = Self.consent(value)
-        case .diagnostic(let value):
-            type = .diagnostic
-            diagnostic = Self.diagnostic(value)
-        case .transaction(let update):
-            type = .transaction
-            transaction = NativeTransactionUpdate(
-                transaction: Self.transaction(update.transaction), synced: update.synced)
-        case .purchaseIntent(let intent):
-            type = .purchaseintent
-            purchaseIntent = NativePurchaseIntent(
-                productSlug: intent.product.slug, offer: intent.offer.map(Self.offer))
-        }
-        return NativeClientEvent(
-            type: type, identity: identity, person: person, flags: flags, schemaJson: schemaJson,
-            consent: consent, diagnostic: diagnostic, transaction: transaction,
-            purchaseIntent: purchaseIntent)
     }
 }
 

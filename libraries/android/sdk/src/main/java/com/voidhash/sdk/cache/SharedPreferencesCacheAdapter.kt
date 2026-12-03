@@ -116,10 +116,12 @@ class SharedPreferencesCacheAdapter private constructor(
 
         val editor = preferences.edit()
         var migrated = 0
-        for (key in allStoredKeys()) {
+        for ((key, value) in preferences.all) {
             // Anything already namespaced belongs to some project, including this one.
             if (key.startsWith("vh:")) continue
-            val value = preferences.getString(key, null) ?: continue
+            // No release stored anything but strings. Other values are another writer's, such as
+            // the React Native storage importer's boolean markers, and `getString` throws on them.
+            if (value !is String) continue
             editor.putString(keyPrefix + key, value)
             editor.remove(key)
             migrated += 1

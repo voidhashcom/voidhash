@@ -1,0 +1,22 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "../react-native/src/**",
+        "../react-native/package.json",
+        "../react-native/ios/*.swift",
+        "../react-native/android/src/main/java/**"
+      ],
+      "outputs": [
+        "build/**",
+        "ios/Shared/**",
+        "android/src/main/java/com/margelo/nitro/voidhash/client/**",
+        "android/src/main/java/com/margelo/nitro/voidhash/flows/**"
+      ]
+    }
+  }
+}

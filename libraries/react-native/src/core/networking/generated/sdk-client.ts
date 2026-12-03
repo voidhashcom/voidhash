@@ -31,9 +31,9 @@ export type SdkGetPersonParamsXObserverMode = "true" | "false";
 export type SdkGetPersonParamsXPlatformFlavor = "native" | "browser";
 
 /**
- * The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+ * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
  */
-export type SdkGetPersonParamsXSdk = "react-native" | "web" | "ios" | "android";
+export type SdkGetPersonParamsXSdk = "react-native" | "nitro-ui" | "web" | "ios" | "android";
 
 export interface SdkGetPersonParams {
   /**
@@ -105,7 +105,7 @@ export interface SdkGetPersonParams {
    */
   readonly "x-preferred-locales"?: string | undefined;
   /**
-   * The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+   * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
    */
   readonly "x-sdk": SdkGetPersonParamsXSdk;
   /**
@@ -634,9 +634,9 @@ export type SdkIdentifyPersonParamsXObserverMode = "true" | "false";
 export type SdkIdentifyPersonParamsXPlatformFlavor = "native" | "browser";
 
 /**
- * The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+ * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
  */
-export type SdkIdentifyPersonParamsXSdk = "react-native" | "web" | "ios" | "android";
+export type SdkIdentifyPersonParamsXSdk = "react-native" | "nitro-ui" | "web" | "ios" | "android";
 
 export interface SdkIdentifyPersonParams {
   /**
@@ -708,7 +708,7 @@ export interface SdkIdentifyPersonParams {
    */
   readonly "x-preferred-locales"?: string | undefined;
   /**
-   * The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+   * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
    */
   readonly "x-sdk": SdkIdentifyPersonParamsXSdk;
   /**
@@ -794,9 +794,14 @@ export type SdkSyncPersonAttributesParamsXObserverMode = "true" | "false";
 export type SdkSyncPersonAttributesParamsXPlatformFlavor = "native" | "browser";
 
 /**
- * The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+ * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
  */
-export type SdkSyncPersonAttributesParamsXSdk = "react-native" | "web" | "ios" | "android";
+export type SdkSyncPersonAttributesParamsXSdk =
+  | "react-native"
+  | "nitro-ui"
+  | "web"
+  | "ios"
+  | "android";
 
 export interface SdkSyncPersonAttributesParams {
   /**
@@ -868,7 +873,7 @@ export interface SdkSyncPersonAttributesParams {
    */
   readonly "x-preferred-locales"?: string | undefined;
   /**
-   * The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+   * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
    */
   readonly "x-sdk": SdkSyncPersonAttributesParamsXSdk;
   /**
@@ -987,7 +992,7 @@ export interface SdkSyncTransactionParams {
    */
   readonly "x-preferred-locales"?: string | undefined;
   /**
-   * The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+   * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
    */
   readonly "x-sdk"?: string | undefined;
   /**
@@ -1155,9 +1160,14 @@ export type SdkSignPromotionalOfferParamsXObserverMode = "true" | "false";
 export type SdkSignPromotionalOfferParamsXPlatformFlavor = "native" | "browser";
 
 /**
- * The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+ * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
  */
-export type SdkSignPromotionalOfferParamsXSdk = "react-native" | "web" | "ios" | "android";
+export type SdkSignPromotionalOfferParamsXSdk =
+  | "react-native"
+  | "nitro-ui"
+  | "web"
+  | "ios"
+  | "android";
 
 export interface SdkSignPromotionalOfferParams {
   /**
@@ -1229,7 +1239,7 @@ export interface SdkSignPromotionalOfferParams {
    */
   readonly "x-preferred-locales"?: string | undefined;
   /**
-   * The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+   * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
    */
   readonly "x-sdk": SdkSignPromotionalOfferParamsXSdk;
   /**
@@ -1344,9 +1354,14 @@ export type SdkDevelopmentPurchaseParamsXObserverMode = "true" | "false";
 export type SdkDevelopmentPurchaseParamsXPlatformFlavor = "native" | "browser";
 
 /**
- * The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+ * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
  */
-export type SdkDevelopmentPurchaseParamsXSdk = "react-native" | "web" | "ios" | "android";
+export type SdkDevelopmentPurchaseParamsXSdk =
+  | "react-native"
+  | "nitro-ui"
+  | "web"
+  | "ios"
+  | "android";
 
 export interface SdkDevelopmentPurchaseParams {
   /**
@@ -1418,7 +1433,7 @@ export interface SdkDevelopmentPurchaseParams {
    */
   readonly "x-preferred-locales"?: string | undefined;
   /**
-   * The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+   * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
    */
   readonly "x-sdk": SdkDevelopmentPurchaseParamsXSdk;
   /**
@@ -1506,9 +1521,14 @@ export type SdkEvaluateFeatureFlagsParamsXObserverMode = "true" | "false";
 export type SdkEvaluateFeatureFlagsParamsXPlatformFlavor = "native" | "browser";
 
 /**
- * The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+ * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
  */
-export type SdkEvaluateFeatureFlagsParamsXSdk = "react-native" | "web" | "ios" | "android";
+export type SdkEvaluateFeatureFlagsParamsXSdk =
+  | "react-native"
+  | "nitro-ui"
+  | "web"
+  | "ios"
+  | "android";
 
 export interface SdkEvaluateFeatureFlagsParams {
   /**
@@ -1580,7 +1600,7 @@ export interface SdkEvaluateFeatureFlagsParams {
    */
   readonly "x-preferred-locales"?: string | undefined;
   /**
-   * The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+   * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
    */
   readonly "x-sdk": SdkEvaluateFeatureFlagsParamsXSdk;
   /**
@@ -1656,9 +1676,9 @@ export type SdkResolvePaywallParamsXObserverMode = "true" | "false";
 export type SdkResolvePaywallParamsXPlatformFlavor = "native" | "browser";
 
 /**
- * The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+ * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
  */
-export type SdkResolvePaywallParamsXSdk = "react-native" | "web" | "ios" | "android";
+export type SdkResolvePaywallParamsXSdk = "react-native" | "nitro-ui" | "web" | "ios" | "android";
 
 export interface SdkResolvePaywallParams {
   /**
@@ -1730,7 +1750,7 @@ export interface SdkResolvePaywallParams {
    */
   readonly "x-preferred-locales"?: string | undefined;
   /**
-   * The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+   * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
    */
   readonly "x-sdk": SdkResolvePaywallParamsXSdk;
   /**
@@ -1970,9 +1990,9 @@ export type SdkGetSdkSchemaParamsXObserverMode = "true" | "false";
 export type SdkGetSdkSchemaParamsXPlatformFlavor = "native" | "browser";
 
 /**
- * The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+ * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
  */
-export type SdkGetSdkSchemaParamsXSdk = "react-native" | "web" | "ios" | "android";
+export type SdkGetSdkSchemaParamsXSdk = "react-native" | "nitro-ui" | "web" | "ios" | "android";
 
 export interface SdkGetSdkSchemaParams {
   /**
@@ -2044,7 +2064,7 @@ export interface SdkGetSdkSchemaParams {
    */
   readonly "x-preferred-locales"?: string | undefined;
   /**
-   * The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+   * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
    */
   readonly "x-sdk": SdkGetSdkSchemaParamsXSdk;
   /**
@@ -2126,9 +2146,9 @@ export type SdkRegisterDeviceParamsXObserverMode = "true" | "false";
 export type SdkRegisterDeviceParamsXPlatformFlavor = "native" | "browser";
 
 /**
- * The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+ * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
  */
-export type SdkRegisterDeviceParamsXSdk = "react-native" | "web" | "ios" | "android";
+export type SdkRegisterDeviceParamsXSdk = "react-native" | "nitro-ui" | "web" | "ios" | "android";
 
 export interface SdkRegisterDeviceParams {
   /**
@@ -2200,7 +2220,7 @@ export interface SdkRegisterDeviceParams {
    */
   readonly "x-preferred-locales"?: string | undefined;
   /**
-   * The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+   * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
    */
   readonly "x-sdk": SdkRegisterDeviceParamsXSdk;
   /**
@@ -2361,9 +2381,9 @@ export type SdkRefreshDeviceParamsXObserverMode = "true" | "false";
 export type SdkRefreshDeviceParamsXPlatformFlavor = "native" | "browser";
 
 /**
- * The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+ * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
  */
-export type SdkRefreshDeviceParamsXSdk = "react-native" | "web" | "ios" | "android";
+export type SdkRefreshDeviceParamsXSdk = "react-native" | "nitro-ui" | "web" | "ios" | "android";
 
 export interface SdkRefreshDeviceParams {
   /**
@@ -2435,7 +2455,7 @@ export interface SdkRefreshDeviceParams {
    */
   readonly "x-preferred-locales"?: string | undefined;
   /**
-   * The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+   * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
    */
   readonly "x-sdk": SdkRefreshDeviceParamsXSdk;
   /**
@@ -2497,9 +2517,9 @@ export type SdkUnregisterDeviceParamsXObserverMode = "true" | "false";
 export type SdkUnregisterDeviceParamsXPlatformFlavor = "native" | "browser";
 
 /**
- * The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+ * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
  */
-export type SdkUnregisterDeviceParamsXSdk = "react-native" | "web" | "ios" | "android";
+export type SdkUnregisterDeviceParamsXSdk = "react-native" | "nitro-ui" | "web" | "ios" | "android";
 
 export interface SdkUnregisterDeviceParams {
   /**
@@ -2571,7 +2591,7 @@ export interface SdkUnregisterDeviceParams {
    */
   readonly "x-preferred-locales"?: string | undefined;
   /**
-   * The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+   * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
    */
   readonly "x-sdk": SdkUnregisterDeviceParamsXSdk;
   /**

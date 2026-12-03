@@ -11,7 +11,6 @@ import * as R from "effect/Record";
 import * as EffectResult from "effect/Result";
 import * as Schema from "effect/Schema";
 import { Atom, type AtomRegistry } from "effect/reactivity";
-import type { HybridObject } from "react-native-nitro-modules";
 
 import type {
   CurrentPersonResult,
@@ -93,17 +92,24 @@ import { readNativeError } from "../utils/native-error";
 import { type StorePurchaseResult, toProduct, toPurchaseResult, toTransaction } from "./billing";
 
 /**
+ * The members every Nitro hybrid object has (`HybridObject` in both Nitro
+ * generations), which the adapter never calls. Named here rather than taken
+ * from a Nitro package, so the facade's types do not depend on which Nitro
+ * the host app runs.
+ */
+type HybridObjectMember = "__type" | "name" | "toString" | "equals" | "dispose";
+
+/**
  * The hybrid as the adapter uses it: its members without Nitro's own object
  * plumbing, so tests can hand in an in-memory implementation.
  */
-export type NativeClientPort = Omit<
-  VoidhashNativeClient,
-  keyof HybridObject<{ ios: "swift"; android: "kotlin" }>
->;
+export type NativeClientPort = Omit<VoidhashNativeClient, HybridObjectMember>;
 
 /** What the adapter reports to and through, besides the hybrid itself. */
 export interface NativeClientAdapterOptions {
   readonly native: NativeClientPort;
+  /** The npm package the app installs, which a failure that needs a new native build names. */
+  readonly packageName: string;
   /** The client's registry; the hooks read the atoms the adapter writes into it. */
   readonly atomRegistry: AtomRegistry.AtomRegistry;
   /** Receives every native diagnostic; the facade's `onDiagnostic` dispatch. */
@@ -833,7 +839,7 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
         return Result.err(
           new VoidhashError(
             "FAILED_TO_INITIALIZE_VOIDHASH_CLIENT",
-            `FAILED_TO_INITIALIZE_VOIDHASH_CLIENT: the app's native Voidhash module implements version ${version} of its contract, and this JavaScript bundle needs version ${NATIVE_CONTRACT_VERSION}. Make a new native build of the app with this version of @voidhash/react-native; an over-the-air update cannot change the native module.`,
+            `FAILED_TO_INITIALIZE_VOIDHASH_CLIENT: the app's native Voidhash module implements version ${version} of its contract, and this JavaScript bundle needs version ${NATIVE_CONTRACT_VERSION}. Make a new native build of the app with this version of ${options.packageName}; an over-the-air update cannot change the native module.`,
           ),
         );
       }

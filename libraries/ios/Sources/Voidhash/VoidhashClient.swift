@@ -328,6 +328,9 @@ public actor VoidhashClient {
     /// Breaker key of receipt delivery: an outage of the reads or of ingest must not hold up
     /// purchases, nor refused receipts the reads.
     private let transactionsBreakerHost: String
+    /// How long a simulated purchase still waiting for Voidhash waits before the receipt timer
+    /// sends it again.
+    static let developmentRetryMilliseconds: Double = 5_000
     /// Receipts the backend accepted, which scans and host reports do not send again.
     private let acceptedReceipts: AcceptedReceiptLedger
     /// Identify and person-trait writes waiting for the backend.
@@ -1013,6 +1016,11 @@ public actor VoidhashClient {
         switch outcome {
         case .purchased(let storeTransaction, let synced):
             rememberBoughtHere(storeTransaction.transactionId)
+            // A simulated purchase Voidhash has not recorded waits for the receipt timer, as
+            // a receipt does.
+            if isDevelopmentMode, !synced {
+                await armReceiptRetry()
+            }
             return .purchased(
                 transaction: VoidhashTransaction(storeTransaction, schema: schema), synced: synced)
         case .pending:
@@ -4347,7 +4355,8 @@ public actor VoidhashClient {
 
     /// Delivers what the durable queues hold: person writes first, so a receipt captured under an
     /// anonymous id lands after the identify that merges that id, then receipts, since the user's
-    /// access waits on them, then analytics.
+    /// access waits on them, then analytics. In development mode the simulated purchases Voidhash
+    /// has not recorded yet go with the receipts, and the person is refreshed once one is recorded.
     ///
     /// - Parameter freshEvidence: The caller has news that the backend may be reachable again (a
     ///   flush, a foreground, connectivity coming back, a probe that got through), so work only
@@ -4362,6 +4371,7 @@ public actor VoidhashClient {
         }
         await drainPersonWrites()
         await outbox.drain()
+        await deliverDevelopmentPurchases()
         return await analytics.flush()
     }
 
@@ -4498,8 +4508,18 @@ public actor VoidhashClient {
     /// parked ones), or while a rejected key pauses traffic: the probe that lifts the pause drains
     /// the outbox.
     private func armReceiptRetry() async {
-        guard dependencies.runBackgroundRefreshes, !isShutDown, !gate.isPaused,
-            let nextAttemptAt = await outbox.nextAttemptAt()
+        guard dependencies.runBackgroundRefreshes, !isShutDown, !gate.isPaused else {
+            return
+        }
+        // A simulated purchase still waiting is retried as often as the Android SDK's retry
+        // timer ticks, behind the same circuit breaker as the receipts.
+        var developmentRetryAt: Double?
+        if isDevelopmentMode, await orchestrator().hasPendingDevelopmentPurchases() {
+            developmentRetryAt = clock.now() + Self.developmentRetryMilliseconds
+        }
+        guard
+            let nextAttemptAt = [await outbox.nextAttemptAt(), developmentRetryAt]
+                .compactMap({ $0 }).min()
         else {
             return
         }
@@ -4533,6 +4553,23 @@ public actor VoidhashClient {
             return
         }
         await outbox.drain()
+        await deliverDevelopmentPurchases()
+    }
+
+    /// Sends the simulated purchases of development mode that Voidhash has not recorded yet,
+    /// where receipts go: refreshes the person once one is recorded, and arms the receipt timer
+    /// for the ones still waiting.
+    private func deliverDevelopmentPurchases() async {
+        guard isDevelopmentMode, !isShutDown else {
+            return
+        }
+        let delivery = await orchestrator().deliverPendingDevelopmentPurchases()
+        if delivery.recorded > 0 {
+            scheduleGrantRefresh()
+        }
+        if !delivery.waitingIds.isEmpty {
+            await armReceiptRetry()
+        }
     }
 
     /// Refreshes the person and waits for it, for the calls a host awaits before it reads
@@ -5324,7 +5361,18 @@ public actor VoidhashClient {
         let orchestrator = PurchaseOrchestrator(
             engine: engine,
             api: OutboxTransactionSync(outbox: outbox),
-            developmentApi: apiClient,
+            // Simulated purchases go under the gate and the receipts' circuit breaker, as
+            // receipts do: an outage holds both back alike.
+            developmentApi: GuardedDevelopmentPurchasing { [weak self] headers, body in
+                guard let self else {
+                    throw CancellationError()
+                }
+                return try await self.guarded(
+                    "transactions.development", breakerHost: self.transactionsBreakerHost
+                ) { [apiClient = self.apiClient] in
+                    try await apiClient.developmentPurchase(headers: headers, body: body)
+                }
+            },
             offerSigner: GuardedOfferSigner { [weak self] headers, body in
                 guard let self else {
                     throw CancellationError()
@@ -5792,9 +5840,10 @@ public actor VoidhashClient {
         authenticationProbe: Bool = false,
         drainsPersonWrites: Bool = true,
         reportsTransportFailure: Bool = true,
+        breakerHost: String? = nil,
         _ work: @Sendable () async throws -> Value
     ) async throws -> Value {
-        let host = VoidhashClient.host(of: options.baseUrl)
+        let host = breakerHost ?? VoidhashClient.host(of: options.baseUrl)
         guard options.enabled, gate.allowsOutbound(probe: authenticationProbe) else {
             throw VoidhashApiError(
                 code: VoidhashApiError.outboundPausedCode,
@@ -6743,6 +6792,18 @@ private struct GuardedSchemaFetcher: SchemaFetching {
 
     func fetchSchema(headers: [String: String]) async throws -> RuntimeSchema {
         return try await fetch(headers)
+    }
+}
+
+/// The development gateway ``VoidhashClient`` hands its ``PurchaseOrchestrator``: every request
+/// runs under the client's outbound gate and the receipts' circuit breaker.
+private struct GuardedDevelopmentPurchasing: DevelopmentPurchasing {
+    let record: @Sendable ([String: String], SdkDevelopmentPurchaseBody) async throws -> Bool
+
+    func developmentPurchase(headers: [String: String], body: SdkDevelopmentPurchaseBody)
+        async throws -> Bool
+    {
+        return try await record(headers, body)
     }
 }
 

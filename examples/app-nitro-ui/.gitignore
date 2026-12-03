@@ -1,0 +1,19 @@
+node_modules/
+.nitro/
+.DS_Store
+*.tsbuildinfo
+**/xcuserdata/
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/**/build/
+android/**/.cxx/
+
+# Local configuration, and the module scripts/env.mjs writes from it
+.env
+.env.local
+src/env.gen.ts
+
+# This example has no lockfile, so it installs the newest SDK release in the range package.json
+# names. Commit the lockfile of your own app.
+bun.lock

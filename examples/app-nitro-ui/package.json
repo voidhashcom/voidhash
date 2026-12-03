@@ -1,0 +1,30 @@
+{
+  "name": "@voidhash/example-app-nitro-ui",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "workspaces": [
+    "Modules/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "postinstall": "bun scripts/env.mjs && nitro-ui prepare",
+    "start": "bun scripts/env.mjs && nitro-ui start",
+    "ios": "bun scripts/env.mjs && nitro-ui ios",
+    "android": "bun scripts/env.mjs && nitro-ui android",
+    "typecheck": "bun scripts/env.mjs && tsc --noEmit"
+  },
+  "dependencies": {
+    "@voidhash/nitro-ui": "^0.3.0",
+    "effect": "^4.0.7",
+    "nitro-ui-cli": "0.2.1",
+    "nitro-ui-core": "0.2.1",
+    "nitro-ui-navigation": "0.2.1",
+    "nitro-ui-renderer": "0.2.1",
+    "react": "19.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "typescript": "7.0.2"
+  }
+}

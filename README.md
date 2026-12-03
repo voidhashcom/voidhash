@@ -28,6 +28,7 @@ still change between releases.
 | Platform         | Package                                        | Source                                             |
 | ---------------- | ---------------------------------------------- | -------------------------------------------------- |
 | React Native     | `@voidhash/react-native`                       | [`libraries/react-native`](libraries/react-native) |
+| NitroUI          | `@voidhash/nitro-ui`                           | [`libraries/nitro-ui`](libraries/nitro-ui)         |
 | iOS (Swift)      | Swift package from this repository             | [`libraries/ios`](libraries/ios)                   |
 | Android (Kotlin) | `com.voidhash:voidhash` on Maven Central       | [`libraries/android`](libraries/android)           |
 | Web              | `@voidhash/web`                                | [`libraries/web`](libraries/web)                   |
@@ -47,8 +48,8 @@ Each library's README covers installation and usage; the
 
 Every example implements the same small notes app with a Pro tier, so you can
 read the one in your language and recognise the shape of the others:
-[React Native](examples/app-react-native), [iOS](examples/app-ios),
-[Android](examples/app-android), [Web](examples/app-web),
+[React Native](examples/app-react-native), [NitroUI](examples/app-nitro-ui),
+[iOS](examples/app-ios), [Android](examples/app-android), [Web](examples/app-web),
 [Node.js](examples/backend-node), [Go](examples/backend-go),
 [PHP](examples/backend-php) and [Rust](examples/backend-rust).
 

@@ -25,7 +25,7 @@ class SdkDevelopmentPurchase extends \Voidhash\Generated\Core\Runtime\Client\Bas
      *    "x-platform-flavor-version"?: string, //The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
      *    "x-platform-version"?: string, //The operating system's version, such as `17.4`; in a browser, its user agent.
      *    "x-preferred-locales"?: string, //The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
-     *    "x-sdk": string, //The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`.
+     *    "x-sdk": string, //The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
      *    "x-sdk-version": string, //The version of the SDK making the request, such as `1.4.0`.
      *    "x-storefront"?: string, //The app store storefront (country) the end user buys from, when the SDK knows it.
      * } $headerParameters

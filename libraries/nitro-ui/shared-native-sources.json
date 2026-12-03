@@ -1,0 +1,24 @@
+{
+  "ios": {
+    "from": "../react-native/ios",
+    "to": "ios/Shared",
+    "files": [
+      "NativeClientMapping.swift",
+      "NativeStoreJson.swift",
+      "VoidhashCoreExports.swift",
+      "VoidhashLegacyImporter.swift",
+      "VoidhashNativeClientCore.swift"
+    ]
+  },
+  "android": {
+    "from": "../react-native/android/src/main/java",
+    "to": "android/src/main/java",
+    "files": [
+      "com/margelo/nitro/voidhash/client/LegacyStorageImporter.kt",
+      "com/margelo/nitro/voidhash/client/SdkBackedNativeClient.kt",
+      "com/margelo/nitro/voidhash/client/StoreMapping.kt",
+      "com/margelo/nitro/voidhash/client/VoidhashFlowPermissionHandlers.kt",
+      "com/margelo/nitro/voidhash/flows/VoidhashFlowsCore.kt"
+    ]
+  }
+}

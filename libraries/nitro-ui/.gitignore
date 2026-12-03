@@ -1,0 +1,8 @@
+# Copied from the React Native SDK by the package's build, as shared-native-sources.json
+# lists them; keep this list in step with it (tests/shared-native-sources.test.ts).
+/ios/Shared/
+/android/src/main/java/com/margelo/nitro/voidhash/client/LegacyStorageImporter.kt
+/android/src/main/java/com/margelo/nitro/voidhash/client/SdkBackedNativeClient.kt
+/android/src/main/java/com/margelo/nitro/voidhash/client/StoreMapping.kt
+/android/src/main/java/com/margelo/nitro/voidhash/client/VoidhashFlowPermissionHandlers.kt
+/android/src/main/java/com/margelo/nitro/voidhash/flows/VoidhashFlowsCore.kt

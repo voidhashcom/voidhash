@@ -126,6 +126,31 @@ public actor PurchaseOrchestrator {
     /// Lifetime of the identity a restored series was restored for, which its renewals are sent
     /// under; long enough for the outbox to deliver a restore through an outage.
     static let restoredIdentityTtlMilliseconds: Double = 1000 * 60 * 60 * 24 * 30
+    /// Cache key prefix of a simulated purchase the backend has not recorded yet.
+    static let pendingDevelopmentPurchasePrefix = "pending-development-purchase:"
+    /// How long a simulated purchase waits for the backend before it is given up: 30 days.
+    static let pendingDevelopmentPurchaseTtlMilliseconds: Double = 1000 * 60 * 60 * 24 * 30
+
+    /// A simulated purchase waiting for the backend, with the identity that made it.
+    ///
+    /// Stored as this SDK's own flat record, the shape the Android SDK stores too, rather than as
+    /// the request body: a change to the generated request type must not make purchases already
+    /// queued on a device unreadable. One that cannot be read is dropped with
+    /// `CACHE_READ_FAILED`, as a receipt that cannot be read is dropped from the outbox.
+    struct PendingDevelopmentPurchase: Codable, Sendable, Equatable {
+        let distinctId: String
+        let devTransactionId: String
+        let productSlug: String
+        let purchaseDate: Double
+        let quantity: Double
+
+        /// The request that sends it.
+        var body: SdkDevelopmentPurchaseBody {
+            return SdkDevelopmentPurchaseBody(
+                devTransactionId: devTransactionId, productSlug: productSlug,
+                purchaseDate: purchaseDate, quantity: quantity)
+        }
+    }
 
     struct TransactionProcessingState: Codable, Sendable, Equatable {
         let backendAccepted: Bool
@@ -500,6 +525,9 @@ public actor PurchaseOrchestrator {
     /// receipt per series, the latest: the backend resolves a series from any of its
     /// transactions, so a long-running subscription costs one request rather than one per renewal.
     ///
+    /// In development mode the simulated purchases the backend has not recorded yet are sent
+    /// first, each for the identity that made it; one still waiting afterwards fails the restore.
+    ///
     /// - Parameter refreshingStore: Refreshes App Store history first, which may ask the user to
     ///   sign in. `false` sends the history already on the device, for an observer-mode host
     ///   whose own restore flow owns that refresh.
@@ -529,10 +557,17 @@ public actor PurchaseOrchestrator {
             let transactions = try await self.observedTransactions(schema: schema, restoring: true)
             let deadline = deliveryDeadline.map { deadline in Task { await deadline() } }
             defer { deadline?.cancel() }
+            // Simulated purchases go to the identity that made them, as a purchase does; one
+            // still waiting fails the restore as a deferred receipt does.
+            let development =
+                self.isDevelopmentMode ? await self.deliverPendingDevelopmentPurchases() : nil
             try await self.deliver(
                 transactions, schema: schema, restoreDistinctId: requestedDistinctId,
                 deadline: deadline)
             await self.refreshPerson()
+            if let waitingIds = development?.waitingIds, !waitingIds.isEmpty {
+                throw ReconcileTransactionsError(transactionIds: waitingIds)
+            }
         }
         restoreTask = (id, task)
         defer { if restoreTask?.id == id { restoreTask = nil } }
@@ -557,6 +592,9 @@ public actor PurchaseOrchestrator {
         let transactions = try await observedTransactions(schema: schema, restoring: false)
         for transaction in transactions {
             await capture(transaction, schema: schema)
+        }
+        if isDevelopmentMode {
+            _ = await deliverPendingDevelopmentPurchases()
         }
         guard let deliveryDeadline else {
             try await deliver(transactions, schema: schema, restoreDistinctId: nil)
@@ -1030,25 +1068,24 @@ public actor PurchaseOrchestrator {
             headers["x-distinct-id"] = distinctId
 
             if transaction.isDevelopment {
-                guard let developmentApi else {
+                guard developmentApi != nil else {
                     throw VoidhashStoreError(
                         code: "CONFIGURATION_MISSING",
                         message: "Development purchases need a development gateway client")
                 }
-                do {
-                    let accepted = try await developmentApi.developmentPurchase(
-                        headers: headers,
-                        body: SdkDevelopmentPurchaseBody(
-                            devTransactionId: transaction.transactionId,
-                            productSlug: PurchaseOrchestrator.resolveProductSlug(
-                                transaction, products: schema.products),
-                            purchaseDate: transaction.purchaseDate,
-                            quantity: transaction.quantity
-                        ))
-                    guard accepted else {
-                        return .pending
-                    }
-                } catch is VoidhashApiError {
+                let pending = PendingDevelopmentPurchase(
+                    distinctId: distinctId,
+                    devTransactionId: transaction.transactionId,
+                    productSlug: PurchaseOrchestrator.resolveProductSlug(
+                        transaction, products: schema.products),
+                    purchaseDate: transaction.purchaseDate,
+                    quantity: transaction.quantity)
+                // Queued before the request, as a receipt is: one the backend does not record now
+                // is sent again until it does (see `deliverPendingDevelopmentPurchases()`).
+                await cacheManager.set(
+                    Self.pendingDevelopmentPurchasePrefix + transaction.transactionId,
+                    value: pending, ttl: Self.pendingDevelopmentPurchaseTtlMilliseconds)
+                guard try await sendDevelopmentPurchase(pending) else {
                     return .pending
                 }
             } else {
@@ -1100,6 +1137,84 @@ public actor PurchaseOrchestrator {
 
         try await finalizeWithStore(transaction, processedCacheKey: processedCacheKey)
         return outcome
+    }
+
+    /// Sends `pending`, a queued simulated purchase, for the identity that made it, and returns
+    /// whether the backend recorded it. It leaves the queue once recorded, or once the backend
+    /// refuses it with a verdict sending it again cannot change (development purchases turned off,
+    /// a product the project does not sell, a production key), reported as
+    /// `DEVELOPMENT_PURCHASE_REJECTED`: it paid for nothing, so nothing is kept to prove. Any other
+    /// failure keeps it queued; one that is not an API failure is thrown.
+    private func sendDevelopmentPurchase(_ pending: PendingDevelopmentPurchase) async throws
+        -> Bool
+    {
+        guard let developmentApi else {
+            return false
+        }
+        let key = Self.pendingDevelopmentPurchasePrefix + pending.devTransactionId
+        var headers = await headersProvider()
+        headers["x-distinct-id"] = pending.distinctId
+        do {
+            guard try await developmentApi.developmentPurchase(headers: headers, body: pending.body)
+            else {
+                return false
+            }
+        } catch let error as VoidhashApiError {
+            guard !error.isLocal,
+                NetworkPolicy.classify(statusCode: error.statusCode, tag: error.tag) == .verdict
+            else {
+                return false
+            }
+            await cacheManager.delete(key)
+            diagnostics.emit(
+                .transport, code: "DEVELOPMENT_PURCHASE_REJECTED", operation: "transactions.sync",
+                message:
+                    "Voidhash refused the simulated purchase \(pending.devTransactionId) of \"\(pending.productSlug)\", so it is not recorded: \(error.message)"
+            )
+            return false
+        }
+        await cacheManager.delete(key)
+        return true
+    }
+
+    /// Whether a simulated purchase still waits for the backend.
+    func hasPendingDevelopmentPurchases() async -> Bool {
+        return await cacheManager.getCacheKeys().contains {
+            $0.hasPrefix(Self.pendingDevelopmentPurchasePrefix)
+        }
+    }
+
+    /// What ``deliverPendingDevelopmentPurchases()`` came to.
+    struct DevelopmentDelivery: Sendable, Equatable {
+        /// How many simulated purchases the backend recorded.
+        let recorded: Int
+        /// The simulated purchases still waiting, by transaction id.
+        let waitingIds: [String]
+    }
+
+    /// Sends the simulated purchases of development mode the backend has not recorded yet, each
+    /// for the identity that made it: on a flush, a foreground, connectivity coming back, a sync
+    /// and a restore, as receipts go. One whose answer was lost is recorded once, however often it
+    /// is sent.
+    func deliverPendingDevelopmentPurchases() async -> DevelopmentDelivery {
+        var recorded = 0
+        for key in await cacheManager.getCacheKeys()
+        where key.hasPrefix(Self.pendingDevelopmentPurchasePrefix) {
+            guard
+                let hit = await cacheManager.get(key, as: PendingDevelopmentPurchase.self),
+                !hit.isExpired
+            else {
+                await cacheManager.delete(key)
+                continue
+            }
+            if (try? await sendDevelopmentPurchase(hit.value)) == true {
+                recorded += 1
+            }
+        }
+        let waitingIds = await cacheManager.getCacheKeys()
+            .filter { $0.hasPrefix(Self.pendingDevelopmentPurchasePrefix) }
+            .map { String($0.dropFirst(Self.pendingDevelopmentPurchasePrefix.count)) }
+        return DevelopmentDelivery(recorded: recorded, waitingIds: waitingIds)
     }
 
     /// The identity a transaction is reported under: `override` when given (the identity that

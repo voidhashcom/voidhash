@@ -98,6 +98,18 @@ private const val RESTORED_TRANSACTION_IDENTITY_TTL_MS = 1000L * 60 * 60 * 24 * 
 /** Cache key prefix of the marker recording what happened to a transaction recently. */
 internal const val PROCESSED_TRANSACTION_KEY_PREFIX = "processed-transaction:"
 
+/**
+ * Cache key prefix of a simulated purchase Voidhash has not recorded yet, holding the request and
+ * the identity that made it.
+ */
+internal const val PENDING_DEVELOPMENT_PURCHASE_KEY_PREFIX = "pending-development-purchase:"
+
+/** 30 days — how long a simulated purchase waits for Voidhash before it is given up. */
+private const val PENDING_DEVELOPMENT_PURCHASE_TTL_MS = 1000L * 60 * 60 * 24 * 30
+
+/** What [PurchaseOrchestrator.deliverPendingDevelopmentPurchases] came to. */
+internal class DevelopmentDelivery(val recorded: Int, val waiting: Boolean)
+
 /** Cache key prefix of the identity an explicit restore asked for a receipt. */
 internal const val RESTORED_TRANSACTION_IDENTITY_KEY_PREFIX = "restored-transaction-identity:"
 
@@ -920,6 +932,9 @@ internal class PurchaseOrchestrator(
      * like a deferred one, with `RECONCILE_TRANSACTIONS_FAILED`, and carries on. Every receipt the
      * store listed is queued as a restore before the call waits for anything, also when it then
      * waits for a restore that was running already.
+     *
+     * In development mode the simulated purchases Voidhash has not recorded yet are sent first,
+     * each for the person who made it; one still waiting afterwards fails the restore.
      */
     @JvmOverloads
     suspend fun restorePurchases(
@@ -931,8 +946,17 @@ internal class PurchaseOrchestrator(
         val listed = stageOwned(owned, schema, deferStoreFinalization, distinctId)
         val finished = awaitScan("restore:$distinctId", listed) {
             restoreMutex.withLock {
+                // Simulated purchases go to the person who made them, as a purchase does; one
+                // still waiting fails the restore as a deferred receipt does.
+                val development = if (developmentMode) deliverPendingDevelopmentPurchases() else null
                 deliverOwned(owned, schema, deferStoreFinalization, distinctId)
                 refreshPerson("a restore")
+                if (development?.waiting == true) {
+                    throw VoidhashException(
+                        "RECONCILE_TRANSACTIONS_FAILED",
+                        "Voidhash has not recorded every simulated purchase yet; they stay queued",
+                    )
+                }
             }
         }
         if (!finished) {
@@ -1034,6 +1058,7 @@ internal class PurchaseOrchestrator(
         val owned = ownedTransactions()
         val listed = stageOwned(owned, schema, deferStoreFinalization)
         awaitScan(if (deferStoreFinalization) "sync:deferred" else "sync", listed) {
+            if (developmentMode) deliverPendingDevelopmentPurchases()
             deliverOwned(owned, schema, deferStoreFinalization)
             refreshPerson("a sync")
         }
@@ -1545,29 +1570,16 @@ internal class PurchaseOrchestrator(
         while (!backendAccepted || revalidating) {
             var distinctId = restoreIdentity ?: capturedDistinctId
             if (transaction.isDevelopment) {
-                val accepted = try {
-                    apiClient.developmentPurchase(
-                        distinctId,
-                        DevelopmentPurchaseRequest(
-                            devTransactionId = transaction.transactionId,
-                            productSlug = resolveProductSlug(transaction, schema),
-                            purchaseDate = transaction.purchaseDate,
-                            quantity = transaction.quantity,
-                        ),
-                    )
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (error: Throwable) {
-                    if (!isDeferredSyncFailure(error)) throw error
-                    onWarning(
-                        "Deferred development transaction ${redacted(transaction.transactionId)}: ${error.message}",
-                    )
-                    return NOT_ACCEPTED
-                }
-                if (!accepted) {
-                    onWarning("Backend did not accept transaction ${redacted(transaction.transactionId)}")
-                    return NOT_ACCEPTED
-                }
+                val request = DevelopmentPurchaseRequest(
+                    devTransactionId = transaction.transactionId,
+                    productSlug = resolveProductSlug(transaction, schema),
+                    purchaseDate = transaction.purchaseDate,
+                    quantity = transaction.quantity,
+                )
+                // Queued before the request, as a receipt is: one Voidhash does not record now is
+                // sent again until it does (see [deliverPendingDevelopmentPurchases]).
+                queueDevelopmentPurchase(distinctId, request)
+                if (!sendDevelopmentPurchase(distinctId, request)) return NOT_ACCEPTED
             } else {
                 var request = syncRequest(
                     transaction,
@@ -1683,15 +1695,110 @@ internal class PurchaseOrchestrator(
         return TransactionRun(accepted = true, finishFailure = finishFailureOf(transaction, schema, processedCacheKey))
     }
 
+    /** Serialises [deliverPendingDevelopmentPurchases]. */
+    private val developmentDeliveryMutex = Mutex()
+
     /**
-     * Whether a failed sync leaves the receipt queued rather than failing the caller.
-     *
-     * A receipt leaves the outbox only once the backend accepts it, so a transient failure, an
-     * authentication pause and an API verdict all keep it for the outbox to retry. Only a
-     * request the SDK could not build at all fails the caller.
+     * Whether a development purchase may wait for Voidhash: true until a delivery found none, so
+     * the client's retry timer asks without reading storage.
      */
-    private fun isDeferredSyncFailure(error: Throwable): Boolean =
-        classifyFailure(error) != FailureClass.VERDICT || error is VoidhashApiException
+    private val mayHavePendingDevelopmentPurchases = AtomicBoolean(developmentMode)
+
+    /** Whether a simulated purchase may still wait to be recorded by Voidhash. Reads memory only. */
+    internal fun hasPendingDevelopmentPurchases(): Boolean = mayHavePendingDevelopmentPurchases.get()
+
+    /**
+     * Records [request], a simulated purchase made by [distinctId], as waiting for Voidhash, for
+     * [PENDING_DEVELOPMENT_PURCHASE_TTL_MS].
+     */
+    private fun queueDevelopmentPurchase(distinctId: String, request: DevelopmentPurchaseRequest) {
+        cacheManager.set(
+            PENDING_DEVELOPMENT_PURCHASE_KEY_PREFIX + request.devTransactionId,
+            request.toJson().put("distinctId", distinctId),
+            ttlMs = PENDING_DEVELOPMENT_PURCHASE_TTL_MS,
+        )
+        mayHavePendingDevelopmentPurchases.set(true)
+    }
+
+    /**
+     * Sends [request], a queued simulated purchase, for [distinctId]; returns whether Voidhash
+     * recorded it. It leaves the queue once recorded, or once Voidhash refuses it with an answer
+     * that sending it again cannot change (development purchases turned off, a product the
+     * project does not sell, a production key): it paid for nothing, so nothing is kept to prove.
+     * Any other failure keeps it queued. A request the SDK cannot build fails the caller.
+     */
+    private suspend fun sendDevelopmentPurchase(distinctId: String, request: DevelopmentPurchaseRequest): Boolean {
+        val key = PENDING_DEVELOPMENT_PURCHASE_KEY_PREFIX + request.devTransactionId
+        val accepted = try {
+            apiClient.developmentPurchase(distinctId, request)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Throwable) {
+            if (classifyFailure(error) != FailureClass.VERDICT) {
+                onWarning(
+                    "Deferred development transaction ${redacted(request.devTransactionId)}; it is sent again " +
+                        "once Voidhash can be reached: ${error.message}",
+                )
+                return false
+            }
+            cacheManager.delete(key)
+            diagnostics.emit(
+                VoidhashDiagnosticKind.TRANSPORT,
+                code = "DEVELOPMENT_PURCHASE_REJECTED",
+                operation = "transactions.sync",
+                message = "Voidhash refused the simulated purchase ${redacted(request.devTransactionId)} of " +
+                    "\"${request.productSlug}\", so it is not recorded: ${error.message}",
+            )
+            if (error !is VoidhashApiException) throw error
+            return false
+        }
+        if (accepted) {
+            cacheManager.delete(key)
+        } else {
+            onWarning("Backend did not accept transaction ${redacted(request.devTransactionId)}")
+        }
+        return accepted
+    }
+
+    /**
+     * Sends the simulated purchases Voidhash has not recorded yet, each for the person who made
+     * it, as the outbox sends receipts: on a flush, a reconnect, the retry timer, a sync and a
+     * restore. A purchase whose answer was lost is recorded once, however often it is sent.
+     * Returns how many Voidhash recorded, and whether any is still waiting.
+     */
+    internal suspend fun deliverPendingDevelopmentPurchases(): DevelopmentDelivery {
+        developmentDeliveryMutex.withLock {
+            var recorded = 0
+            for (key in cacheManager.getCacheKeys()) {
+                if (!key.startsWith(PENDING_DEVELOPMENT_PURCHASE_KEY_PREFIX)) continue
+                val pending = cacheManager.getObject(key)?.takeUnless { it.isExpired }?.value
+                val distinctId = pending?.optString("distinctId").orEmpty()
+                val slug = pending?.optString("productSlug").orEmpty()
+                if (pending == null || distinctId.isEmpty() || slug.isEmpty()) {
+                    cacheManager.delete(key)
+                    continue
+                }
+                val request = DevelopmentPurchaseRequest(
+                    devTransactionId = key.removePrefix(PENDING_DEVELOPMENT_PURCHASE_KEY_PREFIX),
+                    productSlug = slug,
+                    purchaseDate = pending.optDouble("purchaseDate"),
+                    quantity = pending.optInt("quantity", 1),
+                )
+                val accepted = try {
+                    sendDevelopmentPurchase(distinctId, request)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Throwable) {
+                    // Refused and dropped by [sendDevelopmentPurchase]; the others still go.
+                    false
+                }
+                if (accepted) recorded += 1
+            }
+            val waiting = cacheManager.getCacheKeys().any { it.startsWith(PENDING_DEVELOPMENT_PURCHASE_KEY_PREFIX) }
+            mayHavePendingDevelopmentPurchases.set(waiting)
+            return DevelopmentDelivery(recorded, waiting)
+        }
+    }
 
     /**
      * Refreshes the person snapshot after a synced transaction. A refresh is a

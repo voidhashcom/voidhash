@@ -1,0 +1,42 @@
+{
+  "id": "nitro-ui",
+  "order": 9,
+  "name": "NitroUI",
+  "support": "best-effort",
+  "detect": {
+    "dependencies": ["nitro-ui-core", "nitro-ui-renderer"],
+    "without": ["react-native", "expo"]
+  },
+  "guide": "react-native.md",
+  "docs": "https://voidhash.com/docs/sdks/nitro-ui",
+  "sdk": "@voidhash/nitro-ui",
+  "reference": ["node_modules/@voidhash/nitro-ui/README.md"],
+  "key": "publishable",
+  "capabilities": ["identify", "perks", "purchases", "paywalls", "events"],
+  "types": "typescript",
+  "packages": [
+    {
+      "name": "@voidhash/nitro-ui",
+      "spec": "latest"
+    },
+    {
+      "name": "effect",
+      "spec": "4.0.7"
+    }
+  ],
+  "files": [
+    {
+      "role": "client",
+      "path": "[[.SourceDir]]lib/voidhash.[[.ScriptExt]]",
+      "content": "import { createVoidhashClient } from \"@voidhash/nitro-ui\";\n\n/**\n * The app's one Voidhash client. Use it as `<voidhash.Provider>`,\n * `voidhash.useHasPerk()` and `voidhash.client`.\n *\n * Debug builds use the test key with simulated purchases; release builds\n * use the production key and the real store. Publishable keys are safe to\n * ship in an app.\n */\nexport const voidhash = createVoidhashClient(__DEV__ ? \"[[.TestKey]]\" : \"[[.ProductionKey]]\", {\n  dev: true,[[if .CustomAPI]]\n  baseUrl: \"[[.APIURL]]\",[[end]]\n});\n"
+    }
+  ],
+  "checks": [["script:typecheck", "script:type-check", "script:check-types", "script:tsc", "tsc"]],
+  "markers": ["voidhash.Provider"],
+  "sources": [".ts", ".tsx", ".js", ".jsx"],
+  "run": "bun run start, then press i or a to build and open the app",
+  "leftForYou": [
+    "Run 'bun run nitro-ui prepare', then rebuild the app: the SDK has native code, which preparing links into the iOS and Android projects.",
+    "Connect the App Store or Google Play and map your products to store products before you sell for real: 'voidhash provider --help'. Until then, debug builds simulate purchases."
+  ]
+}

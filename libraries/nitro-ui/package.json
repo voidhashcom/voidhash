@@ -1,0 +1,107 @@
+{
+  "name": "@voidhash/nitro-ui",
+  "version": "0.3.0",
+  "private": false,
+  "description": "Voidhash NitroUI SDK for in-app purchases.",
+  "keywords": [
+    "nitro",
+    "nitro-ui",
+    "payments",
+    "sdk",
+    "voidhash"
+  ],
+  "homepage": "https://voidhash.com/docs",
+  "bugs": {
+    "url": "https://github.com/voidhashcom/voidhash/issues"
+  },
+  "license": "MIT",
+  "author": "Voidhash (https://voidhash.com)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/voidhashcom/voidhash",
+    "directory": "libraries/nitro-ui"
+  },
+  "files": [
+    "android/nitro-ui.gradle",
+    "android/src",
+    "build",
+    "ios",
+    "nitro.json",
+    "nitrogen",
+    "Package.swift",
+    "README.md",
+    "src/specs"
+  ],
+  "type": "module",
+  "main": "./build/index.js",
+  "module": "./build/index.js",
+  "types": "./build/index.d.ts",
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./build/index.d.ts",
+      "default": "./build/index.js"
+    },
+    "./navigation": {
+      "types": "./build/navigation.d.ts",
+      "default": "./build/navigation.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "build": "tsx scripts/build.ts",
+    "typecheck": "tsrs --noEmit -p tsconfig.json",
+    "test": "vp test run -c vitest.unit.mts && pnpm run test:types",
+    "test:types": "tsx scripts/build.ts --declarations-only && tsrs --noEmit -p tests/types/tsconfig.json",
+    "specs": "tsx scripts/derive-spec.ts && nitrogen --logLevel=\"debug\""
+  },
+  "dependencies": {
+    "better-result": "3.0.1"
+  },
+  "devDependencies": {
+    "@react-navigation/core": "7.24.0",
+    "@types/node": "^24.0.12",
+    "@types/react": "~19.1.10",
+    "@voidhash/react-native": "workspace:*",
+    "effect": "catalog:",
+    "jsdom": "^26.1.0",
+    "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+    "nitro-ui-core": "0.2.1",
+    "nitro-ui-navigation": "0.2.1",
+    "nitrogen": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "tsup": "^8.5.1",
+    "tsx": "^4.19.3",
+    "typescript": "5.9.3",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "@react-navigation/core": "^7.24.0",
+    "effect": "^4.0.7",
+    "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+    "nitro-ui-core": "^0.2.1",
+    "nitro-ui-navigation": "^0.2.1",
+    "react": "*"
+  },
+  "peerDependenciesMeta": {
+    "@react-navigation/core": {
+      "optional": true
+    },
+    "nitro-ui-navigation": {
+      "optional": true
+    }
+  },
+  "packageManager": "pnpm@10.19.0",
+  "nitroUI": {
+    "android": {
+      "activityInitializer": "com.margelo.nitro.voidhash.VoidhashNitroUIModule"
+    }
+  }
+}

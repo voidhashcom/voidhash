@@ -1,6 +1,5 @@
 package com.margelo.nitro.voidhash.flows
 
-import com.margelo.nitro.core.Promise
 import com.voidhash.sdk.FlowActionHandler
 import com.voidhash.sdk.FlowException
 import com.voidhash.sdk.FlowFailure
@@ -12,10 +11,10 @@ import org.json.JSONObject
 import java.util.ServiceConfigurationError
 
 /**
- * What the React Native client needs around the native client's flows: the renderer the app
- * compiled in, the values a flow exchanges with JavaScript, and a flow's end as the JSON
- * `presentFlow` answers with (`VoidhashNativeClient.nitro.ts`). Presenting is the native
- * client's own.
+ * What the native client needs around its flows: the renderer the app compiled in, the values a
+ * flow exchanges with JavaScript, and a flow's end as the JSON `presentFlow` answers with
+ * (`VoidhashNativeClient.nitro.ts`). Presenting is the native client's own. Free of Nitro's
+ * callback types, so the React Native and the NitroUI packages compile it unchanged.
  */
 internal object VoidhashFlowsCore {
     /**
@@ -61,15 +60,15 @@ internal object VoidhashFlowsCore {
 
     /**
      * A handler for each of the app actions [names] lists, which asks JavaScript through
-     * [onAction]: the arguments go as a JSON object and the reply comes back as one. A call
+     * [askJavaScript]: the arguments go as a JSON object and the reply comes back as one. A call
      * JavaScript rejects fails the handler, which the coordinator answers the flow for.
      */
     fun actionHandlers(
         names: Array<String>,
-        onAction: (name: String, argsJson: String) -> Promise<Promise<String>>,
+        askJavaScript: suspend (name: String, argsJson: String) -> String,
     ): Map<String, FlowActionHandler> = names.associateWith { name ->
         FlowActionHandler { arguments ->
-            flowValues(onAction(name, JSONObject(arguments).toString()).await().await())
+            flowValues(askJavaScript(name, JSONObject(arguments).toString()))
         }
     }
 

@@ -313,8 +313,6 @@ private final class SettleOnce<Value: Sendable>: @unchecked Sendable {
 final class VoidhashNativeClientCore: @unchecked Sendable {
     /// Events taken before `start()`, kept with their call time; past this the oldest is dropped.
     static let maxCapturesBeforeStart = 100
-    /// The value of `x-sdk` and `$sdk`.
-    static let sdkName = "react-native"
     /// The version of the bridge contract (`src/specs/VoidhashNativeClient.nitro.ts`) this module
     /// implements: the facade's `NATIVE_CONTRACT_VERSION`, which starts no client of another.
     static let contractVersion = 1
@@ -331,6 +329,7 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
 
     private let lock = NSLock()
     private let calls = PendingNativeCalls()
+    private let sdkName: String
     private let makeClient: @Sendable (String, VoidhashOptions, VoidhashHostOptions) -> VoidhashClient
     private let importLegacyData: @Sendable (NativeClientCoreConfiguration) async -> Void
     private let now: @Sendable () -> Double
@@ -364,11 +363,14 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
     private var updateForwarders: [Task<Void, Never>] = []
 
     /// - Parameters:
+    ///   - sdkName: The value of `x-sdk` and `$sdk`: the package this bridge ships in, such as
+    ///     `react-native`.
     ///   - makeClient: Creates the native client; tests inject one over stubbed dependencies.
     ///   - importLegacyData: Imports what the TypeScript core persisted, before the client loads.
     ///   - shutdownAwaitsStart: Called when a `shutdown()` found no client yet and waits for the
     ///     start still building it; tests synchronize on it.
     init(
+        sdkName: String,
         makeClient: @escaping @Sendable (String, VoidhashOptions, VoidhashHostOptions) ->
             VoidhashClient = { key, options, host in
                 VoidhashClient(publishableKey: key, options: options, host: host)
@@ -380,6 +382,7 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
         now: @escaping @Sendable () -> Double = { Date().timeIntervalSince1970 * 1000 },
         shutdownAwaitsStart: @escaping @Sendable () -> Void = {}
     ) {
+        self.sdkName = sdkName
         self.makeClient = makeClient
         self.importLegacyData = importLegacyData
         self.now = now
@@ -498,7 +501,7 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
         // Diagnostics reach the facade as events, which its `onDiagnostic` dispatches.
         options.onWarning = VoidhashWarnings.ignore
         let host = VoidhashHostOptions(
-            sdkName: VoidhashNativeClientCore.sdkName, sdkVersion: configuration.sdkVersion,
+            sdkName: sdkName, sdkVersion: configuration.sdkVersion,
             internalSchema: internalSchema, resolvesPaywalls: true,
             // Imported once the client holds the storage, after a client still holding it (a
             // JavaScript reload leaves one running) retired and handed its queues over.

@@ -49,7 +49,7 @@ It needs a clean git working tree, so that everything it changes can be reviewed
 Platforms:
   expo, nextjs, react       supported
   react-native, web, node,  best effort: the same steps, with less of the
-  ios, android              result checked`,
+  ios, android, nitro-ui    result checked`,
 		Example: `voidhash integrate
 voidhash integrate --dry-run
 voidhash integrate --project acme/app --perk premium --product pro_monthly --yes

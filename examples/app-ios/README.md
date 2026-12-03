@@ -76,15 +76,8 @@ VOIDHASH_DEVELOPMENT_MODE = YES
 
 ### The SDK dependency
 
-This example points at the SDK sources next to it in the repository:
-
-```yaml
-packages:
-  Voidhash:
-    path: ../../libraries/ios
-```
-
-In your own app, use the package from the repository at an exact release instead:
+The example takes the SDK as an app does, from the repository at an exact release
+([`project.yml`](project.yml)):
 
 ```yaml
 packages:
@@ -93,8 +86,9 @@ packages:
     exactVersion: 0.3.0
 ```
 
-or, in Xcode, _File → Add Package Dependencies…_ with
-`https://github.com/voidhashcom/voidhash` and the rule _Exact Version_.
+In Xcode, that is _File → Add Package Dependencies…_ with `https://github.com/voidhashcom/voidhash`
+and the rule _Exact Version_. To build against the SDK sources in this repository instead, replace
+`url` and `exactVersion` with `path: ../..` and run `xcodegen generate` again.
 
 The target links three products: `Voidhash` is the SDK, `VoidhashCore` carries the wire model
 types its public API hands back (`SdkPerson`, `SdkEntitlementGrant`, `JSONValue`,
@@ -189,7 +183,7 @@ person.hasActivePerk("pro")
 - [`Nimbus/App/NimbusConfiguration.swift`](Nimbus/App/NimbusConfiguration.swift) and
   [`Config/Nimbus.xcconfig`](Config/Nimbus.xcconfig) — keys out of source control without a
   build script.
-- [`project.yml`](project.yml) — a reviewable Xcode project, including how to swap the local
-  package for the published one.
+- [`project.yml`](project.yml) — a reviewable Xcode project, including how to build against the
+  SDK sources in this repository instead of the release.
 
 Notes live in memory and disappear on relaunch. Everything Voidhash-shaped is real.

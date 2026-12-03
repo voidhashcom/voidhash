@@ -78,4 +78,6 @@ dependencies {
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
     testImplementation("androidx.fragment:fragment:1.1.0")
     testImplementation("androidx.navigation:navigation-runtime:2.8.9")
+    // For the tests that show a window, such as the test purchase sheet.
+    testImplementation("org.robolectric:robolectric:4.16.1")
 }

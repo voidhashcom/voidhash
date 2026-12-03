@@ -21,7 +21,6 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
-import android.view.WindowInsetsController
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ProgressBar
@@ -102,8 +101,17 @@ internal class LoadingDialog(
         handler.postDelayed(showing, delayMs)
     }
 
+    /** Keeps the system bar icons readable over the loading state; `null` until it shows. */
+    private var bars: SystemBarContrast? = null
+
     /** Whether the loading state is on screen. */
     val isShowing: Boolean get() = dialog?.isShowing == true
+
+    /**
+     * The system bar icons over the loading state, for a window that lets it show through; `null`
+     * while it is not on screen.
+     */
+    val barIcons: SystemBarIcons? get() = bars?.icons?.takeIf { isShowing }
 
     override fun remainingMs(): Long {
         val shown = shownAt ?: return 0
@@ -135,7 +143,9 @@ internal class LoadingDialog(
             // The view draws the background; the dialog only fades in.
             window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             window.setWindowAnimations(android.R.style.Animation_Toast)
-            useBarsFor(window, backgroundOf(activity))
+            // An app's own view may draw anything; where it draws nothing the theme's background
+            // is what the end user most likely sees.
+            bars = SystemBarContrast(window, view, backgroundOf(activity))
         }
         dialog.setCancelable(true)
         dialog.setCanceledOnTouchOutside(false)
@@ -157,22 +167,6 @@ internal class LoadingDialog(
         }
     }
 
-    private companion object {
-        /** Dark system bar icons over a light background, light ones over a dark one. */
-        fun useBarsFor(window: android.view.Window, background: Int) {
-            val light = luminance(background) > 0.5
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                val appearance = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-                    WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-                window.insetsController?.setSystemBarsAppearance(if (light) appearance else 0, appearance)
-            } else if (light) {
-                @Suppress("DEPRECATION")
-                window.decorView.systemUiVisibility = window.decorView.systemUiVisibility or
-                    View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
-                    (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR else 0)
-            }
-        }
-    }
 }
 
 /**
@@ -250,9 +244,6 @@ private fun themeColor(context: Context, attribute: Int): Int? {
 
 private fun isNight(context: Context): Boolean =
     context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-
-private fun luminance(color: Int): Double =
-    (0.2126 * Color.red(color) + 0.7152 * Color.green(color) + 0.0722 * Color.blue(color)) / 255
 
 /** A close glyph, an × in [color] on a faint disc of it, 30 dp across, centred in its bounds. */
 private class CloseGlyph(private val color: Int, private val density: Float) : Drawable() {

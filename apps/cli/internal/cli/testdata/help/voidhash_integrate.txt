@@ -26,7 +26,7 @@ nothing that is already done. --restart forgets the earlier run.
 Platforms:
   expo, nextjs, react       supported
   react-native, web, node,  best effort: the same steps, with less of the
-  ios, android              result checked
+  ios, android, nitro-ui    result checked
 
 Usage:
   voidhash integrate [flags]
@@ -53,7 +53,7 @@ Flags:
                              (default: the one the agent is set up with)
       --perk <perk>          The slug of the perk the app gates on; created when the project has
                              none by it
-      --platform <expo|react-native|nextjs|react|web|ios|android|node>
+      --platform <expo|react-native|nextjs|react|web|ios|android|node|nitro-ui>
                              The kind of app, when it is not the one found
       --product <product>    The slug of the product the app sells; created as a monthly
                              subscription when the project has none by it

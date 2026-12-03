@@ -6,11 +6,13 @@ import type { ResponseEsque } from "./types";
 import * as Schema from "effect/Schema";
 const effectDecodeJson = Schema.decodeUnknownSync(Schema.fromJsonString(Schema.Unknown));
 
+/** @deprecated Unused by the SDK, which makes no HTTP request from JavaScript. */
 export class JsonParseError extends Schema.TaggedError<JsonParseError>()("JsonParseError", {
   cause: Schema.Unknown,
   text: Schema.String,
 }) {}
 
+/** @deprecated Unused by the SDK, which makes no HTTP request from JavaScript. */
 export async function safeParseJSON(
   input: ResponseEsque,
 ): Promise<Result.Result<unknown, JsonParseError>> {

@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -138,7 +139,7 @@ func run(cmd *cobra.Command, app *cli.App, projectFlag string, yes bool) error {
 	}
 	if plan.client != "" {
 		if plan.writeClient {
-			if err := writeFile(app.Dir, plan.client, clientSource(publishableKey)); err != nil {
+			if err := writeFile(app.Dir, plan.client, clientSource(clientPackage(app.Dir), publishableKey)); err != nil {
 				return cli.Failf("Could not write %s: %s.", plan.client, fileProblem(err))
 			}
 			written = append(written, cli.Field{Label: "Client", Value: plan.client})
@@ -429,12 +430,28 @@ func languageName(language string) string {
 	}
 }
 
-// clientSource is the SDK client module of a React Native app, with the
-// publishable key filled in so it works as it is. The app uses it as one
-// `voidhash` object: <voidhash.Provider>, voidhash.useProducts().
-func clientSource(publishableKey string) string {
+// clientPackage is the SDK the client imports: the NitroUI SDK in an app
+// that depends on it and not on the React Native SDK, whose API it shares,
+// else the React Native SDK.
+func clientPackage(dir string) string {
+	manifest, err := os.ReadFile(filepath.Join(dir, "package.json"))
+	if err != nil {
+		manifest = nil
+	}
+	packages := codegen.SDKPackages(manifest)
+	if slices.Contains(packages, codegen.NitroUIPackage) && !slices.Contains(packages, codegen.ReactNativePackage) {
+		return codegen.NitroUIPackage
+	}
+	return codegen.ReactNativePackage
+}
+
+// clientSource is the SDK client module of a React Native or NitroUI app,
+// importing from sdk, with the publishable key filled in so it works as it
+// is. The app uses it as one `voidhash` object: <voidhash.Provider>,
+// voidhash.useProducts().
+func clientSource(sdk, publishableKey string) string {
 	return strings.Join([]string{
-		`import { createVoidhashClient } from "@voidhash/react-native";`,
+		`import { createVoidhashClient } from "` + sdk + `";`,
 		"",
 		"/**",
 		" * Voidhash SDK client. Safe to edit.",

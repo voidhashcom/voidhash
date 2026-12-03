@@ -35,6 +35,10 @@ import com.voidhash.sdk.flows.FlowRendererSession
  * state ends, which the SDK does once the flow has drawn: the loading state shows through until
  * then instead of an empty window.
  *
+ * The system bar icons are dark over a light background and light over a dark one, by what is
+ * drawn under each bar (see [SystemBarContrast]): the loading state's until it ends, then the
+ * flow's, screen by screen. The activity's own bars are untouched.
+ *
  * With [predictiveBack], the predictive back gesture (API 34, in apps that opt into it) is told to
  * it as it moves, and the `back` envelope follows its completion.
  */
@@ -54,9 +58,17 @@ internal fun presentInDialog(
         ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
     )
     dialog.window?.let(::drawEdgeToEdge)
+    // The icons follow what the flow draws under the bars, over the window's black, whatever the
+    // app's theme asks of its own bars.
+    val bars = dialog.window?.let { window -> SystemBarContrast(window, view, Color.BLACK) }
     if (overLoading != null) {
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        overLoading.afterEnd { dialog.window?.setBackgroundDrawable(ColorDrawable(Color.BLACK)) }
+        // Until the loading state ends it is what shows under the bars.
+        overLoading.barIcons?.let { icons -> bars?.hold(icons) }
+        overLoading.afterEnd {
+            dialog.window?.setBackgroundDrawable(ColorDrawable(Color.BLACK))
+            bars?.follow()
+        }
     }
 
     // A dialog cannot outlive its activity; one destroyed underneath the paywall (a

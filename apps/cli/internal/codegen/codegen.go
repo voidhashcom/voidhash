@@ -159,15 +159,17 @@ type Options struct {
 	// Output.
 	Package string
 	// Packages are the SDK packages a TypeScript file augments
-	// ([ReactNativePackage], [WebPackage]); empty augments the React Native
-	// SDK's.
+	// ([ReactNativePackage], [NitroUIPackage], [WebPackage]); empty augments
+	// the React Native SDK's.
 	Packages []string
 }
 
 // The SDK packages whose VoidhashRegister a TypeScript file augments.
 const (
 	ReactNativePackage = "@voidhash/react-native"
-	WebPackage         = "@voidhash/web"
+	// NitroUIPackage has the React Native SDK's API, and so its register.
+	NitroUIPackage = "@voidhash/nitro-ui"
+	WebPackage     = "@voidhash/web"
 )
 
 // SDKPackages are the Voidhash SDKs a package.json depends on, in the
@@ -184,7 +186,7 @@ func SDKPackages(manifest []byte) []string {
 	// An unreadable manifest names no SDK, as a missing one does.
 	_ = json.Unmarshal(manifest, &dependencies)
 	var packages []string
-	for _, name := range []string{ReactNativePackage, WebPackage} {
+	for _, name := range []string{ReactNativePackage, NitroUIPackage, WebPackage} {
 		_, direct := dependencies.Dependencies[name]
 		_, dev := dependencies.DevDependencies[name]
 		_, peer := dependencies.PeerDependencies[name]

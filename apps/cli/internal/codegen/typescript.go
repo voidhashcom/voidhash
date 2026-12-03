@@ -8,8 +8,8 @@ import (
 
 // typeScript writes the declaration file that fills the VoidhashRegister of
 // each SDK the app depends on ([Options.Packages]), so the React Native
-// SDK's hooks and methods accept only the project's slugs, and both SDKs
-// only its flag keys. The header's first line is the one every version of
+// and NitroUI SDKs' hooks and methods accept only the project's slugs, and
+// every SDK only its flag keys. The header's first line is the one every version of
 // the CLI wrote.
 type typeScript struct{}
 
@@ -27,18 +27,19 @@ func (typeScript) Emit(schema Schema, options Options) string {
 		if sdk == WebPackage {
 			lines = append(lines, tsWebBlock(schema)...)
 		} else {
-			lines = append(lines, tsReactNativeBlock(schema)...)
+			lines = append(lines, tsReactNativeBlock(sdk, schema)...)
 		}
 	}
 	lines = append(lines, "", "export {};", "")
 	return strings.Join(lines, "\n")
 }
 
-// tsReactNativeBlock types the React Native SDK: slugs, each product by its
-// type, flags, and the interface of the flow at each location.
-func tsReactNativeBlock(schema Schema) []string {
+// tsReactNativeBlock types the React Native SDK, or the NitroUI SDK that
+// shares its API, as the module named sdk: slugs, each product by its type,
+// flags, and the interface of the flow at each location.
+func tsReactNativeBlock(sdk string, schema Schema) []string {
 	lines := []string{
-		`declare module "@voidhash/react-native" {`,
+		"declare module " + jsStringLiteral(sdk) + " {",
 		"  interface VoidhashRegister {",
 		"    schema: {",
 		"      products: " + union(schema.Products) + ";",

@@ -10,6 +10,7 @@ import { SCREEN_PROPERTIES } from "../analytics/constants";
 export type ScreenSource =
   | "expo-router"
   | "react-navigation"
+  | "nitro-ui-navigation"
   | "uikit"
   | "swiftui"
   | "android-activity"

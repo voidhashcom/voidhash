@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "classes": {
+    "VoidhashNativeClient": {
+      "android": {
+        "implementation": {
+          "className": "HybridVoidhashNativeClient"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridVoidhashNativeClient"
+        },
+        "language": "swift"
+      }
+    }
+  }
+}

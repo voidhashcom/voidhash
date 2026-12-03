@@ -51700,11 +51700,11 @@
             "in": "header",
             "schema": {
               "type": "string",
-              "enum": ["react-native", "web", "ios", "android"],
-              "description": "The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`."
+              "enum": ["react-native", "nitro-ui", "web", "ios", "android"],
+              "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
             },
             "required": true,
-            "description": "The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`."
+            "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
           },
           {
             "name": "x-sdk-version",
@@ -52103,11 +52103,11 @@
             "in": "header",
             "schema": {
               "type": "string",
-              "enum": ["react-native", "web", "ios", "android"],
-              "description": "The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`."
+              "enum": ["react-native", "nitro-ui", "web", "ios", "android"],
+              "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
             },
             "required": true,
-            "description": "The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`."
+            "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
           },
           {
             "name": "x-sdk-version",
@@ -52531,11 +52531,11 @@
             "in": "header",
             "schema": {
               "type": "string",
-              "enum": ["react-native", "web", "ios", "android"],
-              "description": "The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`."
+              "enum": ["react-native", "nitro-ui", "web", "ios", "android"],
+              "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
             },
             "required": true,
-            "description": "The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`."
+            "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
           },
           {
             "name": "x-sdk-version",
@@ -52950,10 +52950,10 @@
             "in": "header",
             "schema": {
               "type": "string",
-              "description": "The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`."
+              "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
             },
             "required": false,
-            "description": "The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`."
+            "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
           },
           {
             "name": "x-sdk-version",
@@ -53269,11 +53269,11 @@
             "in": "header",
             "schema": {
               "type": "string",
-              "enum": ["react-native", "web", "ios", "android"],
-              "description": "The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`."
+              "enum": ["react-native", "nitro-ui", "web", "ios", "android"],
+              "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
             },
             "required": true,
-            "description": "The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`."
+            "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
           },
           {
             "name": "x-sdk-version",
@@ -53584,11 +53584,11 @@
             "in": "header",
             "schema": {
               "type": "string",
-              "enum": ["react-native", "web", "ios", "android"],
-              "description": "The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`."
+              "enum": ["react-native", "nitro-ui", "web", "ios", "android"],
+              "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
             },
             "required": true,
-            "description": "The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`."
+            "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
           },
           {
             "name": "x-sdk-version",
@@ -53884,11 +53884,11 @@
             "in": "header",
             "schema": {
               "type": "string",
-              "enum": ["react-native", "web", "ios", "android"],
-              "description": "The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`."
+              "enum": ["react-native", "nitro-ui", "web", "ios", "android"],
+              "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
             },
             "required": true,
-            "description": "The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`."
+            "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
           },
           {
             "name": "x-sdk-version",
@@ -54194,11 +54194,11 @@
             "in": "header",
             "schema": {
               "type": "string",
-              "enum": ["react-native", "web", "ios", "android"],
-              "description": "The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`."
+              "enum": ["react-native", "nitro-ui", "web", "ios", "android"],
+              "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
             },
             "required": true,
-            "description": "The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`."
+            "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
           },
           {
             "name": "x-sdk-version",
@@ -54576,11 +54576,11 @@
             "in": "header",
             "schema": {
               "type": "string",
-              "enum": ["react-native", "web", "ios", "android"],
-              "description": "The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`."
+              "enum": ["react-native", "nitro-ui", "web", "ios", "android"],
+              "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
             },
             "required": true,
-            "description": "The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`."
+            "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
           },
           {
             "name": "x-sdk-version",
@@ -54996,11 +54996,11 @@
             "in": "header",
             "schema": {
               "type": "string",
-              "enum": ["react-native", "web", "ios", "android"],
-              "description": "The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`."
+              "enum": ["react-native", "nitro-ui", "web", "ios", "android"],
+              "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
             },
             "required": true,
-            "description": "The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`."
+            "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
           },
           {
             "name": "x-sdk-version",
@@ -55317,11 +55317,11 @@
             "in": "header",
             "schema": {
               "type": "string",
-              "enum": ["react-native", "web", "ios", "android"],
-              "description": "The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`."
+              "enum": ["react-native", "nitro-ui", "web", "ios", "android"],
+              "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
             },
             "required": true,
-            "description": "The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`."
+            "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
           },
           {
             "name": "x-sdk-version",
@@ -55625,11 +55625,11 @@
             "in": "header",
             "schema": {
               "type": "string",
-              "enum": ["react-native", "web", "ios", "android"],
-              "description": "The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`."
+              "enum": ["react-native", "nitro-ui", "web", "ios", "android"],
+              "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
             },
             "required": true,
-            "description": "The SDK making the request: `ios`, `android`, `react-native` or `web`. A native SDK driven by another reports the outer one, such as `react-native`."
+            "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
           },
           {
             "name": "x-sdk-version",
