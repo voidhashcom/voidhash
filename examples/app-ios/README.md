@@ -83,7 +83,7 @@ The example takes the SDK as an app does, from the repository at an exact releas
 packages:
   Voidhash:
     url: https://github.com/voidhashcom/voidhash
-    exactVersion: 0.3.0
+    exactVersion: 0.4.0
 ```
 
 In Xcode, that is _File → Add Package Dependencies…_ with `https://github.com/voidhashcom/voidhash`

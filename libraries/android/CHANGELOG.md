@@ -1,5 +1,16 @@
 # @voidhash/android
 
+## 0.4.0
+
+### Patch Changes
+
+- Starting the SDK no longer reports `CACHE_WRITE_FAILED` and defers install attribution on every launch when the SDK's preferences file holds a value that is not a string, such as the markers the React Native and NitroUI SDKs write there after importing earlier storage. Those values are left as they are.
+- In development mode on Android, the "Test purchase" sheet now closes with the paywall it was shown over, as on iOS: when the app calls `dismissFlow()` while the sheet is open, the purchase ends as cancelled and nothing is bought. Before, the sheet stayed open after `presentFlow()` had returned `dismissed`, and confirming it still made the purchase. The sheet also closes, cancelling the purchase, when its activity is destroyed, instead of leaving the purchase waiting.
+- On Android, the status bar and navigation bar icons over a paywall now follow what the paywall draws behind them, as on iOS: light icons over a dark background and dark icons over a light one, for each bar and each screen, during screen transitions, and over the loading state. Before, they followed the app's theme, so an app with light system bars showed dark, unreadable icons over a dark paywall. The app's own system bars are as it set them once the paywall closes.
+- On Android, the system bar icons over a paywall are now checked only when what is under the bars changes (a new screen, a transition ending, scrolling, an image loading), never on every frame of an animation, and from Android 8 they are read from what the screen shows, blurs included. A paywall's window now starts with the icons the app showed, and its first screen is read before the window first draws, so a paywall that needs the same icons as the app no longer makes them flicker as it opens.
+- In development mode, a simulated purchase made while Voidhash can't be reached is no longer lost. The SDK keeps it and sends it again for the person who bought it, even after a sign-out or sign-in, as it does a store receipt: every few seconds while the app is in the foreground, and on `flush()`, `syncPurchases()` and `restorePurchases()`, which fails while one is still waiting. After five failed attempts in a row the SDK stops sending to Voidhash for 30 seconds, doubling up to 5 minutes while it keeps failing; `flush()` ends that pause, and so does the connection coming back, at most once a minute. Until then the purchase returns with `synced` false and its perk isn't granted. A purchase Voidhash refuses, for example because simulated purchases are turned off for the project, is reported as `DEVELOPMENT_PURCHASE_REJECTED` and not sent again; this needs a server that answers such a refusal with a validation error, as Voidhash now does.
+- When Voidhash answers that a location shows no paywall, the iOS and Android SDKs now ask again after 1 minute instead of 5. A paywall published at a location, or a build an app can draw deployed to it, reaches an app that had nothing there within a minute of its next presentation or return to the foreground. A location's paywall is still kept for 5 minutes.
+
 ## 0.3.0
 
 ### Minor Changes

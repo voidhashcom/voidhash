@@ -1,5 +1,15 @@
 # @voidhash/ios
 
+## 0.4.0
+
+### Patch Changes
+
+- In development mode, a simulated purchase made while Voidhash can't be reached is no longer lost. The SDK keeps it and sends it again for the person who bought it, even after a sign-out or sign-in, as it does a store receipt: every few seconds while the app is in the foreground, and on `flush()`, `syncPurchases()` and `restorePurchases()`, which fails while one is still waiting. After five failed attempts in a row the SDK stops sending to Voidhash for 30 seconds, doubling up to 5 minutes while it keeps failing; `flush()` ends that pause, and so does the connection coming back, at most once a minute. Until then the purchase returns with `synced` false and its perk isn't granted. A purchase Voidhash refuses, for example because simulated purchases are turned off for the project, is reported as `DEVELOPMENT_PURCHASE_REJECTED` and not sent again; this needs a server that answers such a refusal with a validation error, as Voidhash now does.
+- On iOS, the VoiceOver escape gesture on a paywall's first screen now asks the paywall to close, as the back button does on Android, so a VoiceOver user can always leave a paywall. On a later screen it still goes back. While a purchase or restore is in progress it does nothing.
+- On iOS, the status bar over a paywall now follows what the paywall shows behind it, as on Android: light content over a dark background and dark content over a light one, from the first moment the paywall appears, for each screen, after scrolling, and over the loading state. Before, iOS 18 and earlier chose by light or dark mode, so a dark paywall shown in light mode had dark, unreadable status bar content. The status bar is checked only when the screen under it changes, never on every frame of an animation. Apps that turned off view controller-based status bar appearance keep setting the status bar themselves.
+- Apps that link `VoidhashUI` now build for the Simulator when Xcode builds both of its architectures, as it does for the "Any iOS Simulator Device" destination and in release builds, instead of failing to link for `x86_64`. The renderer's core, which Swift Package Manager downloads, is also about a third of its former size.
+- When Voidhash answers that a location shows no paywall, the iOS and Android SDKs now ask again after 1 minute instead of 5. A paywall published at a location, or a build an app can draw deployed to it, reaches an app that had nothing there within a minute of its next presentation or return to the foreground. A location's paywall is still kept for 5 minutes.
+
 ## 0.3.0
 
 ### Minor Changes
