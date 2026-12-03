@@ -1136,8 +1136,8 @@ export declare class VoidhashNativeClient extends HybridObject {
    * - `{"failure":{"code":"<FLOW_* code>","message":"<FLOW_* code>: <detail>"}}`
    *   for a flow that could not be presented, where the code is one of
    *   `FLOW_DISABLED`, `FLOW_NOT_ASSIGNED`, `FLOW_UNAVAILABLE`,
-   *   `FLOW_RENDERER_MISSING`, `FLOW_UNSUPPORTED_PACKAGE` and
-   *   `FLOW_PRESENTATION_FAILED`.
+   *   `FLOW_RENDERER_MISSING`, `FLOW_UNSUPPORTED_PACKAGE`,
+   *   `FLOW_PRODUCTS_UNAVAILABLE` and `FLOW_PRESENTATION_FAILED`.
    *
    * `onAction` runs an app action the flow calls: it receives the action's
    * name and its arguments as a JSON object, and resolves with the reply as

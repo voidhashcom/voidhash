@@ -220,6 +220,19 @@ private class InFlightTransaction {
 private class TransactionClaim(val entry: InFlightTransaction, val isOwner: Boolean)
 
 /**
+ * The person reads that follow a purchase Voidhash accepted: [now], made at once, and [later],
+ * made a moment after, because Voidhash grants entitlements from a receipt asynchronously. Each
+ * is the backend's answer, `null` when that read failed.
+ */
+internal class PersonRefreshes(val now: PersonRefresh?, val later: List<Deferred<PersonRefresh?>>)
+
+/**
+ * What a restore did: how many purchases it sent Voidhash that Voidhash accepted ([submitted]),
+ * and the person reads after it, `null` when none were made.
+ */
+internal class RestoreOutcome(val submitted: Int, val refreshes: PersonRefreshes?)
+
+/**
  * Owns the transaction lifecycle: buying through Play Billing, syncing to the
  * backend, and finishing (acknowledging or consuming) with the store.
  *
@@ -247,7 +260,11 @@ internal class PurchaseOrchestrator(
     private val readOnlyProvider: () -> Boolean = { false },
     /** When true purchases run against the mock store instead of Play Billing. */
     private val developmentMode: Boolean = false,
-    private val onPersonRefresh: suspend () -> Unit = {},
+    /**
+     * Refreshes the person after Voidhash accepted a purchase, and returns the reads it made, or
+     * `null` when it made none.
+     */
+    private val onPersonRefresh: suspend () -> PersonRefreshes? = { null },
     /** Durable receipt store; a receipt is recorded here before it is ever sent. */
     private val outbox: TransactionOutbox? = null,
     private val onWarning: (String) -> Unit = {},
@@ -423,12 +440,17 @@ internal class PurchaseOrchestrator(
      * and [PURCHASE_IDENTITY_KEY_PREFIX]. A replacement Play still rejects as a developer error fails
      * with `SUBSCRIPTION_REPLACEMENT_REFUSED`. A deferred replacement's purchase reports the replaced
      * product until the change takes effect, and so does its transaction.
+     *
+     * With [refusesSecondSubscription], as for a purchase started from a flow, a subscription is not
+     * bought next to another one that is purchased, renewing and not suspended: see
+     * [requireNoOtherSubscription].
      */
     internal suspend fun purchase(
         product: VoidhashProduct,
         schema: RuntimeSchema,
         options: VoidhashPurchaseOptions = VoidhashPurchaseOptions(),
         paywallContext: PurchasePaywallContext? = null,
+        refusesSecondSubscription: Boolean = false,
     ): VoidhashPurchaseResult {
         if (options.quantity != 1) {
             throw VoidhashException(
@@ -444,6 +466,7 @@ internal class PurchaseOrchestrator(
                 "Google Play returned no base plan to buy for \"${product.slug}\"",
             )
         }
+        if (refusesSecondSubscription && options.replacing == null) requireNoOtherSubscription(product)
         val sheetProductIds = listOfNotNull(product.storeProductId, options.replacing?.product?.storeProductId).distinct()
         sheetProductIds.forEach { openSheets.merge(it, 1, Int::plus) }
         val bought = try {
@@ -588,6 +611,42 @@ internal class PurchaseOrchestrator(
             "The Google Play account does not own the subscription \"${replaced.slug}\" this purchase was to replace",
         )
         return ReplacedPurchase(owned.purchaseToken, owned.obfuscatedAccountId?.takeIf { it.isNotEmpty() })
+    }
+
+    /**
+     * Throws `SUBSCRIPTION_ALREADY_ACTIVE` before anything is launched when [product] is a
+     * subscription and the signed-in Google Play account owns a purchased, renewing and not
+     * suspended subscription to another Play subscription product in this app: without a
+     * replacement Play would bill both. One in its grace period is still renewing and blocks. One
+     * the person cancelled, or a prepaid plan, stays owned until its period ends but renews no more,
+     * so it bills nothing more and does not block; nor does one on account hold or paused, which
+     * Play lists as renewing but suspended: it gives no access and is not billed. A pending purchase
+     * is not paid yet and does not block either. Another base plan or offer of the same subscription is left
+     * to Play, which answers `ITEM_ALREADY_OWNED`. A store that cannot be read fails with
+     * `STORE_UNAVAILABLE` rather than opening the sheet without knowing. One-time products, and
+     * the development store, are not checked.
+     */
+    private suspend fun requireNoOtherSubscription(product: VoidhashProduct) {
+        if (product.type != VoidhashProductType.SUBSCRIPTION || developmentMode) return
+        val owned = try {
+            billing.getAvailableItemsByType(BillingProductType.SUBS)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: VoidhashException) {
+            throw error
+        } catch (error: Exception) {
+            throw VoidhashException("STORE_UNAVAILABLE", "Could not read purchases from Google Play", error)
+        }
+        val other = owned.firstOrNull { purchase ->
+            product.storeProductId !in purchase.ids && purchase.isAutoRenewing == true && !purchase.isSuspended &&
+                mapBillingPurchaseToTransaction(purchase).purchaseState == "purchased"
+        } ?: return
+        throw VoidhashException(
+            "SUBSCRIPTION_ALREADY_ACTIVE",
+            "The Google Play account already has a renewing subscription (${other.ids.joinToString()}); buying " +
+                "\"${product.slug}\" would add a second one that Play bills too. The app has to replace it with " +
+                "purchase(..., replacing = ...)",
+        )
     }
 
     /**
@@ -935,13 +994,16 @@ internal class PurchaseOrchestrator(
      *
      * In development mode the simulated purchases Voidhash has not recorded yet are sent first,
      * each for the person who made it; one still waiting afterwards fails the restore.
+     *
+     * Returns how many purchases Voidhash accepted from the restore and the person reads that
+     * followed it; a call that waited for a restore already running returns that one's.
      */
     @JvmOverloads
     suspend fun restorePurchases(
         schema: RuntimeSchema,
         deferStoreFinalization: Boolean = false,
         distinctId: String = identityStore.getDistinctId(),
-    ) {
+    ): RestoreOutcome {
         val owned = ownedTransactions()
         val listed = stageOwned(owned, schema, deferStoreFinalization, distinctId)
         val finished = awaitScan("restore:$distinctId", listed) {
@@ -949,27 +1011,30 @@ internal class PurchaseOrchestrator(
                 // Simulated purchases go to the person who made them, as a purchase does; one
                 // still waiting fails the restore as a deferred receipt does.
                 val development = if (developmentMode) deliverPendingDevelopmentPurchases() else null
-                deliverOwned(owned, schema, deferStoreFinalization, distinctId)
-                refreshPerson("a restore")
+                val submitted = deliverOwned(owned, schema, deferStoreFinalization, distinctId)
+                val refreshes = refreshPerson("a restore")
                 if (development?.waiting == true) {
                     throw VoidhashException(
                         "RECONCILE_TRANSACTIONS_FAILED",
                         "Voidhash has not recorded every simulated purchase yet; they stay queued",
                     )
                 }
+                RestoreOutcome(submitted + (development?.recorded ?: 0), refreshes)
             }
-        }
-        if (!finished) {
-            throw VoidhashException(
-                "RECONCILE_TRANSACTIONS_FAILED",
-                "Voidhash did not answer the restore within ${PURCHASE_WAIT_MS / 1000} s; it carries on, and " +
-                    "the receipts it queues are delivered once Voidhash can be reached",
-            )
-        }
+        } ?: throw VoidhashException(
+            "RECONCILE_TRANSACTIONS_FAILED",
+            "Voidhash did not answer the restore within ${PURCHASE_WAIT_MS / 1000} s; it carries on, and " +
+                "the receipts it queues are delivered once Voidhash can be reached",
+        )
+        // Only restores run under a restore's key.
+        return finished as? RestoreOutcome ?: RestoreOutcome(submitted = 0, refreshes = null)
     }
 
-    /** A scan [awaitScan] started, the receipts it delivers, and how many callers wait for it. */
-    private class RunningScan(val work: Deferred<Unit>, val keys: Set<String>, val waiting: AtomicInteger)
+    /**
+     * A scan [awaitScan] started, the receipts it delivers, and how many callers wait for it. Its
+     * work answers what the scan returned: a [RestoreOutcome] for a restore, [Unit] otherwise.
+     */
+    private class RunningScan(val work: Deferred<Any>, val keys: Set<String>, val waiting: AtomicInteger)
 
     /** The scans that may still run, by key. */
     private val scans = HashMap<String, RunningScan>()
@@ -982,15 +1047,13 @@ internal class PurchaseOrchestrator(
      * waits for that one instead of starting another behind it, as long as that scan delivers
      * every receipt of [listed], what this call's own caller listed. One that lists a receipt the
      * running scan does not know, a purchase made since, runs its own delivery once that scan is
-     * done, so no call answers for a receipt nobody delivered. Returns whether the scan finished;
-     * its failure is thrown. Without a live scope the scan runs on the caller.
+     * done, so no call answers for a receipt nobody delivered. Returns what the scan returned,
+     * `null` when it did not finish in time; its failure is thrown. Without a live scope the scan
+     * runs on the caller.
      */
-    private suspend fun awaitScan(key: String, listed: Set<String>, scan: suspend () -> Unit): Boolean {
+    private suspend fun awaitScan(key: String, listed: Set<String>, scan: suspend () -> Any): Any? {
         val scope = syncScope
-        if (scope == null || !scope.isActive) {
-            scan()
-            return true
-        }
+        if (scope == null || !scope.isActive) return scan()
         val running = synchronized(scans) {
             val current = scans[key]?.takeUnless { it.work.isCompleted }
             current?.takeIf { it.keys.containsAll(listed) }?.also { it.waiting.incrementAndGet() } ?: run {
@@ -1015,7 +1078,7 @@ internal class PurchaseOrchestrator(
         running.work.invokeOnCompletion { synchronized(scans) { if (scans[key] === running) scans.remove(key) } }
         running.work.start()
         try {
-            return running.work.awaitWithin(PURCHASE_WAIT_MS) != null
+            return running.work.awaitWithin(PURCHASE_WAIT_MS)
         } finally {
             running.waiting.decrementAndGet()
         }
@@ -1061,6 +1124,7 @@ internal class PurchaseOrchestrator(
             if (developmentMode) deliverPendingDevelopmentPurchases()
             deliverOwned(owned, schema, deferStoreFinalization)
             refreshPerson("a sync")
+            Unit
         }
     }
 
@@ -1192,13 +1256,18 @@ internal class PurchaseOrchestrator(
             }
             ?: identityStore.getDistinctId()
 
-    /** Syncs and finishes [owned], what [ownedTransactions] listed; see [reconcileObservedTransactions]. */
+    /**
+     * Syncs and finishes [owned], what [ownedTransactions] listed; see
+     * [reconcileObservedTransactions]. Returns how many of them a restore for [restoreDistinctId]
+     * sent and Voidhash accepted; any it did not accept fail the restore.
+     */
     private suspend fun deliverOwned(
         owned: Collection<StoreTransaction>,
         schema: RuntimeSchema,
         deferStoreFinalization: Boolean,
         restoreDistinctId: String? = null,
-    ) {
+    ): Int {
+        var restored = 0
         val failures = mutableListOf<String>()
         val handled = mutableListOf<Pair<StoreTransaction, Boolean>>()
         for (transaction in owned) {
@@ -1219,7 +1288,7 @@ internal class PurchaseOrchestrator(
                     restoring = restoreDistinctId != null,
                     deferStoreFinalization = deferStoreFinalization,
                 )
-                if (restoreDistinctId != null && !accepted) failures.add(transaction.transactionId)
+                if (restoreDistinctId != null) if (accepted) restored += 1 else failures.add(transaction.transactionId)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Throwable) {
@@ -1236,6 +1305,7 @@ internal class PurchaseOrchestrator(
                 "Failed to restore ${failures.size} transactions",
             )
         }
+        return restored
     }
 
     /**
@@ -1801,19 +1871,19 @@ internal class PurchaseOrchestrator(
     }
 
     /**
-     * Refreshes the person snapshot after a synced transaction. A refresh is a
-     * read-side convenience: a network blip must not fail a purchase the store
-     * and the backend have already accepted.
+     * Refreshes the person snapshot after a synced transaction, returning the reads it made;
+     * `null` when it failed. A refresh is a read-side convenience: a network blip must not fail a
+     * purchase the store and the backend have already accepted.
      */
-    private suspend fun refreshPerson(context: String) {
+    private suspend fun refreshPerson(context: String): PersonRefreshes? =
         try {
             onPersonRefresh()
         } catch (error: CancellationException) {
             throw error
         } catch (error: Throwable) {
             onWarning("Failed to refresh the person after $context: ${error.message}")
+            null
         }
-    }
 
     /** [finalizeWithStore], returning why the store refused or failed the finish; `null` once finished. */
     private suspend fun finishFailureOf(

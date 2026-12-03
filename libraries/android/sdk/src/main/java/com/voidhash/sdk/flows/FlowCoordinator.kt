@@ -10,6 +10,8 @@ import com.voidhash.sdk.FlowFailure
 import com.voidhash.sdk.FlowPermissionResult
 import com.voidhash.sdk.FlowPermissionStatus
 import com.voidhash.sdk.FlowResult
+import com.voidhash.sdk.PersonRefresh
+import com.voidhash.sdk.RestoreOutcome
 import com.voidhash.sdk.VoidhashException
 import com.voidhash.sdk.api.FlowPackageReference
 import com.voidhash.sdk.api.PaywallAnswer
@@ -76,8 +78,12 @@ internal interface FlowHost {
         if (offerId == null) purchase(product) else purchase(product, offerId)
     }
 
-    /** Restores the user's purchases. Throws when the restore fails. */
-    suspend fun restorePurchases()
+    /**
+     * Restores the user's purchases and returns what the restore did: how many purchases Voidhash
+     * accepted from it, and the person reads after it. Throws when the restore fails or does not
+     * run, as for a disabled client.
+     */
+    suspend fun restorePurchases(): RestoreOutcome
 
     /**
      * Captures an analytics event: one the flow tracked, or one the coordinator reports about a
@@ -116,6 +122,9 @@ internal interface FlowHost {
 
 private const val ACTION_BUSY_MESSAGE = "Another paywall action is already running"
 
+/** The code a restore that found no active entitlement answers the flow with, in its message. */
+private const val NOTHING_TO_RESTORE = "NOTHING_TO_RESTORE"
+
 /**
  * How long a flow waits for the activity that replaces one destroyed for a configuration change.
  * Android creates and starts it right after the destroy; a flow that still waits by then has no
@@ -145,7 +154,9 @@ private const val LOADING_HANDOVER_MS = 1_500L
  * `restore` calls [FlowHost] exactly once while no other one is running (a second one is
  * answered `ACTION_BUSY`), reports its progress to the flow as `status` messages and a
  * `response`, and ends the flow on success; a failed or cancelled purchase leaves the flow on
- * screen so the user can try again. Actions needing a [FlowCapability] the app did not grant are
+ * screen so the user can try again, and so does a restore that found no active entitlement,
+ * answered as failed with `NOTHING_TO_RESTORE` (see [runRestore]). A flow that sells products is
+ * shown only once the store has a price for each of them. Actions needing a [FlowCapability] the app did not grant are
  * refused with a warning. The variables a flow reports are saved per paywall and restored when
  * it is presented again, until the flow finishes or a purchase from it succeeds.
  *
@@ -493,7 +504,9 @@ internal class FlowCoordinator(
      * A flow that cannot be shown, or fails while it is on screen, throws a [FlowException]. One
      * that is not handed to the renderer within [FLOW_PRESENTATION_DEADLINE_MS] of this call is
      * not shown and throws [FlowFailure.UNAVAILABLE]; the download finishes on its own here too.
-     * Once on screen, a flow has no deadline.
+     * The deadline includes reading the products the flow sells from the store; a flow whose
+     * products the store cannot be read for, or has no price for, throws
+     * [FlowFailure.PRODUCTS_UNAVAILABLE]. Once on screen, a flow has no deadline.
      */
     suspend fun present(
         activity: Activity,
@@ -571,38 +584,77 @@ internal class FlowCoordinator(
                 abiVersion = reference.abiVersion,
             )
         }
+        // The products the flow sells, read alongside the package: a flow that sells any is shown
+        // only once the store has a price for each. On the coordinator's scope like the download.
+        val productLookup: Deferred<Result<List<VoidhashProduct>>>? = if (reference.productIds.isEmpty()) {
+            null
+        } else {
+            scope.async {
+                try {
+                    Result.success(host.products())
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Throwable) {
+                    Result.failure(error)
+                }
+            }
+        }
         // On the coordinator's scope, so a dismissal or the deadline ends the wait and not the download.
         val download = scope.async {
             if (bundled != null) FlowPackageLoad.Loaded(bundled, fromCache = true) else loadPackage(location, reference, answer.withdrawnPackages)
         }
-        val loaded = presentation.unlessEnded {
-            try {
-                download.await()
-            } catch (error: CancellationException) {
-                // The coordinator's scope went away under a caller that is still there.
-                currentCoroutineContext().ensureActive()
-                null
+        // A presentation that ends or fails before it has its products leaves no lookup running.
+        val (bytes, products) = try {
+            val loaded = presentation.unlessEnded {
+                try {
+                    download.await()
+                } catch (error: CancellationException) {
+                    // The coordinator's scope went away under a caller that is still there.
+                    currentCoroutineContext().ensureActive()
+                    null
+                }
+            } ?: return presentation.endedUnshown()
+            val bytes = when (val load = loaded.value) {
+                is FlowPackageLoad.Loaded -> load.bytes.also {
+                    if (bundled == null) report.packageSource = if (load.fromCache) "cache" else "network"
+                }
+                is FlowPackageLoad.Failed -> {
+                    report.failed(
+                        when (load.failure) {
+                            FlowPackageFailure.DOWNLOAD -> FlowLoadFailure.PACKAGE_DOWNLOAD_FAILED
+                            FlowPackageFailure.INTEGRITY -> FlowLoadFailure.PACKAGE_INTEGRITY_FAILED
+                            FlowPackageFailure.WITHDRAWN -> FlowLoadFailure.OTHER
+                        },
+                    )
+                    throw FlowException(FlowFailure.UNAVAILABLE, "The flow for \"$location\" could not be downloaded")
+                }
+                // The client was shut down or replaced under the download: the app gave it up.
+                null -> {
+                    report.cancelledByApp()
+                    throw FlowException(FlowFailure.UNAVAILABLE, "The flow for \"$location\" could not be downloaded")
+                }
             }
-        } ?: return presentation.endedUnshown()
-        val bytes = when (val load = loaded.value) {
-            is FlowPackageLoad.Loaded -> load.bytes.also {
-                if (bundled == null) report.packageSource = if (load.fromCache) "cache" else "network"
+            val products = if (productLookup == null) {
+                emptyList()
+            } else {
+                val looked = presentation.unlessEnded {
+                    try {
+                        productLookup.await()
+                    } catch (error: CancellationException) {
+                        // The coordinator's scope went away under a caller that is still there.
+                        currentCoroutineContext().ensureActive()
+                        null
+                    }
+                } ?: return presentation.endedUnshown()
+                val lookup = looked.value ?: run {
+                    report.cancelledByApp()
+                    throw FlowException(FlowFailure.UNAVAILABLE, "The products of the flow for \"$location\" could not be read")
+                }
+                requireFlowProducts(location, reference, lookup, report)
             }
-            is FlowPackageLoad.Failed -> {
-                report.failed(
-                    when (load.failure) {
-                        FlowPackageFailure.DOWNLOAD -> FlowLoadFailure.PACKAGE_DOWNLOAD_FAILED
-                        FlowPackageFailure.INTEGRITY -> FlowLoadFailure.PACKAGE_INTEGRITY_FAILED
-                        FlowPackageFailure.WITHDRAWN -> FlowLoadFailure.OTHER
-                    },
-                )
-                throw FlowException(FlowFailure.UNAVAILABLE, "The flow for \"$location\" could not be downloaded")
-            }
-            // The client was shut down or replaced under the download: the app gave it up.
-            null -> {
-                report.cancelledByApp()
-                throw FlowException(FlowFailure.UNAVAILABLE, "The flow for \"$location\" could not be downloaded")
-            }
+            bytes to products
+        } finally {
+            productLookup?.cancel()
         }
         // In module mode, the runtime module the release needs; bounded by the renderer.
         val prepared = presentation.unlessEnded {
@@ -644,6 +696,7 @@ internal class FlowCoordinator(
                     input = flowInput,
                     actions = actions,
                     report = report,
+                    products = products,
                 ).also { presented -> if (show(presented, bytes, presentation)) presented.configureFirst() }
             }
         }
@@ -653,6 +706,37 @@ internal class FlowCoordinator(
             flow.dismiss(FlowEnding.APP)
             throw error
         }
+    }
+
+    /**
+     * The store products of a flow that sells [reference]'s products, from [lookup]: a flow is
+     * shown only when the store has a price for each one it sells. A lookup that failed, or that
+     * lacks any of them, fails the presentation with [FlowFailure.PRODUCTS_UNAVAILABLE], reported
+     * as [FlowLoadFailure.PRODUCTS_UNAVAILABLE].
+     */
+    private fun requireFlowProducts(
+        location: String,
+        reference: FlowPackageReference,
+        lookup: Result<List<VoidhashProduct>>,
+        report: FlowPresentationReport,
+    ): List<VoidhashProduct> {
+        val products = lookup.getOrElse { error ->
+            onWarning("Failed to resolve paywall products: ${error.message}")
+            report.failed(FlowLoadFailure.PRODUCTS_UNAVAILABLE)
+            throw FlowException(
+                FlowFailure.PRODUCTS_UNAVAILABLE,
+                "The flow for \"$location\" was not shown: its products could not be read from the store: ${error.message}",
+            )
+        }
+        val missing = reference.productIds.filter { findFlowProduct(products, it) == null }
+        if (missing.isEmpty()) return products
+        missing.forEach { onWarning("Paywall product not available in the store: $it") }
+        report.failed(FlowLoadFailure.PRODUCTS_UNAVAILABLE)
+        throw FlowException(
+            FlowFailure.PRODUCTS_UNAVAILABLE,
+            "The flow for \"$location\" was not shown: the store has no price for " +
+                missing.joinToString { "\"$it\"" },
+        )
     }
 
     /** Whether the renderer draws the release whose package [reference] describes. */
@@ -736,25 +820,16 @@ internal class FlowCoordinator(
      * Configures the flow's runtime: its products and the state saved for it by now. The first
      * call is the presentation's own; each later one answers the `ready` of a runtime the renderer
      * created anew, after its surface or its activity went away, which starts from what the one
-     * before it saved. The store is asked for the products once per presentation, and again after
-     * a purchase or restore in a flow that goes on ([refreshProducts]).
+     * before it saved. The products are the ones read before the flow was shown, or read again
+     * after a purchase or restore in a flow that goes on ([refreshProducts]).
      */
     private suspend fun configure(flow: PresentedFlow, requestId: String?, later: Boolean = false) {
-        // A store failure must not leave the flow unconfigured; it still gets its saved state.
-        val products = flow.products ?: try {
-            host.products().also { flow.products = it }
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Throwable) {
-            onWarning("Failed to resolve paywall products: ${error.message}")
-            emptyList()
-        }
+        val products = flow.products
         val state = guard("load the flow state") { host.loadState(flow.stateKey) }
         val permissions = permissionStatuses(flow.activity)
 
         // With `updateInput`, so a change of inputs is either part of this or posted after it.
         synchronized(flow) {
-            val skipped = mutableSetOf<String>()
             val config = buildFlowRuntimeConfig(
                 productIds = flow.reference.productIds,
                 products = products,
@@ -766,14 +841,8 @@ internal class FlowCoordinator(
                 place = if (later) flow.place?.json else null,
                 restoresPlace = true,
                 permissions = permissions,
-                onSkippedProduct = { reference ->
-                    skipped.add(reference)
-                    onWarning("Paywall product not available in the store: $reference")
-                },
+                onSkippedProduct = { reference -> onWarning("Paywall product not available in the store: $reference") },
             )
-            // Shown without any of the products it offers: the store failed, or has none of them.
-            val productIds = flow.reference.productIds
-            if (productIds.isNotEmpty() && skipped.containsAll(productIds)) flow.report.productsUnavailable = true
             flow.permissions = permissions
             flow.configureWith(FlowEnvelope.configureMessage(config, requestId), replay = later)
         }
@@ -1072,10 +1141,24 @@ internal class FlowCoordinator(
         flow.end(Result.success(FlowResult(FlowResult.PURCHASED, flow.output, product.slug)), FlowEnding.PURCHASE)
     }
 
+    /**
+     * Restores, and ends the flow or tells it the restore went through once the person holds an
+     * active entitlement grant. A restore that found no access is no success to the end user: the
+     * flow stays and hears it failed with `NOTHING_TO_RESTORE`, but only on evidence (see
+     * [restoredAccess]); a restore that did not run, or after which the person could not be
+     * read, fails as a failed restore does.
+     */
     private suspend fun runRestore(flow: PresentedFlow, envelope: FlowInboundEnvelope) {
         flow.status(FlowEnvelope.statusMessage("restoring", envelope.requestId))
 
-        host.restorePurchases()
+        val restore = host.restorePurchases()
+        val restored = restoredAccess(flow, restore) ?: return
+        if (!restored) {
+            val message = "$NOTHING_TO_RESTORE: The restore found no purchase that grants access"
+            flow.status(FlowEnvelope.statusMessage("failed", envelope.requestId, error = message))
+            flow.post(FlowEnvelope.errorResponse("restore", "ACTION_FAILED", message, envelope.requestId))
+            return
+        }
 
         val endsFlow = endsFlow(flow, envelope)
         if (!endsFlow) refreshProducts(flow)
@@ -1083,6 +1166,59 @@ internal class FlowCoordinator(
         flow.post(FlowEnvelope.successResponse("restore", envelope.requestId))
         if (!endsFlow) return
         flow.end(Result.success(FlowResult(FlowResult.RESTORED, flow.output)), FlowEnding.RESTORE)
+    }
+
+    /**
+     * Whether the person holds an active entitlement grant after [restore]; `null` when the flow
+     * ended before that was known, and is not answered.
+     *
+     * The first read is the one the restore made. A restore that sent Voidhash no purchase has
+     * nothing more to wait for. One that sent purchases Voidhash accepted may see the grant a
+     * moment later: the follow-up reads after a purchase are waited for, while the flow shows its
+     * restoring state, until one shows a grant. The wait ends with the flow. Throws when the
+     * person could not be read, by the restore or by the last follow-up: then nothing says there
+     * was nothing to restore. A backend that answers it has no person says the user has no access,
+     * as a person without a grant does.
+     */
+    private suspend fun restoredAccess(flow: PresentedFlow, restore: RestoreOutcome): Boolean? {
+        val refreshes = restore.refreshes
+        if (holdsGrant(refreshes?.now)) return true
+        if (restore.submitted == 0 || refreshes == null || refreshes.later.isEmpty()) return false
+        val wait = flow.handlers.async {
+            for ((index, later) in refreshes.later.withIndex()) {
+                val read = try {
+                    later.await()
+                } catch (error: CancellationException) {
+                    // The client's scope went away under a flow that is still there.
+                    currentCoroutineContext().ensureActive()
+                    null
+                }
+                // A follow-up that failed leaves the next one to answer.
+                if (index < refreshes.later.lastIndex && read?.person == null) continue
+                if (holdsGrant(read)) return@async true
+            }
+            false
+        }
+        return try {
+            wait.await()
+        } catch (error: CancellationException) {
+            // The flow ended while waiting.
+            currentCoroutineContext().ensureActive()
+            null
+        }
+    }
+
+    /**
+     * Whether [read], the backend's answer about the person, shows an active entitlement grant;
+     * no person is no grant. Throws when there is no answer: a restore cannot be told to have
+     * found nothing.
+     */
+    private fun holdsGrant(read: PersonRefresh?): Boolean {
+        read ?: throw VoidhashException(
+            "NETWORK_ERROR",
+            "The restore went through, but Voidhash could not be asked whether it gave access",
+        )
+        return read.person?.entitlementGrants.orEmpty().any { it.isActive }
     }
 
     /**
@@ -1095,7 +1231,10 @@ internal class FlowCoordinator(
      * hears the result with the products as they are now unless Play is slow; products that come
      * later are sent when they come. A refresh of an earlier purchase or restore still running is
      * cancelled: what it read may be older. The refresh ends with the flow, and a store that fails
-     * sends nothing: the flow keeps the products it had.
+     * sends nothing: the flow keeps the products it had. So does a store that answers without some
+     * of the products the flow sells, as after a transient error: each product the flow has is
+     * replaced by the one read again when there is one ([mergeProducts]), so a runtime configured
+     * later never loses a price.
      */
     private suspend fun refreshProducts(flow: PresentedFlow) {
         flow.productRefresh?.cancel()
@@ -1109,12 +1248,28 @@ internal class FlowCoordinator(
                 return@launch
             }
             currentCoroutineContext().ensureActive()
-            flow.products = products
-            val refreshed = buildFlowRuntimeConfig(flow.reference.productIds, products, locale).products
+            if (flow.reference.productIds.none { findFlowProduct(products, it) != null }) {
+                onWarning("The flow keeps the products it had: none of them were read again after a purchase or restore")
+                return@launch
+            }
+            val merged = mergeProducts(flow.products, products)
+            flow.products = merged
+            val refreshed = buildFlowRuntimeConfig(flow.reference.productIds, merged, locale).products
             if (refreshed.isNotEmpty()) flow.post(FlowEnvelope.productsMessage(refreshed))
         }
         flow.productRefresh = refresh
         withTimeoutOrNull(PRODUCT_REFRESH_WAIT_MS) { refresh.join() }
+    }
+
+    /**
+     * The products [current] with each one [refreshed] has again replaced by it, by slug, followed
+     * by the products only [refreshed] has: what was read again wins, and nothing the flow had is
+     * lost to a store that answered without it.
+     */
+    private fun mergeProducts(current: List<VoidhashProduct>, refreshed: List<VoidhashProduct>): List<VoidhashProduct> {
+        val bySlug = refreshed.associateBy { it.slug }
+        val known = current.mapTo(HashSet()) { it.slug }
+        return current.map { bySlug[it.slug] ?: it } + refreshed.filter { it.slug !in known }
     }
 
     /**
@@ -1192,6 +1347,7 @@ internal class FlowCoordinator(
         val actions: Map<String, FlowActionHandler>,
         /** What the presentation reports to analytics; it outlives a recreated activity. */
         val report: FlowPresentationReport,
+        products: List<VoidhashProduct>,
     ) : Application.ActivityLifecycleCallbacks {
         val result = CompletableDeferred<FlowResult>()
 
@@ -1225,11 +1381,11 @@ internal class FlowCoordinator(
         val imageSha256: Map<String, String> by lazy { FlowPackageImages.of(bytes).sha256 }
 
         /**
-         * The store products the flow was configured with, or read again after a purchase or
-         * restore since; `null` until the store answered.
+         * The store products the flow is configured with: read before it was shown, or read again
+         * after a purchase or restore since. Empty for a flow that sells none.
          */
         @Volatile
-        var products: List<VoidhashProduct>? = null
+        var products: List<VoidhashProduct> = products
 
         /**
          * The permission statuses the flow was last told, by name: read for each `configure`,
@@ -1353,10 +1509,9 @@ internal class FlowCoordinator(
          * The `configure` of a runtime shown again after a recreation, built at once from what
          * this presentation knows (the store's products, the variables and the place last
          * reported), so the runtime shows the place in its first frame and its screens do not
-         * slide in; `null` when the products or the variables are not known yet.
+         * slide in; `null` when the variables are not known yet.
          */
         private fun configurationAgain(): String? {
-            val products = products ?: return null
             val variables = variables ?: return null
             return synchronized(this) {
                 val config = buildFlowRuntimeConfig(

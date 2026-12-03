@@ -245,6 +245,13 @@ enum class FlowFailure {
 
     /** The flow could not be shown, or failed while it was on screen. */
     PRESENTATION_FAILED,
+
+    /**
+     * The flow sells products Google Play has no price for: the store could not be read, or it
+     * did not return one of them (the message names those). Nothing was shown. A flow that sells
+     * no products never fails for this.
+     */
+    PRODUCTS_UNAVAILABLE,
 }
 
 /**

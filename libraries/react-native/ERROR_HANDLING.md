@@ -47,6 +47,9 @@ carrying one of these codes:
 - `FLOW_RENDERER_MISSING`: The build does not include the flow renderer (config plugin option
   `renderer: true`).
 - `FLOW_UNSUPPORTED_PACKAGE`: The paywall was published in a format this SDK version cannot draw.
+- `FLOW_PRODUCTS_UNAVAILABLE`: The paywall sells a product the store returned no price for, or the
+  store's products could not be read (in development mode, a product the simulated store does not
+  sell); nothing was shown. A flow that sells nothing is not affected.
 - `FLOW_PRESENTATION_FAILED`: There was nothing to present from, or the renderer failed.
 - `FLOW_DISABLED`: The client was created with `enabled: false`.
 
@@ -133,6 +136,25 @@ and are shared by the iOS and Android SDKs where both platforms have the failure
   SDK cannot always tell whether the user completed the purchase first; if they did, it finds the
   purchase on its next check of the store and syncs and finishes it like any other.
 - `BILLING_ERROR`: Any other failure Google Play reported
+
+### Inside a paywall
+
+A purchase or restore started from a paywall shows its failure on the paywall, which stays open;
+`presentFlow()` keeps waiting and the app receives no error. Two refusals happen only there, never
+from `purchase()` or `restorePurchases()`:
+
+- Android: a subscription purchase while the Google Play account has an active, renewing
+  subscription to another product of the app. Nothing was bought, and the paywall tells the person
+  they already have an active subscription. `purchase()` with `replacing` is how the app switches
+  plans. A cancelled subscription that no longer renews doesn't block a purchase.
+- A restore that finds nothing to restore: the store had no purchase, or Voidhash accepted what was
+  restored and the person still has no active access. The paywall tells the person no purchases
+  were found. A restore whose result could not be read is an ordinary failed restore, and one whose
+  access arrives a moment later ends the paywall as restored.
+
+A paywall's logic reads these as the reasons `subscription-already-active` and
+`nothing-to-restore`, beside `store-unavailable`, `already-owned`, `offer-unavailable`,
+`product-unavailable`, `in-progress`, `pending` and `other`.
 
 ## What is not an error
 

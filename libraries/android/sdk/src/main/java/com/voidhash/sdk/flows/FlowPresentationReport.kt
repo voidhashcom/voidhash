@@ -49,8 +49,7 @@ private val RUNTIME_VIEW_PROPERTIES = setOf("flow_screen_index", "flow_screen_na
 /**
  * Why a presentation failed before its view (`reason`). Android tells these apart; a flow
  * runtime failing and the renderer failing to draw both reach the SDK as the renderer's failure,
- * reported as [RENDER_FAILED], and a flow whose store products cannot be had is still shown,
- * its view carrying `productsUnavailable`.
+ * reported as [RENDER_FAILED].
  */
 internal enum class FlowLoadFailure(val wireName: String) {
     PACKAGE_DOWNLOAD_FAILED("package_download_failed"),
@@ -58,6 +57,9 @@ internal enum class FlowLoadFailure(val wireName: String) {
     PACKAGE_UNSUPPORTED("package_unsupported"),
     RUNTIME_DOWNLOAD_FAILED("runtime_download_failed"),
     RENDER_FAILED("render_failed"),
+
+    /** The store could not be read, or has no price for a product the flow sells. */
+    PRODUCTS_UNAVAILABLE("products_unavailable"),
     TIMEOUT("timeout"),
 
     /** Anything else, a package withdrawn with nothing to fall back to included. */
@@ -140,10 +142,6 @@ internal class FlowPresentationReport(
     @Volatile
     var packageSource: String? = null
 
-    /** Whether the flow was configured without its store products: the store failed, or had none of them. */
-    @Volatile
-    var productsUnavailable = false
-
     /** The presentation shows [answer]; until then it reports nothing. */
     @Synchronized
     fun show(answer: PaywallAnswer) {
@@ -164,7 +162,7 @@ internal class FlowPresentationReport(
         if (viewed || reportedFirst) return
         viewed = true
         val own = properties.filterKeys { it in RUNTIME_VIEW_PROPERTIES }
-        first(FLOW_VIEWED_EVENT, if (productsUnavailable) own + ("productsUnavailable" to true) else own)
+        first(FLOW_VIEWED_EVENT, own)
     }
 
     /** The presentation failed before its view. */

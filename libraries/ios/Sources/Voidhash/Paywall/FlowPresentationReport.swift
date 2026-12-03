@@ -96,9 +96,6 @@ final class FlowPresentationReport {
     var packageSource: String?
     /// Why loading failed, when it did.
     var loadFailure: LoadFailure?
-    /// Whether the flow was configured without its products: the lookup failed, or found none
-    /// of the products it shows.
-    var productsUnavailable = false
     private(set) var isViewed = false
     private var reportedFirst = false
     private var reportedEnding = false
@@ -164,11 +161,7 @@ final class FlowPresentationReport {
             return nil
         }
         isViewed = true
-        var properties = screen
-        if productsUnavailable {
-            properties["productsUnavailable"] = .bool(true)
-        }
-        return first(Self.viewedEvent, at: now, properties)
+        return first(Self.viewedEvent, at: now, screen)
     }
 
     /// The presentation failed before its first frame.

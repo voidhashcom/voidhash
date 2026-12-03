@@ -33,6 +33,10 @@ public enum FlowError: Error, Sendable, Equatable, CustomStringConvertible {
     /// There was nothing to present from, the renderer could not show the flow, or it could no
     /// longer draw a flow it was showing.
     case presentationFailed(String)
+    /// The store has no price for a product the flow sells, so the flow is not shown: `missing`
+    /// names the products it did not return, every one the flow sells when the lookup itself
+    /// failed, and `lookupError` describes that failure.
+    case productsUnavailable(missing: [String], lookupError: String?)
 
     public var description: String {
         switch self {
@@ -51,6 +55,12 @@ public enum FlowError: Error, Sendable, Equatable, CustomStringConvertible {
                 "FLOW_UNSUPPORTED_PACKAGE: the flow uses package format \(abiVersion), which this SDK build cannot read; report it with abiVersion \(abiVersion)"
         case .presentationFailed(let message):
             return "FLOW_PRESENTATION_FAILED: \(message)"
+        case .productsUnavailable(let missing, let lookupError?):
+            return
+                "FLOW_PRODUCTS_UNAVAILABLE: the products the flow sells (\(missing.joined(separator: ", "))) could not be looked up: \(lookupError)"
+        case .productsUnavailable(let missing, nil):
+            return
+                "FLOW_PRODUCTS_UNAVAILABLE: the store has no price for \(missing.joined(separator: ", "))"
         }
     }
 }
@@ -87,7 +97,9 @@ struct FlowHost: Sendable {
         @Sendable (
             VoidhashProduct, _ offerId: String?, _ paywallContext: SdkPurchasePaywallContext
         ) async throws -> VoidhashPurchaseResult
-    var restorePurchases: @Sendable () async throws -> Void
+    /// Restores the end user's purchases and reads the person from Voidhash after it; throws when
+    /// no restore ran or that read failed.
+    var restorePurchases: @Sendable () async throws -> FlowRestore
     /// Queues an analytics event: one the flow tracks, or one the coordinator reports about a
     /// presentation: `$paywall_viewed`, `$paywall_load_failed`, `$paywall_load_cancelled`,
     /// `$paywall_completed` and `$paywall_dismissed`.
@@ -113,7 +125,7 @@ struct FlowHost: Sendable {
         purchase:
             @escaping @Sendable (VoidhashProduct, String?, SdkPurchasePaywallContext) async throws
             -> VoidhashPurchaseResult,
-        restorePurchases: @escaping @Sendable () async throws -> Void,
+        restorePurchases: @escaping @Sendable () async throws -> FlowRestore,
         capture: @escaping @Sendable (String, [String: JSONValue]) async -> Void,
         screen: @escaping @Sendable (String, [String: JSONValue]) async -> Void,
         setAttribute: @escaping @Sendable (String, JSONValue) async throws -> Void,
@@ -142,10 +154,40 @@ struct FlowHost: Sendable {
     }
 }
 
+/// What a restore a flow started found, as Voidhash answered it.
+struct FlowRestore: Sendable {
+    /// The person Voidhash returned after the restore; `nil` when it has none.
+    let person: SdkPerson?
+    /// How many of the receipts Voidhash accepted can still grant access: those StoreKit counts
+    /// among the current entitlements, and simulated purchases in development mode. Expired or
+    /// refunded history is sent all the same but not counted. `0` when nothing restored can grant
+    /// access, so there is no grant to wait for.
+    let grantingReceipts: Int
+    /// Reads the person again on the follow-up schedule, for access that lands a moment after
+    /// its receipt was accepted, and returns the first holding an active grant or the last read.
+    /// Throws when the last read fails; cancelled with the flow.
+    let awaitGrant: @Sendable () async throws -> SdkPerson?
+
+    init(
+        person: SdkPerson?, grantingReceipts: Int,
+        awaitGrant: @escaping @Sendable () async throws -> SdkPerson?
+    ) {
+        self.person = person
+        self.grantingReceipts = grantingReceipts
+        self.awaitGrant = awaitGrant
+    }
+
+    /// Whether `person` holds an active entitlement grant.
+    static func grantsAccess(_ person: SdkPerson?) -> Bool {
+        return person?.entitlements.grants.contains(where: \.isActive) == true
+    }
+}
+
 /// Presents flows and answers every message they send.
 ///
-/// A flow asks for work by message: `ready` is answered with a `configure` envelope (products,
-/// granted capabilities, saved state), `purchase` and `restore` run through the host's single
+/// A flow that sells products is presented only once the store has returned every one of them:
+/// they are looked up while its package loads. A flow asks for work by message: `ready` is
+/// answered with a `configure` envelope (those products, granted capabilities, saved state), `purchase` and `restore` run through the host's single
 /// purchase and restore entry points and report their progress, and `finish`, `close`, a
 /// completed purchase or restore end the flow with a ``FlowResult``. An `appAction` runs the
 /// handler the presentation registered for it and is answered with its reply. Permissions,
@@ -199,6 +241,9 @@ actor FlowCoordinator {
         /// Key of the flow's saved state.
         let stateKey: String
         let productIds: [String]
+        /// The products the flow sells, as the store returned them before it was presented and
+        /// since read again after a purchase or restore.
+        var products: [VoidhashProduct]
         /// Paywalls end after a purchase or restore; onboarding flows continue.
         let shouldEndFlowOnPurchase: Bool
         /// The app's handlers by action name.
@@ -226,6 +271,9 @@ actor FlowCoordinator {
         /// Reads the store's products again after the last purchase or restore and sends them to
         /// the flow; cancelled by the next one and when the flow ends.
         var productRefresh: Task<Void, Never>?
+        /// Reads the person again after a restore whose access had not landed yet; cancelled
+        /// when the flow ends.
+        var grantWait: Task<SdkPerson?, any Error>?
         /// Feeds the flow's messages to the coordinator; finished when the session ends, which
         /// ends the task reading them.
         var messages: AsyncStream<String>.Continuation?
@@ -240,7 +288,7 @@ actor FlowCoordinator {
         init(
             id: Int, location: String, paywallId: String?, report: FlowPresentationReport,
             paywallContext: SdkPurchasePaywallContext, stateKey: String, productIds: [String],
-            shouldEndFlowOnPurchase: Bool, input: [String: FlowValue],
+            products: [VoidhashProduct], shouldEndFlowOnPurchase: Bool, input: [String: FlowValue],
             actions: [String: FlowActionHandler]
         ) {
             self.id = id
@@ -250,6 +298,7 @@ actor FlowCoordinator {
             self.paywallContext = paywallContext
             self.stateKey = stateKey
             self.productIds = productIds
+            self.products = products
             self.shouldEndFlowOnPurchase = shouldEndFlowOnPurchase
             self.input = input
             self.actions = actions
@@ -392,6 +441,10 @@ actor FlowCoordinator {
     ///   - actions: Handlers of the app actions the flow may call, by name. A handler runs on a
     ///     task that is cancelled when the flow ends. A call with no handler, and a handler
     ///     that throws, fail the call in the flow.
+    /// A flow that sells products is not shown unless the store returns every one of them: it
+    /// fails with ``FlowError/productsUnavailable(missing:lookupError:)``. The deadline includes
+    /// that lookup.
+    ///
     /// - Throws: ``FlowError`` when the flow could not be presented, or could no longer be
     ///   drawn while it was shown.
     func present(
@@ -724,6 +777,13 @@ actor FlowCoordinator {
             return .failure(error)
         }
 
+        // The products the flow sells are looked up while its package loads; a flow that sells
+        // none does not wait on the store.
+        let productIds = flowPackage.productIds
+        let productLookup =
+            productIds.isEmpty ? nil : Task { [host] in try await host.getProducts() }
+        defer { productLookup?.cancel() }
+
         let package: Data
         do {
             if let bundled {
@@ -748,6 +808,27 @@ actor FlowCoordinator {
             return .failure(.unavailable)
         }
 
+        var products: [VoidhashProduct] = []
+        if let productLookup {
+            switch await productLookup.result {
+            case .success(let found):
+                products = productIds.compactMap { FlowCoordinator.findProduct(found, id: $0) }
+                let missing = productIds.filter { FlowCoordinator.findProduct(found, id: $0) == nil }
+                if !missing.isEmpty {
+                    let error = FlowError.productsUnavailable(missing: missing, lookupError: nil)
+                    host.warn("Flow \"\(location)\" is not shown: \(error)")
+                    report.loadFailure = .productsUnavailable
+                    return .failure(error)
+                }
+            case .failure(let error):
+                let error = FlowError.productsUnavailable(
+                    missing: productIds, lookupError: describe(error))
+                host.warn("Flow \"\(location)\" is not shown: \(error)")
+                report.loadFailure = .productsUnavailable
+                return .failure(error)
+            }
+        }
+
         let paywallId = showing.paywallId ?? showing.paywall?.id
         let session = Session(
             id: id, location: location, paywallId: paywallId, report: report,
@@ -755,7 +836,7 @@ actor FlowCoordinator {
                 showingId: showing.id, placement: location, paywallId: paywallId,
                 paywallReleaseId: showing.paywallReleaseId ?? release.releaseId,
                 source: bundled == nil ? nil : "bundled"),
-            stateKey: paywallId ?? location, productIds: flowPackage.productIds,
+            stateKey: paywallId ?? location, productIds: productIds, products: products,
             shouldEndFlowOnPurchase: flowPackage.shouldEndFlowOnPurchase ?? true,
             input: request.input, actions: request.actions)
         return .success(Loaded(session: session, package: package, flowPackage: flowPackage))
@@ -852,6 +933,8 @@ actor FlowCoordinator {
             session.appActions = [:]
             session.productRefresh?.cancel()
             session.productRefresh = nil
+            session.grantWait?.cancel()
+            session.grantWait = nil
             stopWaitingForPermissions(session)
             session.permissionWatch?.cancel()
             session.permissionWatch = nil
@@ -944,8 +1027,8 @@ actor FlowCoordinator {
     /// Handles a message in the order the flow sent it, without letting a slow one hold up the
     /// messages behind it.
     ///
-    /// `ready` is answered on its own task, because the products it is answered with come from
-    /// the store, which can take as long as the network does. Purchases and restores run on
+    /// `ready` is answered on its own task, because the saved state and the permission statuses
+    /// it is answered with are read from the app, which can take its time. Purchases and restores run on
     /// their own task too, after the `configure` they depend on. So a `close` or a second action
     /// is answered while any of them is in progress.
     private func dispatch(sessionId: Int, rawMessage: String) async {
@@ -1091,29 +1174,13 @@ actor FlowCoordinator {
         return true
     }
 
-    /// Answers `ready` with the products the package references, the granted capabilities, the
-    /// app's inputs and the saved state. A failed product lookup still configures the flow,
-    /// without products, and its view says so.
+    /// Answers `ready` with the products the flow sells, as the store last returned them, the
+    /// granted capabilities, the app's inputs and the saved state. The store is not asked again.
     private func configure(_ session: Session, requestId: String?) async {
-        var products: [VoidhashProduct] = []
-        var lookupFailed = false
-        do {
-            products = try await host.getProducts()
-        } catch {
-            lookupFailed = true
-            host.warn(
-                "Configuring flow \"\(session.location)\" without products: \(describe(error))")
-        }
-        let referenced = session.productIds.compactMap { productId in
-            FlowCoordinator.findProduct(products, id: productId)
-        }
-        if lookupFailed || (!session.productIds.isEmpty && referenced.isEmpty) {
-            session.report.productsUnavailable = true
-        }
         let saved = await host.state.load(session.stateKey)
         session.permissionStatuses = await permissionStatuses()
         var configuration = FlowConfiguration.make(
-            products: referenced,
+            products: session.products,
             capabilities: host.capabilities,
             input: session.input,
             savedVariables: saved,
@@ -1385,7 +1452,9 @@ actor FlowCoordinator {
         } catch {
             let cancelled = (error as? VoidhashStoreError)?.code == "USER_CANCELLED"
             let message = describe(error)
-            if !cancelled {
+            // An empty restore is an outcome the flow shows, not a failure to warn the host of.
+            let nothingRestored = (error as? VoidhashStoreError) == Self.nothingToRestore
+            if !cancelled && !nothingRestored {
                 host.warn(
                     "Flow \"\(session.location)\" \(envelope.type.rawValue) failed: \(message)")
             }
@@ -1453,7 +1522,32 @@ actor FlowCoordinator {
     private func runRestore(_ session: Session, envelope: PaywallBridgeEnvelope) async throws {
         post(session, PaywallBridgeProtocol.statusMessage(.restoring, requestId: envelope.requestId))
 
-        try await host.restorePurchases()
+        // The flow hears that nothing was restored only on Voidhash's word: nothing the store had
+        // can still grant access, or what can still grants nothing once the follow-up reads are
+        // done. The flow stays on screen and hears it as a failed restore, whose message carries
+        // the code.
+        // A restore that did not run, or whose person could not be read, fails plainly.
+        let restore = try await host.restorePurchases()
+        if !FlowRestore.grantsAccess(restore.person) {
+            guard restore.grantingReceipts > 0 else {
+                throw Self.nothingToRestore
+            }
+            let wait = Task { try await restore.awaitGrant() }
+            session.grantWait = wait
+            let person = await withTaskCancellationHandler {
+                await wait.result
+            } onCancel: {
+                wait.cancel()
+            }
+            session.grantWait = nil
+            // A flow that ended while it waited is not answered.
+            guard active === session, session.result == nil else {
+                return
+            }
+            guard FlowRestore.grantsAccess(try person.get()) else {
+                throw Self.nothingToRestore
+            }
+        }
 
         let endsFlow = envelope.bool("endsFlow") ?? session.shouldEndFlowOnPurchase
         if !endsFlow {
@@ -1467,6 +1561,12 @@ actor FlowCoordinator {
         await end(session, outcome: FlowResult.restored, as: .restore)
     }
 
+    /// An empty restore, which the flow hears as
+    /// `NOTHING_TO_RESTORE: The restore found no purchase that grants access`, the same message on
+    /// every SDK.
+    private static let nothingToRestore = VoidhashStoreError(
+        code: "NOTHING_TO_RESTORE", message: "The restore found no purchase that grants access")
+
     /// Reads the store's products again for a flow that goes on after a purchase or restore that
     /// went through, which may have changed what the store says of them (an introductory offer
     /// the end user just took), and sends them in a `products` message.
@@ -1475,7 +1575,8 @@ actor FlowCoordinator {
     /// so the flow hears the result with the products as they are now unless the store is slow;
     /// products that come later are sent when they come. A refresh of an earlier purchase or
     /// restore still running is cancelled: what it read may be older. A store that fails sends
-    /// nothing, and the flow keeps the products it had.
+    /// nothing, and the flow keeps the products it had; a product the store leaves out keeps the
+    /// one the flow had.
     private func refreshProducts(_ session: Session) async {
         session.productRefresh?.cancel()
         // Whichever ends first, the refresh or the budget, lets the result through; a task group
@@ -1508,10 +1609,20 @@ actor FlowCoordinator {
             }
             return
         }
+        // Each product the store returned again replaces the one the flow had; one it left out,
+        // after a store error say, keeps the one the flow had, so it still has a price for every
+        // product it sells when it is configured again.
+        guard !Task.isCancelled,
+            session.productIds.contains(where: { FlowCoordinator.findProduct(products, id: $0) != nil })
+        else {
+            return
+        }
         let referenced = session.productIds.compactMap { productId in
             FlowCoordinator.findProduct(products, id: productId)
+                ?? FlowCoordinator.findProduct(session.products, id: productId)
         }
-        guard !Task.isCancelled, !referenced.isEmpty,
+        session.products = referenced
+        guard
             let message = PaywallBridgeProtocol.productsMessage(
                 FlowConfiguration.entries(for: referenced), warn: host.warn)
         else {

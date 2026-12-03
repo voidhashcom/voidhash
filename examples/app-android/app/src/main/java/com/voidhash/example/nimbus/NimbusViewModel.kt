@@ -419,7 +419,10 @@ class NimbusViewModel(private val client: VoidhashClient?) : ViewModel() {
                 // Nothing published yet, or nothing cached while offline.
                 FlowFailure.NOT_ASSIGNED, FlowFailure.UNAVAILABLE -> Unit
                 // The flow itself could not be shown: worth a line in the log.
-                FlowFailure.PRESENTATION_FAILED, FlowFailure.UNSUPPORTED_PACKAGE ->
+                FlowFailure.PRESENTATION_FAILED,
+                FlowFailure.UNSUPPORTED_PACKAGE,
+                FlowFailure.PRODUCTS_UNAVAILABLE,
+                ->
                     Log.w(TAG, "Flow for \"$FLOW_LOCATION\" failed: ${error.description}")
                 // Set-up problems a developer has to fix.
                 FlowFailure.RENDERER_MISSING, FlowFailure.DISABLED ->

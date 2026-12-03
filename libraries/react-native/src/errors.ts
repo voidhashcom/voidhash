@@ -28,6 +28,11 @@ export const VOIDHASH_ERROR_CODES = [
   "FLOW_UNAVAILABLE",
   "FLOW_RENDERER_MISSING",
   "FLOW_UNSUPPORTED_PACKAGE",
+  /**
+   * The paywall sells a product the store returned no price for, or the
+   * store's products could not be read; nothing was shown.
+   */
+  "FLOW_PRODUCTS_UNAVAILABLE",
   "FLOW_PRESENTATION_FAILED",
   "AUTHENTICATION_FAILED",
   "FAILED_TO_GET_PRODUCTS",

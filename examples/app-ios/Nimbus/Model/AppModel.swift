@@ -208,6 +208,11 @@ final class AppModel: ObservableObject {
                 "No paywall is available for “\(Nimbus.paywallLocation)”. "
                     + "Showing the app's own upgrade screen."
             )
+        } catch FlowError.productsUnavailable {
+            fallBackToUpgradeTab(
+                "The App Store has no price for a product this paywall sells. "
+                    + "Showing the app's own upgrade screen."
+            )
         } catch FlowError.unavailable {
             fallBackToUpgradeTab(
                 "Voidhash is unreachable and this paywall was never loaded on this device. "

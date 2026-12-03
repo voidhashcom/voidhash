@@ -215,7 +215,8 @@ internal const val LAST_SEEN_APP_RELEASE_CACHE_KEY = "voidhash:analytics:last-se
  */
 internal const val LAST_REPORTED_CRASH_CACHE_KEY = "voidhash:analytics:last-reported-crash"
 
-private data class PersonRefresh(val person: VoidhashPerson?)
+/** The backend's answer to a read of the person: [person], `null` when it has none. */
+internal data class PersonRefresh(val person: VoidhashPerson?)
 
 /**
  * Cached under `person:<id>` when the backend confirmed it has no person for that id, so an
@@ -719,9 +720,7 @@ class VoidhashClient internal constructor(
             purchaseForFlow(product, offerId, paywallContext)
         }
 
-        override suspend fun restorePurchases() {
-            this@VoidhashClient.restorePurchases()
-        }
+        override suspend fun restorePurchases(): RestoreOutcome = restoreForFlow()
 
         override fun capture(name: String, properties: Map<String, Any?>) {
             this@VoidhashClient.capture(name, properties)
@@ -1494,7 +1493,10 @@ class VoidhashClient internal constructor(
      * subscription or both are the same product, and with `SUBSCRIPTION_REPLACEMENT_REFUSED` when
      * Google Play rejects the replacement before its sheet opens. A subscription bought under another
      * identity, before the person signed in for one, can be replaced: the new purchase belongs to the
-     * identity that makes it. A purchase started from a flow cannot replace a subscription.
+     * identity that makes it. A purchase started from a flow never replaces a subscription, nor adds
+     * a second one: while the Google Play account has a purchased, renewing and not suspended (not on
+     * account hold or paused) subscription to another product, it fails with `SUBSCRIPTION_ALREADY_ACTIVE` before Play's sheet opens, and the app replaces it
+     * with this method and [VoidhashPurchaseOptions.replacing].
      *
      * Unavailable in observer mode, as set when the purchase starts: an observer
      * never owns a transaction, so it must never start one it would then be
@@ -1532,11 +1534,16 @@ class VoidhashClient internal constructor(
         }
     }
 
-    /** The single purchase entry point shared by [purchase] and flows; call within [withPurchaseInFlight]. */
+    /**
+     * The single purchase entry point shared by [purchase] and flows; call within
+     * [withPurchaseInFlight]. [fromFlow] refuses a subscription next to another one the Play
+     * account has (see [PurchaseOrchestrator.purchase]).
+     */
     private suspend fun purchaseProduct(
         product: VoidhashProduct,
         options: VoidhashPurchaseOptions,
         paywallContext: PurchasePaywallContext? = null,
+        fromFlow: Boolean = false,
     ): VoidhashPurchaseResult {
         if (untilUnlock != null) throw deviceLocked("start a purchase")
         if (!enabled) return VoidhashPurchaseResult.Disabled
@@ -1548,19 +1555,21 @@ class VoidhashClient internal constructor(
             )
         }
         val schema = requireSchema()
-        return orchestrator.purchase(product, schema, options, paywallContext)
+        return orchestrator.purchase(product, schema, options, paywallContext, refusesSecondSubscription = fromFlow)
     }
 
     /**
      * Buys [product] for a flow, with the offer [offerId] the flow names or else the automatic one.
      * A flow knows only success and failure, so anything but a purchase throws: `USER_CANCELLED`,
-     * `PURCHASE_PENDING`, or `CONFIGURATION_MISSING` for a disabled client.
+     * `PURCHASE_PENDING`, or `CONFIGURATION_MISSING` for a disabled client. A flow never replaces a
+     * subscription: buying one while the Play account has another that is purchased, renewing and not
+     * suspended fails with `SUBSCRIPTION_ALREADY_ACTIVE` before Play's sheet opens, so the person is not billed twice.
      */
     private suspend fun purchaseForFlow(product: VoidhashProduct, offerId: String?, paywallContext: PurchasePaywallContext?) {
         val options = VoidhashPurchaseOptions(
             offer = offerId?.let { VoidhashOfferSelection.Id(it) } ?: VoidhashOfferSelection.Automatic,
         )
-        when (withPurchaseInFlight { purchaseProduct(product, options, paywallContext) }) {
+        when (withPurchaseInFlight { purchaseProduct(product, options, paywallContext, fromFlow = true) }) {
             is VoidhashPurchaseResult.Purchased -> Unit
             VoidhashPurchaseResult.Pending -> throw VoidhashException("PURCHASE_PENDING", "The payment is pending")
             VoidhashPurchaseResult.Cancelled -> throw VoidhashException("USER_CANCELLED", "The user cancelled the purchase")
@@ -1582,6 +1591,23 @@ class VoidhashClient internal constructor(
      */
     suspend fun restorePurchases(): VoidhashPerson? {
         takenOverBy?.let { return it.restorePurchases() }
+        restoreOwned() ?: return null
+        // The restore refreshed the person; this reads what it cached.
+        return readPerson(forceFetch = false).person
+    }
+
+    /**
+     * A restore a flow started, which tells "nothing to restore" apart only on what the restore
+     * did: how many purchases Voidhash accepted from it, and the person reads after it. A
+     * disabled client restores nothing, and throws `CONFIGURATION_MISSING`.
+     */
+    private suspend fun restoreForFlow(): RestoreOutcome {
+        takenOverBy?.let { return it.restoreForFlow() }
+        return restoreOwned() ?: throw VoidhashException("CONFIGURATION_MISSING", "Voidhash is disabled")
+    }
+
+    /** The restore of [restorePurchases], up to what it did; `null` for a disabled client. */
+    private suspend fun restoreOwned(): RestoreOutcome? {
         if (untilUnlock != null) throw deviceLocked("restore purchases")
         if (!enabled) return null
         if (closed.get()) throw clientShutDown()
@@ -1589,15 +1615,13 @@ class VoidhashClient internal constructor(
         val distinctId = identityStore.getDistinctId()
         ensureBillingConnected()
         val current = schemaRef.get()
-        try {
+        return try {
             orchestrator.restorePurchases(current ?: RuntimeSchema.EMPTY, deferStoreFinalization = current == null, distinctId = distinctId)
         } catch (error: VoidhashException) {
             // Cut short because this client was shut down or replaced meanwhile.
             if (closed.get()) throw clientShutDown()
             throw error
         }
-        // The restore refreshed the person; this reads what it cached.
-        return readPerson(forceFetch = false).person
     }
 
     /**
@@ -3578,7 +3602,10 @@ class VoidhashClient internal constructor(
      *   drawn; [FlowException.reason] says why. A flow that is not on its way to the screen within
      *   15 seconds of this call, because its paywall is still being resolved or its package
      *   downloaded, is not shown any more: that is [FlowFailure.UNAVAILABLE], and what was being
-     *   fetched is cached for the next call. Once shown, a flow stays for as long as the user takes.
+     *   fetched is cached for the next call. A flow that sells products is shown only once Google
+     *   Play has a price for each of them, within the same 15 seconds: when the store cannot be
+     *   read, or lacks one of them, nothing is shown and the reason is
+     *   [FlowFailure.PRODUCTS_UNAVAILABLE]. Once shown, a flow stays for as long as the user takes.
      */
     suspend fun presentFlow(
         activity: Activity,
@@ -4616,21 +4643,27 @@ class VoidhashClient internal constructor(
     }
 
     /**
-     * Refreshes the person after a purchase, then twice more.
+     * Refreshes the person after a purchase, then twice more, 2 and 5 seconds later, and returns
+     * the reads; each is `null` when it failed or the backend's answer could not be used.
      *
      * The backend grants entitlements from the receipt asynchronously, so the snapshot read
      * the instant a purchase completes routinely still says `hasAccess = false`. The two
-     * follow-ups absorb that lag without making the purchase call wait on it.
+     * follow-ups absorb that lag without making the purchase call wait on it; they run on the
+     * client's scope, whether or not anyone waits for them.
      */
-    internal suspend fun refreshPersonAfterPurchase() {
+    internal suspend fun refreshPersonAfterPurchase(): PersonRefreshes {
         val distinctId = identityStore.getDistinctId()
-        runQuietly("refresh the person after a purchase") { refreshPerson(distinctId) }
-        scope.launch {
-            for (delayMs in listOf(2_000L, 3_000L)) {
+        val now = runQuietly("refresh the person after a purchase") { refreshPerson(distinctId) }
+        var previous: Deferred<PersonRefresh?>? = null
+        val later = listOf(2_000L, 3_000L).map { delayMs ->
+            val before = previous
+            scope.async {
+                before?.join()
                 sdkClock.sleep(delayMs)
                 runQuietly("refresh the person after a purchase") { refreshPerson(distinctId) }
-            }
+            }.also { previous = it }
         }
+        return PersonRefreshes(now, later)
     }
 
     /** Locations this device has resolved before, newest last. */

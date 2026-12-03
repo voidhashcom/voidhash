@@ -1241,6 +1241,7 @@ val result = try {
         FlowFailure.UNAVAILABLE -> Unit // nothing cached and Voidhash unreachable, or not ready within 15 s
         FlowFailure.RENDERER_MISSING -> Unit // the app does not depend on com.voidhash:voidhash-ui
         FlowFailure.UNSUPPORTED_PACKAGE -> Unit // published for a newer SDK; update it
+        FlowFailure.PRODUCTS_UNAVAILABLE -> Unit // Google Play has no price for a product it sells; show your own screen
         FlowFailure.PRESENTATION_FAILED -> Unit // could not be shown, or stopped while on screen
         FlowFailure.DISABLED -> Unit // the client is disabled or shut down
     }
@@ -1248,7 +1249,7 @@ val result = try {
 }
 when (result.outcome) {
     FlowResult.PURCHASED -> unlockPro() // result.productId is the store product id
-    FlowResult.RESTORED -> refreshAccess()
+    FlowResult.RESTORED -> refreshAccess() // a restore gave the person access
     FlowResult.DISMISSED -> Unit // closed by the flow, the back button or dismissFlow()
     else -> saveAnswers(result.outcome, result.output) // the outcome the flow finished with, such as "completed"
 }
@@ -1322,8 +1323,8 @@ an answer named the flow. Set `loading` on a `FlowViewRenderer` you pass as `flo
 `FlowLoading.Custom { context, cancel -> … }` for a view of your own, or to `FlowLoading.None` to
 keep your screen until the flow is ready.
 
-A location the device has never loaded shows nothing while Voidhash can't be reached, as on a first
-launch offline. To show a flow then, ship it in the app's `assets/voidhash-flows/`: the location's
+A location the device has never loaded shows nothing while Voidhash can't be reached. To show a
+flow then, ship it in the app's `assets/voidhash-flows/`: the location's
 answer as `<location>.json` and its build as `<location>.vhfp`, which
 `voidhash location bundle <location> --out app/src/main/assets/voidhash-flows` writes (pass
 `--revision <location>=<n>` for a location presented with a revision). Without the CLI, save what
@@ -1333,8 +1334,11 @@ and download its build from the answer's `flowPackage.url`. It is read off the m
 and shown only when the device has no answer for the location and couldn't reach Voidhash (no
 connection, a timeout, a server error); never when Voidhash answered, an error or an earlier empty
 answer included, after `notAfter`, when the build's SHA-256 or revision doesn't match, or once the
-device has heard that the build was withdrawn. On a first launch offline it is shown however old
-it is, until `notAfter`. Purchases from it carry `source: "bundled"` in their paywall context, and
+device has heard that the build was withdrawn. Until `notAfter` it is shown however old it is. A
+shipped flow that sells products is shown only when Google Play returns its prices, as any flow is
+(see [Missing prices](#missing-prices)), so on a first launch without a connection `presentFlow`
+throws `FlowFailure.PRODUCTS_UNAVAILABLE`; present your fallback screen for it. A shipped flow that
+sells nothing, such as an onboarding flow, is shown even then. Purchases from it carry `source: "bundled"` in their paywall context, and
 every flow event carries `packageSource` (`network`, `cache` or `bundled`).
 
 A flow stays up when Android recreates the activity under it for a configuration change, such as a
@@ -1368,7 +1372,34 @@ three failed frames in a row.
 Purchases and restores started from a flow go through the SDK, like `purchase(...)` and
 `restorePurchases()`. A successful one ends the flow as `purchased` or `restored`; a failed,
 cancelled or pending one shows its outcome in the flow and leaves it on screen, so the user can try
-again. In observer mode, purchases from a flow fail with `READ_ONLY_PURCHASE_NOT_ALLOWED` and the
+again.
+
+A restore ends the flow as `restored` when the person has access afterwards, also when that access
+arrives a few seconds after Google Play answered. A restore that finds nothing, because Google Play
+had nothing to restore or Voidhash accepted what was restored and the person still has no active
+access, keeps the flow on screen, which tells the person no purchases were found; the flow's logic
+sees a failed restore with the reason `nothing-to-restore`. A restore that could not be completed
+is an ordinary failed restore.
+
+A flow never adds a second subscription. A subscription purchase from a flow while the Google Play
+account has a purchased subscription to another product of the app that renews and is not suspended
+(on account hold or paused) fails with `SUBSCRIPTION_ALREADY_ACTIVE` before Google Play's sheet
+opens; the flow tells the person they already have an active subscription and stays open, and its
+logic sees the reason `subscription-already-active`. A subscription in its grace period still renews
+and blocks it. A subscription the person cancelled or a prepaid plan, which no longer renews, one on
+account hold or paused, which Google Play does not bill, and a pending purchase do not block it. To
+let the person switch plans, call `purchase` with `replacing` from your own screen (see [Changing a
+subscription](#changing-a-subscription)). `purchase` and `restorePurchases()` called by your app are
+unaffected by either rule.
+
+#### Missing prices
+
+Before a flow appears, the SDK looks up the products it sells. When the lookup fails, or Google
+Play returns no price for one of them (in development mode, a product the simulated store does not
+sell), the flow is not shown: `presentFlow` throws a `FlowException` with
+`FlowFailure.PRODUCTS_UNAVAILABLE` (code `FLOW_PRODUCTS_UNAVAILABLE`) and `onWarning` names each
+missing product. Show your fallback screen for it, and give each product the flow sells its Google
+Play product. A flow that sells nothing is not looked up. In observer mode, purchases from a flow fail with `READ_ONLY_PURCHASE_NOT_ALLOWED` and the
 flow shows the failure. A flow buys a subscription with its introductory offer, as `purchase` does
 by default, or with the offer the flow names.
 
@@ -1387,13 +1418,13 @@ outside a flow and restores are not credited to a paywall.
 Each call to `presentFlow` that gets an answer naming a flow is one presentation, and the SDK
 reports how it went through the analytics queue, with analytics consent like any other event:
 
-| Event                     | When                                                                           | Properties                                                                                                                                                                                                                                  |
-| ------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `$paywall_viewed`         | The flow is configured and drawn: once per presentation                        | `loadDurationMs` from the call, `flow_screen_index` and `flow_screen_name` of the first screen, `productsUnavailable: true` when it is shown without its store products                                                                     |
-| `$paywall_load_failed`    | It failed before it was viewed                                                 | `reason`: `package_download_failed`, `package_integrity_failed`, `package_unsupported`, `runtime_download_failed`, `render_failed` (the flow could not be drawn or started), `timeout` (not ready within 15 s) or `other`; `loadDurationMs` |
-| `$paywall_load_cancelled` | It was given up before it was viewed                                           | `cancelledBy`: `app` (`dismissFlow`, a cancelled coroutine, another presentation, `shutdown`, its activity finishing) or `end_user` (the loading screen's cancel button or back); `loadDurationMs`                                          |
-| `$paywall_completed`      | A viewed flow ended through an end step, or a purchase or restore that ends it | `completion`: `end_step`, `purchase` or `restore`                                                                                                                                                                                           |
-| `$paywall_dismissed`      | A viewed flow was closed any other way                                         | `reason`: `close` (the flow's close action, which the back button triggers from its first screen), `app` (as for `cancelledBy`) or `error` (it could no longer be drawn)                                                                    |
+| Event                     | When                                                                           | Properties                                                                                                                                                                                                                                                                                                                |
+| ------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `$paywall_viewed`         | The flow is configured and drawn: once per presentation                        | `loadDurationMs` from the call, `flow_screen_index` and `flow_screen_name` of the first screen                                                                                                                                                                                                                            |
+| `$paywall_load_failed`    | It failed before it was viewed                                                 | `reason`: `package_download_failed`, `package_integrity_failed`, `package_unsupported`, `runtime_download_failed`, `render_failed` (the flow could not be drawn or started), `products_unavailable` (the store has no price for a product the flow sells), `timeout` (not ready within 15 s) or `other`; `loadDurationMs` |
+| `$paywall_load_cancelled` | It was given up before it was viewed                                           | `cancelledBy`: `app` (`dismissFlow`, a cancelled coroutine, another presentation, `shutdown`, its activity finishing) or `end_user` (the loading screen's cancel button or back); `loadDurationMs`                                                                                                                        |
+| `$paywall_completed`      | A viewed flow ended through an end step, or a purchase or restore that ends it | `completion`: `end_step`, `purchase` or `restore`                                                                                                                                                                                                                                                                         |
+| `$paywall_dismissed`      | A viewed flow was closed any other way                                         | `reason`: `close` (the flow's close action, which the back button triggers from its first screen), `app` (as for `cancelledBy`) or `error` (it could no longer be drawn)                                                                                                                                                  |
 
 Every event about a flow, the flow's own included, carries `packageSource` once its build is
 loaded: `network`, `cache` or `bundled`.
@@ -1488,7 +1519,8 @@ identifies as someone else.
 #### Offline
 
 The SDK downloads each flow's package, verifies it against the hash the API names and keeps it on
-disk, so a flow shown once still shows offline. A location's configuration is cached for seven
+disk, so a flow shown once still shows while Voidhash can't be reached (a flow that sells products
+also needs Google Play's prices; see [Missing prices](#missing-prices)). A location's configuration is cached for seven
 days, and a location the device has resolved before is preloaded on the next launch, package
 included, so `presentFlow` renders without waiting on the network. `preloadLocations` covers the
 first launch, which has nothing to remember yet. Preloading asks for the revision in

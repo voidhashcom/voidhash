@@ -212,7 +212,7 @@ public actor PurchaseOrchestrator {
     /// The transactions bought here this session, with the read-only flag pinned when each
     /// purchase started.
     private var purchasedHere: [String: Bool] = [:]
-    private var restoreTask: (id: UUID, task: Task<Void, any Error>)?
+    private var restoreTask: (id: UUID, task: Task<Int, any Error>)?
     private var didReportLocalTesting = false
 
     /// - Parameters:
@@ -536,10 +536,20 @@ public actor PurchaseOrchestrator {
     ///   held against it. The receipts not accepted by then fail the restore and stay queued.
     ///   The first receipt that fails in transit fails the ones after it as well, rather than
     ///   sending each into the same outage. `nil` waits for Voidhash's answer to every receipt.
+    /// - Parameter refreshingPerson: Refreshes the person once the receipts are accepted. `false`
+    ///   leaves that to the caller, which needs to know whether the refresh got an answer.
+    /// - Returns: How many of the receipts Voidhash accepted can still grant access, and so may
+    ///   have a grant that lands a moment after them: those of a series StoreKit lists among its
+    ///   current entitlements (an active or in-grace-period subscription, a non-consumable not
+    ///   revoked), plus every simulated purchase recorded. Expired and refunded history is sent
+    ///   and accepted all the same but not counted. Every receipt sent is accepted, since a
+    ///   restore fails when any is not; when the current entitlements cannot be read, every one
+    ///   counts. `0` when nothing sent can grant access.
+    @discardableResult
     public func restorePurchases(
         schema: RuntimeSchema, distinctId: String? = nil, refreshingStore: Bool = true,
-        deliveryDeadline: (@Sendable () async -> Void)? = nil
-    ) async throws {
+        deliveryDeadline: (@Sendable () async -> Void)? = nil, refreshingPerson: Bool = true
+    ) async throws -> Int {
         let requestedDistinctId: String
         if let distinctId {
             requestedDistinctId = distinctId
@@ -555,6 +565,7 @@ public actor PurchaseOrchestrator {
                 try await self.engine.syncStore()
             }
             let transactions = try await self.observedTransactions(schema: schema, restoring: true)
+            let currentSeries = await self.currentEntitlementSeries()
             let deadline = deliveryDeadline.map { deadline in Task { await deadline() } }
             defer { deadline?.cancel() }
             // Simulated purchases go to the identity that made them, as a purchase does; one
@@ -564,14 +575,20 @@ public actor PurchaseOrchestrator {
             try await self.deliver(
                 transactions, schema: schema, restoreDistinctId: requestedDistinctId,
                 deadline: deadline)
-            await self.refreshPerson()
+            if refreshingPerson {
+                await self.refreshPerson()
+            }
             if let waitingIds = development?.waitingIds, !waitingIds.isEmpty {
                 throw ReconcileTransactionsError(transactionIds: waitingIds)
             }
+            let grantingAccess = transactions.filter { transaction in
+                currentSeries?.contains(PurchaseOrchestrator.seriesId(transaction)) ?? true
+            }
+            return grantingAccess.count + (development?.recorded ?? 0)
         }
         restoreTask = (id, task)
         defer { if restoreTask?.id == id { restoreTask = nil } }
-        try await withTaskCancellationHandler {
+        return try await withTaskCancellationHandler {
             try await task.value
         } onCancel: {
             task.cancel()
@@ -656,7 +673,7 @@ public actor PurchaseOrchestrator {
             let transaction = ReceiptTransaction(storeTransaction: storeTransaction)
             let key =
                 restoring
-                ? "series:\(transaction.originalTransactionId ?? transaction.transactionId)"
+                ? "series:\(PurchaseOrchestrator.seriesId(transaction))"
                 : PurchaseOrchestrator.processingKey(transaction)
             if let kept = observedByKey[key] {
                 if restoring && transaction.purchaseDate < kept.purchaseDate {
@@ -680,6 +697,21 @@ public actor PurchaseOrchestrator {
             }
             return transaction
         }
+    }
+
+    /// The series StoreKit lists among the current entitlements, the store's own account of what
+    /// still grants access; `nil` when they cannot be read.
+    private func currentEntitlementSeries() async -> Set<String>? {
+        guard let current = try? await engine.getPurchasedItems(onlyIncludeActiveItems: true) else {
+            return nil
+        }
+        return Set(
+            current.map { PurchaseOrchestrator.seriesId(ReceiptTransaction(storeTransaction: $0)) })
+    }
+
+    /// The series a transaction belongs to: its original transaction, or itself.
+    private static func seriesId(_ transaction: ReceiptTransaction) -> String {
+        return transaction.originalTransactionId ?? transaction.transactionId
     }
 
     /// Sends `transactions` one at a time, throwing ``ReconcileTransactionsError`` for those that

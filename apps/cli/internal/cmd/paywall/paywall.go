@@ -566,7 +566,7 @@ func newDeploy(app *cli.App) *cobra.Command {
 
 Asks first when a location shows the paywall and the deploy reaches production, because end users see the change on their next visit; --yes skips that. Without a terminal and without --yes, nothing is built.
 
-Warns, and deploys anyway, when a screen of the design gives end users no way to leave without buying (App Review rejects such a paywall unless it is meant as a hard paywall), when a product it sells has no App Store or Google Play product in a store the project sells through (end users there see it without a price and cannot buy it), when the project has no working store connection, and when a language of the design has texts without a translation (end users reading it see the design's own language there).
+Warns, and deploys anyway, when a screen of the design gives end users no way to leave without buying (App Review rejects such a paywall unless it is meant as a hard paywall), when a product it sells has no App Store or Google Play product in a store the project sells through (the paywall is not shown to end users there; apps on SDK versions before 0.5 show it without a price), when the project has no working store connection, and when a language of the design has texts without a translation (end users reading it see the design's own language there).
 
 An arm of a running or paused experiment keeps the build it started with; the result names each one. 'voidhash experiment deploy-arm' moves an arm to another build.`,
 		Example: `voidhash paywall deploy pro --env test

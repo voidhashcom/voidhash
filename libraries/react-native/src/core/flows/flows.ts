@@ -116,6 +116,7 @@ const NativeFlowResult = Schema.Union([
         "FLOW_UNAVAILABLE",
         "FLOW_RENDERER_MISSING",
         "FLOW_UNSUPPORTED_PACKAGE",
+        "FLOW_PRODUCTS_UNAVAILABLE",
         "FLOW_PRESENTATION_FAILED",
       ]),
       message: Schema.String,

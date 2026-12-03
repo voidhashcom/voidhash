@@ -989,7 +989,7 @@ do {
         ])
     switch result.outcome {
     case FlowResult.purchased: …   // a purchase ended the flow; result.productId is its slug
-    case FlowResult.restored: …    // a restore ended the flow
+    case FlowResult.restored: …    // a restore gave the person access and ended the flow
     case FlowResult.dismissed: …   // closed by the user or dismissFlow()
     default: …                     // the outcome the flow finished with, such as "completed"
     }
@@ -1048,7 +1048,9 @@ if result.outcome == .completed { save(result.output.goal) }
 
 `presentFlow` returns once the flow has ended and left the screen, so you can present your next
 screen as soon as it returns. It downloads the published package, verifies it against the hash the
-backend reported and keeps it on the device, so a location shown once shows again offline, and a
+backend reported and keeps it on the device, so a location shown once shows again while the
+backend cannot be reached (a flow that sells products also needs the App Store's prices, see
+below), and a
 package that cannot be downloaded falls back to the one the location showed last, unless the
 backend withdrew that one. A withdrawn package is deleted from the device once an answer names it
 and is never shown again, offline either, whichever cached answer names it (until an answer serves
@@ -1102,8 +1104,8 @@ Closing it, or the VoiceOver escape gesture, ends the presentation as `dismissed
 on a `FlowViewRenderer` you pass as `options.flowRenderer` to `.custom { cancel in … }` for a
 `UIView` of your own, or to `.none` to keep your screen until the flow is ready.
 
-A location the device has never loaded shows nothing while Voidhash can't be reached, as on a first
-launch offline. To show a flow then, ship it in a `VoidhashFlows` folder reference of the app
+A location the device has never loaded shows nothing while Voidhash can't be reached. To show a
+flow then, ship it in a `VoidhashFlows` folder reference of the app
 target: the location's answer as `<location>.json` and its build as `<location>.vhfp`, which
 `voidhash location bundle <location> --out <App>/VoidhashFlows` writes (pass
 `--revision <location>=<n>` for a location presented with a revision). Without the CLI, save what
@@ -1113,8 +1115,11 @@ number, added, and download its build from the answer's `flowPackage.url`. It is
 shown only when the device has no answer for the location and couldn't reach Voidhash (no
 connection, a timeout, a server error); never when Voidhash answered, an error or an earlier empty
 answer included, after `notAfter`, when the build's SHA-256 or revision doesn't match, or once the
-device has heard that the build was withdrawn. On a first launch offline it is shown however old it
-is, until `notAfter`. Purchases from it carry `source: "bundled"` in their paywall context, and
+device has heard that the build was withdrawn. Until `notAfter` it is shown however old it is. A
+shipped flow that sells products is shown only when the App Store returns its prices, as any flow
+is (see below), so on a first launch without a connection `presentFlow` throws
+`.productsUnavailable`; present your fallback screen for it. A shipped flow that sells nothing,
+such as an onboarding flow, is shown even then. Purchases from it carry `source: "bundled"` in their paywall context, and
 every flow event carries `packageSource` (`network`, `cache` or `bundled`).
 
 Shutting the client down, which configuring the SDK again does to the client it replaces, ends
@@ -1127,8 +1132,14 @@ why nothing was shown: `.notAssigned` when nothing is published for the
 location, `.unavailable` when it was never downloaded and the backend cannot be reached, or it
 was not ready within 15 seconds,
 `.rendererMissing` when the app does not link `VoidhashUI`, `.unsupportedPackage` when the flow needs
-a newer SDK, `.presentationFailed` when there is nothing to present from or the flow can no longer
-be drawn, and `.disabled` for a disabled or shut-down client. Without a renderer no location is
+a newer SDK, `.productsUnavailable(missing:lookupError:)` (code `FLOW_PRODUCTS_UNAVAILABLE`) when
+the flow sells a product the App Store returned no price for, or the products could not be read,
+`.presentationFailed` when there is nothing to present from or the flow can no longer
+be drawn, and `.disabled` for a disabled or shut-down client. Before a flow appears, the SDK looks
+up the products it sells: `missing` names the products without a price (in development mode, a
+product the simulated store does not sell), `lookupError` the error when the lookup failed, and
+`onWarning` names each missing product. Show your fallback screen for it, and give each product
+the flow sells its App Store product. A flow that sells nothing is not looked up. Without a renderer no location is
 resolved or preloaded and no paywall request is made.
 
 **Capabilities.** Purchases, restores, closing and analytics need no grant. Everything else a
@@ -1145,9 +1156,9 @@ action you did not grant is skipped and reported through `onWarning`:
 with `loadDurationMs` (from the `presentFlow` call; every event about the flow also carries
 `packageSource`, `network`, `cache` or `bundled`, once its build is loaded): `$paywall_viewed` when
 the flow runtime reports its first configured frame, with the screen it opened on
-(`flow_screen_index`, `flow_screen_name`) and `productsUnavailable: true` when its products could
-not be loaded, or, before that, `$paywall_load_failed` (`reason`: `package_download_failed`,
-`package_integrity_failed`, `package_unsupported`, `render_failed`, `timeout` or `other`; a runtime
+(`flow_screen_index`, `flow_screen_name`), or, before that, `$paywall_load_failed` (`reason`:
+`package_download_failed`, `package_integrity_failed`, `package_unsupported`, `render_failed`,
+`products_unavailable` (the store has no price for a product the flow sells), `timeout` or `other`; a runtime
 that cannot be downloaded or started is reported as `render_failed`) or `$paywall_load_cancelled` (`cancelledBy`: `app`, or
 `end_user` with a presenter whose `endUserCanDismiss` is true). A viewed flow then reports one
 ending, unless the process ends first: `$paywall_completed` (`completion`: `end_step`, or
@@ -1192,8 +1203,16 @@ A purchase started from a flow runs through `purchase(_:options:)`, with the off
 the automatic price, so it is synced and finished the
 same way. Flows name products by slug; a package built before that names them by App Store product
 id, which still resolves. In observer mode it is refused and the flow shows it as failed
-(`READ_ONLY_PURCHASE_NOT_ALLOWED` is reported through `onWarning`). A cancelled purchase leaves
-the flow on screen.
+(`READ_ONLY_PURCHASE_NOT_ALLOWED` is reported through `onWarning`). A cancelled or failed purchase
+leaves the flow on screen.
+
+A restore started from a flow ends it as `restored` when the person has access afterwards, also
+when that access arrives a few seconds after the App Store answered. A restore that finds nothing,
+because the App Store had nothing to restore or Voidhash accepted what was restored and the person
+still has no active access, keeps the flow on screen, which tells the person no purchases were
+found; the flow's logic sees a failed restore with the reason `nothing-to-restore`, and
+`presentFlow` keeps waiting. A restore that could not be completed is an ordinary failed restore.
+`restorePurchases()` called by your app is unaffected.
 
 ## App Store privacy details
 

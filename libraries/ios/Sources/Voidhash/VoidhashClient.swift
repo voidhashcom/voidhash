@@ -1168,6 +1168,22 @@ public actor VoidhashClient {
         case .retired, .held:
             return nil
         }
+        let distinctId = try await restoreReceipts(
+            refreshingStore: refreshingStore, refreshingPerson: true
+        ).distinctId
+        // The restore refreshed the person already: this is the cache, or the snapshot served
+        // when the refresh got no answer.
+        return await cachedPerson(distinctId: distinctId)?.value ?? nil
+    }
+
+    /// Sends the end user's receipts as a restore, refreshing App Store history first when
+    /// `refreshingStore` is set, and the person after them when `refreshingPerson` is.
+    ///
+    /// - Returns: The identity restored to, and how many of the receipts Voidhash accepted can
+    ///   still grant access, as ``PurchaseOrchestrator`` counts them.
+    private func restoreReceipts(
+        refreshingStore: Bool, refreshingPerson: Bool
+    ) async throws -> (distinctId: String, grantingReceipts: Int) {
         let schema = try await ensureInitialized()
         let distinctId = await identityStore.getDistinctId()
         try await ensureStoreConnected()
@@ -1176,12 +1192,114 @@ public actor VoidhashClient {
         // been backing off: sent first, the restore finds one person where the backend would
         // otherwise see two and apply paid access sharing between them.
         await personWrites.endBackoff()
-        try await orchestrator().restorePurchases(
+        let accepted = try await orchestrator().restorePurchases(
             schema: schema, distinctId: distinctId, refreshingStore: refreshingStore,
-            deliveryDeadline: requestTimeoutDeadline(2))
-        // The restore refreshed the person already: this is the cache, or the snapshot served
-        // when the refresh got no answer.
-        return await cachedPerson(distinctId: distinctId)?.value ?? nil
+            deliveryDeadline: requestTimeoutDeadline(2), refreshingPerson: refreshingPerson)
+        return (distinctId, accepted)
+    }
+
+    /// The restore a flow's Restore button starts, which must tell the end user whether it
+    /// found anything, so it answers only with what Voidhash said.
+    ///
+    /// Restores as ``restorePurchases()`` does, refreshing App Store history, then reads the
+    /// person from Voidhash. Throws when no restore ran (a disabled, retired or held client) or
+    /// when that read fails or settles nothing: the cache cannot say nothing was restored.
+    func restorePurchasesForFlow() async throws -> FlowRestore {
+        guard options.enabled else {
+            throw FlowActionError(
+                code: "ACTION_FAILED", message: "Voidhash is disabled, so nothing was restored")
+        }
+        switch await writeRoute() {
+        case .direct:
+            break
+        case .forward(let successor):
+            return try await successor.restorePurchasesForFlow()
+        case .retired, .held:
+            throw FlowActionError(
+                code: "ACTION_FAILED",
+                message: "The restore could not run: this Voidhash client is no longer active")
+        }
+        let (distinctId, grantingReceipts) = try await restoreReceipts(
+            refreshingStore: true, refreshingPerson: false)
+        guard !isShutDown else {
+            throw VoidhashClient.inactiveClient
+        }
+        let person = try await readPersonAfterRestore(distinctId: distinctId)
+        // Access the restore granted can land a moment after the backend accepted its receipt:
+        // with no grant yet but a receipt that can still grant access, the flow reads the person
+        // again on the same schedule as the follow-up refreshes would, which it replaces.
+        if grantingReceipts > 0, person?.entitlements.grants.contains(where: \.isActive) != true {
+            return FlowRestore(person: person, grantingReceipts: grantingReceipts) {
+                [client = self] in
+                try await client.awaitRestoredGrant(distinctId: distinctId)
+            }
+        }
+        scheduleGrantRefreshes(afterDelays: Self.grantRefreshDelays)
+        return FlowRestore(person: person, grantingReceipts: grantingReceipts) { person }
+    }
+
+    private static let restoreIdentityChanged = FlowActionError(
+        code: "ACTION_FAILED",
+        message: "The restore could not be confirmed: the signed-in user changed while it ran")
+
+    /// Reads the person `distinctId` restored to from Voidhash, throwing when there is no answer,
+    /// the answer settles nothing (an identify linking an alias is still queued), or the identity
+    /// is no longer `distinctId`: the end user signed in or out since, and what is read now is
+    /// not what the restore found.
+    private func readPersonAfterRestore(distinctId: String) async throws -> SdkPerson? {
+        guard await identityStore.getDistinctId() == distinctId else {
+            throw Self.restoreIdentityChanged
+        }
+        let refresh = try await refreshPerson()
+        guard await identityStore.getDistinctId() == distinctId else {
+            throw Self.restoreIdentityChanged
+        }
+        guard let refresh else {
+            throw FlowActionError(
+                code: "ACTION_FAILED",
+                message: "The person could not be read after the restore: an identify is still pending")
+        }
+        return refresh.person
+    }
+
+    /// Reads the person `distinctId` again after ``grantRefreshDelays`` until it holds an active
+    /// grant, and returns the first that does or else the last read. A read that fails is skipped
+    /// unless it is the last, which then throws; an identity no longer `distinctId` throws at
+    /// once. Cancelled, it leaves the reads still due to the background follow-up refreshes, at
+    /// the times they were due.
+    private func awaitRestoredGrant(distinctId: String) async throws -> SdkPerson? {
+        grantRefreshes?.cancel()
+        grantRefreshes = nil
+        let delays = Self.grantRefreshDelays
+        var person: SdkPerson?
+        for (index, delay) in delays.enumerated() {
+            let sleptAt = clock.monotonicNow()
+            await clock.sleep(milliseconds: delay)
+            guard !Task.isCancelled else {
+                let left = max(0, delay - (clock.monotonicNow() - sleptAt))
+                scheduleGrantRefreshes(afterDelays: [left] + delays[(index + 1)...])
+                throw CancellationError()
+            }
+            guard !isShutDown else {
+                throw VoidhashClient.inactiveClient
+            }
+            do {
+                person = try await readPersonAfterRestore(distinctId: distinctId)
+            } catch {
+                // Only a read that failed on its own is skipped: one that found another person
+                // signed in ends the wait.
+                if index == delays.count - 1
+                    || error as? FlowActionError == Self.restoreIdentityChanged
+                {
+                    throw error
+                }
+                continue
+            }
+            if person?.entitlements.grants.contains(where: \.isActive) == true {
+                return person
+            }
+        }
+        return person
     }
 
     /// Reports a verified StoreKit result, with the JWS StoreKit verified it from. Unverified
@@ -4591,8 +4709,12 @@ public actor VoidhashClient {
             return
         }
         _ = try? await refreshPerson()
-        scheduleGrantRefreshes(afterDelays: [2000, 3000])
+        scheduleGrantRefreshes(afterDelays: Self.grantRefreshDelays)
     }
+
+    /// The follow-up refreshes after the person read straight after an accepted receipt: 2 s
+    /// and 5 s after it.
+    private static let grantRefreshDelays: [Double] = [2000, 3000]
 
     /// Refreshes the person off the caller's task after the backend accepted a receipt the store
     /// observer or the host reported, followed by the same follow-ups.
@@ -5462,7 +5584,7 @@ public actor VoidhashClient {
             // A paywall's Restore button is the only restore the user asked for: no host restore
             // flow refreshed the App Store before it, in observer mode either.
             restorePurchases: { [weak self] in
-                _ = try await VoidhashClient.live(self).restorePurchases(refreshingStore: true)
+                try await VoidhashClient.live(self).restorePurchasesForFlow()
             },
             capture: { [weak self] name, properties in
                 await self?.capture(name, properties: properties)

@@ -639,7 +639,12 @@ try {
 
 A flow that cannot be shown rejects with a `VoidhashError` carrying a `FLOW_*` code
 (`FLOW_NOT_ASSIGNED`, `FLOW_UNAVAILABLE`, `FLOW_RENDERER_MISSING`, `FLOW_UNSUPPORTED_PACKAGE`,
-`FLOW_PRESENTATION_FAILED`, `FLOW_DISABLED`); keep your own upgrade screen for it.
+`FLOW_PRODUCTS_UNAVAILABLE`, `FLOW_PRESENTATION_FAILED`, `FLOW_DISABLED`); keep your own upgrade
+screen for it. `FLOW_PRODUCTS_UNAVAILABLE` means the store returned no price for a product the
+paywall sells, or could not be read; nothing was shown. The SDK looks up a paywall's products
+before showing it, so a paywall that sells products, cached or shipped with the app, is not shown
+while the store cannot be reached, as on a first launch without a connection. A flow that sells
+nothing is not looked up.
 
 The declarations `voidhash-cli types generate` writes type each location's inputs, outputs,
 outcomes and handlers, so `presentFlow("onboarding", …)` is checked at compile time and its result
@@ -656,7 +661,20 @@ export const voidhash = createVoidhashClient("vh_pk_...", { flowRevisions });
 `client.dismissFlow()` closes the flow on screen. Purchases
 and restores started from a flow go through `purchase()` and `restorePurchases()`, so in observer
 mode a purchase from a flow fails with `READ_ONLY_PURCHASE_NOT_ALLOWED` and the flow shows the
-failure. A failed or cancelled purchase leaves the flow open.
+failure. A failed or cancelled purchase leaves the flow open. So does a restore that finds nothing
+to restore, because the store had nothing or Voidhash accepted what was restored and the person
+still has no active access: the flow tells the person no purchases were found, and its logic sees
+the reason `nothing-to-restore`. A restore whose access arrives a few seconds after the store
+answered ends the flow as `restored`, and one that could not be completed is an ordinary failed
+restore.
+
+On Android a flow never adds a second subscription: a subscription purchase from a flow while the
+Google Play account has an active, renewing subscription to another product of the app is refused
+before Google Play's sheet opens, the flow tells the person they already have an active
+subscription, and its logic sees the reason `subscription-already-active`. A cancelled subscription
+that no longer renews does not block it. Switch plans with `purchase()` and `replacing` from your
+own screen. `purchase()` and `restorePurchases()` called by your app are unaffected by either
+rule.
 
 `flowRuntime: "module"` (experimental) draws flows with the flow runtime module each flow names,
 which the SDK downloads once, verifies and caches, so flows can use paywall editor features newer
@@ -887,7 +905,8 @@ retry that was scheduled before the clock moved backwards is treated as due.
 ### Paywalls
 
 A location whose assignment has ever been resolved on this device is cached and shown during an
-outage, and its flow package stays on disk. A location that has never resolved makes
+outage, and its flow package stays on disk. A paywall that sells products also needs the store's
+prices; without them `presentFlow()` rejects with `FLOW_PRODUCTS_UNAVAILABLE`. A location that has never resolved makes
 `presentFlow()` reject with `FLOW_UNAVAILABLE`, a state to retry rather than a failure to report.
 `preloadLocations` downloads flows ahead of the first presentation, and locations the device has
 shown before are downloaded again at every launch without being listed. Nothing is resolved or

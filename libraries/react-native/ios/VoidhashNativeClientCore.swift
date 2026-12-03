@@ -1272,6 +1272,7 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
         case .rendererMissing: return "FLOW_RENDERER_MISSING"
         case .unsupportedPackage: return "FLOW_UNSUPPORTED_PACKAGE"
         case .presentationFailed: return "FLOW_PRESENTATION_FAILED"
+        case .productsUnavailable: return "FLOW_PRODUCTS_UNAVAILABLE"
         }
     }
 

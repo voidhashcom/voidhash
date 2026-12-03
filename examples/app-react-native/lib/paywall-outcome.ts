@@ -29,6 +29,8 @@ function describeFailure(code: string, message: string): string {
       return "This build does not include the paywall renderer.";
     case "FLOW_UNSUPPORTED_PACKAGE":
       return "This version of the app cannot show the published paywall; update the app.";
+    case "FLOW_PRODUCTS_UNAVAILABLE":
+      return "The store has no price for a product this paywall sells.";
     case "FLOW_DISABLED":
       return "Voidhash is disabled in this build.";
     default:
