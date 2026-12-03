@@ -43,6 +43,12 @@ class UpdateExperimentBodyJsonEncoding
      */
     protected $secondaryMetricEventNames;
     /**
+     * Who the experiment may enroll, replacing the audience it had. While it is a draft any audience can be set; once it has started only `enrollmentPercentage` can change, and only upward.
+     *
+     * @var ExperimentAudienceInput
+     */
+    protected $audience;
+    /**
      * The new name.
      *
      * @return string|null
@@ -150,6 +156,28 @@ class UpdateExperimentBodyJsonEncoding
     {
         $this->initialized['secondaryMetricEventNames'] = true;
         $this->secondaryMetricEventNames = $secondaryMetricEventNames;
+        return $this;
+    }
+    /**
+     * Who the experiment may enroll, replacing the audience it had. While it is a draft any audience can be set; once it has started only `enrollmentPercentage` can change, and only upward.
+     *
+     * @return ExperimentAudienceInput
+     */
+    public function getAudience(): ExperimentAudienceInput
+    {
+        return $this->audience;
+    }
+    /**
+     * Who the experiment may enroll, replacing the audience it had. While it is a draft any audience can be set; once it has started only `enrollmentPercentage` can change, and only upward.
+     *
+     * @param ExperimentAudienceInput $audience
+     *
+     * @return self
+     */
+    public function setAudience(ExperimentAudienceInput $audience): self
+    {
+        $this->initialized['audience'] = true;
+        $this->audience = $audience;
         return $this;
     }
 }

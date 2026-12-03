@@ -194,7 +194,7 @@ voidhash flag rule add new-checkout --when 'trait:beta is set' --rollout 100% --
 		// Everything typed is read before anything is looked up.
 		conditions := make([]flags.Condition, len(*when))
 		for index, input := range *when {
-			if conditions[index], err = parseCondition(input); err != nil {
+			if conditions[index], err = flags.ParseCondition(input); err != nil {
 				return err
 			}
 		}

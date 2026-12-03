@@ -53,6 +53,9 @@ type armResult struct {
 type results struct {
 	PrimaryMetricEventName string      `json:"primaryMetricEventName"`
 	Variants               []armResult `json:"variants"`
+	// ExposuresLeftOut are end users shown an arm whom an audience of new
+	// end users left out of every number, as they turned out not to be new.
+	ExposuresLeftOut int64 `json:"exposuresLeftOut"`
 }
 
 func (r results) of(armID string) (armResult, bool) {
@@ -184,6 +187,13 @@ func verdictLines(found experiment, arms []arm, measured results) []string {
 			}
 			lines = append(lines, fmt.Sprintf("%s converts %s than %s (%s, p = %s), which holds however often the results are checked.", one.Name, direction, control.Name, versus, twoDigits(read.pValue)))
 		}
+	}
+	if measured.ExposuresLeftOut > 0 {
+		people := fmt.Sprintf("%d end users were", measured.ExposuresLeftOut)
+		if measured.ExposuresLeftOut == 1 {
+			people = "1 end user was"
+		}
+		lines = append(lines, people+" shown an arm but left out of these numbers: the audience takes only new end users, and they turned out not to be new.")
 	}
 	return append(lines, "Revenue is as measured, without a significance test.")
 }

@@ -2249,6 +2249,13 @@ const (
 	Server DevSessionComponentJsonEncodingOrigin = "server"
 )
 
+// Defines values for ExperimentAudiencePeople.
+const (
+	ExperimentAudiencePeopleEveryone      ExperimentAudiencePeople = "everyone"
+	ExperimentAudiencePeopleNewSinceStart ExperimentAudiencePeople = "new_since_start"
+	ExperimentAudiencePeopleNewWithinDays ExperimentAudiencePeople = "new_within_days"
+)
+
 // Defines values for ExperimentRollOut.
 const (
 	LiveBuild   ExperimentRollOut = "live_build"
@@ -10861,6 +10868,45 @@ type ExperimentArmStoppedPlacement struct {
 	PaywallLocationId string `json:"paywallLocationId"`
 }
 
+// ExperimentAudienceInput Who the experiment may enroll, replacing the audience it had. While it is a draft any audience can be set; once it has started only `enrollmentPercentage` can change, and only upward.
+type ExperimentAudienceInput struct {
+	// CohortIds Static cohorts of the project, `an_cohort_...`, each at most once: an end user must be a member of at least one. At most 20; omitted, none.
+	CohortIds *[]string `json:"cohortIds"`
+
+	// Conditions What the experiment asks of an end user or their app, as a feature flag rule's conditions; all must hold. Omitted, none.
+	Conditions *[]FeatureFlagConditionInput `json:"conditions"`
+
+	// EnrollmentPercentage The share of the matching end users the experiment enrolls, in percent from 0.01 to 100 in steps of 0.01. The share is stable, so raising it only adds end users; once the experiment has started it can only be raised. Omitted, 100.
+	EnrollmentPercentage *float32 `json:"enrollmentPercentage"`
+
+	// NewWithinDays How many days an end user counts as new for, from 1 to 365. Required with `new_within_days`, and only allowed there.
+	NewWithinDays *int `json:"newWithinDays"`
+
+	// People Which end users the experiment may enroll by when they were first seen: `everyone`; `new_since_start`, those first seen at or after the experiment first started; or `new_within_days`, those first seen fewer than `newWithinDays` days before it first assigns them an arm. An end user Voidhash knows nothing of yet counts as new.
+	People ExperimentAudiencePeople `json:"people"`
+}
+
+// ExperimentAudienceJsonEncoding Who the experiment may enroll: which end users by when they were first seen, the conditions and static cohorts they must match, and the share of them it takes. All must hold; an end user who does not match is outside the experiment and gets what they would without it.
+type ExperimentAudienceJsonEncoding struct {
+	// CohortIds Static cohorts of the project, `an_cohort_...`: an end user must be a member of at least one. Empty asks nothing.
+	CohortIds []string `json:"cohortIds"`
+
+	// Conditions What the experiment asks of an end user or their app, read as a feature flag rule's conditions are; all must hold. Empty asks nothing.
+	Conditions []FeatureFlagConditionJsonEncoding `json:"conditions"`
+
+	// EnrollmentPercentage The share of the matching end users the experiment enrolls, in percent from 0.01 to 100 in steps of 0.01. The share is stable, so raising it only adds end users; once the experiment has started it can only be raised.
+	EnrollmentPercentage float32 `json:"enrollmentPercentage"`
+
+	// NewWithinDays How many days an end user counts as new for, with `new_within_days`; null otherwise.
+	NewWithinDays *int `json:"newWithinDays"`
+
+	// People Which end users the experiment may enroll by when they were first seen: `everyone`; `new_since_start`, those first seen at or after the experiment first started; or `new_within_days`, those first seen fewer than `newWithinDays` days before it first assigns them an arm. An end user Voidhash knows nothing of yet counts as new.
+	People ExperimentAudiencePeople `json:"people"`
+}
+
+// ExperimentAudiencePeople Which end users the experiment may enroll by when they were first seen: `everyone`; `new_since_start`, those first seen at or after the experiment first started; or `new_within_days`, those first seen fewer than `newWithinDays` days before it first assigns them an arm. An end user Voidhash knows nothing of yet counts as new.
+type ExperimentAudiencePeople string
+
 // ExperimentFlagValue The value an arm gives one feature flag while the experiment runs.
 type ExperimentFlagValue struct {
 	// FeatureFlagId The feature flag, `ff_...`: one of the project's own, not archived.
@@ -10875,6 +10921,9 @@ type ExperimentFlagValue struct {
 
 // ExperimentJsonEncoding defines model for ExperimentJsonEncoding.
 type ExperimentJsonEncoding struct {
+	// Audience Who the experiment may enroll: which end users by when they were first seen, the conditions and static cohorts they must match, and the share of them it takes. All must hold; an end user who does not match is outside the experiment and gets what they would without it.
+	Audience ExperimentAudienceJsonEncoding `json:"audience"`
+
 	// CreatedAt When the experiment was created, as an ISO 8601 timestamp.
 	CreatedAt *string `json:"createdAt"`
 
@@ -10886,6 +10935,9 @@ type ExperimentJsonEncoding struct {
 
 	// FeatureFlagId The feature flag that assigns end users to arms, `ff_...`. An override on it with `variantKey` set to an arm's id puts a tester in that arm.
 	FeatureFlagId string `json:"featureFlagId"`
+
+	// FirstStartedAt When the experiment first started, as an ISO 8601 timestamp, kept across pauses; null while it is a draft. An audience of `new_since_start` counts from then.
+	FirstStartedAt *string `json:"firstStartedAt"`
 
 	// Hypothesis What you expect to happen, and why; null when it has none.
 	Hypothesis *string `json:"hypothesis"`
@@ -10943,6 +10995,9 @@ type ExperimentPlacement struct {
 type ExperimentResultsJsonEncoding struct {
 	// ExperimentId The experiment, `exp_...`.
 	ExperimentId string `json:"experimentId"`
+
+	// ExposuresLeftOut How many end users who were shown an arm are counted in no arm's numbers: the experiment's audience takes only new end users, and they turned out not to be new, such as a visitor who signed in to an account first seen before the experiment started. 0 for an experiment whose audience takes everyone.
+	ExposuresLeftOut int `json:"exposuresLeftOut"`
 
 	// PrimaryMetricEventName The event counted as a conversion.
 	PrimaryMetricEventName string `json:"primaryMetricEventName"`
@@ -16377,6 +16432,9 @@ type UpdateDevSessionBodyJsonEncoding struct {
 
 // UpdateExperimentBodyJsonEncoding defines model for UpdateExperimentBodyJsonEncoding.
 type UpdateExperimentBodyJsonEncoding struct {
+	// Audience Who the experiment may enroll, replacing the audience it had. While it is a draft any audience can be set; once it has started only `enrollmentPercentage` can change, and only upward.
+	Audience *ExperimentAudienceInput `json:"audience,omitempty"`
+
 	// Description The new description; null clears it.
 	Description *string `json:"description"`
 

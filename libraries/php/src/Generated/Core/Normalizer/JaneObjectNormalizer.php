@@ -964,11 +964,15 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\ExperimentJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ExperimentJsonEncodingNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\ExperimentAudienceJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ExperimentAudienceJsonEncodingNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\ExperimentRolloutDifference::class => \Voidhash\Generated\Core\Normalizer\ExperimentRolloutDifferenceNormalizer::class,
         
         \Voidhash\Generated\Core\Model\ConcludeExperimentBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ConcludeExperimentBodyJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\UpdateExperimentBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\UpdateExperimentBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ExperimentAudienceInput::class => \Voidhash\Generated\Core\Normalizer\ExperimentAudienceInputNormalizer::class,
         
         \Voidhash\Generated\Core\Model\CreateExperimentBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreateExperimentBodyJsonEncodingNormalizer::class,
         
@@ -2087,9 +2091,11 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\ReplaceExperimentVariantsBodyJsonEncodingVariantsItemFlagValuesItem::class => false,
             \Voidhash\Generated\Core\Model\ExperimentPlacement::class => false,
             \Voidhash\Generated\Core\Model\ExperimentJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ExperimentAudienceJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ExperimentRolloutDifference::class => false,
             \Voidhash\Generated\Core\Model\ConcludeExperimentBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\UpdateExperimentBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ExperimentAudienceInput::class => false,
             \Voidhash\Generated\Core\Model\CreateExperimentBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\AnalyticsEventJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\SandboxActionJsonEncoding::class => false,

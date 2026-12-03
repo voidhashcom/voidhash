@@ -71,6 +71,9 @@ class UpdateExperimentBodyJsonEncodingNormalizer implements DenormalizerInterfac
         elseif (\array_key_exists('secondaryMetricEventNames', $data) && $data['secondaryMetricEventNames'] === null) {
             $object->setSecondaryMetricEventNames(null);
         }
+        if (\array_key_exists('audience', $data)) {
+            $object->setAudience($this->denormalizer->denormalize($data['audience'], \Voidhash\Generated\Core\Model\ExperimentAudienceInput::class, 'json', $context));
+        }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
@@ -94,6 +97,9 @@ class UpdateExperimentBodyJsonEncodingNormalizer implements DenormalizerInterfac
                 $values[] = $value;
             }
             $dataArray['secondaryMetricEventNames'] = $values;
+        }
+        if ($data->isInitialized('audience') && null !== $data->getAudience()) {
+            $dataArray['audience'] = $this->normalizer->normalize($data->getAudience(), 'json', $context);
         }
         return $dataArray;
     }

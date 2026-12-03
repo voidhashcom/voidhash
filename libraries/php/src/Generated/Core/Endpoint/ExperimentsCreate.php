@@ -6,7 +6,7 @@ class ExperimentsCreate extends \Voidhash\Generated\Core\Runtime\Client\BaseEndp
 {
     protected $projectId;
     /**
-     * Creates a draft experiment with a control and one other arm at 50% each, and the feature flag that will assign end users to them. Set its arms with `PUT .../variants` and its goal (`primaryMetricEventName`) with `PATCH` before starting it: the default goal, `purchase_completed`, is an event Voidhash never sends, so an experiment left on it records no conversions.
+     * Creates a draft experiment with a control and one other arm at 50% each, and the feature flag that will assign end users to them. Set its arms with `PUT .../variants` and its goal (`primaryMetricEventName`), and who it may enroll (`audience`) if not everyone, with `PATCH` before starting it: the default goal, `purchase_completed`, is an event Voidhash never sends, so an experiment left on it records no conversions.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param \Voidhash\Generated\Core\Model\CreateExperimentBodyJsonEncoding $requestBody
      */

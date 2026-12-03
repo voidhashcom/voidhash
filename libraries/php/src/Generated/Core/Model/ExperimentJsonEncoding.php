@@ -97,11 +97,23 @@ class ExperimentJsonEncoding
      */
     protected $isArchived;
     /**
+     * Who the experiment may enroll: which end users by when they were first seen, the conditions and static cohorts they must match, and the share of them it takes. All must hold; an end user who does not match is outside the experiment and gets what they would without it.
+     *
+     * @var ExperimentAudienceJsonEncoding
+     */
+    protected $audience;
+    /**
      * When the experiment last started or resumed, as an ISO 8601 timestamp; null while it is a draft. Results count from then.
      *
      * @var string|null
      */
     protected $startedAt;
+    /**
+     * When the experiment first started, as an ISO 8601 timestamp, kept across pauses; null while it is a draft. An audience of `new_since_start` counts from then.
+     *
+     * @var string|null
+     */
+    protected $firstStartedAt;
     /**
      * When the experiment concluded, as an ISO 8601 timestamp; null until then.
      *
@@ -429,6 +441,28 @@ class ExperimentJsonEncoding
         return $this;
     }
     /**
+     * Who the experiment may enroll: which end users by when they were first seen, the conditions and static cohorts they must match, and the share of them it takes. All must hold; an end user who does not match is outside the experiment and gets what they would without it.
+     *
+     * @return ExperimentAudienceJsonEncoding
+     */
+    public function getAudience(): ExperimentAudienceJsonEncoding
+    {
+        return $this->audience;
+    }
+    /**
+     * Who the experiment may enroll: which end users by when they were first seen, the conditions and static cohorts they must match, and the share of them it takes. All must hold; an end user who does not match is outside the experiment and gets what they would without it.
+     *
+     * @param ExperimentAudienceJsonEncoding $audience
+     *
+     * @return self
+     */
+    public function setAudience(ExperimentAudienceJsonEncoding $audience): self
+    {
+        $this->initialized['audience'] = true;
+        $this->audience = $audience;
+        return $this;
+    }
+    /**
      * When the experiment last started or resumed, as an ISO 8601 timestamp; null while it is a draft. Results count from then.
      *
      * @return string|null
@@ -448,6 +482,28 @@ class ExperimentJsonEncoding
     {
         $this->initialized['startedAt'] = true;
         $this->startedAt = $startedAt;
+        return $this;
+    }
+    /**
+     * When the experiment first started, as an ISO 8601 timestamp, kept across pauses; null while it is a draft. An audience of `new_since_start` counts from then.
+     *
+     * @return string|null
+     */
+    public function getFirstStartedAt(): ?string
+    {
+        return $this->firstStartedAt;
+    }
+    /**
+     * When the experiment first started, as an ISO 8601 timestamp, kept across pauses; null while it is a draft. An audience of `new_since_start` counts from then.
+     *
+     * @param string|null $firstStartedAt
+     *
+     * @return self
+     */
+    public function setFirstStartedAt(?string $firstStartedAt): self
+    {
+        $this->initialized['firstStartedAt'] = true;
+        $this->firstStartedAt = $firstStartedAt;
         return $this;
     }
     /**

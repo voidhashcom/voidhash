@@ -50,6 +50,9 @@ class ExperimentResultsJsonEncodingNormalizer implements DenormalizerInterface, 
             }
             $object->setVariants($values);
         }
+        if (\array_key_exists('exposuresLeftOut', $data)) {
+            $object->setExposuresLeftOut($data['exposuresLeftOut']);
+        }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
@@ -62,6 +65,7 @@ class ExperimentResultsJsonEncodingNormalizer implements DenormalizerInterface, 
             $values[] = $this->normalizer->normalize($value, 'json', $context);
         }
         $dataArray['variants'] = $values;
+        $dataArray['exposuresLeftOut'] = $data->getExposuresLeftOut();
         return $dataArray;
     }
     public function getSupportedTypes(?string $format = null): array

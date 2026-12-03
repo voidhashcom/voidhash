@@ -16,9 +16,9 @@ Aliases:
 
 Commands:
   list        List the project's experiments with their status and arms.
-  view        Show an experiment: its status, metric and what each arm does.
+  view        Show an experiment: its status, metric, audience and what each arm does.
   create      Set up an experiment as a draft, optionally with its arms.
-  edit        Change an experiment's name, hypothesis, metrics or arms.
+  edit        Change an experiment's name, hypothesis, metrics, arms or audience.
   start       Start or resume an experiment.
   pause       Pause an experiment: everyone sees the control arm until it resumes.
   results     Show how each arm converts, with an honest verdict.

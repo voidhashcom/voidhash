@@ -48,6 +48,10 @@ type experiment struct {
 	WinningVariantID       *string `json:"winningVariantId"`
 	IsArchived             bool    `json:"isArchived"`
 	StartedAt              *string `json:"startedAt"`
+	// FirstStartedAt is when it first started, kept across pauses.
+	FirstStartedAt *string `json:"firstStartedAt"`
+	// Audience is who it may enroll; nil when it enrolls everyone.
+	Audience *audience `json:"audience"`
 	// RolloutDifferences are where a concluded experiment's winner ran
 	// another build than the one its location went on to show.
 	RolloutDifferences []rolloutDifference `json:"rolloutDifferences"`
@@ -368,8 +372,8 @@ voidhash experiment list --archived --json`,
 func newView(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "view",
-		Short: "Show an experiment: its status, metric and what each arm does.",
-		Long:  "Show an experiment: its status, what counts as a conversion, the paywall each arm shows where and the value it gives each flag. With --json the experiment carries its arms as \"arms\".",
+		Short: "Show an experiment: its status, metric, audience and what each arm does.",
+		Long:  "Show an experiment: its status, what counts as a conversion, who it may enroll, the paywall each arm shows where and the value it gives each flag. With --json the experiment carries its arms as \"arms\".",
 		Example: `voidhash experiment view "Annual-first onboarding"
 voidhash experiment view exp_123 --json`,
 	}
@@ -444,6 +448,7 @@ voidhash experiment view exp_123 --json`,
 			conversion += ", fixed since it started"
 		}
 		fields = append(fields, cli.Field{Label: "Conversion", Value: conversion})
+		fields = append(fields, cli.Field{Label: "Audience", Value: describeAudience(found.Audience)})
 		rows := make([][]string, len(arms.Items))
 		winner := ""
 		for index, one := range arms.Items {
@@ -462,6 +467,9 @@ voidhash experiment view exp_123 --json`,
 		fields = append(fields, cli.Field{Label: "Arms", Value: cli.FormatRows(rows)})
 		if winner != "" {
 			fields = append(fields, cli.Field{Label: "Winner", Value: winner})
+		}
+		if found.FirstStartedAt != nil && (found.StartedAt == nil || *found.FirstStartedAt != *found.StartedAt) {
+			fields = append(fields, cli.Field{Label: "First started", Value: app.FormatDate(*found.FirstStartedAt)})
 		}
 		if found.StartedAt != nil {
 			fields = append(fields, cli.Field{Label: "Started", Value: app.FormatDate(*found.StartedAt)})

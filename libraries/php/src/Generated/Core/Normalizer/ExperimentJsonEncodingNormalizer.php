@@ -110,11 +110,20 @@ class ExperimentJsonEncodingNormalizer implements DenormalizerInterface, Normali
         if (\array_key_exists('isArchived', $data)) {
             $object->setIsArchived($data['isArchived']);
         }
+        if (\array_key_exists('audience', $data)) {
+            $object->setAudience($this->denormalizer->denormalize($data['audience'], \Voidhash\Generated\Core\Model\ExperimentAudienceJsonEncoding::class, 'json', $context));
+        }
         if (\array_key_exists('startedAt', $data) && $data['startedAt'] !== null) {
             $object->setStartedAt($data['startedAt']);
         }
         elseif (\array_key_exists('startedAt', $data) && $data['startedAt'] === null) {
             $object->setStartedAt(null);
+        }
+        if (\array_key_exists('firstStartedAt', $data) && $data['firstStartedAt'] !== null) {
+            $object->setFirstStartedAt($data['firstStartedAt']);
+        }
+        elseif (\array_key_exists('firstStartedAt', $data) && $data['firstStartedAt'] === null) {
+            $object->setFirstStartedAt(null);
         }
         if (\array_key_exists('endedAt', $data) && $data['endedAt'] !== null) {
             $object->setEndedAt($data['endedAt']);
@@ -169,7 +178,9 @@ class ExperimentJsonEncodingNormalizer implements DenormalizerInterface, Normali
         $dataArray['rolloutDifferences'] = $values_3;
         $dataArray['featureFlagId'] = $data->getFeatureFlagId();
         $dataArray['isArchived'] = $data->getIsArchived();
+        $dataArray['audience'] = $this->normalizer->normalize($data->getAudience(), 'json', $context);
         $dataArray['startedAt'] = $data->getStartedAt();
+        $dataArray['firstStartedAt'] = $data->getFirstStartedAt();
         $dataArray['endedAt'] = $data->getEndedAt();
         $dataArray['createdAt'] = $data->getCreatedAt();
         $dataArray['updatedAt'] = $data->getUpdatedAt();

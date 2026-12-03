@@ -264,50 +264,6 @@ func ruleLabels(rules []flags.Rule) string {
 	return strings.Join(labels, ", ")
 }
 
-var conditionSubjects = map[string]string{
-	"platform":    "platform",
-	"app_version": "app version",
-	"os_version":  "OS version",
-	"country":     "country",
-	"locale":      "locale",
-}
-
-// describeCondition is a condition in words: "country is DE or AT", "app
-// version is 2.4 or newer".
-func describeCondition(condition flags.Condition) string {
-	subject, known := conditionSubjects[condition.Attribute]
-	if condition.Attribute == "trait" {
-		key := "?"
-		if condition.Key != nil {
-			key = *condition.Key
-		}
-		subject = "trait " + key
-	} else if !known {
-		subject = condition.Attribute
-	}
-	first := "?"
-	if len(condition.Values) > 0 {
-		first = condition.Values[0]
-	}
-	switch condition.Op {
-	case "in":
-		return subject + " is " + strings.Join(condition.Values, " or ")
-	case "not_in":
-		return subject + " is not " + strings.Join(condition.Values, " or ")
-	case "gte":
-		return subject + " is " + first + " or newer"
-	case "lt":
-		return subject + " is older than " + first
-	case "is_set":
-		return subject + " is set"
-	case "is_not_set":
-		return subject + " is not set"
-	default:
-		// A comparison newer than this CLI: shown as the API names it.
-		return strings.TrimSpace(subject + " " + condition.Op + " " + strings.Join(condition.Values, ","))
-	}
-}
-
 // describeRuleMatch says who a rule matches: the end users it names, and
 // everyone its conditions hold for.
 func describeRuleMatch(rule flags.Rule) string {
@@ -322,7 +278,7 @@ func describeRuleMatch(rule flags.Rule) string {
 	if len(rule.Conditions) > 0 {
 		conditions := make([]string, len(rule.Conditions))
 		for index, condition := range rule.Conditions {
-			conditions[index] = describeCondition(condition)
+			conditions[index] = flags.DescribeCondition(condition)
 		}
 		parts = append(parts, "everyone whose "+strings.Join(conditions, " and "))
 	}

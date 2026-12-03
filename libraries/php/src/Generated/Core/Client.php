@@ -1701,7 +1701,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ExperimentsList($projectId, $queryParameters), $fetch);
     }
     /**
-     * Creates a draft experiment with a control and one other arm at 50% each, and the feature flag that will assign end users to them. Set its arms with `PUT .../variants` and its goal (`primaryMetricEventName`) with `PATCH` before starting it: the default goal, `purchase_completed`, is an event Voidhash never sends, so an experiment left on it records no conversions.
+     * Creates a draft experiment with a control and one other arm at 50% each, and the feature flag that will assign end users to them. Set its arms with `PUT .../variants` and its goal (`primaryMetricEventName`), and who it may enroll (`audience`) if not everyone, with `PATCH` before starting it: the default goal, `purchase_completed`, is an event Voidhash never sends, so an experiment left on it records no conversions.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param \Voidhash\Generated\Core\Model\CreateExperimentBodyJsonEncoding $requestBody
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
@@ -1735,7 +1735,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ExperimentsGet($projectId, $experimentId), $fetch);
     }
     /**
-     * Renames an experiment or changes its description, hypothesis or metrics. Set `primaryMetricEventName` explicitly, such as to `$subscription.created` or `$purchase.completed`: the default, `purchase_completed`, is never sent by Voidhash. Fails with `conflict` (`experiment_metrics_locked`) when changing a metric after it left `draft`; sending the metrics it already has is fine.
+     * Renames an experiment or changes its description, hypothesis, metrics or audience. Set `primaryMetricEventName` explicitly, such as to `$subscription.created` or `$purchase.completed`: the default, `purchase_completed`, is never sent by Voidhash. Fails with `conflict` (`experiment_metrics_locked`) when changing a metric after it left `draft`; sending the metrics it already has is fine. Fails with `invalid_request` (`invalid_audience`) for an audience that cannot be saved, such as a condition that cannot be read, `newWithinDays` without `new_within_days`, or a cohort that is not a static cohort of the project. Fails with `conflict` (`experiment_audience_locked`) when the experiment has started and the audience changes in anything but a raised `enrollmentPercentage`. Fails with `conflict` (`experiment_concluded` or `experiment_archived`) when changing the audience of a concluded or archived experiment. Sending the audience it already has is fine in any status and leaves it as it is; no audience and everyone at 100% count as the same.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $experimentId The experiment's id, `exp_...`.
      * @param \Voidhash\Generated\Core\Model\UpdateExperimentBodyJsonEncoding $requestBody

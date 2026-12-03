@@ -1,5 +1,5 @@
-Show an experiment: its status, what counts as a conversion, the paywall each arm shows where and
-the value it gives each flag. With --json the experiment carries its arms as "arms".
+Show an experiment: its status, what counts as a conversion, who it may enroll, the paywall each arm
+shows where and the value it gives each flag. With --json the experiment carries its arms as "arms".
 
 Usage:
   voidhash experiment view [experiment] [flags]

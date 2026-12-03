@@ -31,6 +31,12 @@ class ExperimentResultsJsonEncoding
      */
     protected $variants;
     /**
+     * How many end users who were shown an arm are counted in no arm's numbers: the experiment's audience takes only new end users, and they turned out not to be new, such as a visitor who signed in to an account first seen before the experiment started. 0 for an experiment whose audience takes everyone.
+     *
+     * @var int
+     */
+    protected $exposuresLeftOut;
+    /**
      * The experiment, `exp_...`.
      *
      * @return string
@@ -94,6 +100,28 @@ class ExperimentResultsJsonEncoding
     {
         $this->initialized['variants'] = true;
         $this->variants = $variants;
+        return $this;
+    }
+    /**
+     * How many end users who were shown an arm are counted in no arm's numbers: the experiment's audience takes only new end users, and they turned out not to be new, such as a visitor who signed in to an account first seen before the experiment started. 0 for an experiment whose audience takes everyone.
+     *
+     * @return int
+     */
+    public function getExposuresLeftOut(): int
+    {
+        return $this->exposuresLeftOut;
+    }
+    /**
+     * How many end users who were shown an arm are counted in no arm's numbers: the experiment's audience takes only new end users, and they turned out not to be new, such as a visitor who signed in to an account first seen before the experiment started. 0 for an experiment whose audience takes everyone.
+     *
+     * @param int $exposuresLeftOut
+     *
+     * @return self
+     */
+    public function setExposuresLeftOut(int $exposuresLeftOut): self
+    {
+        $this->initialized['exposuresLeftOut'] = true;
+        $this->exposuresLeftOut = $exposuresLeftOut;
         return $this;
     }
 }

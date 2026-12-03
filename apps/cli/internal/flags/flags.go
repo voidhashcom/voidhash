@@ -1,6 +1,7 @@
 // Package flags holds what the `voidhash flag` and `voidhash experiment`
 // commands share: a feature flag as the API sends it, how people name one,
-// and how a share of end users reads.
+// a rule's condition as people write and read it, and how a share of end
+// users reads.
 package flags
 
 import (

@@ -5,6 +5,11 @@ An arm shows a paywall at a paywall location (--arm NAME=PAYWALL with --location
 NAME=LOCATION:PAYWALL), gives feature flags a value (--flag KEY=VALUE,VALUE, one value per arm), or
 both. The first arm is the control unless --control names another.
 
+Without an audience it enrolls everyone who reaches it. --people, --new-within, --when, --in and
+--enroll set one: which end users by when they were first seen, the conditions (written as a flag
+rule's) and static cohorts they must match, and the share of them it takes. Anyone it leaves out
+gets what they would without it.
+
 Usage:
   voidhash experiment create [flags]
 
@@ -13,21 +18,35 @@ Flags:
                                  NAME=LOCATION:PAYWALL[,LOCATION:PAYWALL], the control first.
                                  Replaces the arms (can be repeated)
       --control <name>           Which --arm is the control, by its name (default: the first)
+      --enroll <share>           The share of the matching end users it enrolls, such as 50%
+                                 (default: 100%); once it has started it can only be raised
       --flag <KEY=VALUE,VALUE>   A feature flag the arms set, as KEY=VALUE,VALUE with one value per
                                  --arm, in order: on, off, or one of the flag's variant keys; an
                                  --arm needs no paywall then (can be repeated)
   -h, --help                     Show help for this command
       --hypothesis <hypothesis>  What you expect to happen
+      --in <cohort>              Enroll only members of a static cohort, written cohort:<id>; repeat
+                                 it for any of several. Replaces the audience's cohorts (can be
+                                 repeated)
       --json                     Print the API objects as JSON, for scripts
       --location <location>      The paywall location every --arm NAME=PAYWALL shows at
       --metric <event>           The event that counts as a conversion (default:
                                  purchase_completed); fixed once it starts
       --name <name>              Its name, such as Annual-first onboarding
+      --new-within <days>        Enroll only end users first seen fewer than this many days before
+                                 it assigns them, 1 to 365
+      --people <everyone|new-since-start|new-within-days>
+                                 Which end users it may enroll by when they were first seen:
+                                 everyone, new-since-start (first seen since it first started) or
+                                 new-within-days (with --new-within)
       --project <project>        Project to act on: its id, slug, organization/slug or name
                                  (default: this directory's project, then your default project)
   -q, --quiet                    Print only ids, one per line
       --weights <shares>         The shares of the arms, in the order of --arm, such as 60,40
                                  (default: even)
+      --when <condition>         A condition the end users it enrolls must meet, as a flag rule's,
+                                 such as 'country in DE,AT' or 'trait:plan in pro'; all must hold.
+                                 Replaces the audience's conditions (can be repeated)
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error
@@ -39,3 +58,4 @@ Examples:
   voidhash experiment create --name "Annual-first onboarding" --arm 'Control=monthly' --arm 'Annual first=annual' --location onboarding-end
   voidhash experiment create --name "New checkout" --arm Control --arm 'New checkout' --flag 'new-checkout=off,on' --weights 80,20
   voidhash experiment create --name "Pricing page" --hypothesis "Annual first lifts trials" --metric trial_started
+  voidhash experiment create --name "New users on iOS" --new-within 7 --when 'platform in ios' --enroll 50%

@@ -48,16 +48,20 @@ func newCreate(app *cli.App) *cobra.Command {
 		Short: "Set up an experiment as a draft, optionally with its arms.",
 		Long: `Set up an experiment as a draft, optionally with its arms. Nothing changes for end users until it is started.
 
-An arm shows a paywall at a paywall location (--arm NAME=PAYWALL with --location, or NAME=LOCATION:PAYWALL), gives feature flags a value (--flag KEY=VALUE,VALUE, one value per arm), or both. The first arm is the control unless --control names another.`,
+An arm shows a paywall at a paywall location (--arm NAME=PAYWALL with --location, or NAME=LOCATION:PAYWALL), gives feature flags a value (--flag KEY=VALUE,VALUE, one value per arm), or both. The first arm is the control unless --control names another.
+
+Without an audience it enrolls everyone who reaches it. --people, --new-within, --when, --in and --enroll set one: which end users by when they were first seen, the conditions (written as a flag rule's) and static cohorts they must match, and the share of them it takes. Anyone it leaves out gets what they would without it.`,
 		Example: `voidhash experiment create --name "Annual-first onboarding" --arm 'Control=monthly' --arm 'Annual first=annual' --location onboarding-end
 voidhash experiment create --name "New checkout" --arm Control --arm 'New checkout' --flag 'new-checkout=off,on' --weights 80,20
-voidhash experiment create --name "Pricing page" --hypothesis "Annual first lifts trials" --metric trial_started`,
+voidhash experiment create --name "Pricing page" --hypothesis "Annual first lifts trials" --metric trial_started
+voidhash experiment create --name "New users on iOS" --new-within 7 --when 'platform in ios' --enroll 50%`,
 	}
 	project := cli.AddProjectFlag(cmd)
 	name := cmd.Flags().String("name", "", "Its name, such as Annual-first onboarding")
 	hypothesis := cmd.Flags().String("hypothesis", "", "What you expect to happen")
 	metric := cmd.Flags().String("metric", "", metricUsage)
 	given := addArmFlags(cmd)
+	who := addAudienceFlags(cmd, false)
 	output := cli.AddOutputFlags(cmd)
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
 		ctx := cmd.Context()
@@ -74,7 +78,15 @@ voidhash experiment create --name "Pricing page" --hypothesis "Annual first lift
 		if err != nil {
 			return err
 		}
-		// Find the paywalls and flags first, so a typo creates nothing.
+		// Read the audience and find the paywalls and flags first, so a typo creates nothing.
+		var enrolls *audience
+		if who.given() {
+			next, err := who.apply(everyoneAudience)
+			if err != nil {
+				return err
+			}
+			enrolls = &next
+		}
 		var variants []newArm
 		if given.given() {
 			if variants, _, err = parseArms(ctx, app, projectID, given, nil); err != nil {
@@ -99,6 +111,9 @@ voidhash experiment create --name "Pricing page" --hypothesis "Annual first lift
 		}
 		if *metric != "" {
 			changes["primaryMetricEventName"] = *metric
+		}
+		if enrolls != nil {
+			changes["audience"] = enrolls.body()
 		}
 		if len(changes) > 0 {
 			if created, err = updateExperiment(ctx, app, projectID, created.Value.ID, changes); err != nil {
@@ -128,14 +143,19 @@ voidhash experiment create --name "Pricing page" --hypothesis "Annual first lift
 func newEdit(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "edit",
-		Short: "Change an experiment's name, hypothesis, metrics or arms.",
-		Long: `Change an experiment's name, description, hypothesis, metrics (while it is a draft) or arms (not while it runs).
+		Short: "Change an experiment's name, hypothesis, metrics, arms or audience.",
+		Long: `Change an experiment's name, description, hypothesis, metrics (while it is a draft), arms (not while it runs) or audience.
 
---arm and --flag describe the arms whole and replace them: an arm kept by its name keeps its end users. Replacing the arms of an experiment that has started asks first; --yes skips that.`,
+--arm and --flag describe the arms whole and replace them: an arm kept by its name keeps its end users. Replacing the arms of an experiment that has started asks first; --yes skips that.
+
+The audience is who it may enroll: --people (or --new-within) for which end users by when they were first seen, --when for the conditions they must meet, written as a flag rule's, --in for the static cohorts they must be in, and --enroll for the share of them it takes. Each replaces that part and keeps the rest; --clear-audience takes the audience away, so it enrolls everyone. Once it has started only --enroll can change, and only upward, which asks first; a concluded or archived experiment's audience cannot change.`,
 		Example: `voidhash experiment edit "Annual-first onboarding" --name "Annual first"
 voidhash experiment edit exp_123 --arm 'Control=monthly' --arm 'Annual first=annual' --location onboarding-end
 voidhash experiment edit exp_123 --arm Control --arm 'New checkout' --flag 'new-checkout=off,on'
-voidhash experiment edit exp_123 --metric trial_started --secondary-metric purchase_completed`,
+voidhash experiment edit exp_123 --metric trial_started --secondary-metric purchase_completed
+voidhash experiment edit exp_123 --people new-since-start --when 'country in DE,AT' --in cohort:an_cohort_123
+voidhash experiment edit exp_123 --enroll 80% --yes
+voidhash experiment edit exp_123 --clear-audience`,
 	}
 	cli.SetArgs(cmd, experimentArg)
 	project := cli.AddProjectFlag(cmd)
@@ -145,6 +165,7 @@ voidhash experiment edit exp_123 --metric trial_started --secondary-metric purch
 	metric := cmd.Flags().String("metric", "", metricUsage)
 	secondary := cli.AddStringsFlag(cmd, "secondary-metric", "", "Another `event` to track; fixed once it starts")
 	given := addArmFlags(cmd)
+	who := addAudienceFlags(cmd, true)
 	yes := cli.AddYesFlag(cmd)
 	output := cli.AddOutputFlags(cmd)
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
@@ -175,9 +196,9 @@ voidhash experiment edit exp_123 --metric trial_started --secondary-metric purch
 			return cli.Usagef("--weights sets the shares of the arms --arm describes, so it cannot be passed without them.").
 				WithHint("Describe the arms whole, such as --arm 'Control=monthly' --arm 'Annual first=annual' --weights 60,40; 'voidhash experiment view <experiment>' shows them as they are.")
 		}
-		if len(changes) == 0 && !changesArms {
+		if len(changes) == 0 && !changesArms && !who.given() {
 			return cli.Usagef("Nothing to change.").
-				WithHint("Pass --name, --description, --hypothesis, --metric, --secondary-metric, or --arm with --location or --flag.")
+				WithHint("Pass --name, --description, --hypothesis, --metric, --secondary-metric, --arm with --location or --flag, or the audience: --people, --new-within, --when, --in, --enroll or --clear-audience.")
 		}
 		target, err := app.ResolveProject(ctx, *project)
 		if err != nil {
@@ -205,6 +226,42 @@ voidhash experiment edit exp_123 --metric trial_started --secondary-metric purch
 			}
 			return cli.Failf("%s has concluded, so its arms can no longer change: they are the record of what it compared.", found.Name).
 				WithHint("Create a new experiment to test other arms.")
+		}
+		if who.given() {
+			if found.IsArchived {
+				return cli.Failf("%s is archived, so its audience cannot change.", found.Name).
+					WithHint(fmt.Sprintf("Restore it first: 'voidhash experiment restore %s'.", found.ID))
+			}
+			if found.Status == "concluded" {
+				return cli.Failf("%s has concluded, so its audience can no longer change: it is the record of whom it compared.", found.Name).
+					WithHint("Create a new experiment to test another audience.")
+			}
+			current := audienceOf(found)
+			next, err := who.apply(current)
+			if err != nil {
+				return err
+			}
+			if found.Status != "draft" {
+				if !sameButShare(current, next) {
+					return cli.Failf("%s has started, so only the share of end users it enrolls can change.", found.Name).
+						WithHint("Changing whom it enrolls mid-test would leave out end users already in it; raise the share with --enroll, or create a new experiment to test another audience.")
+				}
+				if next.EnrollmentPercentage < current.EnrollmentPercentage {
+					return cli.Failf("%s enrolls %s of the end users it matches, and once it has started that share can only be raised.", found.Name, flags.Percent(current.EnrollmentPercentage)).
+						WithHint("Lowering it would leave out end users already in it.")
+				}
+				if next.EnrollmentPercentage > current.EnrollmentPercentage {
+					if err := app.ConfirmChange(ctx, *yes, fmt.Sprintf("Raise the share of the end users %s enrolls in %s from %s to %s? It is %s, and the end users it adds stay in it.",
+						found.Name, target.Label(), flags.Percent(current.EnrollmentPercentage), flags.Percent(next.EnrollmentPercentage), found.Status)); err != nil {
+						return err
+					}
+				}
+			}
+			if *who.clear {
+				changes["audience"] = nil
+			} else {
+				changes["audience"] = next.body()
+			}
 		}
 		var variants []newArm
 		if changesArms {
@@ -234,7 +291,9 @@ voidhash experiment edit exp_123 --metric trial_started --secondary-metric purch
 		updated := object
 		if len(changes) > 0 {
 			if updated, err = updateExperiment(ctx, app, projectID, found.ID, changes); err != nil {
-				return err
+				return cli.APIError(err, map[string]string{
+					"experiment_audience_locked": "Once it has started only --enroll can change the audience, and only upward.",
+				})
 			}
 		}
 		if changesArms {
