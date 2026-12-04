@@ -55,7 +55,7 @@ class AutomationRunJsonEncoding
      */
     protected $currentStepId;
     /**
-     * The event a wait step is listening for; null when not waiting for one.
+     * The event a Wait for event step is waiting for; null when not waiting for one.
      *
      * @var string|null
      */
@@ -73,13 +73,13 @@ class AutomationRunJsonEncoding
      */
     protected $lastError;
     /**
-     * The event that started a run.
+     * An event a run read.
      *
      * @var AutomationContextEvent
      */
     protected $event;
     /**
-     * The values the run keeps, by key, as `vars.<key>` reads them.
+     * The run's variables, by id, as they stand now.
      *
      * @var array<string, mixed>
      */
@@ -251,7 +251,7 @@ class AutomationRunJsonEncoding
         return $this;
     }
     /**
-     * The event a wait step is listening for; null when not waiting for one.
+     * The event a Wait for event step is waiting for; null when not waiting for one.
      *
      * @return string|null
      */
@@ -260,7 +260,7 @@ class AutomationRunJsonEncoding
         return $this->waitingForEvent;
     }
     /**
-     * The event a wait step is listening for; null when not waiting for one.
+     * The event a Wait for event step is waiting for; null when not waiting for one.
      *
      * @param string|null $waitingForEvent
      *
@@ -317,7 +317,7 @@ class AutomationRunJsonEncoding
         return $this;
     }
     /**
-     * The event that started a run.
+     * An event a run read.
      *
      * @return AutomationContextEvent
      */
@@ -326,7 +326,7 @@ class AutomationRunJsonEncoding
         return $this->event;
     }
     /**
-     * The event that started a run.
+     * An event a run read.
      *
      * @param AutomationContextEvent $event
      *
@@ -339,7 +339,7 @@ class AutomationRunJsonEncoding
         return $this;
     }
     /**
-     * The values the run keeps, by key, as `vars.<key>` reads them.
+     * The run's variables, by id, as they stand now.
      *
      * @return array<string, mixed>
      */
@@ -348,7 +348,7 @@ class AutomationRunJsonEncoding
         return $this->variables;
     }
     /**
-     * The values the run keeps, by key, as `vars.<key>` reads them.
+     * The run's variables, by id, as they stand now.
      *
      * @param array<string, mixed> $variables
      *

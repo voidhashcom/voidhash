@@ -13,7 +13,7 @@ class AutomationRunStepJsonEncoding
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * The id of this record of the step, `auto_step_...`.
+     * The id of this record of the visit, `auto_step_...`.
      *
      * @var string
      */
@@ -25,29 +25,47 @@ class AutomationRunStepJsonEncoding
      */
     protected $stepId;
     /**
-     * The step's type, such as `send_push` or `wait_for_event`.
+     * The step's type, such as `action` or `wait-for-event`.
      *
      * @var string
      */
     protected $stepType;
     /**
-     * How the step stands: `running`, `waiting`, `completed` or `failed`.
+     * The order of this visit in the run, from 1.
+     *
+     * @var int
+     */
+    protected $sequence;
+    /**
+     * Which visit of the step this is, from 1: a step in a loop's body is visited once per round.
+     *
+     * @var int
+     */
+    protected $visit;
+    /**
+     * The round, from 1, of the innermost loop the visit was in; null outside loops.
+     *
+     * @var int|null
+     */
+    protected $round;
+    /**
+     * How the visit stands: `running`, `waiting`, `completed`, `failed`, or `stopped` when the run ended while the step was waiting or in progress (it exited, was cancelled, or its automation was archived). An action in progress when the run stopped may or may not have been performed.
      *
      * @var string
      */
     protected $status;
     /**
-     * The exit the run left the step by; null until it left.
+     * The exit the run left the step by, such as `next` or `timed-out`; null until it left, or where it stopped.
      *
      * @var string|null
      */
-    protected $port;
+    protected $exit;
     /**
-     * What the step found out, which later steps read as `steps.<step>.<key>`; null when it found out nothing.
+     * What the step left for later steps, by result key, and what an action reported; null when it left nothing.
      *
      * @var array<string, mixed>|null
      */
-    protected $output;
+    protected $result;
     /**
      * Why the step failed; null unless it did.
      *
@@ -55,19 +73,19 @@ class AutomationRunStepJsonEncoding
      */
     protected $error;
     /**
-     * When the run reached the step, as an ISO 8601 timestamp.
+     * When the run reached the step on this visit, as an ISO 8601 timestamp.
      *
      * @var string
      */
     protected $startedAt;
     /**
-     * When the step finished, as an ISO 8601 timestamp; null while it goes on.
+     * When the visit finished, as an ISO 8601 timestamp; null while it goes on.
      *
      * @var string|null
      */
     protected $finishedAt;
     /**
-     * The id of this record of the step, `auto_step_...`.
+     * The id of this record of the visit, `auto_step_...`.
      *
      * @return string
      */
@@ -76,7 +94,7 @@ class AutomationRunStepJsonEncoding
         return $this->id;
     }
     /**
-     * The id of this record of the step, `auto_step_...`.
+     * The id of this record of the visit, `auto_step_...`.
      *
      * @param string $id
      *
@@ -111,7 +129,7 @@ class AutomationRunStepJsonEncoding
         return $this;
     }
     /**
-     * The step's type, such as `send_push` or `wait_for_event`.
+     * The step's type, such as `action` or `wait-for-event`.
      *
      * @return string
      */
@@ -120,7 +138,7 @@ class AutomationRunStepJsonEncoding
         return $this->stepType;
     }
     /**
-     * The step's type, such as `send_push` or `wait_for_event`.
+     * The step's type, such as `action` or `wait-for-event`.
      *
      * @param string $stepType
      *
@@ -133,7 +151,73 @@ class AutomationRunStepJsonEncoding
         return $this;
     }
     /**
-     * How the step stands: `running`, `waiting`, `completed` or `failed`.
+     * The order of this visit in the run, from 1.
+     *
+     * @return int
+     */
+    public function getSequence(): int
+    {
+        return $this->sequence;
+    }
+    /**
+     * The order of this visit in the run, from 1.
+     *
+     * @param int $sequence
+     *
+     * @return self
+     */
+    public function setSequence(int $sequence): self
+    {
+        $this->initialized['sequence'] = true;
+        $this->sequence = $sequence;
+        return $this;
+    }
+    /**
+     * Which visit of the step this is, from 1: a step in a loop's body is visited once per round.
+     *
+     * @return int
+     */
+    public function getVisit(): int
+    {
+        return $this->visit;
+    }
+    /**
+     * Which visit of the step this is, from 1: a step in a loop's body is visited once per round.
+     *
+     * @param int $visit
+     *
+     * @return self
+     */
+    public function setVisit(int $visit): self
+    {
+        $this->initialized['visit'] = true;
+        $this->visit = $visit;
+        return $this;
+    }
+    /**
+     * The round, from 1, of the innermost loop the visit was in; null outside loops.
+     *
+     * @return int|null
+     */
+    public function getRound(): ?int
+    {
+        return $this->round;
+    }
+    /**
+     * The round, from 1, of the innermost loop the visit was in; null outside loops.
+     *
+     * @param int|null $round
+     *
+     * @return self
+     */
+    public function setRound(?int $round): self
+    {
+        $this->initialized['round'] = true;
+        $this->round = $round;
+        return $this;
+    }
+    /**
+     * How the visit stands: `running`, `waiting`, `completed`, `failed`, or `stopped` when the run ended while the step was waiting or in progress (it exited, was cancelled, or its automation was archived). An action in progress when the run stopped may or may not have been performed.
      *
      * @return string
      */
@@ -142,7 +226,7 @@ class AutomationRunStepJsonEncoding
         return $this->status;
     }
     /**
-     * How the step stands: `running`, `waiting`, `completed` or `failed`.
+     * How the visit stands: `running`, `waiting`, `completed`, `failed`, or `stopped` when the run ended while the step was waiting or in progress (it exited, was cancelled, or its automation was archived). An action in progress when the run stopped may or may not have been performed.
      *
      * @param string $status
      *
@@ -155,47 +239,47 @@ class AutomationRunStepJsonEncoding
         return $this;
     }
     /**
-     * The exit the run left the step by; null until it left.
+     * The exit the run left the step by, such as `next` or `timed-out`; null until it left, or where it stopped.
      *
      * @return string|null
      */
-    public function getPort(): ?string
+    public function getExit(): ?string
     {
-        return $this->port;
+        return $this->exit;
     }
     /**
-     * The exit the run left the step by; null until it left.
+     * The exit the run left the step by, such as `next` or `timed-out`; null until it left, or where it stopped.
      *
-     * @param string|null $port
+     * @param string|null $exit
      *
      * @return self
      */
-    public function setPort(?string $port): self
+    public function setExit(?string $exit): self
     {
-        $this->initialized['port'] = true;
-        $this->port = $port;
+        $this->initialized['exit'] = true;
+        $this->exit = $exit;
         return $this;
     }
     /**
-     * What the step found out, which later steps read as `steps.<step>.<key>`; null when it found out nothing.
+     * What the step left for later steps, by result key, and what an action reported; null when it left nothing.
      *
      * @return array<string, mixed>|null
      */
-    public function getOutput(): ?iterable
+    public function getResult(): ?iterable
     {
-        return $this->output;
+        return $this->result;
     }
     /**
-     * What the step found out, which later steps read as `steps.<step>.<key>`; null when it found out nothing.
+     * What the step left for later steps, by result key, and what an action reported; null when it left nothing.
      *
-     * @param array<string, mixed>|null $output
+     * @param array<string, mixed>|null $result
      *
      * @return self
      */
-    public function setOutput(?iterable $output): self
+    public function setResult(?iterable $result): self
     {
-        $this->initialized['output'] = true;
-        $this->output = $output;
+        $this->initialized['result'] = true;
+        $this->result = $result;
         return $this;
     }
     /**
@@ -221,7 +305,7 @@ class AutomationRunStepJsonEncoding
         return $this;
     }
     /**
-     * When the run reached the step, as an ISO 8601 timestamp.
+     * When the run reached the step on this visit, as an ISO 8601 timestamp.
      *
      * @return string
      */
@@ -230,7 +314,7 @@ class AutomationRunStepJsonEncoding
         return $this->startedAt;
     }
     /**
-     * When the run reached the step, as an ISO 8601 timestamp.
+     * When the run reached the step on this visit, as an ISO 8601 timestamp.
      *
      * @param string $startedAt
      *
@@ -243,7 +327,7 @@ class AutomationRunStepJsonEncoding
         return $this;
     }
     /**
-     * When the step finished, as an ISO 8601 timestamp; null while it goes on.
+     * When the visit finished, as an ISO 8601 timestamp; null while it goes on.
      *
      * @return string|null
      */
@@ -252,7 +336,7 @@ class AutomationRunStepJsonEncoding
         return $this->finishedAt;
     }
     /**
-     * When the step finished, as an ISO 8601 timestamp; null while it goes on.
+     * When the visit finished, as an ISO 8601 timestamp; null while it goes on.
      *
      * @param string|null $finishedAt
      *

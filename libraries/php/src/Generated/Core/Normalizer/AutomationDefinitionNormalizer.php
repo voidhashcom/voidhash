@@ -37,31 +37,34 @@ class AutomationDefinitionNormalizer implements DenormalizerInterface, Normalize
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
+        if (\array_key_exists('version', $data) && \is_int($data['version'])) {
+            $data['version'] = (float) $data['version'];
+        }
         if (\array_key_exists('version', $data)) {
             $object->setVersion($data['version']);
         }
         if (\array_key_exists('trigger', $data)) {
             $object->setTrigger($this->denormalizer->denormalize($data['trigger'], \Voidhash\Generated\Core\Model\AutomationTrigger::class, 'json', $context));
         }
-        if (\array_key_exists('nodes', $data)) {
-            $values = [];
-            foreach ($data['nodes'] as $value) {
-                $values[] = $this->denormalizer->denormalize($value, \Voidhash\Generated\Core\Model\AutomationNode::class, 'json', $context);
-            }
-            $object->setNodes($values);
-        }
         if (\array_key_exists('settings', $data)) {
             $object->setSettings($this->denormalizer->denormalize($data['settings'], \Voidhash\Generated\Core\Model\AutomationSettings::class, 'json', $context));
         }
-        if (\array_key_exists('variables', $data) && $data['variables'] !== null) {
-            $values_1 = [];
-            foreach ($data['variables'] as $value_1) {
-                $values_1[] = $this->denormalizer->denormalize($value_1, \Voidhash\Generated\Core\Model\AutomationVariable::class, 'json', $context);
+        if (\array_key_exists('variables', $data)) {
+            $values = [];
+            foreach ($data['variables'] as $value) {
+                $values[] = $this->denormalizer->denormalize($value, \Voidhash\Generated\Core\Model\AutomationVariable::class, 'json', $context);
             }
-            $object->setVariables($values_1);
+            $object->setVariables($values);
         }
-        elseif (\array_key_exists('variables', $data) && $data['variables'] === null) {
-            $object->setVariables(null);
+        if (\array_key_exists('entry', $data)) {
+            $object->setEntry($data['entry']);
+        }
+        if (\array_key_exists('steps', $data)) {
+            $values_1 = [];
+            foreach ($data['steps'] as $value_1) {
+                $values_1[] = $this->denormalizer->denormalize($value_1, \Voidhash\Generated\Core\Model\AutomationStep::class, 'json', $context);
+            }
+            $object->setSteps($values_1);
         }
         return $object;
     }
@@ -70,18 +73,23 @@ class AutomationDefinitionNormalizer implements DenormalizerInterface, Normalize
         $dataArray = [];
         $dataArray['version'] = $data->getVersion();
         $dataArray['trigger'] = $this->normalizer->normalize($data->getTrigger(), 'json', $context);
-        $values = [];
-        foreach ($data->getNodes() as $value) {
-            $values[] = $this->normalizer->normalize($value, 'json', $context);
-        }
-        $dataArray['nodes'] = $values;
         $dataArray['settings'] = $this->normalizer->normalize($data->getSettings(), 'json', $context);
-        if ($data->isInitialized('variables')) {
+        if ($data->isInitialized('variables') && null !== $data->getVariables()) {
+            $values = [];
+            foreach ($data->getVariables() as $value) {
+                $values[] = $this->normalizer->normalize($value, 'json', $context);
+            }
+            $dataArray['variables'] = $values;
+        }
+        if ($data->isInitialized('entry') && null !== $data->getEntry()) {
+            $dataArray['entry'] = $data->getEntry();
+        }
+        if ($data->isInitialized('steps') && null !== $data->getSteps()) {
             $values_1 = [];
-            foreach ($data->getVariables() as $value_1) {
+            foreach ($data->getSteps() as $value_1) {
                 $values_1[] = $this->normalizer->normalize($value_1, 'json', $context);
             }
-            $dataArray['variables'] = $values_1;
+            $dataArray['steps'] = $values_1;
         }
         return $dataArray;
     }

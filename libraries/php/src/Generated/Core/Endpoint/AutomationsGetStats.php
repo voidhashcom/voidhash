@@ -7,7 +7,7 @@ class AutomationsGetStats extends \Voidhash\Generated\Core\Runtime\Client\BaseEn
     protected $projectId;
     protected $automationId;
     /**
-     * Counts the automation's runs by outcome and the people who reached each step, across every version. Step counts cover the last 90 days.
+     * Counts the automation's runs by outcome and, for each step, the runs that reached it and its visits, a loop's rounds each counted, across every version. Step counts cover the last 90 days.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $automationId The automation's id, `auto_...`.
      */

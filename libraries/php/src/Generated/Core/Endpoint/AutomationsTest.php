@@ -7,7 +7,7 @@ class AutomationsTest extends \Voidhash\Generated\Core\Runtime\Client\BaseEndpoi
     protected $projectId;
     protected $automationId;
     /**
-     * Walks the draft for one person without sending or changing anything, and reports each step with its templates filled in. Waits are skipped, and a wait for an event times out unless `receivedEvents` names it. Fails with `not_found` (`person_not_found`) for a person the project does not have.
+     * Walks the draft for one person without sending or changing anything, and reports each visit of a step in order, a loop's rounds included, with the values it would read. Waits are skipped, and a wait for an event times out unless `receivedEvents` names it. Fails with `not_found` (`person_not_found`) for a person the project does not have.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $automationId The automation's id, `auto_...`.
      * @param \Voidhash\Generated\Core\Model\TestAutomationBodyJsonEncoding $requestBody

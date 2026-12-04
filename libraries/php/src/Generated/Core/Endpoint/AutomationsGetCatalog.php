@@ -6,7 +6,7 @@ class AutomationsGetCatalog extends \Voidhash\Generated\Core\Runtime\Client\Base
 {
     protected $projectId;
     /**
-     * Lists every trigger and step type with its settings, the events Voidhash records, and what rules and templates can read: everything needed to write a definition.
+     * Lists every trigger, step type and action with its fields, exits and results, the functions and condition operators, what a definition reads (the person, events and feature flags), the events Voidhash records and the limits: everything needed to write a definition.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      */
     public function __construct(string $projectId)

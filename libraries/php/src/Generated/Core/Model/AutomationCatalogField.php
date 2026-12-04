@@ -2,7 +2,7 @@
 
 namespace Voidhash\Generated\Core\Model;
 
-class AutomationField
+class AutomationCatalogField
 {
     /**
      * @var array
@@ -13,25 +13,19 @@ class AutomationField
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * The setting's key in the trigger's or step's `config`.
+     * The field's key in the step, trigger, settings or payload.
      *
      * @var string
      */
     protected $key;
     /**
-     * The setting's name, as Studio shows it.
+     * The field's name, as Studio shows it.
      *
      * @var string
      */
     protected $label;
     /**
-     * What kind of value the setting holds, such as `text`, `template` (text that can read data as `{{ path }}`), `event`, `duration` or `condition`.
-     *
-     * @var string
-     */
-    protected $kind;
-    /**
-     * What the setting does; null when its label says enough.
+     * What the field does; null when its label says enough.
      *
      * @var string|null
      */
@@ -43,19 +37,25 @@ class AutomationField
      */
     protected $isRequired;
     /**
-     * A sample value Studio shows in an empty setting; null for none.
+     * What kind of slot it is, as flow logic has them (`operand`, `conditions`, `text-parts`, `name-values`…), or `host` for one of automations' own.
+     *
+     * @var string
+     */
+    protected $slot;
+    /**
+     * For a `host` slot, its kind, such as `duration` or `event-name`; null otherwise.
      *
      * @var string|null
      */
-    protected $placeholder;
+    protected $hostSlot;
     /**
-     * The most characters a text setting takes; null for no limit.
+     * What the field takes, in words.
      *
-     * @var int|null
+     * @var string
      */
-    protected $maxLength;
+    protected $takes;
     /**
-     * The setting's key in the trigger's or step's `config`.
+     * The field's key in the step, trigger, settings or payload.
      *
      * @return string
      */
@@ -64,7 +64,7 @@ class AutomationField
         return $this->key;
     }
     /**
-     * The setting's key in the trigger's or step's `config`.
+     * The field's key in the step, trigger, settings or payload.
      *
      * @param string $key
      *
@@ -77,7 +77,7 @@ class AutomationField
         return $this;
     }
     /**
-     * The setting's name, as Studio shows it.
+     * The field's name, as Studio shows it.
      *
      * @return string
      */
@@ -86,7 +86,7 @@ class AutomationField
         return $this->label;
     }
     /**
-     * The setting's name, as Studio shows it.
+     * The field's name, as Studio shows it.
      *
      * @param string $label
      *
@@ -99,29 +99,7 @@ class AutomationField
         return $this;
     }
     /**
-     * What kind of value the setting holds, such as `text`, `template` (text that can read data as `{{ path }}`), `event`, `duration` or `condition`.
-     *
-     * @return string
-     */
-    public function getKind(): string
-    {
-        return $this->kind;
-    }
-    /**
-     * What kind of value the setting holds, such as `text`, `template` (text that can read data as `{{ path }}`), `event`, `duration` or `condition`.
-     *
-     * @param string $kind
-     *
-     * @return self
-     */
-    public function setKind(string $kind): self
-    {
-        $this->initialized['kind'] = true;
-        $this->kind = $kind;
-        return $this;
-    }
-    /**
-     * What the setting does; null when its label says enough.
+     * What the field does; null when its label says enough.
      *
      * @return string|null
      */
@@ -130,7 +108,7 @@ class AutomationField
         return $this->description;
     }
     /**
-     * What the setting does; null when its label says enough.
+     * What the field does; null when its label says enough.
      *
      * @param string|null $description
      *
@@ -165,47 +143,69 @@ class AutomationField
         return $this;
     }
     /**
-     * A sample value Studio shows in an empty setting; null for none.
+     * What kind of slot it is, as flow logic has them (`operand`, `conditions`, `text-parts`, `name-values`…), or `host` for one of automations' own.
      *
-     * @return string|null
+     * @return string
      */
-    public function getPlaceholder(): ?string
+    public function getSlot(): string
     {
-        return $this->placeholder;
+        return $this->slot;
     }
     /**
-     * A sample value Studio shows in an empty setting; null for none.
+     * What kind of slot it is, as flow logic has them (`operand`, `conditions`, `text-parts`, `name-values`…), or `host` for one of automations' own.
      *
-     * @param string|null $placeholder
+     * @param string $slot
      *
      * @return self
      */
-    public function setPlaceholder(?string $placeholder): self
+    public function setSlot(string $slot): self
     {
-        $this->initialized['placeholder'] = true;
-        $this->placeholder = $placeholder;
+        $this->initialized['slot'] = true;
+        $this->slot = $slot;
         return $this;
     }
     /**
-     * The most characters a text setting takes; null for no limit.
+     * For a `host` slot, its kind, such as `duration` or `event-name`; null otherwise.
      *
-     * @return int|null
+     * @return string|null
      */
-    public function getMaxLength(): ?int
+    public function getHostSlot(): ?string
     {
-        return $this->maxLength;
+        return $this->hostSlot;
     }
     /**
-     * The most characters a text setting takes; null for no limit.
+     * For a `host` slot, its kind, such as `duration` or `event-name`; null otherwise.
      *
-     * @param int|null $maxLength
+     * @param string|null $hostSlot
      *
      * @return self
      */
-    public function setMaxLength(?int $maxLength): self
+    public function setHostSlot(?string $hostSlot): self
     {
-        $this->initialized['maxLength'] = true;
-        $this->maxLength = $maxLength;
+        $this->initialized['hostSlot'] = true;
+        $this->hostSlot = $hostSlot;
+        return $this;
+    }
+    /**
+     * What the field takes, in words.
+     *
+     * @return string
+     */
+    public function getTakes(): string
+    {
+        return $this->takes;
+    }
+    /**
+     * What the field takes, in words.
+     *
+     * @param string $takes
+     *
+     * @return self
+     */
+    public function setTakes(string $takes): self
+    {
+        $this->initialized['takes'] = true;
+        $this->takes = $takes;
         return $this;
     }
 }

@@ -25,19 +25,13 @@ class AutomationIssue
      */
     protected $code;
     /**
-     * Where in the definition, such as `trigger.config.event` or `nodes.welcome.config.title`.
+     * Where in the definition: `trigger.<field>…`, `settings.<field>…`, `variables.<index>…`, or `steps.<step id>.<field>…`, whose step id is the step an editor selects.
      *
      * @var string
      */
     protected $path;
     /**
-     * The step the issue is about; null when it is about no one step.
-     *
-     * @var string|null
-     */
-    protected $nodeId;
-    /**
-     * What is wrong, in words.
+     * What is wrong and what to change, naming a step by its result's name or its kind, never its id.
      *
      * @var string
      */
@@ -87,7 +81,7 @@ class AutomationIssue
         return $this;
     }
     /**
-     * Where in the definition, such as `trigger.config.event` or `nodes.welcome.config.title`.
+     * Where in the definition: `trigger.<field>…`, `settings.<field>…`, `variables.<index>…`, or `steps.<step id>.<field>…`, whose step id is the step an editor selects.
      *
      * @return string
      */
@@ -96,7 +90,7 @@ class AutomationIssue
         return $this->path;
     }
     /**
-     * Where in the definition, such as `trigger.config.event` or `nodes.welcome.config.title`.
+     * Where in the definition: `trigger.<field>…`, `settings.<field>…`, `variables.<index>…`, or `steps.<step id>.<field>…`, whose step id is the step an editor selects.
      *
      * @param string $path
      *
@@ -109,29 +103,7 @@ class AutomationIssue
         return $this;
     }
     /**
-     * The step the issue is about; null when it is about no one step.
-     *
-     * @return string|null
-     */
-    public function getNodeId(): ?string
-    {
-        return $this->nodeId;
-    }
-    /**
-     * The step the issue is about; null when it is about no one step.
-     *
-     * @param string|null $nodeId
-     *
-     * @return self
-     */
-    public function setNodeId(?string $nodeId): self
-    {
-        $this->initialized['nodeId'] = true;
-        $this->nodeId = $nodeId;
-        return $this;
-    }
-    /**
-     * What is wrong, in words.
+     * What is wrong and what to change, naming a step by its result's name or its kind, never its id.
      *
      * @return string
      */
@@ -140,7 +112,7 @@ class AutomationIssue
         return $this->message;
     }
     /**
-     * What is wrong, in words.
+     * What is wrong and what to change, naming a step by its result's name or its kind, never its id.
      *
      * @param string $message
      *

@@ -55,7 +55,7 @@ class AutomationRunWithStepsJsonEncoding
      */
     protected $currentStepId;
     /**
-     * The event a wait step is listening for; null when not waiting for one.
+     * The event a Wait for event step is waiting for; null when not waiting for one.
      *
      * @var string|null
      */
@@ -73,13 +73,13 @@ class AutomationRunWithStepsJsonEncoding
      */
     protected $lastError;
     /**
-     * The event that started a run.
+     * An event a run read.
      *
      * @var AutomationContextEvent
      */
     protected $event;
     /**
-     * The values the run keeps, by key, as `vars.<key>` reads them.
+     * The run's variables, by id, as they stand now.
      *
      * @var array<string, mixed>
      */
@@ -97,7 +97,7 @@ class AutomationRunWithStepsJsonEncoding
      */
     protected $finishedAt;
     /**
-     * What happened at each step the run reached, in order.
+     * Each visit of a step so far, in order.
      *
      * @var list<AutomationRunStepJsonEncoding>
      */
@@ -257,7 +257,7 @@ class AutomationRunWithStepsJsonEncoding
         return $this;
     }
     /**
-     * The event a wait step is listening for; null when not waiting for one.
+     * The event a Wait for event step is waiting for; null when not waiting for one.
      *
      * @return string|null
      */
@@ -266,7 +266,7 @@ class AutomationRunWithStepsJsonEncoding
         return $this->waitingForEvent;
     }
     /**
-     * The event a wait step is listening for; null when not waiting for one.
+     * The event a Wait for event step is waiting for; null when not waiting for one.
      *
      * @param string|null $waitingForEvent
      *
@@ -323,7 +323,7 @@ class AutomationRunWithStepsJsonEncoding
         return $this;
     }
     /**
-     * The event that started a run.
+     * An event a run read.
      *
      * @return AutomationContextEvent
      */
@@ -332,7 +332,7 @@ class AutomationRunWithStepsJsonEncoding
         return $this->event;
     }
     /**
-     * The event that started a run.
+     * An event a run read.
      *
      * @param AutomationContextEvent $event
      *
@@ -345,7 +345,7 @@ class AutomationRunWithStepsJsonEncoding
         return $this;
     }
     /**
-     * The values the run keeps, by key, as `vars.<key>` reads them.
+     * The run's variables, by id, as they stand now.
      *
      * @return array<string, mixed>
      */
@@ -354,7 +354,7 @@ class AutomationRunWithStepsJsonEncoding
         return $this->variables;
     }
     /**
-     * The values the run keeps, by key, as `vars.<key>` reads them.
+     * The run's variables, by id, as they stand now.
      *
      * @param array<string, mixed> $variables
      *
@@ -411,7 +411,7 @@ class AutomationRunWithStepsJsonEncoding
         return $this;
     }
     /**
-     * What happened at each step the run reached, in order.
+     * Each visit of a step so far, in order.
      *
      * @return list<AutomationRunStepJsonEncoding>
      */
@@ -420,7 +420,7 @@ class AutomationRunWithStepsJsonEncoding
         return $this->steps;
     }
     /**
-     * What happened at each step the run reached, in order.
+     * Each visit of a step so far, in order.
      *
      * @param list<AutomationRunStepJsonEncoding> $steps
      *

@@ -31,7 +31,7 @@ class TestAutomationBodyJsonEncoding
      */
     protected $receivedEvents;
     /**
-     * Values for the variables the automation declares, by key: text, numbers or booleans.
+     * Values for the variables the automation declares, by id: text, a number, true or false, or a list of text, as each variable holds.
      *
      * @var array<string, mixed>|null
      */
@@ -109,7 +109,7 @@ class TestAutomationBodyJsonEncoding
         return $this;
     }
     /**
-     * Values for the variables the automation declares, by key: text, numbers or booleans.
+     * Values for the variables the automation declares, by id: text, a number, true or false, or a list of text, as each variable holds.
      *
      * @return array<string, mixed>|null
      */
@@ -118,7 +118,7 @@ class TestAutomationBodyJsonEncoding
         return $this->inputs;
     }
     /**
-     * Values for the variables the automation declares, by key: text, numbers or booleans.
+     * Values for the variables the automation declares, by id: text, a number, true or false, or a list of text, as each variable holds.
      *
      * @param array<string, mixed>|null $inputs
      *

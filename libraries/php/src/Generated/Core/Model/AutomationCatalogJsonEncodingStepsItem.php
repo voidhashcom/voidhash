@@ -13,55 +13,53 @@ class AutomationCatalogJsonEncodingStepsItem
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * The step's type, a node's `type`.
+     * The step's type.
      *
      * @var string
      */
     protected $type;
     /**
-     * `action` for a step that does something, such as sending a push; `flow` for one that waits or chooses a path.
-     *
-     * @var string
-     */
-    protected $kind;
-    /**
-     * The step's name, as Studio shows it.
-     *
      * @var string
      */
     protected $label;
     /**
-     * What the step does.
+     * How the step reads, with `{field}` slots.
      *
+     * @var string
+     */
+    protected $sentence;
+    /**
      * @var string
      */
     protected $description;
     /**
-     * The settings of its `config`.
+     * Whether it is a loop: `body` per round, then `done`.
      *
-     * @var list<AutomationField>
+     * @var bool
+     */
+    protected $isLoop;
+    /**
+     * @var list<AutomationCatalogField>
      */
     protected $fields;
     /**
-     * The exits the step always has; a split's branches, a flag's variants and an A/B test's arms come from its settings instead.
+     * The exits the step always has.
      *
-     * @var list<AutomationCatalogJsonEncodingStepsItemPortsItem>
+     * @var list<AutomationCatalogExit>
      */
-    protected $ports;
+    protected $exits;
     /**
-     * What later steps can read of it, as `steps.<step>.<key>`; open ones take a name after.
-     *
-     * @var list<AutomationCatalogJsonEncodingStepsItemOutputsItem>
-     */
-    protected $outputs;
-    /**
-     * The permission whoever activates an automation with this step must hold, such as `project:notifications:send`; null when it needs none.
+     * The field whose items are the step's exits, by key (a split's `branches`, a flag's `variants`, an A/B test's `arms`); null when its exits are fixed.
      *
      * @var string|null
      */
-    protected $permission;
+    protected $exitsFrom;
     /**
-     * The step's type, a node's `type`.
+     * @var list<AutomationCatalogResult>
+     */
+    protected $results;
+    /**
+     * The step's type.
      *
      * @return string
      */
@@ -70,7 +68,7 @@ class AutomationCatalogJsonEncodingStepsItem
         return $this->type;
     }
     /**
-     * The step's type, a node's `type`.
+     * The step's type.
      *
      * @param string $type
      *
@@ -83,30 +81,6 @@ class AutomationCatalogJsonEncodingStepsItem
         return $this;
     }
     /**
-     * `action` for a step that does something, such as sending a push; `flow` for one that waits or chooses a path.
-     *
-     * @return string
-     */
-    public function getKind(): string
-    {
-        return $this->kind;
-    }
-    /**
-     * `action` for a step that does something, such as sending a push; `flow` for one that waits or chooses a path.
-     *
-     * @param string $kind
-     *
-     * @return self
-     */
-    public function setKind(string $kind): self
-    {
-        $this->initialized['kind'] = true;
-        $this->kind = $kind;
-        return $this;
-    }
-    /**
-     * The step's name, as Studio shows it.
-     *
      * @return string
      */
     public function getLabel(): string
@@ -114,8 +88,6 @@ class AutomationCatalogJsonEncodingStepsItem
         return $this->label;
     }
     /**
-     * The step's name, as Studio shows it.
-     *
      * @param string $label
      *
      * @return self
@@ -127,8 +99,28 @@ class AutomationCatalogJsonEncodingStepsItem
         return $this;
     }
     /**
-     * What the step does.
+     * How the step reads, with `{field}` slots.
      *
+     * @return string
+     */
+    public function getSentence(): string
+    {
+        return $this->sentence;
+    }
+    /**
+     * How the step reads, with `{field}` slots.
+     *
+     * @param string $sentence
+     *
+     * @return self
+     */
+    public function setSentence(string $sentence): self
+    {
+        $this->initialized['sentence'] = true;
+        $this->sentence = $sentence;
+        return $this;
+    }
+    /**
      * @return string
      */
     public function getDescription(): string
@@ -136,8 +128,6 @@ class AutomationCatalogJsonEncodingStepsItem
         return $this->description;
     }
     /**
-     * What the step does.
-     *
      * @param string $description
      *
      * @return self
@@ -149,18 +139,36 @@ class AutomationCatalogJsonEncodingStepsItem
         return $this;
     }
     /**
-     * The settings of its `config`.
+     * Whether it is a loop: `body` per round, then `done`.
      *
-     * @return list<AutomationField>
+     * @return bool
+     */
+    public function getIsLoop(): bool
+    {
+        return $this->isLoop;
+    }
+    /**
+     * Whether it is a loop: `body` per round, then `done`.
+     *
+     * @param bool $isLoop
+     *
+     * @return self
+     */
+    public function setIsLoop(bool $isLoop): self
+    {
+        $this->initialized['isLoop'] = true;
+        $this->isLoop = $isLoop;
+        return $this;
+    }
+    /**
+     * @return list<AutomationCatalogField>
      */
     public function getFields(): array
     {
         return $this->fields;
     }
     /**
-     * The settings of its `config`.
-     *
-     * @param list<AutomationField> $fields
+     * @param list<AutomationCatalogField> $fields
      *
      * @return self
      */
@@ -171,69 +179,65 @@ class AutomationCatalogJsonEncodingStepsItem
         return $this;
     }
     /**
-     * The exits the step always has; a split's branches, a flag's variants and an A/B test's arms come from its settings instead.
+     * The exits the step always has.
      *
-     * @return list<AutomationCatalogJsonEncodingStepsItemPortsItem>
+     * @return list<AutomationCatalogExit>
      */
-    public function getPorts(): array
+    public function getExits(): array
     {
-        return $this->ports;
+        return $this->exits;
     }
     /**
-     * The exits the step always has; a split's branches, a flag's variants and an A/B test's arms come from its settings instead.
+     * The exits the step always has.
      *
-     * @param list<AutomationCatalogJsonEncodingStepsItemPortsItem> $ports
+     * @param list<AutomationCatalogExit> $exits
      *
      * @return self
      */
-    public function setPorts(array $ports): self
+    public function setExits(array $exits): self
     {
-        $this->initialized['ports'] = true;
-        $this->ports = $ports;
+        $this->initialized['exits'] = true;
+        $this->exits = $exits;
         return $this;
     }
     /**
-     * What later steps can read of it, as `steps.<step>.<key>`; open ones take a name after.
-     *
-     * @return list<AutomationCatalogJsonEncodingStepsItemOutputsItem>
-     */
-    public function getOutputs(): array
-    {
-        return $this->outputs;
-    }
-    /**
-     * What later steps can read of it, as `steps.<step>.<key>`; open ones take a name after.
-     *
-     * @param list<AutomationCatalogJsonEncodingStepsItemOutputsItem> $outputs
-     *
-     * @return self
-     */
-    public function setOutputs(array $outputs): self
-    {
-        $this->initialized['outputs'] = true;
-        $this->outputs = $outputs;
-        return $this;
-    }
-    /**
-     * The permission whoever activates an automation with this step must hold, such as `project:notifications:send`; null when it needs none.
+     * The field whose items are the step's exits, by key (a split's `branches`, a flag's `variants`, an A/B test's `arms`); null when its exits are fixed.
      *
      * @return string|null
      */
-    public function getPermission(): ?string
+    public function getExitsFrom(): ?string
     {
-        return $this->permission;
+        return $this->exitsFrom;
     }
     /**
-     * The permission whoever activates an automation with this step must hold, such as `project:notifications:send`; null when it needs none.
+     * The field whose items are the step's exits, by key (a split's `branches`, a flag's `variants`, an A/B test's `arms`); null when its exits are fixed.
      *
-     * @param string|null $permission
+     * @param string|null $exitsFrom
      *
      * @return self
      */
-    public function setPermission(?string $permission): self
+    public function setExitsFrom(?string $exitsFrom): self
     {
-        $this->initialized['permission'] = true;
-        $this->permission = $permission;
+        $this->initialized['exitsFrom'] = true;
+        $this->exitsFrom = $exitsFrom;
+        return $this;
+    }
+    /**
+     * @return list<AutomationCatalogResult>
+     */
+    public function getResults(): array
+    {
+        return $this->results;
+    }
+    /**
+     * @param list<AutomationCatalogResult> $results
+     *
+     * @return self
+     */
+    public function setResults(array $results): self
+    {
+        $this->initialized['results'] = true;
+        $this->results = $results;
         return $this;
     }
 }

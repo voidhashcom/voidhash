@@ -37,19 +37,28 @@ class AutomationCatalogJsonEncodingTriggersItemNormalizer implements Denormalize
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
+        if (\array_key_exists('hasEvent', $data) && \is_int($data['hasEvent'])) {
+            $data['hasEvent'] = (bool) $data['hasEvent'];
+        }
         if (\array_key_exists('type', $data)) {
             $object->setType($data['type']);
         }
         if (\array_key_exists('label', $data)) {
             $object->setLabel($data['label']);
         }
+        if (\array_key_exists('sentence', $data)) {
+            $object->setSentence($data['sentence']);
+        }
         if (\array_key_exists('description', $data)) {
             $object->setDescription($data['description']);
+        }
+        if (\array_key_exists('hasEvent', $data)) {
+            $object->setHasEvent($data['hasEvent']);
         }
         if (\array_key_exists('fields', $data)) {
             $values = [];
             foreach ($data['fields'] as $value) {
-                $values[] = $this->denormalizer->denormalize($value, \Voidhash\Generated\Core\Model\AutomationField::class, 'json', $context);
+                $values[] = $this->denormalizer->denormalize($value, \Voidhash\Generated\Core\Model\AutomationCatalogField::class, 'json', $context);
             }
             $object->setFields($values);
         }
@@ -60,7 +69,9 @@ class AutomationCatalogJsonEncodingTriggersItemNormalizer implements Denormalize
         $dataArray = [];
         $dataArray['type'] = $data->getType();
         $dataArray['label'] = $data->getLabel();
+        $dataArray['sentence'] = $data->getSentence();
         $dataArray['description'] = $data->getDescription();
+        $dataArray['hasEvent'] = $data->getHasEvent();
         $values = [];
         foreach ($data->getFields() as $value) {
             $values[] = $this->normalizer->normalize($value, 'json', $context);

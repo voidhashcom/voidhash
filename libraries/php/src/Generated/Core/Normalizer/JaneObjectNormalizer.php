@@ -428,19 +428,27 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\AutomationStatsJsonEncodingStepsItem::class => \Voidhash\Generated\Core\Normalizer\AutomationStatsJsonEncodingStepsItemNormalizer::class,
         
-        \Voidhash\Generated\Core\Model\AutomationStatsJsonEncodingStepsItemPortsItem::class => \Voidhash\Generated\Core\Normalizer\AutomationStatsJsonEncodingStepsItemPortsItemNormalizer::class,
+        \Voidhash\Generated\Core\Model\AutomationStatsJsonEncodingStepsItemExitsItem::class => \Voidhash\Generated\Core\Normalizer\AutomationStatsJsonEncodingStepsItemExitsItemNormalizer::class,
         
         \Voidhash\Generated\Core\Model\AutomationVersionJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\AutomationVersionJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\AutomationDefinition::class => \Voidhash\Generated\Core\Normalizer\AutomationDefinitionNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\AutomationStep::class => \Voidhash\Generated\Core\Normalizer\AutomationStepNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\AutomationVariable::class => \Voidhash\Generated\Core\Normalizer\AutomationVariableNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AutomationListLiteral::class => \Voidhash\Generated\Core\Normalizer\AutomationListLiteralNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AutomationBooleanLiteral::class => \Voidhash\Generated\Core\Normalizer\AutomationBooleanLiteralNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AutomationNumberLiteral::class => \Voidhash\Generated\Core\Normalizer\AutomationNumberLiteralNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AutomationStringLiteral::class => \Voidhash\Generated\Core\Normalizer\AutomationStringLiteralNormalizer::class,
         
         \Voidhash\Generated\Core\Model\AutomationSettings::class => \Voidhash\Generated\Core\Normalizer\AutomationSettingsNormalizer::class,
         
         \Voidhash\Generated\Core\Model\AutomationDuration::class => \Voidhash\Generated\Core\Normalizer\AutomationDurationNormalizer::class,
-        
-        \Voidhash\Generated\Core\Model\AutomationNode::class => \Voidhash\Generated\Core\Normalizer\AutomationNodeNormalizer::class,
         
         \Voidhash\Generated\Core\Model\AutomationTrigger::class => \Voidhash\Generated\Core\Normalizer\AutomationTriggerNormalizer::class,
         
@@ -451,6 +459,8 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         \Voidhash\Generated\Core\Model\AutomationTestResultJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\AutomationTestResultJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\AutomationTestResultJsonEncodingStepsItem::class => \Voidhash\Generated\Core\Normalizer\AutomationTestResultJsonEncodingStepsItemNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AutomationTestResultJsonEncodingStepsItemAction::class => \Voidhash\Generated\Core\Normalizer\AutomationTestResultJsonEncodingStepsItemActionNormalizer::class,
         
         \Voidhash\Generated\Core\Model\TestAutomationBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\TestAutomationBodyJsonEncodingNormalizer::class,
         
@@ -468,15 +478,29 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingStepsItem::class => \Voidhash\Generated\Core\Normalizer\AutomationCatalogJsonEncodingStepsItemNormalizer::class,
         
-        \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingStepsItemPortsItem::class => \Voidhash\Generated\Core\Normalizer\AutomationCatalogJsonEncodingStepsItemPortsItemNormalizer::class,
+        \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingActionsItem::class => \Voidhash\Generated\Core\Normalizer\AutomationCatalogJsonEncodingActionsItemNormalizer::class,
         
-        \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingStepsItemOutputsItem::class => \Voidhash\Generated\Core\Normalizer\AutomationCatalogJsonEncodingStepsItemOutputsItemNormalizer::class,
+        \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingFunctionsItem::class => \Voidhash\Generated\Core\Normalizer\AutomationCatalogJsonEncodingFunctionsItemNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingFunctionsItemArgsItem::class => \Voidhash\Generated\Core\Normalizer\AutomationCatalogJsonEncodingFunctionsItemArgsItemNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingOperatorsItem::class => \Voidhash\Generated\Core\Normalizer\AutomationCatalogJsonEncodingOperatorsItemNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingObjectsItem::class => \Voidhash\Generated\Core\Normalizer\AutomationCatalogJsonEncodingObjectsItemNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingObjectsItemFieldsItem::class => \Voidhash\Generated\Core\Normalizer\AutomationCatalogJsonEncodingObjectsItemFieldsItemNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingObjectsItemOpenFieldsItem::class => \Voidhash\Generated\Core\Normalizer\AutomationCatalogJsonEncodingObjectsItemOpenFieldsItemNormalizer::class,
         
         \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingEventsItem::class => \Voidhash\Generated\Core\Normalizer\AutomationCatalogJsonEncodingEventsItemNormalizer::class,
         
-        \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingContextFieldsItem::class => \Voidhash\Generated\Core\Normalizer\AutomationCatalogJsonEncodingContextFieldsItemNormalizer::class,
+        \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingLimits::class => \Voidhash\Generated\Core\Normalizer\AutomationCatalogJsonEncodingLimitsNormalizer::class,
         
-        \Voidhash\Generated\Core\Model\AutomationField::class => \Voidhash\Generated\Core\Normalizer\AutomationFieldNormalizer::class,
+        \Voidhash\Generated\Core\Model\AutomationCatalogResult::class => \Voidhash\Generated\Core\Normalizer\AutomationCatalogResultNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AutomationCatalogExit::class => \Voidhash\Generated\Core\Normalizer\AutomationCatalogExitNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AutomationCatalogField::class => \Voidhash\Generated\Core\Normalizer\AutomationCatalogFieldNormalizer::class,
         
         \Voidhash\Generated\Core\Model\CreateAutomationBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreateAutomationBodyJsonEncodingNormalizer::class,
         
@@ -1823,18 +1847,23 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\AutomationEventInput::class => false,
             \Voidhash\Generated\Core\Model\AutomationStatsJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\AutomationStatsJsonEncodingStepsItem::class => false,
-            \Voidhash\Generated\Core\Model\AutomationStatsJsonEncodingStepsItemPortsItem::class => false,
+            \Voidhash\Generated\Core\Model\AutomationStatsJsonEncodingStepsItemExitsItem::class => false,
             \Voidhash\Generated\Core\Model\AutomationVersionJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\AutomationDefinition::class => false,
+            \Voidhash\Generated\Core\Model\AutomationStep::class => false,
             \Voidhash\Generated\Core\Model\AutomationVariable::class => false,
+            \Voidhash\Generated\Core\Model\AutomationListLiteral::class => false,
+            \Voidhash\Generated\Core\Model\AutomationBooleanLiteral::class => false,
+            \Voidhash\Generated\Core\Model\AutomationNumberLiteral::class => false,
+            \Voidhash\Generated\Core\Model\AutomationStringLiteral::class => false,
             \Voidhash\Generated\Core\Model\AutomationSettings::class => false,
             \Voidhash\Generated\Core\Model\AutomationDuration::class => false,
-            \Voidhash\Generated\Core\Model\AutomationNode::class => false,
             \Voidhash\Generated\Core\Model\AutomationTrigger::class => false,
             \Voidhash\Generated\Core\Model\AutomationJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\AutomationIssue::class => false,
             \Voidhash\Generated\Core\Model\AutomationTestResultJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\AutomationTestResultJsonEncodingStepsItem::class => false,
+            \Voidhash\Generated\Core\Model\AutomationTestResultJsonEncodingStepsItemAction::class => false,
             \Voidhash\Generated\Core\Model\TestAutomationBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\AutomationReviewJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\AutomationReviewJsonEncodingAudience::class => false,
@@ -1843,11 +1872,18 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingTriggersItem::class => false,
             \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingStepsItem::class => false,
-            \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingStepsItemPortsItem::class => false,
-            \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingStepsItemOutputsItem::class => false,
+            \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingActionsItem::class => false,
+            \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingFunctionsItem::class => false,
+            \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingFunctionsItemArgsItem::class => false,
+            \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingOperatorsItem::class => false,
+            \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingObjectsItem::class => false,
+            \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingObjectsItemFieldsItem::class => false,
+            \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingObjectsItemOpenFieldsItem::class => false,
             \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingEventsItem::class => false,
-            \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingContextFieldsItem::class => false,
-            \Voidhash\Generated\Core\Model\AutomationField::class => false,
+            \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingLimits::class => false,
+            \Voidhash\Generated\Core\Model\AutomationCatalogResult::class => false,
+            \Voidhash\Generated\Core\Model\AutomationCatalogExit::class => false,
+            \Voidhash\Generated\Core\Model\AutomationCatalogField::class => false,
             \Voidhash\Generated\Core\Model\CreateAutomationBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\WebhookDeliveryJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\WebhookDeliveryWithAttemptsJsonEncoding::class => false,

@@ -11,7 +11,7 @@ use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareTrait;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
-class AutomationCatalogJsonEncodingContextFieldsItemNormalizer implements DenormalizerInterface, NormalizerInterface, DenormalizerAwareInterface, NormalizerAwareInterface
+class AutomationCatalogJsonEncodingLimitsNormalizer implements DenormalizerInterface, NormalizerInterface, DenormalizerAwareInterface, NormalizerAwareInterface
 {
     use DenormalizerAwareTrait;
     use NormalizerAwareTrait;
@@ -19,15 +19,15 @@ class AutomationCatalogJsonEncodingContextFieldsItemNormalizer implements Denorm
     use ValidatorTrait;
     public function supportsDenormalization(mixed $data, string $type, ?string $format = null, array $context = []): bool
     {
-        return $type === \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingContextFieldsItem::class;
+        return $type === \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingLimits::class;
     }
     public function supportsNormalization(mixed $data, ?string $format = null, array $context = []): bool
     {
-        return is_object($data) && get_class($data) === \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingContextFieldsItem::class;
+        return is_object($data) && get_class($data) === \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingLimits::class;
     }
     public function denormalize(mixed $data, string $type, ?string $format = null, array $context = []): mixed
     {
-        $object = new \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingContextFieldsItem();
+        $object = new \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingLimits();
         if (null === $data || false === \is_array($data)) {
             return $object;
         }
@@ -37,27 +37,35 @@ class AutomationCatalogJsonEncodingContextFieldsItemNormalizer implements Denorm
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
-        if (\array_key_exists('path', $data)) {
-            $object->setPath($data['path']);
+        if (\array_key_exists('steps', $data)) {
+            $object->setSteps($data['steps']);
         }
-        if (\array_key_exists('label', $data)) {
-            $object->setLabel($data['label']);
+        if (\array_key_exists('variables', $data)) {
+            $object->setVariables($data['variables']);
         }
-        if (\array_key_exists('description', $data)) {
-            $object->setDescription($data['description']);
+        if (\array_key_exists('waitDays', $data)) {
+            $object->setWaitDays($data['waitDays']);
+        }
+        if (\array_key_exists('runVisits', $data)) {
+            $object->setRunVisits($data['runVisits']);
+        }
+        if (\array_key_exists('stretchVisits', $data)) {
+            $object->setStretchVisits($data['stretchVisits']);
         }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
     {
         $dataArray = [];
-        $dataArray['path'] = $data->getPath();
-        $dataArray['label'] = $data->getLabel();
-        $dataArray['description'] = $data->getDescription();
+        $dataArray['steps'] = $data->getSteps();
+        $dataArray['variables'] = $data->getVariables();
+        $dataArray['waitDays'] = $data->getWaitDays();
+        $dataArray['runVisits'] = $data->getRunVisits();
+        $dataArray['stretchVisits'] = $data->getStretchVisits();
         return $dataArray;
     }
     public function getSupportedTypes(?string $format = null): array
     {
-        return [\Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingContextFieldsItem::class => false];
+        return [\Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingLimits::class => false];
     }
 }

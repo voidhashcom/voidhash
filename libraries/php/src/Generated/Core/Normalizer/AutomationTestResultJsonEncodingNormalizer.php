@@ -40,14 +40,17 @@ class AutomationTestResultJsonEncodingNormalizer implements DenormalizerInterfac
         if (\array_key_exists('isMatch', $data) && \is_int($data['isMatch'])) {
             $data['isMatch'] = (bool) $data['isMatch'];
         }
-        if (\array_key_exists('isComplete', $data) && \is_int($data['isComplete'])) {
-            $data['isComplete'] = (bool) $data['isComplete'];
-        }
         if (\array_key_exists('isMatch', $data)) {
             $object->setIsMatch($data['isMatch']);
         }
-        if (\array_key_exists('isComplete', $data)) {
-            $object->setIsComplete($data['isComplete']);
+        if (\array_key_exists('outcome', $data)) {
+            $object->setOutcome($data['outcome']);
+        }
+        if (\array_key_exists('message', $data) && $data['message'] !== null) {
+            $object->setMessage($data['message']);
+        }
+        elseif (\array_key_exists('message', $data) && $data['message'] === null) {
+            $object->setMessage(null);
         }
         if (\array_key_exists('issues', $data)) {
             $values = [];
@@ -69,7 +72,8 @@ class AutomationTestResultJsonEncodingNormalizer implements DenormalizerInterfac
     {
         $dataArray = [];
         $dataArray['isMatch'] = $data->getIsMatch();
-        $dataArray['isComplete'] = $data->getIsComplete();
+        $dataArray['outcome'] = $data->getOutcome();
+        $dataArray['message'] = $data->getMessage();
         $values = [];
         foreach ($data->getIssues() as $value) {
             $values[] = $this->normalizer->normalize($value, 'json', $context);

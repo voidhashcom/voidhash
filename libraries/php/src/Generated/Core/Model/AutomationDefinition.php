@@ -13,23 +13,17 @@ class AutomationDefinition
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * The definition format, currently `1`.
+     * The definition format, `2`.
      *
-     * @var int
+     * @var float
      */
     protected $version;
     /**
-     * What starts a run of the automation, and the first step.
+     * What starts a run of the automation, with the fields of its type besides `type`.
      *
      * @var AutomationTrigger
      */
     protected $trigger;
-    /**
-     * The automation's steps, at most 100.
-     *
-     * @var list<AutomationNode>
-     */
-    protected $nodes;
     /**
      * Rules that apply to the whole automation rather than one step.
      *
@@ -37,35 +31,41 @@ class AutomationDefinition
      */
     protected $settings;
     /**
-     * The variables the automation declares, at most 50.
-     *
-     * @var list<AutomationVariable>|null
+     * @var list<AutomationVariable>
      */
     protected $variables;
     /**
-     * The definition format, currently `1`.
-     *
-     * @return int
+     * @var string
      */
-    public function getVersion(): int
+    protected $entry;
+    /**
+     * @var list<AutomationStep>
+     */
+    protected $steps;
+    /**
+     * The definition format, `2`.
+     *
+     * @return float
+     */
+    public function getVersion(): float
     {
         return $this->version;
     }
     /**
-     * The definition format, currently `1`.
+     * The definition format, `2`.
      *
-     * @param int $version
+     * @param float $version
      *
      * @return self
      */
-    public function setVersion(int $version): self
+    public function setVersion(float $version): self
     {
         $this->initialized['version'] = true;
         $this->version = $version;
         return $this;
     }
     /**
-     * What starts a run of the automation, and the first step.
+     * What starts a run of the automation, with the fields of its type besides `type`.
      *
      * @return AutomationTrigger
      */
@@ -74,7 +74,7 @@ class AutomationDefinition
         return $this->trigger;
     }
     /**
-     * What starts a run of the automation, and the first step.
+     * What starts a run of the automation, with the fields of its type besides `type`.
      *
      * @param AutomationTrigger $trigger
      *
@@ -84,28 +84,6 @@ class AutomationDefinition
     {
         $this->initialized['trigger'] = true;
         $this->trigger = $trigger;
-        return $this;
-    }
-    /**
-     * The automation's steps, at most 100.
-     *
-     * @return list<AutomationNode>
-     */
-    public function getNodes(): array
-    {
-        return $this->nodes;
-    }
-    /**
-     * The automation's steps, at most 100.
-     *
-     * @param list<AutomationNode> $nodes
-     *
-     * @return self
-     */
-    public function setNodes(array $nodes): self
-    {
-        $this->initialized['nodes'] = true;
-        $this->nodes = $nodes;
         return $this;
     }
     /**
@@ -131,25 +109,57 @@ class AutomationDefinition
         return $this;
     }
     /**
-     * The variables the automation declares, at most 50.
-     *
-     * @return list<AutomationVariable>|null
+     * @return list<AutomationVariable>
      */
-    public function getVariables(): ?array
+    public function getVariables(): array
     {
         return $this->variables;
     }
     /**
-     * The variables the automation declares, at most 50.
-     *
-     * @param list<AutomationVariable>|null $variables
+     * @param list<AutomationVariable> $variables
      *
      * @return self
      */
-    public function setVariables(?array $variables): self
+    public function setVariables(array $variables): self
     {
         $this->initialized['variables'] = true;
         $this->variables = $variables;
+        return $this;
+    }
+    /**
+     * @return string
+     */
+    public function getEntry(): string
+    {
+        return $this->entry;
+    }
+    /**
+     * @param string $entry
+     *
+     * @return self
+     */
+    public function setEntry(string $entry): self
+    {
+        $this->initialized['entry'] = true;
+        $this->entry = $entry;
+        return $this;
+    }
+    /**
+     * @return list<AutomationStep>
+     */
+    public function getSteps(): array
+    {
+        return $this->steps;
+    }
+    /**
+     * @param list<AutomationStep> $steps
+     *
+     * @return self
+     */
+    public function setSteps(array $steps): self
+    {
+        $this->initialized['steps'] = true;
+        $this->steps = $steps;
         return $this;
     }
 }

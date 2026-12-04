@@ -43,18 +43,33 @@ class AutomationTestResultJsonEncodingStepsItemNormalizer implements Denormalize
         if (\array_key_exists('stepType', $data)) {
             $object->setStepType($data['stepType']);
         }
-        if (\array_key_exists('port', $data) && $data['port'] !== null) {
-            $object->setPort($data['port']);
+        if (\array_key_exists('visit', $data)) {
+            $object->setVisit($data['visit']);
         }
-        elseif (\array_key_exists('port', $data) && $data['port'] === null) {
-            $object->setPort(null);
+        if (\array_key_exists('round', $data) && $data['round'] !== null) {
+            $object->setRound($data['round']);
         }
-        if (\array_key_exists('action', $data) && $data['action'] !== null) {
+        elseif (\array_key_exists('round', $data) && $data['round'] === null) {
+            $object->setRound(null);
+        }
+        if (\array_key_exists('exit', $data) && $data['exit'] !== null) {
+            $object->setExit($data['exit']);
+        }
+        elseif (\array_key_exists('exit', $data) && $data['exit'] === null) {
+            $object->setExit(null);
+        }
+        if (\array_key_exists('result', $data)) {
             $values = new \ArrayObject([], \ArrayObject::ARRAY_AS_PROPS);
-            foreach ($data['action'] as $key => $value) {
+            foreach ($data['result'] as $key => $value) {
                 $values[$key] = $value;
             }
-            $object->setAction($values);
+            $object->setResult($values);
+        }
+        if (\array_key_exists('summary', $data)) {
+            $object->setSummary($data['summary']);
+        }
+        if (\array_key_exists('action', $data) && $data['action'] !== null) {
+            $object->setAction($this->denormalizer->denormalize($data['action'], \Voidhash\Generated\Core\Model\AutomationTestResultJsonEncodingStepsItemAction::class, 'json', $context));
         }
         elseif (\array_key_exists('action', $data) && $data['action'] === null) {
             $object->setAction(null);
@@ -71,12 +86,6 @@ class AutomationTestResultJsonEncodingStepsItemNormalizer implements Denormalize
         elseif (\array_key_exists('waitsFor', $data) && $data['waitsFor'] === null) {
             $object->setWaitsFor(null);
         }
-        if (\array_key_exists('problem', $data) && $data['problem'] !== null) {
-            $object->setProblem($data['problem']);
-        }
-        elseif (\array_key_exists('problem', $data) && $data['problem'] === null) {
-            $object->setProblem(null);
-        }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
@@ -84,15 +93,18 @@ class AutomationTestResultJsonEncodingStepsItemNormalizer implements Denormalize
         $dataArray = [];
         $dataArray['stepId'] = $data->getStepId();
         $dataArray['stepType'] = $data->getStepType();
-        $dataArray['port'] = $data->getPort();
+        $dataArray['visit'] = $data->getVisit();
+        $dataArray['round'] = $data->getRound();
+        $dataArray['exit'] = $data->getExit();
         $values = [];
-        foreach ($data->getAction() as $key => $value) {
+        foreach ($data->getResult() as $key => $value) {
             $values[$key] = $value;
         }
-        $dataArray['action'] = $values;
+        $dataArray['result'] = $values;
+        $dataArray['summary'] = $data->getSummary();
+        $dataArray['action'] = $this->normalizer->normalize($data->getAction(), 'json', $context);
         $dataArray['waitSeconds'] = $data->getWaitSeconds();
         $dataArray['waitsFor'] = $data->getWaitsFor();
-        $dataArray['problem'] = $data->getProblem();
         return $dataArray;
     }
     public function getSupportedTypes(?string $format = null): array

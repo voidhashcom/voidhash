@@ -5089,7 +5089,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AutomationsCreate($projectId, $requestBody), $fetch);
     }
     /**
-     * Lists every trigger and step type with its settings, the events Voidhash records, and what rules and templates can read: everything needed to write a definition.
+     * Lists every trigger, step type and action with its fields, exits and results, the functions and condition operators, what a definition reads (the person, events and feature flags), the events Voidhash records and the limits: everything needed to write a definition.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
      * @throws \Voidhash\Generated\Core\Exception\AutomationsGetCatalogBadRequestException
@@ -5178,7 +5178,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AutomationsExplain($projectId, $automationId), $fetch);
     }
     /**
-     * Walks the draft for one person without sending or changing anything, and reports each step with its templates filled in. Waits are skipped, and a wait for an event times out unless `receivedEvents` names it. Fails with `not_found` (`person_not_found`) for a person the project does not have.
+     * Walks the draft for one person without sending or changing anything, and reports each visit of a step in order, a loop's rounds included, with the values it would read. Waits are skipped, and a wait for an event times out unless `receivedEvents` names it. Fails with `not_found` (`person_not_found`) for a person the project does not have.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $automationId The automation's id, `auto_...`.
      * @param \Voidhash\Generated\Core\Model\TestAutomationBodyJsonEncoding $requestBody
@@ -5288,7 +5288,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AutomationsListVersions($projectId, $automationId, $queryParameters), $fetch);
     }
     /**
-     * Counts the automation's runs by outcome and the people who reached each step, across every version. Step counts cover the last 90 days.
+     * Counts the automation's runs by outcome and, for each step, the runs that reached it and its visits, a loop's rounds each counted, across every version. Step counts cover the last 90 days.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $automationId The automation's id, `auto_...`.
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
@@ -5347,7 +5347,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AutomationsCreateRun($projectId, $automationId, $requestBody), $fetch);
     }
     /**
-     * Reads a run with what happened at each step. Fails with `not_found` (`automation_run_not_found`) when the project has no such run.
+     * Reads a run with each visit of a step so far, in order. Fails with `not_found` (`automation_run_not_found`) when the project has no such run.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $runId The run's id, `auto_run_...`.
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)

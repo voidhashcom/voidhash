@@ -31,7 +31,7 @@ class UpdateAutomationBodyJsonEncoding
      */
     protected $environment;
     /**
-     * An automation's flow: what starts it, the steps that follow and rules for the whole flow. A draft may be incomplete; its `issues` say what stops it being activated.
+     * An automation: what starts it, its settings, the run's variables and its steps. A draft may be incomplete; its `issues` say what stops it being activated.
      *
      * @var AutomationDefinition
      */
@@ -109,7 +109,7 @@ class UpdateAutomationBodyJsonEncoding
         return $this;
     }
     /**
-     * An automation's flow: what starts it, the steps that follow and rules for the whole flow. A draft may be incomplete; its `issues` say what stops it being activated.
+     * An automation: what starts it, its settings, the run's variables and its steps. A draft may be incomplete; its `issues` say what stops it being activated.
      *
      * @return AutomationDefinition
      */
@@ -118,7 +118,7 @@ class UpdateAutomationBodyJsonEncoding
         return $this->definition;
     }
     /**
-     * An automation's flow: what starts it, the steps that follow and rules for the whole flow. A draft may be incomplete; its `issues` say what stops it being activated.
+     * An automation: what starts it, its settings, the run's variables and its steps. A draft may be incomplete; its `issues` say what stops it being activated.
      *
      * @param AutomationDefinition $definition
      *

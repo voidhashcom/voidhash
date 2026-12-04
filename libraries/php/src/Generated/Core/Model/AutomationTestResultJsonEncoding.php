@@ -19,11 +19,17 @@ class AutomationTestResultJsonEncoding
      */
     protected $isMatch;
     /**
-     * Whether every step could be decided and the walk reached an end; false when a step was invalid or missing.
+     * How the walk ended: `finished` at the end of a path, `stopped` at a Stop step, `failed` where the run couldn't go on, or `refused` before it started, such as for an input the automation doesn't have.
      *
-     * @var bool
+     * @var string
      */
-    protected $isComplete;
+    protected $outcome;
+    /**
+     * Why the walk failed or was refused; null when it didn't.
+     *
+     * @var string|null
+     */
+    protected $message;
     /**
      * What is wrong with the definition. Any `error` stops it being activated; a `warning` does not.
      *
@@ -31,7 +37,7 @@ class AutomationTestResultJsonEncoding
      */
     protected $issues;
     /**
-     * The steps the run would take, in order.
+     * The visits the run would make, in order.
      *
      * @var list<AutomationTestResultJsonEncodingStepsItem>
      */
@@ -59,25 +65,47 @@ class AutomationTestResultJsonEncoding
         return $this;
     }
     /**
-     * Whether every step could be decided and the walk reached an end; false when a step was invalid or missing.
+     * How the walk ended: `finished` at the end of a path, `stopped` at a Stop step, `failed` where the run couldn't go on, or `refused` before it started, such as for an input the automation doesn't have.
      *
-     * @return bool
+     * @return string
      */
-    public function getIsComplete(): bool
+    public function getOutcome(): string
     {
-        return $this->isComplete;
+        return $this->outcome;
     }
     /**
-     * Whether every step could be decided and the walk reached an end; false when a step was invalid or missing.
+     * How the walk ended: `finished` at the end of a path, `stopped` at a Stop step, `failed` where the run couldn't go on, or `refused` before it started, such as for an input the automation doesn't have.
      *
-     * @param bool $isComplete
+     * @param string $outcome
      *
      * @return self
      */
-    public function setIsComplete(bool $isComplete): self
+    public function setOutcome(string $outcome): self
     {
-        $this->initialized['isComplete'] = true;
-        $this->isComplete = $isComplete;
+        $this->initialized['outcome'] = true;
+        $this->outcome = $outcome;
+        return $this;
+    }
+    /**
+     * Why the walk failed or was refused; null when it didn't.
+     *
+     * @return string|null
+     */
+    public function getMessage(): ?string
+    {
+        return $this->message;
+    }
+    /**
+     * Why the walk failed or was refused; null when it didn't.
+     *
+     * @param string|null $message
+     *
+     * @return self
+     */
+    public function setMessage(?string $message): self
+    {
+        $this->initialized['message'] = true;
+        $this->message = $message;
         return $this;
     }
     /**
@@ -103,7 +131,7 @@ class AutomationTestResultJsonEncoding
         return $this;
     }
     /**
-     * The steps the run would take, in order.
+     * The visits the run would make, in order.
      *
      * @return list<AutomationTestResultJsonEncodingStepsItem>
      */
@@ -112,7 +140,7 @@ class AutomationTestResultJsonEncoding
         return $this->steps;
     }
     /**
-     * The steps the run would take, in order.
+     * The visits the run would make, in order.
      *
      * @param list<AutomationTestResultJsonEncodingStepsItem> $steps
      *

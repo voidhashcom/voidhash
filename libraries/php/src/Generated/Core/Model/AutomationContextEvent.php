@@ -25,7 +25,7 @@ class AutomationContextEvent
      */
     protected $occurredAt;
     /**
-     * The event's properties, read as `event.properties.<key>`.
+     * The event's properties, read as the event's `properties.<key>`.
      *
      * @var array<string, mixed>
      */
@@ -75,7 +75,7 @@ class AutomationContextEvent
         return $this;
     }
     /**
-     * The event's properties, read as `event.properties.<key>`.
+     * The event's properties, read as the event's `properties.<key>`.
      *
      * @return array<string, mixed>
      */
@@ -84,7 +84,7 @@ class AutomationContextEvent
         return $this->properties;
     }
     /**
-     * The event's properties, read as `event.properties.<key>`.
+     * The event's properties, read as the event's `properties.<key>`.
      *
      * @param array<string, mixed> $properties
      *

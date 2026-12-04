@@ -13,31 +13,37 @@ class AutomationCatalogJsonEncodingTriggersItem
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * The trigger's type, a definition's `trigger.type`.
+     * The trigger's type, `trigger.type`.
      *
      * @var string
      */
     protected $type;
     /**
-     * The trigger's name, as Studio shows it.
-     *
      * @var string
      */
     protected $label;
     /**
-     * When the trigger starts a run.
+     * How it reads: "Runs when …", with `{field}` slots.
      *
+     * @var string
+     */
+    protected $sentence;
+    /**
      * @var string
      */
     protected $description;
     /**
-     * The settings of its `config`.
+     * Whether runs it starts have an event, which steps read as `event`.
      *
-     * @var list<AutomationField>
+     * @var bool
+     */
+    protected $hasEvent;
+    /**
+     * @var list<AutomationCatalogField>
      */
     protected $fields;
     /**
-     * The trigger's type, a definition's `trigger.type`.
+     * The trigger's type, `trigger.type`.
      *
      * @return string
      */
@@ -46,7 +52,7 @@ class AutomationCatalogJsonEncodingTriggersItem
         return $this->type;
     }
     /**
-     * The trigger's type, a definition's `trigger.type`.
+     * The trigger's type, `trigger.type`.
      *
      * @param string $type
      *
@@ -59,8 +65,6 @@ class AutomationCatalogJsonEncodingTriggersItem
         return $this;
     }
     /**
-     * The trigger's name, as Studio shows it.
-     *
      * @return string
      */
     public function getLabel(): string
@@ -68,8 +72,6 @@ class AutomationCatalogJsonEncodingTriggersItem
         return $this->label;
     }
     /**
-     * The trigger's name, as Studio shows it.
-     *
      * @param string $label
      *
      * @return self
@@ -81,8 +83,28 @@ class AutomationCatalogJsonEncodingTriggersItem
         return $this;
     }
     /**
-     * When the trigger starts a run.
+     * How it reads: "Runs when …", with `{field}` slots.
      *
+     * @return string
+     */
+    public function getSentence(): string
+    {
+        return $this->sentence;
+    }
+    /**
+     * How it reads: "Runs when …", with `{field}` slots.
+     *
+     * @param string $sentence
+     *
+     * @return self
+     */
+    public function setSentence(string $sentence): self
+    {
+        $this->initialized['sentence'] = true;
+        $this->sentence = $sentence;
+        return $this;
+    }
+    /**
      * @return string
      */
     public function getDescription(): string
@@ -90,8 +112,6 @@ class AutomationCatalogJsonEncodingTriggersItem
         return $this->description;
     }
     /**
-     * When the trigger starts a run.
-     *
      * @param string $description
      *
      * @return self
@@ -103,18 +123,36 @@ class AutomationCatalogJsonEncodingTriggersItem
         return $this;
     }
     /**
-     * The settings of its `config`.
+     * Whether runs it starts have an event, which steps read as `event`.
      *
-     * @return list<AutomationField>
+     * @return bool
+     */
+    public function getHasEvent(): bool
+    {
+        return $this->hasEvent;
+    }
+    /**
+     * Whether runs it starts have an event, which steps read as `event`.
+     *
+     * @param bool $hasEvent
+     *
+     * @return self
+     */
+    public function setHasEvent(bool $hasEvent): self
+    {
+        $this->initialized['hasEvent'] = true;
+        $this->hasEvent = $hasEvent;
+        return $this;
+    }
+    /**
+     * @return list<AutomationCatalogField>
      */
     public function getFields(): array
     {
         return $this->fields;
     }
     /**
-     * The settings of its `config`.
-     *
-     * @param list<AutomationField> $fields
+     * @param list<AutomationCatalogField> $fields
      *
      * @return self
      */

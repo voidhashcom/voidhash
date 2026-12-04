@@ -25,7 +25,7 @@ class CreateAutomationRunBodyJsonEncoding
      */
     protected $event;
     /**
-     * Values for the variables the automation declares, by key; a key it doesn't declare is refused.
+     * Values for the variables the automation declares, by id, each of the type it holds; an id it doesn't declare is refused.
      *
      * @var array<string, mixed>|null
      */
@@ -75,7 +75,7 @@ class CreateAutomationRunBodyJsonEncoding
         return $this;
     }
     /**
-     * Values for the variables the automation declares, by key; a key it doesn't declare is refused.
+     * Values for the variables the automation declares, by id, each of the type it holds; an id it doesn't declare is refused.
      *
      * @return array<string, mixed>|null
      */
@@ -84,7 +84,7 @@ class CreateAutomationRunBodyJsonEncoding
         return $this->inputs;
     }
     /**
-     * Values for the variables the automation declares, by key; a key it doesn't declare is refused.
+     * Values for the variables the automation declares, by id, each of the type it holds; an id it doesn't declare is refused.
      *
      * @param array<string, mixed>|null $inputs
      *

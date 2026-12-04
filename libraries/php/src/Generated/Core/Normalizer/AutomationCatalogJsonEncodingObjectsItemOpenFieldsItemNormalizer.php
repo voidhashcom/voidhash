@@ -11,7 +11,7 @@ use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareTrait;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
-class AutomationStatsJsonEncodingStepsItemPortsItemNormalizer implements DenormalizerInterface, NormalizerInterface, DenormalizerAwareInterface, NormalizerAwareInterface
+class AutomationCatalogJsonEncodingObjectsItemOpenFieldsItemNormalizer implements DenormalizerInterface, NormalizerInterface, DenormalizerAwareInterface, NormalizerAwareInterface
 {
     use DenormalizerAwareTrait;
     use NormalizerAwareTrait;
@@ -19,15 +19,15 @@ class AutomationStatsJsonEncodingStepsItemPortsItemNormalizer implements Denorma
     use ValidatorTrait;
     public function supportsDenormalization(mixed $data, string $type, ?string $format = null, array $context = []): bool
     {
-        return $type === \Voidhash\Generated\Core\Model\AutomationStatsJsonEncodingStepsItemPortsItem::class;
+        return $type === \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingObjectsItemOpenFieldsItem::class;
     }
     public function supportsNormalization(mixed $data, ?string $format = null, array $context = []): bool
     {
-        return is_object($data) && get_class($data) === \Voidhash\Generated\Core\Model\AutomationStatsJsonEncodingStepsItemPortsItem::class;
+        return is_object($data) && get_class($data) === \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingObjectsItemOpenFieldsItem::class;
     }
     public function denormalize(mixed $data, string $type, ?string $format = null, array $context = []): mixed
     {
-        $object = new \Voidhash\Generated\Core\Model\AutomationStatsJsonEncodingStepsItemPortsItem();
+        $object = new \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingObjectsItemOpenFieldsItem();
         if (null === $data || false === \is_array($data)) {
             return $object;
         }
@@ -37,23 +37,23 @@ class AutomationStatsJsonEncodingStepsItemPortsItemNormalizer implements Denorma
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
-        if (\array_key_exists('port', $data)) {
-            $object->setPort($data['port']);
+        if (\array_key_exists('prefix', $data)) {
+            $object->setPrefix($data['prefix']);
         }
-        if (\array_key_exists('count', $data)) {
-            $object->setCount($data['count']);
+        if (\array_key_exists('label', $data)) {
+            $object->setLabel($data['label']);
         }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
     {
         $dataArray = [];
-        $dataArray['port'] = $data->getPort();
-        $dataArray['count'] = $data->getCount();
+        $dataArray['prefix'] = $data->getPrefix();
+        $dataArray['label'] = $data->getLabel();
         return $dataArray;
     }
     public function getSupportedTypes(?string $format = null): array
     {
-        return [\Voidhash\Generated\Core\Model\AutomationStatsJsonEncodingStepsItemPortsItem::class => false];
+        return [\Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingObjectsItemOpenFieldsItem::class => false];
     }
 }

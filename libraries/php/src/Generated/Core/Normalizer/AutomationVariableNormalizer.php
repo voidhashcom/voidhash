@@ -37,33 +37,43 @@ class AutomationVariableNormalizer implements DenormalizerInterface, NormalizerI
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
-        if (\array_key_exists('key', $data)) {
-            $object->setKey($data['key']);
+        if (\array_key_exists('id', $data)) {
+            $object->setId($data['id']);
         }
-        if (\array_key_exists('label', $data) && $data['label'] !== null) {
-            $object->setLabel($data['label']);
+        if (\array_key_exists('name', $data)) {
+            $object->setName($data['name']);
         }
-        elseif (\array_key_exists('label', $data) && $data['label'] === null) {
-            $object->setLabel(null);
-        }
-        if (\array_key_exists('defaultValue', $data) && $data['defaultValue'] !== null) {
-            $object->setDefaultValue($data['defaultValue']);
-        }
-        elseif (\array_key_exists('defaultValue', $data) && $data['defaultValue'] === null) {
-            $object->setDefaultValue(null);
+        if (\array_key_exists('value', $data)) {
+            $value = $data['value'];
+            if (is_array($data['value']) and (\array_key_exists('key', $data['value']) and $data['value']['key'] == 'string') and \array_key_exists('value', $data['value'])) {
+                $value = $this->denormalizer->denormalize($data['value'], \Voidhash\Generated\Core\Model\AutomationStringLiteral::class, 'json', $context);
+            } elseif (is_array($data['value']) and (\array_key_exists('key', $data['value']) and $data['value']['key'] == 'number') and \array_key_exists('value', $data['value'])) {
+                $value = $this->denormalizer->denormalize($data['value'], \Voidhash\Generated\Core\Model\AutomationNumberLiteral::class, 'json', $context);
+            } elseif (is_array($data['value']) and (\array_key_exists('key', $data['value']) and $data['value']['key'] == 'boolean') and \array_key_exists('value', $data['value'])) {
+                $value = $this->denormalizer->denormalize($data['value'], \Voidhash\Generated\Core\Model\AutomationBooleanLiteral::class, 'json', $context);
+            } elseif (is_array($data['value']) and (\array_key_exists('key', $data['value']) and $data['value']['key'] == 'list') and \array_key_exists('value', $data['value'])) {
+                $value = $this->denormalizer->denormalize($data['value'], \Voidhash\Generated\Core\Model\AutomationListLiteral::class, 'json', $context);
+            }
+            $object->setValue($value);
         }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
     {
         $dataArray = [];
-        $dataArray['key'] = $data->getKey();
-        if ($data->isInitialized('label')) {
-            $dataArray['label'] = $data->getLabel();
+        $dataArray['id'] = $data->getId();
+        $dataArray['name'] = $data->getName();
+        $value = $data->getValue();
+        if (is_object($data->getValue())) {
+            $value = $this->normalizer->normalize($data->getValue(), 'json', $context);
+        } elseif (is_object($data->getValue())) {
+            $value = $this->normalizer->normalize($data->getValue(), 'json', $context);
+        } elseif (is_object($data->getValue())) {
+            $value = $this->normalizer->normalize($data->getValue(), 'json', $context);
+        } elseif (is_object($data->getValue())) {
+            $value = $this->normalizer->normalize($data->getValue(), 'json', $context);
         }
-        if ($data->isInitialized('defaultValue')) {
-            $dataArray['defaultValue'] = $data->getDefaultValue();
-        }
+        $dataArray['value'] = $value;
         return $dataArray;
     }
     public function getSupportedTypes(?string $format = null): array

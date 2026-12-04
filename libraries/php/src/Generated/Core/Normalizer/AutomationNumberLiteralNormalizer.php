@@ -11,7 +11,7 @@ use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareTrait;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
-class AutomationCatalogJsonEncodingStepsItemPortsItemNormalizer implements DenormalizerInterface, NormalizerInterface, DenormalizerAwareInterface, NormalizerAwareInterface
+class AutomationNumberLiteralNormalizer implements DenormalizerInterface, NormalizerInterface, DenormalizerAwareInterface, NormalizerAwareInterface
 {
     use DenormalizerAwareTrait;
     use NormalizerAwareTrait;
@@ -19,15 +19,15 @@ class AutomationCatalogJsonEncodingStepsItemPortsItemNormalizer implements Denor
     use ValidatorTrait;
     public function supportsDenormalization(mixed $data, string $type, ?string $format = null, array $context = []): bool
     {
-        return $type === \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingStepsItemPortsItem::class;
+        return $type === \Voidhash\Generated\Core\Model\AutomationNumberLiteral::class;
     }
     public function supportsNormalization(mixed $data, ?string $format = null, array $context = []): bool
     {
-        return is_object($data) && get_class($data) === \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingStepsItemPortsItem::class;
+        return is_object($data) && get_class($data) === \Voidhash\Generated\Core\Model\AutomationNumberLiteral::class;
     }
     public function denormalize(mixed $data, string $type, ?string $format = null, array $context = []): mixed
     {
-        $object = new \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingStepsItemPortsItem();
+        $object = new \Voidhash\Generated\Core\Model\AutomationNumberLiteral();
         if (null === $data || false === \is_array($data)) {
             return $object;
         }
@@ -37,11 +37,14 @@ class AutomationCatalogJsonEncodingStepsItemPortsItemNormalizer implements Denor
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
+        if (\array_key_exists('value', $data) && \is_int($data['value'])) {
+            $data['value'] = (float) $data['value'];
+        }
         if (\array_key_exists('key', $data)) {
             $object->setKey($data['key']);
         }
-        if (\array_key_exists('label', $data)) {
-            $object->setLabel($data['label']);
+        if (\array_key_exists('value', $data)) {
+            $object->setValue($data['value']);
         }
         return $object;
     }
@@ -49,11 +52,11 @@ class AutomationCatalogJsonEncodingStepsItemPortsItemNormalizer implements Denor
     {
         $dataArray = [];
         $dataArray['key'] = $data->getKey();
-        $dataArray['label'] = $data->getLabel();
+        $dataArray['value'] = $data->getValue();
         return $dataArray;
     }
     public function getSupportedTypes(?string $format = null): array
     {
-        return [\Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingStepsItemPortsItem::class => false];
+        return [\Voidhash\Generated\Core\Model\AutomationNumberLiteral::class => false];
     }
 }

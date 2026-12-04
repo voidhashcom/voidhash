@@ -46,12 +46,6 @@ class AutomationIssueNormalizer implements DenormalizerInterface, NormalizerInte
         if (\array_key_exists('path', $data)) {
             $object->setPath($data['path']);
         }
-        if (\array_key_exists('nodeId', $data) && $data['nodeId'] !== null) {
-            $object->setNodeId($data['nodeId']);
-        }
-        elseif (\array_key_exists('nodeId', $data) && $data['nodeId'] === null) {
-            $object->setNodeId(null);
-        }
         if (\array_key_exists('message', $data)) {
             $object->setMessage($data['message']);
         }
@@ -63,7 +57,6 @@ class AutomationIssueNormalizer implements DenormalizerInterface, NormalizerInte
         $dataArray['severity'] = $data->getSeverity();
         $dataArray['code'] = $data->getCode();
         $dataArray['path'] = $data->getPath();
-        $dataArray['nodeId'] = $data->getNodeId();
         $dataArray['message'] = $data->getMessage();
         return $dataArray;
     }

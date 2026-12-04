@@ -13,13 +13,13 @@ class AutomationSettings
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * Whether a person may enter again: `once` per person, `every_time`, or after `cooldown` has passed since they last entered.
+     * Whether a person may enter again: `once` per person, `every-time`, or after `cooldown` has passed since they last entered.
      *
      * @var string
      */
     protected $reentry;
     /**
-     * A length of time.
+     * A length of time, at most a year.
      *
      * @var AutomationDuration
      */
@@ -31,7 +31,7 @@ class AutomationSettings
      */
     protected $exitOn;
     /**
-     * Whether a person may enter again: `once` per person, `every_time`, or after `cooldown` has passed since they last entered.
+     * Whether a person may enter again: `once` per person, `every-time`, or after `cooldown` has passed since they last entered.
      *
      * @return string
      */
@@ -40,7 +40,7 @@ class AutomationSettings
         return $this->reentry;
     }
     /**
-     * Whether a person may enter again: `once` per person, `every_time`, or after `cooldown` has passed since they last entered.
+     * Whether a person may enter again: `once` per person, `every-time`, or after `cooldown` has passed since they last entered.
      *
      * @param string $reentry
      *
@@ -53,7 +53,7 @@ class AutomationSettings
         return $this;
     }
     /**
-     * A length of time.
+     * A length of time, at most a year.
      *
      * @return AutomationDuration
      */
@@ -62,7 +62,7 @@ class AutomationSettings
         return $this->cooldown;
     }
     /**
-     * A length of time.
+     * A length of time, at most a year.
      *
      * @param AutomationDuration $cooldown
      *

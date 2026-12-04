@@ -13,87 +13,87 @@ class AutomationVariable
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * The variable's key, read as `vars.<key>`.
+     * The variable's id, which operands and inputs name it by: letters, digits and _, not starting with a digit.
      *
      * @var string
      */
-    protected $key;
+    protected $id;
     /**
-     * A name for the variable, shown to whoever starts a run.
+     * The variable's name, as people see it.
      *
-     * @var string|null
+     * @var string
      */
-    protected $label;
+    protected $name;
     /**
-     * The value it has unless whoever starts the run sets another: text, a number or a boolean.
+     * Its type and the value it starts with unless whoever starts the run sets another.
      *
-     * @var mixed|null
+     * @var AutomationStringLiteral|AutomationNumberLiteral|AutomationBooleanLiteral|AutomationListLiteral
      */
-    protected $defaultValue;
+    protected $value;
     /**
-     * The variable's key, read as `vars.<key>`.
+     * The variable's id, which operands and inputs name it by: letters, digits and _, not starting with a digit.
      *
      * @return string
      */
-    public function getKey(): string
+    public function getId(): string
     {
-        return $this->key;
+        return $this->id;
     }
     /**
-     * The variable's key, read as `vars.<key>`.
+     * The variable's id, which operands and inputs name it by: letters, digits and _, not starting with a digit.
      *
-     * @param string $key
+     * @param string $id
      *
      * @return self
      */
-    public function setKey(string $key): self
+    public function setId(string $id): self
     {
-        $this->initialized['key'] = true;
-        $this->key = $key;
+        $this->initialized['id'] = true;
+        $this->id = $id;
         return $this;
     }
     /**
-     * A name for the variable, shown to whoever starts a run.
+     * The variable's name, as people see it.
      *
-     * @return string|null
+     * @return string
      */
-    public function getLabel(): ?string
+    public function getName(): string
     {
-        return $this->label;
+        return $this->name;
     }
     /**
-     * A name for the variable, shown to whoever starts a run.
+     * The variable's name, as people see it.
      *
-     * @param string|null $label
+     * @param string $name
      *
      * @return self
      */
-    public function setLabel(?string $label): self
+    public function setName(string $name): self
     {
-        $this->initialized['label'] = true;
-        $this->label = $label;
+        $this->initialized['name'] = true;
+        $this->name = $name;
         return $this;
     }
     /**
-     * The value it has unless whoever starts the run sets another: text, a number or a boolean.
+     * Its type and the value it starts with unless whoever starts the run sets another.
      *
-     * @return mixed
+     * @return AutomationStringLiteral|AutomationNumberLiteral|AutomationBooleanLiteral|AutomationListLiteral
      */
-    public function getDefaultValue()
+    public function getValue()
     {
-        return $this->defaultValue;
+        return $this->value;
     }
     /**
-     * The value it has unless whoever starts the run sets another: text, a number or a boolean.
+     * Its type and the value it starts with unless whoever starts the run sets another.
      *
-     * @param mixed $defaultValue
+     * @param AutomationStringLiteral|AutomationNumberLiteral|AutomationBooleanLiteral|AutomationListLiteral $value
      *
      * @return self
      */
-    public function setDefaultValue($defaultValue): self
+    public function setValue($value): self
     {
-        $this->initialized['defaultValue'] = true;
-        $this->defaultValue = $defaultValue;
+        $this->initialized['value'] = true;
+        $this->value = $value;
         return $this;
     }
 }

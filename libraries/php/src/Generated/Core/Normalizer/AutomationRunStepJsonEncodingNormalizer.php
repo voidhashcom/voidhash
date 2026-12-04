@@ -46,24 +46,36 @@ class AutomationRunStepJsonEncodingNormalizer implements DenormalizerInterface, 
         if (\array_key_exists('stepType', $data)) {
             $object->setStepType($data['stepType']);
         }
+        if (\array_key_exists('sequence', $data)) {
+            $object->setSequence($data['sequence']);
+        }
+        if (\array_key_exists('visit', $data)) {
+            $object->setVisit($data['visit']);
+        }
+        if (\array_key_exists('round', $data) && $data['round'] !== null) {
+            $object->setRound($data['round']);
+        }
+        elseif (\array_key_exists('round', $data) && $data['round'] === null) {
+            $object->setRound(null);
+        }
         if (\array_key_exists('status', $data)) {
             $object->setStatus($data['status']);
         }
-        if (\array_key_exists('port', $data) && $data['port'] !== null) {
-            $object->setPort($data['port']);
+        if (\array_key_exists('exit', $data) && $data['exit'] !== null) {
+            $object->setExit($data['exit']);
         }
-        elseif (\array_key_exists('port', $data) && $data['port'] === null) {
-            $object->setPort(null);
+        elseif (\array_key_exists('exit', $data) && $data['exit'] === null) {
+            $object->setExit(null);
         }
-        if (\array_key_exists('output', $data) && $data['output'] !== null) {
+        if (\array_key_exists('result', $data) && $data['result'] !== null) {
             $values = new \ArrayObject([], \ArrayObject::ARRAY_AS_PROPS);
-            foreach ($data['output'] as $key => $value) {
+            foreach ($data['result'] as $key => $value) {
                 $values[$key] = $value;
             }
-            $object->setOutput($values);
+            $object->setResult($values);
         }
-        elseif (\array_key_exists('output', $data) && $data['output'] === null) {
-            $object->setOutput(null);
+        elseif (\array_key_exists('result', $data) && $data['result'] === null) {
+            $object->setResult(null);
         }
         if (\array_key_exists('error', $data) && $data['error'] !== null) {
             $object->setError($data['error']);
@@ -88,13 +100,16 @@ class AutomationRunStepJsonEncodingNormalizer implements DenormalizerInterface, 
         $dataArray['id'] = $data->getId();
         $dataArray['stepId'] = $data->getStepId();
         $dataArray['stepType'] = $data->getStepType();
+        $dataArray['sequence'] = $data->getSequence();
+        $dataArray['visit'] = $data->getVisit();
+        $dataArray['round'] = $data->getRound();
         $dataArray['status'] = $data->getStatus();
-        $dataArray['port'] = $data->getPort();
+        $dataArray['exit'] = $data->getExit();
         $values = [];
-        foreach ($data->getOutput() as $key => $value) {
+        foreach ($data->getResult() as $key => $value) {
             $values[$key] = $value;
         }
-        $dataArray['output'] = $values;
+        $dataArray['result'] = $values;
         $dataArray['error'] = $data->getError();
         $dataArray['startedAt'] = $data->getStartedAt();
         $dataArray['finishedAt'] = $data->getFinishedAt();

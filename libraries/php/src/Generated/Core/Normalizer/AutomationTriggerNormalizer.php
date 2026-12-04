@@ -39,19 +39,12 @@ class AutomationTriggerNormalizer implements DenormalizerInterface, NormalizerIn
         }
         if (\array_key_exists('type', $data)) {
             $object->setType($data['type']);
+            unset($data['type']);
         }
-        if (\array_key_exists('config', $data)) {
-            $values = new \ArrayObject([], \ArrayObject::ARRAY_AS_PROPS);
-            foreach ($data['config'] as $key => $value) {
-                $values[$key] = $value;
+        foreach ($data as $key => $value) {
+            if (preg_match('/.*/', (string) $key)) {
+                $object[$key] = $value;
             }
-            $object->setConfig($values);
-        }
-        if (\array_key_exists('next', $data) && $data['next'] !== null) {
-            $object->setNext($data['next']);
-        }
-        elseif (\array_key_exists('next', $data) && $data['next'] === null) {
-            $object->setNext(null);
         }
         return $object;
     }
@@ -59,12 +52,11 @@ class AutomationTriggerNormalizer implements DenormalizerInterface, NormalizerIn
     {
         $dataArray = [];
         $dataArray['type'] = $data->getType();
-        $values = [];
-        foreach ($data->getConfig() as $key => $value) {
-            $values[$key] = $value;
+        foreach ($data as $key => $value) {
+            if (preg_match('/.*/', (string) $key)) {
+                $dataArray[$key] = $value;
+            }
         }
-        $dataArray['config'] = $values;
-        $dataArray['next'] = $data->getNext();
         return $dataArray;
     }
     public function getSupportedTypes(?string $format = null): array

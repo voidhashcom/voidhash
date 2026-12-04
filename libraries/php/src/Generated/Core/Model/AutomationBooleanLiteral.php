@@ -2,7 +2,7 @@
 
 namespace Voidhash\Generated\Core\Model;
 
-class AutomationCatalogJsonEncodingStepsItemPortsItem
+class AutomationBooleanLiteral
 {
     /**
      * @var array
@@ -13,20 +13,14 @@ class AutomationCatalogJsonEncodingStepsItemPortsItem
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * The exit's key in a node's `next`.
-     *
      * @var string
      */
     protected $key;
     /**
-     * The exit's name, as Studio shows it.
-     *
-     * @var string
+     * @var bool
      */
-    protected $label;
+    protected $value;
     /**
-     * The exit's key in a node's `next`.
-     *
      * @return string
      */
     public function getKey(): string
@@ -34,8 +28,6 @@ class AutomationCatalogJsonEncodingStepsItemPortsItem
         return $this->key;
     }
     /**
-     * The exit's key in a node's `next`.
-     *
      * @param string $key
      *
      * @return self
@@ -47,25 +39,21 @@ class AutomationCatalogJsonEncodingStepsItemPortsItem
         return $this;
     }
     /**
-     * The exit's name, as Studio shows it.
-     *
-     * @return string
+     * @return bool
      */
-    public function getLabel(): string
+    public function getValue(): bool
     {
-        return $this->label;
+        return $this->value;
     }
     /**
-     * The exit's name, as Studio shows it.
-     *
-     * @param string $label
+     * @param bool $value
      *
      * @return self
      */
-    public function setLabel(string $label): self
+    public function setValue(bool $value): self
     {
-        $this->initialized['label'] = true;
-        $this->label = $label;
+        $this->initialized['value'] = true;
+        $this->value = $value;
         return $this;
     }
 }

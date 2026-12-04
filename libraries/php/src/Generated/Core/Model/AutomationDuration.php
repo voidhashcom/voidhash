@@ -13,7 +13,7 @@ class AutomationDuration
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * How many `unit`s.
+     * How many `unit`s, 1 or more.
      *
      * @var int
      */
@@ -25,7 +25,7 @@ class AutomationDuration
      */
     protected $unit;
     /**
-     * How many `unit`s.
+     * How many `unit`s, 1 or more.
      *
      * @return int
      */
@@ -34,7 +34,7 @@ class AutomationDuration
         return $this->amount;
     }
     /**
-     * How many `unit`s.
+     * How many `unit`s, 1 or more.
      *
      * @param int $amount
      *

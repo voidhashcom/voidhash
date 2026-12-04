@@ -11,7 +11,7 @@ use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerAwareTrait;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
-class AutomationNodeNormalizer implements DenormalizerInterface, NormalizerInterface, DenormalizerAwareInterface, NormalizerAwareInterface
+class AutomationCatalogJsonEncodingFunctionsItemArgsItemNormalizer implements DenormalizerInterface, NormalizerInterface, DenormalizerAwareInterface, NormalizerAwareInterface
 {
     use DenormalizerAwareTrait;
     use NormalizerAwareTrait;
@@ -19,15 +19,15 @@ class AutomationNodeNormalizer implements DenormalizerInterface, NormalizerInter
     use ValidatorTrait;
     public function supportsDenormalization(mixed $data, string $type, ?string $format = null, array $context = []): bool
     {
-        return $type === \Voidhash\Generated\Core\Model\AutomationNode::class;
+        return $type === \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingFunctionsItemArgsItem::class;
     }
     public function supportsNormalization(mixed $data, ?string $format = null, array $context = []): bool
     {
-        return is_object($data) && get_class($data) === \Voidhash\Generated\Core\Model\AutomationNode::class;
+        return is_object($data) && get_class($data) === \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingFunctionsItemArgsItem::class;
     }
     public function denormalize(mixed $data, string $type, ?string $format = null, array $context = []): mixed
     {
-        $object = new \Voidhash\Generated\Core\Model\AutomationNode();
+        $object = new \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingFunctionsItemArgsItem();
         if (null === $data || false === \is_array($data)) {
             return $object;
         }
@@ -37,56 +37,47 @@ class AutomationNodeNormalizer implements DenormalizerInterface, NormalizerInter
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
-        if (\array_key_exists('id', $data)) {
-            $object->setId($data['id']);
+        if (\array_key_exists('key', $data)) {
+            $object->setKey($data['key']);
         }
-        if (\array_key_exists('type', $data)) {
-            $object->setType($data['type']);
+        if (\array_key_exists('label', $data)) {
+            $object->setLabel($data['label']);
         }
-        if (\array_key_exists('name', $data) && $data['name'] !== null) {
-            $object->setName($data['name']);
-        }
-        elseif (\array_key_exists('name', $data) && $data['name'] === null) {
-            $object->setName(null);
-        }
-        if (\array_key_exists('config', $data)) {
-            $values = new \ArrayObject([], \ArrayObject::ARRAY_AS_PROPS);
-            foreach ($data['config'] as $key => $value) {
-                $values[$key] = $value;
+        if (\array_key_exists('accepts', $data)) {
+            $values = [];
+            foreach ($data['accepts'] as $value) {
+                $values[] = $value;
             }
-            $object->setConfig($values);
+            $object->setAccepts($values);
         }
-        if (\array_key_exists('next', $data)) {
-            $values_1 = new \ArrayObject([], \ArrayObject::ARRAY_AS_PROPS);
-            foreach ($data['next'] as $key_1 => $value_1) {
-                $values_1[$key_1] = $value_1;
+        if (\array_key_exists('options', $data)) {
+            $values_1 = [];
+            foreach ($data['options'] as $value_1) {
+                $values_1[] = $value_1;
             }
-            $object->setNext($values_1);
+            $object->setOptions($values_1);
         }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
     {
         $dataArray = [];
-        $dataArray['id'] = $data->getId();
-        $dataArray['type'] = $data->getType();
-        if ($data->isInitialized('name')) {
-            $dataArray['name'] = $data->getName();
-        }
+        $dataArray['key'] = $data->getKey();
+        $dataArray['label'] = $data->getLabel();
         $values = [];
-        foreach ($data->getConfig() as $key => $value) {
-            $values[$key] = $value;
+        foreach ($data->getAccepts() as $value) {
+            $values[] = $value;
         }
-        $dataArray['config'] = $values;
+        $dataArray['accepts'] = $values;
         $values_1 = [];
-        foreach ($data->getNext() as $key_1 => $value_1) {
-            $values_1[$key_1] = $value_1;
+        foreach ($data->getOptions() as $value_1) {
+            $values_1[] = $value_1;
         }
-        $dataArray['next'] = $values_1;
+        $dataArray['options'] = $values_1;
         return $dataArray;
     }
     public function getSupportedTypes(?string $format = null): array
     {
-        return [\Voidhash\Generated\Core\Model\AutomationNode::class => false];
+        return [\Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingFunctionsItemArgsItem::class => false];
     }
 }

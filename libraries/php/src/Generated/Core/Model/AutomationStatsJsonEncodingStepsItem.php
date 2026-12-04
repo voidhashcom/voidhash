@@ -19,11 +19,17 @@ class AutomationStatsJsonEncodingStepsItem
      */
     protected $stepId;
     /**
-     * Runs that reached the step.
+     * Runs that reached the step, each once.
      *
      * @var int
      */
     protected $entered;
+    /**
+     * Visits of the step, a loop's rounds each counted.
+     *
+     * @var int
+     */
+    protected $visits;
     /**
      * Runs that completed the step.
      *
@@ -43,11 +49,17 @@ class AutomationStatsJsonEncodingStepsItem
      */
     protected $waiting;
     /**
+     * Runs that ended while at the step, waiting or in progress, without leaving it: they exited, were cancelled, or the automation was archived.
+     *
+     * @var int
+     */
+    protected $stopped;
+    /**
      * How many left by each exit, which is how a split or an A/B test divided people.
      *
-     * @var list<AutomationStatsJsonEncodingStepsItemPortsItem>
+     * @var list<AutomationStatsJsonEncodingStepsItemExitsItem>
      */
-    protected $ports;
+    protected $exits;
     /**
      * The step's id in the definition.
      *
@@ -71,7 +83,7 @@ class AutomationStatsJsonEncodingStepsItem
         return $this;
     }
     /**
-     * Runs that reached the step.
+     * Runs that reached the step, each once.
      *
      * @return int
      */
@@ -80,7 +92,7 @@ class AutomationStatsJsonEncodingStepsItem
         return $this->entered;
     }
     /**
-     * Runs that reached the step.
+     * Runs that reached the step, each once.
      *
      * @param int $entered
      *
@@ -90,6 +102,28 @@ class AutomationStatsJsonEncodingStepsItem
     {
         $this->initialized['entered'] = true;
         $this->entered = $entered;
+        return $this;
+    }
+    /**
+     * Visits of the step, a loop's rounds each counted.
+     *
+     * @return int
+     */
+    public function getVisits(): int
+    {
+        return $this->visits;
+    }
+    /**
+     * Visits of the step, a loop's rounds each counted.
+     *
+     * @param int $visits
+     *
+     * @return self
+     */
+    public function setVisits(int $visits): self
+    {
+        $this->initialized['visits'] = true;
+        $this->visits = $visits;
         return $this;
     }
     /**
@@ -159,25 +193,47 @@ class AutomationStatsJsonEncodingStepsItem
         return $this;
     }
     /**
-     * How many left by each exit, which is how a split or an A/B test divided people.
+     * Runs that ended while at the step, waiting or in progress, without leaving it: they exited, were cancelled, or the automation was archived.
      *
-     * @return list<AutomationStatsJsonEncodingStepsItemPortsItem>
+     * @return int
      */
-    public function getPorts(): array
+    public function getStopped(): int
     {
-        return $this->ports;
+        return $this->stopped;
+    }
+    /**
+     * Runs that ended while at the step, waiting or in progress, without leaving it: they exited, were cancelled, or the automation was archived.
+     *
+     * @param int $stopped
+     *
+     * @return self
+     */
+    public function setStopped(int $stopped): self
+    {
+        $this->initialized['stopped'] = true;
+        $this->stopped = $stopped;
+        return $this;
     }
     /**
      * How many left by each exit, which is how a split or an A/B test divided people.
      *
-     * @param list<AutomationStatsJsonEncodingStepsItemPortsItem> $ports
+     * @return list<AutomationStatsJsonEncodingStepsItemExitsItem>
+     */
+    public function getExits(): array
+    {
+        return $this->exits;
+    }
+    /**
+     * How many left by each exit, which is how a split or an A/B test divided people.
+     *
+     * @param list<AutomationStatsJsonEncodingStepsItemExitsItem> $exits
      *
      * @return self
      */
-    public function setPorts(array $ports): self
+    public function setExits(array $exits): self
     {
-        $this->initialized['ports'] = true;
-        $this->ports = $ports;
+        $this->initialized['exits'] = true;
+        $this->exits = $exits;
         return $this;
     }
 }

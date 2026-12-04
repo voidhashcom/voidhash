@@ -37,44 +37,50 @@ class AutomationCatalogJsonEncodingStepsItemNormalizer implements DenormalizerIn
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
+        if (\array_key_exists('isLoop', $data) && \is_int($data['isLoop'])) {
+            $data['isLoop'] = (bool) $data['isLoop'];
+        }
         if (\array_key_exists('type', $data)) {
             $object->setType($data['type']);
-        }
-        if (\array_key_exists('kind', $data)) {
-            $object->setKind($data['kind']);
         }
         if (\array_key_exists('label', $data)) {
             $object->setLabel($data['label']);
         }
+        if (\array_key_exists('sentence', $data)) {
+            $object->setSentence($data['sentence']);
+        }
         if (\array_key_exists('description', $data)) {
             $object->setDescription($data['description']);
+        }
+        if (\array_key_exists('isLoop', $data)) {
+            $object->setIsLoop($data['isLoop']);
         }
         if (\array_key_exists('fields', $data)) {
             $values = [];
             foreach ($data['fields'] as $value) {
-                $values[] = $this->denormalizer->denormalize($value, \Voidhash\Generated\Core\Model\AutomationField::class, 'json', $context);
+                $values[] = $this->denormalizer->denormalize($value, \Voidhash\Generated\Core\Model\AutomationCatalogField::class, 'json', $context);
             }
             $object->setFields($values);
         }
-        if (\array_key_exists('ports', $data)) {
+        if (\array_key_exists('exits', $data)) {
             $values_1 = [];
-            foreach ($data['ports'] as $value_1) {
-                $values_1[] = $this->denormalizer->denormalize($value_1, \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingStepsItemPortsItem::class, 'json', $context);
+            foreach ($data['exits'] as $value_1) {
+                $values_1[] = $this->denormalizer->denormalize($value_1, \Voidhash\Generated\Core\Model\AutomationCatalogExit::class, 'json', $context);
             }
-            $object->setPorts($values_1);
+            $object->setExits($values_1);
         }
-        if (\array_key_exists('outputs', $data)) {
+        if (\array_key_exists('exitsFrom', $data) && $data['exitsFrom'] !== null) {
+            $object->setExitsFrom($data['exitsFrom']);
+        }
+        elseif (\array_key_exists('exitsFrom', $data) && $data['exitsFrom'] === null) {
+            $object->setExitsFrom(null);
+        }
+        if (\array_key_exists('results', $data)) {
             $values_2 = [];
-            foreach ($data['outputs'] as $value_2) {
-                $values_2[] = $this->denormalizer->denormalize($value_2, \Voidhash\Generated\Core\Model\AutomationCatalogJsonEncodingStepsItemOutputsItem::class, 'json', $context);
+            foreach ($data['results'] as $value_2) {
+                $values_2[] = $this->denormalizer->denormalize($value_2, \Voidhash\Generated\Core\Model\AutomationCatalogResult::class, 'json', $context);
             }
-            $object->setOutputs($values_2);
-        }
-        if (\array_key_exists('permission', $data) && $data['permission'] !== null) {
-            $object->setPermission($data['permission']);
-        }
-        elseif (\array_key_exists('permission', $data) && $data['permission'] === null) {
-            $object->setPermission(null);
+            $object->setResults($values_2);
         }
         return $object;
     }
@@ -82,25 +88,26 @@ class AutomationCatalogJsonEncodingStepsItemNormalizer implements DenormalizerIn
     {
         $dataArray = [];
         $dataArray['type'] = $data->getType();
-        $dataArray['kind'] = $data->getKind();
         $dataArray['label'] = $data->getLabel();
+        $dataArray['sentence'] = $data->getSentence();
         $dataArray['description'] = $data->getDescription();
+        $dataArray['isLoop'] = $data->getIsLoop();
         $values = [];
         foreach ($data->getFields() as $value) {
             $values[] = $this->normalizer->normalize($value, 'json', $context);
         }
         $dataArray['fields'] = $values;
         $values_1 = [];
-        foreach ($data->getPorts() as $value_1) {
+        foreach ($data->getExits() as $value_1) {
             $values_1[] = $this->normalizer->normalize($value_1, 'json', $context);
         }
-        $dataArray['ports'] = $values_1;
+        $dataArray['exits'] = $values_1;
+        $dataArray['exitsFrom'] = $data->getExitsFrom();
         $values_2 = [];
-        foreach ($data->getOutputs() as $value_2) {
+        foreach ($data->getResults() as $value_2) {
             $values_2[] = $this->normalizer->normalize($value_2, 'json', $context);
         }
-        $dataArray['outputs'] = $values_2;
-        $dataArray['permission'] = $data->getPermission();
+        $dataArray['results'] = $values_2;
         return $dataArray;
     }
     public function getSupportedTypes(?string $format = null): array

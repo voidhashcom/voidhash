@@ -896,7 +896,7 @@ const (
 
 // Defines values for AnalyticsChartFlowResultShape.
 const (
-	AnalyticsChartFlowResultShapeFlow AnalyticsChartFlowResultShape = "flow"
+	Flow AnalyticsChartFlowResultShape = "flow"
 )
 
 // Defines values for AnalyticsChartFunnelResultShape.
@@ -1820,10 +1820,14 @@ const (
 	AuditLogEntryJsonEncodingActorTypeUser   AuditLogEntryJsonEncodingActorType = "user"
 )
 
-// Defines values for AutomationCatalogJsonEncodingStepsKind.
+// Defines values for AutomationBooleanLiteralKey.
 const (
-	AutomationCatalogJsonEncodingStepsKindAction AutomationCatalogJsonEncodingStepsKind = "action"
-	AutomationCatalogJsonEncodingStepsKindFlow   AutomationCatalogJsonEncodingStepsKind = "flow"
+	AutomationBooleanLiteralKeyBoolean AutomationBooleanLiteralKey = "boolean"
+)
+
+// Defines values for AutomationDefinitionVersion.
+const (
+	N2 AutomationDefinitionVersion = 2
 )
 
 // Defines values for AutomationDurationUnit.
@@ -1831,29 +1835,6 @@ const (
 	AutomationDurationUnitDays    AutomationDurationUnit = "days"
 	AutomationDurationUnitHours   AutomationDurationUnit = "hours"
 	AutomationDurationUnitMinutes AutomationDurationUnit = "minutes"
-)
-
-// Defines values for AutomationFieldKind.
-const (
-	AutomationFieldKindAudience     AutomationFieldKind = "audience"
-	AutomationFieldKindAutomation   AutomationFieldKind = "automation"
-	AutomationFieldKindBoolean      AutomationFieldKind = "boolean"
-	AutomationFieldKindBranches     AutomationFieldKind = "branches"
-	AutomationFieldKindCondition    AutomationFieldKind = "condition"
-	AutomationFieldKindDuration     AutomationFieldKind = "duration"
-	AutomationFieldKindEvent        AutomationFieldKind = "event"
-	AutomationFieldKindEventList    AutomationFieldKind = "event_list"
-	AutomationFieldKindExits        AutomationFieldKind = "exits"
-	AutomationFieldKindExperiment   AutomationFieldKind = "experiment"
-	AutomationFieldKindFeatureFlag  AutomationFieldKind = "feature_flag"
-	AutomationFieldKindKeyValues    AutomationFieldKind = "key_values"
-	AutomationFieldKindLongTemplate AutomationFieldKind = "long_template"
-	AutomationFieldKindSchedule     AutomationFieldKind = "schedule"
-	AutomationFieldKindTemplate     AutomationFieldKind = "template"
-	AutomationFieldKindText         AutomationFieldKind = "text"
-	AutomationFieldKindTime         AutomationFieldKind = "time"
-	AutomationFieldKindTimezone     AutomationFieldKind = "timezone"
-	AutomationFieldKindWebhook      AutomationFieldKind = "webhook"
 )
 
 // Defines values for AutomationIssueSeverity.
@@ -1876,6 +1857,16 @@ const (
 	AutomationJsonEncodingStatusPaused   AutomationJsonEncodingStatus = "paused"
 )
 
+// Defines values for AutomationListLiteralKey.
+const (
+	AutomationListLiteralKeyList AutomationListLiteralKey = "list"
+)
+
+// Defines values for AutomationNumberLiteralKey.
+const (
+	AutomationNumberLiteralKeyNumber AutomationNumberLiteralKey = "number"
+)
+
 // Defines values for AutomationRunJsonEncodingStatus.
 const (
 	AutomationRunJsonEncodingStatusCancelled AutomationRunJsonEncodingStatus = "cancelled"
@@ -1893,6 +1884,7 @@ const (
 	AutomationRunStepJsonEncodingStatusCompleted AutomationRunStepJsonEncodingStatus = "completed"
 	AutomationRunStepJsonEncodingStatusFailed    AutomationRunStepJsonEncodingStatus = "failed"
 	AutomationRunStepJsonEncodingStatusRunning   AutomationRunStepJsonEncodingStatus = "running"
+	AutomationRunStepJsonEncodingStatusStopped   AutomationRunStepJsonEncodingStatus = "stopped"
 	AutomationRunStepJsonEncodingStatusWaiting   AutomationRunStepJsonEncodingStatus = "waiting"
 )
 
@@ -1911,8 +1903,21 @@ const (
 // Defines values for AutomationSettingsReentry.
 const (
 	Cooldown  AutomationSettingsReentry = "cooldown"
-	EveryTime AutomationSettingsReentry = "every_time"
+	EveryTime AutomationSettingsReentry = "every-time"
 	Once      AutomationSettingsReentry = "once"
+)
+
+// Defines values for AutomationStringLiteralKey.
+const (
+	AutomationStringLiteralKeyString AutomationStringLiteralKey = "string"
+)
+
+// Defines values for AutomationTestResultJsonEncodingOutcome.
+const (
+	AutomationTestResultJsonEncodingOutcomeFailed   AutomationTestResultJsonEncodingOutcome = "failed"
+	AutomationTestResultJsonEncodingOutcomeFinished AutomationTestResultJsonEncodingOutcome = "finished"
+	AutomationTestResultJsonEncodingOutcomeRefused  AutomationTestResultJsonEncodingOutcome = "refused"
+	AutomationTestResultJsonEncodingOutcomeStopped  AutomationTestResultJsonEncodingOutcome = "stopped"
 )
 
 // Defines values for AvailableAdAccountStatus.
@@ -9029,19 +9034,65 @@ type AuditLogEntryJsonEncoding struct {
 // AuditLogEntryJsonEncodingActorType Who made the change: `user` for a person, also through the CLI or an agent; `api_key` for a secret key; `system` for Voidhash itself.
 type AuditLogEntryJsonEncodingActorType string
 
+// AutomationBooleanLiteral defines model for AutomationBooleanLiteral.
+type AutomationBooleanLiteral struct {
+	Key   AutomationBooleanLiteralKey `json:"key"`
+	Value bool                        `json:"value"`
+}
+
+// AutomationBooleanLiteralKey defines model for AutomationBooleanLiteral.Key.
+type AutomationBooleanLiteralKey string
+
+// AutomationCatalogExit defines model for AutomationCatalogExit.
+type AutomationCatalogExit struct {
+	// Label The exit's name, as Studio shows it.
+	Label string `json:"label"`
+
+	// Name The exit's name, a key of a step's `next`.
+	Name string `json:"name"`
+}
+
+// AutomationCatalogField defines model for AutomationCatalogField.
+type AutomationCatalogField struct {
+	// Description What the field does; null when its label says enough.
+	Description *string `json:"description"`
+
+	// HostSlot For a `host` slot, its kind, such as `duration` or `event-name`; null otherwise.
+	HostSlot *string `json:"hostSlot"`
+
+	// IsRequired Whether the automation can't be activated without it.
+	IsRequired bool `json:"isRequired"`
+
+	// Key The field's key in the step, trigger, settings or payload.
+	Key string `json:"key"`
+
+	// Label The field's name, as Studio shows it.
+	Label string `json:"label"`
+
+	// Slot What kind of slot it is, as flow logic has them (`operand`, `conditions`, `text-parts`, `name-values`…), or `host` for one of automations' own.
+	Slot string `json:"slot"`
+
+	// Takes What the field takes, in words.
+	Takes string `json:"takes"`
+}
+
 // AutomationCatalogJsonEncoding defines model for AutomationCatalogJsonEncoding.
 type AutomationCatalogJsonEncoding struct {
-	// ContextFields What rules and templates can read.
-	ContextFields []struct {
-		// Description What the field holds.
-		Description string `json:"description"`
+	// Actions Every action an `action` step runs.
+	Actions []struct {
+		Description string                   `json:"description"`
+		Exits       []AutomationCatalogExit  `json:"exits"`
+		Label       string                   `json:"label"`
+		Payload     []AutomationCatalogField `json:"payload"`
 
-		// Label The field's name, as Studio shows it.
-		Label string `json:"label"`
+		// Permission The permission whoever activates an automation with this action must hold, such as `project:notifications:send`.
+		Permission *string                   `json:"permission"`
+		Results    []AutomationCatalogResult `json:"results"`
+		Sentence   string                    `json:"sentence"`
 
-		// Path The path a rule or template reads, such as `person.email`.
-		Path string `json:"path"`
-	} `json:"contextFields"`
+		// Type The action's type.
+		Type string `json:"type"`
+	} `json:"actions"`
 
 	// Events Events Voidhash records itself, such as purchase events, which a trigger or a wait can name besides an app's own.
 	Events []struct {
@@ -9055,69 +9106,118 @@ type AutomationCatalogJsonEncoding struct {
 		Label string `json:"label"`
 	} `json:"events"`
 
+	// Functions Every function a `function` step applies.
+	Functions []struct {
+		Args []struct {
+			// Accepts The types an operand argument takes; empty for a choice.
+			Accepts []string `json:"accepts"`
+			Key     string   `json:"key"`
+			Label   string   `json:"label"`
+
+			// Options A choice argument's options; empty for an operand.
+			Options []string `json:"options"`
+		} `json:"args"`
+		Description string `json:"description"`
+		Group       string `json:"group"`
+		Label       string `json:"label"`
+		Name        string `json:"name"`
+		Result      string `json:"result"`
+		Sentence    string `json:"sentence"`
+	} `json:"functions"`
+
+	// Limits The most an automation and a run may hold.
+	Limits struct {
+		RunVisits     int `json:"runVisits"`
+		Steps         int `json:"steps"`
+		StretchVisits int `json:"stretchVisits"`
+		Variables     int `json:"variables"`
+		WaitDays      int `json:"waitDays"`
+	} `json:"limits"`
+
+	// Objects What an automation reads with `field`: the person, events and feature flags.
+	Objects []struct {
+		Fields []struct {
+			Description string `json:"description"`
+			IsDate      bool   `json:"isDate"`
+			Key         string `json:"key"`
+			Label       string `json:"label"`
+			Type        string `json:"type"`
+		} `json:"fields"`
+		Label      string `json:"label"`
+		Name       string `json:"name"`
+		OpenFields []struct {
+			Label string `json:"label"`
+
+			// Prefix Read as `<prefix>.<name>`.
+			Prefix string `json:"prefix"`
+		} `json:"openFields"`
+	} `json:"objects"`
+
+	// Operators Every condition operator.
+	Operators []struct {
+		Accepts  []string `json:"accepts"`
+		HasRight bool     `json:"hasRight"`
+		Label    string   `json:"label"`
+		Operator string   `json:"operator"`
+	} `json:"operators"`
+
+	// Settings The fields of `settings`.
+	Settings []AutomationCatalogField `json:"settings"`
+
 	// Steps Every step type.
 	Steps []struct {
-		// Description What the step does.
 		Description string `json:"description"`
 
-		// Fields The settings of its `config`.
-		Fields []AutomationField `json:"fields"`
+		// Exits The exits the step always has.
+		Exits []AutomationCatalogExit `json:"exits"`
 
-		// Kind `action` for a step that does something, such as sending a push; `flow` for one that waits or chooses a path.
-		Kind AutomationCatalogJsonEncodingStepsKind `json:"kind"`
+		// ExitsFrom The field whose items are the step's exits, by key (a split's `branches`, a flag's `variants`, an A/B test's `arms`); null when its exits are fixed.
+		ExitsFrom *string                  `json:"exitsFrom"`
+		Fields    []AutomationCatalogField `json:"fields"`
 
-		// Label The step's name, as Studio shows it.
-		Label string `json:"label"`
+		// IsLoop Whether it is a loop: `body` per round, then `done`.
+		IsLoop  bool                      `json:"isLoop"`
+		Label   string                    `json:"label"`
+		Results []AutomationCatalogResult `json:"results"`
 
-		// Outputs What later steps can read of it, as `steps.<step>.<key>`; open ones take a name after.
-		Outputs []struct {
-			// Description What the output holds.
-			Description string `json:"description"`
+		// Sentence How the step reads, with `{field}` slots.
+		Sentence string `json:"sentence"`
 
-			// IsOpen Whether the output takes a name after it, such as a property's key.
-			IsOpen bool `json:"isOpen"`
-
-			// Key The output's key.
-			Key string `json:"key"`
-
-			// Label The output's name, as Studio shows it.
-			Label string `json:"label"`
-		} `json:"outputs"`
-
-		// Permission The permission whoever activates an automation with this step must hold, such as `project:notifications:send`; null when it needs none.
-		Permission *string `json:"permission"`
-
-		// Ports The exits the step always has; a split's branches, a flag's variants and an A/B test's arms come from its settings instead.
-		Ports []struct {
-			// Key The exit's key in a node's `next`.
-			Key string `json:"key"`
-
-			// Label The exit's name, as Studio shows it.
-			Label string `json:"label"`
-		} `json:"ports"`
-
-		// Type The step's type, a node's `type`.
+		// Type The step's type.
 		Type string `json:"type"`
 	} `json:"steps"`
 
 	// Triggers Every trigger type: what can start an automation.
 	Triggers []struct {
-		// Description When the trigger starts a run.
-		Description string `json:"description"`
+		Description string                   `json:"description"`
+		Fields      []AutomationCatalogField `json:"fields"`
 
-		// Fields The settings of its `config`.
-		Fields []AutomationField `json:"fields"`
+		// HasEvent Whether runs it starts have an event, which steps read as `event`.
+		HasEvent bool   `json:"hasEvent"`
+		Label    string `json:"label"`
 
-		// Label The trigger's name, as Studio shows it.
-		Label string `json:"label"`
+		// Sentence How it reads: "Runs when …", with `{field}` slots.
+		Sentence string `json:"sentence"`
 
-		// Type The trigger's type, a definition's `trigger.type`.
+		// Type The trigger's type, `trigger.type`.
 		Type string `json:"type"`
 	} `json:"triggers"`
 }
 
-// AutomationCatalogJsonEncodingStepsKind `action` for a step that does something, such as sending a push; `flow` for one that waits or chooses a path.
-type AutomationCatalogJsonEncodingStepsKind string
+// AutomationCatalogResult defines model for AutomationCatalogResult.
+type AutomationCatalogResult struct {
+	// IsLoopVariable Whether only the loop's body reads it.
+	IsLoopVariable bool `json:"isLoopVariable"`
+
+	// Key The result's key, which `field` names to read it.
+	Key string `json:"key"`
+
+	// Label The result's name, as Studio shows it.
+	Label string `json:"label"`
+
+	// Type The result's type, such as `string` or `event`.
+	Type string `json:"type"`
+}
 
 // AutomationCohortJsonEncoding defines model for AutomationCohortJsonEncoding.
 type AutomationCohortJsonEncoding struct {
@@ -9128,7 +9228,7 @@ type AutomationCohortJsonEncoding struct {
 	Name string `json:"name"`
 }
 
-// AutomationContextEvent The event that started a run.
+// AutomationContextEvent An event a run read.
 type AutomationContextEvent struct {
 	// Name The event's name.
 	Name string `json:"name"`
@@ -9136,31 +9236,32 @@ type AutomationContextEvent struct {
 	// OccurredAt When the event happened, as an ISO 8601 timestamp.
 	OccurredAt string `json:"occurredAt"`
 
-	// Properties The event's properties, read as `event.properties.<key>`.
+	// Properties The event's properties, read as the event's `properties.<key>`.
 	Properties map[string]interface{} `json:"properties"`
 }
 
-// AutomationDefinition An automation's flow: what starts it, the steps that follow and rules for the whole flow. A draft may be incomplete; its `issues` say what stops it being activated.
+// AutomationDefinition An automation: what starts it, its settings, the run's variables and its steps. A draft may be incomplete; its `issues` say what stops it being activated.
 type AutomationDefinition struct {
-	// Nodes The automation's steps, at most 100.
-	Nodes []AutomationNode `json:"nodes"`
+	Entry *string `json:"entry,omitempty"`
 
 	// Settings Rules that apply to the whole automation rather than one step.
 	Settings AutomationSettings `json:"settings"`
+	Steps    *[]AutomationStep  `json:"steps,omitempty"`
 
-	// Trigger What starts a run of the automation, and the first step.
-	Trigger AutomationTrigger `json:"trigger"`
+	// Trigger What starts a run of the automation, with the fields of its type besides `type`.
+	Trigger   AutomationTrigger     `json:"trigger"`
+	Variables *[]AutomationVariable `json:"variables,omitempty"`
 
-	// Variables The variables the automation declares, at most 50.
-	Variables *[]AutomationVariable `json:"variables"`
-
-	// Version The definition format, currently `1`.
-	Version int `json:"version"`
+	// Version The definition format, `2`.
+	Version AutomationDefinitionVersion `json:"version"`
 }
 
-// AutomationDuration A length of time.
+// AutomationDefinitionVersion The definition format, `2`.
+type AutomationDefinitionVersion float32
+
+// AutomationDuration A length of time, at most a year.
 type AutomationDuration struct {
-	// Amount How many `unit`s.
+	// Amount How many `unit`s, 1 or more.
 	Amount int `json:"amount"`
 
 	// Unit The unit of `amount`: `minutes`, `hours` or `days`.
@@ -9175,49 +9276,36 @@ type AutomationEventInput struct {
 	// Name The event's name.
 	Name string `json:"name"`
 
-	// Properties The event's properties, read as `event.properties.<key>`.
+	// Properties The event's properties, which steps read as the `event`'s `properties.<key>`.
 	Properties map[string]interface{} `json:"properties"`
 }
 
-// AutomationField A setting of a trigger or step type, a key of its `config`.
-type AutomationField struct {
-	// Description What the setting does; null when its label says enough.
-	Description *string `json:"description"`
-
-	// IsRequired Whether the automation can't be activated without it.
-	IsRequired bool `json:"isRequired"`
-
-	// Key The setting's key in the trigger's or step's `config`.
-	Key string `json:"key"`
-
-	// Kind What kind of value the setting holds, such as `text`, `template` (text that can read data as `{{ path }}`), `event`, `duration` or `condition`.
-	Kind AutomationFieldKind `json:"kind"`
-
-	// Label The setting's name, as Studio shows it.
-	Label string `json:"label"`
-
-	// MaxLength The most characters a text setting takes; null for no limit.
-	MaxLength *int `json:"maxLength"`
-
-	// Placeholder A sample value Studio shows in an empty setting; null for none.
-	Placeholder *string `json:"placeholder"`
+// AutomationInputValue A value for a variable: text, a number, true or false, or a list of text.
+type AutomationInputValue struct {
+	union json.RawMessage
 }
 
-// AutomationFieldKind What kind of value the setting holds, such as `text`, `template` (text that can read data as `{{ path }}`), `event`, `duration` or `condition`.
-type AutomationFieldKind string
+// AutomationInputValue0 defines model for .
+type AutomationInputValue0 = string
+
+// AutomationInputValue1 defines model for .
+type AutomationInputValue1 = float32
+
+// AutomationInputValue2 defines model for .
+type AutomationInputValue2 = bool
+
+// AutomationInputValue3 defines model for .
+type AutomationInputValue3 = []string
 
 // AutomationIssue Something wrong with a definition. An `error` stops it being activated.
 type AutomationIssue struct {
 	// Code A stable code, for clients to branch on.
 	Code string `json:"code"`
 
-	// Message What is wrong, in words.
+	// Message What is wrong and what to change, naming a step by its result's name or its kind, never its id.
 	Message string `json:"message"`
 
-	// NodeId The step the issue is about; null when it is about no one step.
-	NodeId *string `json:"nodeId"`
-
-	// Path Where in the definition, such as `trigger.config.event` or `nodes.welcome.config.title`.
+	// Path Where in the definition: `trigger.<field>…`, `settings.<field>…`, `variables.<index>…`, or `steps.<step id>.<field>…`, whose step id is the step an editor selects.
 	Path string `json:"path"`
 
 	// Severity `error` stops the automation being activated; `warning` does not.
@@ -9241,7 +9329,7 @@ type AutomationJsonEncoding struct {
 	// CreatedAt When the automation was created, as an ISO 8601 timestamp.
 	CreatedAt string `json:"createdAt"`
 
-	// Definition An automation's flow: what starts it, the steps that follow and rules for the whole flow. A draft may be incomplete; its `issues` say what stops it being activated.
+	// Definition An automation: what starts it, its settings, the run's variables and its steps. A draft may be incomplete; its `issues` say what stops it being activated.
 	Definition AutomationDefinition `json:"definition"`
 
 	// Description What the automation is for; null when it has no description.
@@ -9287,23 +9375,23 @@ type AutomationJsonEncodingEnvironment string
 // AutomationJsonEncodingStatus `draft` until first activated, `active` while people enter and move through it, `paused` while nobody enters and runs stay where they are, or `archived` once ended, with every live run cancelled.
 type AutomationJsonEncodingStatus string
 
-// AutomationNode A step of the automation. `next` maps each of its exits to the step that follows.
-type AutomationNode struct {
-	// Config The step's settings, by the keys its type's catalog `fields` list.
-	Config map[string]interface{} `json:"config"`
-
-	// Id The step's id, unique in the definition, which `next` and run records name.
-	Id string `json:"id"`
-
-	// Name A name for the step, shown instead of its type's.
-	Name *string `json:"name"`
-
-	// Next The step that follows each exit, by exit key, such as `{ "out": "wait" }`; an absent exit ends the run there.
-	Next map[string]string `json:"next"`
-
-	// Type The step's type, one the catalog lists, such as `send_push` or `delay`.
-	Type string `json:"type"`
+// AutomationListLiteral defines model for AutomationListLiteral.
+type AutomationListLiteral struct {
+	Key   AutomationListLiteralKey `json:"key"`
+	Value []string                 `json:"value"`
 }
+
+// AutomationListLiteralKey defines model for AutomationListLiteral.Key.
+type AutomationListLiteralKey string
+
+// AutomationNumberLiteral defines model for AutomationNumberLiteral.
+type AutomationNumberLiteral struct {
+	Key   AutomationNumberLiteralKey `json:"key"`
+	Value float32                    `json:"value"`
+}
+
+// AutomationNumberLiteralKey defines model for AutomationNumberLiteral.Key.
+type AutomationNumberLiteralKey string
 
 // AutomationReviewJsonEncoding defines model for AutomationReviewJsonEncoding.
 type AutomationReviewJsonEncoding struct {
@@ -9334,7 +9422,7 @@ type AutomationRunJsonEncoding struct {
 	// CurrentStepId The id of the step the run is at; null once it finished.
 	CurrentStepId *string `json:"currentStepId"`
 
-	// Event The event that started a run.
+	// Event An event a run read.
 	Event AutomationContextEvent `json:"event"`
 
 	// FinishedAt When the run finished, as an ISO 8601 timestamp; null while it goes on.
@@ -9358,13 +9446,13 @@ type AutomationRunJsonEncoding struct {
 	// Status `queued` to move on, `running`, `waiting` on a wait step, `paused` with its automation, or finished: `completed`, `failed`, `cancelled`, or `exited` early, such as on an event the automation exits on.
 	Status AutomationRunJsonEncodingStatus `json:"status"`
 
-	// Variables The values the run keeps, by key, as `vars.<key>` reads them.
+	// Variables The run's variables, by id, as they stand now.
 	Variables Objects6 `json:"variables"`
 
 	// VersionId The version the run follows, the one active when it started.
 	VersionId string `json:"versionId"`
 
-	// WaitingForEvent The event a wait step is listening for; null when not waiting for one.
+	// WaitingForEvent The event a Wait for event step is waiting for; null when not waiting for one.
 	WaitingForEvent *string `json:"waitingForEvent"`
 }
 
@@ -9376,32 +9464,41 @@ type AutomationRunStepJsonEncoding struct {
 	// Error Why the step failed; null unless it did.
 	Error *string `json:"error"`
 
-	// FinishedAt When the step finished, as an ISO 8601 timestamp; null while it goes on.
+	// Exit The exit the run left the step by, such as `next` or `timed-out`; null until it left, or where it stopped.
+	Exit *string `json:"exit"`
+
+	// FinishedAt When the visit finished, as an ISO 8601 timestamp; null while it goes on.
 	FinishedAt *string `json:"finishedAt"`
 
-	// Id The id of this record of the step, `auto_step_...`.
+	// Id The id of this record of the visit, `auto_step_...`.
 	Id string `json:"id"`
 
-	// Output What the step found out, which later steps read as `steps.<step>.<key>`; null when it found out nothing.
-	Output *map[string]interface{} `json:"output"`
+	// Result What the step left for later steps, by result key, and what an action reported; null when it left nothing.
+	Result *map[string]interface{} `json:"result"`
 
-	// Port The exit the run left the step by; null until it left.
-	Port *string `json:"port"`
+	// Round The round, from 1, of the innermost loop the visit was in; null outside loops.
+	Round *int `json:"round"`
 
-	// StartedAt When the run reached the step, as an ISO 8601 timestamp.
+	// Sequence The order of this visit in the run, from 1.
+	Sequence int `json:"sequence"`
+
+	// StartedAt When the run reached the step on this visit, as an ISO 8601 timestamp.
 	StartedAt string `json:"startedAt"`
 
-	// Status How the step stands: `running`, `waiting`, `completed` or `failed`.
+	// Status How the visit stands: `running`, `waiting`, `completed`, `failed`, or `stopped` when the run ended while the step was waiting or in progress (it exited, was cancelled, or its automation was archived). An action in progress when the run stopped may or may not have been performed.
 	Status AutomationRunStepJsonEncodingStatus `json:"status"`
 
 	// StepId The id of the step in the definition.
 	StepId string `json:"stepId"`
 
-	// StepType The step's type, such as `send_push` or `wait_for_event`.
+	// StepType The step's type, such as `action` or `wait-for-event`.
 	StepType string `json:"stepType"`
+
+	// Visit Which visit of the step this is, from 1: a step in a loop's body is visited once per round.
+	Visit int `json:"visit"`
 }
 
-// AutomationRunStepJsonEncodingStatus How the step stands: `running`, `waiting`, `completed` or `failed`.
+// AutomationRunStepJsonEncodingStatus How the visit stands: `running`, `waiting`, `completed`, `failed`, or `stopped` when the run ended while the step was waiting or in progress (it exited, was cancelled, or its automation was archived). An action in progress when the run stopped may or may not have been performed.
 type AutomationRunStepJsonEncodingStatus string
 
 // AutomationRunWithStepsJsonEncoding defines model for AutomationRunWithStepsJsonEncoding.
@@ -9415,7 +9512,7 @@ type AutomationRunWithStepsJsonEncoding struct {
 	// CurrentStepId The id of the step the run is at; null once it finished.
 	CurrentStepId *string `json:"currentStepId"`
 
-	// Event The event that started a run.
+	// Event An event a run read.
 	Event AutomationContextEvent `json:"event"`
 
 	// FinishedAt When the run finished, as an ISO 8601 timestamp; null while it goes on.
@@ -9439,16 +9536,16 @@ type AutomationRunWithStepsJsonEncoding struct {
 	// Status `queued` to move on, `running`, `waiting` on a wait step, `paused` with its automation, or finished: `completed`, `failed`, `cancelled`, or `exited` early, such as on an event the automation exits on.
 	Status AutomationRunWithStepsJsonEncodingStatus `json:"status"`
 
-	// Steps What happened at each step the run reached, in order.
+	// Steps Each visit of a step so far, in order.
 	Steps []AutomationRunStepJsonEncoding `json:"steps"`
 
-	// Variables The values the run keeps, by key, as `vars.<key>` reads them.
+	// Variables The run's variables, by id, as they stand now.
 	Variables Objects6 `json:"variables"`
 
 	// VersionId The version the run follows, the one active when it started.
 	VersionId string `json:"versionId"`
 
-	// WaitingForEvent The event a wait step is listening for; null when not waiting for one.
+	// WaitingForEvent The event a Wait for event step is waiting for; null when not waiting for one.
 	WaitingForEvent *string `json:"waitingForEvent"`
 }
 
@@ -9457,17 +9554,17 @@ type AutomationRunWithStepsJsonEncodingStatus string
 
 // AutomationSettings Rules that apply to the whole automation rather than one step.
 type AutomationSettings struct {
-	// Cooldown A length of time.
+	// Cooldown A length of time, at most a year.
 	Cooldown *AutomationDuration `json:"cooldown,omitempty"`
 
 	// ExitOn Events that take a person out of the automation, such as buying what it was nudging them to buy.
 	ExitOn *[]string `json:"exitOn"`
 
-	// Reentry Whether a person may enter again: `once` per person, `every_time`, or after `cooldown` has passed since they last entered.
+	// Reentry Whether a person may enter again: `once` per person, `every-time`, or after `cooldown` has passed since they last entered.
 	Reentry AutomationSettingsReentry `json:"reentry"`
 }
 
-// AutomationSettingsReentry Whether a person may enter again: `once` per person, `every_time`, or after `cooldown` has passed since they last entered.
+// AutomationSettingsReentry Whether a person may enter again: `once` per person, `every-time`, or after `cooldown` has passed since they last entered.
 type AutomationSettingsReentry string
 
 // AutomationStatsJsonEncoding defines model for AutomationStatsJsonEncoding.
@@ -9492,56 +9589,92 @@ type AutomationStatsJsonEncoding struct {
 		// Completed Runs that completed the step.
 		Completed int `json:"completed"`
 
-		// Entered Runs that reached the step.
+		// Entered Runs that reached the step, each once.
 		Entered int `json:"entered"`
+
+		// Exits How many left by each exit, which is how a split or an A/B test divided people.
+		Exits []struct {
+			// Exit The exit's name.
+			Exit string `json:"exit"`
+
+			// Runs How many runs left by it, each once.
+			Runs int `json:"runs"`
+
+			// Visits How many visits left by it.
+			Visits int `json:"visits"`
+		} `json:"exits"`
 
 		// Failed Runs that failed at the step.
 		Failed int `json:"failed"`
 
-		// Ports How many left by each exit, which is how a split or an A/B test divided people.
-		Ports []struct {
-			// Count How many runs left by it.
-			Count int `json:"count"`
-
-			// Port The exit's key.
-			Port string `json:"port"`
-		} `json:"ports"`
-
 		// StepId The step's id in the definition.
 		StepId string `json:"stepId"`
+
+		// Stopped Runs that ended while at the step, waiting or in progress, without leaving it: they exited, were cancelled, or the automation was archived.
+		Stopped int `json:"stopped"`
+
+		// Visits Visits of the step, a loop's rounds each counted.
+		Visits int `json:"visits"`
 
 		// Waiting Runs waiting at the step now.
 		Waiting int `json:"waiting"`
 	} `json:"steps"`
 }
 
+// AutomationStep defines model for AutomationStep.
+type AutomationStep map[string]interface{}
+
+// AutomationStringLiteral defines model for AutomationStringLiteral.
+type AutomationStringLiteral struct {
+	Key   AutomationStringLiteralKey `json:"key"`
+	Value string                     `json:"value"`
+}
+
+// AutomationStringLiteralKey defines model for AutomationStringLiteral.Key.
+type AutomationStringLiteralKey string
+
 // AutomationTestResultJsonEncoding defines model for AutomationTestResultJsonEncoding.
 type AutomationTestResultJsonEncoding struct {
-	// IsComplete Whether every step could be decided and the walk reached an end; false when a step was invalid or missing.
-	IsComplete bool `json:"isComplete"`
-
 	// IsMatch Whether the person passes the trigger's filter; the walk happens either way.
 	IsMatch bool `json:"isMatch"`
 
 	// Issues What is wrong with the definition. Any `error` stops it being activated; a `warning` does not.
 	Issues AutomationIssues `json:"issues"`
 
-	// Steps The steps the run would take, in order.
+	// Message Why the walk failed or was refused; null when it didn't.
+	Message *string `json:"message"`
+
+	// Outcome How the walk ended: `finished` at the end of a path, `stopped` at a Stop step, `failed` where the run couldn't go on, or `refused` before it started, such as for an input the automation doesn't have.
+	Outcome AutomationTestResultJsonEncodingOutcome `json:"outcome"`
+
+	// Steps The visits the run would make, in order.
 	Steps []struct {
-		// Action What the step would send or set, with templates filled in; null for steps that act on nothing.
-		Action *map[string]interface{} `json:"action"`
+		// Action The action the step would perform, its values read; null for steps that act on nothing.
+		Action *struct {
+			Payload map[string]interface{} `json:"payload"`
+			Type    string                 `json:"type"`
+		} `json:"action"`
 
-		// Port The exit the run would leave by; null when it would stop there.
-		Port *string `json:"port"`
+		// Exit The exit the run would leave by; null where it would stop.
+		Exit *string `json:"exit"`
 
-		// Problem Why the step couldn't be decided; null when it could.
-		Problem *string `json:"problem"`
+		// Result What the step would leave for later steps, by result key.
+		Result map[string]interface{} `json:"result"`
+
+		// Round The round, from 1, of the innermost loop it ran in; null outside loops.
+		Round *int `json:"round"`
 
 		// StepId The step's id in the definition.
 		StepId string `json:"stepId"`
 
 		// StepType The step's type.
 		StepType string `json:"stepType"`
+
+		// Summary The step in one sentence.
+		Summary string `json:"summary"`
+
+		// Visit Which visit of the step this is, from 1.
+		Visit int `json:"visit"`
 
 		// WaitSeconds How long the step would wait, in seconds; null for steps that don't wait.
 		WaitSeconds *int `json:"waitSeconds"`
@@ -9551,41 +9684,26 @@ type AutomationTestResultJsonEncoding struct {
 	} `json:"steps"`
 }
 
-// AutomationTrigger What starts a run of the automation, and the first step.
-type AutomationTrigger struct {
-	// Config The trigger's settings, by the keys its type's catalog `fields` list.
-	Config map[string]interface{} `json:"config"`
+// AutomationTestResultJsonEncodingOutcome How the walk ended: `finished` at the end of a path, `stopped` at a Stop step, `failed` where the run couldn't go on, or `refused` before it started, such as for an input the automation doesn't have.
+type AutomationTestResultJsonEncodingOutcome string
 
-	// Next The id of the first step; null while there is none.
-	Next *string `json:"next"`
+// AutomationTrigger defines model for AutomationTrigger.
+type AutomationTrigger map[string]interface{}
 
-	// Type The trigger's type: `event`, `person_signed_up`, `schedule` or `manual` (started through the API or an agent).
-	Type string `json:"type"`
-}
-
-// AutomationVariable A value a run keeps, read as `vars.<key>`, which whoever starts the run can set.
+// AutomationVariable A value a run keeps, which whoever starts the run can set.
 type AutomationVariable struct {
-	// DefaultValue The value it has unless whoever starts the run sets another: text, a number or a boolean.
-	DefaultValue *AutomationVariable_DefaultValue `json:"defaultValue"`
+	// Id The variable's id, which operands and inputs name it by: letters, digits and _, not starting with a digit.
+	Id string `json:"id"`
 
-	// Key The variable's key, read as `vars.<key>`.
-	Key string `json:"key"`
+	// Name The variable's name, as people see it.
+	Name string `json:"name"`
 
-	// Label A name for the variable, shown to whoever starts a run.
-	Label *string `json:"label"`
+	// Value Its type and the value it starts with unless whoever starts the run sets another.
+	Value AutomationVariable_Value `json:"value"`
 }
 
-// AutomationVariableDefaultValue0 defines model for .
-type AutomationVariableDefaultValue0 = string
-
-// AutomationVariableDefaultValue1 defines model for .
-type AutomationVariableDefaultValue1 = float32
-
-// AutomationVariableDefaultValue2 defines model for .
-type AutomationVariableDefaultValue2 = bool
-
-// AutomationVariable_DefaultValue The value it has unless whoever starts the run sets another: text, a number or a boolean.
-type AutomationVariable_DefaultValue struct {
+// AutomationVariable_Value Its type and the value it starts with unless whoever starts the run sets another.
+type AutomationVariable_Value struct {
 	union json.RawMessage
 }
 
@@ -9597,7 +9715,7 @@ type AutomationVersionJsonEncoding struct {
 	// CreatedAt When the version was activated, as an ISO 8601 timestamp.
 	CreatedAt string `json:"createdAt"`
 
-	// Definition An automation's flow: what starts it, the steps that follow and rules for the whole flow. A draft may be incomplete; its `issues` say what stops it being activated.
+	// Definition An automation: what starts it, its settings, the run's variables and its steps. A draft may be incomplete; its `issues` say what stops it being activated.
 	Definition AutomationDefinition `json:"definition"`
 
 	// Id The version's id, `auto_ver_...`.
@@ -10130,7 +10248,7 @@ type CreateAssetUploadBodyJsonEncoding struct {
 
 // CreateAutomationBodyJsonEncoding defines model for CreateAutomationBodyJsonEncoding.
 type CreateAutomationBodyJsonEncoding struct {
-	// Definition An automation's flow: what starts it, the steps that follow and rules for the whole flow. A draft may be incomplete; its `issues` say what stops it being activated.
+	// Definition An automation: what starts it, its settings, the run's variables and its steps. A draft may be incomplete; its `issues` say what stops it being activated.
 	Definition *AutomationDefinition `json:"definition,omitempty"`
 
 	// Description What the automation is for, up to 1,000 characters.
@@ -10151,25 +10269,11 @@ type CreateAutomationRunBodyJsonEncoding struct {
 	// Event An event to start the run with, as the automation's steps read it.
 	Event *AutomationEventInput `json:"event,omitempty"`
 
-	// Inputs Values for the variables the automation declares, by key; a key it doesn't declare is refused.
-	Inputs *map[string]CreateAutomationRunBodyJsonEncoding_Inputs_AdditionalProperties `json:"inputs"`
+	// Inputs Values for the variables the automation declares, by id, each of the type it holds; an id it doesn't declare is refused.
+	Inputs *map[string]AutomationInputValue `json:"inputs"`
 
 	// PersonId The person to enroll. Their reentry setting doesn't apply: they enter even if they went through before.
 	PersonId string `json:"personId"`
-}
-
-// CreateAutomationRunBodyJsonEncodingInputs0 defines model for .
-type CreateAutomationRunBodyJsonEncodingInputs0 = string
-
-// CreateAutomationRunBodyJsonEncodingInputs1 defines model for .
-type CreateAutomationRunBodyJsonEncodingInputs1 = float32
-
-// CreateAutomationRunBodyJsonEncodingInputs2 defines model for .
-type CreateAutomationRunBodyJsonEncodingInputs2 = bool
-
-// CreateAutomationRunBodyJsonEncoding_Inputs_AdditionalProperties defines model for CreateAutomationRunBodyJsonEncoding.inputs.AdditionalProperties.
-type CreateAutomationRunBodyJsonEncoding_Inputs_AdditionalProperties struct {
-	union json.RawMessage
 }
 
 // CreateBoardColumnBodyJsonEncoding defines model for CreateBoardColumnBodyJsonEncoding.
@@ -12466,7 +12570,7 @@ type Objects2 map[string]AnalyticsGroupPropertyValue
 // Objects4 How the product is sold in the store, with store-specific keys such as `productId` or `basePlanId`.
 type Objects4 = map[string]interface{}
 
-// Objects6 The values the run keeps, by key, as `vars.<key>` reads them.
+// Objects6 The run's variables, by id, as they stand now.
 type Objects6 = map[string]interface{}
 
 // OrganizationInvitationJsonEncoding defines model for OrganizationInvitationJsonEncoding.
@@ -16002,28 +16106,14 @@ type TestAutomationBodyJsonEncoding struct {
 	// Event An event to start the run with, as the automation's steps read it.
 	Event *AutomationEventInput `json:"event,omitempty"`
 
-	// Inputs Values for the variables the automation declares, by key: text, numbers or booleans.
-	Inputs *map[string]TestAutomationBodyJsonEncoding_Inputs_AdditionalProperties `json:"inputs"`
+	// Inputs Values for the variables the automation declares, by id: text, a number, true or false, or a list of text, as each variable holds.
+	Inputs *map[string]AutomationInputValue `json:"inputs"`
 
 	// PersonId The person to test with; without one, a person with nothing known about them.
 	PersonId *string `json:"personId"`
 
 	// ReceivedEvents Events to assume happen during waits; a wait for any other event times out.
 	ReceivedEvents *[]string `json:"receivedEvents"`
-}
-
-// TestAutomationBodyJsonEncodingInputs0 defines model for .
-type TestAutomationBodyJsonEncodingInputs0 = string
-
-// TestAutomationBodyJsonEncodingInputs1 defines model for .
-type TestAutomationBodyJsonEncodingInputs1 = float32
-
-// TestAutomationBodyJsonEncodingInputs2 defines model for .
-type TestAutomationBodyJsonEncodingInputs2 = bool
-
-// TestAutomationBodyJsonEncoding_Inputs_AdditionalProperties defines model for TestAutomationBodyJsonEncoding.inputs.AdditionalProperties.
-type TestAutomationBodyJsonEncoding_Inputs_AdditionalProperties struct {
-	union json.RawMessage
 }
 
 // TrackingDomainDnsRecordJsonEncoding defines model for TrackingDomainDnsRecordJsonEncoding.
@@ -16372,7 +16462,7 @@ type UpdateApiKeyBodyJsonEncoding struct {
 
 // UpdateAutomationBodyJsonEncoding defines model for UpdateAutomationBodyJsonEncoding.
 type UpdateAutomationBodyJsonEncoding struct {
-	// Definition An automation's flow: what starts it, the steps that follow and rules for the whole flow. A draft may be incomplete; its `issues` say what stops it being activated.
+	// Definition An automation: what starts it, its settings, the run's variables and its steps. A draft may be incomplete; its `issues` say what stops it being activated.
 	Definition *AutomationDefinition `json:"definition,omitempty"`
 
 	// Description The new description, up to 1,000 characters; null removes it.
@@ -21914,22 +22004,22 @@ func (t *AnalyticsTimeRange) UnmarshalJSON(b []byte) error {
 	return err
 }
 
-// AsAutomationVariableDefaultValue0 returns the union data inside the AutomationVariable_DefaultValue as a AutomationVariableDefaultValue0
-func (t AutomationVariable_DefaultValue) AsAutomationVariableDefaultValue0() (AutomationVariableDefaultValue0, error) {
-	var body AutomationVariableDefaultValue0
+// AsAutomationInputValue0 returns the union data inside the AutomationInputValue as a AutomationInputValue0
+func (t AutomationInputValue) AsAutomationInputValue0() (AutomationInputValue0, error) {
+	var body AutomationInputValue0
 	err := json.Unmarshal(t.union, &body)
 	return body, err
 }
 
-// FromAutomationVariableDefaultValue0 overwrites any union data inside the AutomationVariable_DefaultValue as the provided AutomationVariableDefaultValue0
-func (t *AutomationVariable_DefaultValue) FromAutomationVariableDefaultValue0(v AutomationVariableDefaultValue0) error {
+// FromAutomationInputValue0 overwrites any union data inside the AutomationInputValue as the provided AutomationInputValue0
+func (t *AutomationInputValue) FromAutomationInputValue0(v AutomationInputValue0) error {
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
 }
 
-// MergeAutomationVariableDefaultValue0 performs a merge with any union data inside the AutomationVariable_DefaultValue, using the provided AutomationVariableDefaultValue0
-func (t *AutomationVariable_DefaultValue) MergeAutomationVariableDefaultValue0(v AutomationVariableDefaultValue0) error {
+// MergeAutomationInputValue0 performs a merge with any union data inside the AutomationInputValue, using the provided AutomationInputValue0
+func (t *AutomationInputValue) MergeAutomationInputValue0(v AutomationInputValue0) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -21940,22 +22030,22 @@ func (t *AutomationVariable_DefaultValue) MergeAutomationVariableDefaultValue0(v
 	return err
 }
 
-// AsAutomationVariableDefaultValue1 returns the union data inside the AutomationVariable_DefaultValue as a AutomationVariableDefaultValue1
-func (t AutomationVariable_DefaultValue) AsAutomationVariableDefaultValue1() (AutomationVariableDefaultValue1, error) {
-	var body AutomationVariableDefaultValue1
+// AsAutomationInputValue1 returns the union data inside the AutomationInputValue as a AutomationInputValue1
+func (t AutomationInputValue) AsAutomationInputValue1() (AutomationInputValue1, error) {
+	var body AutomationInputValue1
 	err := json.Unmarshal(t.union, &body)
 	return body, err
 }
 
-// FromAutomationVariableDefaultValue1 overwrites any union data inside the AutomationVariable_DefaultValue as the provided AutomationVariableDefaultValue1
-func (t *AutomationVariable_DefaultValue) FromAutomationVariableDefaultValue1(v AutomationVariableDefaultValue1) error {
+// FromAutomationInputValue1 overwrites any union data inside the AutomationInputValue as the provided AutomationInputValue1
+func (t *AutomationInputValue) FromAutomationInputValue1(v AutomationInputValue1) error {
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
 }
 
-// MergeAutomationVariableDefaultValue1 performs a merge with any union data inside the AutomationVariable_DefaultValue, using the provided AutomationVariableDefaultValue1
-func (t *AutomationVariable_DefaultValue) MergeAutomationVariableDefaultValue1(v AutomationVariableDefaultValue1) error {
+// MergeAutomationInputValue1 performs a merge with any union data inside the AutomationInputValue, using the provided AutomationInputValue1
+func (t *AutomationInputValue) MergeAutomationInputValue1(v AutomationInputValue1) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -21966,22 +22056,22 @@ func (t *AutomationVariable_DefaultValue) MergeAutomationVariableDefaultValue1(v
 	return err
 }
 
-// AsAutomationVariableDefaultValue2 returns the union data inside the AutomationVariable_DefaultValue as a AutomationVariableDefaultValue2
-func (t AutomationVariable_DefaultValue) AsAutomationVariableDefaultValue2() (AutomationVariableDefaultValue2, error) {
-	var body AutomationVariableDefaultValue2
+// AsAutomationInputValue2 returns the union data inside the AutomationInputValue as a AutomationInputValue2
+func (t AutomationInputValue) AsAutomationInputValue2() (AutomationInputValue2, error) {
+	var body AutomationInputValue2
 	err := json.Unmarshal(t.union, &body)
 	return body, err
 }
 
-// FromAutomationVariableDefaultValue2 overwrites any union data inside the AutomationVariable_DefaultValue as the provided AutomationVariableDefaultValue2
-func (t *AutomationVariable_DefaultValue) FromAutomationVariableDefaultValue2(v AutomationVariableDefaultValue2) error {
+// FromAutomationInputValue2 overwrites any union data inside the AutomationInputValue as the provided AutomationInputValue2
+func (t *AutomationInputValue) FromAutomationInputValue2(v AutomationInputValue2) error {
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
 }
 
-// MergeAutomationVariableDefaultValue2 performs a merge with any union data inside the AutomationVariable_DefaultValue, using the provided AutomationVariableDefaultValue2
-func (t *AutomationVariable_DefaultValue) MergeAutomationVariableDefaultValue2(v AutomationVariableDefaultValue2) error {
+// MergeAutomationInputValue2 performs a merge with any union data inside the AutomationInputValue, using the provided AutomationInputValue2
+func (t *AutomationInputValue) MergeAutomationInputValue2(v AutomationInputValue2) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -21992,12 +22082,152 @@ func (t *AutomationVariable_DefaultValue) MergeAutomationVariableDefaultValue2(v
 	return err
 }
 
-func (t AutomationVariable_DefaultValue) MarshalJSON() ([]byte, error) {
+// AsAutomationInputValue3 returns the union data inside the AutomationInputValue as a AutomationInputValue3
+func (t AutomationInputValue) AsAutomationInputValue3() (AutomationInputValue3, error) {
+	var body AutomationInputValue3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAutomationInputValue3 overwrites any union data inside the AutomationInputValue as the provided AutomationInputValue3
+func (t *AutomationInputValue) FromAutomationInputValue3(v AutomationInputValue3) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAutomationInputValue3 performs a merge with any union data inside the AutomationInputValue, using the provided AutomationInputValue3
+func (t *AutomationInputValue) MergeAutomationInputValue3(v AutomationInputValue3) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t AutomationInputValue) MarshalJSON() ([]byte, error) {
 	b, err := t.union.MarshalJSON()
 	return b, err
 }
 
-func (t *AutomationVariable_DefaultValue) UnmarshalJSON(b []byte) error {
+func (t *AutomationInputValue) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsAutomationStringLiteral returns the union data inside the AutomationVariable_Value as a AutomationStringLiteral
+func (t AutomationVariable_Value) AsAutomationStringLiteral() (AutomationStringLiteral, error) {
+	var body AutomationStringLiteral
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAutomationStringLiteral overwrites any union data inside the AutomationVariable_Value as the provided AutomationStringLiteral
+func (t *AutomationVariable_Value) FromAutomationStringLiteral(v AutomationStringLiteral) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAutomationStringLiteral performs a merge with any union data inside the AutomationVariable_Value, using the provided AutomationStringLiteral
+func (t *AutomationVariable_Value) MergeAutomationStringLiteral(v AutomationStringLiteral) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAutomationNumberLiteral returns the union data inside the AutomationVariable_Value as a AutomationNumberLiteral
+func (t AutomationVariable_Value) AsAutomationNumberLiteral() (AutomationNumberLiteral, error) {
+	var body AutomationNumberLiteral
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAutomationNumberLiteral overwrites any union data inside the AutomationVariable_Value as the provided AutomationNumberLiteral
+func (t *AutomationVariable_Value) FromAutomationNumberLiteral(v AutomationNumberLiteral) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAutomationNumberLiteral performs a merge with any union data inside the AutomationVariable_Value, using the provided AutomationNumberLiteral
+func (t *AutomationVariable_Value) MergeAutomationNumberLiteral(v AutomationNumberLiteral) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAutomationBooleanLiteral returns the union data inside the AutomationVariable_Value as a AutomationBooleanLiteral
+func (t AutomationVariable_Value) AsAutomationBooleanLiteral() (AutomationBooleanLiteral, error) {
+	var body AutomationBooleanLiteral
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAutomationBooleanLiteral overwrites any union data inside the AutomationVariable_Value as the provided AutomationBooleanLiteral
+func (t *AutomationVariable_Value) FromAutomationBooleanLiteral(v AutomationBooleanLiteral) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAutomationBooleanLiteral performs a merge with any union data inside the AutomationVariable_Value, using the provided AutomationBooleanLiteral
+func (t *AutomationVariable_Value) MergeAutomationBooleanLiteral(v AutomationBooleanLiteral) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAutomationListLiteral returns the union data inside the AutomationVariable_Value as a AutomationListLiteral
+func (t AutomationVariable_Value) AsAutomationListLiteral() (AutomationListLiteral, error) {
+	var body AutomationListLiteral
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAutomationListLiteral overwrites any union data inside the AutomationVariable_Value as the provided AutomationListLiteral
+func (t *AutomationVariable_Value) FromAutomationListLiteral(v AutomationListLiteral) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAutomationListLiteral performs a merge with any union data inside the AutomationVariable_Value, using the provided AutomationListLiteral
+func (t *AutomationVariable_Value) MergeAutomationListLiteral(v AutomationListLiteral) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t AutomationVariable_Value) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *AutomationVariable_Value) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -22060,94 +22290,6 @@ func (t ChartTileInput_Range) MarshalJSON() ([]byte, error) {
 }
 
 func (t *ChartTileInput_Range) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsCreateAutomationRunBodyJsonEncodingInputs0 returns the union data inside the CreateAutomationRunBodyJsonEncoding_Inputs_AdditionalProperties as a CreateAutomationRunBodyJsonEncodingInputs0
-func (t CreateAutomationRunBodyJsonEncoding_Inputs_AdditionalProperties) AsCreateAutomationRunBodyJsonEncodingInputs0() (CreateAutomationRunBodyJsonEncodingInputs0, error) {
-	var body CreateAutomationRunBodyJsonEncodingInputs0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromCreateAutomationRunBodyJsonEncodingInputs0 overwrites any union data inside the CreateAutomationRunBodyJsonEncoding_Inputs_AdditionalProperties as the provided CreateAutomationRunBodyJsonEncodingInputs0
-func (t *CreateAutomationRunBodyJsonEncoding_Inputs_AdditionalProperties) FromCreateAutomationRunBodyJsonEncodingInputs0(v CreateAutomationRunBodyJsonEncodingInputs0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeCreateAutomationRunBodyJsonEncodingInputs0 performs a merge with any union data inside the CreateAutomationRunBodyJsonEncoding_Inputs_AdditionalProperties, using the provided CreateAutomationRunBodyJsonEncodingInputs0
-func (t *CreateAutomationRunBodyJsonEncoding_Inputs_AdditionalProperties) MergeCreateAutomationRunBodyJsonEncodingInputs0(v CreateAutomationRunBodyJsonEncodingInputs0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsCreateAutomationRunBodyJsonEncodingInputs1 returns the union data inside the CreateAutomationRunBodyJsonEncoding_Inputs_AdditionalProperties as a CreateAutomationRunBodyJsonEncodingInputs1
-func (t CreateAutomationRunBodyJsonEncoding_Inputs_AdditionalProperties) AsCreateAutomationRunBodyJsonEncodingInputs1() (CreateAutomationRunBodyJsonEncodingInputs1, error) {
-	var body CreateAutomationRunBodyJsonEncodingInputs1
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromCreateAutomationRunBodyJsonEncodingInputs1 overwrites any union data inside the CreateAutomationRunBodyJsonEncoding_Inputs_AdditionalProperties as the provided CreateAutomationRunBodyJsonEncodingInputs1
-func (t *CreateAutomationRunBodyJsonEncoding_Inputs_AdditionalProperties) FromCreateAutomationRunBodyJsonEncodingInputs1(v CreateAutomationRunBodyJsonEncodingInputs1) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeCreateAutomationRunBodyJsonEncodingInputs1 performs a merge with any union data inside the CreateAutomationRunBodyJsonEncoding_Inputs_AdditionalProperties, using the provided CreateAutomationRunBodyJsonEncodingInputs1
-func (t *CreateAutomationRunBodyJsonEncoding_Inputs_AdditionalProperties) MergeCreateAutomationRunBodyJsonEncodingInputs1(v CreateAutomationRunBodyJsonEncodingInputs1) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsCreateAutomationRunBodyJsonEncodingInputs2 returns the union data inside the CreateAutomationRunBodyJsonEncoding_Inputs_AdditionalProperties as a CreateAutomationRunBodyJsonEncodingInputs2
-func (t CreateAutomationRunBodyJsonEncoding_Inputs_AdditionalProperties) AsCreateAutomationRunBodyJsonEncodingInputs2() (CreateAutomationRunBodyJsonEncodingInputs2, error) {
-	var body CreateAutomationRunBodyJsonEncodingInputs2
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromCreateAutomationRunBodyJsonEncodingInputs2 overwrites any union data inside the CreateAutomationRunBodyJsonEncoding_Inputs_AdditionalProperties as the provided CreateAutomationRunBodyJsonEncodingInputs2
-func (t *CreateAutomationRunBodyJsonEncoding_Inputs_AdditionalProperties) FromCreateAutomationRunBodyJsonEncodingInputs2(v CreateAutomationRunBodyJsonEncodingInputs2) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeCreateAutomationRunBodyJsonEncodingInputs2 performs a merge with any union data inside the CreateAutomationRunBodyJsonEncoding_Inputs_AdditionalProperties, using the provided CreateAutomationRunBodyJsonEncodingInputs2
-func (t *CreateAutomationRunBodyJsonEncoding_Inputs_AdditionalProperties) MergeCreateAutomationRunBodyJsonEncodingInputs2(v CreateAutomationRunBodyJsonEncodingInputs2) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t CreateAutomationRunBodyJsonEncoding_Inputs_AdditionalProperties) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *CreateAutomationRunBodyJsonEncoding_Inputs_AdditionalProperties) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -24246,94 +24388,6 @@ func (t SdkSubscriptionPendingPriceJsonEncoding_AmountMicros) MarshalJSON() ([]b
 }
 
 func (t *SdkSubscriptionPendingPriceJsonEncoding_AmountMicros) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsTestAutomationBodyJsonEncodingInputs0 returns the union data inside the TestAutomationBodyJsonEncoding_Inputs_AdditionalProperties as a TestAutomationBodyJsonEncodingInputs0
-func (t TestAutomationBodyJsonEncoding_Inputs_AdditionalProperties) AsTestAutomationBodyJsonEncodingInputs0() (TestAutomationBodyJsonEncodingInputs0, error) {
-	var body TestAutomationBodyJsonEncodingInputs0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromTestAutomationBodyJsonEncodingInputs0 overwrites any union data inside the TestAutomationBodyJsonEncoding_Inputs_AdditionalProperties as the provided TestAutomationBodyJsonEncodingInputs0
-func (t *TestAutomationBodyJsonEncoding_Inputs_AdditionalProperties) FromTestAutomationBodyJsonEncodingInputs0(v TestAutomationBodyJsonEncodingInputs0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeTestAutomationBodyJsonEncodingInputs0 performs a merge with any union data inside the TestAutomationBodyJsonEncoding_Inputs_AdditionalProperties, using the provided TestAutomationBodyJsonEncodingInputs0
-func (t *TestAutomationBodyJsonEncoding_Inputs_AdditionalProperties) MergeTestAutomationBodyJsonEncodingInputs0(v TestAutomationBodyJsonEncodingInputs0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsTestAutomationBodyJsonEncodingInputs1 returns the union data inside the TestAutomationBodyJsonEncoding_Inputs_AdditionalProperties as a TestAutomationBodyJsonEncodingInputs1
-func (t TestAutomationBodyJsonEncoding_Inputs_AdditionalProperties) AsTestAutomationBodyJsonEncodingInputs1() (TestAutomationBodyJsonEncodingInputs1, error) {
-	var body TestAutomationBodyJsonEncodingInputs1
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromTestAutomationBodyJsonEncodingInputs1 overwrites any union data inside the TestAutomationBodyJsonEncoding_Inputs_AdditionalProperties as the provided TestAutomationBodyJsonEncodingInputs1
-func (t *TestAutomationBodyJsonEncoding_Inputs_AdditionalProperties) FromTestAutomationBodyJsonEncodingInputs1(v TestAutomationBodyJsonEncodingInputs1) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeTestAutomationBodyJsonEncodingInputs1 performs a merge with any union data inside the TestAutomationBodyJsonEncoding_Inputs_AdditionalProperties, using the provided TestAutomationBodyJsonEncodingInputs1
-func (t *TestAutomationBodyJsonEncoding_Inputs_AdditionalProperties) MergeTestAutomationBodyJsonEncodingInputs1(v TestAutomationBodyJsonEncodingInputs1) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsTestAutomationBodyJsonEncodingInputs2 returns the union data inside the TestAutomationBodyJsonEncoding_Inputs_AdditionalProperties as a TestAutomationBodyJsonEncodingInputs2
-func (t TestAutomationBodyJsonEncoding_Inputs_AdditionalProperties) AsTestAutomationBodyJsonEncodingInputs2() (TestAutomationBodyJsonEncodingInputs2, error) {
-	var body TestAutomationBodyJsonEncodingInputs2
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromTestAutomationBodyJsonEncodingInputs2 overwrites any union data inside the TestAutomationBodyJsonEncoding_Inputs_AdditionalProperties as the provided TestAutomationBodyJsonEncodingInputs2
-func (t *TestAutomationBodyJsonEncoding_Inputs_AdditionalProperties) FromTestAutomationBodyJsonEncodingInputs2(v TestAutomationBodyJsonEncodingInputs2) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeTestAutomationBodyJsonEncodingInputs2 performs a merge with any union data inside the TestAutomationBodyJsonEncoding_Inputs_AdditionalProperties, using the provided TestAutomationBodyJsonEncodingInputs2
-func (t *TestAutomationBodyJsonEncoding_Inputs_AdditionalProperties) MergeTestAutomationBodyJsonEncodingInputs2(v TestAutomationBodyJsonEncodingInputs2) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t TestAutomationBodyJsonEncoding_Inputs_AdditionalProperties) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *TestAutomationBodyJsonEncoding_Inputs_AdditionalProperties) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

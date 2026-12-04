@@ -7,7 +7,7 @@ class AutomationsGetRun extends \Voidhash\Generated\Core\Runtime\Client\BaseEndp
     protected $projectId;
     protected $runId;
     /**
-     * Reads a run with what happened at each step. Fails with `not_found` (`automation_run_not_found`) when the project has no such run.
+     * Reads a run with each visit of a step so far, in order. Fails with `not_found` (`automation_run_not_found`) when the project has no such run.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $runId The run's id, `auto_run_...`.
      */

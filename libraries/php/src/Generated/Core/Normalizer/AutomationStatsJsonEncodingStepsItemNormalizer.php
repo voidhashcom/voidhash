@@ -43,6 +43,9 @@ class AutomationStatsJsonEncodingStepsItemNormalizer implements DenormalizerInte
         if (\array_key_exists('entered', $data)) {
             $object->setEntered($data['entered']);
         }
+        if (\array_key_exists('visits', $data)) {
+            $object->setVisits($data['visits']);
+        }
         if (\array_key_exists('completed', $data)) {
             $object->setCompleted($data['completed']);
         }
@@ -52,12 +55,15 @@ class AutomationStatsJsonEncodingStepsItemNormalizer implements DenormalizerInte
         if (\array_key_exists('waiting', $data)) {
             $object->setWaiting($data['waiting']);
         }
-        if (\array_key_exists('ports', $data)) {
+        if (\array_key_exists('stopped', $data)) {
+            $object->setStopped($data['stopped']);
+        }
+        if (\array_key_exists('exits', $data)) {
             $values = [];
-            foreach ($data['ports'] as $value) {
-                $values[] = $this->denormalizer->denormalize($value, \Voidhash\Generated\Core\Model\AutomationStatsJsonEncodingStepsItemPortsItem::class, 'json', $context);
+            foreach ($data['exits'] as $value) {
+                $values[] = $this->denormalizer->denormalize($value, \Voidhash\Generated\Core\Model\AutomationStatsJsonEncodingStepsItemExitsItem::class, 'json', $context);
             }
-            $object->setPorts($values);
+            $object->setExits($values);
         }
         return $object;
     }
@@ -66,14 +72,16 @@ class AutomationStatsJsonEncodingStepsItemNormalizer implements DenormalizerInte
         $dataArray = [];
         $dataArray['stepId'] = $data->getStepId();
         $dataArray['entered'] = $data->getEntered();
+        $dataArray['visits'] = $data->getVisits();
         $dataArray['completed'] = $data->getCompleted();
         $dataArray['failed'] = $data->getFailed();
         $dataArray['waiting'] = $data->getWaiting();
+        $dataArray['stopped'] = $data->getStopped();
         $values = [];
-        foreach ($data->getPorts() as $value) {
+        foreach ($data->getExits() as $value) {
             $values[] = $this->normalizer->normalize($value, 'json', $context);
         }
-        $dataArray['ports'] = $values;
+        $dataArray['exits'] = $values;
         return $dataArray;
     }
     public function getSupportedTypes(?string $format = null): array

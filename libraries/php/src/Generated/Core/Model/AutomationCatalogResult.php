@@ -2,7 +2,7 @@
 
 namespace Voidhash\Generated\Core\Model;
 
-class AutomationCatalogJsonEncodingStepsItemOutputsItem
+class AutomationCatalogResult
 {
     /**
      * @var array
@@ -13,31 +13,31 @@ class AutomationCatalogJsonEncodingStepsItemOutputsItem
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * The output's key.
+     * The result's key, which `field` names to read it.
      *
      * @var string
      */
     protected $key;
     /**
-     * The output's name, as Studio shows it.
+     * The result's name, as Studio shows it.
      *
      * @var string
      */
     protected $label;
     /**
-     * What the output holds.
+     * The result's type, such as `string` or `event`.
      *
      * @var string
      */
-    protected $description;
+    protected $type;
     /**
-     * Whether the output takes a name after it, such as a property's key.
+     * Whether only the loop's body reads it.
      *
      * @var bool
      */
-    protected $isOpen;
+    protected $isLoopVariable;
     /**
-     * The output's key.
+     * The result's key, which `field` names to read it.
      *
      * @return string
      */
@@ -46,7 +46,7 @@ class AutomationCatalogJsonEncodingStepsItemOutputsItem
         return $this->key;
     }
     /**
-     * The output's key.
+     * The result's key, which `field` names to read it.
      *
      * @param string $key
      *
@@ -59,7 +59,7 @@ class AutomationCatalogJsonEncodingStepsItemOutputsItem
         return $this;
     }
     /**
-     * The output's name, as Studio shows it.
+     * The result's name, as Studio shows it.
      *
      * @return string
      */
@@ -68,7 +68,7 @@ class AutomationCatalogJsonEncodingStepsItemOutputsItem
         return $this->label;
     }
     /**
-     * The output's name, as Studio shows it.
+     * The result's name, as Studio shows it.
      *
      * @param string $label
      *
@@ -81,47 +81,47 @@ class AutomationCatalogJsonEncodingStepsItemOutputsItem
         return $this;
     }
     /**
-     * What the output holds.
+     * The result's type, such as `string` or `event`.
      *
      * @return string
      */
-    public function getDescription(): string
+    public function getType(): string
     {
-        return $this->description;
+        return $this->type;
     }
     /**
-     * What the output holds.
+     * The result's type, such as `string` or `event`.
      *
-     * @param string $description
+     * @param string $type
      *
      * @return self
      */
-    public function setDescription(string $description): self
+    public function setType(string $type): self
     {
-        $this->initialized['description'] = true;
-        $this->description = $description;
+        $this->initialized['type'] = true;
+        $this->type = $type;
         return $this;
     }
     /**
-     * Whether the output takes a name after it, such as a property's key.
+     * Whether only the loop's body reads it.
      *
      * @return bool
      */
-    public function getIsOpen(): bool
+    public function getIsLoopVariable(): bool
     {
-        return $this->isOpen;
+        return $this->isLoopVariable;
     }
     /**
-     * Whether the output takes a name after it, such as a property's key.
+     * Whether only the loop's body reads it.
      *
-     * @param bool $isOpen
+     * @param bool $isLoopVariable
      *
      * @return self
      */
-    public function setIsOpen(bool $isOpen): self
+    public function setIsLoopVariable(bool $isLoopVariable): self
     {
-        $this->initialized['isOpen'] = true;
-        $this->isOpen = $isOpen;
+        $this->initialized['isLoopVariable'] = true;
+        $this->isLoopVariable = $isLoopVariable;
         return $this;
     }
 }

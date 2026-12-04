@@ -2,7 +2,7 @@
 
 namespace Voidhash\Generated\Core\Model;
 
-class AutomationCatalogJsonEncodingContextFieldsItem
+class AutomationCatalogJsonEncodingObjectsItemFieldsItem
 {
     /**
      * @var array
@@ -13,48 +13,44 @@ class AutomationCatalogJsonEncodingContextFieldsItem
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * The path a rule or template reads, such as `person.email`.
-     *
      * @var string
      */
-    protected $path;
+    protected $key;
     /**
-     * The field's name, as Studio shows it.
-     *
      * @var string
      */
     protected $label;
     /**
-     * What the field holds.
-     *
      * @var string
      */
     protected $description;
     /**
-     * The path a rule or template reads, such as `person.email`.
-     *
+     * @var string
+     */
+    protected $type;
+    /**
+     * @var bool
+     */
+    protected $isDate;
+    /**
      * @return string
      */
-    public function getPath(): string
+    public function getKey(): string
     {
-        return $this->path;
+        return $this->key;
     }
     /**
-     * The path a rule or template reads, such as `person.email`.
-     *
-     * @param string $path
+     * @param string $key
      *
      * @return self
      */
-    public function setPath(string $path): self
+    public function setKey(string $key): self
     {
-        $this->initialized['path'] = true;
-        $this->path = $path;
+        $this->initialized['key'] = true;
+        $this->key = $key;
         return $this;
     }
     /**
-     * The field's name, as Studio shows it.
-     *
      * @return string
      */
     public function getLabel(): string
@@ -62,8 +58,6 @@ class AutomationCatalogJsonEncodingContextFieldsItem
         return $this->label;
     }
     /**
-     * The field's name, as Studio shows it.
-     *
      * @param string $label
      *
      * @return self
@@ -75,8 +69,6 @@ class AutomationCatalogJsonEncodingContextFieldsItem
         return $this;
     }
     /**
-     * What the field holds.
-     *
      * @return string
      */
     public function getDescription(): string
@@ -84,8 +76,6 @@ class AutomationCatalogJsonEncodingContextFieldsItem
         return $this->description;
     }
     /**
-     * What the field holds.
-     *
      * @param string $description
      *
      * @return self
@@ -94,6 +84,42 @@ class AutomationCatalogJsonEncodingContextFieldsItem
     {
         $this->initialized['description'] = true;
         $this->description = $description;
+        return $this;
+    }
+    /**
+     * @return string
+     */
+    public function getType(): string
+    {
+        return $this->type;
+    }
+    /**
+     * @param string $type
+     *
+     * @return self
+     */
+    public function setType(string $type): self
+    {
+        $this->initialized['type'] = true;
+        $this->type = $type;
+        return $this;
+    }
+    /**
+     * @return bool
+     */
+    public function getIsDate(): bool
+    {
+        return $this->isDate;
+    }
+    /**
+     * @param bool $isDate
+     *
+     * @return self
+     */
+    public function setIsDate(bool $isDate): self
+    {
+        $this->initialized['isDate'] = true;
+        $this->isDate = $isDate;
         return $this;
     }
 }
