@@ -61,6 +61,12 @@ class PaywallJsonEncoding
      */
     protected $isMadeForLocations;
     /**
+     * Whether the paywall is meant to keep people until they buy, so apps add no close button to a screen of it that has no way out. False by default: apps show their own close button on such a screen. A change applies to builds made after it.
+     *
+     * @var bool
+     */
+    protected $isHardPaywall;
+    /**
      * The URL of the latest preview image the studio rendered; null until it rendered one.
      *
      * @var string|null
@@ -252,6 +258,28 @@ class PaywallJsonEncoding
     {
         $this->initialized['isMadeForLocations'] = true;
         $this->isMadeForLocations = $isMadeForLocations;
+        return $this;
+    }
+    /**
+     * Whether the paywall is meant to keep people until they buy, so apps add no close button to a screen of it that has no way out. False by default: apps show their own close button on such a screen. A change applies to builds made after it.
+     *
+     * @return bool
+     */
+    public function getIsHardPaywall(): bool
+    {
+        return $this->isHardPaywall;
+    }
+    /**
+     * Whether the paywall is meant to keep people until they buy, so apps add no close button to a screen of it that has no way out. False by default: apps show their own close button on such a screen. A change applies to builds made after it.
+     *
+     * @param bool $isHardPaywall
+     *
+     * @return self
+     */
+    public function setIsHardPaywall(bool $isHardPaywall): self
+    {
+        $this->initialized['isHardPaywall'] = true;
+        $this->isHardPaywall = $isHardPaywall;
         return $this;
     }
     /**

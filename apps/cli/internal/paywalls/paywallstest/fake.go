@@ -54,7 +54,7 @@ type Project struct {
 func paywall(id, slug, name string) M {
 	return M{
 		"id": id, "projectId": "proj_app", "name": name, "slug": slug, "kind": "paywall", "isArchived": false,
-		"archivedAt": nil, "thumbnailUrl": nil, "createdAt": DaysAgo(30), "updatedAt": nil,
+		"archivedAt": nil, "isHardPaywall": false, "thumbnailUrl": nil, "createdAt": DaysAgo(30), "updatedAt": nil,
 	}
 }
 
@@ -263,7 +263,12 @@ func (p *Project) Install(api *clitest.FakeAPI) {
 		return clitest.JSON(201, copied)
 	}))
 	api.Handle("PATCH "+base+"/paywalls/{paywallId}", withPaywall(func(r *clitest.Request, found M) clitest.Answer {
-		found["name"] = r.Text("name")
+		if name, ok := r.Body["name"].(string); ok {
+			found["name"] = name
+		}
+		if hard, ok := r.Body["isHardPaywall"].(bool); ok {
+			found["isHardPaywall"] = hard
+		}
 		return clitest.OK(found)
 	}))
 	// The places a paywall is shown, as the server lists its uses; rules, pins and A/B tests aside.

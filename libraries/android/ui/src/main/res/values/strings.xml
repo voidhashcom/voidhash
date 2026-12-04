@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- What TalkBack announces while a flow loads. Define it in your app's own translations to translate it. -->
-    <string name="voidhash_flow_loading">Loading</string>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- What TalkBack announces while a flow loads. Define it in your app's own translations to change it.
+         The SDK ships no translations of it, so an app's own text for it shows in every language;
+         lint's check for missing translations does not apply to it. -->
+    <string name="voidhash_flow_loading" tools:ignore="MissingTranslation">Loading</string>
+    <!-- What TalkBack announces for the close button the SDK shows on a flow screen without a way out. -->
+    <string name="voidhash_flow_close">Close</string>
 </resources>

@@ -2,6 +2,7 @@ package com.voidhash.ui
 
 import android.content.Context
 import android.view.View
+import android.view.ViewGroup
 
 /**
  * The host's view tree, changed only by view operations (views protocol, "Operation batches").
@@ -37,6 +38,30 @@ internal class ViewTree(private val context: Context, private val host: NodeHost
 
     /** Every `screen` view, in no particular order. */
     val screens: List<NodeView> get() = nodes.values.filter { it.kind == NodeKind.SCREEN }
+
+    /**
+     * The direction the flow lays out in ([View.LAYOUT_DIRECTION_LTR] or
+     * [View.LAYOUT_DIRECTION_RTL]), as the topmost screen not on its way out declares it: during a
+     * transition the arriving one, never one leaving or the one beneath; `null` when none declares one.
+     */
+    val layoutDirection: Int?
+        get() {
+            var topmost: String? = null
+            // In drawing order: a screen drawn later is above those before it.
+            fun visit(view: View) {
+                if (view is NodeView && view.kind == NodeKind.SCREEN) {
+                    if (view.props["closing"]?.bool == true) return
+                    view.props["layoutDirection"]?.string?.let { topmost = it }
+                }
+                if (view is ViewGroup) for (index in 0 until view.childCount) visit(view.getChildAt(index))
+            }
+            visit(root)
+            return when (topmost) {
+                "rtl" -> View.LAYOUT_DIRECTION_RTL
+                "ltr" -> View.LAYOUT_DIRECTION_LTR
+                else -> null
+            }
+        }
 
     /** The package's first batch is applied; screens created later enter. */
     private var showsPackage = false

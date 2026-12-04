@@ -32,6 +32,9 @@ import VoidhashCore
             throws
         /// Delivers a host → flow bridge envelope.
         func postMessage(_ message: String)
+        /// The direction the flow lays its screens out in, once it shows one; `nil` when it
+        /// declares none, and the app's direction applies.
+        var flowLayoutDirection: UIUserInterfaceLayoutDirection? { get }
         /// The runtime module the release `flowPackage` describes is shown with, or `nil` when
         /// none has to be prepared; the release is then shown only if the view reads its
         /// package's format.
@@ -63,6 +66,10 @@ import VoidhashCore
         package nonisolated static func prepareRuntimeModule(
             _ runtimeModule: SdkResolvedPaywall.FlowPackage.RuntimeModule
         ) async throws {}
+
+        package var flowLayoutDirection: UIUserInterfaceLayoutDirection? {
+            return nil
+        }
     }
 
     /// Presents flow packages full screen, one at a time, in a `View`. The SDK's flow
@@ -104,6 +111,9 @@ import VoidhashCore
         /// Main-thread state: flows on their way to the screen. No loading state is presented
         /// meanwhile: it would take the transition the flow is about to start.
         private var arriving = 0
+        /// Main-thread state: the location whose flow shows the close control, as the SDK last
+        /// said; it applies to that flow from its first frame.
+        private var fallbackCloseLocation: String?
         /// How long a loading state that appeared stays at least, so it never flashes.
         private static var minimumLoadingTime: TimeInterval { 0.3 }
 
@@ -184,6 +194,26 @@ import VoidhashCore
                 }
                 presented.flowView?.postMessage(data)
             }
+        }
+
+        // MARK: - Close control
+
+        package func showFallbackClose(_ shows: Bool, locationSlug: String) async {
+            await showFallbackCloseOnMain(shows, locationSlug: locationSlug)
+        }
+
+        @MainActor
+        private func showFallbackCloseOnMain(_ shows: Bool, locationSlug: String) {
+            if shows {
+                fallbackCloseLocation = locationSlug
+            } else if fallbackCloseLocation == locationSlug {
+                fallbackCloseLocation = nil
+            }
+            guard let presented, !presented.isLoading, presented.locationSlug == locationSlug
+            else {
+                return
+            }
+            presented.showFallbackClose(shows, animated: true)
         }
 
         // MARK: - Loading
@@ -315,6 +345,8 @@ import VoidhashCore
             }
             controller.onLeftScreen = onDismiss
             controller.show(flowView: flowView, locationSlug: locationSlug)
+            // At once: the loading state showed its own close in the same place.
+            controller.showFallbackClose(fallbackCloseLocation == locationSlug, animated: false)
             return true
         }
 
@@ -364,6 +396,7 @@ import VoidhashCore
             await dismissPresented()
 
             let controller = FlowViewController(locationSlug: locationSlug, flowView: flowView)
+            controller.showFallbackClose(fallbackCloseLocation == locationSlug, animated: false)
 
             guard let candidate = context.presentingViewController() else {
                 throw VoidhashStoreError.paywallPresenterNotAvailable
@@ -493,10 +526,20 @@ import VoidhashCore
         }
     }
 
-    /// The view of a controller that starts with a loading state: the VoiceOver escape gesture
-    /// leaves the loading state, whichever view shows it, and does nothing once a flow replaced it.
-    private final class LoadingContainerView: UIView {
+    /// The view of a flow controller: the flow or its loading state, filling it, and the SDK's
+    /// close control above them while it shows. The VoiceOver escape gesture leaves the loading
+    /// state, whichever view shows it, and does nothing here once a flow replaced it: the flow
+    /// answers it.
+    private final class FlowContainerView: UIView {
         var onEscape: (@MainActor () -> Void)?
+        /// The close control, once it was first shown.
+        var fallbackClose: FlowFallbackClose? {
+            didSet { setNeedsLayout() }
+        }
+        /// The direction the flow lays its screens out in, if it declares one.
+        var flowLayoutDirection: (@MainActor () -> UIUserInterfaceLayoutDirection?)?
+        /// The safe area of the window the view is about to fill, until it is in it.
+        var safeAreaBeforeWindow: UIEdgeInsets?
 
         override func accessibilityPerformEscape() -> Bool {
             guard let onEscape else {
@@ -505,10 +548,52 @@ import VoidhashCore
             onEscape()
             return true
         }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            if window != nil {
+                safeAreaBeforeWindow = nil
+                setNeedsLayout()
+            }
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            guard !bounds.isEmpty else {
+                return
+            }
+            for view in subviews where view !== fallbackClose {
+                view.frame = bounds
+            }
+            fallbackClose?.frame = fallbackCloseFrame
+        }
+
+        /// Where the close control goes: the top trailing corner of the safe area, by the flow's
+        /// layout direction, else the app's.
+        var fallbackCloseFrame: CGRect {
+            let direction = flowLayoutDirection?() ?? effectiveUserInterfaceLayoutDirection
+            return FlowFallbackClose.frame(
+                in: bounds, safeArea: safeAreaBeforeWindow ?? safeAreaInsets,
+                rightToLeft: direction == .rightToLeft)
+        }
+
+        /// The close control first while it shows, so assistive technology reaches it before
+        /// the flow; otherwise the subviews as UIKit orders them.
+        override var accessibilityElements: [Any]? {
+            get {
+                guard let fallbackClose, fallbackClose.shows else {
+                    return nil
+                }
+                return [fallbackClose] + subviews.filter { $0 !== fallbackClose }
+            }
+            set {}
+        }
     }
 
-    /// Full-screen host of a flow's view; the flow draws its own close control. It can start
-    /// with a loading state, which the flow then replaces.
+    /// Full-screen host of a flow's view. The flow draws its own close control, and on a screen
+    /// that gives the end user no way out the SDK's own is drawn above it
+    /// (``showFallbackClose(_:animated:)``). It can start with a loading state, which the flow
+    /// then replaces.
     package final class FlowViewController<View: FlowViewHost>: UIViewController,
         FlowHostingViewController
     {
@@ -547,6 +632,27 @@ import VoidhashCore
         /// How many times what is drawn under the status bar was read.
         var statusBarSamples: Int { statusBar?.samples ?? 0 }
 
+        /// Whether the SDK's close control is to show over the flow.
+        package private(set) var showsFallbackClose = false
+        /// The SDK's close control, once it was first shown.
+        private(set) var fallbackClose: FlowFallbackClose?
+        /// Reads what the flow draws under the close control, which takes a light or dark
+        /// appearance by it, as the status bar does by what is under it.
+        private var fallbackCloseContrast: StatusBarContrast?
+        /// When the close control last asked the flow to close, in ``uptime``; for
+        /// ``closeRequestTimeout`` after it a press asks nothing.
+        private var closeRequestedAt: TimeInterval?
+        /// How long after a press of the close control the next one asks nothing, whatever the
+        /// flow answers meanwhile. After it a press asks again, since the flow ignores the request
+        /// while a purchase or restore runs.
+        static var closeRequestTimeout: TimeInterval { 1 }
+        /// The clock a press of the close control is timed by; tests set their own.
+        var uptime: () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
+
+        private var container: FlowContainerView? {
+            return viewIfLoaded as? FlowContainerView
+        }
+
         /// Light or dark content by what is drawn under the status bar, on every iOS version:
         /// on iOS 18 and earlier the system's default follows light or dark mode instead, which a
         /// dark paywall in light mode would make unreadable.
@@ -583,17 +689,13 @@ import VoidhashCore
         }
 
         override package func loadView() {
-            if let flowView {
-                view = flowView
-                return
-            }
-            let container = LoadingContainerView()
+            let container = FlowContainerView()
             container.onEscape = onEscape
-            container.backgroundColor = .systemBackground
-            if let loadingView {
-                loadingView.frame = container.bounds
-                loadingView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-                container.addSubview(loadingView)
+            container.backgroundColor = flowView == nil ? .systemBackground : .black
+            container.flowLayoutDirection = { [weak self] in self?.flowView?.flowLayoutDirection }
+            if let content = flowView ?? loadingView {
+                content.frame = container.bounds
+                container.addSubview(content)
             }
             view = container
         }
@@ -604,6 +706,97 @@ import VoidhashCore
             statusBar.onChange = { [weak self] in self?.setNeedsStatusBarAppearanceUpdate() }
             self.statusBar = statusBar
             flowView?.onWatchedAreaChange = { [weak self] in self?.watchedAreaChanged() }
+            updateFallbackClose(animated: false)
+        }
+
+        // MARK: - Close control
+
+        /// Shows or hides the SDK's close control over the flow, fading briefly when `animated`
+        /// and the flow is on screen. Before that, it is simply there with the flow's first frame.
+        package func showFallbackClose(_ shows: Bool, animated: Bool) {
+            guard shows != showsFallbackClose else {
+                return
+            }
+            showsFallbackClose = shows
+            updateFallbackClose(animated: animated && !isAppearing)
+        }
+
+        private func updateFallbackClose(animated: Bool) {
+            guard let container, let flowView, showsFallbackClose || fallbackClose != nil else {
+                return
+            }
+            let close = fallbackClose ?? makeFallbackClose(in: container, over: flowView)
+            if showsFallbackClose {
+                close.frame = container.fallbackCloseFrame
+                // Read before it shows, so it shows in the appearance it keeps.
+                fallbackCloseContrast?.stop()
+                fallbackCloseContrast?.sample()
+            }
+            close.show(showsFallbackClose, animated: animated)
+            flowView.watchedArea = watchedArea
+            if animated {
+                // VoiceOver reaches what appeared, and leaves what went.
+                UIAccessibility.post(notification: .layoutChanged, argument: nil)
+            }
+        }
+
+        private func makeFallbackClose(in container: FlowContainerView, over flowView: View)
+            -> FlowFallbackClose
+        {
+            let close = FlowFallbackClose(onClose: { [weak self] in self?.requestClose() })
+            // The escape gesture works as it does anywhere in the flow.
+            close.onEscape = { [weak self] in self?.flowView?.accessibilityPerformEscape() ?? false }
+            container.addSubview(close)
+            container.fallbackClose = close
+            fallbackClose = close
+            // Only the flow is read, never the control itself.
+            let contrast = StatusBarContrast(
+                view: flowView,
+                barArea: { [weak container] flow in
+                    container.map { $0.convert($0.fallbackCloseFrame, to: flow) }
+                })
+            contrast.onChange = { [weak self] in self?.fallbackCloseContrastChanged() }
+            fallbackCloseContrast = contrast
+            fallbackCloseContrastChanged()
+            return close
+        }
+
+        private func fallbackCloseContrastChanged() {
+            guard let style = fallbackCloseContrast?.style else {
+                return
+            }
+            fallbackClose?.setBackground(isLight: style == .darkContent)
+        }
+
+        /// The close control was pressed: the flow is asked to close as a platform's own
+        /// dismissal asks it, from whichever screen it shows. A close attempt the design sets is
+        /// shown first, and nothing happens while a purchase or restore runs, as with the escape
+        /// gesture; the flow's `close` then ends the presentation as dismissed.
+        ///
+        /// The flow spends a close attempt on the first request and starts showing its screen
+        /// within a frame, so a quick second press would close outright: a second press within
+        /// ``closeRequestTimeout`` of the last request asks nothing, whatever the flow answered.
+        private func requestClose() {
+            guard !isLeaving, let flowView else {
+                return
+            }
+            let now = uptime()
+            if let requested = closeRequestedAt, now - requested < Self.closeRequestTimeout {
+                return
+            }
+            closeRequestedAt = now
+            flowView.postMessage(#"{"version":1,"type":"requestClose","payload":{}}"#)
+        }
+
+        /// What the flow reports changes of: what is under the status bar, and under the close
+        /// control while it shows, in the flow's coordinates, which are the controller view's.
+        private var watchedArea: CGRect? {
+            let bar = statusBar?.area
+            guard showsFallbackClose, let container else {
+                return bar
+            }
+            let close = container.fallbackCloseFrame
+            return bar.map { $0.union(close) } ?? close
         }
 
         /// Whether the controller is on its way onto the screen. What is under the status bar
@@ -612,8 +805,15 @@ import VoidhashCore
         private var isAppearing = false
 
         private func watchedAreaChanged() {
+            if showsFallbackClose {
+                // The flow's layout direction is known once it shows a screen.
+                container?.setNeedsLayout()
+            }
             if !isAppearing {
                 statusBar?.changed()
+                if showsFallbackClose {
+                    fallbackCloseContrast?.changed()
+                }
             }
         }
 
@@ -629,28 +829,36 @@ import VoidhashCore
             // the flow shows its first frame now, at the size it will have, so that the style is
             // read from what the end user will see first.
             if view.window == nil, let window = windowToFill {
-                if let flowView {
-                    flowView.drawFirstFrame(size: window.bounds.size, safeArea: window.safeAreaInsets)
-                } else {
-                    view.frame = window.bounds
-                    view.layoutIfNeeded()
-                }
+                container?.safeAreaBeforeWindow = window.safeAreaInsets
+                view.frame = window.bounds
+                view.layoutIfNeeded()
+                flowView?.drawFirstFrame(size: window.bounds.size, safeArea: window.safeAreaInsets)
+                // The flow's first frame says its layout direction.
+                view.setNeedsLayout()
+                view.layoutIfNeeded()
             }
-            flowView?.watchedArea = statusBar?.area
+            flowView?.watchedArea = watchedArea
             // Read now, which answers every change so far.
             statusBar?.stop()
             statusBar?.sample()
+            if showsFallbackClose {
+                fallbackCloseContrast?.stop()
+                fallbackCloseContrast?.sample()
+            }
         }
 
         override package func viewDidAppear(_ animated: Bool) {
             super.viewDidAppear(animated)
             isAppearing = false
             statusBar?.changed()
+            if showsFallbackClose {
+                fallbackCloseContrast?.changed()
+            }
         }
 
         override package func viewDidLayoutSubviews() {
             super.viewDidLayoutSubviews()
-            let area = statusBar?.area
+            let area = watchedArea
             if let flowView, flowView.watchedArea != area {
                 flowView.watchedArea = area
                 watchedAreaChanged()
@@ -663,13 +871,12 @@ import VoidhashCore
             self.flowView = flowView
             self.locationSlug = locationSlug
             onEscape = nil
-            (view as? LoadingContainerView)?.onEscape = nil
+            container?.onEscape = nil
             modalTransitionStyle = .coverVertical
             flowView.onWatchedAreaChange = { [weak self] in self?.watchedAreaChanged() }
-            flowView.watchedArea = statusBar?.area
+            flowView.watchedArea = watchedArea
             statusBar?.changed()
             flowView.frame = view.bounds
-            flowView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
             guard let loadingView else {
                 view.addSubview(flowView)
                 return
@@ -696,6 +903,7 @@ import VoidhashCore
             super.viewDidDisappear(animated)
             isAppearing = false
             statusBar?.stop()
+            fallbackCloseContrast?.stop()
             // The view also disappears under a full-screen controller the app presents on top
             // of the flow, which is still presented then.
             if isBeingDismissed || presentedViewController == nil {

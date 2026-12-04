@@ -658,6 +658,15 @@ import { flowRevisions } from "./voidhash.flows.gen";
 export const voidhash = createVoidhashClient("vh_pk_...", { flowRevisions });
 ```
 
+On a screen that gives the person no way to leave without buying (no close or finish action on it
+or on a screen it leads to), the native SDKs draw their own close button in the top trailing
+corner, which VoiceOver and TalkBack read as "Close". Pressing it closes the flow as its own close
+does, after any close attempt the design shows first, and `presentFlow` resolves as `dismissed`;
+while a purchase or restore runs it does nothing. A paywall marked in Studio as one that can't be
+closed gets none, and a flow built before Voidhash recorded such screens gets none until it is
+built again. Flow files shipped with the app (`voidhash location bundle`) carry the screens only
+when they come from a build made since; bundle older files again.
+
 `client.dismissFlow()` closes the flow on screen. Purchases
 and restores started from a flow go through `purchase()` and `restorePurchases()`, so in observer
 mode a purchase from a flow fails with `READ_ONLY_PURCHASE_NOT_ALLOWED` and the flow shows the

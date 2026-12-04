@@ -1104,6 +1104,22 @@ Closing it, or the VoiceOver escape gesture, ends the presentation as `dismissed
 on a `FlowViewRenderer` you pass as `options.flowRenderer` to `.custom { cancel in … }` for a
 `UIView` of your own, or to `.none` to keep your screen until the flow is ready.
 
+A flow screen that gives the end user no way to leave without buying (no close or finish action on
+it or on a screen it leads to) gets the SDK's own close button, the loading screen's, in the top
+trailing corner of the safe area above the flow, light or dark by what the flow draws behind it.
+VoiceOver reads it as "Close", first. Pressing it asks the flow to close as a platform dismissal
+does (`requestClose`): a close attempt the design sets still shows first, otherwise the flow ends
+as `dismissed` and is reported as `$paywall_dismissed` with `reason: close`; while a purchase or
+restore runs it does nothing. A second press within a second of the first asks nothing, so a
+quick double tap never skips the close attempt. The answer's `flowPackage.screensWithoutExit` lists those screens,
+decided when the flow is built, so a cached or shipped flow built since carries them; it is empty
+for a paywall marked in Studio as one that can't be closed (`isHardPaywall`), and absent, read as
+empty, for a flow built before builds recorded it. A custom `FlowPresenting` is told through
+`showFallbackClose(_:locationSlug:)`, once before `show(locationSlug:package:flowPackage:onBridgeEvent:onDismiss:onFailure:)`
+for the first screen and again whenever the flow moves to a screen that changes it; the default
+does nothing. A control of its own sends `requestClose` once per press the flow answered. VoiceOver announces the flow's own messages, such as a failed purchase or a restore
+that found nothing, as they appear.
+
 A location the device has never loaded shows nothing while Voidhash can't be reached. To show a
 flow then, ship it in a `VoidhashFlows` folder reference of the app
 target: the location's answer as `<location>.json` and its build as `<location>.vhfp`, which
@@ -1167,7 +1183,7 @@ ending, unless the process ends first: `$paywall_completed` (`completion`: `end_
 is never reported as viewed.
 
 With the bundled renderer the flow is presented full screen, and the end user leaves it only
-through the flow itself, so a flow the SDK did not close, taken off the screen by the app or the
+through the flow itself or the SDK's close button, both reported as `close`, so a flow the SDK did not close, taken off the screen by the app or the
 system, is reported as `app`: `cancelledBy: app` before its view, `reason: app` after it. `system`
 and `end_user` are reported only by a custom presenter whose `endUserCanDismiss` is true. A
 presentation that never got a flow to show (`.notAssigned`, `.rendererMissing`, `.disabled`, or

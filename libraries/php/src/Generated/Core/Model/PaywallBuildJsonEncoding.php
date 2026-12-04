@@ -103,7 +103,7 @@ class PaywallBuildJsonEncoding
      */
     protected $missingTranslations;
     /**
-     * What keeps a ready build from working as end users expect, though it deploys: `no-way-out`, a screen of the design an end user cannot leave without buying (as built); `product-not-in-store`, a product it sells that has no store product in the App Store or Google Play while the project sells there; `no-store-connected`, a project with no App Store or Google Play connection turned on; and `store-connections-failing`, a project whose store connections all fail their connection check. The store warnings follow the project as it is now. Empty when there is nothing to warn of, while building, and for a failed build.
+     * What keeps a ready build from working as end users expect, though it deploys: `no-way-out`, a screen of the design an end user cannot leave without buying (as built), where apps show their own close button (none for a hard paywall, which is never warned of); `product-not-in-store`, a product it sells that has no store product in the App Store or Google Play while the project sells there; `no-store-connected`, a project with no App Store or Google Play connection turned on; and `store-connections-failing`, a project whose store connections all fail their connection check. The store warnings follow the project as it is now. Empty when there is nothing to warn of, while building, and for a failed build.
      *
      * @var list<PaywallBuildWarning>
      */
@@ -457,7 +457,7 @@ class PaywallBuildJsonEncoding
         return $this;
     }
     /**
-     * What keeps a ready build from working as end users expect, though it deploys: `no-way-out`, a screen of the design an end user cannot leave without buying (as built); `product-not-in-store`, a product it sells that has no store product in the App Store or Google Play while the project sells there; `no-store-connected`, a project with no App Store or Google Play connection turned on; and `store-connections-failing`, a project whose store connections all fail their connection check. The store warnings follow the project as it is now. Empty when there is nothing to warn of, while building, and for a failed build.
+     * What keeps a ready build from working as end users expect, though it deploys: `no-way-out`, a screen of the design an end user cannot leave without buying (as built), where apps show their own close button (none for a hard paywall, which is never warned of); `product-not-in-store`, a product it sells that has no store product in the App Store or Google Play while the project sells there; `no-store-connected`, a project with no App Store or Google Play connection turned on; and `store-connections-failing`, a project whose store connections all fail their connection check. The store warnings follow the project as it is now. Empty when there is nothing to warn of, while building, and for a failed build.
      *
      * @return list<PaywallBuildWarning>
      */
@@ -466,7 +466,7 @@ class PaywallBuildJsonEncoding
         return $this->warnings;
     }
     /**
-     * What keeps a ready build from working as end users expect, though it deploys: `no-way-out`, a screen of the design an end user cannot leave without buying (as built); `product-not-in-store`, a product it sells that has no store product in the App Store or Google Play while the project sells there; `no-store-connected`, a project with no App Store or Google Play connection turned on; and `store-connections-failing`, a project whose store connections all fail their connection check. The store warnings follow the project as it is now. Empty when there is nothing to warn of, while building, and for a failed build.
+     * What keeps a ready build from working as end users expect, though it deploys: `no-way-out`, a screen of the design an end user cannot leave without buying (as built), where apps show their own close button (none for a hard paywall, which is never warned of); `product-not-in-store`, a product it sells that has no store product in the App Store or Google Play while the project sells there; `no-store-connected`, a project with no App Store or Google Play connection turned on; and `store-connections-failing`, a project whose store connections all fail their connection check. The store warnings follow the project as it is now. Empty when there is nothing to warn of, while building, and for a failed build.
      *
      * @param list<PaywallBuildWarning> $warnings
      *

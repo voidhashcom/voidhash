@@ -714,6 +714,12 @@ public struct SdkResolvedPaywall: Codable, Sendable, Equatable {
         /// The flow runtime module the release needs, for a renderer that runs the flow runtime
         /// as a downloaded module; absent from older backends and when none is offered.
         public var runtime: RuntimeModule? = nil
+        /// The indexes of the screens that give the end user no way to leave without buying, as
+        /// the flow reports a screen's `index`; absent from older backends, which means none. The
+        /// SDK draws its own close control on them. A paywall meant to be impossible to close
+        /// lists none. Read leniently, so that it never stops a paywall: entries that are not
+        /// whole non-negative numbers are dropped, and anything but an array reads as none.
+        public var screensWithoutExit: [Int]? = nil
 
         /// A flow runtime module: what a renderer in module mode downloads, verifies by hash and
         /// signature, and caches to show the flow.
@@ -789,6 +795,41 @@ public struct SdkResolvedPaywall: Codable, Sendable, Equatable {
     /// withdrawn, newest first; never the package ``showing`` names. A device never falls back to
     /// one of them. Kept with the cached answer; absent when there are none.
     public var withdrawnPackages: [String]? = nil
+}
+
+extension SdkResolvedPaywall.FlowPackage {
+    // In an extension, so the memberwise initializer stays.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        url = try container.decode(String.self, forKey: .url)
+        sha256 = try container.decode(String.self, forKey: .sha256)
+        abiVersion = try container.decode(Int.self, forKey: .abiVersion)
+        productIds = try container.decode([String].self, forKey: .productIds)
+        kind = try container.decodeIfPresent(String.self, forKey: .kind)
+        shouldEndFlowOnPurchase = try container.decodeIfPresent(Bool.self, forKey: .shouldEndFlowOnPurchase)
+        runtime = try container.decodeIfPresent(RuntimeModule.self, forKey: .runtime)
+        screensWithoutExit = (try? container.decodeIfPresent([ScreenIndex].self, forKey: .screensWithoutExit))?
+            .map { indexes in
+                var seen = Set<Int>()
+                return indexes.compactMap(\.value).filter { seen.insert($0).inserted }
+            }
+    }
+
+    /// One entry of `screensWithoutExit`: its value when it is a whole non-negative number a
+    /// screen index can be, else `nil`, never a decoding failure.
+    private struct ScreenIndex: Decodable {
+        let value: Int?
+
+        init(from decoder: any Decoder) throws {
+            guard let number = try? decoder.singleValueContainer().decode(Double.self),
+                number >= 0, number <= Double(Int32.max), number.rounded(.towardZero) == number
+            else {
+                value = nil
+                return
+            }
+            value = Int(number)
+        }
+    }
 }
 
 /// Why a receipt is sent to `POST /api/v1/sdk/sync-transaction`.

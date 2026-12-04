@@ -1,4 +1,10 @@
-Rename a paywall. Its slug cannot change; its design changes in the dashboard.
+Rename a paywall, or mark it as a hard paywall that keeps people until they buy. Its slug cannot
+change; its design changes in the dashboard.
+
+Apps show their own close button on a screen of the design that gives people no way to leave without
+buying (SDK versions from 0.5.0 on; older ones keep them there on iPhone and iPad). --hard-paywall
+marks the paywall as meant to keep them, so apps add none, and --hard-paywall=false lets apps add
+one again. The change applies to the paywall's next build: deploy it with 'voidhash paywall deploy'.
 
 Usage:
   voidhash paywall edit [paywall] [flags]
@@ -7,6 +13,8 @@ Arguments:
   paywall  The paywall's slug, name or id
 
 Flags:
+      --hard-paywall       Mark it as meant to keep people until they buy, so apps add no close
+                           button; =false lets apps add one
   -h, --help               Show help for this command
       --json               Print the API objects as JSON, for scripts
       --name <name>        Its new name
@@ -22,3 +30,4 @@ Global flags:
 
 Examples:
   voidhash paywall edit summer-sale --name "Summer sale 2027"
+  voidhash paywall edit pro --hard-paywall

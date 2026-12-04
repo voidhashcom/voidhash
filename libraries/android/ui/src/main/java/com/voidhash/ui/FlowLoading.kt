@@ -4,13 +4,8 @@ import android.app.Activity
 import android.app.Dialog
 import android.content.Context
 import android.content.res.Configuration
-import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.ColorFilter
-import android.graphics.Paint
-import android.graphics.PixelFormat
 import android.graphics.drawable.ColorDrawable
-import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -22,7 +17,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.widget.FrameLayout
-import android.widget.ImageButton
 import android.widget.ProgressBar
 import com.voidhash.sdk.flows.FlowLoadingSession
 
@@ -190,17 +184,12 @@ internal fun standardLoadingView(context: Context, cancel: () -> Unit): View {
     progress.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
     root.addView(progress, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
 
-    val close = ImageButton(context)
-    close.setImageDrawable(CloseGlyph(foreground, density))
-    close.background = null
-    close.contentDescription = context.getString(android.R.string.cancel)
-    close.setOnClickListener { cancel() }
-    val size = (48 * density).toInt()
-    root.addView(close, FrameLayout.LayoutParams(size, size, Gravity.TOP or Gravity.END))
+    val glyph = CloseGlyph(foreground, CloseGlyph.faint(foreground), density)
+    root.addView(closeButton(context, glyph, context.getString(android.R.string.cancel), cancel))
 
     // Inside the system bars and display cutouts, as a flow lays itself out.
     root.setOnApplyWindowInsetsListener { view, insets ->
-        val margin = (4 * density).toInt()
+        val margin = (CLOSE_MARGIN_DP * density).toInt()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val safe = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
             view.setPadding(safe.left + margin, safe.top + margin, safe.right + margin, safe.bottom + margin)
@@ -244,41 +233,3 @@ private fun themeColor(context: Context, attribute: Int): Int? {
 
 private fun isNight(context: Context): Boolean =
     context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-
-/** A close glyph, an × in [color] on a faint disc of it, 30 dp across, centred in its bounds. */
-private class CloseGlyph(private val color: Int, private val density: Float) : Drawable() {
-    private val disc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        this.color = Color.argb(31, Color.red(color), Color.green(color), Color.blue(color))
-    }
-    private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        this.color = color
-        style = Paint.Style.STROKE
-        strokeWidth = 2 * density
-        strokeCap = Paint.Cap.ROUND
-    }
-
-    override fun draw(canvas: Canvas) {
-        val x = bounds.exactCenterX()
-        val y = bounds.exactCenterY()
-        canvas.drawCircle(x, y, 15 * density, disc)
-        val arm = 5 * density
-        canvas.drawLine(x - arm, y - arm, x + arm, y + arm, stroke)
-        canvas.drawLine(x - arm, y + arm, x + arm, y - arm, stroke)
-    }
-
-    override fun getIntrinsicWidth(): Int = (30 * density).toInt()
-
-    override fun getIntrinsicHeight(): Int = (30 * density).toInt()
-
-    override fun setAlpha(alpha: Int) {
-        stroke.alpha = alpha
-    }
-
-    override fun setColorFilter(colorFilter: ColorFilter?) {
-        stroke.colorFilter = colorFilter
-        disc.colorFilter = colorFilter
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
-}

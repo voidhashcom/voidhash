@@ -56,6 +56,16 @@ class SdkResolvedPaywallShowingJsonEncodingPaywallReleaseFlowPackageNormalizer i
         if (\array_key_exists('shouldEndFlowOnPurchase', $data)) {
             $object->setShouldEndFlowOnPurchase($data['shouldEndFlowOnPurchase']);
         }
+        if (\array_key_exists('screensWithoutExit', $data) && $data['screensWithoutExit'] !== null) {
+            $values_1 = [];
+            foreach ($data['screensWithoutExit'] as $value_1) {
+                $values_1[] = $value_1;
+            }
+            $object->setScreensWithoutExit($values_1);
+        }
+        elseif (\array_key_exists('screensWithoutExit', $data) && $data['screensWithoutExit'] === null) {
+            $object->setScreensWithoutExit(null);
+        }
         if (\array_key_exists('sha256', $data)) {
             $object->setSha256($data['sha256']);
         }
@@ -81,6 +91,13 @@ class SdkResolvedPaywallShowingJsonEncodingPaywallReleaseFlowPackageNormalizer i
         }
         $dataArray['productIds'] = $values;
         $dataArray['shouldEndFlowOnPurchase'] = $data->getShouldEndFlowOnPurchase();
+        if ($data->isInitialized('screensWithoutExit')) {
+            $values_1 = [];
+            foreach ($data->getScreensWithoutExit() as $value_1) {
+                $values_1[] = $value_1;
+            }
+            $dataArray['screensWithoutExit'] = $values_1;
+        }
         $dataArray['sha256'] = $data->getSha256();
         $dataArray['url'] = $data->getUrl();
         $dataArray['runtime'] = $this->normalizer->normalize($data->getRuntime(), 'json', $context);

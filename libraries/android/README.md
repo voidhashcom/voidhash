@@ -1250,7 +1250,7 @@ val result = try {
 when (result.outcome) {
     FlowResult.PURCHASED -> unlockPro() // result.productId is the store product id
     FlowResult.RESTORED -> refreshAccess() // a restore gave the person access
-    FlowResult.DISMISSED -> Unit // closed by the flow, the back button or dismissFlow()
+    FlowResult.DISMISSED -> Unit // closed by the flow, the SDK's close button, the back button or dismissFlow()
     else -> saveAnswers(result.outcome, result.output) // the outcome the flow finished with, such as "completed"
 }
 ```
@@ -1314,7 +1314,7 @@ called `presentFlow` dismisses its flow.
 
 A flow that has to wait for the network shows a loading screen 0.4 s after `presentFlow`, at least
 long enough to be read, until the flow has drawn above it: a progress indicator TalkBack announces
-as loading (the `voidhash_flow_loading` string, English only; the app can translate it) and a
+as loading (the `voidhash_flow_loading` string) and a
 cancel button, on the theme's `android:colorBackground`. It follows the activity through a
 recreation. A flow already on the device appears before then, without it. The cancel button, or
 back, ends the presentation as `dismissed` with `FlowResult.wasShown` `false`, which a flow the end
@@ -1322,6 +1322,25 @@ user closed has `true`; it is reported as `$paywall_load_cancelled` (`cancelledB
 an answer named the flow. Set `loading` on a `FlowViewRenderer` you pass as `flowRenderer` to
 `FlowLoading.Custom { context, cancel -> … }` for a view of your own, or to `FlowLoading.None` to
 keep your screen until the flow is ready.
+
+A flow screen that gives the end user no way to leave without buying (no close or finish action on
+it or on a screen it leads to, the one its close attempt goes to included) gets the SDK's own close
+button, which looks like the loading screen's cancel button, in the top trailing corner inside the
+system bars above the flow, light or dark as what the flow draws under it is. TalkBack reads it as
+"Close" (the `voidhash_flow_close` string), first. The SDK ships that string in English, Czech,
+French, German, Italian, Portuguese and Spanish; define it in the app's resources, in those
+languages as well as the default, to change it, or in another language to add one. The loading
+screen's button is read as Android's own "Cancel", and `voidhash_flow_loading` ships in English
+only, for the app to translate. Pressing the close button posts `requestClose` to the flow: a
+close attempt the design sets still shows first, otherwise the flow ends as `dismissed` and is
+reported as `$paywall_dismissed` with `reason: close`; a second press within a second
+asks nothing, and while a purchase or restore runs it does nothing. The answer's
+`FlowPackageReference.screensWithoutExit` lists those screens, decided when the flow is built, so a
+cached or shipped flow built since carries them; it is empty for a paywall marked in Studio as one
+that can't be closed (`isHardPaywall`), and for a flow built before builds recorded it. A custom
+renderer's `FlowRendererSession.showFallbackClose(shows)` is called each time the flow reports a
+screen, to show or hide its own close button; the default does nothing. The back button closes a
+flow from its first screen with or without it.
 
 A location the device has never loaded shows nothing while Voidhash can't be reached. To show a
 flow then, ship it in the app's `assets/voidhash-flows/`: the location's
@@ -1424,7 +1443,7 @@ reports how it went through the analytics queue, with analytics consent like any
 | `$paywall_load_failed`    | It failed before it was viewed                                                 | `reason`: `package_download_failed`, `package_integrity_failed`, `package_unsupported`, `runtime_download_failed`, `render_failed` (the flow could not be drawn or started), `products_unavailable` (the store has no price for a product the flow sells), `timeout` (not ready within 15 s) or `other`; `loadDurationMs` |
 | `$paywall_load_cancelled` | It was given up before it was viewed                                           | `cancelledBy`: `app` (`dismissFlow`, a cancelled coroutine, another presentation, `shutdown`, its activity finishing) or `end_user` (the loading screen's cancel button or back); `loadDurationMs`                                                                                                                        |
 | `$paywall_completed`      | A viewed flow ended through an end step, or a purchase or restore that ends it | `completion`: `end_step`, `purchase` or `restore`                                                                                                                                                                                                                                                                         |
-| `$paywall_dismissed`      | A viewed flow was closed any other way                                         | `reason`: `close` (the flow's close action, which the back button triggers from its first screen), `app` (as for `cancelledBy`) or `error` (it could no longer be drawn)                                                                                                                                                  |
+| `$paywall_dismissed`      | A viewed flow was closed any other way                                         | `reason`: `close` (the flow's close action, which the back button triggers from its first screen, or the SDK's close button), `app` (as for `cancelledBy`) or `error` (it could no longer be drawn)                                                                                                                       |
 
 Every event about a flow, the flow's own included, carries `packageSource` once its build is
 loaded: `network`, `cache` or `bundled`.

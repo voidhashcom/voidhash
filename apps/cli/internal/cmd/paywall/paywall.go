@@ -214,6 +214,9 @@ voidhash paywall view "Summer sale" --json`,
 			))
 		}
 		kind := paywalls.KindLabel(paywall)
+		if paywall.IsHardPaywall {
+			kind += ", hard paywall (can't be closed)"
+		}
 		if paywall.IsArchived {
 			kind += ", archived"
 		}
@@ -417,16 +420,20 @@ voidhash paywall duplicate summer-sale --name "Summer sale B" --slug summer-sale
 	return cmd
 }
 
-// newEdit creates `voidhash paywall edit <paywall> --name <name>`.
+// newEdit creates `voidhash paywall edit <paywall> [--name <name>] [--hard-paywall[=false]]`.
 func newEdit(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:     "edit",
-		Short:   "Rename a paywall.",
-		Long:    "Rename a paywall. Its slug cannot change; its design changes in the dashboard.",
-		Example: `voidhash paywall edit summer-sale --name "Summer sale 2027"`,
+		Use:   "edit",
+		Short: "Rename a paywall, or mark it as one that can't be closed.",
+		Long: `Rename a paywall, or mark it as a hard paywall that keeps people until they buy. Its slug cannot change; its design changes in the dashboard.
+
+Apps show their own close button on a screen of the design that gives people no way to leave without buying (SDK versions from 0.5.0 on; older ones keep them there on iPhone and iPad). --hard-paywall marks the paywall as meant to keep them, so apps add none, and --hard-paywall=false lets apps add one again. The change applies to the paywall's next build: deploy it with 'voidhash paywall deploy'.`,
+		Example: `voidhash paywall edit summer-sale --name "Summer sale 2027"
+voidhash paywall edit pro --hard-paywall`,
 	}
 	cli.SetArgs(cmd, paywallArg)
 	name := cmd.Flags().String("name", "", "Its new name")
+	hardPaywall := cmd.Flags().Bool("hard-paywall", false, "Mark it as meant to keep people until they buy, so apps add no close button; =false lets apps add one")
 	project := cli.AddProjectFlag(cmd)
 	output := cli.AddOutputFlags(cmd)
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
@@ -439,25 +446,49 @@ func newEdit(app *cli.App) *cobra.Command {
 		if err != nil {
 			return err
 		}
-		const usage = "voidhash paywall edit <paywall> --name <name>"
+		const usage = "voidhash paywall edit <paywall> --name <name> | --hard-paywall[=false]"
 		found, err := paywalls.RequirePaywall(ctx, app, target.Project.Id, cli.ArgAt(args, 0), usage)
 		if err != nil {
 			return err
 		}
-		newName, err := app.RequireText(ctx, *name, cli.TextPrompt{What: "--name", Message: "Name", Usage: usage, Initial: found.Value.Name})
-		if err != nil {
-			return err
+		paywall := found.Value
+		changesHard := cmd.Flags().Changed("hard-paywall")
+		newName := *name
+		// Asked for only when nothing else is to change.
+		if newName == "" && !changesHard {
+			if newName, err = app.RequireText(ctx, *name, cli.TextPrompt{What: "--name", Message: "Name", Usage: usage, Initial: paywall.Name}); err != nil {
+				return err
+			}
 		}
-		if newName == found.Value.Name {
+		// Only what changes is sent: a field left out keeps its value.
+		body := map[string]any{}
+		if newName != "" && newName != paywall.Name {
+			body["name"] = newName
+		}
+		if changesHard && *hardPaywall != paywall.IsHardPaywall {
+			body["isHardPaywall"] = *hardPaywall
+		}
+		if len(body) == 0 {
 			return app.PrintItem(mode, found, "Nothing changed.")
 		}
 		updated, err := cli.Fetch[paywalls.Paywall](ctx, app, func(c *api.Client) (*http.Response, error) {
-			return c.PaywallsUpdate(ctx, target.Project.Id, found.Value.Id, api.UpdatePaywallBodyJsonEncoding{Name: &newName})
+			return c.PaywallsUpdateWithBody(ctx, target.Project.Id, paywall.Id, paywalls.JSONContentType, paywalls.JSONBody(body))
 		})
 		if err != nil {
 			return err
 		}
-		return app.PrintItem(mode, updated, fmt.Sprintf("Renamed %s to %s.", found.Value.Name, label(updated.Value)))
+		var said []string
+		if _, renamed := body["name"]; renamed {
+			said = append(said, fmt.Sprintf("Renamed %s to %s.", paywall.Name, label(updated.Value)))
+		}
+		if _, hardened := body["isHardPaywall"]; hardened {
+			if updated.Value.IsHardPaywall {
+				said = append(said, fmt.Sprintf("Marked %s as a hard paywall: from its next build, apps add no close button to a screen without a way out.", label(updated.Value)))
+			} else {
+				said = append(said, fmt.Sprintf("%s is no longer a hard paywall: from its next build, apps show their own close button on a screen without a way out.", label(updated.Value)))
+			}
+		}
+		return app.PrintItem(mode, updated, strings.Join(said, " "))
 	}
 	return cmd
 }
@@ -500,7 +531,7 @@ func newBuild(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "build",
 		Short: "Build the paywall's current design without deploying it.",
-		Long:  "Build the paywall's current design without deploying it. --wait waits for the result, shows why a build failed, and warns of what a build never fails on: a screen an end user cannot leave without buying, a product the project cannot sell in the App Store or Google Play where it sells, no working store connection, and a language whose texts have no translation. Starting a build needs you signed in as yourself; a project key cannot.",
+		Long:  "Build the paywall's current design without deploying it. --wait waits for the result, shows why a build failed, and warns of what a build never fails on: a screen an end user cannot leave without buying (where apps show their own close button, unless the paywall is a hard paywall), a product the project cannot sell in the App Store or Google Play where it sells, no working store connection, and a language whose texts have no translation. Starting a build needs you signed in as yourself; a project key cannot.",
 		Example: `voidhash paywall build pro --wait
 voidhash paywall build pro -q`,
 	}
@@ -566,7 +597,7 @@ func newDeploy(app *cli.App) *cobra.Command {
 
 Asks first when a location shows the paywall and the deploy reaches production, because end users see the change on their next visit; --yes skips that. Without a terminal and without --yes, nothing is built.
 
-Warns, and deploys anyway, when a screen of the design gives end users no way to leave without buying (App Review rejects such a paywall unless it is meant as a hard paywall), when a product it sells has no App Store or Google Play product in a store the project sells through (the paywall is not shown to end users there; apps on SDK versions before 0.5 show it without a price), when the project has no working store connection, and when a language of the design has texts without a translation (end users reading it see the design's own language there).
+Warns, and deploys anyway, when a screen of the design gives end users no way to leave without buying (SDK versions from 0.5.0 on show their own close button there, older ones keep end users on it on iPhone and iPad; 'voidhash paywall edit --hard-paywall' marks a paywall meant to keep them), when a product it sells has no App Store or Google Play product in a store the project sells through (the paywall is not shown to end users there; apps on SDK versions before 0.5 show it without a price), when the project has no working store connection, and when a language of the design has texts without a translation (end users reading it see the design's own language there).
 
 An arm of a running or paused experiment keeps the build it started with; the result names each one. 'voidhash experiment deploy-arm' moves an arm to another build.`,
 		Example: `voidhash paywall deploy pro --env test

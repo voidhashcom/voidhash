@@ -157,6 +157,20 @@ interface FlowRendererSession {
 
     /** Removes the flow from the screen; [FlowRendererHost.onDismiss] follows. */
     fun dismiss()
+
+    /**
+     * Shows or hides the renderer's own close button over the flow. The SDK shows it while the
+     * flow is on a screen that gives the end user no way to leave without buying
+     * ([com.voidhash.sdk.api.FlowPackageReference.screensWithoutExit]), and hides it on any other.
+     * The SDK tells a session as soon as it is presented, before its first frame, with the flow's
+     * current screen (its first, or the one a recreated session is restored on), and again each
+     * time the flow reports a screen, even one with the same answer. The button asks the flow to
+     * close with the `requestClose` envelope, as the design's own close would, so a close attempt
+     * the design shows first still shows; a second press within a second asks nothing, whatever
+     * the SDK calls here meanwhile, since a second `requestClose` would skip that attempt.
+     * A renderer that draws none does nothing, the default.
+     */
+    fun showFallbackClose(shows: Boolean) {}
 }
 
 /**

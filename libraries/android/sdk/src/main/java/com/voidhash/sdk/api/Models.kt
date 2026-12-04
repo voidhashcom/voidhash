@@ -328,6 +328,16 @@ data class VoidhashPerson(
     }
 }
 
+/** The screen indexes in a JSON array, skipping entries that are not whole non-negative numbers; none for a missing array. */
+private fun JSONArray?.screenIndexes(): List<Int> =
+    if (this == null) {
+        emptyList()
+    } else {
+        (0 until length()).mapNotNull { index ->
+            (opt(index) as? Number)?.toDouble()?.takeIf { it >= 0 && it % 1.0 == 0.0 && it <= Int.MAX_VALUE }?.toInt()
+        }.distinct()
+    }
+
 /** The objects of a JSON array, skipping entries that are not objects; none for a missing array. */
 private fun JSONArray?.objects(): List<JSONObject> =
     if (this == null) emptyList() else (0 until length()).mapNotNull { optJSONObject(it) }
@@ -357,6 +367,10 @@ data class FeatureFlag(
  * @property kind what the flow is for (`paywall` or `onboarding`).
  * @property shouldEndFlowOnPurchase whether a successful purchase or restore ends the flow; paywalls end,
  *   onboarding flows continue. Backends that predate flow kinds omit it, which means it does.
+ * @property screensWithoutExit the indexes of the flow's screens that offer the end user no way to
+ *   leave without buying, as the flow reports a screen's index; on those the renderer draws a
+ *   close button of its own. A flow meant to be impossible to close lists none. Empty when the
+ *   backend sent none.
  */
 data class FlowPackageReference(
     val url: String,
@@ -370,6 +384,7 @@ data class FlowPackageReference(
      * downloaded module; `null` from older backends and when none is offered.
      */
     val runtime: RuntimeModuleReference? = null,
+    val screensWithoutExit: List<Int> = emptyList(),
 ) {
     companion object {
         internal fun fromJson(json: JSONObject): FlowPackageReference? {
@@ -387,6 +402,7 @@ data class FlowPackageReference(
                 kind = json.optStringOrNull("kind") ?: "paywall",
                 shouldEndFlowOnPurchase = json.opt("shouldEndFlowOnPurchase") as? Boolean ?: true,
                 runtime = json.optJSONObject("runtime")?.let(RuntimeModuleReference::fromJson),
+                screensWithoutExit = json.optJSONArray("screensWithoutExit").screenIndexes(),
             )
         }
     }

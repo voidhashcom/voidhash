@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.Application
 import android.app.Dialog
 import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
@@ -41,6 +42,14 @@ import com.voidhash.sdk.flows.FlowRendererSession
  *
  * With [predictiveBack], the predictive back gesture (API 34, in apps that opt into it) is told to
  * it as it moves, and the `back` envelope follows its completion.
+ *
+ * Above the flow it keeps the SDK's close button for a screen without a way out ([FallbackClose]),
+ * hidden until the session shows it ([FlowRendererSession.showFallbackClose]). It reads by what
+ * the flow draws under it, as the bar icons read what is under the bars, and pressing it posts
+ * the `requestClose` envelope: the flow tries to close
+ * whichever screen it shows, running the design's close attempt first if it has one, and does
+ * nothing while a purchase or restore waits for its result, as for back. [barAreas] are the
+ * system bars' areas over [view], replaced only by tests.
  */
 internal fun presentInDialog(
     activity: Activity,
@@ -50,27 +59,39 @@ internal fun presentInDialog(
     release: () -> Unit,
     predictiveBack: PredictiveBack? = null,
     overLoading: LoadingDialog? = null,
+    barAreas: (View) -> Pair<Rect?, Rect?> = ::systemBarAreas,
     start: (fail: (String) -> Unit) -> Unit,
 ): FlowRendererSession {
     val dialog = Dialog(activity, android.R.style.Theme_Black_NoTitleBar)
+    val content = frameAround(view)
     dialog.setContentView(
-        view,
+        content,
         ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
     )
     dialog.window?.let(::drawEdgeToEdge)
     // The icons follow what the flow draws under the bars, over the window's black, whatever the
     // app's theme asks of its own bars.
+    val initialIcons = iconsOf(activity.window)
     val bars = dialog.window?.let { window ->
         SystemBarContrast(
             window, view, Color.BLACK,
+            barAreas = barAreas,
             beforeFirstReading = { (view as? FlowView)?.runPendingFrame() },
-            initial = iconsOf(activity.window),
+            initial = initialIcons,
         )
     }
     if (view is FlowView && bars != null) {
         view.watchedAreas = bars::areas
         view.onWatchedAreaChange = bars::changed
     }
+    val close = FallbackClose(content, view, lightBackground = (bars?.icons ?: initialIcons).darkStatusBar) {
+        postMessage(REQUEST_CLOSE_MESSAGE)
+    }
+    // Until what is under the button is read, which comes before the flow's first frame when it
+    // shows from the first screen, it reads as the status bar's icons.
+    bars?.watchOverlay(close.button) { light -> close.lightBackground = light }
+    val flowView = view as? FlowView
+    flowView?.onScreensChange = { close.direction(flowView.flowLayoutDirection) }
     if (overLoading != null) {
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         // Until the loading state ends it is what shows under the bars.
@@ -146,6 +167,13 @@ internal fun presentInDialog(
         override fun postMessage(message: String) = deliver(message)
 
         override fun dismiss() = dialog.dismiss()
+
+        override fun showFallbackClose(shows: Boolean) {
+            flowView?.let { close.direction(it.flowLayoutDirection) }
+            // Not read under the button yet: as the status bar's icons, until it is.
+            if (shows && bars != null && bars.overlayOverLight == null) close.lightBackground = bars.icons.darkStatusBar
+            close.show(shows)
+        }
     }
 }
 
@@ -194,6 +222,12 @@ internal interface PredictiveBack {
 
 /** The bridge envelope reporting the platform's back button or gesture to the flow. */
 private const val BACK_MESSAGE = """{"version":1,"type":"back","payload":{}}"""
+
+/**
+ * The bridge envelope asking the flow to close whichever screen it shows, as the SDK's close
+ * button does; `back` would only go back a screen from any but the first.
+ */
+internal const val REQUEST_CLOSE_MESSAGE = """{"version":1,"type":"requestClose","payload":{}}"""
 
 internal open class EmptyActivityLifecycleCallbacks : Application.ActivityLifecycleCallbacks {
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}

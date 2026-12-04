@@ -16,7 +16,7 @@ Commands:
   view       Show a paywall: the build end users see, newer builds, and where it is shown.
   create     Create a paywall or onboarding flow, empty or from a template.
   duplicate  Copy a paywall's design into a new paywall.
-  edit       Rename a paywall.
+  edit       Rename a paywall, or mark it as one that can't be closed.
   build      Build the paywall's current design without deploying it.
   deploy     Make a paywall's design live at every location that shows it.
   withdraw   Stop serving a bad build anywhere, in production and test.

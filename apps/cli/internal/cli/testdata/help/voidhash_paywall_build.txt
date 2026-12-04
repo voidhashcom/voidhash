@@ -1,8 +1,9 @@
 Build the paywall's current design without deploying it. --wait waits for the result, shows why a
 build failed, and warns of what a build never fails on: a screen an end user cannot leave without
-buying, a product the project cannot sell in the App Store or Google Play where it sells, no working
-store connection, and a language whose texts have no translation. Starting a build needs you signed
-in as yourself; a project key cannot.
+buying (where apps show their own close button, unless the paywall is a hard paywall), a product the
+project cannot sell in the App Store or Google Play where it sells, no working store connection, and
+a language whose texts have no translation. Starting a build needs you signed in as yourself; a
+project key cannot.
 
 Usage:
   voidhash paywall build [paywall] [flags]

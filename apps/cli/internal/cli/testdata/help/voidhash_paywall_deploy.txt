@@ -12,11 +12,12 @@ see the change on their next visit; --yes skips that. Without a terminal and wit
 is built.
 
 Warns, and deploys anyway, when a screen of the design gives end users no way to leave without
-buying (App Review rejects such a paywall unless it is meant as a hard paywall), when a product it
-sells has no App Store or Google Play product in a store the project sells through (the paywall is
-not shown to end users there; apps on SDK versions before 0.5 show it without a price), when the
-project has no working store connection, and when a language of the design has texts without a
-translation (end users reading it see the design's own language there).
+buying (SDK versions from 0.5.0 on show their own close button there, older ones keep end users on
+it on iPhone and iPad; 'voidhash paywall edit --hard-paywall' marks a paywall meant to keep them),
+when a product it sells has no App Store or Google Play product in a store the project sells through
+(the paywall is not shown to end users there; apps on SDK versions before 0.5 show it without a
+price), when the project has no working store connection, and when a language of the design has
+texts without a translation (end users reading it see the design's own language there).
 
 An arm of a running or paused experiment keeps the build it started with; the result names each one.
 'voidhash experiment deploy-arm' moves an arm to another build.

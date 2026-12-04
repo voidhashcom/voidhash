@@ -43,6 +43,9 @@ class PaywallJsonEncodingNormalizer implements DenormalizerInterface, Normalizer
         if (\array_key_exists('isMadeForLocations', $data) && \is_int($data['isMadeForLocations'])) {
             $data['isMadeForLocations'] = (bool) $data['isMadeForLocations'];
         }
+        if (\array_key_exists('isHardPaywall', $data) && \is_int($data['isHardPaywall'])) {
+            $data['isHardPaywall'] = (bool) $data['isHardPaywall'];
+        }
         if (\array_key_exists('id', $data)) {
             $object->setId($data['id']);
         }
@@ -69,6 +72,9 @@ class PaywallJsonEncodingNormalizer implements DenormalizerInterface, Normalizer
         }
         if (\array_key_exists('isMadeForLocations', $data)) {
             $object->setIsMadeForLocations($data['isMadeForLocations']);
+        }
+        if (\array_key_exists('isHardPaywall', $data)) {
+            $object->setIsHardPaywall($data['isHardPaywall']);
         }
         if (\array_key_exists('thumbnailUrl', $data) && $data['thumbnailUrl'] !== null) {
             $object->setThumbnailUrl($data['thumbnailUrl']);
@@ -101,6 +107,7 @@ class PaywallJsonEncodingNormalizer implements DenormalizerInterface, Normalizer
         $dataArray['isArchived'] = $data->getIsArchived();
         $dataArray['archivedAt'] = $data->getArchivedAt();
         $dataArray['isMadeForLocations'] = $data->getIsMadeForLocations();
+        $dataArray['isHardPaywall'] = $data->getIsHardPaywall();
         $dataArray['thumbnailUrl'] = $data->getThumbnailUrl();
         $dataArray['createdAt'] = $data->getCreatedAt();
         $dataArray['updatedAt'] = $data->getUpdatedAt();

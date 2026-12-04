@@ -73,8 +73,9 @@ public struct FlowLoading: Sendable {
         }
     }
 
-    /// The SDK's loading state: a large spinner in the middle and a close button in the top
-    /// trailing corner of the safe area, on the system background.
+    /// The SDK's loading state: a large spinner in the middle and the SDK's close button
+    /// (``FlowCloseButton``) in the top trailing corner of the safe area, as a flow shows it, on
+    /// the system background.
     ///
     /// VoiceOver moves to the spinner when the loading state appears and announces it as in
     /// progress, in the reader's language; the close button leaves it, and so does the escape
@@ -82,7 +83,7 @@ public struct FlowLoading: Sendable {
     @MainActor
     final class StandardFlowLoadingView: UIView {
         let spinner = UIActivityIndicatorView(style: .large)
-        let closeButton = UIButton(type: .close)
+        let closeButton = FlowCloseButton()
         private let cancel: @MainActor @Sendable () -> Void
 
         init(cancel: @escaping @MainActor @Sendable () -> Void) {
@@ -99,11 +100,12 @@ public struct FlowLoading: Sendable {
             NSLayoutConstraint.activate([
                 spinner.centerXAnchor.constraint(equalTo: guide.centerXAnchor),
                 spinner.centerYAnchor.constraint(equalTo: guide.centerYAnchor),
-                // The close glyph is smaller; the button is the size of a touch target.
-                closeButton.widthAnchor.constraint(equalToConstant: 44),
-                closeButton.heightAnchor.constraint(equalToConstant: 44),
-                closeButton.topAnchor.constraint(equalTo: guide.topAnchor, constant: 8),
-                closeButton.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -8),
+                // Where a flow's close control goes (FlowFallbackClose).
+                closeButton.widthAnchor.constraint(equalToConstant: FlowCloseButton.size),
+                closeButton.heightAnchor.constraint(equalToConstant: FlowCloseButton.size),
+                closeButton.topAnchor.constraint(equalTo: guide.topAnchor, constant: FlowCloseButton.topInset),
+                closeButton.trailingAnchor.constraint(
+                    equalTo: guide.trailingAnchor, constant: -FlowCloseButton.trailingInset),
             ])
             accessibilityElements = [spinner, closeButton]
         }

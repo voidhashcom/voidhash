@@ -1868,6 +1868,10 @@ export interface SdkResolvedPaywallShowingJsonEncoding {
        */
       readonly shouldEndFlowOnPurchase: boolean;
       /**
+       * The screens an end user cannot leave without buying, by the index the flow reports a screen by: show a close button of your own on them. Empty when every screen has a way out, or when the paywall is meant to keep people until they buy. Absent for releases built before it was recorded; read that as empty.
+       */
+      readonly screensWithoutExit?: ReadonlyArray<number> | null | undefined;
+      /**
        * The SHA-256 hash of the package's bytes, as hex; verify the download against it.
        */
       readonly sha256: string;

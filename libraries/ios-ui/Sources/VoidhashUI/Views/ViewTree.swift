@@ -49,6 +49,11 @@
         func apply(_ operations: [ViewOperation]) -> Changes {
             var changes = Changes()
             var dirty: [Int32: NodeView] = [:]
+            /// Assertive live regions that appeared in this batch after the first frame.
+            var appeared: Set<Int32> = []
+            /// What the live regions this batch removed last read: one rebuilt as another view
+            /// in the same batch reads the same and is not announced again.
+            var removedLiveTexts: Set<String> = []
             CATransaction.begin()
             CATransaction.setDisableActions(true)
             defer { CATransaction.commit() }
@@ -61,6 +66,8 @@
                     }
                     nodes.removeAll()
                     dirty.removeAll()
+                    appeared.removeAll()
+                    removedLiveTexts.removeAll()
                     liveRegions.removeAll()
                     blurred.removeAll()
                     screenIds.removeAll()
@@ -82,6 +89,7 @@
                     nodes[id] = node
                     dirty[id] = node
                     liveRegions.remove(id)
+                    appeared.remove(id)
                     blurred.remove(id)
                     if node.kind == .screen {
                         screenIds.insert(id)
@@ -106,10 +114,22 @@
                     } else {
                         blurred.remove(id)
                     }
-                    if node.props["accessibilityLiveRegion"]?.string != nil {
-                        liveRegions.insert(id)
-                    } else {
-                        liveRegions.remove(id)
+                    if let liveRegion = node.props["accessibilityLiveRegion"]?.string {
+                        // An assertive live region that appears after the first frame, as the
+                        // runtime's failure banner does, is read out as it appears. A polite one
+                        // is read only when what it says changes, so that a countdown or a
+                        // summary is not read out on every screen it arrives on; nor is what the
+                        // first frame shows.
+                        if liveRegions.insert(id).inserted, showsPackage, liveRegion == "assertive" {
+                            appeared.insert(id)
+                        }
+                    } else if liveRegions.remove(id) != nil {
+                        // Gone, as the banner is when it hides: read again when it returns.
+                        appeared.remove(id)
+                        if let text = node.spokenLiveText {
+                            removedLiveTexts.insert(text)
+                        }
+                        node.spokenLiveText = nil
                     }
                     dirty[id] = node
                 case .frame(let id, let frame):
@@ -141,7 +161,10 @@
                     node.detachFromParent()
                     node.released()
                     dirty[id] = nil
-                    liveRegions.remove(id)
+                    if liveRegions.remove(id) != nil, let text = node.spokenLiveText {
+                        removedLiveTexts.insert(text)
+                    }
+                    appeared.remove(id)
                     blurred.remove(id)
                     if screenIds.remove(id) != nil {
                         changes.deletedScreens.append(node)
@@ -194,7 +217,7 @@
             changes.changed = Array(dirty.values)
             renderBlurs()
             showsPackage = true
-            announceLiveRegions()
+            announceLiveRegions(appeared: appeared, removedTexts: removedLiveTexts)
             return changes
         }
 
@@ -234,23 +257,31 @@
             CATransaction.commit()
         }
 
-        /// Announces what a live region reads when it changed, politely queued or at once.
-        private func announceLiveRegions() {
+        /// Posts an announcement for assistive technology; tests read it instead.
+        var announce: (NSAttributedString) -> Void = { text in
+            UIAccessibility.post(notification: .announcement, argument: text)
+        }
+
+        /// Announces what a live region reads when it changed, politely queued or at once, and
+        /// what an assertive one that `appeared` reads, unless it only replaced a live region
+        /// that read the same (`removedTexts`).
+        private func announceLiveRegions(appeared: Set<Int32>, removedTexts: Set<String>) {
             for id in liveRegions {
                 guard let node = nodes[id] else {
                     continue
                 }
                 let text = node.spokenText ?? ""
                 defer { node.spokenLiveText = text }
-                guard let previous = node.spokenLiveText, previous != text, !text.isEmpty,
+                let previous =
+                    appeared.contains(id) && !removedTexts.contains(text) ? "" : node.spokenLiveText
+                guard let previous, previous != text, !text.isEmpty,
                     !node.isHidden
                 else {
                     continue
                 }
                 let polite = node.props["accessibilityLiveRegion"]?.string != "assertive"
-                UIAccessibility.post(
-                    notification: .announcement,
-                    argument: NSAttributedString(
+                announce(
+                    NSAttributedString(
                         string: text, attributes: [.accessibilitySpeechQueueAnnouncement: polite]))
             }
         }

@@ -150,6 +150,35 @@ public struct FlowViewRenderer: FlowRenderer {
         ) throws {
             try load(package: package, runtimeSha256: runtimeModule?.sha256 ?? "")
         }
+
+        /// The direction the flow lays out the screen it shows or is moving to
+        /// (`layoutDirection`), once one is shown: the topmost screen that declares one and is
+        /// not on its way out, so during a transition the arriving screen decides, never the one
+        /// leaving or the one beneath. The Android renderer has the same rule.
+        package var flowLayoutDirection: UIUserInterfaceLayoutDirection? {
+            let topmost = viewTree.screens
+                .filter {
+                    $0.props["closing"]?.bool != true && $0.props["layoutDirection"]?.string != nil
+                }
+                .max { Self.drawingPath($0).lexicographicallyPrecedes(Self.drawingPath($1)) }
+            switch topmost?.props["layoutDirection"]?.string {
+            case "rtl": return .rightToLeft
+            case "ltr": return .leftToRight
+            default: return nil
+            }
+        }
+
+        /// Where a view is drawn: its index and its ancestors' among their siblings, outermost
+        /// first. A view drawn later, so above, has the greater path.
+        private static func drawingPath(_ view: UIView) -> [Int] {
+            var path: [Int] = []
+            var current = view
+            while let parent = current.superview {
+                path.append(parent.subviews.firstIndex(of: current) ?? 0)
+                current = parent
+            }
+            return path.reversed()
+        }
     }
 #endif
 

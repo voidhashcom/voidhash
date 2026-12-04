@@ -39293,6 +39293,7 @@
                       "isArchived": false,
                       "archivedAt": null,
                       "isMadeForLocations": true,
+                      "isHardPaywall": false,
                       "thumbnailUrl": null,
                       "createdAt": "2026-02-20T16:42:10.000Z",
                       "updatedAt": "2026-03-10T11:03:27.000Z"
@@ -39461,6 +39462,7 @@
                   "isArchived": false,
                   "archivedAt": null,
                   "isMadeForLocations": true,
+                  "isHardPaywall": false,
                   "thumbnailUrl": null,
                   "createdAt": "2026-02-20T16:42:10.000Z",
                   "updatedAt": "2026-02-20T16:42:10.000Z"
@@ -39696,6 +39698,7 @@
                   "isArchived": false,
                   "archivedAt": null,
                   "isMadeForLocations": true,
+                  "isHardPaywall": false,
                   "thumbnailUrl": null,
                   "createdAt": "2026-02-20T16:42:10.000Z",
                   "updatedAt": "2026-03-10T11:03:27.000Z"
@@ -39869,6 +39872,7 @@
                   "isArchived": false,
                   "archivedAt": null,
                   "isMadeForLocations": true,
+                  "isHardPaywall": false,
                   "thumbnailUrl": null,
                   "createdAt": "2026-02-20T16:42:10.000Z",
                   "updatedAt": "2026-03-12T14:20:00.000Z"
@@ -40223,6 +40227,7 @@
                   "isArchived": false,
                   "archivedAt": null,
                   "isMadeForLocations": true,
+                  "isHardPaywall": false,
                   "thumbnailUrl": null,
                   "createdAt": "2026-03-14T09:30:00.000Z",
                   "updatedAt": "2026-03-14T09:30:00.000Z"
@@ -40642,6 +40647,7 @@
                   "isArchived": true,
                   "archivedAt": "2026-04-20T10:00:00.000Z",
                   "isMadeForLocations": true,
+                  "isHardPaywall": false,
                   "thumbnailUrl": null,
                   "createdAt": "2026-02-20T16:42:10.000Z",
                   "updatedAt": "2026-03-10T11:03:27.000Z"
@@ -40806,6 +40812,7 @@
                   "isArchived": false,
                   "archivedAt": null,
                   "isMadeForLocations": true,
+                  "isHardPaywall": false,
                   "thumbnailUrl": null,
                   "createdAt": "2026-02-20T16:42:10.000Z",
                   "updatedAt": "2026-03-10T11:03:27.000Z"
@@ -54429,6 +54436,7 @@
                         "url": "https://api.voidhash.com/f/4f1c9a7e2b8d6035c1e9f4a2b7d0c8e3f6a19b5d2c7e0f8a3b6d9c1e4f7a2b5d.vhfp",
                         "kind": "paywall",
                         "shouldEndFlowOnPurchase": true,
+                        "screensWithoutExit": [],
                         "runtime": {
                           "version": "0.1.0",
                           "sha256": "7b32acc9208a5c9bd2f279d3bcfe05ea293d5163f7a86f37c9d6f8400d183310",
@@ -97334,6 +97342,17 @@
                     "type": "boolean",
                     "description": "Whether a successful purchase closes the flow, as on a paywall, rather than letting it continue, as in onboarding."
                   },
+                  "screensWithoutExit": {
+                    "description": "The screens an end user cannot leave without buying, by the index the flow reports a screen by: show a close button of your own on them. Empty when every screen has a way out, or when the paywall is meant to keep people until they buy. Absent for releases built before it was recorded; read that as empty.",
+                    "nullable": true,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "example": [1]
+                  },
                   "sha256": {
                     "type": "string",
                     "description": "The SHA-256 hash of the package's bytes, as hex; verify the download against it."
@@ -99915,7 +99934,7 @@
             "items": {
               "$ref": "#/components/schemas/PaywallBuildWarning"
             },
-            "description": "What keeps a ready build from working as end users expect, though it deploys: `no-way-out`, a screen of the design an end user cannot leave without buying (as built); `product-not-in-store`, a product it sells that has no store product in the App Store or Google Play while the project sells there; `no-store-connected`, a project with no App Store or Google Play connection turned on; and `store-connections-failing`, a project whose store connections all fail their connection check. The store warnings follow the project as it is now. Empty when there is nothing to warn of, while building, and for a failed build."
+            "description": "What keeps a ready build from working as end users expect, though it deploys: `no-way-out`, a screen of the design an end user cannot leave without buying (as built), where apps show their own close button (none for a hard paywall, which is never warned of); `product-not-in-store`, a product it sells that has no store product in the App Store or Google Play while the project sells there; `no-store-connected`, a project with no App Store or Google Play connection turned on; and `store-connections-failing`, a project whose store connections all fail their connection check. The store warnings follow the project as it is now. Empty when there is nothing to warn of, while building, and for a failed build."
           },
           "createdByUserId": {
             "description": "The team member who started the build, `user_...`; null when they no longer exist.",
@@ -100326,6 +100345,10 @@
             "type": "boolean",
             "description": "Whether what the paywall may exchange with apps follows the locations it is made for, so a paywall made for none exchanges nothing. False only for a paywall made before paywalls were made for locations that has had none since: it keeps the interface its design declares until its first location is added."
           },
+          "isHardPaywall": {
+            "type": "boolean",
+            "description": "Whether the paywall is meant to keep people until they buy, so apps add no close button to a screen of it that has no way out. False by default: apps show their own close button on such a screen. A change applies to builds made after it."
+          },
           "thumbnailUrl": {
             "description": "The URL of the latest preview image the studio rendered; null until it rendered one.",
             "nullable": true,
@@ -100351,6 +100374,7 @@
           "isArchived",
           "archivedAt",
           "isMadeForLocations",
+          "isHardPaywall",
           "thumbnailUrl",
           "createdAt",
           "updatedAt"
@@ -100424,6 +100448,11 @@
             "nullable": true,
             "type": "string",
             "minLength": 1
+          },
+          "isHardPaywall": {
+            "description": "true marks the paywall as meant to keep people until they buy, so apps add no close button to a screen of it that has no way out; false lets apps add one. Applies to builds made after the change.",
+            "nullable": true,
+            "type": "boolean"
           }
         },
         "additionalProperties": false,

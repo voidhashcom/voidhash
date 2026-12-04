@@ -150,7 +150,13 @@ class FlowView internal constructor(
      */
     internal var onWatchedAreaChange: (() -> Unit)? = null
 
-    /** The areas, in the view's pixels, whose changes [onWatchedAreaChange] reports: the system bars. */
+    /** Called when a screen came, went or changed its props, such as its layout direction. */
+    internal var onScreensChange: (() -> Unit)? = null
+
+    /**
+     * The areas, in the view's pixels, whose changes [onWatchedAreaChange] reports: the system bars,
+     * and the SDK's close button over the flow while it shows.
+     */
     internal var watchedAreas: () -> List<Rect> = { emptyList() }
 
     /** Whether [view] shows anything in [watchedAreas]. */
@@ -544,7 +550,16 @@ class FlowView internal constructor(
         val screensMoved = changes.reset || changes.enteredScreens.isNotEmpty() ||
             changes.closingScreens.isNotEmpty() || changes.deletedScreens.isNotEmpty()
         if (screensMoved || changes.changed.any(::showsInWatchedAreas)) onWatchedAreaChange?.invoke()
+        if (screensMoved || changes.changed.any { it.kind == NodeKind.SCREEN }) onScreensChange?.invoke()
     }
+
+    /**
+     * The direction the flow lays its screens out in ([View.LAYOUT_DIRECTION_LTR] or
+     * [View.LAYOUT_DIRECTION_RTL]), as the screen arriving or shown declares it
+     * ([ViewTree.layoutDirection]); `null` before a screen declares one.
+     */
+    internal val flowLayoutDirection: Int?
+        get() = viewTree.layoutDirection
 
     private fun screenEvent(id: Int, event: String, closing: Boolean) {
         if (handle == 0L) return

@@ -246,6 +246,11 @@ actor FlowCoordinator {
         var products: [VoidhashProduct]
         /// Paywalls end after a purchase or restore; onboarding flows continue.
         let shouldEndFlowOnPurchase: Bool
+        /// The screens, by index, that give the end user no way to leave without buying; the
+        /// presenter draws its own close control while the flow shows one.
+        let screensWithoutExit: Set<Int>
+        /// Whether the presenter was last told to show its close control.
+        var showsFallbackClose = false
         /// The app's handlers by action name.
         let actions: [String: FlowActionHandler]
         /// The app's inputs, as last set.
@@ -288,7 +293,8 @@ actor FlowCoordinator {
         init(
             id: Int, location: String, paywallId: String?, report: FlowPresentationReport,
             paywallContext: SdkPurchasePaywallContext, stateKey: String, productIds: [String],
-            products: [VoidhashProduct], shouldEndFlowOnPurchase: Bool, input: [String: FlowValue],
+            products: [VoidhashProduct], shouldEndFlowOnPurchase: Bool,
+            screensWithoutExit: Set<Int>, input: [String: FlowValue],
             actions: [String: FlowActionHandler]
         ) {
             self.id = id
@@ -300,6 +306,7 @@ actor FlowCoordinator {
             self.productIds = productIds
             self.products = products
             self.shouldEndFlowOnPurchase = shouldEndFlowOnPurchase
+            self.screensWithoutExit = screensWithoutExit
             self.input = input
             self.actions = actions
         }
@@ -556,6 +563,12 @@ actor FlowCoordinator {
         let onFailure: FlowFailedHandler = { [weak self] message in
             Task { await self?.presenterDidFail(sessionId: id, message: message) }
         }
+        // The flow starts on its first screen, which it reports as no move: the presenter knows
+        // whether that one needs the close control before the flow is on screen, so the control
+        // is simply there from the first frame.
+        session.showsFallbackClose = session.screensWithoutExit.contains(0)
+        await presenter.showFallbackClose(
+            session.showsFallbackClose, locationSlug: request.location)
         // On its own task, so cancelling the caller cannot interrupt the presentation halfway
         // and ending the session can wait for it.
         let location = request.location
@@ -838,6 +851,7 @@ actor FlowCoordinator {
                 source: bundled == nil ? nil : "bundled"),
             stateKey: paywallId ?? location, productIds: productIds, products: products,
             shouldEndFlowOnPurchase: flowPackage.shouldEndFlowOnPurchase ?? true,
+            screensWithoutExit: Set(flowPackage.screensWithoutExit ?? []),
             input: request.input, actions: request.actions)
         return .success(Loaded(session: session, package: package, flowPackage: flowPackage))
     }
@@ -1131,11 +1145,13 @@ actor FlowCoordinator {
             properties.merge(session.report.context) { _, context in context }
             report(FlowAnalyticsEvent(name: name, properties: properties))
         case .screen:
+            let index = envelope.number("index") ?? 0
+            await showFallbackClose(session, onScreen: Int(exactly: index))
             guard let name = envelope.string("name") else {
                 return
             }
             var properties = session.report.context
-            properties["flow_screen_index"] = .number(envelope.number("index") ?? 0)
+            properties["flow_screen_index"] = .number(index)
             reportScreen(name, properties)
         case .state:
             if let output = envelope.object("output") {
@@ -1150,6 +1166,18 @@ actor FlowCoordinator {
             }
             host.warn("Flow \"\(session.location)\": \(message)")
         }
+    }
+
+    /// Tells the presenter whether the flow, now on screen `index`, needs the SDK's own close
+    /// control: on a screen that gives the end user no way to leave, unless the release lists
+    /// none. Told only of a change.
+    private func showFallbackClose(_ session: Session, onScreen index: Int?) async {
+        let shows = index.map(session.screensWithoutExit.contains) ?? false
+        guard shows != session.showsFallbackClose, let presenter else {
+            return
+        }
+        session.showsFallbackClose = shows
+        await presenter.showFallbackClose(shows, locationSlug: session.location)
     }
 
     /// Handles a message of the flow on screen as if it arrived now. Test affordance.

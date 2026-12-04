@@ -55,6 +55,11 @@ internal data class SystemBarIcons(val darkStatusBar: Boolean, val darkNavigatio
  * the views are drawn in software instead. What neither reaches (a SurfaceView, which has its own
  * surface) reads as [base]. A reading that fails keeps the icons as they are.
  *
+ * It reads the background under one view drawn over [content] the same way ([watchOverlay]): the
+ * SDK's close button, which reads as the bar icons do over what is under it. That area is always
+ * drawn in software from [content] alone, so the button's own pixels are never read, and only
+ * while the view shows; it is read with the bars, and when the view is laid out anew.
+ *
  * The window's own theme (an app theme asking for light bars, say) no longer decides: the icons
  * start as they are for what is shown first and follow it. The appearance is the window's own: it
  * never reaches the activity's window, whose bars are as the app set them again once this window
@@ -78,6 +83,16 @@ internal class SystemBarContrast(
     var icons: SystemBarIcons = initial
         private set
 
+    /** The view over [content] whose background is read too ([watchOverlay]); `null` for none. */
+    private var overlay: View? = null
+
+    /** Called with whether the background under [overlay] is light, as it is read and changes. */
+    private var onOverlayBackground: (Boolean) -> Unit = {}
+
+    /** Whether the background under [overlay] was light when last read; `null` before a reading. */
+    var overlayOverLight: Boolean? = null
+        private set
+
     /** How many times what is shown under the bars was read. */
     var samples = 0
         private set
@@ -96,8 +111,8 @@ internal class SystemBarContrast(
     /** Whether the window has drawn since [content] was attached, so [PixelCopy] has it. */
     private var drawn = false
 
-    /** A small picture of a bar's area, reused between software readings. */
-    private var picture: Bitmap? = null
+    /** Small pictures of a bar's area and of [overlay]'s, each reused between software readings. */
+    private val pictures = arrayOfNulls<Bitmap>(2)
 
     /** Before the first frame: the first reading, in software, so the first frame has its icons. */
     private val firstFrame = object : ViewTreeObserver.OnPreDrawListener {
@@ -133,6 +148,20 @@ internal class SystemBarContrast(
         if (content.isAttachedToWindow) attachment.onViewAttachedToWindow(content)
     }
 
+    /**
+     * Reads what [content] draws under [view], a view drawn over it, as it reads what is under the
+     * bars, and tells [onBackground] whether it is light whenever that changes. Read only while
+     * [view] is visible: when the bars are, and when [view] is laid out anew (shown, moved).
+     */
+    fun watchOverlay(view: View, onBackground: (Boolean) -> Unit) {
+        overlay = view
+        onOverlayBackground = onBackground
+        view.addOnLayoutChangeListener { laidOut, _, _, _, _, _, _, _, _ ->
+            // The first layout is read before the first frame.
+            if (drawn && laidOut.visibility == View.VISIBLE) changed()
+        }
+    }
+
     /** Shows [icons] whatever is shown, until [follow]; for a window something else shows through. */
     fun hold(icons: SystemBarIcons) {
         held = icons
@@ -151,28 +180,49 @@ internal class SystemBarContrast(
      * last reading. Changes meanwhile wait for the same reading.
      */
     fun changed() {
-        if (pending || held != null) return
+        if (pending || held != null && overlayArea() == null) return
         pending = true
         val wait = (sampledAt + SAMPLE_INTERVAL_MS - SystemClock.uptimeMillis()).coerceAtLeast(0)
         handler.postDelayed(sampling, wait)
     }
 
     /** The bars' areas over [content] now, in its pixels, for the views that report changes under them. */
-    fun areas(): List<Rect> = if (content.isAttachedToWindow) barAreas(content).toList().filterNotNull() else emptyList()
+    fun areas(): List<Rect> =
+        if (content.isAttachedToWindow) (barAreas(content).toList() + overlayArea()).filterNotNull() else emptyList()
 
-    /** Reads what is shown under the bars now and sets their icons for it. */
+    /** [overlay]'s area in [content]'s pixels while it shows; `null` otherwise. */
+    private fun overlayArea(): Rect? {
+        val view = overlay?.takeIf { it.visibility == View.VISIBLE && it.isAttachedToWindow && it.width > 0 } ?: return null
+        val origin = IntArray(2).also(content::getLocationInWindow)
+        val location = IntArray(2).also(view::getLocationInWindow)
+        val left = location[0] - origin[0]
+        val top = location[1] - origin[1]
+        return Rect(left, top, left + view.width, top + view.height)
+    }
+
+    /** Reads what is shown under the bars and under [overlay] now, and sets the bars' icons for it. */
     internal fun sample() {
-        if (held != null || !content.isAttachedToWindow || content.width == 0 || content.height == 0) return
+        val underOverlay = overlayArea()
+        if (held != null && underOverlay == null || !content.isAttachedToWindow || content.width == 0 || content.height == 0) return
         sampledAt = SystemClock.uptimeMillis()
         samples += 1
+        // Drawn from the flow alone, never copied from the window, where the overlay is drawn too.
+        underOverlay?.let { area -> drawnLuminance(area, OVERLAY_PICTURE) }?.let { luminance ->
+            val light = SystemBarIcons.isLight(luminance)
+            if (overlayOverLight != light) {
+                overlayOverLight = light
+                onOverlayBackground(light)
+            }
+        }
+        if (held != null) return
         val (statusBar, navigationBar) = barAreas(content)
         if (drawn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             statusBar?.let { area -> copy(area) { show(icons.copy(darkStatusBar = SystemBarIcons.isLight(it))) } }
             navigationBar?.let { area -> copy(area) { show(icons.copy(darkNavigationBar = SystemBarIcons.isLight(it))) } }
             return
         }
-        val status = statusBar?.let(::drawnLuminance)
-        val navigation = navigationBar?.let(::drawnLuminance)
+        val status = statusBar?.let { drawnLuminance(it, BAR_PICTURE) }
+        val navigation = navigationBar?.let { drawnLuminance(it, BAR_PICTURE) }
         show(
             SystemBarIcons(
                 status?.let(SystemBarIcons::isLight) ?: icons.darkStatusBar,
@@ -187,7 +237,7 @@ internal class SystemBarContrast(
         useIcons(window, next)
     }
 
-    /** The size a bar's [area] is read at. */
+    /** The size an [area] is read at. */
     private fun pictureSize(area: Rect): Pair<Int, Int> =
         max(1, ceil(area.width() * SAMPLE_SCALE).toInt()) to max(1, ceil(area.height() * SAMPLE_SCALE).toInt())
 
@@ -214,15 +264,15 @@ internal class SystemBarContrast(
 
     /**
      * The average luminance of what [content] draws in [area] over [base], drawn in software at an
-     * eighth of its size; `null` when the area is empty or cannot be drawn in software (an app's
-     * view holding a hardware bitmap).
+     * eighth of its size, into the picture kept at [slot]; `null` when the area is empty or cannot
+     * be drawn in software (an app's view holding a hardware bitmap).
      */
-    private fun drawnLuminance(area: Rect): Double? {
+    private fun drawnLuminance(area: Rect, slot: Int): Double? {
         val clipped = Rect(area)
         if (!clipped.intersect(0, 0, content.width, content.height)) return null
         val (width, height) = pictureSize(clipped)
-        val bitmap = picture?.takeIf { it.width == width && it.height == height }
-            ?: Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { picture = it }
+        val bitmap = pictures[slot]?.takeIf { it.width == width && it.height == height }
+            ?: Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { pictures[slot] = it }
         bitmap.eraseColor(base)
         val canvas = Canvas(bitmap)
         canvas.scale(width / clipped.width().toFloat(), height / clipped.height().toFloat())
@@ -248,6 +298,9 @@ internal class SystemBarContrast(
 
         /** The size of the picture read, relative to the bar's area. */
         private const val SAMPLE_SCALE = 0.125f
+
+        private const val BAR_PICTURE = 0
+        private const val OVERLAY_PICTURE = 1
     }
 }
 

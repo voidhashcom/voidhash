@@ -37,6 +37,12 @@ class SdkResolvedPaywallShowingJsonEncodingPaywallReleaseFlowPackage
      */
     protected $shouldEndFlowOnPurchase;
     /**
+     * The screens an end user cannot leave without buying, by the index the flow reports a screen by: show a close button of your own on them. Empty when every screen has a way out, or when the paywall is meant to keep people until they buy. Absent for releases built before it was recorded; read that as empty.
+     *
+     * @var list<int>|null
+     */
+    protected $screensWithoutExit;
+    /**
      * The SHA-256 hash of the package's bytes, as hex; verify the download against it.
      *
      * @var string
@@ -140,6 +146,28 @@ class SdkResolvedPaywallShowingJsonEncodingPaywallReleaseFlowPackage
     {
         $this->initialized['shouldEndFlowOnPurchase'] = true;
         $this->shouldEndFlowOnPurchase = $shouldEndFlowOnPurchase;
+        return $this;
+    }
+    /**
+     * The screens an end user cannot leave without buying, by the index the flow reports a screen by: show a close button of your own on them. Empty when every screen has a way out, or when the paywall is meant to keep people until they buy. Absent for releases built before it was recorded; read that as empty.
+     *
+     * @return list<int>|null
+     */
+    public function getScreensWithoutExit(): ?array
+    {
+        return $this->screensWithoutExit;
+    }
+    /**
+     * The screens an end user cannot leave without buying, by the index the flow reports a screen by: show a close button of your own on them. Empty when every screen has a way out, or when the paywall is meant to keep people until they buy. Absent for releases built before it was recorded; read that as empty.
+     *
+     * @param list<int>|null $screensWithoutExit
+     *
+     * @return self
+     */
+    public function setScreensWithoutExit(?array $screensWithoutExit): self
+    {
+        $this->initialized['screensWithoutExit'] = true;
+        $this->screensWithoutExit = $screensWithoutExit;
         return $this;
     }
     /**

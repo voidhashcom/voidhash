@@ -37,11 +37,20 @@ class UpdatePaywallBodyJsonEncodingNormalizer implements DenormalizerInterface, 
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
+        if (\array_key_exists('isHardPaywall', $data) && \is_int($data['isHardPaywall'])) {
+            $data['isHardPaywall'] = (bool) $data['isHardPaywall'];
+        }
         if (\array_key_exists('name', $data) && $data['name'] !== null) {
             $object->setName($data['name']);
         }
         elseif (\array_key_exists('name', $data) && $data['name'] === null) {
             $object->setName(null);
+        }
+        if (\array_key_exists('isHardPaywall', $data) && $data['isHardPaywall'] !== null) {
+            $object->setIsHardPaywall($data['isHardPaywall']);
+        }
+        elseif (\array_key_exists('isHardPaywall', $data) && $data['isHardPaywall'] === null) {
+            $object->setIsHardPaywall(null);
         }
         return $object;
     }
@@ -50,6 +59,9 @@ class UpdatePaywallBodyJsonEncodingNormalizer implements DenormalizerInterface, 
         $dataArray = [];
         if ($data->isInitialized('name')) {
             $dataArray['name'] = $data->getName();
+        }
+        if ($data->isInitialized('isHardPaywall')) {
+            $dataArray['isHardPaywall'] = $data->getIsHardPaywall();
         }
         return $dataArray;
     }

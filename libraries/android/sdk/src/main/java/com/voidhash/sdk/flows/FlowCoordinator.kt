@@ -812,6 +812,7 @@ internal class FlowCoordinator(
             return false
         }
         flow.session = session
+        flow.showFallbackCloseIn(session)
         flow.followActivity()
         return true
     }
@@ -900,11 +901,14 @@ internal class FlowCoordinator(
                     else -> host.capture(name, properties + flow.report.context())
                 }
             }
-            "screen" -> guard("record a flow screen") {
-                host.screen(
-                    payload.getString("name"),
-                    flow.report.context() + ("flow_screen_index" to (payload.get("index") as Number).toInt()),
-                )
+            "screen" -> {
+                guard("record a flow screen") {
+                    host.screen(
+                        payload.getString("name"),
+                        flow.report.context() + ("flow_screen_index" to (payload.get("index") as Number).toInt()),
+                    )
+                }
+                (payload.opt("index") as? Number)?.let { flow.screenShown(it.toInt()) }
             }
             "state" -> {
                 // Kept for an ending that reports none itself: a purchase, a restore, a dismissal.
@@ -1437,6 +1441,32 @@ internal class FlowCoordinator(
         /** Touched on the main thread only, like everything below. */
         var session: FlowRendererSession? = null
 
+        /**
+         * Whether the screen the flow shows now is one of [FlowPackageReference.screensWithoutExit],
+         * on which the renderer draws its own close button. A flow starts on its first screen,
+         * which the runtime does not report, so it starts as that screen's; a runtime presented
+         * again after a recreation is restored where the end user was, which it does not report
+         * either, so it keeps the screen reported last.
+         */
+        private var showsFallbackClose = 0 in reference.screensWithoutExit
+
+        /**
+         * The flow shows its screen [index] now: the renderer's close button shows on a screen
+         * without a way out and hides on any other. The renderer is told of every screen
+         * reported, the same or not, since it answers a press of its button until the flow does.
+         * A screen reported before the session exists is shown once it does ([showFallbackCloseIn]).
+         */
+        fun screenShown(index: Int) {
+            showsFallbackClose = index in reference.screensWithoutExit
+            session?.let { current -> showFallbackCloseIn(current) }
+        }
+
+        /** Tells [presented], a session just shown, whether the flow's current screen needs the close button. */
+        fun showFallbackCloseIn(presented: FlowRendererSession) {
+            val shows = showsFallbackClose
+            guard("show the flow's close button") { presented.showFallbackClose(shows) }
+        }
+
         /** The renderer's host of the session on screen. */
         var attachment = Attachment()
             private set
@@ -1626,6 +1656,7 @@ internal class FlowCoordinator(
                 return
             }
             session = presented
+            showFallbackCloseIn(presented)
             // The new runtime is configured before its first frame, where the end user was; one
             // this presentation cannot configure yet is configured on its `ready`. Either way the
             // last status and what waited for the session follow the configuration.

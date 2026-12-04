@@ -12979,7 +12979,7 @@ type PaywallBuildJsonEncoding struct {
 	// TestArms Each arm of a running or paused experiment that shows the paywall, in each environment, with the build it keeps there; the same for every build of the paywall. Deploying a build changes none of them: an arm keeps the build it started with until it is deployed another one (`experiments.deployVariant`). An arm with `keptBuildNumber` null shows the deployed build.
 	TestArms []PaywallBuildTestArm `json:"testArms"`
 
-	// Warnings What keeps a ready build from working as end users expect, though it deploys: `no-way-out`, a screen of the design an end user cannot leave without buying (as built); `product-not-in-store`, a product it sells that has no store product in the App Store or Google Play while the project sells there; `no-store-connected`, a project with no App Store or Google Play connection turned on; and `store-connections-failing`, a project whose store connections all fail their connection check. The store warnings follow the project as it is now. Empty when there is nothing to warn of, while building, and for a failed build.
+	// Warnings What keeps a ready build from working as end users expect, though it deploys: `no-way-out`, a screen of the design an end user cannot leave without buying (as built), where apps show their own close button (none for a hard paywall, which is never warned of); `product-not-in-store`, a product it sells that has no store product in the App Store or Google Play while the project sells there; `no-store-connected`, a project with no App Store or Google Play connection turned on; and `store-connections-failing`, a project whose store connections all fail their connection check. The store warnings follow the project as it is now. Empty when there is nothing to warn of, while building, and for a failed build.
 	Warnings []PaywallBuildWarning `json:"warnings"`
 
 	// WithdrawnAt When the build was withdrawn, as an ISO 8601 timestamp; null when it is not withdrawn.
@@ -13288,6 +13288,9 @@ type PaywallJsonEncoding struct {
 
 	// IsArchived Whether the paywall is archived.
 	IsArchived bool `json:"isArchived"`
+
+	// IsHardPaywall Whether the paywall is meant to keep people until they buy, so apps add no close button to a screen of it that has no way out. False by default: apps show their own close button on such a screen. A change applies to builds made after it.
+	IsHardPaywall bool `json:"isHardPaywall"`
 
 	// IsMadeForLocations Whether what the paywall may exchange with apps follows the locations it is made for, so a paywall made for none exchanges nothing. False only for a paywall made before paywalls were made for locations that has had none since: it keeps the interface its design declares until its first location is added.
 	IsMadeForLocations bool `json:"isMadeForLocations"`
@@ -15386,6 +15389,9 @@ type SdkResolvedPaywallShowingJsonEncoding struct {
 				Version string `json:"version"`
 			} `json:"runtime"`
 
+			// ScreensWithoutExit The screens an end user cannot leave without buying, by the index the flow reports a screen by: show a close button of your own on them. Empty when every screen has a way out, or when the paywall is meant to keep people until they buy. Absent for releases built before it was recorded; read that as empty.
+			ScreensWithoutExit *[]int `json:"screensWithoutExit"`
+
 			// Sha256 The SHA-256 hash of the package's bytes, as hex; verify the download against it.
 			Sha256 string `json:"sha256"`
 
@@ -16540,6 +16546,9 @@ type UpdatePaymentProviderProductMappingBodyJsonEncoding struct {
 
 // UpdatePaywallBodyJsonEncoding defines model for UpdatePaywallBodyJsonEncoding.
 type UpdatePaywallBodyJsonEncoding struct {
+	// IsHardPaywall true marks the paywall as meant to keep people until they buy, so apps add no close button to a screen of it that has no way out; false lets apps add one. Applies to builds made after the change.
+	IsHardPaywall *bool `json:"isHardPaywall"`
+
 	// Name The new name.
 	Name *string `json:"name"`
 }

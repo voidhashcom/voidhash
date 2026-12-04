@@ -19,6 +19,12 @@ class UpdatePaywallBodyJsonEncoding
      */
     protected $name;
     /**
+     * true marks the paywall as meant to keep people until they buy, so apps add no close button to a screen of it that has no way out; false lets apps add one. Applies to builds made after the change.
+     *
+     * @var bool|null
+     */
+    protected $isHardPaywall;
+    /**
      * The new name.
      *
      * @return string|null
@@ -38,6 +44,28 @@ class UpdatePaywallBodyJsonEncoding
     {
         $this->initialized['name'] = true;
         $this->name = $name;
+        return $this;
+    }
+    /**
+     * true marks the paywall as meant to keep people until they buy, so apps add no close button to a screen of it that has no way out; false lets apps add one. Applies to builds made after the change.
+     *
+     * @return bool|null
+     */
+    public function getIsHardPaywall(): ?bool
+    {
+        return $this->isHardPaywall;
+    }
+    /**
+     * true marks the paywall as meant to keep people until they buy, so apps add no close button to a screen of it that has no way out; false lets apps add one. Applies to builds made after the change.
+     *
+     * @param bool|null $isHardPaywall
+     *
+     * @return self
+     */
+    public function setIsHardPaywall(?bool $isHardPaywall): self
+    {
+        $this->initialized['isHardPaywall'] = true;
+        $this->isHardPaywall = $isHardPaywall;
         return $this;
     }
 }

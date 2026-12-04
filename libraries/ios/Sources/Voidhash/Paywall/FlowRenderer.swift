@@ -191,6 +191,20 @@ public protocol FlowPresenting: AnyObject, Sendable {
     /// other presentation waits behind has left the screen, so the next transition never
     /// overlaps it. Does nothing by default.
     func endLoading(presentation: Int) async
+    /// Shows or hides the renderer's own close control over the flow of `locationSlug`. The SDK
+    /// shows it while the flow is on a screen that gives the end user no way to leave without
+    /// buying (``SdkResolvedPaywall/FlowPackage/screensWithoutExit``) and hides it on any other:
+    /// once before ``show(locationSlug:package:flowPackage:onBridgeEvent:onDismiss:onFailure:)``,
+    /// for the flow's first screen, so a control the first screen needs is there from the first
+    /// frame, and again whenever the flow moves to a screen that changes it.
+    ///
+    /// The control asks the flow to close with the `requestClose` envelope, as a platform's own
+    /// dismissal does, so a close attempt the design shows first still shows and nothing happens
+    /// while a purchase or restore runs; the presentation then ends as ``FlowResult/dismissed``.
+    /// The flow spends a close attempt on the first request, so a second press within a second of
+    /// it should ask nothing, whatever the flow answers meanwhile. A presenter that draws none
+    /// does nothing, the default.
+    func showFallbackClose(_ shows: Bool, locationSlug: String) async
 }
 
 extension FlowPresenting {
@@ -203,6 +217,8 @@ extension FlowPresenting {
     ) {}
 
     public func endLoading(presentation: Int) async {}
+
+    public func showFallbackClose(_ shows: Bool, locationSlug: String) async {}
 
     public func supportsFlowPackage(_ flowPackage: SdkResolvedPaywall.FlowPackage) -> Bool {
         return supportsFlowPackage(abiVersion: flowPackage.abiVersion)
