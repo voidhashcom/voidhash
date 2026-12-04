@@ -72,8 +72,8 @@
     "effect": "catalog:",
     "jsdom": "^26.1.0",
     "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
-    "nitro-ui-core": "0.2.1",
-    "nitro-ui-navigation": "0.2.1",
+    "nitro-ui-core": "0.3.0",
+    "nitro-ui-navigation": "0.3.0",
     "nitrogen": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
     "react": "19.1.0",
     "react-dom": "19.1.0",
@@ -86,8 +86,8 @@
     "@react-navigation/core": "^7.24.0",
     "effect": "^4.0.7",
     "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
-    "nitro-ui-core": "^0.2.1",
-    "nitro-ui-navigation": "^0.2.1",
+    "nitro-ui-core": "^0.2.1 || ^0.3.0",
+    "nitro-ui-navigation": "^0.2.1 || ^0.3.0",
     "react": "*"
   },
   "peerDependenciesMeta": {

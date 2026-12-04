@@ -9,10 +9,10 @@ apart from installation. Full documentation: <https://voidhash.com/docs>.
 
 ## NitroUI support is in alpha
 
-NitroUI itself is in alpha, and so is this package. This release targets **NitroUI 0.2.1** and
-its Nitro (`nitro-core` `1.0.0-alpha.nightly.137.gd4793c40b8b8`). A NitroUI app builds every
-native module against the Nitro it uses, so the app and this package must resolve the same
-`nitro-core` version; NitroUI refuses to prepare the app otherwise. Update this package when you
+NitroUI itself is in alpha, and so is this package. This release supports **NitroUI 0.2.1 and
+0.3.0** and their Nitro (`nitro-core` `1.0.0-alpha.nightly.137.gd4793c40b8b8`). A NitroUI app
+builds every native module against the Nitro it uses, so the app and this package must resolve the
+same `nitro-core` version; NitroUI refuses to prepare the app otherwise. Update this package when you
 update NitroUI.
 
 ## Install
@@ -82,7 +82,7 @@ function Home() {
 
 ## Track screens
 
-In an app that navigates with `nitro-ui-navigation` (0.2.1 or a later 0.2 release), pass the
+In an app that navigates with `nitro-ui-navigation` (0.2.1 or later, up to 0.3.x), pass the
 handlers from `useScreenTracking` to its `NavigationContainer`, in a component rendered inside the
 provider. Each screen the user lands on, also through the native back button, back gesture or tab
 bar, is recorded as a `$screen` event, as the React Native SDK's React Navigation tracking does.
