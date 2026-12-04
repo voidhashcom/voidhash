@@ -28,8 +28,8 @@ let package = Package(
 // the same version, set by each release. Until the first release has one, the package offers no
 // VoidhashUI product. The sources live in libraries/ios-ui, whose own manifest links a local build.
 let voidhashUICore: (url: String, checksum: String)? = (
-    url: "https://github.com/voidhashcom/voidhash/releases/download/0.4.0/VoidhashUICore.xcframework.zip",
-    checksum: "42c7cb8bf404a841a2e1ab1ea841cb1d638f5ff5a52e19d706875764e028afa4"
+    url: "https://github.com/voidhashcom/voidhash/releases/download/0.5.0/VoidhashUICore.xcframework.zip",
+    checksum: "8053a7e2ed0a96ca6901590823cebd41d581d4fd3b74f14862e25dd5061c2de0"
 )
 
 if let voidhashUICore {

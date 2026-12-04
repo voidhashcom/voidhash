@@ -1,6 +1,6 @@
 {
   "name": "@voidhash/go",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "The Go library for the Voidhash API, released as the Go module github.com/voidhashcom/voidhash/libraries/go.",
   "license": "MIT",
   "repository": {

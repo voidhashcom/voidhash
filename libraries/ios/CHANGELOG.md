@@ -1,5 +1,25 @@
 # @voidhash/ios
 
+## 0.5.0
+
+### Minor Changes
+
+- A paywall screen that gives the person no way to leave without buying, with no Close or Finish flow action on it or on a screen it leads to, now gets a close button from the SDK on iOS and Android, and so in React Native and NitroUI apps. It looks like the round close button of the loading screen, in the top trailing corner of the safe area above the paywall, light or dark to stand out from what the paywall shows behind it. VoiceOver and TalkBack read it as "Close", before the rest of the screen. Pressing it does what the paywall's own close does: a close attempt the design shows first, such as a last offer, still shows; otherwise the paywall closes, `presentFlow` ends as `dismissed`, and `$paywall_dismissed` is recorded with `reason: close`. While a purchase or restore is in progress it does nothing. Before, the person stayed on such a screen on iPhone and iPad until they bought; on Android the back button closed the paywall from its first screen, and still does.
+
+  Which screens get the button is decided when the paywall is built, so it applies to cached paywalls too. A paywall shipped with your app gets it once the files you bundle come from a build made since Voidhash started recording such screens; files bundled before carry no list, so bundle them again. A paywall last built before then gets none until it is built again. A paywall marked in Studio as one that can't be closed (a hard paywall: the designer's Interaction tab, Flow, **Can't be closed**, or `voidhash paywall edit --hard-paywall`) gets no button. The setting takes effect with the paywall's next build. App Review may reject an app whose paywall can't be left.
+
+  A custom presenter is told when to show such a control: Swift `FlowPresenting` gains `showFallbackClose(_:locationSlug:)`, and Kotlin `FlowRendererSession` gains `showFallbackClose(shows)`. Both do nothing by default, so a presenter of your own draws no close control unless you add one.
+
+  On iOS, VoiceOver now announces a paywall's own messages, such as a failed purchase or a restore that found nothing, each time they appear. Before, a message was announced only when its text changed.
+
+- `presentFlow` no longer shows a paywall whose products the store has no price for. Before a paywall appears, the SDK looks up the products it sells; when the lookup fails, or the store returns no price for one of them, `presentFlow` fails with the new code `FLOW_PRODUCTS_UNAVAILABLE` and nothing is shown (Swift: `FlowError.productsUnavailable`; Kotlin: `FlowFailure.PRODUCTS_UNAVAILABLE`). Before, the paywall appeared with empty prices and its purchase failed. Show your fallback screen for it, and connect the store and give each product the paywall sells its store product; in development mode, a product the simulated store doesn't sell counts as missing. A flow that sells nothing, such as an onboarding flow, is shown as before.
+
+  This also applies to paywalls shipped with your app (`voidhash location bundle`) and to paywalls cached on the device: a paywall that sells products is shown only when the store returns its prices, so on a first launch without a connection it is no longer shown and `presentFlow` fails with `FLOW_PRODUCTS_UNAVAILABLE`; present your fallback screen for it. A shipped paywall still helps when Voidhash can't be reached or is slow but the store answers, and a shipped flow that sells nothing is still shown offline.
+
+  A restore from a paywall that finds nothing now keeps the paywall open and tells the person no purchases were found to restore: the store had nothing to restore, or Voidhash accepted what was restored and the person still has no active access a few seconds later. Before, the paywall closed and `presentFlow` returned `restored`. A restored purchase whose access arrives a moment later still ends the paywall as `restored`, and a restore that can't be completed is reported as a failed restore. A paywall's logic sees a restore that found nothing as a failed restore with the reason `nothing-to-restore`; `restorePurchases()` is unchanged.
+
+  On Android, a subscription purchase from a paywall while the person's Google Play account has an active, renewing subscription to another product of the app is now refused before Google Play's sheet opens; the paywall tells the person they already have an active subscription and stays open. Before, Google Play added a second subscription and billed both. To switch plans, call `purchase` with `replacing` from your own screen. A subscription the person cancelled, which no longer renews, doesn't block a purchase. A paywall's logic sees it as a failed purchase with the reason `subscription-already-active`; `purchase()` is unchanged.
+
 ## 0.4.0
 
 ### Patch Changes

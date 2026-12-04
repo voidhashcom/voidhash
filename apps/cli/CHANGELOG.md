@@ -1,5 +1,15 @@
 # voidhash-cli
 
+## 0.4.0
+
+### Minor Changes
+
+- `voidhash paywall edit --hard-paywall` marks a paywall as one that can't be closed, meant to keep people until they buy, and `--hard-paywall=false` undoes it; the change applies to the paywall's next build. Apps show their own close button on a screen that gives people no way to leave without buying, unless the paywall is a hard paywall, and the build's warning about such a screen says so. `voidhash paywall view` shows a hard paywall as one.
+
+### Patch Changes
+
+- `voidhash paywall deploy --help` and the warning a deploy prints for a product without a store product now say what the SDKs do from 0.5 on: the paywall is not shown there. Release health's column for it in `voidhash analytics` is named "Products unavailable" and also counts paywalls an SDK refused to show.
+
 ## 0.3.0
 
 ### Minor Changes

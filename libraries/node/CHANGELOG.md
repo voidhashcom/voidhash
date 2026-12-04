@@ -1,5 +1,11 @@
 # @voidhash/node
 
+## 0.5.0
+
+### Minor Changes
+
+- Paywalls carry `isHardPaywall`: whether a paywall is meant to keep people until they buy, so apps add no close button to a screen of it that has no way out. Set it when updating a paywall; it applies to the paywall's next build. A location's resolved paywall names `screensWithoutExit` in its flow package: the screens a person can't leave without buying, where apps show their own close button.
+
 ## 0.4.0
 
 ### Minor Changes

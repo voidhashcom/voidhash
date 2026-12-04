@@ -1,6 +1,6 @@
 {
   "name": "@voidhash/android",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": false,
   "description": "Voidhash Android SDK and shared native core.",
   "keywords": [

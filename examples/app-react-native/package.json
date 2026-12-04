@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@expo/metro-runtime": "~55.0.12",
-    "@voidhash/react-native": "^0.4.0",
+    "@voidhash/react-native": "^0.5.0",
     "effect": "^4.0.7",
     "expo": "^55.0.29",
     "expo-constants": "~55.0.17",

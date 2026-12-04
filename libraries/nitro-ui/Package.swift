@@ -15,7 +15,7 @@ let generated = "nitrogen/generated"
 // released together. Written here rather than read from package.json: SwiftPM caches a manifest's
 // evaluation by its text and environment, so an upgrade that changed only package.json would keep
 // the old pin. A test checks that the two agree.
-let voidhashSdkVersion = "0.4.0"
+let voidhashSdkVersion = "0.5.0"
 
 // To build against unreleased iOS SDK sources, set `VOIDHASH_IOS_SDK_PATH` in the environment that
 // builds the app, for example `VOIDHASH_IOS_SDK_PATH=~/voidhash bun run ios`, to either:
