@@ -22,6 +22,7 @@ Commands:
   grant      Give a person a perk without a purchase.
   revoke     Take back a perk a person was granted by hand.
   erase      Erase a person's personal data for good, for a data deletion request.
+  import     Import your users from a CSV file, with their traits, push tokens and Stripe customers.
 
 Flags:
   -h, --help  Show help for this command

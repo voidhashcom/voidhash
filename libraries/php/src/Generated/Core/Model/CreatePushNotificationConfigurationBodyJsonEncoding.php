@@ -13,13 +13,13 @@ class CreatePushNotificationConfigurationBodyJsonEncoding
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service.
+     * The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service, `expo` for Expo's push service.
      *
      * @var string
      */
     protected $type;
     /**
-     * The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service.
+     * The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service, `expo` for Expo's push service.
      *
      * @return string
      */
@@ -28,7 +28,7 @@ class CreatePushNotificationConfigurationBodyJsonEncoding
         return $this->type;
     }
     /**
-     * The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service.
+     * The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service, `expo` for Expo's push service.
      *
      * @param string $type
      *

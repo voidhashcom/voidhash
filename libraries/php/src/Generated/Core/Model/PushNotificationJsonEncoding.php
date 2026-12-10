@@ -19,7 +19,7 @@ class PushNotificationJsonEncoding
      */
     protected $id;
     /**
-     * Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device.
+     * Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
      *
      * @var string
      */
@@ -61,13 +61,13 @@ class PushNotificationJsonEncoding
      */
     protected $deviceCount;
     /**
-     * Devices it was delivered to.
+     * Devices it was delivered to: the push service accepted it. For a device registered with Expo, Expo's receipt, read about 15 minutes later and again at about an hour, can still turn a delivery to `failed`, so this count can go down and `failedCount` up after `completedAt`.
      *
      * @var int
      */
     protected $succeededCount;
     /**
-     * Devices it could not be delivered to, after any retries.
+     * Devices it could not be delivered to, after any retries, including Expo deliveries whose receipt reported an error.
      *
      * @var int
      */
@@ -91,7 +91,7 @@ class PushNotificationJsonEncoding
      */
     protected $createdAt;
     /**
-     * When every delivery settled, as an ISO 8601 timestamp; null while deliveries continue.
+     * When every delivery settled, as an ISO 8601 timestamp; null while deliveries continue. When an Expo receipt later fails a delivery, it moves to that time.
      *
      * @var string|null
      */
@@ -119,7 +119,7 @@ class PushNotificationJsonEncoding
         return $this;
     }
     /**
-     * Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device.
+     * Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
      *
      * @return string
      */
@@ -128,7 +128,7 @@ class PushNotificationJsonEncoding
         return $this->status;
     }
     /**
-     * Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device.
+     * Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
      *
      * @param string $status
      *
@@ -273,7 +273,7 @@ class PushNotificationJsonEncoding
         return $this;
     }
     /**
-     * Devices it was delivered to.
+     * Devices it was delivered to: the push service accepted it. For a device registered with Expo, Expo's receipt, read about 15 minutes later and again at about an hour, can still turn a delivery to `failed`, so this count can go down and `failedCount` up after `completedAt`.
      *
      * @return int
      */
@@ -282,7 +282,7 @@ class PushNotificationJsonEncoding
         return $this->succeededCount;
     }
     /**
-     * Devices it was delivered to.
+     * Devices it was delivered to: the push service accepted it. For a device registered with Expo, Expo's receipt, read about 15 minutes later and again at about an hour, can still turn a delivery to `failed`, so this count can go down and `failedCount` up after `completedAt`.
      *
      * @param int $succeededCount
      *
@@ -295,7 +295,7 @@ class PushNotificationJsonEncoding
         return $this;
     }
     /**
-     * Devices it could not be delivered to, after any retries.
+     * Devices it could not be delivered to, after any retries, including Expo deliveries whose receipt reported an error.
      *
      * @return int
      */
@@ -304,7 +304,7 @@ class PushNotificationJsonEncoding
         return $this->failedCount;
     }
     /**
-     * Devices it could not be delivered to, after any retries.
+     * Devices it could not be delivered to, after any retries, including Expo deliveries whose receipt reported an error.
      *
      * @param int $failedCount
      *
@@ -383,7 +383,7 @@ class PushNotificationJsonEncoding
         return $this;
     }
     /**
-     * When every delivery settled, as an ISO 8601 timestamp; null while deliveries continue.
+     * When every delivery settled, as an ISO 8601 timestamp; null while deliveries continue. When an Expo receipt later fails a delivery, it moves to that time.
      *
      * @return string|null
      */
@@ -392,7 +392,7 @@ class PushNotificationJsonEncoding
         return $this->completedAt;
     }
     /**
-     * When every delivery settled, as an ISO 8601 timestamp; null while deliveries continue.
+     * When every delivery settled, as an ISO 8601 timestamp; null while deliveries continue. When an Expo receipt later fails a delivery, it moves to that time.
      *
      * @param string|null $completedAt
      *

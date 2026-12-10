@@ -1,0 +1,1966 @@
+{
+  "about": [
+    "Shared test vectors for reading a file of people into person import rows. Studio (the dashboard) and the CLI must both pass every vector; they are the contract between the two clients.",
+    "'rules' names the rules a vector pins: B1 header normalisation, B2 the header names of each field and their priority, B3 trait columns and their names, B4 trait types, B5 cells and push devices, B6 CSV reading and line numbers, B7 encoding, B8 row size, B9 Expo push tokens: a token with no push service is sent under expo when it is an Expo push token, a push service given is never changed, and an Expo device may go without a platform, which an FCM device needs.",
+    "'headerKeys' pins B1 by itself: each header and the name both clients compare it by. Each character is lowercased by itself by its simple, one-to-one mapping, combining marks count as letters, and text is not normalised, so an accented letter, precomposed (U+00C9) or a letter and a combining mark (E, U+0301), never matches a field's name.",
+    "Each vector: 'name' (unique), 'rules', 'about' (why), the file as 'csv' (text, encoded as UTF-8) or 'csvBase64' (exact bytes), optional 'mapping' and 'push', and 'expect'.",
+    "'mapping' maps a header, as written but trimmed, to a target, as the CLI's --column takes it: a field (distinct_id, email, name, signed_up_at, push_token, push_provider, push_platform, apns_bundle_id, apns_environment, stripe_customer_id), 'trait:<name>' with an optional ':text', ':number' or ':boolean' after it, or 'skip'. Unmapped columns map by the rules.",
+    "'push' holds the whole file's push settings, each optional: provider, platform, bundleId, environment.",
+    "'expect' is either { refused, lines? } or { columns, rows, leftOut, misfits }.",
+    "refused: the file is refused before anything is sent: no_distinct_id_column, duplicate_trait_name, unreadable_header, no_rows, or not_utf8 with 'lines', the line numbers holding a byte that is not UTF-8 or U+FFFD. Studio warns for not_utf8 instead of refusing (B7), naming the same lines.",
+    "columns: what each column became, in file order: a field name, 'skip', or 'trait:<name>:<type>' with the type resolved (the name may hold colons; the type follows the last).",
+    "rows: every row as sent to the API, in order, compared as JSON values (5 equals 5.0). Keys are absent when not sent.",
+    "leftOut: lines left out that the client tells the person about, with reason quote_in_cell, text_after_quote, unclosed_quote (not valid CSV, the line the record starts on) or too_large (a row over 16 KiB). Blank lines are left out silently and not listed.",
+    "misfits: { line, trait } for each trait value left out because it is not of the type the mapping forced (B4).",
+    "deviceFailures (optional): the rows whose push device both clients say will fail before anything is sent, { line, reason }, with the reason the import fails it with: the CLI's warnings and Studio's preview. Only vectors that list it pin it.",
+    "Line numbers count every line break of the file (CRLF counts once), the first line being 1."
+  ],
+  "headerKeys": [
+    {
+      "header": "\u0130D",
+      "key": "id"
+    },
+    {
+      "header": "E-MA\u0130L",
+      "key": "e_mail"
+    },
+    {
+      "header": "user\u0130D",
+      "key": "user_id"
+    },
+    {
+      "header": "\u0131d",
+      "key": "\u0131d"
+    },
+    {
+      "header": "\u00c9mail",
+      "key": "\u00e9mail"
+    },
+    {
+      "header": "E\u0301mail",
+      "key": "e\u0301mail"
+    },
+    {
+      "header": "E\u0301-MAIL",
+      "key": "e\u0301_mail"
+    },
+    {
+      "header": "\u00d1AME",
+      "key": "\u00f1ame"
+    },
+    {
+      "header": "N\u0303AME",
+      "key": "n\u0303ame"
+    },
+    {
+      "header": "Gr\u00f6\u00dfe",
+      "key": "gr\u00f6\u00dfe"
+    },
+    {
+      "header": "STRA\u1e9eE",
+      "key": "stra\u00dfe"
+    },
+    {
+      "header": "\u039f\u0394\u039f\u03a3 \u03a3\u039f\u03a5",
+      "key": "\u03bf\u03b4\u03bf\u03c3_\u03c3\u03bf\u03c5"
+    },
+    {
+      "header": "\u03bf\u03b4\u03bf\u03c2",
+      "key": "\u03bf\u03b4\u03bf\u03c2"
+    },
+    {
+      "header": "\uff29\uff24",
+      "key": "\uff49\uff44"
+    },
+    {
+      "header": "\u0301\u0308",
+      "key": "\u0301\u0308"
+    },
+    {
+      "header": "-\u0301-",
+      "key": "\u0301"
+    }
+  ],
+  "vectors": [
+    {
+      "name": "camel-case-headers",
+      "rules": [
+        "B1",
+        "B2"
+      ],
+      "about": "camelCase headers split into words before they are matched: signedUpAt is signed_up_at.",
+      "csv": "userId,signedUpAt,emailAddress,fullName,pushToken\nu1,2024-05-17,ada@example.com,Ada Lovelace,tok-1\n",
+      "push": {
+        "provider": "fcm",
+        "platform": "android"
+      },
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "signed_up_at",
+          "email",
+          "name",
+          "push_token"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "signedUpAt": "2024-05-17",
+            "email": "ada@example.com",
+            "name": "Ada Lovelace",
+            "device": {
+              "token": "tok-1",
+              "provider": "fcm",
+              "platform": "android"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "spaced-and-punctuated-headers",
+      "rules": [
+        "B1",
+        "B2"
+      ],
+      "about": "Spaces and punctuation become one underscore, and case is ignored: User ID, E-mail, Sign-Up Date, Display Name.",
+      "csv": "User ID,E-mail,Sign-Up Date,Display Name\nu1,ada@example.com,2024-05-17,Ada\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "email",
+          "signed_up_at",
+          "name"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "email": "ada@example.com",
+            "signedUpAt": "2024-05-17",
+            "name": "Ada"
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "byte-order-mark-before-header",
+      "rules": [
+        "B1",
+        "B6"
+      ],
+      "about": "A byte order mark that starts the file is not part of the first header; PascalCase UserID is user_id.",
+      "csv": "\ufeffUserID,Email\nu1,ada@example.com\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "email"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "email": "ada@example.com"
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "dotted-capital-i-headers",
+      "rules": [
+        "B1",
+        "B2"
+      ],
+      "about": "Headers written in capitals under a Turkish locale: \u0130D is id and E-MA\u0130L is e_mail, though JavaScript lowercases \u0130 to i and a combining dot.",
+      "csv": "\u0130D,E-MA\u0130L,NAME\nu1,ada@example.com,Ada\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "email",
+          "name"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "email": "ada@example.com",
+            "name": "Ada"
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "accents-and-marks-in-headers",
+      "rules": [
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "about": "An accented letter keeps its accent when headers are compared, written as one character (U+00CB) or as a letter and a combining mark (E, U+0308), so neither \u00cbmail is email: both are traits, named as written and so distinct. A trait keeps its header as written, final sigma included; a header of only a mark is a trait too.",
+      "csv": "id,\u00cbmail,E\u0308mail,Stra\u00dfe,\u039f\u039d\u039f\u039c\u0391\u03a3,\u0301\nu1,a,b@example.com,x,y,z\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "trait:\u00cbmail:text",
+          "trait:E\u0308mail:text",
+          "trait:Stra\u00dfe:text",
+          "trait:\u039f\u039d\u039f\u039c\u0391\u03a3:text",
+          "trait:\u0301:text"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "traits": {
+              "\u00cbmail": "a",
+              "E\u0308mail": "b@example.com",
+              "Stra\u00dfe": "x",
+              "\u039f\u039d\u039f\u039c\u0391\u03a3": "y",
+              "\u0301": "z"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "empty-and-dollar-headers",
+      "rules": [
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "about": "A $ header that names a field after normalisation fills it ($distinct_id, $email, as Mixpanel exports them); any other $ header, and an empty header, is skipped.",
+      "csv": "$distinct_id,$email,$os,,plan\nu1,ada@example.com,iOS,x,pro\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "email",
+          "skip",
+          "skip",
+          "trait:plan:text"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "email": "ada@example.com",
+            "traits": {
+              "plan": "pro"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "long-headers-cut-to-a-trait-name",
+      "rules": [
+        "B3"
+      ],
+      "about": "A trait is named after its header cut to 100 UTF-16 code units, as the server counts a name, without splitting a character: 99 letters and an emoji (2 units) keep the 99 letters.",
+      "csv": "distinct_id,qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\ud83d\ude00tail\nu1,v1,v2\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "trait:qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq:text",
+          "trait:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:text"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "traits": {
+              "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq": "v1",
+              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": "v2"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "id-and-user-id",
+      "rules": [
+        "B2",
+        "B4"
+      ],
+      "about": "When several columns could fill a field, the one listed first for it wins (user_id before id) and the other becomes a trait; the file is not refused.",
+      "csv": "id,user_id,email\n17,u1,ada@example.com\n18,u2,\n",
+      "expect": {
+        "columns": [
+          "trait:id:number",
+          "distinct_id",
+          "email"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "email": "ada@example.com",
+            "traits": {
+              "id": 17
+            }
+          },
+          {
+            "rowNumber": 3,
+            "distinctId": "u2",
+            "traits": {
+              "id": 18
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "same-field-name-twice-leftmost-wins",
+      "rules": [
+        "B2",
+        "B3"
+      ],
+      "about": "Of columns whose names rank equally for a field (Email and email), the leftmost wins; the others become traits named as written.",
+      "csv": "distinct_id,Email,E-mail,email\nu1,a@example.com,b@example.com,c@example.com\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "email",
+          "trait:E-mail:text",
+          "trait:email:text"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "email": "a@example.com",
+            "traits": {
+              "E-mail": "b@example.com",
+              "email": "c@example.com"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "duplicate-trait-name-refused",
+      "rules": [
+        "B3"
+      ],
+      "about": "Two columns that would be the same trait (Plan, and ' Plan' trimmed) refuse the file before anything is sent.",
+      "csv": "distinct_id,Plan, Plan\nu1,a,b\n",
+      "expect": {
+        "refused": "duplicate_trait_name"
+      }
+    },
+    {
+      "name": "variant-headers-userid-joined-at-fcm-token",
+      "rules": [
+        "B2"
+      ],
+      "about": "userid, joined_at and fcm_token are names of distinct_id, signed_up_at and push_token.",
+      "csv": "userid,joined_at,fcm_token\nu1,2024-02-03,tok-f\n",
+      "push": {
+        "provider": "fcm",
+        "platform": "android"
+      },
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "signed_up_at",
+          "push_token"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "signedUpAt": "2024-02-03",
+            "device": {
+              "token": "tok-f",
+              "provider": "fcm",
+              "platform": "android"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "variant-headers-distinctid-apns-token",
+      "rules": [
+        "B2",
+        "B5"
+      ],
+      "about": "distinctid and apns_token are names of distinct_id and push_token; an APNs device without a platform is ios.",
+      "csv": "distinctid,apns_token\nu1,abcd1234\n",
+      "push": {
+        "provider": "apns",
+        "bundleId": "com.example.app",
+        "environment": "production"
+      },
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "push_token"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "device": {
+              "token": "abcd1234",
+              "provider": "apns",
+              "platform": "ios",
+              "bundleId": "com.example.app",
+              "environment": "production"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "variant-headers-external-id-ranks-last",
+      "rules": [
+        "B2"
+      ],
+      "about": "external_id names distinct_id, after distinctid: with both, distinctid wins and external_id is a trait.",
+      "csv": "external_id,distinctid\next-1,u1\n",
+      "expect": {
+        "columns": [
+          "trait:external_id:text",
+          "distinct_id"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "traits": {
+              "external_id": "ext-1"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "no-distinct-id-column",
+      "rules": [
+        "B2"
+      ],
+      "about": "A file without a column for distinct_id is refused before anything is sent.",
+      "csv": "email,name\nada@example.com,Ada\n",
+      "expect": {
+        "refused": "no_distinct_id_column"
+      }
+    },
+    {
+      "name": "mapping-overrides",
+      "rules": [
+        "B2",
+        "B3",
+        "B4"
+      ],
+      "about": "A column mapped to a field takes it from a column that names it (id becomes a trait); a column can be mapped to a renamed trait of a forced type, or skipped.",
+      "csv": "Login,id,Plan,Notes\nu1,7,5,hello\n",
+      "mapping": {
+        "Login": "distinct_id",
+        "Plan": "trait:tier:text",
+        "Notes": "skip"
+      },
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "trait:id:number",
+          "trait:tier:text",
+          "skip"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "traits": {
+              "id": 7,
+              "tier": "5"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "spaces-before-an-opening-quote",
+      "rules": [
+        "B6"
+      ],
+      "about": "Spaces and tabs before a cell's opening quote are ignored: u1, \"ada@example.com\" reads ada@example.com.",
+      "csv": "distinct_id,email,name\nu1, \"ada@example.com\",\t\"Ada, Countess\"\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "email",
+          "name"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "email": "ada@example.com",
+            "name": "Ada, Countess"
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "byte-order-marks-in-cells",
+      "rules": [
+        "B5"
+      ],
+      "about": "A cell is trimmed of U+FEFF at both ends; one inside a cell stays.",
+      "csv": "distinct_id,plan,note\n\ufeffu1,pro\ufeff,a\ufeffb\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "trait:plan:text",
+          "trait:note:text"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "traits": {
+              "plan": "pro",
+              "note": "a\ufeffb"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "cells-are-trimmed",
+      "rules": [
+        "B5"
+      ],
+      "about": "Every cell, quoted or not, is trimmed of whitespace as JavaScript's String.prototype.trim defines it (spaces, tabs, no-break spaces).",
+      "csv": "distinct_id,email,plan\n  u1  ,\t ada@example.com \t,\"  pro  \"\n\u00a0u2\u00a0,,\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "email",
+          "trait:plan:text"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "email": "ada@example.com",
+            "traits": {
+              "plan": "pro"
+            }
+          },
+          {
+            "rowNumber": 3,
+            "distinctId": "u2"
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "empty-cells-send-nothing",
+      "rules": [
+        "B5"
+      ],
+      "about": "An empty cell sends nothing; distinctId is always sent, empty or not, so a line without one fails in the report rather than vanishing.",
+      "csv": "distinct_id,email,name,plan\nu1,,,\n,bob@example.com,,\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "email",
+          "name",
+          "trait:plan:text"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1"
+          },
+          {
+            "rowNumber": 3,
+            "distinctId": "",
+            "email": "bob@example.com"
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "quoted-line-breaks-and-line-numbers",
+      "rules": [
+        "B6"
+      ],
+      "about": "A quoted cell may hold line breaks and doubled quotes; a row is numbered by the line it starts on, and the lines it spans count.",
+      "csv": "distinct_id,name,bio\nu1,\"Ada\nLovelace\",\"line one\nline two\nline three\"\nu2,Bob,\"say \"\"hi\"\"\"\nu3,Cy,\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "name",
+          "trait:bio:text"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "name": "Ada\nLovelace",
+            "traits": {
+              "bio": "line one\nline two\nline three"
+            }
+          },
+          {
+            "rowNumber": 6,
+            "distinctId": "u2",
+            "name": "Bob",
+            "traits": {
+              "bio": "say \"hi\""
+            }
+          },
+          {
+            "rowNumber": 7,
+            "distinctId": "u3",
+            "name": "Cy"
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "crlf-line-endings",
+      "rules": [
+        "B6"
+      ],
+      "about": "CRLF is a line break, inside a quoted cell too, where it reads as LF.",
+      "csv": "distinct_id,name,bio\r\nu1,Ada,\"a\r\nb\"\r\n\r\nu2,Bob,\r\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "name",
+          "trait:bio:text"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "name": "Ada",
+            "traits": {
+              "bio": "a\nb"
+            }
+          },
+          {
+            "rowNumber": 5,
+            "distinctId": "u2",
+            "name": "Bob"
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "blank-lines",
+      "rules": [
+        "B6"
+      ],
+      "about": "Lines without a value (empty, spaces, only commas) send nothing and are not listed, but count: the header is the first line with a value, here line 2.",
+      "csv": "\ndistinct_id,name\n\nu1,Ada\n   \n,,\nu2,Bob\n\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "name"
+        ],
+        "rows": [
+          {
+            "rowNumber": 4,
+            "distinctId": "u1",
+            "name": "Ada"
+          },
+          {
+            "rowNumber": 7,
+            "distinctId": "u2",
+            "name": "Bob"
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "last-line-without-a-line-break",
+      "rules": [
+        "B6"
+      ],
+      "about": "The last line is read when the file does not end with a line break.",
+      "csv": "distinct_id,name\nu1,Ada\nu2,Bob",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "name"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "name": "Ada"
+          },
+          {
+            "rowNumber": 3,
+            "distinctId": "u2",
+            "name": "Bob"
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "unclosed-quote",
+      "rules": [
+        "B6"
+      ],
+      "about": "A quote never closed makes the rest of the file one record that is not valid CSV, left out with the line it starts on.",
+      "csv": "distinct_id,name\nu1,Ada\nu2,\"Bob\nu3,Cy\nu4,Di\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "name"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "name": "Ada"
+          }
+        ],
+        "leftOut": [
+          {
+            "line": 3,
+            "reason": "unclosed_quote"
+          }
+        ],
+        "misfits": []
+      }
+    },
+    {
+      "name": "stray-quotes",
+      "rules": [
+        "B6"
+      ],
+      "about": "A quote inside an unquoted cell, or anything after a closing quote (a space too), makes the record invalid and skips the rest of its line, an opening quote there included.",
+      "csv": "distinct_id,name\nu1,Ad\"a\nu2,\"Bob\"x,\"y\nu3,\"Cy\" \nu4,Di\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "name"
+        ],
+        "rows": [
+          {
+            "rowNumber": 5,
+            "distinctId": "u4",
+            "name": "Di"
+          }
+        ],
+        "leftOut": [
+          {
+            "line": 2,
+            "reason": "quote_in_cell"
+          },
+          {
+            "line": 3,
+            "reason": "text_after_quote"
+          },
+          {
+            "line": 4,
+            "reason": "text_after_quote"
+          }
+        ],
+        "misfits": []
+      }
+    },
+    {
+      "name": "unreadable-header",
+      "rules": [
+        "B6"
+      ],
+      "about": "A file whose header is not valid CSV is refused.",
+      "csv": "\"distinct_id,email\nu1,ada@example.com\n",
+      "expect": {
+        "refused": "unreadable_header"
+      }
+    },
+    {
+      "name": "no-rows",
+      "rules": [
+        "B6"
+      ],
+      "about": "A file with a header and no line with a value is refused.",
+      "csv": "distinct_id,email\n\n",
+      "expect": {
+        "refused": "no_rows"
+      }
+    },
+    {
+      "name": "trait-types-inferred",
+      "rules": [
+        "B4"
+      ],
+      "about": "Number when every value is a plain number with at most 15 digits in all (no leading zero, no exponent, no 16th digit, no long fraction); boolean when every value is true or false in any case; else text.",
+      "csv": "distinct_id,seats,price,zip,big,big16,ratio,flag,sci,neg,zero,dec15\nu1,5,9.99,01234,123456789012345,1234567890123456,0.1234567890123456789,true,1e3,-12.5,0,1234567890.12345\nu2,10,,90210,1,1,0.5,False,2,-3,0.25,1.5\nu3,,0.5,,,,,TRUE,,,,\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "trait:seats:number",
+          "trait:price:number",
+          "trait:zip:text",
+          "trait:big:number",
+          "trait:big16:text",
+          "trait:ratio:text",
+          "trait:flag:boolean",
+          "trait:sci:text",
+          "trait:neg:number",
+          "trait:zero:number",
+          "trait:dec15:number"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "traits": {
+              "seats": 5,
+              "price": 9.99,
+              "zip": "01234",
+              "big": 123456789012345,
+              "big16": "1234567890123456",
+              "ratio": "0.1234567890123456789",
+              "flag": true,
+              "sci": "1e3",
+              "neg": -12.5,
+              "zero": 0,
+              "dec15": 1234567890.12345
+            }
+          },
+          {
+            "rowNumber": 3,
+            "distinctId": "u2",
+            "traits": {
+              "seats": 10,
+              "zip": "90210",
+              "big": 1,
+              "big16": "1",
+              "ratio": "0.5",
+              "flag": false,
+              "sci": "2",
+              "neg": -3,
+              "zero": 0.25,
+              "dec15": 1.5
+            }
+          },
+          {
+            "rowNumber": 4,
+            "distinctId": "u3",
+            "traits": {
+              "price": 0.5,
+              "flag": true
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "forced-types-leave-out-misfits",
+      "rules": [
+        "B4"
+      ],
+      "about": "A value that does not fit a type the mapping forces is left out of its row and listed; it is never sent as another type. Forced text sends numbers as text.",
+      "csv": "distinct_id,Seats,Active,Code\nu1,5,yes,007\nu2,many,true,42\nu3,1e3,FALSE,\n",
+      "mapping": {
+        "Seats": "trait:seats:number",
+        "Active": "trait:active:boolean",
+        "Code": "trait:code:text"
+      },
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "trait:seats:number",
+          "trait:active:boolean",
+          "trait:code:text"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "traits": {
+              "seats": 5,
+              "code": "007"
+            }
+          },
+          {
+            "rowNumber": 3,
+            "distinctId": "u2",
+            "traits": {
+              "active": true,
+              "code": "42"
+            }
+          },
+          {
+            "rowNumber": 4,
+            "distinctId": "u3",
+            "traits": {
+              "active": false
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": [
+          {
+            "line": 2,
+            "trait": "active"
+          },
+          {
+            "line": 3,
+            "trait": "seats"
+          },
+          {
+            "line": 4,
+            "trait": "seats"
+          }
+        ]
+      }
+    },
+    {
+      "name": "whole-file-push-settings",
+      "rules": [
+        "B5"
+      ],
+      "about": "A push token makes a device, completed by the whole file's push settings; a row without a token has none.",
+      "csv": "distinct_id,push_token\nu1,tok-a\nu2,\n",
+      "push": {
+        "provider": "apns",
+        "bundleId": "com.example.app",
+        "environment": "production"
+      },
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "push_token"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "device": {
+              "token": "tok-a",
+              "provider": "apns",
+              "platform": "ios",
+              "bundleId": "com.example.app",
+              "environment": "production"
+            }
+          },
+          {
+            "rowNumber": 3,
+            "distinctId": "u2"
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "push-columns-override-the-file-settings",
+      "rules": [
+        "B2",
+        "B5"
+      ],
+      "about": "A row's push cells win over the whole file's settings, which fill every missing or empty one, whatever the row's provider (the server ignores APNs settings on an FCM device); an APNs row without a platform is ios.",
+      "csv": "distinct_id,push_token,push_provider,platform,bundle_id,apns_environment\nu1,tok-a,,,,sandbox\nu2,tok-b,fcm,android,,\nu3,tok-c,apns,,com.other.app,\n",
+      "push": {
+        "provider": "apns",
+        "bundleId": "com.example.app",
+        "environment": "production"
+      },
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "push_token",
+          "push_provider",
+          "push_platform",
+          "apns_bundle_id",
+          "apns_environment"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "device": {
+              "token": "tok-a",
+              "provider": "apns",
+              "platform": "ios",
+              "bundleId": "com.example.app",
+              "environment": "sandbox"
+            }
+          },
+          {
+            "rowNumber": 3,
+            "distinctId": "u2",
+            "device": {
+              "token": "tok-b",
+              "provider": "fcm",
+              "platform": "android",
+              "bundleId": "com.example.app",
+              "environment": "production"
+            }
+          },
+          {
+            "rowNumber": 4,
+            "distinctId": "u3",
+            "device": {
+              "token": "tok-c",
+              "provider": "apns",
+              "platform": "ios",
+              "bundleId": "com.other.app",
+              "environment": "production"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "push-cells-without-a-token",
+      "rules": [
+        "B5"
+      ],
+      "about": "Without a push token, a row's other push cells send nothing.",
+      "csv": "distinct_id,push_token,push_provider,push_platform\nu1,,fcm,android\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "push_token",
+          "push_provider",
+          "push_platform"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1"
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "token-without-a-push-service",
+      "rules": [
+        "B2",
+        "B5"
+      ],
+      "about": "A token without a provider is still sent as a device (the row then fails as device_invalid); the file is not refused.",
+      "csv": "distinct_id,device_token\nu1,tok-a\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "push_token"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "device": {
+              "token": "tok-a"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "stripe-customer-column",
+      "rules": [
+        "B1",
+        "B2"
+      ],
+      "about": "Stripe Customer (stripe_customer) names stripe_customer_id, sent as stripeCustomerId.",
+      "csv": "distinct_id,Stripe Customer\nu1,cus_Q2fW8x1yZ0abcd\nu2,\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "stripe_customer_id"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "stripeCustomerId": "cus_Q2fW8x1yZ0abcd"
+          },
+          {
+            "rowNumber": 3,
+            "distinctId": "u2"
+          }
+        ],
+        "leftOut": [],
+        "misfits": []
+      }
+    },
+    {
+      "name": "rows-near-the-size-limit",
+      "rules": [
+        "B8"
+      ],
+      "about": "A row is measured as the server measures it: the UTF-8 bytes of JSON.stringify, which does not escape <, > and & (nor U+2028). Line 2 is exactly 16,384 bytes and is sent; line 3 is 16,385 and is left out.",
+      "csv": "distinct_id,bio\nu1,\u00e9\u2028<a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><\nu2,<a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "trait:bio:text"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "traits": {
+              "bio": "\u00e9\u2028<a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><a&b><"
+            }
+          }
+        ],
+        "leftOut": [
+          {
+            "line": 3,
+            "reason": "too_large"
+          }
+        ],
+        "misfits": []
+      }
+    },
+    {
+      "name": "not-utf8",
+      "rules": [
+        "B7"
+      ],
+      "about": "A file that is not valid UTF-8 (here Latin-1) is reported with the lines that hold a byte that is not; the CLI refuses it, Studio warns.",
+      "csvBase64": "ZGlzdGluY3RfaWQsbmFtZQp1MSxKb3PpCnUyLEJvYgp1MyxSZW7pZQo=",
+      "expect": {
+        "refused": "not_utf8",
+        "lines": [
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "name": "encoded-surrogate",
+      "rules": [
+        "B7"
+      ],
+      "about": "A surrogate encoded as if it were UTF-8 (ED A0 80) is not UTF-8: the CLI refuses the file and Studio, which reads those bytes as replacement characters, warns, both naming line 2. No half of a character reaches a row from a CSV.",
+      "csvBase64": "ZGlzdGluY3RfaWQsbmFtZQp17aCAMSxBZGEK",
+      "expect": {
+        "refused": "not_utf8",
+        "lines": [
+          2
+        ]
+      }
+    },
+    {
+      "name": "replacement-character",
+      "rules": [
+        "B7"
+      ],
+      "about": "A file holding U+FFFD, the mark of an earlier failed decoding, is reported like one that is not UTF-8.",
+      "csv": "distinct_id,name\nu1,Ada\nu2,Bj\ufffdrk\n",
+      "expect": {
+        "refused": "not_utf8",
+        "lines": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "expo-push-provider-cells",
+      "rules": [
+        "B5",
+        "B9"
+      ],
+      "about": "A push_provider cell of expo, in any case, sends the device under it as written, with each spelling of an Expo push token.",
+      "csv": "distinct_id,push_provider,push_platform,push_token\nu1,Expo,ios,ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]\nu2,expo,android,ExpoPushToken[yyyyyyyyyyyyyyyyyyyyyy]\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "push_provider",
+          "push_platform",
+          "push_token"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "device": {
+              "token": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]",
+              "provider": "Expo",
+              "platform": "ios"
+            }
+          },
+          {
+            "rowNumber": 3,
+            "distinctId": "u2",
+            "device": {
+              "token": "ExpoPushToken[yyyyyyyyyyyyyyyyyyyyyy]",
+              "provider": "expo",
+              "platform": "android"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": [],
+        "deviceFailures": []
+      }
+    },
+    {
+      "name": "expo-whole-file-setting",
+      "rules": [
+        "B5",
+        "B9"
+      ],
+      "about": "The whole file's push service expo, with its platform, completes every device.",
+      "csv": "user_id,device_token\nu1,ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]\nu2,ExpoPushToken[yyyyyyyyyyyyyyyyyyyyyy]\n",
+      "push": {
+        "provider": "expo",
+        "platform": "android"
+      },
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "push_token"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "device": {
+              "token": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]",
+              "provider": "expo",
+              "platform": "android"
+            }
+          },
+          {
+            "rowNumber": 3,
+            "distinctId": "u2",
+            "device": {
+              "token": "ExpoPushToken[yyyyyyyyyyyyyyyyyyyyyy]",
+              "provider": "expo",
+              "platform": "android"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": [],
+        "deviceFailures": []
+      }
+    },
+    {
+      "name": "expo-token-without-a-push-service",
+      "rules": [
+        "B5",
+        "B9"
+      ],
+      "about": "With no push service in its cell or the file's settings, an Expo push token (either spelling, exactly) is sent under expo; any other token is sent without one and fails. An Expo device needs no platform.",
+      "csv": "distinct_id,push_token,push_platform\nu1,ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx],ios\nu2,ExpoPushToken[yyyyyyyyyyyyyyyyyyyyyy],android\nu3,fcm-token,android\nu4,ExpoPushToken[zzzz],\nu5,exponentpushtoken[dddd],ios\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "push_token",
+          "push_platform"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "device": {
+              "token": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]",
+              "provider": "expo",
+              "platform": "ios"
+            }
+          },
+          {
+            "rowNumber": 3,
+            "distinctId": "u2",
+            "device": {
+              "token": "ExpoPushToken[yyyyyyyyyyyyyyyyyyyyyy]",
+              "provider": "expo",
+              "platform": "android"
+            }
+          },
+          {
+            "rowNumber": 4,
+            "distinctId": "u3",
+            "device": {
+              "token": "fcm-token",
+              "platform": "android"
+            }
+          },
+          {
+            "rowNumber": 5,
+            "distinctId": "u4",
+            "device": {
+              "token": "ExpoPushToken[zzzz]",
+              "provider": "expo"
+            }
+          },
+          {
+            "rowNumber": 6,
+            "distinctId": "u5",
+            "device": {
+              "token": "exponentpushtoken[dddd]",
+              "platform": "ios"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": [],
+        "deviceFailures": [
+          {
+            "line": 4,
+            "reason": "device_invalid"
+          },
+          {
+            "line": 6,
+            "reason": "device_invalid"
+          }
+        ]
+      }
+    },
+    {
+      "name": "expo-token-under-another-push-service",
+      "rules": [
+        "B5",
+        "B9"
+      ],
+      "about": "A push service the file gives, in a cell or the file's settings, is never changed for an Expo push token: under fcm or apns the row is sent as it is and fails with device_token_invalid.",
+      "csv": "distinct_id,push_provider,push_platform,push_token\nu1,,,ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]\nu2,FCM,,ExpoPushToken[yyyyyyyyyyyyyyyyyyyyyy]\nu3,apns,ios,ExpoPushToken[zzzz]\nu4,,,fcm-token\n",
+      "push": {
+        "provider": "fcm",
+        "platform": "android"
+      },
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "push_provider",
+          "push_platform",
+          "push_token"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "device": {
+              "token": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]",
+              "provider": "fcm",
+              "platform": "android"
+            }
+          },
+          {
+            "rowNumber": 3,
+            "distinctId": "u2",
+            "device": {
+              "token": "ExpoPushToken[yyyyyyyyyyyyyyyyyyyyyy]",
+              "provider": "FCM",
+              "platform": "android"
+            }
+          },
+          {
+            "rowNumber": 4,
+            "distinctId": "u3",
+            "device": {
+              "token": "ExpoPushToken[zzzz]",
+              "provider": "apns",
+              "platform": "ios"
+            }
+          },
+          {
+            "rowNumber": 5,
+            "distinctId": "u4",
+            "device": {
+              "token": "fcm-token",
+              "provider": "fcm",
+              "platform": "android"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": [],
+        "deviceFailures": [
+          {
+            "line": 2,
+            "reason": "device_token_invalid"
+          },
+          {
+            "line": 3,
+            "reason": "device_token_invalid"
+          },
+          {
+            "line": 4,
+            "reason": "device_token_invalid"
+          }
+        ]
+      }
+    },
+    {
+      "name": "other-token-under-expo",
+      "rules": [
+        "B5",
+        "B9"
+      ],
+      "about": "Under expo, a token that is not an Expo push token (an empty bracket is not one) is sent as it is and fails with device_token_invalid.",
+      "csv": "distinct_id,push_token\nu1,abcd1234\nu2,ExpoPushToken[]\nu3,ExponentPushToken[wwww]\n",
+      "push": {
+        "provider": "expo",
+        "platform": "ios"
+      },
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "push_token"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "device": {
+              "token": "abcd1234",
+              "provider": "expo",
+              "platform": "ios"
+            }
+          },
+          {
+            "rowNumber": 3,
+            "distinctId": "u2",
+            "device": {
+              "token": "ExpoPushToken[]",
+              "provider": "expo",
+              "platform": "ios"
+            }
+          },
+          {
+            "rowNumber": 4,
+            "distinctId": "u3",
+            "device": {
+              "token": "ExponentPushToken[wwww]",
+              "provider": "expo",
+              "platform": "ios"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": [],
+        "deviceFailures": [
+          {
+            "line": 2,
+            "reason": "device_token_invalid"
+          },
+          {
+            "line": 3,
+            "reason": "device_token_invalid"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fcm-apns-and-expo-in-one-file",
+      "rules": [
+        "B5",
+        "B9"
+      ],
+      "about": "FCM Android, APNs iOS and Expo devices in one file, one of them an Expo push token without a push service.",
+      "csv": "distinct_id,push_provider,push_platform,push_token,apns_bundle_id,apns_environment\nu1,fcm,android,fcm-token,,\nu2,apns,,a1b2c3,com.example.app,production\nu3,expo,ios,ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx],,\nu4,,android,ExpoPushToken[yyyyyyyyyyyyyyyyyyyyyy],,\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "push_provider",
+          "push_platform",
+          "push_token",
+          "apns_bundle_id",
+          "apns_environment"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "device": {
+              "token": "fcm-token",
+              "provider": "fcm",
+              "platform": "android"
+            }
+          },
+          {
+            "rowNumber": 3,
+            "distinctId": "u2",
+            "device": {
+              "token": "a1b2c3",
+              "provider": "apns",
+              "platform": "ios",
+              "bundleId": "com.example.app",
+              "environment": "production"
+            }
+          },
+          {
+            "rowNumber": 4,
+            "distinctId": "u3",
+            "device": {
+              "token": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]",
+              "provider": "expo",
+              "platform": "ios"
+            }
+          },
+          {
+            "rowNumber": 5,
+            "distinctId": "u4",
+            "device": {
+              "token": "ExpoPushToken[yyyyyyyyyyyyyyyyyyyyyy]",
+              "provider": "expo",
+              "platform": "android"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": [],
+        "deviceFailures": []
+      }
+    },
+    {
+      "name": "expo-with-stray-apns-fields",
+      "rules": [
+        "B5",
+        "B9"
+      ],
+      "about": "An Expo row takes the file's APNs settings and its own APNs cells like any row, and they are sent; the import ignores a bundle id and environment on an Expo device, so the row does not fail, even for an environment there is none of.",
+      "csv": "distinct_id,push_provider,push_platform,push_token,apns_environment\nu1,expo,android,ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx],\nu2,expo,ios,ExpoPushToken[yyyyyyyyyyyyyyyyyyyyyy],staging\n",
+      "push": {
+        "provider": "apns",
+        "bundleId": "com.example.app",
+        "environment": "production"
+      },
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "push_provider",
+          "push_platform",
+          "push_token",
+          "apns_environment"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "device": {
+              "token": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]",
+              "provider": "expo",
+              "platform": "android",
+              "bundleId": "com.example.app",
+              "environment": "production"
+            }
+          },
+          {
+            "rowNumber": 3,
+            "distinctId": "u2",
+            "device": {
+              "token": "ExpoPushToken[yyyyyyyyyyyyyyyyyyyyyy]",
+              "provider": "expo",
+              "platform": "ios",
+              "bundleId": "com.example.app",
+              "environment": "staging"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": [],
+        "deviceFailures": []
+      }
+    },
+    {
+      "name": "expo-without-a-platform-column",
+      "rules": [
+        "B5",
+        "B9"
+      ],
+      "about": "An Expo device needs no platform: a file without a push_platform column sends its Expo devices without one, and they do not fail.",
+      "csv": "distinct_id,push_provider,push_token\nu1,expo,ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]\nu2,EXPO,ExpoPushToken[yyyyyyyyyyyyyyyyyyyyyy]\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "push_provider",
+          "push_token"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "device": {
+              "token": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]",
+              "provider": "expo"
+            }
+          },
+          {
+            "rowNumber": 3,
+            "distinctId": "u2",
+            "device": {
+              "token": "ExpoPushToken[yyyyyyyyyyyyyyyyyyyyyy]",
+              "provider": "EXPO"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": [],
+        "deviceFailures": []
+      }
+    },
+    {
+      "name": "expo-platform-cells",
+      "rules": [
+        "B5",
+        "B9"
+      ],
+      "about": "An Expo device's platform cell is sent when it holds one and left out when empty; a platform there is none of still fails the row (device_invalid).",
+      "csv": "distinct_id,push_provider,push_platform,push_token\nu1,expo,,ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]\nu2,expo,Android,ExpoPushToken[yyyyyyyyyyyyyyyyyyyyyy]\nu3,expo,web,ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "push_provider",
+          "push_platform",
+          "push_token"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "device": {
+              "token": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]",
+              "provider": "expo"
+            }
+          },
+          {
+            "rowNumber": 3,
+            "distinctId": "u2",
+            "device": {
+              "token": "ExpoPushToken[yyyyyyyyyyyyyyyyyyyyyy]",
+              "provider": "expo",
+              "platform": "Android"
+            }
+          },
+          {
+            "rowNumber": 4,
+            "distinctId": "u3",
+            "device": {
+              "token": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]",
+              "provider": "expo",
+              "platform": "web"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": [],
+        "deviceFailures": [
+          {
+            "line": 4,
+            "reason": "device_invalid"
+          }
+        ]
+      }
+    },
+    {
+      "name": "expo-whole-file-setting-without-a-platform",
+      "rules": [
+        "B5",
+        "B9"
+      ],
+      "about": "The whole file's push service expo with no platform sends every device without one, and none fails.",
+      "csv": "user_id,device_token\nu1,ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]\nu2,ExpoPushToken[yyyyyyyyyyyyyyyyyyyyyy]\n",
+      "push": {
+        "provider": "expo"
+      },
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "push_token"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "device": {
+              "token": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]",
+              "provider": "expo"
+            }
+          },
+          {
+            "rowNumber": 3,
+            "distinctId": "u2",
+            "device": {
+              "token": "ExpoPushToken[yyyyyyyyyyyyyyyyyyyyyy]",
+              "provider": "expo"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": [],
+        "deviceFailures": []
+      }
+    },
+    {
+      "name": "expo-token-inferred-without-a-platform",
+      "rules": [
+        "B5",
+        "B9"
+      ],
+      "about": "With no push service and no platform anywhere, an Expo push token is sent under expo without a platform and does not fail; another token fails for its missing push service.",
+      "csv": "distinct_id,push_token\nu1,ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]\nu2,ExpoPushToken[yyyyyyyyyyyyyyyyyyyyyy]\nu3,fcm-token\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "push_token"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "device": {
+              "token": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]",
+              "provider": "expo"
+            }
+          },
+          {
+            "rowNumber": 3,
+            "distinctId": "u2",
+            "device": {
+              "token": "ExpoPushToken[yyyyyyyyyyyyyyyyyyyyyy]",
+              "provider": "expo"
+            }
+          },
+          {
+            "rowNumber": 4,
+            "distinctId": "u3",
+            "device": {
+              "token": "fcm-token"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": [],
+        "deviceFailures": [
+          {
+            "line": 4,
+            "reason": "device_invalid"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fcm-with-and-expo-without-platforms",
+      "rules": [
+        "B5",
+        "B9"
+      ],
+      "about": "FCM rows give their platform and Expo rows leave it out, in one file: only an FCM row without a platform fails (device_invalid).",
+      "csv": "distinct_id,push_provider,push_platform,push_token\nu1,fcm,android,fcm-token-1\nu2,expo,,ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]\nu3,,,ExpoPushToken[yyyyyyyyyyyyyyyyyyyyyy]\nu4,fcm,,fcm-token-2\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "push_provider",
+          "push_platform",
+          "push_token"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "device": {
+              "token": "fcm-token-1",
+              "provider": "fcm",
+              "platform": "android"
+            }
+          },
+          {
+            "rowNumber": 3,
+            "distinctId": "u2",
+            "device": {
+              "token": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]",
+              "provider": "expo"
+            }
+          },
+          {
+            "rowNumber": 4,
+            "distinctId": "u3",
+            "device": {
+              "token": "ExpoPushToken[yyyyyyyyyyyyyyyyyyyyyy]",
+              "provider": "expo"
+            }
+          },
+          {
+            "rowNumber": 5,
+            "distinctId": "u4",
+            "device": {
+              "token": "fcm-token-2",
+              "provider": "fcm"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": [],
+        "deviceFailures": [
+          {
+            "line": 5,
+            "reason": "device_invalid"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fcm-without-a-platform",
+      "rules": [
+        "B5",
+        "B9"
+      ],
+      "about": "The whole file's push service fcm with no platform: an FCM row without a platform cell fails (device_invalid); one with a platform cell does not.",
+      "csv": "distinct_id,push_platform,push_token\nu1,,fcm-token-1\nu2,ios,fcm-token-2\n",
+      "push": {
+        "provider": "fcm"
+      },
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "push_platform",
+          "push_token"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "device": {
+              "token": "fcm-token-1",
+              "provider": "fcm"
+            }
+          },
+          {
+            "rowNumber": 3,
+            "distinctId": "u2",
+            "device": {
+              "token": "fcm-token-2",
+              "provider": "fcm",
+              "platform": "ios"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": [],
+        "deviceFailures": [
+          {
+            "line": 2,
+            "reason": "device_invalid"
+          }
+        ]
+      }
+    },
+    {
+      "name": "push-values-there-are-none-of",
+      "rules": [
+        "B5",
+        "B9"
+      ],
+      "about": "A push service or platform there is none of, or an APNs device on android, fails its row (device_invalid) before its token is looked at.",
+      "csv": "distinct_id,push_provider,push_platform,push_token,apns_bundle_id,apns_environment\nu1,onesignal,ios,token-1,,\nu2,fcm,windows,token-2,,\nu3,apns,android,a1b2c3,com.example.app,production\n",
+      "expect": {
+        "columns": [
+          "distinct_id",
+          "push_provider",
+          "push_platform",
+          "push_token",
+          "apns_bundle_id",
+          "apns_environment"
+        ],
+        "rows": [
+          {
+            "rowNumber": 2,
+            "distinctId": "u1",
+            "device": {
+              "token": "token-1",
+              "provider": "onesignal",
+              "platform": "ios"
+            }
+          },
+          {
+            "rowNumber": 3,
+            "distinctId": "u2",
+            "device": {
+              "token": "token-2",
+              "provider": "fcm",
+              "platform": "windows"
+            }
+          },
+          {
+            "rowNumber": 4,
+            "distinctId": "u3",
+            "device": {
+              "token": "a1b2c3",
+              "provider": "apns",
+              "platform": "android",
+              "bundleId": "com.example.app",
+              "environment": "production"
+            }
+          }
+        ],
+        "leftOut": [],
+        "misfits": [],
+        "deviceFailures": [
+          {
+            "line": 2,
+            "reason": "device_invalid"
+          },
+          {
+            "line": 3,
+            "reason": "device_invalid"
+          },
+          {
+            "line": 4,
+            "reason": "device_invalid"
+          }
+        ]
+      }
+    }
+  ]
+}

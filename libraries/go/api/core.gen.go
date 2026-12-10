@@ -2188,6 +2188,12 @@ const (
 	CreatePaymentProviderHistoryImportBodyEnvironmentTest       CreatePaymentProviderHistoryImportBodyEnvironment = "test"
 )
 
+// Defines values for CreatePersonImportBodyMode.
+const (
+	CreatePersonImportBodyModeFill      CreatePersonImportBodyMode = "fill"
+	CreatePersonImportBodyModeOverwrite CreatePersonImportBodyMode = "overwrite"
+)
+
 // Defines values for CreatePushNotificationBodyJsonEncodingPriority.
 const (
 	CreatePushNotificationBodyJsonEncodingPriorityDefault CreatePushNotificationBodyJsonEncodingPriority = "default"
@@ -2998,6 +3004,30 @@ const (
 	PersonGrantJsonEncodingStatusRevoked PersonGrantJsonEncodingStatus = "revoked"
 )
 
+// Defines values for PersonImportMode.
+const (
+	PersonImportModeFill      PersonImportMode = "fill"
+	PersonImportModeOverwrite PersonImportMode = "overwrite"
+)
+
+// Defines values for PersonImportStatus.
+const (
+	PersonImportStatusCanceled  PersonImportStatus = "canceled"
+	PersonImportStatusCompleted PersonImportStatus = "completed"
+	PersonImportStatusFailed    PersonImportStatus = "failed"
+	PersonImportStatusRunning   PersonImportStatus = "running"
+	PersonImportStatusUploading PersonImportStatus = "uploading"
+)
+
+// Defines values for PersonImportReportRowOutcome.
+const (
+	PersonImportReportRowOutcomeCreated   PersonImportReportRowOutcome = "created"
+	PersonImportReportRowOutcomeFailed    PersonImportReportRowOutcome = "failed"
+	PersonImportReportRowOutcomePending   PersonImportReportRowOutcome = "pending"
+	PersonImportReportRowOutcomeUnchanged PersonImportReportRowOutcome = "unchanged"
+	PersonImportReportRowOutcomeUpdated   PersonImportReportRowOutcome = "updated"
+)
+
 // Defines values for PersonPurchaseJsonEncodingEnvironment.
 const (
 	PersonPurchaseJsonEncodingEnvironmentProduction PersonPurchaseJsonEncodingEnvironment = "production"
@@ -3070,6 +3100,7 @@ const (
 // Defines values for PushNotificationProviderType.
 const (
 	PushNotificationProviderTypeApns PushNotificationProviderType = "apns"
+	PushNotificationProviderTypeExpo PushNotificationProviderType = "expo"
 	PushNotificationProviderTypeFcm  PushNotificationProviderType = "fcm"
 )
 
@@ -3118,6 +3149,7 @@ const (
 // Defines values for RegisterDeviceBodyJsonEncodingProvider.
 const (
 	RegisterDeviceBodyJsonEncodingProviderApns RegisterDeviceBodyJsonEncodingProvider = "apns"
+	RegisterDeviceBodyJsonEncodingProviderExpo RegisterDeviceBodyJsonEncodingProvider = "expo"
 	RegisterDeviceBodyJsonEncodingProviderFcm  RegisterDeviceBodyJsonEncodingProvider = "fcm"
 )
 
@@ -3742,6 +3774,21 @@ const (
 	PaywallsListBuildsParamsIsWithdrawnTrue  PaywallsListBuildsParamsIsWithdrawn = "true"
 )
 
+// Defines values for PersonImportsListRowsParamsOutcome.
+const (
+	PersonImportsListRowsParamsOutcomeCreated   PersonImportsListRowsParamsOutcome = "created"
+	PersonImportsListRowsParamsOutcomeFailed    PersonImportsListRowsParamsOutcome = "failed"
+	PersonImportsListRowsParamsOutcomePending   PersonImportsListRowsParamsOutcome = "pending"
+	PersonImportsListRowsParamsOutcomeUnchanged PersonImportsListRowsParamsOutcome = "unchanged"
+	PersonImportsListRowsParamsOutcomeUpdated   PersonImportsListRowsParamsOutcome = "updated"
+)
+
+// Defines values for PersonImportsListRowsParamsHasWarning.
+const (
+	PersonImportsListRowsParamsHasWarningFalse PersonImportsListRowsParamsHasWarning = "false"
+	PersonImportsListRowsParamsHasWarningTrue  PersonImportsListRowsParamsHasWarning = "true"
+)
+
 // Defines values for SdkDevelopmentPurchaseParamsXDistinctIdEncoding.
 const (
 	SdkDevelopmentPurchaseParamsXDistinctIdEncodingPercent SdkDevelopmentPurchaseParamsXDistinctIdEncoding = "percent"
@@ -4173,7 +4220,7 @@ type AcceptedPushNotificationJsonEncoding struct {
 	// Id The push notification's id, `push_send_...`.
 	Id string `json:"id"`
 
-	// Status Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device.
+	// Status Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
 	Status PushNotificationStatus `json:"status"`
 
 	// UnresolvedDistinctIds The requested distinct ids that named no person; nothing was sent for them.
@@ -5678,6 +5725,15 @@ type AddAnalyticsCohortPeopleResultJsonEncoding struct {
 
 	// Unresolved The identifiers no current person of the project has, as they were sent.
 	Unresolved []string `json:"unresolved"`
+}
+
+// AddPersonImportRowsBody Rows of the file, and how far the upload got.
+type AddPersonImportRowsBody struct {
+	// Rows Up to 1,000 rows, each at most 16 KiB of JSON. A row for a line the import holds already is kept as it was.
+	Rows []PersonImportRow `json:"rows"`
+
+	// ThroughRow The last line of the file this request covers: every line up to it was sent, now or before, or deliberately left out. No row may be past it. At most 2,147,483,647.
+	ThroughRow int `json:"throughRow"`
 }
 
 // AddStoreImportIdentifiersBody Purchases to add to an App Store or Google Play import.
@@ -9972,6 +10028,12 @@ type ConcludeExperimentBodyJsonEncoding struct {
 	WinningVariantId *string `json:"winningVariantId"`
 }
 
+// ConcludePersonImportBody The number of rows sent.
+type ConcludePersonImportBody struct {
+	// RowCount How many rows you sent in all. The import runs only once it holds exactly these, so a partial upload is never applied as if it were whole.
+	RowCount int `json:"rowCount"`
+}
+
 // ConflictErrorJsonEncoding defines model for ConflictErrorJsonEncoding.
 type ConflictErrorJsonEncoding struct {
 	// Error The error: `type` is `conflict`, and `code` says why. Codes name the state, such as `product_slug_taken` or `experiment_already_running`.
@@ -10539,6 +10601,24 @@ type CreatePersonGrantBodyJsonEncoding struct {
 	PerkId string `json:"perkId"`
 }
 
+// CreatePersonImportBody How the import writes, and the file its rows come from.
+type CreatePersonImportBody struct {
+	// FileFingerprint `v1:<size in bytes>:<sha256 hex>`, the hash covering the file's first `min(size, 1 MiB)` bytes followed by its last `min(size, 1 MiB)` bytes, so an interrupted upload can tell it continues the same file.
+	FileFingerprint *string `json:"fileFingerprint"`
+
+	// FileName The name of the file the rows come from, at most 255 characters.
+	FileName *string `json:"fileName"`
+
+	// MappingFingerprint Any value of yours, at most 128 characters, that identifies how the file's columns map to the row's fields. Voidhash keeps it with the import and returns it, so a client continuing an upload can tell whether the mapping changed.
+	MappingFingerprint *string `json:"mappingFingerprint"`
+
+	// Mode `fill` (the default) writes only what a person lacks; `overwrite` replaces older values with the file's.
+	Mode *CreatePersonImportBodyMode `json:"mode"`
+}
+
+// CreatePersonImportBodyMode `fill` (the default) writes only what a person lacks; `overwrite` replaces older values with the file's.
+type CreatePersonImportBodyMode string
+
 // CreateProductBodyJsonEncoding defines model for CreateProductBodyJsonEncoding.
 type CreateProductBodyJsonEncoding struct {
 	// BillingPeriod How often a subscription renews.
@@ -10652,7 +10732,7 @@ type CreatePushNotificationBodyJsonEncoding struct {
 	// Title The notification's title.
 	Title string `json:"title"`
 
-	// TtlSeconds How many seconds the Apple Push Notification service keeps trying to deliver it to a device registered with APNs. FCM uses the configuration's `androidTtl` instead.
+	// TtlSeconds How many seconds the push service keeps trying to deliver it to a device registered with APNs or Expo. FCM uses the configuration's `androidTtl` instead.
 	TtlSeconds *int `json:"ttlSeconds"`
 }
 
@@ -10661,7 +10741,7 @@ type CreatePushNotificationBodyJsonEncodingPriority string
 
 // CreatePushNotificationConfigurationBodyJsonEncoding defines model for CreatePushNotificationConfigurationBodyJsonEncoding.
 type CreatePushNotificationConfigurationBodyJsonEncoding struct {
-	// Type The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service.
+	// Type The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service, `expo` for Expo's push service.
 	Type PushNotificationProviderType `json:"type"`
 }
 
@@ -13914,6 +13994,155 @@ type PersonGrantJsonEncodingGrantedByType string
 // PersonGrantJsonEncodingStatus `active` while it gives access, `expired` after `expiresAt`, `revoked` once revoked.
 type PersonGrantJsonEncodingStatus string
 
+// PersonImport An import of people into a project from a file of yours.
+type PersonImport struct {
+	// CompletedAt When the import completed, failed or was canceled, as an ISO 8601 timestamp; null while it is open.
+	CompletedAt *string `json:"completedAt"`
+
+	// ConcludedAt When the upload was concluded, as an ISO 8601 timestamp; null while uploading.
+	ConcludedAt *string `json:"concludedAt"`
+
+	// Counts The import's rows, by what became of them. Rows not yet applied are in none.
+	Counts PersonImportCounts `json:"counts"`
+
+	// FileFingerprint How a client recognizes the same file when it continues an upload: `v1:<size in bytes>:<sha256 hex>` of the file's first and last MiB.
+	FileFingerprint *string `json:"fileFingerprint"`
+
+	// FileName The name of the file the rows come from, as given when the import started.
+	FileName *string `json:"fileName"`
+
+	// Id The import's id, `person_import_...`.
+	Id string `json:"id"`
+
+	// LastError Why the import failed, or the latest trouble while it runs and retries on its own; null without one.
+	LastError *string `json:"lastError"`
+
+	// MappingFingerprint How a client recognizes the same mapping of the file's columns when it continues an upload, as the client gave it when the import started; null without one.
+	MappingFingerprint *string `json:"mappingFingerprint"`
+
+	// Mode `fill` writes only what a person lacks: their traits, email and name are never replaced. `overwrite` replaces older values with the file's, and loses to anything written after the import was started.
+	Mode PersonImportMode `json:"mode"`
+
+	// ProjectId The project the people are imported into.
+	ProjectId string `json:"projectId"`
+
+	// RequestedAt When the import was started, as an ISO 8601 timestamp.
+	RequestedAt string `json:"requestedAt"`
+
+	// Status `uploading` while it takes rows, `running` once concluded until every row is applied, then `completed`; `failed` when Voidhash could not write some rows or kept failing (see `lastError`; retry it), or `canceled`.
+	Status PersonImportStatus `json:"status"`
+
+	// UploadedThroughRow Every line of the file up to this one was sent or deliberately left out; an interrupted upload continues with the line after it.
+	UploadedThroughRow int `json:"uploadedThroughRow"`
+}
+
+// PersonImportMode `fill` writes only what a person lacks: their traits, email and name are never replaced. `overwrite` replaces older values with the file's, and loses to anything written after the import was started.
+type PersonImportMode string
+
+// PersonImportStatus `uploading` while it takes rows, `running` once concluded until every row is applied, then `completed`; `failed` when Voidhash could not write some rows or kept failing (see `lastError`; retry it), or `canceled`.
+type PersonImportStatus string
+
+// PersonImportCounts The import's rows, by what became of them. Rows not yet applied are in none.
+type PersonImportCounts struct {
+	// Created Rows that created a person.
+	Created int `json:"created"`
+
+	// Failed Rows that failed; the report says why.
+	Failed int `json:"failed"`
+
+	// Rows Rows the import holds.
+	Rows int `json:"rows"`
+
+	// Unchanged Rows whose person already had it all.
+	Unchanged int `json:"unchanged"`
+
+	// Updated Rows that changed a person.
+	Updated int `json:"updated"`
+
+	// Warnings Rows that applied but left a part out; the report says which.
+	Warnings int `json:"warnings"`
+}
+
+// PersonImportDevice A push device to link to the person. A token another person owns stays theirs, and one the push service reported dead is not brought back; either applies the row's other fields with a warning. A token delivers only through your own push credentials: an FCM token to the Firebase project it was made for, an APNs token to its app and environment, an Expo push token to the Expo project it was made for.
+type PersonImportDevice struct {
+	// BundleId The bundle id of the app the token belongs to. Required with `apns`, ignored with `expo`.
+	BundleId *string `json:"bundleId"`
+
+	// Environment The APNs environment the token belongs to: `production`, or `sandbox` for development builds. Required with `apns`, ignored by FCM and Expo.
+	Environment *string `json:"environment"`
+
+	// Platform The device's platform: `ios` or `android`. Required with `apns`, which is `ios`, and `fcm`; an `expo` device may leave it out, and is then stored without one.
+	Platform *string `json:"platform"`
+
+	// Provider The push service that delivers to the device: `apns`, `fcm` or `expo`. An Expo push token (`ExponentPushToken[…]` or `ExpoPushToken[…]`) goes under `expo`, and only an Expo push token does: a row that mixes them fails with `device_token_invalid`.
+	Provider *string `json:"provider"`
+
+	// Token The device's push token as your app received it: an FCM registration token, the APNs device token as hex, or an Expo push token. 1 to 1,024 characters without spaces.
+	Token *string `json:"token"`
+}
+
+// PersonImportReportRow A row of the file and what became of it.
+type PersonImportReportRow struct {
+	// DistinctId The row's distinct id, trimmed.
+	DistinctId string `json:"distinctId"`
+
+	// Message The reason in words, every warning the row carries when it has several; it never quotes the row's email, trait values or push token.
+	Message *string `json:"message"`
+
+	// Outcome `pending` until the row is applied; then `created`, `updated` or `unchanged` for what it did to its person, or `failed`.
+	Outcome PersonImportReportRowOutcome `json:"outcome"`
+
+	// Reason Why it failed, or the warning it carries, as a stable code; null otherwise. A row fails with `distinct_id_required`, `distinct_id_too_long`, `distinct_id_anonymous`, `email_invalid`, `name_too_long`, `signed_up_at_invalid`, `trait_name_invalid`, `trait_name_reserved`, `trait_value_invalid`, `too_many_traits`, `device_invalid`, `device_token_invalid`, `device_apns_fields_required`, `stripe_customer_id_invalid`, `invalid_characters` (the row holds a NUL character, so it was not kept) or `apply_failed`. A row that applied without its device or its Stripe customer carries `device_owned_by_another_person`, `device_no_longer_valid`, `push_not_enabled` or `stripe_customer_bound_elsewhere`.
+	Reason *string `json:"reason"`
+
+	// RowNumber The line of the file.
+	RowNumber int `json:"rowNumber"`
+}
+
+// PersonImportReportRowOutcome `pending` until the row is applied; then `created`, `updated` or `unchanged` for what it did to its person, or `failed`.
+type PersonImportReportRowOutcome string
+
+// PersonImportRow One line of your file of people. A row whose values break the rules fails alone, with a reason in the import's report.
+type PersonImportRow struct {
+	// Device A push device to link to the person. A token another person owns stays theirs, and one the push service reported dead is not brought back; either applies the row's other fields with a warning. A token delivers only through your own push credentials: an FCM token to the Firebase project it was made for, an APNs token to its app and environment, an Expo push token to the Expo project it was made for.
+	Device *PersonImportDevice `json:"device,omitempty"`
+
+	// DistinctId Your id for the person, as your app identifies them to the SDK: 1 to 255 characters, not an anonymous id.
+	DistinctId string `json:"distinctId"`
+
+	// Email Their email address, at most 255 characters. Left out when empty.
+	Email *string `json:"email"`
+
+	// Name Their name, at most 255 characters. Left out when empty.
+	Name *string `json:"name"`
+
+	// RowNumber The line of the file the row came from, the header being line 1, at most 2,147,483,647. Unique within an import: a row sent again for the same line changes nothing.
+	RowNumber int `json:"rowNumber"`
+
+	// SignedUpAt When they signed up, as an ISO 8601 date (midnight UTC) or date-time; not in the future, not before 1990. A time without an offset is UTC.
+	SignedUpAt *string `json:"signedUpAt"`
+
+	// StripeCustomerId The id of their Stripe customer (`cus_…`), so purchases Stripe reports for that customer are theirs. A customer that belongs to another person stays theirs, with a warning; one Voidhash only knew from Stripe so far is merged into this person, with its purchases and access.
+	StripeCustomerId *string `json:"stripeCustomerId"`
+
+	// Traits Traits to set, at most 100: names of 1 to 100 characters, not starting with `$`, and values that are text of at most 1,000 characters, finite numbers or booleans.
+	Traits *map[string]PersonImportRow_Traits_AdditionalProperties `json:"traits"`
+}
+
+// PersonImportRowTraits0 defines model for .
+type PersonImportRowTraits0 = string
+
+// PersonImportRowTraits1 defines model for .
+type PersonImportRowTraits1 = float32
+
+// PersonImportRowTraits2 defines model for .
+type PersonImportRowTraits2 = bool
+
+// PersonImportRow_Traits_AdditionalProperties defines model for PersonImportRow.traits.AdditionalProperties.
+type PersonImportRow_Traits_AdditionalProperties struct {
+	union json.RawMessage
+}
+
 // PersonJsonEncoding defines model for PersonJsonEncoding.
 type PersonJsonEncoding struct {
 	// CreatedAt When the person was first recorded, as an ISO 8601 timestamp.
@@ -14365,7 +14594,7 @@ type PublishedComponentVersionStatus string
 
 // PushNotificationConfigurationJsonEncoding defines model for PushNotificationConfigurationJsonEncoding.
 type PushNotificationConfigurationJsonEncoding struct {
-	// Configuration The non-secret settings. FCM: `projectId`, `androidPriority`, `androidTtl`, `apnsPriority` and `hasServiceAccountJson`. APNs: `teamId`, `keyId`, `bundleId`, `environment` (`production` or `sandbox`) and `hasPrivateKey`.
+	// Configuration The non-secret settings. FCM: `projectId`, `androidPriority`, `androidTtl`, `apnsPriority` and `hasServiceAccountJson`. APNs: `teamId`, `keyId`, `bundleId`, `environment` (`production` or `sandbox`) and `hasPrivateKey`. Expo: `hasAccessToken`.
 	Configuration map[string]interface{} `json:"configuration"`
 
 	// CreatedAt When the configuration was added, as an ISO 8601 timestamp.
@@ -14377,7 +14606,7 @@ type PushNotificationConfigurationJsonEncoding struct {
 	// IsEnabled Whether push notifications are sent through this service.
 	IsEnabled bool `json:"isEnabled"`
 
-	// Key What the credentials are for: the Firebase project id for FCM, the app's bundle id for APNs; null until first enabled.
+	// Key What the credentials are for: the Firebase project id for FCM, the app's bundle id for APNs, `expo` for Expo; null until first enabled.
 	Key *string `json:"key"`
 
 	// Name The configuration's display name, the push service's name by default.
@@ -14386,7 +14615,7 @@ type PushNotificationConfigurationJsonEncoding struct {
 	// ProjectId The project the configuration belongs to.
 	ProjectId string `json:"projectId"`
 
-	// Type The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service.
+	// Type The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service, `expo` for Expo's push service.
 	Type PushNotificationProviderType `json:"type"`
 
 	// UpdatedAt When the configuration last changed, as an ISO 8601 timestamp.
@@ -14407,7 +14636,7 @@ type PushNotificationDeliveryJsonEncoding struct {
 	// Id The delivery's id, `push_del_...`.
 	Id string `json:"id"`
 
-	// LastError Why the last failed attempt failed, such as `PushUnregisteredError` or `PushTransientError`; null without one.
+	// LastError Why the last failed attempt failed, such as `PushUnregisteredError` or `PushTransientError`, or `payload too large`; null without one. A delivery failed by Expo's receipt has `Expo receipt: ` and Expo's error code, such as `Expo receipt: DeviceNotRegistered`.
 	LastError *string `json:"lastError"`
 
 	// MaxAttempts How many attempts are made before the delivery is `exhausted`.
@@ -14419,22 +14648,22 @@ type PushNotificationDeliveryJsonEncoding struct {
 	// PersonId The person the device belongs to.
 	PersonId string `json:"personId"`
 
-	// Provider The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service.
+	// Provider The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service, `expo` for Expo's push service.
 	Provider PushNotificationProviderType `json:"provider"`
 
 	// ProviderMessageId The push service's id for the message; null until it is delivered.
 	ProviderMessageId *string `json:"providerMessageId"`
 
-	// Status Where the delivery to one device stands: `pending` before its first attempt, `in_progress` during one, `succeeded`, `failed` (retried later unless the push service refused it for good, such as for an unregistered device), or `exhausted` when its retries ran out or the message was too large.
+	// Status Where the delivery to one device stands: `pending` before its first attempt, `in_progress` during one, `succeeded` when the push service accepted it, `failed` (retried later unless the push service refused it for good, such as for an unregistered device), or `exhausted` when its retries ran out or the push service refused the message as too large. A `succeeded` delivery to a device registered with Expo becomes `failed` when Expo's receipt, read about 15 minutes after Expo accepted it and again at about an hour if Expo had none yet, reports an error; it is not sent again. A message too large is therefore `exhausted` when Expo refuses it at once, but `failed` when Expo's receipt reports it.
 	Status PushNotificationDeliveryStatus `json:"status"`
 }
 
-// PushNotificationDeliveryStatus Where the delivery to one device stands: `pending` before its first attempt, `in_progress` during one, `succeeded`, `failed` (retried later unless the push service refused it for good, such as for an unregistered device), or `exhausted` when its retries ran out or the message was too large.
+// PushNotificationDeliveryStatus Where the delivery to one device stands: `pending` before its first attempt, `in_progress` during one, `succeeded` when the push service accepted it, `failed` (retried later unless the push service refused it for good, such as for an unregistered device), or `exhausted` when its retries ran out or the push service refused the message as too large. A `succeeded` delivery to a device registered with Expo becomes `failed` when Expo's receipt, read about 15 minutes after Expo accepted it and again at about an hour if Expo had none yet, reports an error; it is not sent again. A message too large is therefore `exhausted` when Expo refuses it at once, but `failed` when Expo's receipt reports it.
 type PushNotificationDeliveryStatus string
 
 // PushNotificationJsonEncoding defines model for PushNotificationJsonEncoding.
 type PushNotificationJsonEncoding struct {
-	// CompletedAt When every delivery settled, as an ISO 8601 timestamp; null while deliveries continue.
+	// CompletedAt When every delivery settled, as an ISO 8601 timestamp; null while deliveries continue. When an Expo receipt later fails a delivery, it moves to that time.
 	CompletedAt *string `json:"completedAt"`
 
 	// CreatedAt When the push notification was sent, as an ISO 8601 timestamp.
@@ -14443,7 +14672,7 @@ type PushNotificationJsonEncoding struct {
 	// DeviceCount How many devices it goes to: the recipients' devices of an enabled push service, each counted once.
 	DeviceCount int `json:"deviceCount"`
 
-	// FailedCount Devices it could not be delivered to, after any retries.
+	// FailedCount Devices it could not be delivered to, after any retries, including Expo deliveries whose receipt reported an error.
 	FailedCount int `json:"failedCount"`
 
 	// Id The push notification's id, `push_send_...`.
@@ -14467,20 +14696,20 @@ type PushNotificationJsonEncoding struct {
 	// SkippedCount Devices left out because the project has not enabled their push service.
 	SkippedCount int `json:"skippedCount"`
 
-	// Status Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device.
+	// Status Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
 	Status PushNotificationStatus `json:"status"`
 
-	// SucceededCount Devices it was delivered to.
+	// SucceededCount Devices it was delivered to: the push service accepted it. For a device registered with Expo, Expo's receipt, read about 15 minutes later and again at about an hour, can still turn a delivery to `failed`, so this count can go down and `failedCount` up after `completedAt`.
 	SucceededCount int `json:"succeededCount"`
 
 	// UnresolvedDistinctIds The requested distinct ids that named no person; nothing was sent for them.
 	UnresolvedDistinctIds []string `json:"unresolvedDistinctIds"`
 }
 
-// PushNotificationProviderType The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service.
+// PushNotificationProviderType The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service, `expo` for Expo's push service.
 type PushNotificationProviderType string
 
-// PushNotificationStatus Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device.
+// PushNotificationStatus Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
 type PushNotificationStatus string
 
 // PutFeatureFlagEnvironmentBodyJsonEncoding defines model for PutFeatureFlagEnvironmentBodyJsonEncoding.
@@ -14691,32 +14920,32 @@ type RefundPaymentSourceTransactionBody struct {
 
 // RegisterDeviceBodyJsonEncoding defines model for RegisterDeviceBodyJsonEncoding.
 type RegisterDeviceBodyJsonEncoding struct {
-	// BundleId The app's bundle id, which APNs delivers to; required with `apns`.
+	// BundleId The app's bundle id, which APNs delivers to; required with `apns`, ignored with `expo`.
 	BundleId *string `json:"bundleId"`
 
-	// Environment The APNs environment the token belongs to: `sandbox` for development builds, `production` otherwise. Required with `apns`, ignored by FCM.
+	// Environment The APNs environment the token belongs to: `sandbox` for development builds, `production` otherwise. Required with `apns`, ignored by FCM and Expo.
 	Environment *RegisterDeviceBodyJsonEncodingEnvironment `json:"environment"`
 
-	// Platform The device's platform.
-	Platform RegisterDeviceBodyJsonEncodingPlatform `json:"platform"`
+	// Platform The device's platform. Required with `apns` and `fcm`. An `expo` device may leave it out and is then stored without one; registering the same Expo push token again without it keeps the platform it has.
+	Platform *RegisterDeviceBodyJsonEncodingPlatform `json:"platform"`
 
-	// PlatformToken The device's push credential: an FCM registration token, or the APNs device token as hex.
+	// PlatformToken The device's push credential: an FCM registration token, the APNs device token as hex, or an Expo push token (`ExponentPushToken[...]` or `ExpoPushToken[...]`). An Expo push token is accepted only with `expo`, and `expo` accepts only an Expo push token.
 	PlatformToken string `json:"platformToken"`
 
 	// PreviousPushDeviceTokenId The device-token id an earlier install of the app registered, which is removed now that it is replaced.
 	PreviousPushDeviceTokenId *string `json:"previousPushDeviceTokenId"`
 
-	// Provider The push service that delivers to the device: `fcm` (Firebase) or `apns` (Apple).
+	// Provider The push service that delivers to the device: `fcm` (Firebase), `apns` (Apple) or `expo` (Expo's push service).
 	Provider RegisterDeviceBodyJsonEncodingProvider `json:"provider"`
 }
 
-// RegisterDeviceBodyJsonEncodingEnvironment The APNs environment the token belongs to: `sandbox` for development builds, `production` otherwise. Required with `apns`, ignored by FCM.
+// RegisterDeviceBodyJsonEncodingEnvironment The APNs environment the token belongs to: `sandbox` for development builds, `production` otherwise. Required with `apns`, ignored by FCM and Expo.
 type RegisterDeviceBodyJsonEncodingEnvironment string
 
-// RegisterDeviceBodyJsonEncodingPlatform The device's platform.
+// RegisterDeviceBodyJsonEncodingPlatform The device's platform. Required with `apns` and `fcm`. An `expo` device may leave it out and is then stored without one; registering the same Expo push token again without it keeps the platform it has.
 type RegisterDeviceBodyJsonEncodingPlatform string
 
-// RegisterDeviceBodyJsonEncodingProvider The push service that delivers to the device: `fcm` (Firebase) or `apns` (Apple).
+// RegisterDeviceBodyJsonEncodingProvider The push service that delivers to the device: `fcm` (Firebase), `apns` (Apple) or `expo` (Expo's push service).
 type RegisterDeviceBodyJsonEncodingProvider string
 
 // RegisterDeviceResponseJsonEncoding defines model for RegisterDeviceResponseJsonEncoding.
@@ -16765,7 +16994,7 @@ type UpdatePublishedComponentVersionBodyJsonEncoding struct {
 
 // UpdatePushNotificationConfigurationBodyJsonEncoding defines model for UpdatePushNotificationConfigurationBodyJsonEncoding.
 type UpdatePushNotificationConfigurationBodyJsonEncoding struct {
-	// Configuration Settings to change; fields left out, credentials included, keep their stored values. FCM takes `projectId`, `serviceAccountJson` (the service account key file's contents), `androidPriority` (`high` or `normal`), `androidTtl` (such as `2419200s`) and `apnsPriority` (`5` or `10`); APNs takes `teamId`, `keyId`, `privateKeyContent` (the `.p8` key), `bundleId` and `environment` (`production` or `sandbox`).
+	// Configuration Settings to change; fields left out, credentials included, keep their stored values. FCM takes `projectId`, `serviceAccountJson` (the service account key file's contents), `androidPriority` (`high` or `normal`), `androidTtl` (such as `2419200s`) and `apnsPriority` (`5` or `10`); APNs takes `teamId`, `keyId`, `privateKeyContent` (the `.p8` key), `bundleId` and `environment` (`production` or `sandbox`); Expo takes `accessToken`, needed only when the Expo project requires an access token to send, and `null` removes a stored one.
 	Configuration *map[string]interface{} `json:"configuration"`
 
 	// IsEnabled Whether push notifications are sent through this service. Enabling validates the settings and credentials.
@@ -18056,6 +18285,36 @@ type PerksListParams struct {
 	Slug *string `form:"slug,omitempty" json:"slug,omitempty"`
 }
 
+// PersonImportsListParams defines parameters for PersonImportsList.
+type PersonImportsListParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// PersonImportsListRowsParams defines parameters for PersonImportsListRows.
+type PersonImportsListRowsParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Outcome Only the rows with this outcome; all of them when left out.
+	Outcome *PersonImportsListRowsParamsOutcome `form:"outcome,omitempty" json:"outcome,omitempty"`
+
+	// HasWarning `true` for only the rows that applied with a warning, `false` for only those without one.
+	HasWarning *PersonImportsListRowsParamsHasWarning `form:"hasWarning,omitempty" json:"hasWarning,omitempty"`
+}
+
+// PersonImportsListRowsParamsOutcome defines parameters for PersonImportsListRows.
+type PersonImportsListRowsParamsOutcome string
+
+// PersonImportsListRowsParamsHasWarning defines parameters for PersonImportsListRows.
+type PersonImportsListRowsParamsHasWarning string
+
 // PersonsListParams defines parameters for PersonsList.
 type PersonsListParams struct {
 	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
@@ -18145,7 +18404,7 @@ type PushNotificationConfigurationsListParams struct {
 	// Limit How many items to return, from 1 to 100. Defaults to 50.
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 
-	// Type Only configurations for this push service: `fcm` or `apns`.
+	// Type Only configurations for this push service: `fcm`, `apns` or `expo`.
 	Type *PushNotificationProviderType `form:"type,omitempty" json:"type,omitempty"`
 }
 
@@ -19619,6 +19878,15 @@ type PerksCreateJSONRequestBody = CreatePerkBodyJsonEncoding
 
 // PerksUpdateJSONRequestBody defines body for PerksUpdate for application/json ContentType.
 type PerksUpdateJSONRequestBody = UpdatePerkBodyJsonEncoding
+
+// PersonImportsCreateJSONRequestBody defines body for PersonImportsCreate for application/json ContentType.
+type PersonImportsCreateJSONRequestBody = CreatePersonImportBody
+
+// PersonImportsConcludeJSONRequestBody defines body for PersonImportsConclude for application/json ContentType.
+type PersonImportsConcludeJSONRequestBody = ConcludePersonImportBody
+
+// PersonImportsAddRowsJSONRequestBody defines body for PersonImportsAddRows for application/json ContentType.
+type PersonImportsAddRowsJSONRequestBody = AddPersonImportRowsBody
 
 // PersonsCreateJSONRequestBody defines body for PersonsCreate for application/json ContentType.
 type PersonsCreateJSONRequestBody = CreatePersonBodyJsonEncoding
@@ -23622,6 +23890,94 @@ func (t *PersonAttributeValues_AdditionalProperties) UnmarshalJSON(b []byte) err
 	return err
 }
 
+// AsPersonImportRowTraits0 returns the union data inside the PersonImportRow_Traits_AdditionalProperties as a PersonImportRowTraits0
+func (t PersonImportRow_Traits_AdditionalProperties) AsPersonImportRowTraits0() (PersonImportRowTraits0, error) {
+	var body PersonImportRowTraits0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPersonImportRowTraits0 overwrites any union data inside the PersonImportRow_Traits_AdditionalProperties as the provided PersonImportRowTraits0
+func (t *PersonImportRow_Traits_AdditionalProperties) FromPersonImportRowTraits0(v PersonImportRowTraits0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePersonImportRowTraits0 performs a merge with any union data inside the PersonImportRow_Traits_AdditionalProperties, using the provided PersonImportRowTraits0
+func (t *PersonImportRow_Traits_AdditionalProperties) MergePersonImportRowTraits0(v PersonImportRowTraits0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsPersonImportRowTraits1 returns the union data inside the PersonImportRow_Traits_AdditionalProperties as a PersonImportRowTraits1
+func (t PersonImportRow_Traits_AdditionalProperties) AsPersonImportRowTraits1() (PersonImportRowTraits1, error) {
+	var body PersonImportRowTraits1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPersonImportRowTraits1 overwrites any union data inside the PersonImportRow_Traits_AdditionalProperties as the provided PersonImportRowTraits1
+func (t *PersonImportRow_Traits_AdditionalProperties) FromPersonImportRowTraits1(v PersonImportRowTraits1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePersonImportRowTraits1 performs a merge with any union data inside the PersonImportRow_Traits_AdditionalProperties, using the provided PersonImportRowTraits1
+func (t *PersonImportRow_Traits_AdditionalProperties) MergePersonImportRowTraits1(v PersonImportRowTraits1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsPersonImportRowTraits2 returns the union data inside the PersonImportRow_Traits_AdditionalProperties as a PersonImportRowTraits2
+func (t PersonImportRow_Traits_AdditionalProperties) AsPersonImportRowTraits2() (PersonImportRowTraits2, error) {
+	var body PersonImportRowTraits2
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPersonImportRowTraits2 overwrites any union data inside the PersonImportRow_Traits_AdditionalProperties as the provided PersonImportRowTraits2
+func (t *PersonImportRow_Traits_AdditionalProperties) FromPersonImportRowTraits2(v PersonImportRowTraits2) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePersonImportRowTraits2 performs a merge with any union data inside the PersonImportRow_Traits_AdditionalProperties, using the provided PersonImportRowTraits2
+func (t *PersonImportRow_Traits_AdditionalProperties) MergePersonImportRowTraits2(v PersonImportRowTraits2) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t PersonImportRow_Traits_AdditionalProperties) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *PersonImportRow_Traits_AdditionalProperties) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsSchemaNativeValueType returns the union data inside the SchemaNativeListType_Of as a SchemaNativeValueType
 func (t SchemaNativeListType_Of) AsSchemaNativeValueType() (SchemaNativeValueType, error) {
 	var body SchemaNativeValueType
@@ -25638,6 +25994,36 @@ type ClientInterface interface {
 	PerksUpdateWithBody(ctx context.Context, projectId string, perkId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	PerksUpdate(ctx context.Context, projectId string, perkId string, body PerksUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PersonImportsList request
+	PersonImportsList(ctx context.Context, projectId string, params *PersonImportsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PersonImportsCreateWithBody request with any body
+	PersonImportsCreateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	PersonImportsCreate(ctx context.Context, projectId string, body PersonImportsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PersonImportsGet request
+	PersonImportsGet(ctx context.Context, projectId string, importId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PersonImportsCancel request
+	PersonImportsCancel(ctx context.Context, projectId string, importId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PersonImportsConcludeWithBody request with any body
+	PersonImportsConcludeWithBody(ctx context.Context, projectId string, importId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	PersonImportsConclude(ctx context.Context, projectId string, importId string, body PersonImportsConcludeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PersonImportsRetry request
+	PersonImportsRetry(ctx context.Context, projectId string, importId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PersonImportsListRows request
+	PersonImportsListRows(ctx context.Context, projectId string, importId string, params *PersonImportsListRowsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PersonImportsAddRowsWithBody request with any body
+	PersonImportsAddRowsWithBody(ctx context.Context, projectId string, importId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	PersonImportsAddRows(ctx context.Context, projectId string, importId string, body PersonImportsAddRowsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PersonsList request
 	PersonsList(ctx context.Context, projectId string, params *PersonsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -31142,6 +31528,138 @@ func (c *Client) PerksUpdateWithBody(ctx context.Context, projectId string, perk
 
 func (c *Client) PerksUpdate(ctx context.Context, projectId string, perkId string, body PerksUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPerksUpdateRequest(c.Server, projectId, perkId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PersonImportsList(ctx context.Context, projectId string, params *PersonImportsListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPersonImportsListRequest(c.Server, projectId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PersonImportsCreateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPersonImportsCreateRequestWithBody(c.Server, projectId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PersonImportsCreate(ctx context.Context, projectId string, body PersonImportsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPersonImportsCreateRequest(c.Server, projectId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PersonImportsGet(ctx context.Context, projectId string, importId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPersonImportsGetRequest(c.Server, projectId, importId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PersonImportsCancel(ctx context.Context, projectId string, importId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPersonImportsCancelRequest(c.Server, projectId, importId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PersonImportsConcludeWithBody(ctx context.Context, projectId string, importId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPersonImportsConcludeRequestWithBody(c.Server, projectId, importId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PersonImportsConclude(ctx context.Context, projectId string, importId string, body PersonImportsConcludeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPersonImportsConcludeRequest(c.Server, projectId, importId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PersonImportsRetry(ctx context.Context, projectId string, importId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPersonImportsRetryRequest(c.Server, projectId, importId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PersonImportsListRows(ctx context.Context, projectId string, importId string, params *PersonImportsListRowsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPersonImportsListRowsRequest(c.Server, projectId, importId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PersonImportsAddRowsWithBody(ctx context.Context, projectId string, importId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPersonImportsAddRowsRequestWithBody(c.Server, projectId, importId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PersonImportsAddRows(ctx context.Context, projectId string, importId string, body PersonImportsAddRowsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPersonImportsAddRowsRequest(c.Server, projectId, importId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -50021,6 +50539,467 @@ func NewPerksUpdateRequestWithBody(server string, projectId string, perkId strin
 	return req, nil
 }
 
+// NewPersonImportsListRequest generates requests for PersonImportsList
+func NewPersonImportsListRequest(server string, projectId string, params *PersonImportsListParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/person-imports", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPersonImportsCreateRequest calls the generic PersonImportsCreate builder with application/json body
+func NewPersonImportsCreateRequest(server string, projectId string, body PersonImportsCreateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPersonImportsCreateRequestWithBody(server, projectId, "application/json", bodyReader)
+}
+
+// NewPersonImportsCreateRequestWithBody generates requests for PersonImportsCreate with any type of body
+func NewPersonImportsCreateRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/person-imports", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPersonImportsGetRequest generates requests for PersonImportsGet
+func NewPersonImportsGetRequest(server string, projectId string, importId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "importId", runtime.ParamLocationPath, importId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/person-imports/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPersonImportsCancelRequest generates requests for PersonImportsCancel
+func NewPersonImportsCancelRequest(server string, projectId string, importId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "importId", runtime.ParamLocationPath, importId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/person-imports/%s/cancel", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPersonImportsConcludeRequest calls the generic PersonImportsConclude builder with application/json body
+func NewPersonImportsConcludeRequest(server string, projectId string, importId string, body PersonImportsConcludeJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPersonImportsConcludeRequestWithBody(server, projectId, importId, "application/json", bodyReader)
+}
+
+// NewPersonImportsConcludeRequestWithBody generates requests for PersonImportsConclude with any type of body
+func NewPersonImportsConcludeRequestWithBody(server string, projectId string, importId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "importId", runtime.ParamLocationPath, importId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/person-imports/%s/conclude", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPersonImportsRetryRequest generates requests for PersonImportsRetry
+func NewPersonImportsRetryRequest(server string, projectId string, importId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "importId", runtime.ParamLocationPath, importId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/person-imports/%s/retry", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPersonImportsListRowsRequest generates requests for PersonImportsListRows
+func NewPersonImportsListRowsRequest(server string, projectId string, importId string, params *PersonImportsListRowsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "importId", runtime.ParamLocationPath, importId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/person-imports/%s/rows", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Outcome != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "outcome", runtime.ParamLocationQuery, *params.Outcome); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.HasWarning != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "hasWarning", runtime.ParamLocationQuery, *params.HasWarning); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPersonImportsAddRowsRequest calls the generic PersonImportsAddRows builder with application/json body
+func NewPersonImportsAddRowsRequest(server string, projectId string, importId string, body PersonImportsAddRowsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPersonImportsAddRowsRequestWithBody(server, projectId, importId, "application/json", bodyReader)
+}
+
+// NewPersonImportsAddRowsRequestWithBody generates requests for PersonImportsAddRows with any type of body
+func NewPersonImportsAddRowsRequestWithBody(server string, projectId string, importId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "importId", runtime.ParamLocationPath, importId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/person-imports/%s/rows", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PUT", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewPersonsListRequest generates requests for PersonsList
 func NewPersonsListRequest(server string, projectId string, params *PersonsListParams) (*http.Request, error) {
 	var err error
@@ -58182,6 +59161,36 @@ type ClientWithResponsesInterface interface {
 	PerksUpdateWithBodyWithResponse(ctx context.Context, projectId string, perkId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PerksUpdateResponse, error)
 
 	PerksUpdateWithResponse(ctx context.Context, projectId string, perkId string, body PerksUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*PerksUpdateResponse, error)
+
+	// PersonImportsListWithResponse request
+	PersonImportsListWithResponse(ctx context.Context, projectId string, params *PersonImportsListParams, reqEditors ...RequestEditorFn) (*PersonImportsListResponse, error)
+
+	// PersonImportsCreateWithBodyWithResponse request with any body
+	PersonImportsCreateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PersonImportsCreateResponse, error)
+
+	PersonImportsCreateWithResponse(ctx context.Context, projectId string, body PersonImportsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*PersonImportsCreateResponse, error)
+
+	// PersonImportsGetWithResponse request
+	PersonImportsGetWithResponse(ctx context.Context, projectId string, importId string, reqEditors ...RequestEditorFn) (*PersonImportsGetResponse, error)
+
+	// PersonImportsCancelWithResponse request
+	PersonImportsCancelWithResponse(ctx context.Context, projectId string, importId string, reqEditors ...RequestEditorFn) (*PersonImportsCancelResponse, error)
+
+	// PersonImportsConcludeWithBodyWithResponse request with any body
+	PersonImportsConcludeWithBodyWithResponse(ctx context.Context, projectId string, importId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PersonImportsConcludeResponse, error)
+
+	PersonImportsConcludeWithResponse(ctx context.Context, projectId string, importId string, body PersonImportsConcludeJSONRequestBody, reqEditors ...RequestEditorFn) (*PersonImportsConcludeResponse, error)
+
+	// PersonImportsRetryWithResponse request
+	PersonImportsRetryWithResponse(ctx context.Context, projectId string, importId string, reqEditors ...RequestEditorFn) (*PersonImportsRetryResponse, error)
+
+	// PersonImportsListRowsWithResponse request
+	PersonImportsListRowsWithResponse(ctx context.Context, projectId string, importId string, params *PersonImportsListRowsParams, reqEditors ...RequestEditorFn) (*PersonImportsListRowsResponse, error)
+
+	// PersonImportsAddRowsWithBodyWithResponse request with any body
+	PersonImportsAddRowsWithBodyWithResponse(ctx context.Context, projectId string, importId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PersonImportsAddRowsResponse, error)
+
+	PersonImportsAddRowsWithResponse(ctx context.Context, projectId string, importId string, body PersonImportsAddRowsJSONRequestBody, reqEditors ...RequestEditorFn) (*PersonImportsAddRowsResponse, error)
 
 	// PersonsListWithResponse request
 	PersonsListWithResponse(ctx context.Context, projectId string, params *PersonsListParams, reqEditors ...RequestEditorFn) (*PersonsListResponse, error)
@@ -67341,6 +68350,238 @@ func (r PerksUpdateResponse) StatusCode() int {
 	return 0
 }
 
+type PersonImportsListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []PersonImport `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r PersonImportsListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PersonImportsListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type PersonImportsCreateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *PersonImport
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r PersonImportsCreateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PersonImportsCreateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type PersonImportsGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *PersonImport
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r PersonImportsGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PersonImportsGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type PersonImportsCancelResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *PersonImport
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r PersonImportsCancelResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PersonImportsCancelResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type PersonImportsConcludeResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON202      *PersonImport
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r PersonImportsConcludeResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PersonImportsConcludeResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type PersonImportsRetryResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON202      *PersonImport
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r PersonImportsRetryResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PersonImportsRetryResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type PersonImportsListRowsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []PersonImportReportRow `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r PersonImportsListRowsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PersonImportsListRowsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type PersonImportsAddRowsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *PersonImport
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r PersonImportsAddRowsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PersonImportsAddRowsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type PersonsListResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -73544,6 +74785,102 @@ func (c *ClientWithResponses) PerksUpdateWithResponse(ctx context.Context, proje
 		return nil, err
 	}
 	return ParsePerksUpdateResponse(rsp)
+}
+
+// PersonImportsListWithResponse request returning *PersonImportsListResponse
+func (c *ClientWithResponses) PersonImportsListWithResponse(ctx context.Context, projectId string, params *PersonImportsListParams, reqEditors ...RequestEditorFn) (*PersonImportsListResponse, error) {
+	rsp, err := c.PersonImportsList(ctx, projectId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePersonImportsListResponse(rsp)
+}
+
+// PersonImportsCreateWithBodyWithResponse request with arbitrary body returning *PersonImportsCreateResponse
+func (c *ClientWithResponses) PersonImportsCreateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PersonImportsCreateResponse, error) {
+	rsp, err := c.PersonImportsCreateWithBody(ctx, projectId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePersonImportsCreateResponse(rsp)
+}
+
+func (c *ClientWithResponses) PersonImportsCreateWithResponse(ctx context.Context, projectId string, body PersonImportsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*PersonImportsCreateResponse, error) {
+	rsp, err := c.PersonImportsCreate(ctx, projectId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePersonImportsCreateResponse(rsp)
+}
+
+// PersonImportsGetWithResponse request returning *PersonImportsGetResponse
+func (c *ClientWithResponses) PersonImportsGetWithResponse(ctx context.Context, projectId string, importId string, reqEditors ...RequestEditorFn) (*PersonImportsGetResponse, error) {
+	rsp, err := c.PersonImportsGet(ctx, projectId, importId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePersonImportsGetResponse(rsp)
+}
+
+// PersonImportsCancelWithResponse request returning *PersonImportsCancelResponse
+func (c *ClientWithResponses) PersonImportsCancelWithResponse(ctx context.Context, projectId string, importId string, reqEditors ...RequestEditorFn) (*PersonImportsCancelResponse, error) {
+	rsp, err := c.PersonImportsCancel(ctx, projectId, importId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePersonImportsCancelResponse(rsp)
+}
+
+// PersonImportsConcludeWithBodyWithResponse request with arbitrary body returning *PersonImportsConcludeResponse
+func (c *ClientWithResponses) PersonImportsConcludeWithBodyWithResponse(ctx context.Context, projectId string, importId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PersonImportsConcludeResponse, error) {
+	rsp, err := c.PersonImportsConcludeWithBody(ctx, projectId, importId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePersonImportsConcludeResponse(rsp)
+}
+
+func (c *ClientWithResponses) PersonImportsConcludeWithResponse(ctx context.Context, projectId string, importId string, body PersonImportsConcludeJSONRequestBody, reqEditors ...RequestEditorFn) (*PersonImportsConcludeResponse, error) {
+	rsp, err := c.PersonImportsConclude(ctx, projectId, importId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePersonImportsConcludeResponse(rsp)
+}
+
+// PersonImportsRetryWithResponse request returning *PersonImportsRetryResponse
+func (c *ClientWithResponses) PersonImportsRetryWithResponse(ctx context.Context, projectId string, importId string, reqEditors ...RequestEditorFn) (*PersonImportsRetryResponse, error) {
+	rsp, err := c.PersonImportsRetry(ctx, projectId, importId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePersonImportsRetryResponse(rsp)
+}
+
+// PersonImportsListRowsWithResponse request returning *PersonImportsListRowsResponse
+func (c *ClientWithResponses) PersonImportsListRowsWithResponse(ctx context.Context, projectId string, importId string, params *PersonImportsListRowsParams, reqEditors ...RequestEditorFn) (*PersonImportsListRowsResponse, error) {
+	rsp, err := c.PersonImportsListRows(ctx, projectId, importId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePersonImportsListRowsResponse(rsp)
+}
+
+// PersonImportsAddRowsWithBodyWithResponse request with arbitrary body returning *PersonImportsAddRowsResponse
+func (c *ClientWithResponses) PersonImportsAddRowsWithBodyWithResponse(ctx context.Context, projectId string, importId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PersonImportsAddRowsResponse, error) {
+	rsp, err := c.PersonImportsAddRowsWithBody(ctx, projectId, importId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePersonImportsAddRowsResponse(rsp)
+}
+
+func (c *ClientWithResponses) PersonImportsAddRowsWithResponse(ctx context.Context, projectId string, importId string, body PersonImportsAddRowsJSONRequestBody, reqEditors ...RequestEditorFn) (*PersonImportsAddRowsResponse, error) {
+	rsp, err := c.PersonImportsAddRows(ctx, projectId, importId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePersonImportsAddRowsResponse(rsp)
 }
 
 // PersonsListWithResponse request returning *PersonsListResponse
@@ -94809,6 +96146,534 @@ func ParsePerksUpdateResponse(rsp *http.Response) (*PerksUpdateResponse, error) 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest PerkJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePersonImportsListResponse parses an HTTP response from a PersonImportsListWithResponse call
+func ParsePersonImportsListResponse(rsp *http.Response) (*PersonImportsListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PersonImportsListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []PersonImport `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePersonImportsCreateResponse parses an HTTP response from a PersonImportsCreateWithResponse call
+func ParsePersonImportsCreateResponse(rsp *http.Response) (*PersonImportsCreateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PersonImportsCreateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest PersonImport
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePersonImportsGetResponse parses an HTTP response from a PersonImportsGetWithResponse call
+func ParsePersonImportsGetResponse(rsp *http.Response) (*PersonImportsGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PersonImportsGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PersonImport
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePersonImportsCancelResponse parses an HTTP response from a PersonImportsCancelWithResponse call
+func ParsePersonImportsCancelResponse(rsp *http.Response) (*PersonImportsCancelResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PersonImportsCancelResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PersonImport
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePersonImportsConcludeResponse parses an HTTP response from a PersonImportsConcludeWithResponse call
+func ParsePersonImportsConcludeResponse(rsp *http.Response) (*PersonImportsConcludeResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PersonImportsConcludeResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest PersonImport
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePersonImportsRetryResponse parses an HTTP response from a PersonImportsRetryWithResponse call
+func ParsePersonImportsRetryResponse(rsp *http.Response) (*PersonImportsRetryResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PersonImportsRetryResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest PersonImport
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePersonImportsListRowsResponse parses an HTTP response from a PersonImportsListRowsWithResponse call
+func ParsePersonImportsListRowsResponse(rsp *http.Response) (*PersonImportsListRowsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PersonImportsListRowsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []PersonImportReportRow `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePersonImportsAddRowsResponse parses an HTTP response from a PersonImportsAddRowsWithResponse call
+func ParsePersonImportsAddRowsResponse(rsp *http.Response) (*PersonImportsAddRowsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PersonImportsAddRowsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PersonImport
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

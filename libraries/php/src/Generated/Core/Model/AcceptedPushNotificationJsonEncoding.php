@@ -19,7 +19,7 @@ class AcceptedPushNotificationJsonEncoding
      */
     protected $id;
     /**
-     * Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device.
+     * Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
      *
      * @var string
      */
@@ -59,7 +59,7 @@ class AcceptedPushNotificationJsonEncoding
         return $this;
     }
     /**
-     * Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device.
+     * Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
      *
      * @return string
      */
@@ -68,7 +68,7 @@ class AcceptedPushNotificationJsonEncoding
         return $this->status;
     }
     /**
-     * Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device.
+     * Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
      *
      * @param string $status
      *

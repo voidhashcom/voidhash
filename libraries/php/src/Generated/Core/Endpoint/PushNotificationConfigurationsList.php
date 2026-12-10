@@ -11,7 +11,7 @@ class PushNotificationConfigurationsList extends \Voidhash\Generated\Core\Runtim
      * @param array{
      *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
      *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
-     *    "type"?: string, //Only configurations for this push service: `fcm` or `apns`.
+     *    "type"?: string, //Only configurations for this push service: `fcm`, `apns` or `expo`.
      * } $queryParameters
      */
     public function __construct(string $projectId, array $queryParameters = [])

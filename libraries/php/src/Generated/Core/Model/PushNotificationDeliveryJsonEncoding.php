@@ -25,13 +25,13 @@ class PushNotificationDeliveryJsonEncoding
      */
     protected $personId;
     /**
-     * The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service.
+     * The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service, `expo` for Expo's push service.
      *
      * @var string
      */
     protected $provider;
     /**
-     * Where the delivery to one device stands: `pending` before its first attempt, `in_progress` during one, `succeeded`, `failed` (retried later unless the push service refused it for good, such as for an unregistered device), or `exhausted` when its retries ran out or the message was too large.
+     * Where the delivery to one device stands: `pending` before its first attempt, `in_progress` during one, `succeeded` when the push service accepted it, `failed` (retried later unless the push service refused it for good, such as for an unregistered device), or `exhausted` when its retries ran out or the push service refused the message as too large. A `succeeded` delivery to a device registered with Expo becomes `failed` when Expo's receipt, read about 15 minutes after Expo accepted it and again at about an hour if Expo had none yet, reports an error; it is not sent again. A message too large is therefore `exhausted` when Expo refuses it at once, but `failed` when Expo's receipt reports it.
      *
      * @var string
      */
@@ -61,7 +61,7 @@ class PushNotificationDeliveryJsonEncoding
      */
     protected $completedAt;
     /**
-     * Why the last failed attempt failed, such as `PushUnregisteredError` or `PushTransientError`; null without one.
+     * Why the last failed attempt failed, such as `PushUnregisteredError` or `PushTransientError`, or `payload too large`; null without one. A delivery failed by Expo's receipt has `Expo receipt: ` and Expo's error code, such as `Expo receipt: DeviceNotRegistered`.
      *
      * @var string|null
      */
@@ -123,7 +123,7 @@ class PushNotificationDeliveryJsonEncoding
         return $this;
     }
     /**
-     * The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service.
+     * The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service, `expo` for Expo's push service.
      *
      * @return string
      */
@@ -132,7 +132,7 @@ class PushNotificationDeliveryJsonEncoding
         return $this->provider;
     }
     /**
-     * The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service.
+     * The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service, `expo` for Expo's push service.
      *
      * @param string $provider
      *
@@ -145,7 +145,7 @@ class PushNotificationDeliveryJsonEncoding
         return $this;
     }
     /**
-     * Where the delivery to one device stands: `pending` before its first attempt, `in_progress` during one, `succeeded`, `failed` (retried later unless the push service refused it for good, such as for an unregistered device), or `exhausted` when its retries ran out or the message was too large.
+     * Where the delivery to one device stands: `pending` before its first attempt, `in_progress` during one, `succeeded` when the push service accepted it, `failed` (retried later unless the push service refused it for good, such as for an unregistered device), or `exhausted` when its retries ran out or the push service refused the message as too large. A `succeeded` delivery to a device registered with Expo becomes `failed` when Expo's receipt, read about 15 minutes after Expo accepted it and again at about an hour if Expo had none yet, reports an error; it is not sent again. A message too large is therefore `exhausted` when Expo refuses it at once, but `failed` when Expo's receipt reports it.
      *
      * @return string
      */
@@ -154,7 +154,7 @@ class PushNotificationDeliveryJsonEncoding
         return $this->status;
     }
     /**
-     * Where the delivery to one device stands: `pending` before its first attempt, `in_progress` during one, `succeeded`, `failed` (retried later unless the push service refused it for good, such as for an unregistered device), or `exhausted` when its retries ran out or the message was too large.
+     * Where the delivery to one device stands: `pending` before its first attempt, `in_progress` during one, `succeeded` when the push service accepted it, `failed` (retried later unless the push service refused it for good, such as for an unregistered device), or `exhausted` when its retries ran out or the push service refused the message as too large. A `succeeded` delivery to a device registered with Expo becomes `failed` when Expo's receipt, read about 15 minutes after Expo accepted it and again at about an hour if Expo had none yet, reports an error; it is not sent again. A message too large is therefore `exhausted` when Expo refuses it at once, but `failed` when Expo's receipt reports it.
      *
      * @param string $status
      *
@@ -255,7 +255,7 @@ class PushNotificationDeliveryJsonEncoding
         return $this;
     }
     /**
-     * Why the last failed attempt failed, such as `PushUnregisteredError` or `PushTransientError`; null without one.
+     * Why the last failed attempt failed, such as `PushUnregisteredError` or `PushTransientError`, or `payload too large`; null without one. A delivery failed by Expo's receipt has `Expo receipt: ` and Expo's error code, such as `Expo receipt: DeviceNotRegistered`.
      *
      * @return string|null
      */
@@ -264,7 +264,7 @@ class PushNotificationDeliveryJsonEncoding
         return $this->lastError;
     }
     /**
-     * Why the last failed attempt failed, such as `PushUnregisteredError` or `PushTransientError`; null without one.
+     * Why the last failed attempt failed, such as `PushUnregisteredError` or `PushTransientError`, or `payload too large`; null without one. A delivery failed by Expo's receipt has `Expo receipt: ` and Expo's error code, such as `Expo receipt: DeviceNotRegistered`.
      *
      * @param string|null $lastError
      *

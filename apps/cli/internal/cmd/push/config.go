@@ -5,9 +5,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -22,13 +24,13 @@ import (
 func newConfig(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "config",
-		Short: "The push services the project sends through (APNs, FCM): list, set up, turn on or off, delete.",
+		Short: "The push services the project sends through (APNs, FCM, Expo): list, set up, turn on or off, delete.",
 	}
 	set := &cobra.Command{
 		Use:   "set",
 		Short: "Set up a push service with its credentials, and turn it on.",
 	}
-	set.AddCommand(newSetApns(app), newSetFcm(app))
+	set.AddCommand(newSetApns(app), newSetFcm(app), newSetExpo(app))
 	cmd.AddCommand(newConfigList(app), set, newToggle(app, true), newToggle(app, false), newConfigDelete(app))
 	return cmd
 }
@@ -72,6 +74,10 @@ func newConfigList(app *cli.App) *cobra.Command {
 				}
 				if c.Key == nil {
 					return status + ", not set up yet"
+				}
+				// Expo's key is always "expo"; what tells its configurations apart is the access token.
+				if c.Type == api.PushNotificationProviderTypeExpo {
+					return status + ", " + accessTokenState(c)
 				}
 				return status + ", for " + *c.Key
 			}},
@@ -245,10 +251,78 @@ func newSetFcm(app *cli.App) *cobra.Command {
 	return cmd
 }
 
-var serviceArg = cli.Arg{Name: "service", Help: "apns or fcm", Optional: true}
+func newSetExpo(app *cli.App) *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "expo",
+		Short: "Send to devices that registered an Expo push token, through Expo's push service.",
+		Long: "Send to devices that registered an Expo push token, through Expo's push service, and turn the service on. " +
+			"Expo needs an access token only when your Expo project requires one to send push notifications. " +
+			"The access token is read from a file or standard input and stored by Voidhash; it is never printed. " +
+			"Without --access-token-file a stored access token is kept; --remove-access-token removes it.",
+		Example: "voidhash push config set expo\nvoidhash push config set expo --access-token-file expo-access-token.txt\nvoidhash push config set expo --remove-access-token",
+	}
+	tokenFile := cmd.Flags().String("access-token-file", "", "A `file` holding the Expo access token, or - to read it from standard input")
+	removeToken := cmd.Flags().Bool("remove-access-token", false, "Remove the stored access token")
+	project := cli.AddProjectFlag(cmd)
+	output := cli.AddOutputFlags(cmd)
+	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
+		ctx := cmd.Context()
+		mode, err := output.Mode()
+		if err != nil {
+			return err
+		}
+		if *tokenFile != "" && *removeToken {
+			return cli.Usagef("Pass --access-token-file or --remove-access-token, not both.")
+		}
+		// Left out, the stored access token is kept; null removes it.
+		settings := map[string]any{}
+		if *removeToken {
+			settings["accessToken"] = nil
+		}
+		if *tokenFile != "" {
+			var content string
+			if *tokenFile == "-" {
+				data, err := io.ReadAll(app.Stdin)
+				if err != nil {
+					return cli.Usagef("Could not read the access token from standard input.")
+				}
+				content = string(data)
+			} else if content, err = readCredentials(app, *tokenFile, "--access-token-file"); err != nil {
+				return err
+			}
+			token := strings.TrimSpace(content)
+			if token == "" {
+				return cli.Usagef("No access token in %s (--access-token-file).", *tokenFile).
+					WithHint("Create one under Access tokens in your Expo account settings.")
+			}
+			settings["accessToken"] = token
+		}
+		target, err := app.ResolveProject(ctx, *project)
+		if err != nil {
+			return err
+		}
+		saved, err := saveConfiguration(ctx, app, target.Project.Id, api.PushNotificationProviderTypeExpo, settings)
+		if err != nil {
+			return err
+		}
+		return app.PrintItem(mode, saved, fmt.Sprintf("Push through Expo is on, %s. %s", accessTokenState(saved.Value), testHint))
+	}
+	return cmd
+}
+
+// accessTokenState says whether an Expo configuration holds an access token,
+// which the API reports without returning it.
+func accessTokenState(c configuration) string {
+	if stored, _ := c.Configuration["hasAccessToken"].(bool); stored {
+		return "with an access token"
+	}
+	return "without an access token"
+}
+
+var serviceArg = cli.Arg{Name: "service", Help: "apns, fcm or expo", Optional: true}
 
 func completeServices(*cobra.Command, []string, string) ([]string, cobra.ShellCompDirective) {
-	return []string{"apns", "fcm"}, cobra.ShellCompDirectiveNoFileComp
+	return []string{"apns", "fcm", "expo"}, cobra.ShellCompDirectiveNoFileComp
 }
 
 // requireConfiguration returns the project's configuration of the service
@@ -258,16 +332,17 @@ func requireConfiguration(ctx context.Context, app *cli.App, projectID, input, u
 	var passed *api.PushNotificationProviderType
 	switch service := api.PushNotificationProviderType(input); service {
 	case "":
-	case api.PushNotificationProviderTypeApns, api.PushNotificationProviderTypeFcm:
+	case api.PushNotificationProviderTypeApns, api.PushNotificationProviderTypeFcm, api.PushNotificationProviderTypeExpo:
 		passed = &service
 	default:
-		return none, cli.Usagef("%q is not a push service; it is apns or fcm.", input).WithHint("Run it as: " + usage)
+		return none, cli.Usagef("%q is not a push service; it is apns, fcm or expo.", input).WithHint("Run it as: " + usage)
 	}
 	service, err := cli.RequireChoice(ctx, app, passed, cli.ChoicePrompt[api.PushNotificationProviderType]{
 		What: "the service", Message: "Which push service?", Usage: usage,
 		Choices: []cli.Choice[api.PushNotificationProviderType]{
 			{Title: "apns", Value: api.PushNotificationProviderTypeApns},
 			{Title: "fcm", Value: api.PushNotificationProviderTypeFcm},
+			{Title: "expo", Value: api.PushNotificationProviderTypeExpo},
 		},
 	})
 	if err != nil {
@@ -298,7 +373,7 @@ func newToggle(app *cli.App, enabling bool) *cobra.Command {
 	if enabling {
 		cmd.Use, cmd.Short, cmd.Example = "enable", "Turn a push service back on with its saved credentials.", "voidhash push config enable apns"
 	}
-	usage := "voidhash push config " + cmd.Use + " <apns|fcm>"
+	usage := "voidhash push config " + cmd.Use + " <apns|fcm|expo>"
 	cli.SetArgs(cmd, serviceArg)
 	cmd.ValidArgsFunction = completeServices
 	project := cli.AddProjectFlag(cmd)
@@ -360,7 +435,7 @@ func newConfigDelete(app *cli.App) *cobra.Command {
 		if err != nil {
 			return err
 		}
-		found, err := requireConfiguration(ctx, app, target.Project.Id, cli.ArgAt(args, 0), "voidhash push config delete <apns|fcm> --yes")
+		found, err := requireConfiguration(ctx, app, target.Project.Id, cli.ArgAt(args, 0), "voidhash push config delete <apns|fcm|expo> --yes")
 		if err != nil {
 			return err
 		}

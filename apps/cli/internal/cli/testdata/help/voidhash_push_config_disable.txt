@@ -4,7 +4,7 @@ Usage:
   voidhash push config disable [service] [flags]
 
 Arguments:
-  service  apns or fcm
+  service  apns, fcm or expo
 
 Flags:
   -h, --help               Show help for this command

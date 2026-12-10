@@ -2237,37 +2237,34 @@ export interface SdkRegisterDeviceParams {
   readonly "x-storefront"?: string | undefined;
 }
 
-/**
- * The device's platform.
- */
-export type RegisterDeviceBodyJsonEncodingPlatform = "ios" | "android";
+export type RegisterDeviceBodyJsonEncodingPlatformEnum = "ios" | "android";
 
 /**
- * The push service that delivers to the device: `fcm` (Firebase) or `apns` (Apple).
+ * The push service that delivers to the device: `fcm` (Firebase), `apns` (Apple) or `expo` (Expo's push service).
  */
-export type RegisterDeviceBodyJsonEncodingProvider = "fcm" | "apns";
+export type RegisterDeviceBodyJsonEncodingProvider = "fcm" | "apns" | "expo";
 
 export type RegisterDeviceBodyJsonEncodingEnvironmentEnum = "sandbox" | "production";
 
 export interface RegisterDeviceBodyJsonEncoding {
   /**
-   * The device's platform.
+   * The device's platform. Required with `apns` and `fcm`. An `expo` device may leave it out and is then stored without one; registering the same Expo push token again without it keeps the platform it has.
    */
-  readonly platform: RegisterDeviceBodyJsonEncodingPlatform;
+  readonly platform?: RegisterDeviceBodyJsonEncodingPlatformEnum | null | undefined;
   /**
-   * The push service that delivers to the device: `fcm` (Firebase) or `apns` (Apple).
+   * The push service that delivers to the device: `fcm` (Firebase), `apns` (Apple) or `expo` (Expo's push service).
    */
   readonly provider: RegisterDeviceBodyJsonEncodingProvider;
   /**
-   * The device's push credential: an FCM registration token, or the APNs device token as hex.
+   * The device's push credential: an FCM registration token, the APNs device token as hex, or an Expo push token (`ExponentPushToken[...]` or `ExpoPushToken[...]`). An Expo push token is accepted only with `expo`, and `expo` accepts only an Expo push token.
    */
   readonly platformToken: string;
   /**
-   * The app's bundle id, which APNs delivers to; required with `apns`.
+   * The app's bundle id, which APNs delivers to; required with `apns`, ignored with `expo`.
    */
   readonly bundleId?: string | null | undefined;
   /**
-   * The APNs environment the token belongs to: `sandbox` for development builds, `production` otherwise. Required with `apns`, ignored by FCM.
+   * The APNs environment the token belongs to: `sandbox` for development builds, `production` otherwise. Required with `apns`, ignored by FCM and Expo.
    */
   readonly environment?: RegisterDeviceBodyJsonEncodingEnvironmentEnum | null | undefined;
   /**

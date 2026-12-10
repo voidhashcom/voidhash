@@ -50,6 +50,8 @@ func serviceShort(service api.PushNotificationProviderType) string {
 		return "APNs"
 	case api.PushNotificationProviderTypeFcm:
 		return "FCM"
+	case api.PushNotificationProviderTypeExpo:
+		return "Expo"
 	}
 	return string(service)
 }
@@ -60,11 +62,13 @@ func serviceLabel(service api.PushNotificationProviderType) string {
 		return "Apple Push Notification service"
 	case api.PushNotificationProviderTypeFcm:
 		return "Firebase Cloud Messaging"
+	case api.PushNotificationProviderTypeExpo:
+		return "Expo"
 	}
 	return string(service)
 }
 
-const setHint = "Set up a push service first: 'voidhash push config set apns ...' or 'voidhash push config set fcm ...'."
+const setHint = "Set up a push service first: 'voidhash push config set apns ...', 'voidhash push config set fcm ...' or 'voidhash push config set expo'."
 
 func listConfigurations(ctx context.Context, app *cli.App, projectID string) (cli.List[configuration], error) {
 	return cli.ListAll[configuration](ctx, app, func(c *api.Client, page cli.Page) (*http.Response, error) {

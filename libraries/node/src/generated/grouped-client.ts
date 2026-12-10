@@ -2588,6 +2588,66 @@ export const groupCoreClient = <ProjectIdError>(
         client.perksUpdate(resolvedProjectId, request.params["perkId"], request.payload),
       ),
   },
+  personImports: {
+    addRows: (request: {
+      params: { readonly importId: string };
+      payload: Parameters<VoidhashCoreClient["personImportsAddRows"]>[2];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.personImportsAddRows(resolvedProjectId, request.params["importId"], request.payload),
+      ),
+    cancel: (request: { params: { readonly importId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.personImportsCancel(resolvedProjectId, request.params["importId"]),
+      ),
+    conclude: (request: {
+      params: { readonly importId: string };
+      payload: Parameters<VoidhashCoreClient["personImportsConclude"]>[2];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.personImportsConclude(
+          resolvedProjectId,
+          request.params["importId"],
+          request.payload,
+        ),
+      ),
+    create: (request: { payload: Parameters<VoidhashCoreClient["personImportsCreate"]>[1] }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.personImportsCreate(resolvedProjectId, request.payload),
+      ),
+    get: (request: { params: { readonly importId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.personImportsGet(resolvedProjectId, request.params["importId"]),
+      ),
+    list: (request?: { params?: { readonly cursor?: string; readonly limit?: number } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.personImportsList(resolvedProjectId, {
+          cursor: request?.params?.["cursor"],
+          limit: request?.params?.["limit"],
+        }),
+      ),
+    listRows: (request: {
+      params: {
+        readonly importId: string;
+        readonly cursor?: string;
+        readonly limit?: number;
+        readonly outcome?: "pending" | "created" | "updated" | "unchanged" | "failed";
+        readonly hasWarning?: "true" | "false";
+      };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.personImportsListRows(resolvedProjectId, request.params["importId"], {
+          cursor: request.params["cursor"],
+          limit: request.params["limit"],
+          outcome: request.params["outcome"],
+          hasWarning: request.params["hasWarning"],
+        }),
+      ),
+    retry: (request: { params: { readonly importId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.personImportsRetry(resolvedProjectId, request.params["importId"]),
+      ),
+  },
   persons: {
     create: (request: { payload: Parameters<VoidhashCoreClient["personsCreate"]>[1] }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
@@ -2815,7 +2875,7 @@ export const groupCoreClient = <ProjectIdError>(
       params?: {
         readonly cursor?: string;
         readonly limit?: number;
-        readonly type?: "fcm" | "apns";
+        readonly type?: "fcm" | "apns" | "expo";
       };
     }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>

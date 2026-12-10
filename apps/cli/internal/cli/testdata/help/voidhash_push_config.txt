@@ -1,4 +1,4 @@
-The push services the project sends through (APNs, FCM): list, set up, turn on or off, delete.
+The push services the project sends through (APNs, FCM, Expo): list, set up, turn on or off, delete.
 
 Usage:
   voidhash push config <command> [flags]

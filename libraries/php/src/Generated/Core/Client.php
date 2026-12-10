@@ -3934,6 +3934,157 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PersonsGetErasure($projectId, $erasureId), $fetch);
     }
     /**
+     * Lists the project's imports, the latest first.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param array{
+     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
+     * } $queryParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsListBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsListUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsListForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsListNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsListInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPersonImportsGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     */
+    public function personImportsList(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PersonImportsList($projectId, $queryParameters), $fetch);
+    }
+    /**
+     * Starts an import, `uploading` until you conclude it; add its rows with `PUT .../person-imports/{importId}/rows`. A project has one import uploading or running at a time. Fails with `conflict` (`person_import_in_progress`) while it has one, naming it: continue it, or cancel it first. Give `mappingFingerprint` to recognize the column mapping when an upload continues; it is returned with the import.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param \Voidhash\Generated\Core\Model\CreatePersonImportBody $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsCreateBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsCreateUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsCreateForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsCreateNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsCreateConflictException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsCreateInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PersonImport : \Psr\Http\Message\ResponseInterface)
+     */
+    public function personImportsCreate(string $projectId, \Voidhash\Generated\Core\Model\CreatePersonImportBody $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PersonImportsCreate($projectId, $requestBody), $fetch);
+    }
+    /**
+     * Reads an import, to follow its progress or to continue its upload from `uploadedThroughRow`. Fails with `not_found` (`person_import_not_found`) when the project has no such import.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $importId The import's id, `person_import_...`.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsGetBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsGetUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsGetForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsGetNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsGetInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PersonImport : \Psr\Http\Message\ResponseInterface)
+     */
+    public function personImportsGet(string $projectId, string $importId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PersonImportsGet($projectId, $importId), $fetch);
+    }
+    /**
+     * The import's report: each row in file order and what became of it, of one `outcome` or with or without a warning if asked. Kept for 30 days after the import ends; the import's counts stay.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $importId The import's id, `person_import_...`.
+     * @param array{
+     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
+     *    "outcome"?: string, //Only the rows with this outcome; all of them when left out.
+     *    "hasWarning"?: string, //`true` for only the rows that applied with a warning, `false` for only those without one.
+     * } $queryParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsListRowsBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsListRowsUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsListRowsForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsListRowsNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsListRowsInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPersonImportsImportIdRowsGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     */
+    public function personImportsListRows(string $projectId, string $importId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PersonImportsListRows($projectId, $importId, $queryParameters), $fetch);
+    }
+    /**
+     * Adds up to 1,000 rows of the file to an import still `uploading`, each for the line it came from, and records that every line through `throughRow` was sent. A row for a line the import holds already is kept as it was, so a request that may not have arrived can be sent again. Rows are checked when they are applied, so a row that breaks the rules fails alone and the import's report says why. Fails with `invalid_request` for a row over 16 KiB or past `throughRow`, with `conflict` (`person_import_closed`) once the import was concluded or ended, and with `conflict` (`person_import_row_limit`) past 1,000,000 rows.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $importId The import's id, `person_import_...`.
+     * @param \Voidhash\Generated\Core\Model\AddPersonImportRowsBody $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsAddRowsBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsAddRowsUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsAddRowsForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsAddRowsNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsAddRowsConflictException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsAddRowsInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PersonImport : \Psr\Http\Message\ResponseInterface)
+     */
+    public function personImportsAddRows(string $projectId, string $importId, \Voidhash\Generated\Core\Model\AddPersonImportRowsBody $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PersonImportsAddRows($projectId, $importId, $requestBody), $fetch);
+    }
+    /**
+     * Says you sent every row: the import runs, applying them in the background, and answers 202. Concluding an import that no longer uploads returns it unchanged. Fails with `conflict` (`person_import_incomplete`) when the import holds another number of rows than `rowCount`; send the missing ones and conclude again.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $importId The import's id, `person_import_...`.
+     * @param \Voidhash\Generated\Core\Model\ConcludePersonImportBody $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsConcludeBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsConcludeUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsConcludeForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsConcludeNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsConcludeConflictException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsConcludeInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PersonImport : \Psr\Http\Message\ResponseInterface)
+     */
+    public function personImportsConclude(string $projectId, string $importId, \Voidhash\Generated\Core\Model\ConcludePersonImportBody $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PersonImportsConclude($projectId, $importId, $requestBody), $fetch);
+    }
+    /**
+     * Cancels an import uploading or running, at once: a row being applied rolls back, no other row is applied, and the data of rows not applied is deleted, for a large import within a few minutes. Canceling an import that already ended returns it unchanged.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $importId The import's id, `person_import_...`.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsCancelBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsCancelUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsCancelForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsCancelNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsCancelInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PersonImport : \Psr\Http\Message\ResponseInterface)
+     */
+    public function personImportsCancel(string $projectId, string $importId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PersonImportsCancel($projectId, $importId), $fetch);
+    }
+    /**
+     * Runs a `failed` import again and answers 202: it applies the rows not applied yet and those Voidhash could not write. Fails with `conflict` (`person_import_not_failed`) for an import that has not failed, with `conflict` (`person_import_in_progress`) while the project has another import open, and with `conflict` (`person_import_expired`) once the import ended more than 30 days ago and its rows were removed: import the file again.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $importId The import's id, `person_import_...`.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsRetryBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsRetryUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsRetryForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsRetryNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsRetryConflictException
+     * @throws \Voidhash\Generated\Core\Exception\PersonImportsRetryInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PersonImport : \Psr\Http\Message\ResponseInterface)
+     */
+    public function personImportsRetry(string $projectId, string $importId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PersonImportsRetry($projectId, $importId), $fetch);
+    }
+    /**
      * Lists the project's products, optionally only one `type` or the one with a `slug`.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param array{
@@ -4245,7 +4396,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
      * @param array{
      *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
      *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
-     *    "type"?: string, //Only configurations for this push service: `fcm` or `apns`.
+     *    "type"?: string, //Only configurations for this push service: `fcm`, `apns` or `expo`.
      * } $queryParameters
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
      * @throws \Voidhash\Generated\Core\Exception\PushNotificationConfigurationsListBadRequestException

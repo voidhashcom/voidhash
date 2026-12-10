@@ -28762,7 +28762,7 @@
                       "error": {
                         "type": "conflict",
                         "code": "push_notifications_not_configured",
-                        "message": "This project has no enabled push notification configuration; enable FCM or APNs first."
+                        "message": "This project has no enabled push notification configuration; enable FCM, APNs or Expo first."
                       }
                     }
                   }
@@ -47165,6 +47165,1716 @@
         "description": "Reads an erasure and its progress. Fails with `not_found` (`erasure_not_found`) when the project has no such erasure."
       }
     },
+    "/api/v1/projects/{projectId}/person-imports": {
+      "get": {
+        "tags": ["person_imports"],
+        "operationId": "person_imports.list",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page."
+            },
+            "required": false,
+            "description": "Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "How many items to return, from 1 to 100. Defaults to 50."
+            },
+            "required": false,
+            "description": "How many items to return, from 1 to 100. Defaults to 50."
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PersonImport"
+                      },
+                      "description": "The items on this page, in list order."
+                    },
+                    "pageInfo": {
+                      "$ref": "#/components/schemas/PageInfo"
+                    }
+                  },
+                  "required": ["data", "pageInfo"],
+                  "additionalProperties": false,
+                  "description": "One page of the list."
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "person_import_c8v2b6n0m4q7w1e5r9t3y7u1",
+                      "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                      "status": "completed",
+                      "mode": "fill",
+                      "fileName": "users.csv",
+                      "fileFingerprint": "v1:48213:9f2c4b1e0d8a7f6e5d4c3b2a19087f6e5d4c3b2a19087f6e5d4c3b2a19087f6e",
+                      "mappingFingerprint": "cli:4e1d9a7c2b8f3e6d0a5c1b9e7f2d4a8c6e0b3f9d1a7c5e2b8d4f6a0c3e9b1d7f",
+                      "uploadedThroughRow": 1201,
+                      "counts": {
+                        "rows": 1200,
+                        "created": 1150,
+                        "updated": 31,
+                        "unchanged": 16,
+                        "failed": 3,
+                        "warnings": 0
+                      },
+                      "lastError": null,
+                      "requestedAt": "2026-03-01T12:00:00.000Z",
+                      "concludedAt": "2026-03-01T12:00:41.000Z",
+                      "completedAt": "2026-03-01T12:04:12.000Z"
+                    }
+                  ],
+                  "pageInfo": {
+                    "endCursor": null,
+                    "hasNextPage": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_query": {
+                    "summary": "invalid_query",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_query",
+                        "message": "The request query is invalid: Expected a finite number\n  at [\"limit\"]"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no project proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Lists the project's imports, the latest first."
+      },
+      "post": {
+        "tags": ["person_imports"],
+        "operationId": "person_imports.create",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "An import of people into a project from a file of yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonImport"
+                },
+                "example": {
+                  "id": "person_import_c8v2b6n0m4q7w1e5r9t3y7u1",
+                  "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                  "status": "uploading",
+                  "mode": "fill",
+                  "fileName": "users.csv",
+                  "fileFingerprint": "v1:48213:9f2c4b1e0d8a7f6e5d4c3b2a19087f6e5d4c3b2a19087f6e5d4c3b2a19087f6e",
+                  "mappingFingerprint": "cli:4e1d9a7c2b8f3e6d0a5c1b9e7f2d4a8c6e0b3f9d1a7c5e2b8d4f6a0c3e9b1d7f",
+                  "uploadedThroughRow": 0,
+                  "counts": {
+                    "rows": 0,
+                    "created": 0,
+                    "updated": 0,
+                    "unchanged": 0,
+                    "failed": 0,
+                    "warnings": 0
+                  },
+                  "lastError": null,
+                  "requestedAt": "2026-03-01T12:00:00.000Z",
+                  "concludedAt": null,
+                  "completedAt": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_body": {
+                    "summary": "invalid_body",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_body",
+                        "message": "The request body is invalid: Expected object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no project proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`conflict`: the current state forbids it, or it already exists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "person_import_in_progress": {
+                    "summary": "person_import_in_progress",
+                    "value": {
+                      "error": {
+                        "type": "conflict",
+                        "code": "person_import_in_progress",
+                        "message": "This project's import person_import_c8v2b6n0m4q7w1e5r9t3y7u1 is still uploading. Continue it, or cancel it before starting another."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Starts an import, `uploading` until you conclude it; add its rows with `PUT .../person-imports/{importId}/rows`. A project has one import uploading or running at a time. Fails with `conflict` (`person_import_in_progress`) while it has one, naming it: continue it, or cancel it first. Give `mappingFingerprint` to recognize the column mapping when an upload continues; it is returned with the import.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePersonImportBody"
+              },
+              "example": {
+                "mode": "fill",
+                "fileName": "users.csv",
+                "fileFingerprint": "v1:48213:9f2c4b1e0d8a7f6e5d4c3b2a19087f6e5d4c3b2a19087f6e5d4c3b2a19087f6e",
+                "mappingFingerprint": "cli:4e1d9a7c2b8f3e6d0a5c1b9e7f2d4a8c6e0b3f9d1a7c5e2b8d4f6a0c3e9b1d7f"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/person-imports/{importId}": {
+      "get": {
+        "tags": ["person_imports"],
+        "operationId": "person_imports.get",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "importId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The import's id, `person_import_...`.",
+              "example": "person_import_c8v2b6n0m4q7w1e5r9t3y7u1"
+            },
+            "required": true,
+            "description": "The import's id, `person_import_...`.",
+            "example": "person_import_c8v2b6n0m4q7w1e5r9t3y7u1"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An import of people into a project from a file of yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonImport"
+                },
+                "example": {
+                  "id": "person_import_c8v2b6n0m4q7w1e5r9t3y7u1",
+                  "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                  "status": "completed",
+                  "mode": "fill",
+                  "fileName": "users.csv",
+                  "fileFingerprint": "v1:48213:9f2c4b1e0d8a7f6e5d4c3b2a19087f6e5d4c3b2a19087f6e5d4c3b2a19087f6e",
+                  "mappingFingerprint": "cli:4e1d9a7c2b8f3e6d0a5c1b9e7f2d4a8c6e0b3f9d1a7c5e2b8d4f6a0c3e9b1d7f",
+                  "uploadedThroughRow": 1201,
+                  "counts": {
+                    "rows": 1200,
+                    "created": 1150,
+                    "updated": 31,
+                    "unchanged": 16,
+                    "failed": 3,
+                    "warnings": 0
+                  },
+                  "lastError": null,
+                  "requestedAt": "2026-03-01T12:00:00.000Z",
+                  "concludedAt": "2026-03-01T12:00:41.000Z",
+                  "completedAt": "2026-03-01T12:04:12.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "person_import_not_found": {
+                    "summary": "person_import_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "person_import_not_found",
+                        "message": "This project has no person import person_import_c8v2b6n0m4q7w1e5r9t3y7u1.",
+                        "param": "importId"
+                      }
+                    }
+                  },
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no project proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Reads an import, to follow its progress or to continue its upload from `uploadedThroughRow`. Fails with `not_found` (`person_import_not_found`) when the project has no such import."
+      }
+    },
+    "/api/v1/projects/{projectId}/person-imports/{importId}/rows": {
+      "put": {
+        "tags": ["person_imports"],
+        "operationId": "person_imports.addRows",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "importId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The import's id, `person_import_...`.",
+              "example": "person_import_c8v2b6n0m4q7w1e5r9t3y7u1"
+            },
+            "required": true,
+            "description": "The import's id, `person_import_...`.",
+            "example": "person_import_c8v2b6n0m4q7w1e5r9t3y7u1"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An import of people into a project from a file of yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonImport"
+                },
+                "example": {
+                  "id": "person_import_c8v2b6n0m4q7w1e5r9t3y7u1",
+                  "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                  "status": "uploading",
+                  "mode": "fill",
+                  "fileName": "users.csv",
+                  "fileFingerprint": "v1:48213:9f2c4b1e0d8a7f6e5d4c3b2a19087f6e5d4c3b2a19087f6e5d4c3b2a19087f6e",
+                  "mappingFingerprint": "cli:4e1d9a7c2b8f3e6d0a5c1b9e7f2d4a8c6e0b3f9d1a7c5e2b8d4f6a0c3e9b1d7f",
+                  "uploadedThroughRow": 1001,
+                  "counts": {
+                    "rows": 1000,
+                    "created": 0,
+                    "updated": 0,
+                    "unchanged": 0,
+                    "failed": 0,
+                    "warnings": 0
+                  },
+                  "lastError": null,
+                  "requestedAt": "2026-03-01T12:00:00.000Z",
+                  "concludedAt": null,
+                  "completedAt": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_body": {
+                    "summary": "invalid_body",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_body",
+                        "message": "The request body is invalid: Missing key\n  at [\"rows\"]"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no project proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`conflict`: the current state forbids it, or it already exists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "person_import_closed": {
+                    "summary": "person_import_closed",
+                    "value": {
+                      "error": {
+                        "type": "conflict",
+                        "code": "person_import_closed",
+                        "message": "This import is running and no longer takes rows. Start a new import to add more; rows already imported settle as unchanged."
+                      }
+                    }
+                  },
+                  "person_import_row_limit": {
+                    "summary": "person_import_row_limit",
+                    "value": {
+                      "error": {
+                        "type": "conflict",
+                        "code": "person_import_row_limit",
+                        "message": "An import holds at most 1,000,000 rows. Conclude this import and import the rest of the file in another one once it completes."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Adds up to 1,000 rows of the file to an import still `uploading`, each for the line it came from, and records that every line through `throughRow` was sent. A row for a line the import holds already is kept as it was, so a request that may not have arrived can be sent again. Rows are checked when they are applied, so a row that breaks the rules fails alone and the import's report says why. Fails with `invalid_request` for a row over 16 KiB or past `throughRow`, with `conflict` (`person_import_closed`) once the import was concluded or ended, and with `conflict` (`person_import_row_limit`) past 1,000,000 rows.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPersonImportRowsBody"
+              },
+              "example": {
+                "rows": [
+                  {
+                    "rowNumber": 1000,
+                    "distinctId": "user_8231",
+                    "email": "ada@example.com",
+                    "name": "Ada Lovelace",
+                    "signedUpAt": "2024-05-17",
+                    "traits": {
+                      "plan": "pro",
+                      "seats": 5
+                    },
+                    "device": {
+                      "provider": "apns",
+                      "platform": "ios",
+                      "token": "8f3c2b1a0e9d8c7b6a5f4e3d2c1b0a998877665544332211ffeeddccbbaa0099",
+                      "bundleId": "com.example.app",
+                      "environment": "production"
+                    },
+                    "stripeCustomerId": "cus_Q2fW8x1yZ0abcd"
+                  },
+                  {
+                    "rowNumber": 1001,
+                    "distinctId": "user_8232"
+                  }
+                ],
+                "throughRow": 1001
+              }
+            }
+          },
+          "required": true
+        }
+      },
+      "get": {
+        "tags": ["person_imports"],
+        "operationId": "person_imports.listRows",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "importId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The import's id, `person_import_...`.",
+              "example": "person_import_c8v2b6n0m4q7w1e5r9t3y7u1"
+            },
+            "required": true,
+            "description": "The import's id, `person_import_...`.",
+            "example": "person_import_c8v2b6n0m4q7w1e5r9t3y7u1"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page."
+            },
+            "required": false,
+            "description": "Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "How many items to return, from 1 to 100. Defaults to 50."
+            },
+            "required": false,
+            "description": "How many items to return, from 1 to 100. Defaults to 50."
+          },
+          {
+            "name": "outcome",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["pending", "created", "updated", "unchanged", "failed"],
+              "description": "Only the rows with this outcome; all of them when left out."
+            },
+            "required": false,
+            "description": "Only the rows with this outcome; all of them when left out.",
+            "example": "failed"
+          },
+          {
+            "name": "hasWarning",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"],
+              "description": "`true` for only the rows that applied with a warning, `false` for only those without one."
+            },
+            "required": false,
+            "description": "`true` for only the rows that applied with a warning, `false` for only those without one."
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PersonImportReportRow"
+                      },
+                      "description": "The items on this page, in list order."
+                    },
+                    "pageInfo": {
+                      "$ref": "#/components/schemas/PageInfo"
+                    }
+                  },
+                  "required": ["data", "pageInfo"],
+                  "additionalProperties": false,
+                  "description": "One page of the list."
+                },
+                "example": {
+                  "data": [
+                    {
+                      "rowNumber": 214,
+                      "distinctId": "user_8445",
+                      "outcome": "failed",
+                      "reason": "email_invalid",
+                      "message": "The email is not an address: it needs one @ with text on both sides, no spaces, and at most 255 characters."
+                    }
+                  ],
+                  "pageInfo": {
+                    "endCursor": null,
+                    "hasNextPage": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_query": {
+                    "summary": "invalid_query",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_query",
+                        "message": "The request query is invalid: Expected a finite number\n  at [\"limit\"]"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no project proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "The import's report: each row in file order and what became of it, of one `outcome` or with or without a warning if asked. Kept for 30 days after the import ends; the import's counts stay."
+      }
+    },
+    "/api/v1/projects/{projectId}/person-imports/{importId}/conclude": {
+      "post": {
+        "tags": ["person_imports"],
+        "operationId": "person_imports.conclude",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "importId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The import's id, `person_import_...`.",
+              "example": "person_import_c8v2b6n0m4q7w1e5r9t3y7u1"
+            },
+            "required": true,
+            "description": "The import's id, `person_import_...`.",
+            "example": "person_import_c8v2b6n0m4q7w1e5r9t3y7u1"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "An import of people into a project from a file of yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonImport"
+                },
+                "example": {
+                  "id": "person_import_c8v2b6n0m4q7w1e5r9t3y7u1",
+                  "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                  "status": "running",
+                  "mode": "fill",
+                  "fileName": "users.csv",
+                  "fileFingerprint": "v1:48213:9f2c4b1e0d8a7f6e5d4c3b2a19087f6e5d4c3b2a19087f6e5d4c3b2a19087f6e",
+                  "mappingFingerprint": "cli:4e1d9a7c2b8f3e6d0a5c1b9e7f2d4a8c6e0b3f9d1a7c5e2b8d4f6a0c3e9b1d7f",
+                  "uploadedThroughRow": 1201,
+                  "counts": {
+                    "rows": 1200,
+                    "created": 0,
+                    "updated": 0,
+                    "unchanged": 0,
+                    "failed": 0,
+                    "warnings": 0
+                  },
+                  "lastError": null,
+                  "requestedAt": "2026-03-01T12:00:00.000Z",
+                  "concludedAt": "2026-03-01T12:00:41.000Z",
+                  "completedAt": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_body": {
+                    "summary": "invalid_body",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_body",
+                        "message": "The request body is invalid: Missing key\n  at [\"rowCount\"]"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no project proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`conflict`: the current state forbids it, or it already exists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "person_import_incomplete": {
+                    "summary": "person_import_incomplete",
+                    "value": {
+                      "error": {
+                        "type": "conflict",
+                        "code": "person_import_incomplete",
+                        "message": "The import holds 1,000 rows, not 1,200. Send the rows after line 1001 and conclude again."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Says you sent every row: the import runs, applying them in the background, and answers 202. Concluding an import that no longer uploads returns it unchanged. Fails with `conflict` (`person_import_incomplete`) when the import holds another number of rows than `rowCount`; send the missing ones and conclude again.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConcludePersonImportBody"
+              },
+              "example": {
+                "rowCount": 1200
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/person-imports/{importId}/cancel": {
+      "post": {
+        "tags": ["person_imports"],
+        "operationId": "person_imports.cancel",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "importId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The import's id, `person_import_...`.",
+              "example": "person_import_c8v2b6n0m4q7w1e5r9t3y7u1"
+            },
+            "required": true,
+            "description": "The import's id, `person_import_...`.",
+            "example": "person_import_c8v2b6n0m4q7w1e5r9t3y7u1"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An import of people into a project from a file of yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonImport"
+                },
+                "example": {
+                  "id": "person_import_c8v2b6n0m4q7w1e5r9t3y7u1",
+                  "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                  "status": "canceled",
+                  "mode": "fill",
+                  "fileName": "users.csv",
+                  "fileFingerprint": "v1:48213:9f2c4b1e0d8a7f6e5d4c3b2a19087f6e5d4c3b2a19087f6e5d4c3b2a19087f6e",
+                  "mappingFingerprint": "cli:4e1d9a7c2b8f3e6d0a5c1b9e7f2d4a8c6e0b3f9d1a7c5e2b8d4f6a0c3e9b1d7f",
+                  "uploadedThroughRow": 1201,
+                  "counts": {
+                    "rows": 1200,
+                    "created": 412,
+                    "updated": 9,
+                    "unchanged": 4,
+                    "failed": 0,
+                    "warnings": 0
+                  },
+                  "lastError": null,
+                  "requestedAt": "2026-03-01T12:00:00.000Z",
+                  "concludedAt": "2026-03-01T12:00:41.000Z",
+                  "completedAt": "2026-03-01T12:04:12.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no project proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Cancels an import uploading or running, at once: a row being applied rolls back, no other row is applied, and the data of rows not applied is deleted, for a large import within a few minutes. Canceling an import that already ended returns it unchanged."
+      }
+    },
+    "/api/v1/projects/{projectId}/person-imports/{importId}/retry": {
+      "post": {
+        "tags": ["person_imports"],
+        "operationId": "person_imports.retry",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "importId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The import's id, `person_import_...`.",
+              "example": "person_import_c8v2b6n0m4q7w1e5r9t3y7u1"
+            },
+            "required": true,
+            "description": "The import's id, `person_import_...`.",
+            "example": "person_import_c8v2b6n0m4q7w1e5r9t3y7u1"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "An import of people into a project from a file of yours.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonImport"
+                },
+                "example": {
+                  "id": "person_import_c8v2b6n0m4q7w1e5r9t3y7u1",
+                  "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                  "status": "running",
+                  "mode": "fill",
+                  "fileName": "users.csv",
+                  "fileFingerprint": "v1:48213:9f2c4b1e0d8a7f6e5d4c3b2a19087f6e5d4c3b2a19087f6e5d4c3b2a19087f6e",
+                  "mappingFingerprint": "cli:4e1d9a7c2b8f3e6d0a5c1b9e7f2d4a8c6e0b3f9d1a7c5e2b8d4f6a0c3e9b1d7f",
+                  "uploadedThroughRow": 1201,
+                  "counts": {
+                    "rows": 1200,
+                    "created": 1150,
+                    "updated": 31,
+                    "unchanged": 16,
+                    "failed": 3,
+                    "warnings": 0
+                  },
+                  "lastError": null,
+                  "requestedAt": "2026-03-01T12:00:00.000Z",
+                  "concludedAt": "2026-03-01T12:00:41.000Z",
+                  "completedAt": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no project proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`conflict`: the current state forbids it, or it already exists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "person_import_not_failed": {
+                    "summary": "person_import_not_failed",
+                    "value": {
+                      "error": {
+                        "type": "conflict",
+                        "code": "person_import_not_failed",
+                        "message": "This import is completed; only a failed import can be retried."
+                      }
+                    }
+                  },
+                  "person_import_in_progress": {
+                    "summary": "person_import_in_progress",
+                    "value": {
+                      "error": {
+                        "type": "conflict",
+                        "code": "person_import_in_progress",
+                        "message": "This project's import person_import_c8v2b6n0m4q7w1e5r9t3y7u1 is still uploading. Continue it, or cancel it before starting another."
+                      }
+                    }
+                  },
+                  "person_import_expired": {
+                    "summary": "person_import_expired",
+                    "value": {
+                      "error": {
+                        "type": "conflict",
+                        "code": "person_import_expired",
+                        "message": "This import ended more than 30 days ago and its rows were removed, so it can no longer be retried. Import the file again; rows already imported settle as unchanged."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Runs a `failed` import again and answers 202: it applies the rows not applied yet and those Voidhash could not write. Fails with `conflict` (`person_import_not_failed`) for an import that has not failed, with `conflict` (`person_import_in_progress`) while the project has another import open, and with `conflict` (`person_import_expired`) once the import ended more than 30 days ago and its rows were removed: import the file again."
+      }
+    },
     "/api/v1/projects/{projectId}/products": {
       "get": {
         "tags": ["products"],
@@ -50223,7 +51933,7 @@
               "$ref": "#/components/schemas/PushNotificationProviderType"
             },
             "required": false,
-            "description": "Only configurations for this push service: `fcm` or `apns`."
+            "description": "Only configurations for this push service: `fcm`, `apns` or `expo`."
           }
         ],
         "security": [
@@ -99466,27 +101176,28 @@
         "type": "object",
         "properties": {
           "platform": {
+            "description": "The device's platform. Required with `apns` and `fcm`. An `expo` device may leave it out and is then stored without one; registering the same Expo push token again without it keeps the platform it has.",
+            "nullable": true,
             "type": "string",
-            "enum": ["ios", "android"],
-            "description": "The device's platform."
+            "enum": ["ios", "android"]
           },
           "provider": {
             "type": "string",
-            "enum": ["fcm", "apns"],
-            "description": "The push service that delivers to the device: `fcm` (Firebase) or `apns` (Apple)."
+            "enum": ["fcm", "apns", "expo"],
+            "description": "The push service that delivers to the device: `fcm` (Firebase), `apns` (Apple) or `expo` (Expo's push service)."
           },
           "platformToken": {
             "type": "string",
             "minLength": 1,
-            "description": "The device's push credential: an FCM registration token, or the APNs device token as hex."
+            "description": "The device's push credential: an FCM registration token, the APNs device token as hex, or an Expo push token (`ExponentPushToken[...]` or `ExpoPushToken[...]`). An Expo push token is accepted only with `expo`, and `expo` accepts only an Expo push token."
           },
           "bundleId": {
-            "description": "The app's bundle id, which APNs delivers to; required with `apns`.",
+            "description": "The app's bundle id, which APNs delivers to; required with `apns`, ignored with `expo`.",
             "nullable": true,
             "type": "string"
           },
           "environment": {
-            "description": "The APNs environment the token belongs to: `sandbox` for development builds, `production` otherwise. Required with `apns`, ignored by FCM.",
+            "description": "The APNs environment the token belongs to: `sandbox` for development builds, `production` otherwise. Required with `apns`, ignored by FCM and Expo.",
             "nullable": true,
             "type": "string",
             "enum": ["sandbox", "production"]
@@ -99497,7 +101208,7 @@
             "type": "string"
           }
         },
-        "required": ["platform", "provider", "platformToken"],
+        "required": ["provider", "platformToken"],
         "additionalProperties": false
       },
       "Api_SchemaServiceErrorJsonEncoding": {
@@ -101524,7 +103235,7 @@
             "description": "The configuration's display name, the push service's name by default."
           },
           "key": {
-            "description": "What the credentials are for: the Firebase project id for FCM, the app's bundle id for APNs; null until first enabled.",
+            "description": "What the credentials are for: the Firebase project id for FCM, the app's bundle id for APNs, `expo` for Expo; null until first enabled.",
             "nullable": true,
             "type": "string",
             "example": "com.example.app"
@@ -101535,7 +103246,7 @@
           },
           "configuration": {
             "type": "object",
-            "description": "The non-secret settings. FCM: `projectId`, `androidPriority`, `androidTtl`, `apnsPriority` and `hasServiceAccountJson`. APNs: `teamId`, `keyId`, `bundleId`, `environment` (`production` or `sandbox`) and `hasPrivateKey`."
+            "description": "The non-secret settings. FCM: `projectId`, `androidPriority`, `androidTtl`, `apnsPriority` and `hasServiceAccountJson`. APNs: `teamId`, `keyId`, `bundleId`, `environment` (`production` or `sandbox`) and `hasPrivateKey`. Expo: `hasAccessToken`."
           },
           "createdAt": {
             "description": "When the configuration was added, as an ISO 8601 timestamp.",
@@ -101563,8 +103274,8 @@
       },
       "PushNotificationProviderType": {
         "type": "string",
-        "enum": ["fcm", "apns"],
-        "description": "The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service."
+        "enum": ["fcm", "apns", "expo"],
+        "description": "The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service, `expo` for Expo's push service."
       },
       "UpdatePushNotificationConfigurationBodyJsonEncoding": {
         "type": "object",
@@ -101580,7 +103291,7 @@
             "type": "boolean"
           },
           "configuration": {
-            "description": "Settings to change; fields left out, credentials included, keep their stored values. FCM takes `projectId`, `serviceAccountJson` (the service account key file's contents), `androidPriority` (`high` or `normal`), `androidTtl` (such as `2419200s`) and `apnsPriority` (`5` or `10`); APNs takes `teamId`, `keyId`, `privateKeyContent` (the `.p8` key), `bundleId` and `environment` (`production` or `sandbox`).",
+            "description": "Settings to change; fields left out, credentials included, keep their stored values. FCM takes `projectId`, `serviceAccountJson` (the service account key file's contents), `androidPriority` (`high` or `normal`), `androidTtl` (such as `2419200s`) and `apnsPriority` (`5` or `10`); APNs takes `teamId`, `keyId`, `privateKeyContent` (the `.p8` key), `bundleId` and `environment` (`production` or `sandbox`); Expo takes `accessToken`, needed only when the Expo project requires an access token to send, and `null` removes a stored one.",
             "nullable": true,
             "type": "object"
           }
@@ -101909,6 +103620,355 @@
           "type": "subscription",
           "billingPeriod": "monthly"
         }
+      },
+      "PersonImport": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The import's id, `person_import_...`.",
+            "example": "person_import_c8v2b6n0m4q7w1e5r9t3y7u1"
+          },
+          "projectId": {
+            "type": "string",
+            "description": "The project the people are imported into."
+          },
+          "status": {
+            "type": "string",
+            "enum": ["uploading", "running", "completed", "failed", "canceled"],
+            "description": "`uploading` while it takes rows, `running` once concluded until every row is applied, then `completed`; `failed` when Voidhash could not write some rows or kept failing (see `lastError`; retry it), or `canceled`."
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["fill", "overwrite"],
+            "description": "`fill` writes only what a person lacks: their traits, email and name are never replaced. `overwrite` replaces older values with the file's, and loses to anything written after the import was started."
+          },
+          "fileName": {
+            "description": "The name of the file the rows come from, as given when the import started.",
+            "nullable": true,
+            "type": "string",
+            "example": "users.csv"
+          },
+          "fileFingerprint": {
+            "description": "How a client recognizes the same file when it continues an upload: `v1:<size in bytes>:<sha256 hex>` of the file's first and last MiB.",
+            "nullable": true,
+            "type": "string"
+          },
+          "mappingFingerprint": {
+            "description": "How a client recognizes the same mapping of the file's columns when it continues an upload, as the client gave it when the import started; null without one.",
+            "nullable": true,
+            "type": "string"
+          },
+          "uploadedThroughRow": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Every line of the file up to this one was sent or deliberately left out; an interrupted upload continues with the line after it.",
+            "example": 1001
+          },
+          "counts": {
+            "$ref": "#/components/schemas/PersonImportCounts"
+          },
+          "lastError": {
+            "description": "Why the import failed, or the latest trouble while it runs and retries on its own; null without one.",
+            "nullable": true,
+            "type": "string"
+          },
+          "requestedAt": {
+            "type": "string",
+            "description": "When the import was started, as an ISO 8601 timestamp.",
+            "example": "2026-03-14T09:26:53.000Z"
+          },
+          "concludedAt": {
+            "description": "When the upload was concluded, as an ISO 8601 timestamp; null while uploading.",
+            "nullable": true,
+            "type": "string"
+          },
+          "completedAt": {
+            "description": "When the import completed, failed or was canceled, as an ISO 8601 timestamp; null while it is open.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "status",
+          "mode",
+          "fileName",
+          "fileFingerprint",
+          "mappingFingerprint",
+          "uploadedThroughRow",
+          "counts",
+          "lastError",
+          "requestedAt",
+          "concludedAt",
+          "completedAt"
+        ],
+        "additionalProperties": false,
+        "description": "An import of people into a project from a file of yours."
+      },
+      "PersonImportCounts": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Rows the import holds."
+          },
+          "created": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Rows that created a person."
+          },
+          "updated": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Rows that changed a person."
+          },
+          "unchanged": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Rows whose person already had it all."
+          },
+          "failed": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Rows that failed; the report says why."
+          },
+          "warnings": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Rows that applied but left a part out; the report says which."
+          }
+        },
+        "required": ["rows", "created", "updated", "unchanged", "failed", "warnings"],
+        "additionalProperties": false,
+        "description": "The import's rows, by what became of them. Rows not yet applied are in none."
+      },
+      "ConcludePersonImportBody": {
+        "type": "object",
+        "properties": {
+          "rowCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "How many rows you sent in all. The import runs only once it holds exactly these, so a partial upload is never applied as if it were whole.",
+            "example": 1000
+          }
+        },
+        "required": ["rowCount"],
+        "additionalProperties": false,
+        "description": "The number of rows sent."
+      },
+      "PersonImportReportRow": {
+        "type": "object",
+        "properties": {
+          "rowNumber": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "The line of the file.",
+            "example": 2
+          },
+          "distinctId": {
+            "type": "string",
+            "description": "The row's distinct id, trimmed.",
+            "example": "user_8231"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": ["pending", "created", "updated", "unchanged", "failed"],
+            "description": "`pending` until the row is applied; then `created`, `updated` or `unchanged` for what it did to its person, or `failed`."
+          },
+          "reason": {
+            "description": "Why it failed, or the warning it carries, as a stable code; null otherwise. A row fails with `distinct_id_required`, `distinct_id_too_long`, `distinct_id_anonymous`, `email_invalid`, `name_too_long`, `signed_up_at_invalid`, `trait_name_invalid`, `trait_name_reserved`, `trait_value_invalid`, `too_many_traits`, `device_invalid`, `device_token_invalid`, `device_apns_fields_required`, `stripe_customer_id_invalid`, `invalid_characters` (the row holds a NUL character, so it was not kept) or `apply_failed`. A row that applied without its device or its Stripe customer carries `device_owned_by_another_person`, `device_no_longer_valid`, `push_not_enabled` or `stripe_customer_bound_elsewhere`.",
+            "nullable": true,
+            "type": "string",
+            "example": "email_invalid"
+          },
+          "message": {
+            "description": "The reason in words, every warning the row carries when it has several; it never quotes the row's email, trait values or push token.",
+            "nullable": true,
+            "type": "string",
+            "example": "The email is not an address: it needs one @ with text on both sides, no spaces, and at most 255 characters."
+          }
+        },
+        "required": ["rowNumber", "distinctId", "outcome", "reason", "message"],
+        "additionalProperties": false,
+        "description": "A row of the file and what became of it."
+      },
+      "AddPersonImportRowsBody": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonImportRow"
+            },
+            "maxItems": 1000,
+            "description": "Up to 1,000 rows, each at most 16 KiB of JSON. A row for a line the import holds already is kept as it was."
+          },
+          "throughRow": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "The last line of the file this request covers: every line up to it was sent, now or before, or deliberately left out. No row may be past it. At most 2,147,483,647.",
+            "example": 1001
+          }
+        },
+        "required": ["rows", "throughRow"],
+        "additionalProperties": false,
+        "description": "Rows of the file, and how far the upload got."
+      },
+      "PersonImportRow": {
+        "type": "object",
+        "properties": {
+          "rowNumber": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "The line of the file the row came from, the header being line 1, at most 2,147,483,647. Unique within an import: a row sent again for the same line changes nothing.",
+            "example": 2
+          },
+          "distinctId": {
+            "type": "string",
+            "description": "Your id for the person, as your app identifies them to the SDK: 1 to 255 characters, not an anonymous id.",
+            "example": "user_8231"
+          },
+          "email": {
+            "nullable": true,
+            "type": "string",
+            "description": "Their email address, at most 255 characters. Left out when empty.",
+            "example": "ada@example.com"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string",
+            "description": "Their name, at most 255 characters. Left out when empty.",
+            "example": "Ada Lovelace"
+          },
+          "signedUpAt": {
+            "nullable": true,
+            "type": "string",
+            "description": "When they signed up, as an ISO 8601 date (midnight UTC) or date-time; not in the future, not before 1990. A time without an offset is UTC.",
+            "example": "2024-05-17"
+          },
+          "traits": {
+            "nullable": true,
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "description": "Traits to set, at most 100: names of 1 to 100 characters, not starting with `$`, and values that are text of at most 1,000 characters, finite numbers or booleans.",
+            "example": {
+              "plan": "pro",
+              "seats": 5
+            }
+          },
+          "device": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonImportDevice"
+              }
+            ]
+          },
+          "stripeCustomerId": {
+            "nullable": true,
+            "type": "string",
+            "description": "The id of their Stripe customer (`cus_…`), so purchases Stripe reports for that customer are theirs. A customer that belongs to another person stays theirs, with a warning; one Voidhash only knew from Stripe so far is merged into this person, with its purchases and access.",
+            "example": "cus_Q2fW8x1yZ0abcd"
+          }
+        },
+        "required": ["rowNumber", "distinctId"],
+        "additionalProperties": false,
+        "description": "One line of your file of people. A row whose values break the rules fails alone, with a reason in the import's report."
+      },
+      "PersonImportDevice": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "nullable": true,
+            "type": "string",
+            "description": "The push service that delivers to the device: `apns`, `fcm` or `expo`. An Expo push token (`ExponentPushToken[…]` or `ExpoPushToken[…]`) goes under `expo`, and only an Expo push token does: a row that mixes them fails with `device_token_invalid`.",
+            "example": "fcm"
+          },
+          "platform": {
+            "nullable": true,
+            "type": "string",
+            "description": "The device's platform: `ios` or `android`. Required with `apns`, which is `ios`, and `fcm`; an `expo` device may leave it out, and is then stored without one.",
+            "example": "android"
+          },
+          "token": {
+            "nullable": true,
+            "type": "string",
+            "description": "The device's push token as your app received it: an FCM registration token, the APNs device token as hex, or an Expo push token. 1 to 1,024 characters without spaces.",
+            "example": "fcm-registration-token"
+          },
+          "bundleId": {
+            "nullable": true,
+            "type": "string",
+            "description": "The bundle id of the app the token belongs to. Required with `apns`, ignored with `expo`.",
+            "example": "com.example.app"
+          },
+          "environment": {
+            "nullable": true,
+            "type": "string",
+            "description": "The APNs environment the token belongs to: `production`, or `sandbox` for development builds. Required with `apns`, ignored by FCM and Expo.",
+            "example": "production"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A push device to link to the person. A token another person owns stays theirs, and one the push service reported dead is not brought back; either applies the row's other fields with a warning. A token delivers only through your own push credentials: an FCM token to the Firebase project it was made for, an APNs token to its app and environment, an Expo push token to the Expo project it was made for."
+      },
+      "CreatePersonImportBody": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "nullable": true,
+            "type": "string",
+            "enum": ["fill", "overwrite"],
+            "description": "`fill` (the default) writes only what a person lacks; `overwrite` replaces older values with the file's."
+          },
+          "fileName": {
+            "nullable": true,
+            "type": "string",
+            "description": "The name of the file the rows come from, at most 255 characters.",
+            "example": "users.csv"
+          },
+          "fileFingerprint": {
+            "nullable": true,
+            "type": "string",
+            "description": "`v1:<size in bytes>:<sha256 hex>`, the hash covering the file's first `min(size, 1 MiB)` bytes followed by its last `min(size, 1 MiB)` bytes, so an interrupted upload can tell it continues the same file.",
+            "example": "v1:48213:9f2c4b1e0d8a7f6e5d4c3b2a19087f6e5d4c3b2a19087f6e5d4c3b2a19087f6e"
+          },
+          "mappingFingerprint": {
+            "nullable": true,
+            "type": "string",
+            "maxLength": 128,
+            "description": "Any value of yours, at most 128 characters, that identifies how the file's columns map to the row's fields. Voidhash keeps it with the import and returns it, so a client continuing an upload can tell whether the mapping changed.",
+            "example": "cli:4e1d9a7c2b8f3e6d0a5c1b9e7f2d4a8c6e0b3f9d1a7c5e2b8d4f6a0c3e9b1d7f"
+          }
+        },
+        "additionalProperties": false,
+        "description": "How the import writes, and the file its rows come from."
       },
       "PersonErasureJsonEncoding": {
         "type": "object",
@@ -105037,7 +107097,7 @@
             "type": "string"
           },
           "lastError": {
-            "description": "Why the last failed attempt failed, such as `PushUnregisteredError` or `PushTransientError`; null without one.",
+            "description": "Why the last failed attempt failed, such as `PushUnregisteredError` or `PushTransientError`, or `payload too large`; null without one. A delivery failed by Expo's receipt has `Expo receipt: ` and Expo's error code, such as `Expo receipt: DeviceNotRegistered`.",
             "nullable": true,
             "type": "string"
           },
@@ -105070,7 +107130,7 @@
       "PushNotificationDeliveryStatus": {
         "type": "string",
         "enum": ["pending", "in_progress", "succeeded", "failed", "exhausted"],
-        "description": "Where the delivery to one device stands: `pending` before its first attempt, `in_progress` during one, `succeeded`, `failed` (retried later unless the push service refused it for good, such as for an unregistered device), or `exhausted` when its retries ran out or the message was too large."
+        "description": "Where the delivery to one device stands: `pending` before its first attempt, `in_progress` during one, `succeeded` when the push service accepted it, `failed` (retried later unless the push service refused it for good, such as for an unregistered device), or `exhausted` when its retries ran out or the push service refused the message as too large. A `succeeded` delivery to a device registered with Expo becomes `failed` when Expo's receipt, read about 15 minutes after Expo accepted it and again at about an hour if Expo had none yet, reports an error; it is not sent again. A message too large is therefore `exhausted` when Expo refuses it at once, but `failed` when Expo's receipt reports it."
       },
       "PushNotificationJsonEncoding": {
         "type": "object",
@@ -105120,13 +107180,13 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991,
-            "description": "Devices it was delivered to."
+            "description": "Devices it was delivered to: the push service accepted it. For a device registered with Expo, Expo's receipt, read about 15 minutes later and again at about an hour, can still turn a delivery to `failed`, so this count can go down and `failedCount` up after `completedAt`."
           },
           "failedCount": {
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991,
-            "description": "Devices it could not be delivered to, after any retries."
+            "description": "Devices it could not be delivered to, after any retries, including Expo deliveries whose receipt reported an error."
           },
           "skippedCount": {
             "type": "integer",
@@ -105145,7 +107205,7 @@
             "example": "2026-03-14T09:26:53.000Z"
           },
           "completedAt": {
-            "description": "When every delivery settled, as an ISO 8601 timestamp; null while deliveries continue.",
+            "description": "When every delivery settled, as an ISO 8601 timestamp; null while deliveries continue. When an Expo receipt later fails a delivery, it moves to that time.",
             "nullable": true,
             "type": "string"
           }
@@ -105178,7 +107238,7 @@
           "failed",
           "no_recipients"
         ],
-        "description": "Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device."
+        "description": "Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`."
       },
       "AcceptedPushNotificationJsonEncoding": {
         "type": "object",
@@ -105265,7 +107325,7 @@
             "enum": ["default", "high"]
           },
           "ttlSeconds": {
-            "description": "How many seconds the Apple Push Notification service keeps trying to deliver it to a device registered with APNs. FCM uses the configuration's `androidTtl` instead.",
+            "description": "How many seconds the push service keeps trying to deliver it to a device registered with APNs or Expo. FCM uses the configuration's `androidTtl` instead.",
             "nullable": true,
             "type": "integer",
             "minimum": -9007199254740991,
@@ -116128,6 +118188,9 @@
     },
     {
       "name": "persons"
+    },
+    {
+      "name": "person_imports"
     },
     {
       "name": "products"

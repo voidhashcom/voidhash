@@ -714,6 +714,22 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\CreateProductBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreateProductBodyJsonEncodingNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\PersonImport::class => \Voidhash\Generated\Core\Normalizer\PersonImportNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\PersonImportCounts::class => \Voidhash\Generated\Core\Normalizer\PersonImportCountsNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ConcludePersonImportBody::class => \Voidhash\Generated\Core\Normalizer\ConcludePersonImportBodyNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\PersonImportReportRow::class => \Voidhash\Generated\Core\Normalizer\PersonImportReportRowNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AddPersonImportRowsBody::class => \Voidhash\Generated\Core\Normalizer\AddPersonImportRowsBodyNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\PersonImportRow::class => \Voidhash\Generated\Core\Normalizer\PersonImportRowNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\PersonImportDevice::class => \Voidhash\Generated\Core\Normalizer\PersonImportDeviceNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\CreatePersonImportBody::class => \Voidhash\Generated\Core\Normalizer\CreatePersonImportBodyNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\PersonErasureJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\PersonErasureJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\CreatePersonErasureBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreatePersonErasureBodyJsonEncodingNormalizer::class,
@@ -1546,6 +1562,10 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPersonsPersonIdGrantsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdPersonsPersonIdGrantsGetResponse200Normalizer::class,
         
+        \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPersonImportsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdPersonImportsGetResponse200Normalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPersonImportsImportIdRowsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdPersonImportsImportIdRowsGetResponse200Normalizer::class,
+        
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdProductsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdProductsGetResponse200Normalizer::class,
         
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdProductsProductIdPerksGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdProductsProductIdPerksGetResponse200Normalizer::class,
@@ -1990,6 +2010,14 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\ProductJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\UpdateProductBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\CreateProductBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\PersonImport::class => false,
+            \Voidhash\Generated\Core\Model\PersonImportCounts::class => false,
+            \Voidhash\Generated\Core\Model\ConcludePersonImportBody::class => false,
+            \Voidhash\Generated\Core\Model\PersonImportReportRow::class => false,
+            \Voidhash\Generated\Core\Model\AddPersonImportRowsBody::class => false,
+            \Voidhash\Generated\Core\Model\PersonImportRow::class => false,
+            \Voidhash\Generated\Core\Model\PersonImportDevice::class => false,
+            \Voidhash\Generated\Core\Model\CreatePersonImportBody::class => false,
             \Voidhash\Generated\Core\Model\PersonErasureJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\CreatePersonErasureBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\PersonGrantJsonEncoding::class => false,
@@ -2406,6 +2434,8 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPersonsPersonIdPurchasesGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPersonsPersonIdSubscriptionsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPersonsPersonIdGrantsGetResponse200::class => false,
+            \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPersonImportsGetResponse200::class => false,
+            \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPersonImportsImportIdRowsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdProductsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdProductsProductIdPerksGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1OrganizationsOrganizationIdProjectsGetResponse200::class => false,

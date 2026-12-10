@@ -1,0 +1,29 @@
+Send to devices that registered an Expo push token, through Expo's push service, and turn the
+service on. Expo needs an access token only when your Expo project requires one to send push
+notifications. The access token is read from a file or standard input and stored by Voidhash; it is
+never printed. Without --access-token-file a stored access token is kept; --remove-access-token
+removes it.
+
+Usage:
+  voidhash push config set expo [flags]
+
+Flags:
+      --access-token-file <file>  A file holding the Expo access token, or - to read it from
+                                  standard input
+  -h, --help                      Show help for this command
+      --json                      Print the API objects as JSON, for scripts
+      --project <project>         Project to act on: its id, slug, organization/slug or name
+                                  (default: this directory's project, then your default project)
+  -q, --quiet                     Print only ids, one per line
+      --remove-access-token       Remove the stored access token
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash push config set expo
+  voidhash push config set expo --access-token-file expo-access-token.txt
+  voidhash push config set expo --remove-access-token

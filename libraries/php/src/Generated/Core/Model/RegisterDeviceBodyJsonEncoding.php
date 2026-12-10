@@ -13,31 +13,31 @@ class RegisterDeviceBodyJsonEncoding
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * The device's platform.
+     * The device's platform. Required with `apns` and `fcm`. An `expo` device may leave it out and is then stored without one; registering the same Expo push token again without it keeps the platform it has.
      *
-     * @var string
+     * @var string|null
      */
     protected $platform;
     /**
-     * The push service that delivers to the device: `fcm` (Firebase) or `apns` (Apple).
+     * The push service that delivers to the device: `fcm` (Firebase), `apns` (Apple) or `expo` (Expo's push service).
      *
      * @var string
      */
     protected $provider;
     /**
-     * The device's push credential: an FCM registration token, or the APNs device token as hex.
+     * The device's push credential: an FCM registration token, the APNs device token as hex, or an Expo push token (`ExponentPushToken[...]` or `ExpoPushToken[...]`). An Expo push token is accepted only with `expo`, and `expo` accepts only an Expo push token.
      *
      * @var string
      */
     protected $platformToken;
     /**
-     * The app's bundle id, which APNs delivers to; required with `apns`.
+     * The app's bundle id, which APNs delivers to; required with `apns`, ignored with `expo`.
      *
      * @var string|null
      */
     protected $bundleId;
     /**
-     * The APNs environment the token belongs to: `sandbox` for development builds, `production` otherwise. Required with `apns`, ignored by FCM.
+     * The APNs environment the token belongs to: `sandbox` for development builds, `production` otherwise. Required with `apns`, ignored by FCM and Expo.
      *
      * @var string|null
      */
@@ -49,29 +49,29 @@ class RegisterDeviceBodyJsonEncoding
      */
     protected $previousPushDeviceTokenId;
     /**
-     * The device's platform.
+     * The device's platform. Required with `apns` and `fcm`. An `expo` device may leave it out and is then stored without one; registering the same Expo push token again without it keeps the platform it has.
      *
-     * @return string
+     * @return string|null
      */
-    public function getPlatform(): string
+    public function getPlatform(): ?string
     {
         return $this->platform;
     }
     /**
-     * The device's platform.
+     * The device's platform. Required with `apns` and `fcm`. An `expo` device may leave it out and is then stored without one; registering the same Expo push token again without it keeps the platform it has.
      *
-     * @param string $platform
+     * @param string|null $platform
      *
      * @return self
      */
-    public function setPlatform(string $platform): self
+    public function setPlatform(?string $platform): self
     {
         $this->initialized['platform'] = true;
         $this->platform = $platform;
         return $this;
     }
     /**
-     * The push service that delivers to the device: `fcm` (Firebase) or `apns` (Apple).
+     * The push service that delivers to the device: `fcm` (Firebase), `apns` (Apple) or `expo` (Expo's push service).
      *
      * @return string
      */
@@ -80,7 +80,7 @@ class RegisterDeviceBodyJsonEncoding
         return $this->provider;
     }
     /**
-     * The push service that delivers to the device: `fcm` (Firebase) or `apns` (Apple).
+     * The push service that delivers to the device: `fcm` (Firebase), `apns` (Apple) or `expo` (Expo's push service).
      *
      * @param string $provider
      *
@@ -93,7 +93,7 @@ class RegisterDeviceBodyJsonEncoding
         return $this;
     }
     /**
-     * The device's push credential: an FCM registration token, or the APNs device token as hex.
+     * The device's push credential: an FCM registration token, the APNs device token as hex, or an Expo push token (`ExponentPushToken[...]` or `ExpoPushToken[...]`). An Expo push token is accepted only with `expo`, and `expo` accepts only an Expo push token.
      *
      * @return string
      */
@@ -102,7 +102,7 @@ class RegisterDeviceBodyJsonEncoding
         return $this->platformToken;
     }
     /**
-     * The device's push credential: an FCM registration token, or the APNs device token as hex.
+     * The device's push credential: an FCM registration token, the APNs device token as hex, or an Expo push token (`ExponentPushToken[...]` or `ExpoPushToken[...]`). An Expo push token is accepted only with `expo`, and `expo` accepts only an Expo push token.
      *
      * @param string $platformToken
      *
@@ -115,7 +115,7 @@ class RegisterDeviceBodyJsonEncoding
         return $this;
     }
     /**
-     * The app's bundle id, which APNs delivers to; required with `apns`.
+     * The app's bundle id, which APNs delivers to; required with `apns`, ignored with `expo`.
      *
      * @return string|null
      */
@@ -124,7 +124,7 @@ class RegisterDeviceBodyJsonEncoding
         return $this->bundleId;
     }
     /**
-     * The app's bundle id, which APNs delivers to; required with `apns`.
+     * The app's bundle id, which APNs delivers to; required with `apns`, ignored with `expo`.
      *
      * @param string|null $bundleId
      *
@@ -137,7 +137,7 @@ class RegisterDeviceBodyJsonEncoding
         return $this;
     }
     /**
-     * The APNs environment the token belongs to: `sandbox` for development builds, `production` otherwise. Required with `apns`, ignored by FCM.
+     * The APNs environment the token belongs to: `sandbox` for development builds, `production` otherwise. Required with `apns`, ignored by FCM and Expo.
      *
      * @return string|null
      */
@@ -146,7 +146,7 @@ class RegisterDeviceBodyJsonEncoding
         return $this->environment;
     }
     /**
-     * The APNs environment the token belongs to: `sandbox` for development builds, `production` otherwise. Required with `apns`, ignored by FCM.
+     * The APNs environment the token belongs to: `sandbox` for development builds, `production` otherwise. Required with `apns`, ignored by FCM and Expo.
      *
      * @param string|null $environment
      *

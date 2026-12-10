@@ -25,7 +25,7 @@ class PushNotificationConfigurationJsonEncoding
      */
     protected $projectId;
     /**
-     * The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service.
+     * The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service, `expo` for Expo's push service.
      *
      * @var string
      */
@@ -37,7 +37,7 @@ class PushNotificationConfigurationJsonEncoding
      */
     protected $name;
     /**
-     * What the credentials are for: the Firebase project id for FCM, the app's bundle id for APNs; null until first enabled.
+     * What the credentials are for: the Firebase project id for FCM, the app's bundle id for APNs, `expo` for Expo; null until first enabled.
      *
      * @var string|null
      */
@@ -49,7 +49,7 @@ class PushNotificationConfigurationJsonEncoding
      */
     protected $isEnabled;
     /**
-     * The non-secret settings. FCM: `projectId`, `androidPriority`, `androidTtl`, `apnsPriority` and `hasServiceAccountJson`. APNs: `teamId`, `keyId`, `bundleId`, `environment` (`production` or `sandbox`) and `hasPrivateKey`.
+     * The non-secret settings. FCM: `projectId`, `androidPriority`, `androidTtl`, `apnsPriority` and `hasServiceAccountJson`. APNs: `teamId`, `keyId`, `bundleId`, `environment` (`production` or `sandbox`) and `hasPrivateKey`. Expo: `hasAccessToken`.
      *
      * @var array<string, mixed>
      */
@@ -111,7 +111,7 @@ class PushNotificationConfigurationJsonEncoding
         return $this;
     }
     /**
-     * The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service.
+     * The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service, `expo` for Expo's push service.
      *
      * @return string
      */
@@ -120,7 +120,7 @@ class PushNotificationConfigurationJsonEncoding
         return $this->type;
     }
     /**
-     * The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service.
+     * The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service, `expo` for Expo's push service.
      *
      * @param string $type
      *
@@ -155,7 +155,7 @@ class PushNotificationConfigurationJsonEncoding
         return $this;
     }
     /**
-     * What the credentials are for: the Firebase project id for FCM, the app's bundle id for APNs; null until first enabled.
+     * What the credentials are for: the Firebase project id for FCM, the app's bundle id for APNs, `expo` for Expo; null until first enabled.
      *
      * @return string|null
      */
@@ -164,7 +164,7 @@ class PushNotificationConfigurationJsonEncoding
         return $this->key;
     }
     /**
-     * What the credentials are for: the Firebase project id for FCM, the app's bundle id for APNs; null until first enabled.
+     * What the credentials are for: the Firebase project id for FCM, the app's bundle id for APNs, `expo` for Expo; null until first enabled.
      *
      * @param string|null $key
      *
@@ -199,7 +199,7 @@ class PushNotificationConfigurationJsonEncoding
         return $this;
     }
     /**
-     * The non-secret settings. FCM: `projectId`, `androidPriority`, `androidTtl`, `apnsPriority` and `hasServiceAccountJson`. APNs: `teamId`, `keyId`, `bundleId`, `environment` (`production` or `sandbox`) and `hasPrivateKey`.
+     * The non-secret settings. FCM: `projectId`, `androidPriority`, `androidTtl`, `apnsPriority` and `hasServiceAccountJson`. APNs: `teamId`, `keyId`, `bundleId`, `environment` (`production` or `sandbox`) and `hasPrivateKey`. Expo: `hasAccessToken`.
      *
      * @return array<string, mixed>
      */
@@ -208,7 +208,7 @@ class PushNotificationConfigurationJsonEncoding
         return $this->configuration;
     }
     /**
-     * The non-secret settings. FCM: `projectId`, `androidPriority`, `androidTtl`, `apnsPriority` and `hasServiceAccountJson`. APNs: `teamId`, `keyId`, `bundleId`, `environment` (`production` or `sandbox`) and `hasPrivateKey`.
+     * The non-secret settings. FCM: `projectId`, `androidPriority`, `androidTtl`, `apnsPriority` and `hasServiceAccountJson`. APNs: `teamId`, `keyId`, `bundleId`, `environment` (`production` or `sandbox`) and `hasPrivateKey`. Expo: `hasAccessToken`.
      *
      * @param array<string, mixed> $configuration
      *

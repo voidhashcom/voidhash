@@ -6,6 +6,7 @@ Usage:
 Commands:
   apns       Send to iOS devices through APNs with your authentication key.
   fcm        Send to Android (and iOS) devices through Firebase Cloud Messaging.
+  expo       Send to devices that registered an Expo push token, through Expo's push service.
 
 Flags:
   -h, --help  Show help for this command

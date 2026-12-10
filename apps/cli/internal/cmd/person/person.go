@@ -26,7 +26,7 @@ func New(app *cli.App) *cobra.Command {
 
 A person is named by their email, their distinct id (the id your app identifies them by) or their id. Names and parts of an email cannot be searched. Prefix email:, distinct_id: or person_id: to say which one you mean.`,
 	}
-	cmd.AddCommand(newList(app), newFind(app), newView(app), newWhy(app), newEdit(app), newCreate(app), newGrant(app), newRevoke(app), newErase(app))
+	cmd.AddCommand(newList(app), newFind(app), newView(app), newWhy(app), newEdit(app), newCreate(app), newGrant(app), newRevoke(app), newErase(app), newImport(app))
 	return cmd
 }
 

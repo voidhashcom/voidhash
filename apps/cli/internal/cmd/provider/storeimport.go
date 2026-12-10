@@ -322,7 +322,7 @@ func writeStoreReport(app *cli.App, path string, file storeFile, report []api.St
 		if item.Note != nil {
 			note = *item.Note
 		}
-		_ = writer.Write([]string{reportValue(item), appUserID, string(item.Outcome), note})
+		_ = writer.Write([]string{reportValue(item), cli.SpreadsheetText(appUserID), string(item.Outcome), cli.SpreadsheetText(note)})
 	}
 	writer.Flush()
 	if err := writer.Error(); err != nil {

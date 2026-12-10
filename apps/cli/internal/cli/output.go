@@ -75,6 +75,19 @@ func PrintableLines(text string) string {
 	return strings.Join(lines, "\n")
 }
 
+// SpreadsheetText is text for a cell of a CSV file people open in a
+// spreadsheet: text that starts with =, +, -, @, a tab or a carriage return
+// is led by an apostrophe, so the spreadsheet shows it rather than running
+// it as a formula. Use it for every cell that holds what end users or
+// customers wrote, such as distinct ids and names. The dashboard's CSV
+// exports do the same.
+func SpreadsheetText(text string) string {
+	if text != "" && strings.ContainsRune("=+-@\t\r", rune(text[0])) {
+		return "'" + text
+	}
+	return text
+}
+
 // rawJSON is implemented by what the API helpers return: [Object], [List]
 // and [Session] carry the server's JSON as it was sent.
 type rawJSON interface {

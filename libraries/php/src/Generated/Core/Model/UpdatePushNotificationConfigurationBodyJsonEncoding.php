@@ -25,7 +25,7 @@ class UpdatePushNotificationConfigurationBodyJsonEncoding
      */
     protected $isEnabled;
     /**
-     * Settings to change; fields left out, credentials included, keep their stored values. FCM takes `projectId`, `serviceAccountJson` (the service account key file's contents), `androidPriority` (`high` or `normal`), `androidTtl` (such as `2419200s`) and `apnsPriority` (`5` or `10`); APNs takes `teamId`, `keyId`, `privateKeyContent` (the `.p8` key), `bundleId` and `environment` (`production` or `sandbox`).
+     * Settings to change; fields left out, credentials included, keep their stored values. FCM takes `projectId`, `serviceAccountJson` (the service account key file's contents), `androidPriority` (`high` or `normal`), `androidTtl` (such as `2419200s`) and `apnsPriority` (`5` or `10`); APNs takes `teamId`, `keyId`, `privateKeyContent` (the `.p8` key), `bundleId` and `environment` (`production` or `sandbox`); Expo takes `accessToken`, needed only when the Expo project requires an access token to send, and `null` removes a stored one.
      *
      * @var array<string, mixed>|null
      */
@@ -75,7 +75,7 @@ class UpdatePushNotificationConfigurationBodyJsonEncoding
         return $this;
     }
     /**
-     * Settings to change; fields left out, credentials included, keep their stored values. FCM takes `projectId`, `serviceAccountJson` (the service account key file's contents), `androidPriority` (`high` or `normal`), `androidTtl` (such as `2419200s`) and `apnsPriority` (`5` or `10`); APNs takes `teamId`, `keyId`, `privateKeyContent` (the `.p8` key), `bundleId` and `environment` (`production` or `sandbox`).
+     * Settings to change; fields left out, credentials included, keep their stored values. FCM takes `projectId`, `serviceAccountJson` (the service account key file's contents), `androidPriority` (`high` or `normal`), `androidTtl` (such as `2419200s`) and `apnsPriority` (`5` or `10`); APNs takes `teamId`, `keyId`, `privateKeyContent` (the `.p8` key), `bundleId` and `environment` (`production` or `sandbox`); Expo takes `accessToken`, needed only when the Expo project requires an access token to send, and `null` removes a stored one.
      *
      * @return array<string, mixed>|null
      */
@@ -84,7 +84,7 @@ class UpdatePushNotificationConfigurationBodyJsonEncoding
         return $this->configuration;
     }
     /**
-     * Settings to change; fields left out, credentials included, keep their stored values. FCM takes `projectId`, `serviceAccountJson` (the service account key file's contents), `androidPriority` (`high` or `normal`), `androidTtl` (such as `2419200s`) and `apnsPriority` (`5` or `10`); APNs takes `teamId`, `keyId`, `privateKeyContent` (the `.p8` key), `bundleId` and `environment` (`production` or `sandbox`).
+     * Settings to change; fields left out, credentials included, keep their stored values. FCM takes `projectId`, `serviceAccountJson` (the service account key file's contents), `androidPriority` (`high` or `normal`), `androidTtl` (such as `2419200s`) and `apnsPriority` (`5` or `10`); APNs takes `teamId`, `keyId`, `privateKeyContent` (the `.p8` key), `bundleId` and `environment` (`production` or `sandbox`); Expo takes `accessToken`, needed only when the Expo project requires an access token to send, and `null` removes a stored one.
      *
      * @param array<string, mixed>|null $configuration
      *

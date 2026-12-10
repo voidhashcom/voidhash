@@ -5,7 +5,7 @@ Usage:
   voidhash push config delete [service] [flags]
 
 Arguments:
-  service  apns or fcm
+  service  apns, fcm or expo
 
 Flags:
   -h, --help               Show help for this command

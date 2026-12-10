@@ -37,8 +37,11 @@ class RegisterDeviceBodyJsonEncodingNormalizer implements DenormalizerInterface,
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
-        if (\array_key_exists('platform', $data)) {
+        if (\array_key_exists('platform', $data) && $data['platform'] !== null) {
             $object->setPlatform($data['platform']);
+        }
+        elseif (\array_key_exists('platform', $data) && $data['platform'] === null) {
+            $object->setPlatform(null);
         }
         if (\array_key_exists('provider', $data)) {
             $object->setProvider($data['provider']);
@@ -69,7 +72,9 @@ class RegisterDeviceBodyJsonEncodingNormalizer implements DenormalizerInterface,
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
     {
         $dataArray = [];
-        $dataArray['platform'] = $data->getPlatform();
+        if ($data->isInitialized('platform')) {
+            $dataArray['platform'] = $data->getPlatform();
+        }
         $dataArray['provider'] = $data->getProvider();
         $dataArray['platformToken'] = $data->getPlatformToken();
         if ($data->isInitialized('bundleId')) {

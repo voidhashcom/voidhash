@@ -61,7 +61,7 @@ class CreatePushNotificationBodyJsonEncoding
      */
     protected $priority;
     /**
-     * How many seconds the Apple Push Notification service keeps trying to deliver it to a device registered with APNs. FCM uses the configuration's `androidTtl` instead.
+     * How many seconds the push service keeps trying to deliver it to a device registered with APNs or Expo. FCM uses the configuration's `androidTtl` instead.
      *
      * @var int|null
      */
@@ -255,7 +255,7 @@ class CreatePushNotificationBodyJsonEncoding
         return $this;
     }
     /**
-     * How many seconds the Apple Push Notification service keeps trying to deliver it to a device registered with APNs. FCM uses the configuration's `androidTtl` instead.
+     * How many seconds the push service keeps trying to deliver it to a device registered with APNs or Expo. FCM uses the configuration's `androidTtl` instead.
      *
      * @return int|null
      */
@@ -264,7 +264,7 @@ class CreatePushNotificationBodyJsonEncoding
         return $this->ttlSeconds;
     }
     /**
-     * How many seconds the Apple Push Notification service keeps trying to deliver it to a device registered with APNs. FCM uses the configuration's `androidTtl` instead.
+     * How many seconds the push service keeps trying to deliver it to a device registered with APNs or Expo. FCM uses the configuration's `androidTtl` instead.
      *
      * @param int|null $ttlSeconds
      *

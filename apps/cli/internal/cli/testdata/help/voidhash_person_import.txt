@@ -1,0 +1,73 @@
+Import your users from a CSV file as persons, so the people who never bought anything, their profile
+and traits, their push tokens and their Stripe customers come with you. The file, in UTF-8, is read
+here and sent up to a thousand rows at a time; the import applies them in the background.
+
+The first line names the columns: distinct_id (the id your app identifies them by; required), email,
+name, signed_up_at (an ISO 8601 date or date-time), push_token, push_provider (apns, fcm or expo),
+push_platform (ios or android), apns_bundle_id, apns_environment (production or sandbox) and
+stripe_customer_id. Headers match ignoring case, spaces and punctuation (User ID, userId and user_id
+are one name), and common names such as id, created_at or device_token are recognized. When several
+columns could fill a field, the command says which it chose; the others become traits.
+
+Every other column is a trait named after its header: a number when each of its values is a plain
+number of at most 15 digits without a leading zero, true or false when each is one of those, else
+text. A column without a header, or whose header starts with $, is skipped. --column maps a column
+otherwise; a value that does not fit a type it forces is left out. Empty cells send nothing. The
+push flags fill each row's empty push cells, and an APNs token is ios. An Expo push token
+(ExponentPushToken[…] or ExpoPushToken[…]) with no push service either way is sent under expo. An
+FCM token needs its platform; an Expo push token may go without one.
+
+--mode fill (the default) only adds what a person lacks: their traits, email and name are never
+replaced. --mode overwrite replaces older values with the file's.
+
+An interrupted upload continues where it stopped when you run the same command again, with the same
+file and flags; an upload started in Studio continues only in Studio. Importing the same file again
+is safe: what is already there stays unchanged. Without --file, the command shows the open import,
+else the latest; --watch follows it to its end, --report writes what became of each row, --retry
+starts a failed import again within 30 days of its failure, and --cancel stops the open one.
+
+Usage:
+  voidhash person import [flags]
+
+Flags:
+      --apns-bundle-id <id>          The bundle id of the app the file's APNs tokens belong to, for
+                                     rows without an apns_bundle_id
+      --apns-environment <production|sandbox>
+                                     The APNs environment of the file's APNs tokens, for rows
+                                     without an apns_environment
+      --cancel                       Stop the open import instead; what it applied stays
+      --column <header=target>       Map a column, as header=target: a field such as distinct_id or
+                                     email, trait:<name>[:text|number|boolean], or skip (can be
+                                     repeated)
+      --file <file>                  The CSV file of people to import
+  -h, --help                         Show help for this command
+      --json                         Print the API objects as JSON, for scripts
+      --mode <fill|overwrite>        How the import writes: fill (default) only adds what a person
+                                     lacks; overwrite replaces older values with the file's
+      --project <project>            Project to act on: its id, slug, organization/slug or name
+                                     (default: this directory's project, then your default project)
+      --push-platform <ios|android>  The platform of the file's push tokens, for rows without a
+                                     push_platform (APNs tokens are ios; FCM tokens need one; Expo
+                                     push tokens may go without)
+      --push-provider <apns|fcm|expo>
+                                     The push service of the file's push tokens, for rows without a
+                                     push_provider
+  -q, --quiet                        Print only ids, one per line
+      --report <file>                Write what became of each row to this CSV file (with --watch,
+                                     once the import ends)
+      --retry                        Start the failed import again; what it applied stays
+      --watch                        Follow the import until it ends
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash person import --file users.csv --watch
+  voidhash person import --file users.csv --column "User ID=distinct_id" --column Plan=trait:plan:text --column Notes=skip
+  voidhash person import --file devices.csv --push-provider apns --apns-bundle-id com.acme.app --apns-environment production
+  voidhash person import --file users.csv --mode overwrite --watch --report report.csv
+  voidhash person import --retry --watch
+  voidhash person import --cancel
