@@ -12,14 +12,14 @@ Arguments:
   perk     Every perk the product should grant: its slug, name or id
 
 Flags:
-      --dry-run            Show what would change, and change nothing
-  -h, --help               Show help for this command
-      --json               Print the API objects as JSON, for scripts
-      --none               Grant no perks at all
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
-  -q, --quiet              Print only ids, one per line
-  -y, --yes                Make the change without asking for confirmation
+      --app <app>  The app to act on: its id, slug, organization/slug or name (default: this
+                   directory's app, then your default app)
+      --dry-run    Show what would change, and change nothing
+  -h, --help       Show help for this command
+      --json       Print the API objects as JSON, for scripts
+      --none       Grant no perks at all
+  -q, --quiet      Print only ids, one per line
+  -y, --yes        Make the change without asking for confirmation
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error

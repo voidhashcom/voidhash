@@ -19,6 +19,8 @@ Arguments:
   paywall   The paywall's slug, name or id
 
 Flags:
+      --app <app>              The app to act on: its id, slug, organization/slug or name (default:
+                               this directory's app, then your default app)
       --env <production|test>  Whose apps the rule answers: production (the default), whose rules
                                answer every app, or test, whose rules answer apps using a test key
                                only and are read first there
@@ -26,8 +28,6 @@ Flags:
   -h, --help                   Show help for this command
       --json                   Print the API objects as JSON, for scripts
       --name <name>            A name for the rule
-      --project <project>      Project to act on: its id, slug, organization/slug or name (default:
-                               this directory's project, then your default project)
   -q, --quiet                  Print only ids, one per line
       --when <condition>       A condition the rule matches by, such as 'country in DE,AT' or
                                'trait:beta is set'; all of them must hold (can be repeated)

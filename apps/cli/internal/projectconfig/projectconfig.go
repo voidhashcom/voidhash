@@ -133,7 +133,7 @@ func LoadDirectoryConfig(dir string) (*Config, bool, error) {
 		// An unreadable legacy file is no problem here: voidhash.json decides.
 		if legacy, err := readLegacy(legacyPath); err == nil && (legacy.Team != config.Team || legacy.Project != config.Project) {
 			config.Warnings = append(config.Warnings, fmt.Sprintf(
-				"%s names the project %s/%s but %s names %s/%s. %s is used; delete %s.",
+				"%s names the app %s/%s but %s names %s/%s. %s is used; delete %s.",
 				FileName, config.Team, config.Project,
 				filepath.Base(legacyPath), legacy.Team, legacy.Project,
 				FileName, filepath.Base(legacyPath)))
@@ -165,10 +165,10 @@ func Parse(data []byte) (*Config, error) {
 
 	config := &Config{}
 	var err error
-	if config.Team, err = requiredString(fields, "team", "the slug of the organization that owns the project"); err != nil {
+	if config.Team, err = requiredString(fields, "team", "the slug of the organization that owns the app"); err != nil {
 		return nil, err
 	}
-	if config.Project, err = requiredString(fields, "project", "the project's slug"); err != nil {
+	if config.Project, err = requiredString(fields, "project", "the app's slug"); err != nil {
 		return nil, err
 	}
 	if raw, ok := fields["typesOutput"]; ok {

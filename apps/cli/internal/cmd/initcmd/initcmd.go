@@ -25,27 +25,28 @@ import (
 func New(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "init",
-		Short: "Set this directory up for a Voidhash project.",
-		Long: `Set this directory up for a Voidhash project: sign in if needed, choose or create the organization and project, and write voidhash.json, which names the project for every command run here and is meant to be committed.
+		Short: "Set this directory up for a Voidhash app.",
+		Long: `Set this directory up for a Voidhash app: sign in if needed, choose or create the organization and app, and write voidhash.json, which names the app for every command run here and is meant to be committed.
 
 What else is written depends on the app found here:
   a JavaScript project (package.json)
-      the React Native SDK client, in src/lib or lib, with the project's
+      the React Native SDK client, in src/lib or lib, with the app's
       publishable key, and the TypeScript declarations voidhash.gen.d.ts
   an Xcode project or a Swift package
-      Swift types of the project's product, location and perk slugs
+      Swift types of the app's product, location and perk slugs
   a Gradle project
       Kotlin types of the same
 
-The command asks before it replaces a configuration or a file it did not generate; --yes answers yes. Off a terminal, pass --project.`,
+The command asks before it replaces a configuration or a file it did not generate; --yes answers yes. Off a terminal, pass --app.`,
 		Example: `voidhash init
-voidhash init --project acme/app --yes`,
+voidhash init --app acme/app --yes`,
 	}
-	project := cmd.Flags().String("project", "", "The project to set up for: its slug, organization/slug, name or id (default: asks)")
+	var project string
+	cli.AddAppFlagVar(cmd, &project, "The `app` to set up for: its slug, organization/slug, name or id (default: asks)")
 	yes := cmd.Flags().BoolP("yes", "y", false, "Replace an existing configuration and files without asking")
 
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
-		return run(cmd, app, *project, *yes)
+		return run(cmd, app, project, *yes)
 	}
 	return cmd
 }
@@ -70,7 +71,7 @@ func run(cmd *cobra.Command, app *cli.App, projectFlag string, yes bool) error {
 			return err
 		}
 	case found:
-		question := fmt.Sprintf("This directory is already set up: %s names the project %s/%s. Set it up again, replacing the configuration?",
+		question := fmt.Sprintf("This directory is already set up: %s names the app %s/%s. Set it up again, replacing the configuration?",
 			existing.FileBase(), existing.Team, existing.Project)
 		if err := app.ConfirmChange(ctx, yes, question); err != nil {
 			return err
@@ -110,7 +111,7 @@ func run(cmd *cobra.Command, app *cli.App, projectFlag string, yes bool) error {
 	}
 	publishableKey := keyOf("production")
 	if publishableKey == "" {
-		return cli.Failf("The project %s has no production publishable key for the app to use.", project.Slug).
+		return cli.Failf("The app %s has no production publishable key to ship with.", project.Slug).
 			WithHint("Create one in the dashboard ('voidhash open keys'), then run 'voidhash init' again.")
 	}
 
@@ -189,12 +190,12 @@ func run(cmd *cobra.Command, app *cli.App, projectFlag string, yes bool) error {
 	}
 	steps = append(steps,
 		"Create your products, perks and paywall locations ('voidhash product create', 'voidhash perk create', 'voidhash location create').",
-		"Check what the project still needs with 'voidhash status'.",
+		"Check what the app still needs with 'voidhash status'.",
 	)
 	if len(plan.types) > 0 {
-		steps = append(steps, "Run 'voidhash types generate' again whenever the project's products, locations or perks change.")
+		steps = append(steps, "Run 'voidhash types generate' again whenever the app's products, locations or perks change.")
 	} else {
-		steps = append(steps, fmt.Sprintf(`To get the project's slugs as types, list them under "types" in %s ('voidhash types --help'), then run 'voidhash types generate'.`, projectconfig.FileName))
+		steps = append(steps, fmt.Sprintf(`To get the app's slugs as types, list them under "types" in %s ('voidhash types --help'), then run 'voidhash types generate'.`, projectconfig.FileName))
 	}
 	for index, step := range steps {
 		app.Printf("  %d. %s\n", index+1, step)
@@ -260,7 +261,7 @@ func validName(what string) func(string) (string, error) {
 }
 
 // ChooseProject is the organization and project to set up for: the one
-// --project names, else chosen, or created, on a terminal.
+// --app names, else chosen, or created, on a terminal.
 func ChooseProject(ctx context.Context, app *cli.App, session *cli.Session, flag string) (Named, Named, error) {
 	var none Named
 	if flag != "" {
@@ -270,13 +271,13 @@ func ChooseProject(ctx context.Context, app *cli.App, session *cli.Session, flag
 		}
 		organization := session.OrganizationOf(project)
 		if organization == nil {
-			return none, none, cli.Failf("%s names the project by its organization, which this key does not show.", projectconfig.FileName).
+			return none, none, cli.Failf("%s names the app by its organization, which this key does not show.", projectconfig.FileName).
 				WithHint("Sign in as yourself with 'voidhash login', then run 'voidhash init' again.")
 		}
 		return Named{organization.Id, organization.Name, organization.Slug}, Named{project.Id, project.Name, project.Slug}, nil
 	}
 	if !app.IsInteractive() {
-		return none, none, cli.MissingInput("the project", "voidhash init --project <project>")
+		return none, none, cli.MissingInput("the app", "voidhash init --app <app>")
 	}
 
 	const create = -1
@@ -289,7 +290,7 @@ func ChooseProject(ctx context.Context, app *cli.App, session *cli.Session, flag
 		}
 		choices = append(choices, cli.Choice[int]{Title: "+ Create a new organization", Value: create})
 		var err error
-		if chosen, err = cli.RequireChoice(ctx, app, nil, cli.ChoicePrompt[int]{Message: "Which organization owns the project?", Choices: choices}); err != nil {
+		if chosen, err = cli.RequireChoice(ctx, app, nil, cli.ChoicePrompt[int]{Message: "Which organization owns the app?", Choices: choices}); err != nil {
 			return none, none, err
 		}
 	}
@@ -318,9 +319,9 @@ func ChooseProject(ctx context.Context, app *cli.App, session *cli.Session, flag
 		for index, candidate := range projects {
 			choices = append(choices, cli.Choice[int]{Title: candidate.Name + " (" + candidate.Slug + ")", Value: index})
 		}
-		choices = append(choices, cli.Choice[int]{Title: "+ Create a new project", Value: create})
+		choices = append(choices, cli.Choice[int]{Title: "+ Create a new app", Value: create})
 		var err error
-		if chosen, err = cli.RequireChoice(ctx, app, nil, cli.ChoicePrompt[int]{Message: "Which project is this app built for?", Choices: choices}); err != nil {
+		if chosen, err = cli.RequireChoice(ctx, app, nil, cli.ChoicePrompt[int]{Message: "Which app is this code for?", Choices: choices}); err != nil {
 			return none, none, err
 		}
 	}
@@ -328,7 +329,7 @@ func ChooseProject(ctx context.Context, app *cli.App, session *cli.Session, flag
 		picked := projects[chosen]
 		return organization, Named{picked.Id, picked.Name, picked.Slug}, nil
 	}
-	name, err := app.RequireText(ctx, "", cli.TextPrompt{Message: "A name for the new project", Validate: validName("project")})
+	name, err := app.RequireText(ctx, "", cli.TextPrompt{Message: "A name for the new app", Validate: validName("app")})
 	if err != nil {
 		return none, none, err
 	}
@@ -338,7 +339,7 @@ func ChooseProject(ctx context.Context, app *cli.App, session *cli.Session, flag
 	if err != nil {
 		return none, none, err
 	}
-	app.Notef("Created the project %s.", cli.Printable(created.Value.Name))
+	app.Notef("Created the app %s.", cli.Printable(created.Value.Name))
 	return organization, created.Value, nil
 }
 
@@ -374,7 +375,7 @@ func planFiles(ctx context.Context, app *cli.App, yes bool) (plan, error) {
 
 	offer := func(language, what, output string) error {
 		if app.IsInteractive() {
-			wanted, err := app.Prompter().Confirm(ctx, fmt.Sprintf("This is %s. Generate %s types of the project's product, location and perk slugs?", what, languageName(language)), true)
+			wanted, err := app.Prompter().Confirm(ctx, fmt.Sprintf("This is %s. Generate %s types of the app's product, location and perk slugs?", what, languageName(language)), true)
 			if err != nil || !wanted {
 				return err
 			}

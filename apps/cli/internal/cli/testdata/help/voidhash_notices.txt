@@ -1,5 +1,4 @@
-Notices your organizations sent you: list them, mark them read, archive them, choose how they reach
-you.
+Choose how your organizations' notices reach you; read them with 'voidhash inbox list'.
 
 Usage:
   voidhash notices <command> [flags]
@@ -8,10 +7,6 @@ Aliases:
   notices, notice
 
 Commands:
-  list         List the notices an organization sent you, newest first.
-  read         Mark notices read, or the whole inbox with --all.
-  archive      Archive notices, which also marks them read.
-  unarchive    Bring archived notices back to the inbox.
   preferences  Show or change how each category of notices reaches you, and their language.
 
 Flags:

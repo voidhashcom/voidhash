@@ -9,6 +9,8 @@ Usage:
   voidhash ads measurement edit [flags]
 
 Flags:
+      --app <app>                   The app to act on: its id, slug, organization/slug or name
+                                    (default: this directory's app, then your default app)
       --clear-install-referrer-key  Remove the install referrer key
       --clear-test-event-code       Stop marking events as tests
       --clear-token                 Remove the access token
@@ -20,8 +22,6 @@ Flags:
       --install-referrer-key        Ask, hidden, for Meta's install referrer decryption key
       --install-referrer-key-stdin  Read the install referrer key from standard input
       --json                        Print the API object as JSON, for scripts
-      --project <project>           Project to act on: its id, slug, organization/slug or name
-                                    (default: this directory's project, then your default project)
       --test-event-code <code>      The code from Meta's Test Events tab; events then only show up
                                     there
       --token                       Ask, hidden, for the dataset's Conversions API access token

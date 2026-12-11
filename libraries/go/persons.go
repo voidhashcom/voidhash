@@ -134,7 +134,7 @@ func (s *PersonsService) GetByDistinctID(ctx context.Context, distinctID string)
 			StatusCode: http.StatusNotFound,
 			Type:       "not_found",
 			Code:       "person_not_found",
-			Message:    fmt.Sprintf("This project has no person with the distinct id %q.", distinctID),
+			Message:    fmt.Sprintf("This app has no person with the distinct id %q.", distinctID),
 			Param:      "distinctId",
 		}
 	}

@@ -1,5 +1,5 @@
-The project's ads settings: the landing pages that mark website ads as web-to-app, which send people
-on to your app.
+The app's ads settings: the landing pages that mark website ads as web-to-app, which send people on
+to your app.
 
 Usage:
   voidhash ads settings <command> [flags]

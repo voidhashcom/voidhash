@@ -11,6 +11,8 @@ Arguments:
   chart  The chart's id, as 'voidhash analytics charts' lists it
 
 Flags:
+      --app <app>                 The app to act on: its id, slug, organization/slug or name
+                                  (default: this directory's app, then your default app)
       --by <hour|day|week|month>  Bucket width of a time series (default: day)
       --dimension <dimension>     What a chart with dimensions groups by
       --from <day>                First day to report on, YYYY-MM-DD (instead of --last)
@@ -19,8 +21,6 @@ Flags:
       --last <span>               The complete days before today to report on: a span such as 7d,
                                   4w, 3m or 1y (default: 30d)
       --metric <metric>           What a chart with metrics shows
-      --project <project>         Project to act on: its id, slug, organization/slug or name
-                                  (default: this directory's project, then your default project)
       --timezone <zone>           IANA time zone days are cut in, such as Europe/Prague (default:
                                   UTC)
       --to <day>                  Last day to report on, YYYY-MM-DD (default: today; with --from)

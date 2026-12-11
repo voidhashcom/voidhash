@@ -159,8 +159,8 @@ func Open(ctx context.Context, app *cli.App) (*Target, error) {
 		return nil, err
 	}
 	if !found {
-		return nil, cli.Failf("There is no %s here, so the CLI cannot tell which project's components these are.", projectconfig.FileName).
-			WithHint("Run this command in your project's root, or set the project up with 'voidhash init'.")
+		return nil, cli.Failf("There is no %s here, so the CLI cannot tell which app's components these are.", projectconfig.FileName).
+			WithHint("Run this command in your app's root, or set the app up with 'voidhash init'.")
 	}
 	session, err := app.Session(ctx)
 	if err != nil {

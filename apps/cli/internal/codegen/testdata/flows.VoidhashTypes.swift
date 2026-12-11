@@ -2,7 +2,7 @@
 // @voidhash:version sha256:flows
 // @voidhash:fetched-at 2026-11-11T12:00:00.000Z
 //
-// The slugs of the project's products, paywall locations and perks, as types.
+// The slugs of the app's products, paywall locations and perks, as types.
 // The Voidhash SDK takes a slug as a String: pass a case's rawValue, for example
 //
 //   try await voidhash.presentFlow(location: VoidhashLocationSlug.onboarding.rawValue)
@@ -12,23 +12,23 @@
 // A slug that is not a Swift name is spelled as one (pro-monthly is proMonthly), and
 // slugs that would share a name are numbered in the order of the slugs.
 //
-// Run `voidhash types generate` again when the project's products, locations or perks
+// Run `voidhash types generate` again when the app's products, locations or perks
 // change; `voidhash types check` fails while this file is behind.
 
 import Voidhash
 
-/// The slugs of the project's products.
+/// The slugs of the app's products.
 public enum VoidhashProductSlug: String, CaseIterable, Sendable {
     case pro = "pro"
 }
 
-/// The slugs of the project's paywall locations.
+/// The slugs of the app's paywall locations.
 public enum VoidhashLocationSlug: String, CaseIterable, Sendable {
     case onboarding = "onboarding"
     case settingsUpgrade = "settings-upgrade"
 }
 
-/// The slugs of the project's perks: it has none yet.
+/// The slugs of the app's perks: it has none yet.
 public enum VoidhashPerkSlug: Sendable {}
 
 /// What the app exchanges with the flow shown at the location onboarding.

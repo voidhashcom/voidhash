@@ -2,7 +2,7 @@
 // @voidhash:version sha256:8d1f0c1e5a4b7c3d9e2f6a0b4c8d2e6f0a4b8c2d6e0f4a8b2c6d0e4f8a2b6c0d
 // @voidhash:fetched-at 2026-10-28T12:00:00.250Z
 //
-// The slugs of the project's products, paywall locations and perks, as types.
+// The slugs of the app's products, paywall locations and perks, as types.
 // The Voidhash SDK takes a slug as a String: pass a case's rawValue, for example
 //
 //   try await voidhash.presentFlow(location: VoidhashLocationSlug.onboarding.rawValue)
@@ -12,10 +12,10 @@
 // A slug that is not a Swift name is spelled as one (pro-monthly is proMonthly), and
 // slugs that would share a name are numbered in the order of the slugs.
 //
-// Run `voidhash types generate` again when the project's products, locations or perks
+// Run `voidhash types generate` again when the app's products, locations or perks
 // change; `voidhash types check` fails while this file is behind.
 
-/// The slugs of the project's products.
+/// The slugs of the app's products.
 public enum VoidhashProductSlug: String, CaseIterable, Sendable {
     case slug = "$"
     case _100Coins = "100-coins"
@@ -32,14 +32,14 @@ public enum VoidhashProductSlug: String, CaseIterable, Sendable {
     case yen = "￥-yen"
 }
 
-/// The slugs of the project's paywall locations.
+/// The slugs of the app's paywall locations.
 public enum VoidhashLocationSlug: String, CaseIterable, Sendable {
     case default_ = "default"
     case onboarding = "onboarding"
     case settingsUpgrade = "settings/upgrade"
 }
 
-/// The slugs of the project's perks.
+/// The slugs of the app's perks.
 public enum VoidhashPerkSlug: String, CaseIterable, Sendable {
     case allAccess = "all-access"
     case allCases_ = "allCases"

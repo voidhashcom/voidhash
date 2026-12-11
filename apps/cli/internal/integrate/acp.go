@@ -676,7 +676,7 @@ const acpProtocolVersion = 1
 // to go on.
 const acpRefusalTurns = 4
 
-const acpAfterRefusal = "In this run you may change files in the project directory only, and no .env file, and run only the commands your task names. Do not try another way to do what was refused: go on with the rest of your task, and say in your final report what you left out."
+const acpAfterRefusal = "In this run you may change files in the app directory only, and no .env file, and run only the commands your task names. Do not try another way to do what was refused: go on with the rest of your task, and say in your final report what you left out."
 
 // Error codes of JSON-RPC, and the protocol's for a missing sign-in.
 const (

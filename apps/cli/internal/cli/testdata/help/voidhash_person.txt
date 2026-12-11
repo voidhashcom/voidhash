@@ -12,7 +12,7 @@ Aliases:
   person, persons
 
 Commands:
-  list       List the project's newest persons.
+  list       List the app's newest persons.
   find       Find persons by their exact email, distinct id or id.
   view       Show a person: their profile, access, subscriptions, purchases, flag overrides and
              recent events.

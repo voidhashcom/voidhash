@@ -13,6 +13,8 @@ Arguments:
   ad-group  The ad group's name or id
 
 Flags:
+      --app <app>          The app to act on: its id, slug, organization/slug or name (default: this
+                           directory's app, then your default app)
       --bid <amount>       Its new bid cap or target cost, as an amount
       --budget <amount>    Its own new budget, as an amount in the account's currency: per day, or
                            in all when it has a lifetime budget
@@ -21,8 +23,6 @@ Flags:
       --json               Print the API objects as JSON, for scripts
       --min-roas <return>  The new return on ad spend min-roas aims for, such as 1.5
       --name <name>        Its new name
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
   -q, --quiet              Print only ids, one per line
       --starts <time>      When it starts, as a day or time in the account's time zone, before it
                            has started

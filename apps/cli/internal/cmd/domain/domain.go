@@ -87,7 +87,7 @@ func nextStep(d domain) string {
 }
 
 var domainHints = map[string]string{
-	"invalid_tracking_domain":      "Use a subdomain of a domain you own, such as t.example.com, that the project does not have yet; a project has at most five ('voidhash domain list').",
+	"invalid_tracking_domain":      "Use a subdomain of a domain you own, such as t.example.com, that the app does not have yet; an app has at most five ('voidhash domain list').",
 	"tracking_domains_unavailable": "This Voidhash server does not host tracking domains; proxy the web SDK's requests through your own server instead.",
 }
 
@@ -101,7 +101,7 @@ func listDomains(cmd *cobra.Command, app *cli.App, projectID string) (cli.List[d
 func newList(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "list",
-		Short:   "List the project's tracking domains, with what each still needs before it serves.",
+		Short:   "List the app's tracking domains, with what each still needs before it serves.",
 		Example: "voidhash domain list\nvoidhash domain list --json",
 	}
 	project := cli.AddProjectFlag(cmd)
@@ -152,7 +152,7 @@ func newAdd(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "add",
 		Short:   "Serve the web SDK from your own subdomain.",
-		Long:    "Serve the web SDK from your own subdomain: adds it to the project and prints the DNS records to create.",
+		Long:    "Serve the web SDK from your own subdomain: adds it to the app and prints the DNS records to create.",
 		Example: "voidhash domain add t.example.com",
 	}
 	cli.SetArgs(cmd, cli.Arg{Name: "hostname", Help: "A subdomain you own, such as t.example.com", Optional: true})

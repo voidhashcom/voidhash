@@ -23,12 +23,12 @@ func dash(value *string) string {
 func newList(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
-		Short: "List the project's components, its installs, and your organization's registry.",
-		Long: `List the project's own components with their newest versions, the registry components it has installed, and every component of the organization's registry.
+		Short: "List the app's components, its installs, and your organization's registry.",
+		Long: `List the app's own components with their newest versions, the registry components it has installed, and every component of the organization's registry.
 
 With --json, one object holds the three lists: "components", "installs" and "registry".`,
 		Example: `voidhash registry list
-voidhash registry list --project acme/app --json`,
+voidhash registry list --app acme/app --json`,
 	}
 	project := cli.AddProjectFlag(cmd)
 	asJSON := cli.AddJSONFlag(cmd)
@@ -66,7 +66,7 @@ voidhash registry list --project acme/app --json`,
 		}
 
 		bold := app.Style().Bold
-		sections := []string{bold("Project components")}
+		sections := []string{bold("App components")}
 		if len(components.Items) == 0 {
 			sections = append(sections, "  None yet. Create one with 'voidhash new <name>', then 'voidhash publish'.")
 		} else {

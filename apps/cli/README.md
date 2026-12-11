@@ -1,6 +1,6 @@
 # Voidhash CLI
 
-The Voidhash CLI manages your Voidhash projects from the terminal, in scripts and
+The Voidhash CLI manages your Voidhash apps from the terminal, in scripts and
 in CI: end users and their access, products and perks, store connections,
 paywalls and their locations, feature flags and experiments, analytics and ads,
 webhooks, push notifications, your team and settings, generated types and
@@ -83,9 +83,9 @@ a CLI installed another way, pass `{ cliBinary: "voidhash" }`.
 ## Getting started
 
 Run `voidhash` in your app's directory. On a terminal it opens a screen that knows
-where you are: it signs you in, asks which project the directory is, and sets the app
-up with a coding agent. Once the directory has a project, the same screen shows the
-project's setup and live events, and lets you copy its publishable keys and manage its
+where you are: it signs you in, asks which app the directory is, and sets the app
+up with a coding agent. Once the directory has an app, the same screen shows the
+app's setup and live events, and lets you copy its publishable keys and manage its
 perks, paywall locations and webhooks. `ctrl+p` searches every command.
 
 Off a terminal, `voidhash` prints the help; `VOIDHASH_NO_TUI=1` does the same on one.
@@ -96,7 +96,7 @@ Everything the screen does is also a command:
 voidhash login          # approve a code in your browser; the CLI then acts as you
 voidhash init           # connect an app: voidhash.json, client, generated types
 voidhash integrate      # or: add Voidhash to the app's code too, with a coding agent
-voidhash status         # the project commands act on here, and what its setup still needs
+voidhash status         # the app commands act on here, and what its setup still needs
 voidhash mcp install    # add the Voidhash MCP server to your AI agents (no keys written)
 ```
 
@@ -106,7 +106,7 @@ voidhash mcp install    # add the Voidhash MCP server to your AI agents (no keys
 integration that builds:
 
 1. The CLI does what needs no reading of your code. It detects the kind of app
-   and its package manager, signs you in, chooses or creates the project,
+   and its package manager, signs you in, chooses or creates the app,
    creates the perk and product you ask for, installs the SDK, and writes
    `voidhash.json`, the SDK client or environment values, and the generated
    types.
@@ -126,7 +126,7 @@ voidhash integrate                       # asks what it needs, shows the plan fi
 voidhash integrate --dry-run             # the plan only
 voidhash integrate --model sonnet        # the agent's model, named as that agent names it
 voidhash integrate --agent none          # write the task for any agent, or for you
-voidhash integrate --project acme/app --perk premium --product pro_monthly --yes --json
+voidhash integrate --app acme/app --perk premium --product pro_monthly --yes --json
 ```
 
 It needs a clean git working tree (`--allow-dirty` lifts that) and commits
@@ -152,7 +152,7 @@ agents differ in what they ask, and in where they name the file or command.
 
 ## voidhash.json
 
-`voidhash.json`, in your app's root, names the project the app is built for and
+`voidhash.json`, in your app's root, names the Voidhash app it is built for and
 the type files to generate for it. Commit it.
 
 ```json
@@ -169,8 +169,8 @@ the type files to generate for it. Commit it.
 
 | Field     | What it is                                                                                        |
 | --------- | ------------------------------------------------------------------------------------------------- |
-| `team`    | The slug of the organization that owns the project.                                               |
-| `project` | The project's slug.                                                                               |
+| `team`    | The slug of the organization that owns the app.                                                   |
+| `project` | The app's slug.                                                                                   |
 | `types`   | The files `voidhash types generate` writes. Without it, one TypeScript file, `voidhash.gen.d.ts`. |
 
 Each `types` entry has a `language` (`typescript`, `swift` or `kotlin`) and an
@@ -188,7 +188,7 @@ A slug that is not a name in the language is spelled as one: `pro-monthly` is
 `proMonthly` in Swift and `PRO_MONTHLY` in Kotlin.
 
 `voidhash types generate` writes every file, and `voidhash types check` fails
-when a committed one is behind the project, which suits CI. `voidhash init`
+when a committed one is behind the app, which suits CI. `voidhash init`
 writes `voidhash.json` for you. In an Xcode project or Swift package it adds
 the Swift file, and in a Gradle project the Kotlin file; in a terminal it asks
 first.
@@ -221,7 +221,7 @@ export default defineConfig({ team: "acme", project: "app", typesOutput: "src/vo
 ```
 
 When both files exist, `voidhash.json` is used, and the CLI warns if they name
-different projects. `voidhash.json` also still accepts `typesOutput` in place
+different apps. `voidhash.json` also still accepts `typesOutput` in place
 of `types`, for one TypeScript file.
 
 ## Commands
@@ -230,21 +230,21 @@ Commands read `voidhash <noun> <verb> [arguments] [flags]`; `--help` on any
 command lists its verbs and flags. They are grouped as `voidhash --help` shows
 them:
 
-| Group                 | Commands                                                                                           |
-| --------------------- | -------------------------------------------------------------------------------------------------- |
-| Get started           | `init`, `integrate`, `login`, `logout`, `whoami`                                                   |
-| Choose a project      | `status`, `link`, `unlink`, `switch`, `open`                                                       |
-| Persons and access    | `person`                                                                                           |
-| Catalog               | `product`, `perk`                                                                                  |
-| Payments              | `provider`                                                                                         |
-| Paywalls              | `paywall`, `location`                                                                              |
-| Flags and experiments | `flag`, `experiment`                                                                               |
-| Analytics and ads     | `events`, `insights`, `analytics`, `ads`                                                           |
-| Your backend          | `webhook`                                                                                          |
-| Messaging             | `push`                                                                                             |
-| Team and settings     | `org`, `project`, `member`, `settings`, `domain`, `sandbox`, `key`, `audit`, `notices`, `feedback` |
-| Paywall components    | `dev`, `new`, `publish`, `test`, `registry`                                                        |
-| More                  | `types`, `mcp`, `api`, `auth`, `config`                                                            |
+| Group                 | Commands                                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------------------- |
+| Get started           | `init`, `integrate`, `login`, `logout`, `whoami`                                                        |
+| Choose an app         | `status`, `link`, `unlink`, `switch`, `open`                                                            |
+| Persons and access    | `person`                                                                                                |
+| Catalog               | `product`, `perk`                                                                                       |
+| Payments              | `provider`                                                                                              |
+| Paywalls              | `paywall`, `location`                                                                                   |
+| Flags and experiments | `flag`, `experiment`                                                                                    |
+| Analytics and ads     | `events`, `insights`, `analytics`, `ads`                                                                |
+| Your backend          | `webhook`                                                                                               |
+| Messaging             | `push`                                                                                                  |
+| Team and settings     | `org`, `app`, `member`, `settings`, `domain`, `sandbox`, `key`, `audit`, `inbox`, `notices`, `feedback` |
+| Paywall components    | `dev`, `new`, `publish`, `test`, `registry`                                                             |
+| More                  | `types`, `mcp`, `api`, `auth`, `config`                                                                 |
 
 ```sh
 voidhash person why ada@example.com premium     # why someone has or lacks a perk
@@ -277,9 +277,9 @@ generated is not in its types, so keep a fallback branch for other values.
 
 ## Context, output and exit codes
 
-- **Project.** A command acts on the project `--project` names, else the current
+- **App.** A command acts on the app `--app` names, else the current
   directory's (from its `voidhash.json`, or a `voidhash link`), else your
-  default (`voidhash switch`), else the only project you can use. Links and the
+  default (`voidhash switch`), else the only app you can use. Links and the
   default are kept in `~/.voidhash`, not in the repository.
 - **Credentials.** `login` stores its token in the system keychain (macOS
   Keychain, or the Secret Service through `secret-tool` on Linux), or else in
@@ -288,7 +288,7 @@ generated is not in its types, so keep a fallback branch for other values.
   scheme, host and port, so another port or plain HTTP is another server. A token saved to the file because the keychain could
   not be written, as over SSH while it is locked, is used before the
   keychain's until a later `login` reaches the keychain. Profiles on the same
-  server share its sign-in. In CI, set `VOIDHASH_API_KEY` (a project secret key)
+  server share its sign-in. In CI, set `VOIDHASH_API_KEY` (an app's secret key)
   instead; `VOIDHASH_API_URL` and `VOIDHASH_PROFILE` choose the server and
   profile.
 - **Names.** Give a slug, name, email, distinct id or id wherever a command

@@ -9,14 +9,14 @@ import (
 	"github.com/voidhashcom/voidhash/apps/cli/internal/config"
 )
 
-var projectArg = cli.Arg{Name: "project", Help: "The project's slug, organization/slug, name or id", Optional: true}
+var projectArg = cli.Arg{Name: "app", Help: "The app's slug, organization/slug, name or id", Optional: true}
 
 // NewLink creates `voidhash link [project]`.
 func NewLink(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "link",
-		Short: "Make a project this directory's: commands run here and below act on it.",
-		Long:  "Make a project this directory's: commands run here, and in the directories below, act on it. The link is yours, kept in ~/.voidhash, not in the repository. Without a project, asks which.",
+		Short: "Make an app this directory's: commands run here and below act on it.",
+		Long:  "Make an app this directory's: commands run here, and in the directories below, act on it. The link is yours, kept in ~/.voidhash, not in the repository. Without an app, asks which.",
 		Example: `voidhash link acme/app
 voidhash link`,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -26,15 +26,15 @@ voidhash link`,
 			if directoryConfig, found, err := app.DirectoryConfig(); err != nil {
 				return err
 			} else if found {
-				return cli.Failf("This directory's %s already names its project.", directoryConfig.FileBase()).
-					WithHint("To use another project here, run 'voidhash init' again: it rewrites the config, the client and the types.")
+				return cli.Failf("This directory's %s already names its app.", directoryConfig.FileBase()).
+					WithHint("To use another app here, run 'voidhash init' again: it rewrites the config, the client and the types.")
 			}
 			session, err := app.Session(ctx)
 			if err != nil {
 				return err
 			}
 			kind := cli.ProjectKind(session)
-			linked, err := cli.RequireItem(ctx, app, kind, session.Projects, cli.ArgAt(args, 0), "voidhash link <project>")
+			linked, err := cli.RequireItem(ctx, app, kind, session.Projects, cli.ArgAt(args, 0), "voidhash link <app>")
 			if err != nil {
 				return err
 			}
@@ -65,7 +65,7 @@ func NewUnlink(app *cli.App) *cobra.Command {
 	return &cobra.Command{
 		Use:   "unlink",
 		Short: "Remove the link 'voidhash link' made for this directory.",
-		Long:  "Remove the link 'voidhash link' made for this directory, or for the nearest linked directory above it. Commands here then act on your default project.",
+		Long:  "Remove the link 'voidhash link' made for this directory, or for the nearest linked directory above it. Commands here then act on your default app.",
 		RunE: func(*cobra.Command, []string) error {
 			settings, err := app.Config()
 			if err != nil {
@@ -73,7 +73,7 @@ func NewUnlink(app *cli.App) *cobra.Command {
 			}
 			linked, projectID, ok := cli.LinkFor(settings.Links, app.Dir)
 			if !ok {
-				app.Println("This directory is not linked to a project.")
+				app.Println("This directory is not linked to an app.")
 				return nil
 			}
 			links := map[string]string{}
@@ -95,8 +95,8 @@ func NewUnlink(app *cli.App) *cobra.Command {
 func NewSwitch(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "switch",
-		Short: "Choose your default project, which commands act on outside linked directories.",
-		Long:  "Choose your default project: the one commands act on outside linked directories and directories whose own configuration names a project. Without a project, asks which.",
+		Short: "Choose your default app, which commands act on outside linked directories.",
+		Long:  "Choose your default app: the one commands act on outside linked directories and directories whose own configuration names an app. Without an app, asks which.",
 		Example: `voidhash switch acme/app
 voidhash switch`,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -106,14 +106,14 @@ voidhash switch`,
 				return err
 			}
 			kind := cli.ProjectKind(session)
-			chosen, err := cli.RequireItem(ctx, app, kind, session.Projects, cli.ArgAt(args, 0), "voidhash switch <project>")
+			chosen, err := cli.RequireItem(ctx, app, kind, session.Projects, cli.ArgAt(args, 0), "voidhash switch <app>")
 			if err != nil {
 				return err
 			}
 			if err := app.WriteConfig(config.Changes{DefaultProject: &chosen.Id}); err != nil {
 				return err
 			}
-			app.Printf("Your default project is now %s.\n", cli.Printable(kind.Label(chosen)))
+			app.Printf("Your default app is now %s.\n", cli.Printable(kind.Label(chosen)))
 
 			// Say so when this directory keeps acting on another project.
 			if directoryConfig, found, err := app.DirectoryConfig(); err != nil {

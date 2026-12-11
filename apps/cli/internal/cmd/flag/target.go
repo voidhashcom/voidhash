@@ -22,7 +22,7 @@ func newOverride(app *cli.App) *cobra.Command {
 		Short: "Fix a flag for one end user, whatever its rules say.",
 		Long: `Fix a flag for one end user (on, off or a variant) in production, or in test with --env test, whatever its rules and rollout say. 'clear' lets the flag decide for them again.
 
-cohort:<id> names every member of a static cohort of the project instead of one end user.
+cohort:<id> names every member of a static cohort of the app instead of one end user.
 
 A flag that is off in an environment stays off there for everyone, overrides included.
 

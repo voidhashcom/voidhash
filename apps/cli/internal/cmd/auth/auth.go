@@ -69,7 +69,7 @@ func NewWhoami(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "whoami",
 		Short:   "Show who the CLI is signed in as, and what it can use.",
-		Long:    "Show who the CLI is signed in as, on which server and where the credential came from, and the organizations and projects it can use. Exits with 3 when no one is signed in.",
+		Long:    "Show who the CLI is signed in as, on which server and where the credential came from, and the organizations and apps it can use. Exits with 3 when no one is signed in.",
 		Example: "voidhash whoami\nvoidhash whoami --json",
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return showSession(cmd.Context(), app, *json)
@@ -82,7 +82,7 @@ func NewWhoami(app *cli.App) *cobra.Command {
 // How each kind of credential reads after "with".
 var credentialKinds = map[api.CredentialKind]string{
 	"cli_key":           "this computer's CLI key",
-	"secret_key":        "a project secret key",
+	"secret_key":        "an app's secret key",
 	"mcp_client":        "an MCP connection",
 	"dashboard_session": "a dashboard session",
 }
@@ -102,7 +102,7 @@ func showSession(ctx context.Context, app *cli.App, json bool) error {
 	if err != nil {
 		return err
 	}
-	who := "a project secret key"
+	who := "an app's secret key"
 	if !session.IsKey() {
 		kind, ok := credentialKinds[session.Kind]
 		if !ok {
@@ -137,7 +137,7 @@ func showSession(ctx context.Context, app *cli.App, json bool) error {
 		projects = strings.Join(labels, "\n")
 	}
 	app.Println("")
-	app.Println(cli.FormatFields([]cli.Field{{Label: "Organizations", Value: organizations}, {Label: "Projects", Value: projects}}))
-	app.Notef("\n'voidhash status' shows the project commands act on here.")
+	app.Println(cli.FormatFields([]cli.Field{{Label: "Organizations", Value: organizations}, {Label: "Apps", Value: projects}}))
+	app.Notef("\n'voidhash status' shows the app commands act on here.")
 	return nil
 }

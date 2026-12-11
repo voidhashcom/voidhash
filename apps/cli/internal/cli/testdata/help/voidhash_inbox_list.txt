@@ -1,0 +1,27 @@
+List your inbox in the app, latest first. --notices lists only the notices your organization sent
+you, which are the same in each of its apps.
+
+Usage:
+  voidhash inbox list [flags]
+
+Flags:
+      --app <app>  The app to act on: its id, slug, organization/slug or name (default: this
+                   directory's app, then your default app)
+      --archived   List the archive instead of the inbox
+  -h, --help       Show help for this command
+      --json       Print the API objects as JSON, for scripts
+      --notices    List only the notices your organization sent you
+  -q, --quiet      Print only ids, one per line
+      --unread     Leave out what you have read
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash inbox list
+  voidhash inbox list --unread
+  voidhash inbox list --notices
+  voidhash inbox list --archived --app acme/app

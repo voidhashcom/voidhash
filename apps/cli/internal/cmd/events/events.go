@@ -194,8 +194,8 @@ func propertiesOf(item event) string {
 func newList(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
-		Short: "List the project's latest events, newest first.",
-		Long: `List the project's latest events, newest first, optionally of one event name or one person.
+		Short: "List the app's latest events, newest first.",
+		Long: `List the app's latest events, newest first, optionally of one event name or one person.
 
 A person is named by a distinct id, a person id or an email. The API filters events by name only, so a search for one person reads the latest 1,000 events and says when that was not all of them.`,
 		Example: `voidhash events list

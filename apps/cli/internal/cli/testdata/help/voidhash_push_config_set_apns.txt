@@ -6,18 +6,18 @@ Usage:
   voidhash push config set apns [flags]
 
 Flags:
-      --bundle-id <id>     Your app's bundle id, such as com.example.app
+      --app <app>        The app to act on: its id, slug, organization/slug or name (default: this
+                         directory's app, then your default app)
+      --bundle-id <id>   Your app's bundle id, such as com.example.app
       --environment <production|sandbox>
-                           The APNs servers to use: production for App Store and TestFlight builds,
-                           sandbox for Xcode builds
-  -h, --help               Show help for this command
-      --json               Print the API objects as JSON, for scripts
-      --key-file <file>    The .p8 key file Apple gave you
-      --key-id <id>        The id of your APNs authentication key
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
-  -q, --quiet              Print only ids, one per line
-      --team-id <id>       Your Apple Developer team id, 10 characters
+                         The APNs servers to use: production for App Store and TestFlight builds,
+                         sandbox for Xcode builds
+  -h, --help             Show help for this command
+      --json             Print the API objects as JSON, for scripts
+      --key-file <file>  The .p8 key file Apple gave you
+      --key-id <id>      The id of your APNs authentication key
+  -q, --quiet            Print only ids, one per line
+      --team-id <id>     Your Apple Developer team id, 10 characters
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error

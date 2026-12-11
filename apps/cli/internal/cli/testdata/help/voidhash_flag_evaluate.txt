@@ -14,6 +14,8 @@ Arguments:
           distinct_id:, person_id: or external_id: to say which
 
 Flags:
+      --app <app>              The app to act on: its id, slug, organization/slug or name (default:
+                               this directory's app, then your default app)
       --app-version <version>  Their app's version, such as 2.4.1, for rules that ask
       --country <country>      The two-letter country they are in, such as DE, for rules that ask
       --env <production|test>  The environment: production, or test, which apps using a test key
@@ -25,8 +27,6 @@ Flags:
       --os-version <version>   Their operating system's version, such as 17.4, for rules that ask
       --platform <platform>    The platform their app runs on (ios, android or web), for rules that
                                ask
-      --project <project>      Project to act on: its id, slug, organization/slug or name (default:
-                               this directory's project, then your default project)
   -q, --quiet                  Print only ids, one per line
 
 Global flags:

@@ -7,12 +7,12 @@ Usage:
   voidhash flag create [flags]
 
 Flags:
+      --app <app>                  The app to act on: its id, slug, organization/slug or name
+                                   (default: this directory's app, then your default app)
       --description <description>  What the flag is for
   -h, --help                       Show help for this command
       --json                       Print the API objects as JSON, for scripts
       --key <key>                  What your app asks for, such as new-checkout
-      --project <project>          Project to act on: its id, slug, organization/slug or name
-                                   (default: this directory's project, then your default project)
   -q, --quiet                      Print only ids, one per line
       --rollout <share>            Turn it on in production right away for this share of end users,
                                    such as 10%

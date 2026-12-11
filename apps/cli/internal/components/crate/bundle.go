@@ -114,7 +114,7 @@ func ReadBundle(directory string) (*Bundle, string, error) {
 	if definitionText == nil {
 		return nil, "", &BundleError{
 			Message: file("component.json") + " not found. A bundle needs component.json, the definition to publish.",
-			Hint:    "Or publish a ready project component with --from-project <slug>@<version>.",
+			Hint:    "Or publish a ready app component with --from-app <slug>@<version>.",
 		}
 	}
 

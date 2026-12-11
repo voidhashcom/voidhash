@@ -177,7 +177,7 @@ export const makeEntitlements = (
               error: {
                 type: "not_found",
                 code: PERSON_NOT_FOUND_CODE,
-                message: `This project has no person with distinct id ${distinctId}.`,
+                message: `This app has no person with distinct id ${distinctId}.`,
                 param: "distinctId",
               },
             },

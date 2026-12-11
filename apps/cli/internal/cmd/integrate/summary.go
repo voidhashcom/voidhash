@@ -43,7 +43,7 @@ func (r *run) printPlan() {
 	if r.platform.Support == integrate.BestEffort {
 		support = " (best effort: fewer of its steps are checked than on Expo, Next.js and React)"
 	}
-	note("%s", style.Bold(fmt.Sprintf("Integrate Voidhash into this %s app, for the project %s (%s/%s)%s",
+	note("%s", style.Bold(fmt.Sprintf("Integrate Voidhash into this %s code, for the app %s (%s/%s)%s",
 		r.platform.Name, cli.Printable(r.target.Name), r.organization.Slug, r.target.Slug, support)))
 	if r.resumed {
 		note("Continuing the run started %s. What is already done is not repeated.", r.app.FormatTimeAgo(r.state.StartedAt.Format("2006-01-02T15:04:05Z07:00")))
@@ -59,7 +59,7 @@ func (r *run) printPlan() {
 		item("runs your checks before changing anything, to know what already fails: %s", strings.Join(r.facts.Checks, "; "))
 	}
 	for _, creation := range r.create {
-		item("creates the %s %s in the project", creation.what, creation.slug)
+		item("creates the %s %s in the app", creation.what, creation.slug)
 	}
 	if missing := integrate.MissingPackages(r.platform, r.project); len(missing) > 0 {
 		item("installs %s with %s", packageNames(missing), r.project.PackageManager)
@@ -286,7 +286,7 @@ func (r *run) printSummary(outcome string, changed, left []string) {
 	default:
 		app.Printf("Voidhash is partly integrated into this %s app.\n", r.platform.Name)
 	}
-	fields := []cli.Field{{Label: "Project", Value: label}}
+	fields := []cli.Field{{Label: "App", Value: label}}
 	switch {
 	case r.state.AgentStage == integrate.AgentHandedOff:
 		fields = append(fields, cli.Field{Label: "Task", Value: integrate.TaskPath})

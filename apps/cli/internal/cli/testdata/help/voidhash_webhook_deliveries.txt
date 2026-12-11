@@ -8,13 +8,13 @@ Arguments:
   webhook  Only this webhook's deliveries: its name, URL or id (default: all)
 
 Flags:
-      --failed             Only deliveries that failed or gave up
-  -h, --help               Show help for this command
-      --json               Print the API objects as JSON, for scripts
-      --limit <limit>      How many to show, newest first, at most 100
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
-  -q, --quiet              Print only ids, one per line
+      --app <app>      The app to act on: its id, slug, organization/slug or name (default: this
+                       directory's app, then your default app)
+      --failed         Only deliveries that failed or gave up
+  -h, --help           Show help for this command
+      --json           Print the API objects as JSON, for scripts
+      --limit <limit>  How many to show, newest first, at most 100
+  -q, --quiet          Print only ids, one per line
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error

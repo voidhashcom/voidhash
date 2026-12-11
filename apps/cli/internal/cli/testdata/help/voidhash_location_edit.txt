@@ -7,13 +7,13 @@ Arguments:
   location  The location's slug, name or id
 
 Flags:
+      --app <app>                  The app to act on: its id, slug, organization/slug or name
+                                   (default: this directory's app, then your default app)
       --clear-description          Remove its description
       --description <description>  Its new description
   -h, --help                       Show help for this command
       --json                       Print the API objects as JSON, for scripts
       --name <name>                Its new name
-      --project <project>          Project to act on: its id, slug, organization/slug or name
-                                   (default: this directory's project, then your default project)
   -q, --quiet                      Print only ids, one per line
 
 Global flags:

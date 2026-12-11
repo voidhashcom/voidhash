@@ -36,7 +36,7 @@ the other six.
   `ANDROID_HOME` or the `sdk.dir` line Android Studio writes into
   `local.properties`.
 - A Voidhash **publishable key** from
-  [Studio](https://voidhash.com) → Project settings → API keys. Debug builds run in development
+  [Studio](https://voidhash.com) → Settings → API keys. Debug builds run in development
   mode, which needs the test key (`vh_pk_test_…`); a release build uses the production key
   (`vh_pk_…`) ([API keys](https://voidhash.com/docs/setup/environments#api-keys)).
 
@@ -155,7 +155,7 @@ show" cases, while `RENDERER_MISSING` means the setup below is incomplete.
 The app-owned screen the fallback lands on. `getProducts(listOf(...))` fills it
 in the order given, `purchase(activity, product)` buys — with the free trial the
 user can get, by default — and `restorePurchases()` restores and answers with
-the person. A new project has no published flow, so **this is the first thing
+the person. A new Voidhash app has no published flow, so **this is the first thing
 most users will see** — it is written as a normal store page, not an error
 state.
 

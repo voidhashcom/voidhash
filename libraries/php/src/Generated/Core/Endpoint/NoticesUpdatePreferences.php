@@ -6,7 +6,7 @@ class NoticesUpdatePreferences extends \Voidhash\Generated\Core\Runtime\Client\B
 {
     protected $organizationId;
     /**
-     * Changes which channels deliver each category of the organization's notices, and the person's notice language, which applies in every organization; returns the preferences. Billing, legal and security notices cannot be muted. Fails with `invalid_request` (`notice_category_mandatory`) when turning one off.
+     * Changes which channels deliver each category of the organization's notices, which channels are on, which channels each of the person's own events is sent on, and the person's notice language, which applies in every organization; returns the preferences. Billing, legal and security notices cannot be muted. Fails with `invalid_request` (`notice_category_mandatory`) when turning one off, and with `invalid_request` (`notification_channel_not_offered`) for a channel an event is not sent on.
      * @param string $organizationId The organization's id, `org_...`.
      * @param \Voidhash\Generated\Core\Model\UpdateNoticePreferencesBodyJsonEncoding $requestBody
      */

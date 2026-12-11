@@ -50,6 +50,20 @@ class NoticePreferencesJsonEncodingNormalizer implements DenormalizerInterface, 
             }
             $object->setCategories($values);
         }
+        if (\array_key_exists('channels', $data)) {
+            $values_1 = [];
+            foreach ($data['channels'] as $value_1) {
+                $values_1[] = $this->denormalizer->denormalize($value_1, \Voidhash\Generated\Core\Model\NotificationChannelPreferenceJsonEncoding::class, 'json', $context);
+            }
+            $object->setChannels($values_1);
+        }
+        if (\array_key_exists('events', $data)) {
+            $values_2 = [];
+            foreach ($data['events'] as $value_2) {
+                $values_2[] = $this->denormalizer->denormalize($value_2, \Voidhash\Generated\Core\Model\NotificationEventPreferenceJsonEncoding::class, 'json', $context);
+            }
+            $object->setEvents($values_2);
+        }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
@@ -62,6 +76,16 @@ class NoticePreferencesJsonEncodingNormalizer implements DenormalizerInterface, 
             $values[] = $this->normalizer->normalize($value, 'json', $context);
         }
         $dataArray['categories'] = $values;
+        $values_1 = [];
+        foreach ($data->getChannels() as $value_1) {
+            $values_1[] = $this->normalizer->normalize($value_1, 'json', $context);
+        }
+        $dataArray['channels'] = $values_1;
+        $values_2 = [];
+        foreach ($data->getEvents() as $value_2) {
+            $values_2[] = $this->normalizer->normalize($value_2, 'json', $context);
+        }
+        $dataArray['events'] = $values_2;
         return $dataArray;
     }
     public function getSupportedTypes(?string $format = null): array

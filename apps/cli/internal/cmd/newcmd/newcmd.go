@@ -43,7 +43,7 @@ func New(app *cli.App) *cobra.Command {
 		Short: "Add a component with its editor panel to the working copy in .voidhash/components/.",
 		Long: `Add a component to the working copy: .voidhash/components/<name>/, a Rust crate with a voidhash-ui component and its editor panel, under the id project/<name>.
 
-It stays on this computer until 'voidhash publish' creates its first catalog version. Run it in your project's root, where voidhash.json is.`,
+It stays on this computer until 'voidhash publish' creates its first catalog version. Run it in your app's root, where voidhash.json is.`,
 		Example: `voidhash new sale-badge
 voidhash new wheel-picker --title "Wheel picker"`,
 	}
@@ -81,7 +81,7 @@ voidhash new wheel-picker --title "Wheel picker"`,
 			return componentapi.Error(err)
 		}
 		if len(onServer.Items) > 0 {
-			return cli.Failf("The project already has a component %s.", name).
+			return cli.Failf("The app already has a component %s.", name).
 				WithHint(fmt.Sprintf("Run 'voidhash dev' to pull it into %s%c, or pick another name.",
 					componentapi.Relative(app, target.WorkingCopy.ComponentsDirectory), filepath.Separator))
 		}

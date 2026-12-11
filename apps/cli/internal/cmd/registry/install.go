@@ -109,7 +109,7 @@ func newInstall(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "install",
 		Short: "Install a component from your organization's registry.",
-		Long: `Install a component of your organization's registry into the project, after showing what it asks for.
+		Long: `Install a component of your organization's registry into the app, after showing what it asks for.
 
 A component that asks for capabilities (such as commerce or links) needs your consent: accept at the prompt, or pass --yes after reviewing them.`,
 		Example: `voidhash registry install acme/wheel-picker
@@ -228,8 +228,8 @@ voidhash registry update acme/wheel-picker --range ^2.0.0 --yes`,
 func newUninstall(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "uninstall",
-		Short:   "Remove an installed component from the project.",
-		Long:    "Remove an installed component from the project. Published paywalls keep working; paywalls that still place it cannot be published until it is removed from them or installed again.",
+		Short:   "Remove an installed component from the app.",
+		Long:    "Remove an installed component from the app. Published paywalls keep working; paywalls that still place it cannot be published until it is removed from them or installed again.",
 		Example: "voidhash registry uninstall acme/wheel-picker",
 	}
 	cli.SetArgs(cmd, componentArg)

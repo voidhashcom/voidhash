@@ -17,7 +17,7 @@ func New(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "org",
 		Aliases: []string{"orgs"},
-		Short:   "The organizations that own your projects: list, create, rename and delete them.",
+		Short:   "The organizations that own your apps: list, create, rename and delete them.",
 	}
 	cmd.AddCommand(newList(app), newCreate(app), newEdit(app), newDelete(app))
 	return cmd
@@ -32,7 +32,7 @@ func label(organization api.OrganizationJsonEncoding) string {
 func newList(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "list",
-		Short:   "List the organizations you belong to and their projects.",
+		Short:   "List the organizations you belong to and their apps.",
 		Example: "voidhash org list\nvoidhash org list --json",
 	}
 	output := cli.AddOutputFlags(cmd)
@@ -108,7 +108,7 @@ func newCreate(app *cli.App) *cobra.Command {
 		return app.PrintItem(mode, created, strings.Join([]string{
 			fmt.Sprintf("Created %s; you are its owner.", label(created.Value)),
 			"Next:",
-			fmt.Sprintf("  Create a project in it: 'voidhash project create --org %s'", created.Value.Slug),
+			fmt.Sprintf("  Create an app in it: 'voidhash app create --org %s'", created.Value.Slug),
 			fmt.Sprintf("  Add your team: 'voidhash member invite <email> --org %s'", created.Value.Slug),
 		}, "\n"))
 	}
@@ -196,8 +196,8 @@ voidhash org edit acme --logo logo.png`,
 func newDelete(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "delete",
-		Short: "Delete an organization with its projects and all their data.",
-		Long:  "Delete an organization with its projects and all their data. This cannot be undone. Asks you to type its name; --yes skips that.",
+		Short: "Delete an organization with its apps and all their data.",
+		Long:  "Delete an organization with its apps and all their data. This cannot be undone. Asks you to type its name; --yes skips that.",
 		Example: `voidhash org delete acme
 voidhash org delete acme --yes`,
 	}
@@ -218,13 +218,13 @@ voidhash org delete acme --yes`,
 		if err != nil {
 			return err
 		}
-		reach := "It has no projects you can see."
+		reach := "It has no apps you can see."
 		if projects := session.ProjectsIn(found.Id); len(projects) > 0 {
 			slugs := make([]string, len(projects))
 			for index, project := range projects {
 				slugs[index] = project.Slug
 			}
-			reach = fmt.Sprintf("Its projects %s and everything in them (keys, catalog, people, purchases, analytics) are deleted, and apps using their keys stop working.", strings.Join(slugs, ", "))
+			reach = fmt.Sprintf("Its apps %s and everything in them (keys, catalog, people, purchases, analytics) are deleted, and apps using their keys stop working.", strings.Join(slugs, ", "))
 		}
 		name := cli.OrganizationKind.Label(found)
 		if err := app.ConfirmByTypingName(ctx, *yes, fmt.Sprintf("Delete %s for good? %s Every member loses access.", name, reach), found.Name); err != nil {

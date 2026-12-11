@@ -267,7 +267,7 @@ func newList(app *cli.App) *cobra.Command {
 			{Header: "ID", Cell: func(n notification) string { return n.Id }},
 		}, notifications.Items, "No push notifications sent yet. Send one with 'voidhash push send'.")
 		if skipped {
-			app.Notef("Skipped devices use a push service the project has not turned on; 'voidhash push config list' shows them.")
+			app.Notef("Skipped devices use a push service the app has not turned on; 'voidhash push config list' shows them.")
 		}
 		return nil
 	}

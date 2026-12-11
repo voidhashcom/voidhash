@@ -16,8 +16,8 @@ type entry = api.AuditLogEntryJsonEncoding
 func New(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "audit",
-		Short: "Show who changed what in the project, newest first.",
-		Long:  "Show who changed what in the project, newest first. Needs permission to read the project's audit log.",
+		Short: "Show who changed what in the app, newest first.",
+		Long:  "Show who changed what in the app, newest first. Needs permission to read the app's audit log.",
 		Example: `voidhash audit
 voidhash audit --type product --limit 100
 voidhash audit --entity prod_123 --json`,
@@ -89,7 +89,7 @@ voidhash audit --entity prod_123 --json`,
 			}
 			return *e.ActorUserId
 		}
-		empty := "Nothing has been changed in this project yet."
+		empty := "Nothing has been changed in this app yet."
 		if *entityType != "" || *entityID != "" {
 			empty = "No changes match."
 		}

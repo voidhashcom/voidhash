@@ -6,24 +6,24 @@ Usage:
   voidhash ads report creatives [flags]
 
 Flags:
-      --currency <code>    ISO 4217 code money is reported in (default: the ad accounts' currency)
+      --app <app>        The app to act on: its id, slug, organization/slug or name (default: this
+                         directory's app, then your default app)
+      --currency <code>  ISO 4217 code money is reported in (default: the ad accounts' currency)
       --environment <production|sandbox|test>
-                           Purchases revenue is read from: production, sandbox (App Store and Google
-                           Play sandbox) or test (debug builds' simulated purchases and test modes
-                           such as Stripe's) (default: production)
-      --format <format>    Only creatives of this format: image, video or carousel; repeat for each
-                           (can be repeated)
-      --from <day>         First day to report on, YYYY-MM-DD (instead of --last)
-  -h, --help               Show help for this command
-      --json               Print the API report as JSON, for scripts
-      --last <span>        The complete days before today to report on: a span such as 7d, 4w, 3m or
-                           1y (default: 30d)
-      --limit <limit>      Creatives to show (default: 25, at most 100)
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
-      --search <text>      Only creatives whose name contains this text
-      --timezone <zone>    IANA time zone days are cut in (default: the ad accounts' time zone)
-      --to <day>           Last day to report on, YYYY-MM-DD (default: today; with --from)
+                         Purchases revenue is read from: production, sandbox (App Store and Google
+                         Play sandbox) or test (debug builds' simulated purchases and test modes
+                         such as Stripe's) (default: production)
+      --format <format>  Only creatives of this format: image, video or carousel; repeat for each
+                         (can be repeated)
+      --from <day>       First day to report on, YYYY-MM-DD (instead of --last)
+  -h, --help             Show help for this command
+      --json             Print the API report as JSON, for scripts
+      --last <span>      The complete days before today to report on: a span such as 7d, 4w, 3m or
+                         1y (default: 30d)
+      --limit <limit>    Creatives to show (default: 25, at most 100)
+      --search <text>    Only creatives whose name contains this text
+      --timezone <zone>  IANA time zone days are cut in (default: the ad accounts' time zone)
+      --to <day>         Last day to report on, YYYY-MM-DD (default: today; with --from)
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error

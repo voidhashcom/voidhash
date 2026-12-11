@@ -114,8 +114,8 @@ func flagRows(flags *pflag.FlagSet) []helpRow {
 
 func commandRow(cmd *cobra.Command) helpRow {
 	label := cmd.Name()
-	if len(cmd.Aliases) > 0 {
-		label += ", " + strings.Join(cmd.Aliases, ", ")
+	if aliases := shownAliases(cmd); len(aliases) > 0 {
+		label += ", " + strings.Join(aliases, ", ")
 	}
 	return helpRow{label: label, text: cmd.Short}
 }
@@ -160,9 +160,9 @@ func (a *App) Help(cmd *cobra.Command) string {
 		out.WriteString("  " + line + "\n")
 	}
 
-	if len(cmd.Aliases) > 0 {
+	if aliases := shownAliases(cmd); len(aliases) > 0 {
 		section("Aliases")
-		out.WriteString("  " + strings.Join(append([]string{cmd.Name()}, cmd.Aliases...), ", ") + "\n")
+		out.WriteString("  " + strings.Join(append([]string{cmd.Name()}, aliases...), ", ") + "\n")
 	}
 
 	if args := ArgsOf(cmd); len(args) > 0 {

@@ -11,9 +11,11 @@ Usage:
 Flags:
       --ad <id>            Only people whose credited touch carried this ad id
       --adset <id>         Only people whose credited touch carried this ad set id
+      --app <app>          The app to act on: its id, slug, organization/slug or name (default: this
+                           directory's app, then your default app)
       --attribution-window-days <days>
                            How long before a signup a campaign touch may be credited with it, in
-                           days from 1 to 90 (default: the project's setting)
+                           days from 1 to 90 (default: the app's setting)
       --by <network|campaign|adset|ad|surface>
                            What people are grouped by (default: campaign)
       --campaign <id>      Only people whose credited touch carried this campaign id
@@ -26,12 +28,10 @@ Flags:
   -h, --help               Show help for this command
       --json               Print the API report as JSON, for scripts
       --key-conversion <signup|trial|payer>
-                           The conversion counted as KEY (default: the project's setting)
+                           The conversion counted as KEY (default: the app's setting)
       --last <span>        The complete days before today to report on: a span such as 7d, 4w, 3m or
                            1y (default: 30d)
       --network <network>  Only people whose credited touch came from this network, such as meta
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
       --timezone <zone>    IANA time zone days are cut in, such as Europe/Prague (default: UTC)
       --to <day>           Last day to report on, YYYY-MM-DD (default: today; with --from)
 

@@ -508,7 +508,7 @@ func newReportCohorts(app *cli.App) *cobra.Command {
 		Short: "Payback by acquisition cohort.",
 		Long: `Payback by acquisition cohort: ROAS, revenue per payer or payers by day since people's first ad touch, for the people acquired each week or month.
 
-A cell marked * is still maturing, ~ is projected from the project's renewal and trial history, and + is a projection that is likely low. The period is the last 13 complete weeks unless --last or --from says otherwise.`,
+A cell marked * is still maturing, ~ is projected from the app's renewal and trial history, and + is a projection that is likely low. The period is the last 13 complete weeks unless --last or --from says otherwise.`,
 		Example: `voidhash ads report cohorts
 voidhash ads report cohorts --by campaign --unit month --last 6m
 voidhash ads report cohorts --metric payers --json`,
@@ -639,7 +639,7 @@ voidhash ads report cohorts --metric payers --json`,
 		if len(report.Cohorts) > 0 {
 			app.Notef("* still maturing: it can still grow.")
 			if report.Metric == "roas" {
-				app.Notef("~ projected from the project's renewal and trial history, with its 80%% range; --json has every day.")
+				app.Notef("~ projected from the app's renewal and trial history, with its 80%% range; --json has every day.")
 				app.Notef("+ partial: some renewals cannot be projected yet, so likely low.")
 			}
 		}

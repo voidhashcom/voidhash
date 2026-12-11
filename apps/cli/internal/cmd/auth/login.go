@@ -199,7 +199,7 @@ func (a *Approval) Wait(ctx context.Context) (Signed, error) {
 		switch {
 		case note == "":
 		case revocation.Outcome == "not_a_session":
-			signed.Replaced = fmt.Sprintf("The project key stored for %s was replaced, so the CLI no longer has it. %s", credential.Origin, note)
+			signed.Replaced = fmt.Sprintf("The app's secret key stored for %s was replaced, so the CLI no longer has it. %s", credential.Origin, note)
 		default:
 			signed.Replaced = fmt.Sprintf("The earlier sign-in stored for %s was replaced. %s", credential.Origin, note)
 		}

@@ -37,12 +37,12 @@ const (
 func New(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "dev",
-		Short: "Build the project's components on every change and serve them to your paywall editor.",
-		Long: `Keep the project's components in the working copy .voidhash/, build each with the local Rust toolchain and rebuild it on every change, and serve the builds on 127.0.0.1.
+		Short: "Build the app's components on every change and serve them to your paywall editor.",
+		Long: `Keep the app's components in the working copy .voidhash/, build each with the local Rust toolchain and rebuild it on every change, and serve the builds on 127.0.0.1.
 
-While it runs, a dev session tells the paywall editor of the signed-in person where the builds are, so an editor of this project that you have open shows them on its own. Every 15 seconds newer catalog versions are merged into the working copy. Press Ctrl+C to stop; that ends the session.
+While it runs, a dev session tells the paywall editor of the signed-in person where the builds are, so an editor of this app that you have open shows them on its own. Every 15 seconds newer catalog versions are merged into the working copy. Press Ctrl+C to stop; that ends the session.
 
-Run it in your project's root, where voidhash.json is. Building needs Rust with the wasm32-unknown-unknown target (https://rustup.rs, then 'rustup target add wasm32-unknown-unknown').`,
+Run it in your app's root, where voidhash.json is. Building needs Rust with the wasm32-unknown-unknown target (https://rustup.rs, then 'rustup target add wasm32-unknown-unknown').`,
 		Example: `voidhash dev
 voidhash dev --port 4400`,
 	}
@@ -331,7 +331,7 @@ func (r *run) serve(parent context.Context) error {
 		serving,
 		"",
 		"Edit them in " + editIn + "; each change rebuilds its component. A paywall",
-		"editor of this project that you have open picks up every build on its own. Publish",
+		"editor of this app that you have open picks up every build on its own. Publish",
 		"the changes with 'voidhash publish'. Press Ctrl+C to stop.",
 		"",
 	}, "\n")))

@@ -135,7 +135,7 @@ func AfterSessionGone(activeSessionIDs []string, ownSessionID string) string {
 
 // TakenOverMessage is the message a run stops with when another run took
 // its session.
-const TakenOverMessage = "Another voidhash dev took over this project, so this one stopped. Only one run per project reaches the paywall editor."
+const TakenOverMessage = "Another voidhash dev took over this app, so this one stopped. Only one run per app reaches the paywall editor."
 
 // ErrTakenOver ends a run whose session another run took.
 var ErrTakenOver = errors.New(TakenOverMessage)

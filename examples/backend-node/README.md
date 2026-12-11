@@ -39,9 +39,9 @@ requirement the default instead of something you have to opt out of.
 ## Prerequisites
 
 - Node 18+ (Node 20+ recommended: `pnpm dev` uses `--env-file`).
-- A Voidhash project with:
+- A Voidhash app with:
   - a perk with slug **`pro`**,
-  - a secret key (Studio → **Project settings → API keys**; staging uses a
+  - a secret key (Studio → **Settings → API keys**; staging uses a
     test secret key, `vh_sk_test_…`), and
   - optionally a webhook endpoint, for its signing secret, and
   - optionally a payment source with slug **`nimbus-pay`** whose endpoint is
@@ -55,7 +55,7 @@ cp .env.example .env
 
 | Variable                   | Required               | Default                       | Notes                                          |
 | -------------------------- | ---------------------- | ----------------------------- | ---------------------------------------------- |
-| `VOIDHASH_SECRET_KEY`      | yes                    | —                             | `vh_sk_…`. Full project access; server only.   |
+| `VOIDHASH_SECRET_KEY`      | yes                    | —                             | `vh_sk_…`. Full app access; server only.       |
 | `VOIDHASH_WEBHOOK_SECRET`  | for the webhook route  | —                             | `whsec_…`. Without it the route answers `503`. |
 | `VOIDHASH_PROVIDER_SECRET` | for the provider route | —                             | `vhps_…`. Without it the route answers `503`.  |
 | `VOIDHASH_PAYMENT_SOURCE`  | no                     | `nimbus-pay`                  | Slug of the payment source.                    |
@@ -69,7 +69,7 @@ cp .env.example .env
 > `voidhash.eventCapture.capture` posts to ingest — its own host, hence
 > `VOIDHASH_INGEST_URL` — with the same key in its `x-secret-key` header. No
 > publishable key on a backend, and no project id: the SDK reads the key's
-> project on its first call.
+> app on its first call.
 
 ## Run
 
@@ -88,7 +88,7 @@ $ pnpm start
 
 VOIDHASH_SECRET_KEY is not set.
 
-Create one in Studio under Project settings → API keys, then either export it:
+Create one in Studio under Settings → API keys, then either export it:
 
   export VOIDHASH_SECRET_KEY=vh_sk_...
 
@@ -391,7 +391,7 @@ as the payment source `nimbus-pay`, in both directions:
   The provider's refusals become `not_found` and `invalid_request`, so a
   refund for more than is left answers `400` with a message Studio shows.
 
-To try it against a real project, expose the port, create the source in
+To try it against a real Voidhash app, expose the port, create the source in
 Studio with the endpoint `https://<tunnel>/voidhash/provider`, put its signing
 secret in `VOIDHASH_PROVIDER_SECRET`, set `PUBLIC_URL` to the tunnel, and press
 **Test connection**. Then map `pri_pro_monthly` and `pri_pro_yearly` to
@@ -401,7 +401,7 @@ slug `pro-monthly`, and start a checkout of it with
 the charge and subscription are pushed with the buyer's distinct id, and
 **Cancel** and **Refund** on the purchase in Studio come back to this endpoint.
 
-Without a project, sign a request by hand:
+Without a Voidhash app, sign a request by hand:
 
 ```sh
 SECRET=vhps_your_secret

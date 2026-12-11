@@ -213,7 +213,7 @@ type TextPrompt struct {
 	What string
 	// Message is the question asked on a terminal: "Project name".
 	Message string
-	// Usage shows how to pass the value: "voidhash project create <name>".
+	// Usage shows how to pass the value: "voidhash app create <name>".
 	Usage string
 	// Initial is offered as the answer to accept with Enter. Optional.
 	Initial string

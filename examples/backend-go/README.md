@@ -5,7 +5,7 @@ The reference server-side integration for the [Voidhash Go SDK](../../libraries/
 Nimbus is a notes app with a Pro tier: free accounts keep three notes, Pro is
 unlimited and can export. Every example in [`examples/`](../) implements that
 same product, so the Go service, the Node service and the mobile apps all speak
-to one Voidhash project.
+to one Voidhash app.
 
 Standard library plus the SDK. No web framework, no database — notes live in a
 mutex-guarded map, because the interesting part is everything around them.
@@ -34,13 +34,13 @@ mutex-guarded map, because the interesting part is everything around them.
 ## Prerequisites
 
 - Go 1.22 or newer (`http.ServeMux` method patterns).
-- A Voidhash project with:
+- A Voidhash app with:
   - a perk with slug `pro`,
   - products `pro-monthly`, `pro-annual`, `pro-lifetime` associated with it,
   - optionally a webhook endpoint pointing at `/webhooks/voidhash`.
 
-Create the project in [Studio](https://voidhash.com); the secret key is under
-**Project settings → API keys**. Use a test secret key (`vh_sk_test_…`) for
+Create the app in [Studio](https://voidhash.com); the secret key is under
+**Settings → API keys**. Use a test secret key (`vh_sk_test_…`) for
 staging.
 
 ## Configure
@@ -63,7 +63,7 @@ cp .env.example .env
 
 The server refuses to start without `VOIDHASH_SECRET_KEY` and tells you where
 to find one. That one key covers everything, analytics capture included, and
-names the project too: the SDK reads the key's project from Voidhash on its
+names the app too: the SDK reads the key's app from Voidhash on its
 first call. The rest are warnings at boot, not failures: the service runs fine
 with webhooks switched off.
 
@@ -105,7 +105,7 @@ Errors are always `{"error": "<stable_code>", "message": "<prose>"}`. Branch on
 Beyond the two codes above: `400 invalid_request`, `404 not_found` /
 `product_not_found`, `502 upstream_error` / `capture_failed`,
 `503 entitlements_unavailable` when Voidhash is unreachable and nothing is
-cached, and `500 perk_not_configured` when the project has no `pro` perk.
+cached, and `500 perk_not_configured` when the app has no `pro` perk.
 
 ## Walkthrough
 
@@ -324,7 +324,7 @@ Tamper with the signature and you get a `400`, not a retry loop:
 { "error": "invalid_webhook", "message": "invalid_signature" }
 ```
 
-The real endpoint is easier still: **Studio → Project settings → Webhooks →
+The real endpoint is easier still: **Studio → Settings → Webhooks →
 Send test** delivers a signed `test.ping` to whatever URL you registered. Point
 it at an ngrok tunnel to your local port.
 

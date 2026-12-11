@@ -1,5 +1,5 @@
 Show who the CLI is signed in as, on which server and where the credential came from, and the
-organizations and projects it can use. Exits with 3 when no one is signed in.
+organizations and apps it can use. Exits with 3 when no one is signed in.
 
 Usage:
   voidhash whoami [flags]

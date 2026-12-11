@@ -1,11 +1,11 @@
-Choose your default project: the one commands act on outside linked directories and directories
-whose own configuration names a project. Without a project, asks which.
+Choose your default app: the one commands act on outside linked directories and directories whose
+own configuration names an app. Without an app, asks which.
 
 Usage:
-  voidhash switch [project] [flags]
+  voidhash switch [app] [flags]
 
 Arguments:
-  project  The project's slug, organization/slug, name or id
+  app  The app's slug, organization/slug, name or id
 
 Flags:
   -h, --help  Show help for this command

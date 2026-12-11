@@ -53,8 +53,8 @@ func slugTakenHint(slug string) string {
 func newList(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
-		Short: "List the project's products.",
-		Long:  "List the project's products with the perks they grant and the stores they are sold in.",
+		Short: "List the app's products.",
+		Long:  "List the app's products with the perks they grant and the stores they are sold in.",
 		Example: `voidhash product list
 voidhash product list --type subscription --json`,
 	}

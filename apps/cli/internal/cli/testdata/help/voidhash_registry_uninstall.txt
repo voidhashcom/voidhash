@@ -1,4 +1,4 @@
-Remove an installed component from the project. Published paywalls keep working; paywalls that still
+Remove an installed component from the app. Published paywalls keep working; paywalls that still
 place it cannot be published until it is removed from them or installed again.
 
 Usage:
@@ -8,9 +8,9 @@ Arguments:
   component  The registry component's id, such as acme/wheel-picker
 
 Flags:
-  -h, --help               Show help for this command
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
+      --app <app>  The app to act on: its id, slug, organization/slug or name (default: this
+                   directory's app, then your default app)
+  -h, --help       Show help for this command
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error

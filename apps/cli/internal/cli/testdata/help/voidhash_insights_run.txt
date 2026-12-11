@@ -12,6 +12,8 @@ Arguments:
   insight  Insights to run, such as mrr or "trial conversion rate"
 
 Flags:
+      --app <app>          The app to act on: its id, slug, organization/slug or name (default: this
+                           directory's app, then your default app)
       --by <hour|day|week|month|quarter|year>
                            Bucket width of the series (default: by the period's length)
       --compare            Also run the period of the same length before it
@@ -26,8 +28,6 @@ Flags:
                            1y (default: 30d)
       --product <product>  Only purchases of this product: its slug, name or id; repeat for each
                            (can be repeated)
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
       --to <day>           Last day to report on, YYYY-MM-DD (default: today; with --from)
 
 Global flags:

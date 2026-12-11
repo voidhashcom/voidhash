@@ -11,22 +11,22 @@ Arguments:
   source  The payment source: its slug, name or id
 
 Flags:
-      --amount <amount>    The amount, tax included, as people write it: 49.00
-      --at <time>          When it happened, as an ISO 8601 time (default: now)
-      --currency <code>    ISO 4217 code, such as EUR
-      --customer <id>      The source's id for the buyer, when there is no distinct id
-      --distinct-id <id>   The buyer's distinct id in your app
-  -h, --help               Show help for this command
-      --id <id>            The transaction's id at the source (default: a new manual-... id)
-      --json               Print the API objects as JSON, for scripts
-      --product <key>      The source's product key it pays for
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
-  -q, --quiet              Print only ids, one per line
-      --refunds <id>       Record a refund of this charge id instead of a charge
-      --test               A test payment, such as a staging server's; it stays out of production
-                           revenue
-  -y, --yes                Make the change without asking for confirmation
+      --amount <amount>   The amount, tax included, as people write it: 49.00
+      --app <app>         The app to act on: its id, slug, organization/slug or name (default: this
+                          directory's app, then your default app)
+      --at <time>         When it happened, as an ISO 8601 time (default: now)
+      --currency <code>   ISO 4217 code, such as EUR
+      --customer <id>     The source's id for the buyer, when there is no distinct id
+      --distinct-id <id>  The buyer's distinct id in your app
+  -h, --help              Show help for this command
+      --id <id>           The transaction's id at the source (default: a new manual-... id)
+      --json              Print the API objects as JSON, for scripts
+      --product <key>     The source's product key it pays for
+  -q, --quiet             Print only ids, one per line
+      --refunds <id>      Record a refund of this charge id instead of a charge
+      --test              A test payment, such as a staging server's; it stays out of production
+                          revenue
+  -y, --yes               Make the change without asking for confirmation
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error

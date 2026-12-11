@@ -47,4 +47,4 @@ pnpm --filter @voidhash/example-app-web dev
 ```
 
 Open the printed URL with the campaign parameters above, accept the banner, and
-the visit appears in your project with its campaign.
+the visit appears in Studio with its campaign.

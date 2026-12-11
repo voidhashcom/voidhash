@@ -35,6 +35,8 @@ Flags:
       --apns-environment <production|sandbox>
                                      The APNs environment of the file's APNs tokens, for rows
                                      without an apns_environment
+      --app <app>                    The app to act on: its id, slug, organization/slug or name
+                                     (default: this directory's app, then your default app)
       --cancel                       Stop the open import instead; what it applied stays
       --column <header=target>       Map a column, as header=target: a field such as distinct_id or
                                      email, trait:<name>[:text|number|boolean], or skip (can be
@@ -44,8 +46,6 @@ Flags:
       --json                         Print the API objects as JSON, for scripts
       --mode <fill|overwrite>        How the import writes: fill (default) only adds what a person
                                      lacks; overwrite replaces older values with the file's
-      --project <project>            Project to act on: its id, slug, organization/slug or name
-                                     (default: this directory's project, then your default project)
       --push-platform <ios|android>  The platform of the file's push tokens, for rows without a
                                      push_platform (APNs tokens are ios; FCM tokens need one; Expo
                                      push tokens may go without)

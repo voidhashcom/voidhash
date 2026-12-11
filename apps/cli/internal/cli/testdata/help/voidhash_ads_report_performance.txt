@@ -8,6 +8,8 @@ Usage:
   voidhash ads report performance [flags]
 
 Flags:
+      --app <app>                     The app to act on: its id, slug, organization/slug or name
+                                      (default: this directory's app, then your default app)
       --breakdown <placement|surface|country|age|gender|device>
                                       Also split each row by this
       --campaign <campaign>           Only this campaign (its name or id), or the ad groups and ads
@@ -28,8 +30,6 @@ Flags:
                                       7d, 4w, 3m or 1y (default: 7d)
       --level <campaign|ad-group|ad>  One row per campaign, ad group or ad (default: campaign)
       --limit <limit>                 Rows to show (default: 50, at most 200)
-      --project <project>             Project to act on: its id, slug, organization/slug or name
-                                      (default: this directory's project, then your default project)
       --sort <spend|name|impressions|link-clicks|ctr|platform-roas|signups|payers|cost-per-payer|net-revenue|roas>
                                       What rows are sorted by (default: spend)
       --timezone <zone>               IANA time zone days are cut in (default: the ad accounts' time

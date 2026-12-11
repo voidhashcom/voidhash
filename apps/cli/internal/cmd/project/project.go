@@ -1,5 +1,6 @@
-// Package project holds `voidhash project`: list, create, rename and delete
-// projects.
+// Package project holds `voidhash app`: list, create, rename and delete
+// apps (Voidhash projects). `voidhash project` and `voidhash projects` are
+// its hidden older names.
 package project
 
 import (
@@ -16,20 +17,21 @@ import (
 	"github.com/voidhashcom/voidhash/libraries/go/api"
 )
 
-// New creates `voidhash project`.
+// New creates `voidhash app`.
 func New(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:     "project",
-		Aliases: []string{"projects"},
-		Short:   "Your projects: list, create, rename and delete them.",
+		Use:     "app",
+		Aliases: []string{"apps"},
+		Short:   "Your apps: list, create, rename and delete them.",
 	}
+	cli.HideAliases(cmd, "project", "projects")
 	cmd.AddCommand(newList(app), newCreate(app), newEdit(app), newDelete(app))
 	return cmd
 }
 
 var projectArg = cli.Arg{
-	Name:     "project",
-	Help:     "The project's slug, organization/slug, name or id (default: this directory's project, then your default project)",
+	Name:     "app",
+	Help:     "The app's slug, organization/slug, name or id (default: this directory's app, then your default app)",
 	Optional: true,
 }
 
@@ -53,8 +55,8 @@ func projectNamed(ctx context.Context, app *cli.App, input string) (api.SessionP
 func newList(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "list",
-		Short:   "List the projects of an organization.",
-		Example: "voidhash project list\nvoidhash project list --org acme --json",
+		Short:   "List the apps of an organization.",
+		Example: "voidhash app list\nvoidhash app list --org acme --json",
 	}
 	org := cli.AddOrgFlag(cmd)
 	output := cli.AddOutputFlags(cmd)
@@ -85,7 +87,7 @@ func newList(app *cli.App) *cobra.Command {
 			{Header: "NAME", Cell: func(project api.ProjectJsonEncoding) string { return project.Name }},
 			{Header: "SLUG", Cell: func(project api.ProjectJsonEncoding) string { return organization.Slug + "/" + project.Slug }},
 			{Header: "ID", Cell: func(project api.ProjectJsonEncoding) string { return project.Id }},
-		}, projects.Items, fmt.Sprintf("%s has no projects yet. Create one with 'voidhash project create --org %s'.",
+		}, projects.Items, fmt.Sprintf("%s has no apps yet. Create one with 'voidhash app create --org %s'.",
 			cli.OrganizationKind.Label(organization), organization.Slug))
 		return nil
 	}
@@ -95,14 +97,14 @@ func newList(app *cli.App) *cobra.Command {
 func newCreate(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "create",
-		Short: "Create a project in an organization.",
-		Long:  "Create a project, with its production and test publishable keys, in an organization. --switch makes it your default project.",
-		Example: `voidhash project create "My App"
-voidhash project create "My App" --org acme --switch`,
+		Short: "Create an app in an organization.",
+		Long:  "Create an app, with its production and test publishable keys, in an organization. --switch makes it your default app.",
+		Example: `voidhash app create "My App"
+voidhash app create "My App" --org acme --switch`,
 	}
-	cli.SetArgs(cmd, cli.Arg{Name: "name", Help: "The project's name, such as your app's", Optional: true})
+	cli.SetArgs(cmd, cli.Arg{Name: "name", Help: "The app's name, as people know it", Optional: true})
 	org := cli.AddOrgFlag(cmd)
-	makeDefault := cmd.Flags().Bool("switch", false, "Make it your default project, as 'voidhash switch' does")
+	makeDefault := cmd.Flags().Bool("switch", false, "Make it your default app, as 'voidhash switch' does")
 	output := cli.AddOutputFlags(cmd)
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
 		ctx := cmd.Context()
@@ -115,7 +117,7 @@ voidhash project create "My App" --org acme --switch`,
 			return err
 		}
 		name, err := app.RequireText(ctx, cli.ArgAt(args, 0), cli.TextPrompt{
-			What: "the name", Message: "Project name", Usage: "voidhash project create <name> [--org <org>]",
+			What: "the name", Message: "App name", Usage: "voidhash app create <name> [--org <org>]",
 		})
 		if err != nil {
 			return err
@@ -144,7 +146,7 @@ voidhash project create "My App" --org acme --switch`,
 			return c.ApiKeysList(ctx, created.Value.Id, &api.ApiKeysListParams{Type: &publishable})
 		})
 		if err != nil {
-			app.Debugf("Listing the new project's keys failed: %v", err)
+			app.Debugf("Listing the new app's keys failed: %v", err)
 		}
 		for _, environment := range []struct{ name, label string }{
 			{"production", "Publishable key: "},
@@ -159,7 +161,7 @@ voidhash project create "My App" --org acme --switch`,
 		}
 		lines = append(lines, "Next:")
 		if *makeDefault {
-			lines = append(lines, "  It is your default project now.")
+			lines = append(lines, "  It is your default app now.")
 		} else {
 			lines = append(lines, fmt.Sprintf("  Make it your default: 'voidhash switch %s'", path))
 		}
@@ -172,10 +174,10 @@ voidhash project create "My App" --org acme --switch`,
 func newEdit(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "edit",
-		Short: "Rename a project or change its logo.",
-		Long:  "Rename a project or change its logo. Its slug never changes, so apps and links keep working.",
-		Example: `voidhash project edit app --name "My App"
-voidhash project edit --logo icon.png`,
+		Short: "Rename an app or change its logo.",
+		Long:  "Rename an app or change its logo. Its slug never changes, so apps and links keep working.",
+		Example: `voidhash app edit app --name "My App"
+voidhash app edit --logo icon.png`,
 	}
 	cli.SetArgs(cmd, projectArg)
 	name := cmd.Flags().String("name", "", "Its new name")
@@ -247,10 +249,10 @@ voidhash project edit --logo icon.png`,
 func newDelete(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "delete",
-		Short: "Delete a project and everything in it.",
-		Long:  "Delete a project and everything in it: its keys, catalog, people, purchases and analytics. This cannot be undone. Asks you to type its name; --yes skips that.",
-		Example: `voidhash project delete acme/web
-voidhash project delete acme/web --yes`,
+		Short: "Delete an app and everything in it.",
+		Long:  "Delete an app and everything in it: its keys, catalog, people, purchases and analytics. This cannot be undone. Asks you to type its name; --yes skips that.",
+		Example: `voidhash app delete acme/web
+voidhash app delete acme/web --yes`,
 	}
 	cli.SetArgs(cmd, projectArg)
 	yes := cli.AddYesFlag(cmd)
@@ -284,7 +286,7 @@ voidhash project delete acme/web --yes`,
 			if settings.DefaultProject == found.Id {
 				none := ""
 				changes.DefaultProject = &none
-				notes = append(notes, "It was your default project, so there is none now; choose one with 'voidhash switch'.")
+				notes = append(notes, "It was your default app, so there is none now; choose one with 'voidhash switch'.")
 			}
 			links := map[string]string{}
 			var unlinked []string

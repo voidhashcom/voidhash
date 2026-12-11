@@ -121,7 +121,7 @@ func newInvite(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "invite",
 		Short: "Add someone with a Voidhash account to the organization as a member.",
-		Long: `Add someone with a Voidhash account to the organization as a member. They can use its projects at once. Adding a member again keeps their role.
+		Long: `Add someone with a Voidhash account to the organization as a member. They can use its apps at once. Adding a member again keeps their role.
 
 Someone without an account is invited by email from the dashboard, and making someone an admin is done there too.`,
 		Example: "voidhash member invite sam@example.com\nvoidhash member invite sam@example.com --org acme",
@@ -158,7 +158,7 @@ Someone without an account is invited by email from the dashboard, and making so
 				"invitee_has_no_account": fmt.Sprintf("Invite them by email from the dashboard, under Settings → Members. If they sign up with %s and verify it, this command can add them too.", cli.Printable(email)),
 			})
 		}
-		return app.PrintItem(mode, added, fmt.Sprintf("%s is %s of %s and can use its projects now.",
+		return app.PrintItem(mode, added, fmt.Sprintf("%s is %s of %s and can use its apps now.",
 			memberKind.Label(added.Value), asRole(added.Value.Role), cli.OrganizationKind.Label(organization)))
 	}
 	return cmd
@@ -169,7 +169,7 @@ func newRole(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "role",
 		Short: "Make an admin a member.",
-		Long:  "Make an admin a member, who uses the organization's projects but no longer manages its team or settings. Asks first; --yes skips that. Making someone an admin is done in the Voidhash dashboard.",
+		Long:  "Make an admin a member, who uses the organization's apps but no longer manages its team or settings. Asks first; --yes skips that. Making someone an admin is done in the Voidhash dashboard.",
 		Example: `voidhash member role ali@example.com member
 voidhash member role ali@example.com member --yes`,
 	}
@@ -214,7 +214,7 @@ voidhash member role ali@example.com member --yes`,
 			What:    "the role",
 			Message: fmt.Sprintf("Role of %s (making someone an admin is done in the Voidhash dashboard)", name),
 			Usage:   usage,
-			Choices: []cli.Choice[string]{{Title: "member: uses its projects", Value: "member"}},
+			Choices: []cli.Choice[string]{{Title: "member: uses its apps", Value: "member"}},
 		})
 		if err != nil {
 			return err
@@ -245,7 +245,7 @@ func newRemove(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "remove",
 		Short: "Remove someone from the organization.",
-		Long:  "Remove someone from the organization; they lose access to its projects at once. Asks first; --yes skips that.",
+		Long:  "Remove someone from the organization; they lose access to its apps at once. Asks first; --yes skips that.",
 		Example: `voidhash member remove max@example.com
 voidhash member remove max@example.com --org acme --yes`,
 	}
@@ -279,9 +279,9 @@ voidhash member remove max@example.com --org acme --yes`,
 		if err != nil {
 			return err
 		}
-		reach := "its project"
+		reach := "its app"
 		if count := len(session.ProjectsIn(organization.Id)); count != 1 {
-			reach = fmt.Sprintf("all %d of its projects", count)
+			reach = fmt.Sprintf("all %d of its apps", count)
 		}
 		if err := app.ConfirmChange(ctx, *yes, fmt.Sprintf("Remove %s from %s? They lose access to %s at once.", name, where, reach)); err != nil {
 			return err

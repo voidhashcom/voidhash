@@ -1,5 +1,4 @@
-Which events the project stores: built-in events are stored once enabled, custom events unless
-blocked.
+Which events the app stores: built-in events are stored once enabled, custom events unless blocked.
 
 Usage:
   voidhash events policy <command> [flags]

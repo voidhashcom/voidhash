@@ -10,14 +10,14 @@ Arguments:
 
 Flags:
       --account <account>           Only this ad account's campaigns: its name, act_ id or id
+      --app <app>                   The app to act on: its id, slug, organization/slug or name
+                                    (default: this directory's app, then your default app)
       --delivery <delivering|learning|learning-limited|not-delivering|in-review|rejected|paused|off-by-parent|scheduled|ended|account-issue>
                                     Only campaigns that deliver like this
       --destination <website|app-store|web-to-app|mixed>
                                     Only campaigns sending people here
   -h, --help                        Show help for this command
       --json                        Print the API objects as JSON, for scripts
-      --project <project>           Project to act on: its id, slug, organization/slug or name
-                                    (default: this directory's project, then your default project)
   -q, --quiet                       Print only ids, one per line
       --search <text>               Only campaigns whose name contains this text
       --status <on|paused|removed>  Only campaigns set to this status

@@ -12,7 +12,7 @@ Aliases:
   flag, flags
 
 Commands:
-  list         List the project's feature flags.
+  list         List the app's feature flags.
   view         Show a flag: its variants, and who gets it in production and in test.
   create       Create a feature flag, off until you turn it on.
   enable       Turn a flag on, optionally for a share of end users.

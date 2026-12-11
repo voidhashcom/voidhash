@@ -1,5 +1,5 @@
-Send feedback to the Voidhash team, about the project you are in when there is one. Asks for the
-topic and the message on a terminal.
+Send feedback to the Voidhash team, about the app you are in when there is one. Asks for the topic
+and the message on a terminal.
 
 Usage:
   voidhash feedback [message] [flags]

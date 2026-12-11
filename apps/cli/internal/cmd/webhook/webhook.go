@@ -33,8 +33,8 @@ func New(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "webhook",
 		Aliases: []string{"webhooks"},
-		Short:   "The backend URLs your project's events are sent to.",
-		Long:    "The backend URLs your project's events are sent to: create and change them, test them, and see and retry their deliveries.",
+		Short:   "The backend URLs your app's events are sent to.",
+		Long:    "The backend URLs your app's events are sent to: create and change them, test them, and see and retry their deliveries.",
 	}
 	cmd.AddCommand(
 		newList(app), newView(app), newCreate(app), newEdit(app), newEnable(app), newDisable(app),
@@ -234,7 +234,7 @@ func update(ctx context.Context, app *cli.App, projectID, webhookID string, chan
 func newList(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "list",
-		Short:   "List the project's webhooks and whether they deliver.",
+		Short:   "List the app's webhooks and whether they deliver.",
 		Example: "voidhash webhook list\nvoidhash webhook list --json",
 	}
 	project := cli.AddProjectFlag(cmd)

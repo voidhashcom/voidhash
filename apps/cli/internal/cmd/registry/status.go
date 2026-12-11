@@ -138,15 +138,15 @@ func newYank(app *cli.App) *cobra.Command {
 	return cmd
 }
 
-// newTransfer creates `voidhash registry transfer <component> [--project]`.
+// newTransfer creates `voidhash registry transfer <component> [--app]`.
 func newTransfer(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "transfer",
-		Short: "Move a component to another project of your organization.",
-		Long: `Make the project (this directory's, or --project) the owner of a registry component, so the people who may publish paywalls in it can publish new versions, deprecate and yank. The previous owner loses that access.
+		Short: "Move a component to another app of your organization.",
+		Long: `Make the app (this directory's, or --app) the owner of a registry component, so the people who may publish paywalls in it can publish new versions, deprecate and yank. The previous owner loses that access.
 
 Only an organization admin can, signed in with 'voidhash login' (not with a secret key).`,
-		Example: "voidhash registry transfer acme/wheel-picker --project acme/design-system",
+		Example: "voidhash registry transfer acme/wheel-picker --app acme/design-system",
 	}
 	cli.SetArgs(cmd, componentArg)
 	project := cli.AddProjectFlag(cmd)

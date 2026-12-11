@@ -1,4 +1,4 @@
-List the project's API keys: the publishable keys apps ship with, in full, and secret keys by their
+List the app's API keys: the publishable keys apps ship with, in full, and secret keys by their
 ends.
 
 A production key reads production purchases. A test key, such as a staging build's or server's,
@@ -9,13 +9,13 @@ Usage:
   voidhash key list [flags]
 
 Flags:
+      --app <app>  The app to act on: its id, slug, organization/slug or name (default: this
+                   directory's app, then your default app)
       --environment <production|test>
-                           Only the keys of production, or of test (a staging server's)
-  -h, --help               Show help for this command
-      --json               Print the API objects as JSON, for scripts
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
-  -q, --quiet              Print only ids, one per line
+                   Only the keys of production, or of test (a staging server's)
+  -h, --help       Show help for this command
+      --json       Print the API objects as JSON, for scripts
+  -q, --quiet      Print only ids, one per line
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error

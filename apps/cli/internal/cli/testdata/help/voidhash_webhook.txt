@@ -1,5 +1,5 @@
-The backend URLs your project's events are sent to: create and change them, test them, and see and
-retry their deliveries.
+The backend URLs your app's events are sent to: create and change them, test them, and see and retry
+their deliveries.
 
 Usage:
   voidhash webhook <command> [flags]
@@ -8,7 +8,7 @@ Aliases:
   webhook, webhooks
 
 Commands:
-  list        List the project's webhooks and whether they deliver.
+  list        List the app's webhooks and whether they deliver.
   view        Show a webhook: its URL, events and health, and its latest deliveries with how it
               answered.
   create      Create a webhook and print its signing secret, shown only this once.

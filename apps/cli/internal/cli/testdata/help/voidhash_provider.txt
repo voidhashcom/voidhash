@@ -1,5 +1,5 @@
-Where the project takes payments: connect the App Store, Google Play, Stripe or a payment source,
-check that they work, map their store products to products and import their purchase history.
+Where the app takes payments: connect the App Store, Google Play, Stripe or a payment source, check
+that they work, map their store products to products and import their purchase history.
 
 Usage:
   voidhash provider <command> [flags]
@@ -8,7 +8,7 @@ Aliases:
   provider, providers
 
 Commands:
-  list                 List where the project takes payments, with each provider's health.
+  list                 List where the app takes payments, with each provider's health.
   view                 Show a payment provider's status, store products and imports.
   connect              Connect a store with its credentials, or add a payment source.
   test                 Check that Voidhash can reach a provider with what is saved.

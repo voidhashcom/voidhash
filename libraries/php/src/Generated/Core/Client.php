@@ -5737,95 +5737,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\OrganizationInvitationsGet($organizationId, $invitationId), $fetch);
     }
     /**
-     * Lists the person's notices in the organization, newest first; `isArchived=true` lists the archive instead. Fails with `invalid_request` (`invalid_cursor`) for a cursor this endpoint did not return.
-     * @param string $organizationId The organization's id, `org_...`.
-     * @param array{
-     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
-     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
-     *    "isArchived"?: string, //`true` lists the archive instead of the inbox. Defaults to `false`.
-     * } $queryParameters
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\NoticesListBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\NoticesListUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\NoticesListForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\NoticesListNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\NoticesListInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1OrganizationsOrganizationIdNoticesGetResponse200 : \Psr\Http\Message\ResponseInterface)
-     */
-    public function noticesList(string $organizationId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\NoticesList($organizationId, $queryParameters), $fetch);
-    }
-    /**
-     * Counts the unread notices in the person's inbox of the organization; archived notices are not counted.
-     * @param string $organizationId The organization's id, `org_...`.
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\NoticesGetUnreadCountBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\NoticesGetUnreadCountUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\NoticesGetUnreadCountForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\NoticesGetUnreadCountNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\NoticesGetUnreadCountInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\NoticeUnreadCountJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function noticesGetUnreadCount(string $organizationId, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\NoticesGetUnreadCount($organizationId), $fetch);
-    }
-    /**
-     * Marks notices read, or without `noticeIds` every notice in the inbox, and returns the unread count after the change. Ids of notices the person does not have are ignored, so repeating the request changes nothing.
-     * @param string $organizationId The organization's id, `org_...`.
-     * @param \Voidhash\Generated\Core\Model\MarkNoticesReadBodyJsonEncoding $requestBody
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\NoticesMarkReadBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\NoticesMarkReadUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\NoticesMarkReadForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\NoticesMarkReadNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\NoticesMarkReadInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\NoticeUnreadCountJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function noticesMarkRead(string $organizationId, \Voidhash\Generated\Core\Model\MarkNoticesReadBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\NoticesMarkRead($organizationId, $requestBody), $fetch);
-    }
-    /**
-     * Archives notices, which also marks them read, and returns the unread count after the change. Ids of notices the person does not have are ignored.
-     * @param string $organizationId The organization's id, `org_...`.
-     * @param \Voidhash\Generated\Core\Model\NoticeSelectionBodyJsonEncoding $requestBody
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\NoticesArchiveBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\NoticesArchiveUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\NoticesArchiveForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\NoticesArchiveNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\NoticesArchiveInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\NoticeUnreadCountJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function noticesArchive(string $organizationId, \Voidhash\Generated\Core\Model\NoticeSelectionBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\NoticesArchive($organizationId, $requestBody), $fetch);
-    }
-    /**
-     * Brings archived notices back to the inbox and returns the unread count after the change. They stay read. Ids of notices the person does not have are ignored.
-     * @param string $organizationId The organization's id, `org_...`.
-     * @param \Voidhash\Generated\Core\Model\NoticeSelectionBodyJsonEncoding $requestBody
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\NoticesUnarchiveBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\NoticesUnarchiveUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\NoticesUnarchiveForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\NoticesUnarchiveNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\NoticesUnarchiveInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\NoticeUnreadCountJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function noticesUnarchive(string $organizationId, \Voidhash\Generated\Core\Model\NoticeSelectionBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\NoticesUnarchive($organizationId, $requestBody), $fetch);
-    }
-    /**
-     * Reads the person's notice language and, per category, which channels deliver its notices from the organization.
+     * Reads the person's notice language, per category which channels deliver the organization's notices, which channels are on, and per event of their own (an agent asks them, a chat finishes, a mention) the channels it is sent on.
      * @param string $organizationId The organization's id, `org_...`.
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
      * @throws \Voidhash\Generated\Core\Exception\NoticesGetPreferencesBadRequestException
@@ -5841,7 +5753,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\NoticesGetPreferences($organizationId), $fetch);
     }
     /**
-     * Changes which channels deliver each category of the organization's notices, and the person's notice language, which applies in every organization; returns the preferences. Billing, legal and security notices cannot be muted. Fails with `invalid_request` (`notice_category_mandatory`) when turning one off.
+     * Changes which channels deliver each category of the organization's notices, which channels are on, which channels each of the person's own events is sent on, and the person's notice language, which applies in every organization; returns the preferences. Billing, legal and security notices cannot be muted. Fails with `invalid_request` (`notice_category_mandatory`) when turning one off, and with `invalid_request` (`notification_channel_not_offered`) for a channel an event is not sent on.
      * @param string $organizationId The organization's id, `org_...`.
      * @param \Voidhash\Generated\Core\Model\UpdateNoticePreferencesBodyJsonEncoding $requestBody
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
@@ -6697,13 +6609,14 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ActivityList($projectId, $queryParameters), $fetch);
     }
     /**
-     * Lists the caller's inbox, latest first; `isUnread=true` leaves out what they've read, and `isArchived=true` lists the archive instead.
+     * Lists the caller's inbox, latest first. It holds what they're assigned, where they're mentioned and what changes on what they follow in the project, and the organization's notices addressed to them, which are listed in each of its projects. `isUnread=true` leaves out what they've read, `isArchived=true` lists the archive instead, and `isNotice=true` lists only the notices.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param array{
      *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
      *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
      *    "isUnread"?: string,
      *    "isArchived"?: string,
+     *    "isNotice"?: string,
      * } $queryParameters
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
      * @throws \Voidhash\Generated\Core\Exception\InboxListBadRequestException
@@ -6775,7 +6688,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\InboxMarkUnread($projectId, $requestBody), $fetch);
     }
     /**
-     * Archives items, which also marks them read, and returns the unread count after. Anything new about an item brings it back.
+     * Archives items, which also marks them read, and returns the unread count after. Anything new about an item brings it back, except a notice, which stays archived.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param \Voidhash\Generated\Core\Model\InboxSelectionBodyJsonEncoding $requestBody
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
@@ -6811,6 +6724,213 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
     public function inboxUnarchive(string $projectId, \Voidhash\Generated\Core\Model\InboxSelectionBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
     {
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\InboxUnarchive($projectId, $requestBody), $fetch);
+    }
+    /**
+     * Lists the agent projects the caller reaches, the earliest first; `key` keeps the one with that key, and `isArchived=true` lists the archived ones.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param array{
+     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
+     *    "key"?: string, //Only the agent project with this key.
+     *    "isArchived"?: string, //`true` lists the archived agent projects instead. Defaults to `false`.
+     * } $queryParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectsListBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectsListUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectsListForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectsListNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectsListInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAgentProjectsGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     */
+    public function agentProjectsList(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AgentProjectsList($projectId, $queryParameters), $fetch);
+    }
+    /**
+     * Reads an agent project, with its board's id, which `boards.*` then work on; the board is made the first time anyone opens it. Fails with `not_found` (`agent_project_not_found`).
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $agentProjectId The agent project's id, `ap_...`.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectsGetBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectsGetUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectsGetForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectsGetNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectsGetInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AgentProjectJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function agentProjectsGet(string $projectId, string $agentProjectId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AgentProjectsGet($projectId, $agentProjectId), $fetch);
+    }
+    /**
+     * Lists a folder of one space of an agent project (the top without `parentId`, the `project` space without `space`), folders first and then by name; `isArchived=true` lists the space's trash. Fails with `not_found` (`agent_project_not_found`) for an agent project the caller doesn't reach, and (`agent_project_file_not_found`) for a folder that isn't there or is in the trash.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param array{
+     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
+     *    "agentProjectId": string, //The agent project whose files to list, `ap_...`.
+     *    "space"?: string,
+     *    "parentId"?: string, //The folder to list; the top of the space without it.
+     *    "isArchived"?: string, //`true` lists the space's trash instead. Defaults to `false`.
+     * } $queryParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesListBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesListUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesListForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesListNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesListInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAgentProjectFilesGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     */
+    public function agentProjectFilesList(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AgentProjectFilesList($projectId, $queryParameters), $fetch);
+    }
+    /**
+     * Makes a folder, or a text file with `content` (`kind: file`), at the top of a space or inside the folder `parentId`. Fails with `invalid_request` (`invalid_agent_project_file`) for a name that can't be used, a file without `content` or a folder with it, and `conflict` (`agent_project_file_conflict`) for a name already in that folder or an agent project that holds as many files as it may.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param \Voidhash\Generated\Core\Model\CreateAgentProjectFileBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesCreateBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesCreateUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesCreateForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesCreateNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesCreateConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesCreateInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AgentProjectFileJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function agentProjectFilesCreate(string $projectId, \Voidhash\Generated\Core\Model\CreateAgentProjectFileBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AgentProjectFilesCreate($projectId, $requestBody), $fetch);
+    }
+    /**
+     * Deletes something in the trash for good, with everything inside it. Something not in the trash fails with `conflict` (`agent_project_file_conflict`).
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $fileId The file's id, `apf_...`.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesDeleteBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesDeleteUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesDeleteForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesDeleteNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesDeleteConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesDeleteInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null : \Psr\Http\Message\ResponseInterface)
+     */
+    public function agentProjectFilesDelete(string $projectId, string $fileId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AgentProjectFilesDelete($projectId, $fileId), $fetch);
+    }
+    /**
+     * Reads a folder or file, in the trash too, with the folders above it. Fails with `not_found` (`agent_project_file_not_found`).
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $fileId The file's id, `apf_...`.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesGetBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesGetUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesGetForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesGetNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesGetInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AgentProjectFileWithPathJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function agentProjectFilesGet(string $projectId, string $fileId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AgentProjectFilesGet($projectId, $fileId), $fetch);
+    }
+    /**
+     * Renames a folder or file, or moves it to another folder of its space; `parentId: null` moves it to the top. Fails with `conflict` (`agent_project_file_conflict`) for a name already there or a folder moved into itself.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $fileId The file's id, `apf_...`.
+     * @param \Voidhash\Generated\Core\Model\UpdateAgentProjectFileBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesUpdateBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesUpdateUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesUpdateForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesUpdateNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesUpdateConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesUpdateInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AgentProjectFileJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function agentProjectFilesUpdate(string $projectId, string $fileId, \Voidhash\Generated\Core\Model\UpdateAgentProjectFileBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AgentProjectFilesUpdate($projectId, $fileId, $requestBody), $fetch);
+    }
+    /**
+     * Moves a folder or file to its space's trash, with everything inside it.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $fileId The file's id, `apf_...`.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesArchiveBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesArchiveUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesArchiveForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesArchiveNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesArchiveConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesArchiveInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AgentProjectFileJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function agentProjectFilesArchive(string $projectId, string $fileId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AgentProjectFilesArchive($projectId, $fileId), $fetch);
+    }
+    /**
+     * Takes a folder or file out of the trash, back where it was, or to the top of its space when that folder is in the trash too. Fails with `conflict` (`agent_project_file_conflict`) when something of its name is there now.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $fileId The file's id, `apf_...`.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesUnarchiveBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesUnarchiveUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesUnarchiveForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesUnarchiveNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesUnarchiveConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesUnarchiveInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AgentProjectFileJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function agentProjectFilesUnarchive(string $projectId, string $fileId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AgentProjectFilesUnarchive($projectId, $fileId), $fetch);
+    }
+    /**
+     * Reads a file's content: its text, for a text file of at most 1 MB, and a link to its bytes valid for five minutes. A folder, or a file in the trash, fails with `not_found` (`agent_project_file_not_found`).
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $fileId The file's id, `apf_...`.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesGetContentBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesGetContentUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesGetContentForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesGetContentNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesGetContentInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AgentProjectFileContentJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function agentProjectFilesGetContent(string $projectId, string $fileId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AgentProjectFilesGetContent($projectId, $fileId), $fetch);
+    }
+    /**
+     * Replaces a text file's content, moving its revision on by one. With `expectedRevision`, nothing is written when the file has moved on since (`conflict`, `agent_project_file_conflict`). A file that isn't text fails with `invalid_request` (`invalid_agent_project_file`).
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $fileId The file's id, `apf_...`.
+     * @param \Voidhash\Generated\Core\Model\SetAgentProjectFileContentBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesSetContentBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesSetContentUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesSetContentForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesSetContentNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesSetContentConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AgentProjectFilesSetContentInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AgentProjectFileJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function agentProjectFilesSetContent(string $projectId, string $fileId, \Voidhash\Generated\Core\Model\SetAgentProjectFileContentBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AgentProjectFilesSetContent($projectId, $fileId, $requestBody), $fetch);
     }
     /**
      * Lists the person's connected apps that still work, most recently used first. Only a person can list them.

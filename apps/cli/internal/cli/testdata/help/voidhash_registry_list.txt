@@ -1,5 +1,5 @@
-List the project's own components with their newest versions, the registry components it has
-installed, and every component of the organization's registry.
+List the app's own components with their newest versions, the registry components it has installed,
+and every component of the organization's registry.
 
 With --json, one object holds the three lists: "components", "installs" and "registry".
 
@@ -7,10 +7,10 @@ Usage:
   voidhash registry list [flags]
 
 Flags:
-  -h, --help               Show help for this command
-      --json               Print the API objects as JSON, for scripts
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
+      --app <app>  The app to act on: its id, slug, organization/slug or name (default: this
+                   directory's app, then your default app)
+  -h, --help       Show help for this command
+      --json       Print the API objects as JSON, for scripts
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error
@@ -20,4 +20,4 @@ Global flags:
 
 Examples:
   voidhash registry list
-  voidhash registry list --project acme/app --json
+  voidhash registry list --app acme/app --json

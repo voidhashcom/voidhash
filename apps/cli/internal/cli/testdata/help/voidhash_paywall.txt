@@ -12,7 +12,7 @@ Aliases:
   paywall, paywalls
 
 Commands:
-  list       List the project's paywalls with what is live and where each is shown.
+  list       List the app's paywalls with what is live and where each is shown.
   view       Show a paywall: the build end users see, newer builds, and where it is shown.
   create     Create a paywall or onboarding flow, empty or from a template.
   duplicate  Copy a paywall's design into a new paywall.

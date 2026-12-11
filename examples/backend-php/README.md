@@ -32,9 +32,9 @@ webhook integration unavoidable: the body is read once from `php://input`, and
 
 - PHP 8.2, 8.3 or 8.4 with `ext-json` (`php -v`)
 - [Composer](https://getcomposer.org) 2
-- A Voidhash project with a `pro` perk. Create one in
+- A Voidhash app with a `pro` perk. Create one in
   [Studio](https://voidhash.com), then take a secret key from
-  **Project settings → API keys**. Use a test secret key (`vh_sk_test_…`) for
+  **Settings → API keys**. Use a test secret key (`vh_sk_test_…`) for
   staging.
 
 ## Setup
@@ -48,7 +48,7 @@ $EDITOR .env
 | Variable                     | Required                      | Default                       |
 | ---------------------------- | ----------------------------- | ----------------------------- |
 | `VOIDHASH_SECRET_KEY`        | yes                           | —                             |
-| `VOIDHASH_PROJECT_ID`        | no                            | the secret key's project      |
+| `VOIDHASH_PROJECT_ID`        | no                            | the secret key's app          |
 | `VOIDHASH_WEBHOOK_SECRET`    | for `POST /webhooks/voidhash` | —                             |
 | `VOIDHASH_PROVIDER_SECRET`   | for `POST /voidhash/provider` | —                             |
 | `VOIDHASH_PAYMENT_SOURCE`    | no                            | `fakepay`                     |
@@ -61,7 +61,7 @@ $EDITOR .env
 The service refuses to start without `VOIDHASH_SECRET_KEY` and says so on
 stderr rather than failing on the first request that needs it. Everything else
 is optional; the secret key is the only credential the SDK needs, analytics
-included. Without `VOIDHASH_PROJECT_ID` the SDK asks Voidhash which project the
+included. Without `VOIDHASH_PROJECT_ID` the SDK asks Voidhash which app the
 key belongs to on its first call; setting it saves that round trip.
 
 `.env` is read by `Config::loadDotEnv()` for convenience. Exported environment
@@ -479,7 +479,7 @@ Three things to get right:
 ## One credential, two writes
 
 [`src/Nimbus/Analytics.php`](src/Nimbus/Analytics.php) writes to analytics two
-different ways, both on the project's secret key:
+different ways, both on the app's secret key:
 
 - `$client->eventCapture->capture()` posts to ingest, authenticated with the
   secret key in the `x-secret-key` header. No publishable key is involved: that

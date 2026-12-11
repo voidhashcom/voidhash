@@ -228,7 +228,7 @@ func (m *managed) register(ctx context.Context, file image) (string, error) {
 	})
 	if err != nil {
 		if cli.APIErrorType(err) == "permission_denied" {
-			err = cli.APIError(err, map[string]string{cli.APIErrorCode(err): "A project key cannot upload files. Sign in as a person who may change the project's files with 'voidhash login'."})
+			err = cli.APIError(err, map[string]string{cli.APIErrorCode(err): "An app's secret key cannot upload files. Sign in as a person who may change the app's files with 'voidhash login'."})
 		}
 		return "", err
 	}

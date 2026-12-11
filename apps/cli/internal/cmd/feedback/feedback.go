@@ -57,7 +57,7 @@ func New(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "feedback",
 		Short: "Send feedback to the Voidhash team.",
-		Long:  "Send feedback to the Voidhash team, about the project you are in when there is one. Asks for the topic and the message on a terminal.",
+		Long:  "Send feedback to the Voidhash team, about the app you are in when there is one. Asks for the topic and the message on a terminal.",
 		Example: `voidhash feedback
 voidhash feedback "Refund events arrive late" --topic webhooks
 voidhash feedback "Love the new charts" --topic analytics --sentiment 4`,

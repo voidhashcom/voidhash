@@ -25,13 +25,13 @@ class NoticeCategoryPreferenceJsonEncoding
      */
     protected $isMandatory;
     /**
-     * Whether the category's notices reach the person's inbox. On by default.
+     * Whether the category's notices reach the person's inbox in each of the organization's projects. On by default.
      *
      * @var bool
      */
     protected $isInboxEnabled;
     /**
-     * Whether the category's notices are emailed to the person. On by default.
+     * The person's choice to have the category's notices emailed. On by default. It is kept while the `email` channel is off, when nothing but mandatory notices is emailed.
      *
      * @var bool
      */
@@ -81,7 +81,7 @@ class NoticeCategoryPreferenceJsonEncoding
         return $this;
     }
     /**
-     * Whether the category's notices reach the person's inbox. On by default.
+     * Whether the category's notices reach the person's inbox in each of the organization's projects. On by default.
      *
      * @return bool
      */
@@ -90,7 +90,7 @@ class NoticeCategoryPreferenceJsonEncoding
         return $this->isInboxEnabled;
     }
     /**
-     * Whether the category's notices reach the person's inbox. On by default.
+     * Whether the category's notices reach the person's inbox in each of the organization's projects. On by default.
      *
      * @param bool $isInboxEnabled
      *
@@ -103,7 +103,7 @@ class NoticeCategoryPreferenceJsonEncoding
         return $this;
     }
     /**
-     * Whether the category's notices are emailed to the person. On by default.
+     * The person's choice to have the category's notices emailed. On by default. It is kept while the `email` channel is off, when nothing but mandatory notices is emailed.
      *
      * @return bool
      */
@@ -112,7 +112,7 @@ class NoticeCategoryPreferenceJsonEncoding
         return $this->isEmailEnabled;
     }
     /**
-     * Whether the category's notices are emailed to the person. On by default.
+     * The person's choice to have the category's notices emailed. On by default. It is kept while the `email` channel is off, when nothing but mandatory notices is emailed.
      *
      * @param bool $isEmailEnabled
      *

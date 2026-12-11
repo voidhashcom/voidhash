@@ -209,11 +209,11 @@ func newCall(app *cli.App) *cobra.Command {
 		Short: "Call an operation of the Voidhash API as yourself and print its JSON response.",
 		Long: `Call an operation of the Voidhash API as yourself and print its JSON response.
 
-An operation of a project is called on the project commands act on here ('voidhash status' shows which), on --project, or on the one --path projectId=<id> names. An answer of 400 or above ends the command with the exit code of its status: 2 for 400, 3 for 401, 4 for 404, else 1.`,
+An operation of an app is called on the app commands act on here ('voidhash status' shows which), on --app, or on the one --path projectId=<id> names. An answer of 400 or above ends the command with the exit code of its status: 2 for 400, 3 for 401, 4 for 404, else 1.`,
 		Example: `voidhash api call webhooks.list --query limit=5
 voidhash api call webhooks.get --path webhookId=wh_123
 voidhash api call webhooks.create --body '{"name": "Orders", "url": "https://example.com/hook"}'
-voidhash api call products.create --body @product.json --project acme/app`,
+voidhash api call products.create --body @product.json --app acme/app`,
 	}
 	cli.SetArgs(cmd, operationArg)
 	pathFlags := cli.AddStringsFlag(cmd, "path", "", "A path parameter as `name=value`")

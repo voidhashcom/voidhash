@@ -399,7 +399,7 @@ func connectStore(ctx context.Context, app *cli.App, connection storeConnection)
 	if err != nil {
 		return cli.APIError(err, map[string]string{
 			"invalid_payment_provider_configuration": fmt.Sprintf("Nothing was enabled. Fix that value, then run '%s' again; '--help' says what each flag is.", connection.usage),
-			"payment_provider_key_taken":             "Another provider of this project is set up for this app or account: 'voidhash provider list' shows it.",
+			"payment_provider_key_taken":             "Another provider of this app is set up for the same store app or account: 'voidhash provider list' shows it.",
 		})
 	}
 
@@ -676,7 +676,7 @@ voidhash provider connect payment-source --name Paddle --endpoint https://pay.ex
 		})
 		if err != nil {
 			return cli.APIError(err, map[string]string{
-				"payment_provider_exists": fmt.Sprintf("This project already has a payment source %[1]s: 'voidhash provider view %[1]s' shows it.", sourceSlug),
+				"payment_provider_exists": fmt.Sprintf("This app already has a payment source %[1]s: 'voidhash provider view %[1]s' shows it.", sourceSlug),
 			})
 		}
 		base := fmt.Sprintf("/api/v1/projects/%s/payment-providers/%s", projectID, created.Value.Id)

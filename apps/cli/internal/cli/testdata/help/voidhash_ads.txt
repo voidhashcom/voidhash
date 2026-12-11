@@ -24,7 +24,7 @@ Commands:
   ad                       Create ads from image files, and change ads.
   report                   Ads reports: performance, creatives and cohorts.
   issues                   What needs attention in your ads.
-  settings                 The project's ads settings.
+  settings                 The app's ads settings.
   measurement              What Voidhash tells Meta: the Conversions API and the install referrer
                            key.
 

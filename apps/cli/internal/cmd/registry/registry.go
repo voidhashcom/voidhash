@@ -22,9 +22,9 @@ func New(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "registry",
 		Short: "Publish components to your organization's registry, and install them.",
-		Long: `Publish components to your organization's registry, and install and manage registry components in a project.
+		Long: `Publish components to your organization's registry, and install and manage registry components in an app.
 
-A registry component is named <publisher>/<name>, such as acme/wheel-picker: the publisher is your organization's namespace ('voidhash registry publisher show'). Every project of the organization can install what the registry holds.`,
+A registry component is named <publisher>/<name>, such as acme/wheel-picker: the publisher is your organization's namespace ('voidhash registry publisher show'). Every app of the organization can install what the registry holds.`,
 	}
 	cmd.AddCommand(
 		newList(app),
@@ -57,7 +57,7 @@ func parseComponentID(id string) (publisher, name string, ok bool) {
 	return match[1], match[2], true
 }
 
-// parseProjectVersion reads `--from-project <slug>@<version>`: a project
+// parseProjectVersion reads `--from-app <slug>@<version>`: a project
 // component slug and its catalog version number.
 func parseProjectVersion(value string) (slug string, version int, ok bool) {
 	match := projectVersionPattern.FindStringSubmatch(strings.TrimSpace(value))
@@ -116,7 +116,7 @@ func findVersion(ctx context.Context, app *cli.App, projectID string, component 
 // it has none.
 func requireInstall(component api.PublishedComponentJsonEncoding) (string, error) {
 	if component.InstallId == nil {
-		return "", cli.Failf("%s is not installed in this project.", component.Slug).
+		return "", cli.Failf("%s is not installed in this app.", component.Slug).
 			WithHint(fmt.Sprintf("Install it with 'voidhash registry install %s'.", component.Slug))
 	}
 	return *component.InstallId, nil
@@ -173,7 +173,7 @@ func newPublisherShow(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "show",
 		Short:   "Show the organization's component namespace.",
-		Long:    "Show the namespace the project's organization publishes components under.",
+		Long:    "Show the namespace the app's organization publishes components under.",
 		Example: "voidhash registry publisher show",
 	}
 	project := cli.AddProjectFlag(cmd)

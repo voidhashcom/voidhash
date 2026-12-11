@@ -1,17 +1,19 @@
 Show how revenue from people acquired each week grows by day 0, 7, 30, 90, 180 and 365 after the
 touch credited with their signup, projected for days the cohort has not reached.
 
-A cell marked * is still maturing, ~ is projected from the project's renewal and trial history, and
-+ is a projection that is likely low. --json has each group's cohorts and every projection's range.
+A cell marked * is still maturing, ~ is projected from the app's renewal and trial history, and + is
+a projection that is likely low. --json has each group's cohorts and every projection's range.
 
 Usage:
   voidhash analytics cohorts [flags]
 
 Flags:
       --adset <id>         Only people whose credited touch carried this ad set id
+      --app <app>          The app to act on: its id, slug, organization/slug or name (default: this
+                           directory's app, then your default app)
       --attribution-window-days <days>
                            How long before a signup a campaign touch may be credited with it, in
-                           days from 1 to 90 (default: the project's setting)
+                           days from 1 to 90 (default: the app's setting)
       --by <surface|network|campaign|adset>
                            What the groups are (default: network)
       --campaign <id>      Only people whose credited touch carried this campaign id
@@ -26,8 +28,6 @@ Flags:
       --last <span>        The complete days before today to report on: a span such as 7d, 4w, 3m or
                            1y (default: 13w)
       --network <network>  Only people whose credited touch came from this network, such as meta
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
       --timezone <zone>    IANA time zone days are cut in, such as Europe/Prague (default: UTC)
       --to <day>           Last day to report on, YYYY-MM-DD (default: today; with --from)
 

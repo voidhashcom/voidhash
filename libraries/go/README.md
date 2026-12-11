@@ -54,13 +54,14 @@ Resources: `client.Auth`, `client.APIKeys`, `client.Persons`, `client.Perks`,
 
 ### Projects
 
-Persons, products, webhooks and the other project resources live in a
-project. A secret key belongs to exactly one, so the client finds it by itself:
+The API calls an app a project, so `WithProjectID` takes the ID of an app in
+Studio. Persons, products, webhooks and the other project resources live in an
+app. A secret key belongs to exactly one, so the client finds it by itself:
 on its first project call it reads the key's session (`client.Auth.Session`)
-once and keeps the project for its lifetime. Creating the client makes no
+once and keeps the app for its lifetime. Creating the client makes no
 request.
 
-A credential that can use several projects, such as a CLI key, has to name
+A credential that can use several apps, such as a CLI key, has to name
 one; without it, project calls fail with an error saying so:
 
 ```go
@@ -90,7 +91,7 @@ result, err = client.EventCapture.CaptureBatch(context.Background(), []voidhash.
 ```
 
 Both return a `*CaptureResult` reporting how many events ingestion accepted and
-how many it rejected — a project's admission policy can discard events without
+how many it rejected — an app's admission policy can discard events without
 failing the request.
 
 Each event gets a generated `UUID` when you leave it empty; set it yourself to
@@ -124,7 +125,7 @@ token, err := auth.Wait(ctx, authorization) // polls until approved, denied or e
 ```
 
 The management API takes the token like a secret key. A person can use
-several projects, so name one, and build the client with
+several apps, so name one, and build the client with
 `NewWithTokenSource` when the token is stored elsewhere or can be replaced
 while the client lives; it is asked for before every request:
 

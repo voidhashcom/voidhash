@@ -19,7 +19,7 @@ var moveHints = map[string]string{
 	"product_duration_mismatch":    "A subscription moves only to a product that renews over the same period. Create one with 'voidhash product create'.",
 	"store_product_already_mapped": "'voidhash provider products --mapped' shows its mappings.",
 	"target_mapping_has_purchases": "Move that earlier link to another product first, or keep this one where it is.",
-	"revenue_history_not_ready":    "Nothing was changed. Prepare the project's revenue history as the message says, then move the store product.",
+	"revenue_history_not_ready":    "Nothing was changed. Prepare the app's revenue history as the message says, then move the store product.",
 }
 
 // activeMapping is the mapping purchases of store resolve through; a store

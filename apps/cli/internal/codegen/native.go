@@ -123,7 +123,7 @@ func nativeHeader(output string, options Options, register []string) []string {
 	lines = append(lines, markers(options)...)
 	lines = append(lines,
 		"//",
-		"// The project's components designed in the editor and marked for native rendering, as",
+		"// The app's components designed in the editor and marked for native rendering, as",
 		"// types for the app's own views of them. Implement a component's Component and register",
 		"// it with the renderer, for example",
 		"//",

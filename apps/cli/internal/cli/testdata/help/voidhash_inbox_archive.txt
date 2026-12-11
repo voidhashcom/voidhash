@@ -1,0 +1,22 @@
+Archive inbox items, which also marks them read.
+
+Usage:
+  voidhash inbox archive [item...] [flags]
+
+Arguments:
+  item  An inbox item's id, as 'voidhash inbox list' shows; repeat for each
+
+Flags:
+      --app <app>  The app to act on: its id, slug, organization/slug or name (default: this
+                   directory's app, then your default app)
+  -h, --help       Show help for this command
+      --json       Print the API objects as JSON, for scripts
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash inbox archive inbox_123 inbox_456

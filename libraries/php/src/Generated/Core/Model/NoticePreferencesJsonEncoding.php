@@ -31,6 +31,18 @@ class NoticePreferencesJsonEncoding
      */
     protected $categories;
     /**
+     * Whether each channel is on in the organization. Off, nothing reaches the person on it but billing, legal and security notices. On by default.
+     *
+     * @var list<NotificationChannelPreferenceJsonEncoding>
+     */
+    protected $channels;
+    /**
+     * The person's own events, one entry each, with their channels.
+     *
+     * @var list<NotificationEventPreferenceJsonEncoding>
+     */
+    protected $events;
+    /**
      * The organization the channel preferences apply in, `org_...`.
      *
      * @return string
@@ -94,6 +106,50 @@ class NoticePreferencesJsonEncoding
     {
         $this->initialized['categories'] = true;
         $this->categories = $categories;
+        return $this;
+    }
+    /**
+     * Whether each channel is on in the organization. Off, nothing reaches the person on it but billing, legal and security notices. On by default.
+     *
+     * @return list<NotificationChannelPreferenceJsonEncoding>
+     */
+    public function getChannels(): array
+    {
+        return $this->channels;
+    }
+    /**
+     * Whether each channel is on in the organization. Off, nothing reaches the person on it but billing, legal and security notices. On by default.
+     *
+     * @param list<NotificationChannelPreferenceJsonEncoding> $channels
+     *
+     * @return self
+     */
+    public function setChannels(array $channels): self
+    {
+        $this->initialized['channels'] = true;
+        $this->channels = $channels;
+        return $this;
+    }
+    /**
+     * The person's own events, one entry each, with their channels.
+     *
+     * @return list<NotificationEventPreferenceJsonEncoding>
+     */
+    public function getEvents(): array
+    {
+        return $this->events;
+    }
+    /**
+     * The person's own events, one entry each, with their channels.
+     *
+     * @param list<NotificationEventPreferenceJsonEncoding> $events
+     *
+     * @return self
+     */
+    public function setEvents(array $events): self
+    {
+        $this->initialized['events'] = true;
+        $this->events = $events;
         return $this;
     }
 }

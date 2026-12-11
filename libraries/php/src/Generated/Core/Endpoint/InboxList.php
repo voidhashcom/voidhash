@@ -6,13 +6,14 @@ class InboxList extends \Voidhash\Generated\Core\Runtime\Client\BaseEndpoint imp
 {
     protected $projectId;
     /**
-     * Lists the caller's inbox, latest first; `isUnread=true` leaves out what they've read, and `isArchived=true` lists the archive instead.
+     * Lists the caller's inbox, latest first. It holds what they're assigned, where they're mentioned and what changes on what they follow in the project, and the organization's notices addressed to them, which are listed in each of its projects. `isUnread=true` leaves out what they've read, `isArchived=true` lists the archive instead, and `isNotice=true` lists only the notices.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param array{
      *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
      *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
      *    "isUnread"?: string,
      *    "isArchived"?: string,
+     *    "isNotice"?: string,
      * } $queryParameters
      */
     public function __construct(string $projectId, array $queryParameters = [])
@@ -40,13 +41,14 @@ class InboxList extends \Voidhash\Generated\Core\Runtime\Client\BaseEndpoint imp
     protected function getQueryOptionsResolver(): \Symfony\Component\OptionsResolver\OptionsResolver
     {
         $optionsResolver = parent::getQueryOptionsResolver();
-        $optionsResolver->setDefined(['cursor', 'limit', 'isUnread', 'isArchived']);
+        $optionsResolver->setDefined(['cursor', 'limit', 'isUnread', 'isArchived', 'isNotice']);
         $optionsResolver->setRequired([]);
         $optionsResolver->setDefaults([]);
         $optionsResolver->addAllowedTypes('cursor', ['string']);
         $optionsResolver->addAllowedTypes('limit', ['int']);
         $optionsResolver->addAllowedTypes('isUnread', ['string']);
         $optionsResolver->addAllowedTypes('isArchived', ['string']);
+        $optionsResolver->addAllowedTypes('isNotice', ['string']);
         return $optionsResolver;
     }
     /**

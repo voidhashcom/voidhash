@@ -1,4 +1,4 @@
-List the organizations you belong to and their projects.
+List the organizations you belong to and their apps.
 
 Usage:
   voidhash org list [flags]

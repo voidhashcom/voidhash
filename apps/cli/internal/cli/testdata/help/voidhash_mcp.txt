@@ -1,5 +1,5 @@
 Connect AI agents, such as Claude Code, Cursor and Codex, to Voidhash over the Model Context
-Protocol, so they can read and change your projects as you.
+Protocol, so they can read and change your apps as you.
 
 Usage:
   voidhash mcp <command> [flags]

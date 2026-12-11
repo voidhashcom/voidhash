@@ -6,7 +6,7 @@ class InboxArchive extends \Voidhash\Generated\Core\Runtime\Client\BaseEndpoint 
 {
     protected $projectId;
     /**
-     * Archives items, which also marks them read, and returns the unread count after. Anything new about an item brings it back.
+     * Archives items, which also marks them read, and returns the unread count after. Anything new about an item brings it back, except a notice, which stays archived.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param \Voidhash\Generated\Core\Model\InboxSelectionBodyJsonEncoding $requestBody
      */

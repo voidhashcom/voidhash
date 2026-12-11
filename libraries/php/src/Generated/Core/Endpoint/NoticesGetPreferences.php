@@ -6,7 +6,7 @@ class NoticesGetPreferences extends \Voidhash\Generated\Core\Runtime\Client\Base
 {
     protected $organizationId;
     /**
-     * Reads the person's notice language and, per category, which channels deliver its notices from the organization.
+     * Reads the person's notice language, per category which channels deliver the organization's notices, which channels are on, and per event of their own (an agent asks them, a chat finishes, a mention) the channels it is sent on.
      * @param string $organizationId The organization's id, `org_...`.
      */
     public function __construct(string $organizationId)

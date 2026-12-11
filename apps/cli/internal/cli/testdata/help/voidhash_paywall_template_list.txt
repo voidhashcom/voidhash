@@ -1,19 +1,19 @@
 List the templates a new paywall or onboarding flow can start from, with what each holds, the
 products it sells and the links it opens. 'voidhash paywall create --template <template>' takes the
-project's product for each with --product and each link's address with --link, so the paywall can be
+app's product for each with --product and each link's address with --link, so the paywall can be
 built right away.
 
 Usage:
   voidhash paywall template list [flags]
 
 Flags:
-  -h, --help               Show help for this command
-      --json               Print the API objects as JSON, for scripts
+      --app <app>  The app to act on: its id, slug, organization/slug or name (default: this
+                   directory's app, then your default app)
+  -h, --help       Show help for this command
+      --json       Print the API objects as JSON, for scripts
       --kind <paywall|onboarding|feedback|reactivation|custom>
-                           Only the templates for flows of this purpose
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
-  -q, --quiet              Print only ids, one per line
+                   Only the templates for flows of this purpose
+  -q, --quiet      Print only ids, one per line
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error

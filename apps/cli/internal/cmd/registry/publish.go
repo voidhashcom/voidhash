@@ -14,12 +14,12 @@ import (
 )
 
 // newPublish creates `voidhash registry publish [path]` and
-// `voidhash registry publish --from-project <slug>@<version> --version <semver>`.
+// `voidhash registry publish --from-app <slug>@<version> --version <semver>`.
 func newPublish(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "publish",
-		Short: "Publish a component bundle, or a ready project component, to your organization's registry.",
-		Long: `Publish a component to your organization's registry, where every project of the organization can install it.
+		Short: "Publish a component bundle, or a ready app component, to your organization's registry.",
+		Long: `Publish a component to your organization's registry, where every app of the organization can install it.
 
 A bundle directory holds:
   component.json           the definition to publish (required)
@@ -29,17 +29,18 @@ A bundle directory holds:
   thumbnails/<state>.png   optional, one per preview state (png, jpg or webp)
   README.md, agent.md      optional
 
-With --from-project, a ready version of one of the project's own components is published instead. The server runs every publish check.`,
+With --from-app, a ready version of one of the app's own components is published instead. The server runs every publish check.`,
 		Example: `voidhash registry publish
-voidhash registry publish ./wheel-picker --project acme/app
-voidhash registry publish --from-project plan-picker@3 --version 1.0.0`,
+voidhash registry publish ./wheel-picker --app acme/app
+voidhash registry publish --from-app plan-picker@3 --version 1.0.0`,
 	}
 	cli.SetArgs(cmd, cli.Arg{Name: "path", Help: "A bundle directory with component.json (the current directory by default)", Optional: true})
-	fromProject := cmd.Flags().String("from-project", "", "Publish a ready project component version instead, as `<slug>@<version>`")
-	version := cmd.Flags().String("version", "", "Semantic version to publish a project component as (with --from-project)")
-	name := cmd.Flags().String("name", "", "Registry name (with --from-project; defaults to the slug)")
-	title := cmd.Flags().String("title", "", "Display title (with --from-project)")
-	category := cmd.Flags().String("category", "", "Editor category (with --from-project)")
+	fromProject := cmd.Flags().String("from-app", "", "Publish a ready app component version instead, as `<slug>@<version>`")
+	version := cmd.Flags().String("version", "", "Semantic version to publish an app component as (with --from-app)")
+	name := cmd.Flags().String("name", "", "Registry name (with --from-app; defaults to the slug)")
+	title := cmd.Flags().String("title", "", "Display title (with --from-app)")
+	category := cmd.Flags().String("category", "", "Editor category (with --from-app)")
+	cli.AddHiddenAlias(cmd, "from-project", "from-app")
 	project := cli.AddProjectFlag(cmd)
 	output := cli.AddOutputFlags(cmd)
 
@@ -56,13 +57,13 @@ voidhash registry publish --from-project plan-picker@3 --version 1.0.0`,
 		if *fromProject != "" {
 			slug, number, ok := parseProjectVersion(*fromProject)
 			if !ok {
-				return cli.Usagef("--from-project takes <slug>@<version>, such as plan-picker@3; got %q.", *fromProject)
+				return cli.Usagef("--from-app takes <slug>@<version>, such as plan-picker@3; got %q.", *fromProject)
 			}
 			if *version == "" {
-				return cli.Usagef("--from-project needs --version, such as --version 1.0.0.")
+				return cli.Usagef("--from-app needs --version, such as --version 1.0.0.")
 			}
 			if len(args) > 0 {
-				return cli.Usagef("Pass a bundle directory or --from-project, not both.")
+				return cli.Usagef("Pass a bundle directory or --from-app, not both.")
 			}
 			target, err := app.ResolveProject(ctx, *project)
 			if err != nil {
@@ -77,7 +78,7 @@ voidhash registry publish --from-project plan-picker@3 --version 1.0.0`,
 			}
 			if len(components.Items) == 0 {
 				return &cli.UserError{
-					Message:  fmt.Sprintf("The project has no component %s.", slug),
+					Message:  fmt.Sprintf("The app has no component %s.", slug),
 					Hint:     "'voidhash registry list' shows its components.",
 					ExitCode: cli.ExitNotFound,
 				}
@@ -107,7 +108,7 @@ voidhash registry publish --from-project plan-picker@3 --version 1.0.0`,
 		} else {
 			for flag, value := range map[string]string{"version": *version, "name": *name, "title": *title, "category": *category} {
 				if value != "" {
-					return cli.Usagef("--%s goes with --from-project; a bundle takes them from its component.json.", flag)
+					return cli.Usagef("--%s goes with --from-app; a bundle takes them from its component.json.", flag)
 				}
 			}
 			directory := "."
@@ -154,7 +155,7 @@ voidhash registry publish --from-project plan-picker@3 --version 1.0.0`,
 		app.Println(cli.Printable(fmt.Sprintf("✓ Published %s %s.", slug, published.Value.Version)))
 		app.Println("")
 		app.Println(formatRegistryVersion(slug, published.Value))
-		app.Notef("Install it in a project with 'voidhash registry install %s'.", cli.Printable(slug))
+		app.Notef("Install it in an app with 'voidhash registry install %s'.", cli.Printable(slug))
 		return nil
 	}
 	return cmd

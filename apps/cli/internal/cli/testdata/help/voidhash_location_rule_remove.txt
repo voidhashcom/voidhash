@@ -9,12 +9,12 @@ Arguments:
   position  The rule's number, as 'voidhash location view' lists it, from 1
 
 Flags:
+      --app <app>              The app to act on: its id, slug, organization/slug or name (default:
+                               this directory's app, then your default app)
       --env <production|test>  Whose apps the rule answers: production (the default), whose rules
                                answer every app, or test, whose rules answer apps using a test key
                                only and are read first there
   -h, --help                   Show help for this command
-      --project <project>      Project to act on: its id, slug, organization/slug or name (default:
-                               this directory's project, then your default project)
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error

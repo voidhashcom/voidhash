@@ -36,10 +36,10 @@ func (r *run) doneList() []string {
 	if len(r.platform.Packages) > 0 {
 		done = append(done, "The SDK is installed: "+packageNames(r.platform.Packages)+" are in package.json.")
 	}
-	done = append(done, "`voidhash.json` names the project.")
+	done = append(done, "`voidhash.json` names the app.")
 	for _, file := range r.platform.Files {
 		if file.Role == "client" && r.facts.ClientFile != "" {
-			done = append(done, "`"+r.facts.ClientFile+"` creates the SDK client with the project's keys. If it was there before this run, it may differ from what this document shows: read it, and use it as it is.")
+			done = append(done, "`"+r.facts.ClientFile+"` creates the SDK client with the app's keys. If it was there before this run, it may differ from what this document shows: read it, and use it as it is.")
 		}
 	}
 	if len(r.env) > 0 {
@@ -50,10 +50,10 @@ func (r *run) doneList() []string {
 		done = append(done, "`"+r.facts.EnvFile+"` defines "+strings.Join(names, ", ")+".")
 	}
 	if len(r.facts.TypesFiles) > 0 {
-		done = append(done, "The project's slugs are generated as types in `"+strings.Join(r.facts.TypesFiles, "`, `")+"`.")
+		done = append(done, "The app's slugs are generated as types in `"+strings.Join(r.facts.TypesFiles, "`, `")+"`.")
 	}
 	if len(r.create) > 0 || r.facts.Perk != "" || r.facts.Product != "" {
-		done = append(done, "The perks, products and locations listed above exist in the project.")
+		done = append(done, "The perks, products and locations listed above exist in the app.")
 	}
 	return done
 }
@@ -139,11 +139,11 @@ func (r *run) askAgent(ctx context.Context, task, session string) error {
 	switch {
 	case ctx.Err() != nil:
 		_ = r.save()
-		r.app.Warnf("Stopped. Your project has the changes made so far ('git status' lists them). Run 'voidhash integrate' again to continue where it stopped, or with --restart to start over.")
+		r.app.Warnf("Stopped. Your app has the changes made so far ('git status' lists them). Run 'voidhash integrate' again to continue where it stopped, or with --restart to start over.")
 		return ctx.Err()
 	case limited.Err() != nil:
 		_ = r.save()
-		return cli.Failf("%s did not finish within %s. Your project has the changes made so far ('git status' lists them).", r.agent.Name(), short(r.opts.timeout)).
+		return cli.Failf("%s did not finish within %s. Your app has the changes made so far ('git status' lists them).", r.agent.Name(), short(r.opts.timeout)).
 			WithHint("Run 'voidhash integrate' again to continue where it stopped, or pass a longer --timeout.")
 	case err != nil:
 		_ = r.save()

@@ -10,14 +10,14 @@ Usage:
 
 Flags:
       --account-id <id>               Your Stripe account id, acct_...
+      --app <app>                     The app to act on: its id, slug, organization/slug or name
+                                      (default: this directory's app, then your default app)
   -h, --help                          Show help for this command
       --json                          Print the API objects as JSON, for scripts
       --live-secret-key <key>         A live secret or restricted key, sk_live_... or rk_live_...;
                                       leave out to connect test mode only
       --live-webhook-secret <secret>  The signing secret of the live webhook endpoint pointing at
                                       Voidhash, whsec_...
-      --project <project>             Project to act on: its id, slug, organization/slug or name
-                                      (default: this directory's project, then your default project)
   -q, --quiet                         Print only ids, one per line
       --test-secret-key <key>         A test secret or restricted key, sk_test_... or rk_test_...;
                                       leave out to connect live mode only

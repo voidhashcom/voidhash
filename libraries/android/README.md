@@ -329,7 +329,7 @@ for every report about it.
 | `INSTALL_ATTRIBUTION_DEFERRED`         | `TRANSPORT` | Google Play or a Meta app could not answer about the install's referrer yet, or the touch could not be stored. A later launch asks again, up to 10 launches.                                                                                                                          |
 | `INSTALL_ATTRIBUTION_ABANDONED`        | `TRANSPORT` | The SDK stopped asking about the install's referrer: the device has no Google Play, or 10 launches passed without an answer.                                                                                                                                                          |
 | `SCREEN_MAPPER_FAILED`                 | `EVICTION`  | `ScreenTrackingOptions.mapScreen` threw, so that screen was not captured. The exception does not reach the activity, fragment or navigation callback that reported the screen.                                                                                                        |
-| `SCHEMA_FETCH_FAILED`                  | `TRANSPORT` | The project schema could not be fetched; the SDK keeps retrying.                                                                                                                                                                                                                      |
+| `SCHEMA_FETCH_FAILED`                  | `TRANSPORT` | The app's schema could not be fetched; the SDK keeps retrying.                                                                                                                                                                                                                        |
 | `SCHEMA_DECODE_FAILED`                 | `TRANSPORT` | The schema response could not be read; the SDK backs off and retries.                                                                                                                                                                                                                 |
 | `CACHE_READ_FAILED`                    | `CACHE`     | An unreadable cache entry was discarded and treated as a miss.                                                                                                                                                                                                                        |
 | `CACHE_WRITE_FAILED`                   | `CACHE`     | A write to device storage failed. The value stays in memory and is stored with the next write that succeeds.                                                                                                                                                                          |
@@ -398,7 +398,7 @@ real Google Play Billing.
 In development mode `purchase(...)` runs against a mock store: products are synthesized from the
 schema's development metadata, a "Test purchase" confirmation sheet replaces the Play Billing flow,
 and the recorded purchase is a test purchase, so it never unlocks access in production. Configure
-the project's test publishable key (`vh_pk_test_…`) in debug builds: Voidhash refuses simulated
+the app's test publishable key (`vh_pk_test_…`) in debug builds: Voidhash refuses simulated
 purchases made with the production key, and only a test key reads them. Simulated purchases go
 through `purchase(...)`, so they are refused in observer mode like any other.
 
@@ -482,7 +482,7 @@ subscription list.
 
 #### Products
 
-`getProducts()` returns every product of the project that Google Play sells, sorted by slug;
+`getProducts()` returns every product of the app that Google Play sells, sorted by slug;
 `getProducts(slugs)` returns the products of those slugs in the order given, with `null` for one that
 cannot be loaded. A product that cannot be loaded — not returned by Google Play (Play's own reason,
 such as an inactive product or no offer the user is eligible for), or whose pinned base plan Play did
@@ -646,7 +646,7 @@ purchase observer and reconciles existing transactions; in owner mode the SDK al
 subscriptions and non-consumables it finds unacknowledged, and the consumables it bought itself. It
 leaves other consumables alone, since another billing integration may still have to consume them:
 in owner mode it neither reports nor consumes them, whether a scan finds them or Google Play
-announces them while the app runs. Report those with `reportTransaction`. Until the project's
+announces them while the app runs. Report those with `reportTransaction`. Until the app's
 product configuration has loaded for the first time, the SDK cannot tell a consumable from any
 other product, so in owner mode it leaves every purchase it did not start alone until it has, and
 then scans the store again.
@@ -875,7 +875,7 @@ owner. These submissions are sent as `sync`.
 Connect your Restore Purchases button to `restorePurchases()`. It revalidates restorable purchases
 for the identity that requested the restore, including receipts already accepted for another user.
 It and reports marked as restores are the only submissions sent as a `restore`; a restore queued
-offline keeps that intent across relaunches. For a restore, the project's paid access sharing
+offline keeps that intent across relaunches. For a restore, the app's paid access sharing
 setting decides whether a purchase that already gives another user access is shared, transferred
 or kept with that user. Previously queued purchases retain their original identity and are delivered before the
 restore.
@@ -1175,7 +1175,7 @@ touch. A referrer carries campaign values only: an identity in it is never adopt
 With `metaAppId` set, the SDK first asks the Facebook, Instagram and Facebook Lite apps, whose answer
 is preferred over Play's. The SDK's manifest declares the `<queries>` they need. Meta's encrypted
 referrer, from those apps or in a Play `utm_content`, is sent as `meta_referrer_data` and
-`meta_referrer_nonce` for the backend to decrypt. Add the decryption key to the project's Meta settings.
+`meta_referrer_nonce` for the backend to decrypt. Add the decryption key to the app's Meta settings in Voidhash.
 
 It runs once per install, off the launch path, once an activity has started, and only while analytics
 consent is granted: a grant later runs it then, and a withdrawal cancels it. A device without Play is

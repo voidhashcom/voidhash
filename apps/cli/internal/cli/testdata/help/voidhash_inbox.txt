@@ -1,0 +1,24 @@
+What you may have to react to in an app: tasks assigned to you, mentions, changes to what you
+follow, and the notices your organization sent you. A notice is in the inbox of each of the
+organization's apps; reading or archiving it in one does so in all.
+
+Usage:
+  voidhash inbox <command> [flags]
+
+Commands:
+  list       List your inbox in the app, latest first.
+  read       Mark inbox items read, or the whole inbox with --all.
+  unread     Mark inbox items unread.
+  archive    Archive inbox items, which also marks them read.
+  unarchive  Bring archived inbox items back to the inbox.
+
+Flags:
+  -h, --help  Show help for this command
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Run 'voidhash inbox <command> --help' for more about a command.

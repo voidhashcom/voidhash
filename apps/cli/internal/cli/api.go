@@ -487,7 +487,7 @@ func (a *App) migrateLegacyKeys(ctx context.Context) {
 		origin, _ := credentials.Origin(key.APIURL)
 		reason := fmt.Sprintf("profiles on the same server share one sign-in, and %s already has another, which may be a different account.", origin)
 		if !credentials.IsSessionToken(key.APIKey) {
-			a.Warnf("%s in %s was removed from the config but not revoked: %s To keep using the project key, pass a copy of it in VOIDHASH_API_KEY, or create a new key in the dashboard if you kept none; to sign in as yourself, run '%s'.", owner, store.Path, reason, login)
+			a.Warnf("%s in %s was removed from the config but not revoked: %s To keep using the app's secret key, pass a copy of it in VOIDHASH_API_KEY, or create a new key in the dashboard if you kept none; to sign in as yourself, run '%s'.", owner, store.Path, reason, login)
 			continue
 		}
 		keptElsewhere := false

@@ -1,10 +1,10 @@
-The push services the project sends through (APNs, FCM, Expo): list, set up, turn on or off, delete.
+The push services the app sends through (APNs, FCM, Expo): list, set up, turn on or off, delete.
 
 Usage:
   voidhash push config <command> [flags]
 
 Commands:
-  list       List the push services the project sends through.
+  list       List the push services the app sends through.
   set        Set up a push service with its credentials, and turn it on.
   enable     Turn a push service back on with its saved credentials.
   disable    Stop sending through a push service, keeping its credentials.

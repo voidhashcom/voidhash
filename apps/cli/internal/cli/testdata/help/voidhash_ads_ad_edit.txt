@@ -9,6 +9,8 @@ Arguments:
   ad  The ad's name or id
 
 Flags:
+      --app <app>                    The app to act on: its id, slug, organization/slug or name
+                                     (default: this directory's app, then your default app)
       --button <learn-more|shop-now|sign-up|subscribe|download|install-app|use-app|get-offer|order-now|book-now|contact-us|apply-now|buy-now|play-game|watch-more|no-button>
                                      The button it shows (default: learn-more)
       --creative <id>                Show a creative the ad account has, by its id, instead of a new
@@ -28,8 +30,6 @@ Flags:
                                      account's)
       --post <page-id_post-id>       Show a post of a Page, as page-id_post-id, instead of a new
                                      creative
-      --project <project>            Project to act on: its id, slug, organization/slug or name
-                                     (default: this directory's project, then your default project)
   -q, --quiet                        Print only ids, one per line
       --text <text>                  A primary text, shown above the image; up to 5, and Meta shows
                                      what performs best (can be repeated)

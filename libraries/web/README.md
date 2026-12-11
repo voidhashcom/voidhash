@@ -51,9 +51,9 @@ Use the test `vh_pk_test_…` key on staging websites and the production `vh_pk_
 production; see [API keys](https://voidhash.com/docs/concepts/api-keys). The key decides
 the environment every event is recorded in: a test key records test events, which stay out of
 production analytics. See
-[Analytics events](https://voidhash.com/docs/concepts/projects-and-environments).
+[Analytics events](https://voidhash.com/docs/concepts/apps-and-environments).
 
-An environment without a project can leave the key out: `publishableKey` may be `undefined`, `null`
+An environment without a Voidhash app can leave the key out: `publishableKey` may be `undefined`, `null`
 or blank, as an unset environment variable is. The client is then inert. It sends nothing, stores
 nothing and listens to nothing; `initialize()` resolves, also on a server; every other method
 resolves with an empty value instead of failing; flags read as their `featureFlags.defaults`;
@@ -100,8 +100,8 @@ for a blank name, on a server and after `destroy()`.
   `analytics: { capturePageLeaves: false }`; it defaults to `capturePageViews`.
 - An `$outbound_click` is recorded when a link to another origin is clicked, with `target_origin`,
   never its path or query. Turn it off with `analytics: { captureOutboundClicks: false }`.
-- Self-hosted projects store `$pageview`, `$pageleave`, `$outbound_click`, and `$sign_out` only after
-  they are turned on in the project's event settings.
+- Self-hosted apps store `$pageview`, `$pageleave`, `$outbound_click`, and `$sign_out` only after
+  they are turned on in the app's event settings.
 - Every event carries a session id; a session ends after 30 minutes without events.
 - A visit whose URL carries `utm_*`, an ad platform's click id (`fbclid`, `gclid`, `gbraid`, `wbraid`,
   `gad_source`, `gad_campaignid`, `dclid`, `ttclid`, `msclkid`, `twclid`, `li_fat_id`, `ScCid`,
@@ -205,10 +205,10 @@ const paywall = voidhash.getVariantValue("paywall-layout"); // "annual-first", o
 ### Typed flag keys and values
 
 `npx voidhash-cli types generate`, run next to the `package.json` that lists `@voidhash/web` and a
-`voidhash.config.ts` naming your project, writes `voidhash.gen.d.ts`, which teaches the SDK your
-project's flags. Include it in your TypeScript project. `isFeatureEnabled`, `getFeatureVariant`,
+`voidhash.config.ts` naming your app, writes `voidhash.gen.d.ts`, which teaches the SDK your
+app's flags. Include it in your TypeScript project. `isFeatureEnabled`, `getFeatureVariant`,
 `getVariantValue`, `getFeatureFlags`, `refreshFeatureFlags` and the React hook's `useFeatureFlags`,
-`isEnabled`, `getVariant` and `getVariantValue` then take only the project's flag keys (archived
+`isEnabled`, `getVariant` and `getVariantValue` then take only the app's flag keys (archived
 ones left out), and `getVariantValue` returns the text values of the flag's variants:
 
 ```ts

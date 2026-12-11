@@ -132,7 +132,7 @@ func Task(facts Facts) (string, error) {
 
 // FixTask asks the agent that did the work to repair what a check found.
 func FixTask(command, output string) string {
-	return "The project's check `" + command + "` fails after your changes. Fix what your changes broke, changing nothing else, " +
+	return "The app's check `" + command + "` fails after your changes. Fix what your changes broke, changing nothing else, " +
 		"and run the check again until it passes. The same rules apply. End with a new `voidhash-report` block that covers all of your work, not only this fix.\n\n" +
 		"Output of the check:\n\n```\n" + tail(output, 6000) + "\n```\n"
 }

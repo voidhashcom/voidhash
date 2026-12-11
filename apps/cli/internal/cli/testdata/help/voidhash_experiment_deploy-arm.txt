@@ -15,6 +15,8 @@ Arguments:
   experiment  The experiment's name or id
 
 Flags:
+      --app <app>              The app to act on: its id, slug, organization/slug or name (default:
+                               this directory's app, then your default app)
       --arm <arm>              The arm by name, or control
       --build <number>         The build number or id (default: the paywall's deployed build)
       --env <production|test>  Change this environment only (default: both)
@@ -22,8 +24,6 @@ Flags:
       --json                   Print the API objects as JSON, for scripts
       --location <location>    The location the arm shows the paywall at (needed when it shows one
                                at several)
-      --project <project>      Project to act on: its id, slug, organization/slug or name (default:
-                               this directory's project, then your default project)
   -q, --quiet                  Print only ids, one per line
   -y, --yes                    Make the change without asking for confirmation
 

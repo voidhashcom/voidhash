@@ -291,7 +291,7 @@ voidhash person why user-42 premium --json`,
 			causes = append(causes, "  - they are anonymous: the purchase may be on the person your app identified them as")
 		}
 		causes = append(causes,
-			"  - a test purchase (a debug build's or Stripe test mode's), which production never counts, or a store sandbox one while the project keeps those out of production",
+			"  - a test purchase (a debug build's or Stripe test mode's), which production never counts, or a store sandbox one while the app keeps those out of production",
 			"  - store notifications are not reaching Voidhash: 'voidhash status' checks the connection",
 		)
 		return report(false, strings.Join(causes, "\n"))

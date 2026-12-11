@@ -12,20 +12,20 @@ Arguments:
   provider  The provider: app-store, google-play, stripe, a payment source's slug or name, or its id
 
 Flags:
-      --cancel             Stop the running import instead; what it recorded stays
+      --app <app>        The app to act on: its id, slug, organization/slug or name (default: this
+                         directory's app, then your default app)
+      --cancel           Stop the running import instead; what it recorded stays
       --environment <production|test>
-                           Which purchases: production (default) or test, such as Stripe's test
-                           mode, a payment source's test payments, the App Store's sandbox or Google
-                           Play's license testers
-      --file <file>        App Store and Google Play: the CSV file of purchases to import
-  -h, --help               Show help for this command
-      --json               Print the API objects as JSON, for scripts
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
-  -q, --quiet              Print only ids, one per line
-      --report <report>    App Store and Google Play: write what became of each purchase to this CSV
-                           file (with --watch, once the import ends)
-      --watch              Follow the import until it ends
+                         Which purchases: production (default) or test, such as Stripe's test mode,
+                         a payment source's test payments, the App Store's sandbox or Google Play's
+                         license testers
+      --file <file>      App Store and Google Play: the CSV file of purchases to import
+  -h, --help             Show help for this command
+      --json             Print the API objects as JSON, for scripts
+  -q, --quiet            Print only ids, one per line
+      --report <report>  App Store and Google Play: write what became of each purchase to this CSV
+                         file (with --watch, once the import ends)
+      --watch            Follow the import until it ends
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error

@@ -73,8 +73,8 @@ func pageNames() []string {
 func New(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "open",
-		Short: "Open a page of the project's dashboard in your browser.",
-		Long: `Open a page of the project's dashboard in your browser, and print its address. Without a page, opens the project's overview. Off a terminal, or with --no-browser, the address is only printed.
+		Short: "Open a page of the app's dashboard in your browser.",
+		Long: `Open a page of the app's dashboard in your browser, and print its address. Without a page, opens the app's overview. Off a terminal, or with --no-browser, the address is only printed.
 
 Pages: ` + strings.Join(pageNames(), ", ") + `.
 
@@ -142,7 +142,7 @@ voidhash open person ada@example.com --no-browser`,
 		}
 		address, ok := cli.DashboardURL(settings.WebURL, target, path)
 		if !ok {
-			return cli.Failf("The dashboard address needs the project's organization, which this key does not show.").
+			return cli.Failf("The dashboard address needs the app's organization, which this key does not show.").
 				WithHint("Sign in as yourself with 'voidhash login'.")
 		}
 		app.Println(address)

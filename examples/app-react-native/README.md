@@ -38,8 +38,8 @@ own app will make.
 - A **development build**. `@voidhash/react-native` ships native code, so Expo Go cannot load it.
   `pnpm ios` / `pnpm android` build one for you.
 - Xcode for iOS or Android Studio for Android, at the versions Expo SDK 55 asks for.
-- A Voidhash project. Create one in [Studio](https://voidhash.com), then copy the **publishable
-  key** from Project settings → API keys. Publishable keys are meant to ship inside apps; the
+- A Voidhash app. Create one in [Studio](https://voidhash.com), then copy the **publishable
+  key** from Settings → API keys. Publishable keys are meant to ship inside apps; the
   secret key (`vh_sk_…`) belongs on a server and never in this repo. Debug builds run in
   development mode, which needs the test key (`vh_pk_test_…`); a release build uses the
   production key (`vh_pk_…`)
@@ -63,7 +63,7 @@ client is created with `enabled: false`, which keeps every hook mounted and ever
 rather than crashing on the first request.
 
 Slug arguments (`"pro"`, `"onboarding"`, `"pro-monthly"`) are typed as `string` until you generate
-types for your own project. Add a `voidhash.json` that names it, then generate:
+types for your own Voidhash app. Add a `voidhash.json` that names it, then generate:
 
 ```json
 { "team": "<your-team-slug>", "project": "<your-project-slug>" }
@@ -104,9 +104,9 @@ plugin's options and run `pnpm prebuild --clean`.
 ## Development mode
 
 `lib/voidhash.ts` passes `dev: true`. In debug builds that replaces the real store adapter with a
-fake one: `getProducts()` returns the products configured in Studio priced from your project's
+fake one: `getProducts()` returns the products configured in Studio priced from your app's
 development configuration, and buying one opens a plain confirmation alert instead of a StoreKit or
-Play Billing sheet. Confirm it and a test transaction is recorded against your project, the `pro`
+Play Billing sheet. Confirm it and a test transaction is recorded against your Voidhash app, the `pro`
 perk is granted, and the Notes screen unlocks. Simulated purchases need the test publishable key;
 with the production key Voidhash refuses them.
 
@@ -136,7 +136,7 @@ The list, the quota banner and the two actions that touch Voidhash.
 
 ### Upgrade — `app/(tabs)/upgrade.tsx`
 
-The app-owned fallback, and the screen a brand-new project sees before a paywall is published.
+The app-owned fallback, and the screen a brand-new Voidhash app shows before a paywall is published.
 
 - `voidhash.useProducts(PRO_PRODUCT_SLUGS)` answers the three plans Nimbus knows, in that order,
   `undefined` for one the store does not sell; `useProducts()` adds anything else the store

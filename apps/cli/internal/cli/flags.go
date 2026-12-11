@@ -3,15 +3,58 @@ package cli
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
 )
 
-// AddProjectFlag adds --project to a project-scoped command. Pass its value
-// to [App.ResolveProject], which also decides without it.
+// AddProjectFlag adds --app (and its hidden older spelling --project) to a
+// project-scoped command. Pass its value to [App.ResolveProject], which also
+// decides without it.
+//
+// A command that already has an --app flag of another meaning (an app on an
+// ad platform) keeps it, and names the Voidhash app with --project alone.
 func AddProjectFlag(cmd *cobra.Command) *string {
-	return cmd.Flags().String("project", "", "Project to act on: its id, slug, organization/slug or name (default: this directory's project, then your default project)")
+	const usage = "The `app` to act on: its id, slug, organization/slug or name (default: this directory's app, then your default app)"
+	var value string
+	if cmd.Flags().Lookup("app") != nil {
+		cmd.Flags().StringVar(&value, "project", "", usage)
+		return &value
+	}
+	AddAppFlagVar(cmd, &value, usage)
+	return &value
+}
+
+// AddAppFlagVar adds --app, which names the app (a Voidhash project) a
+// command acts on, storing its value in p. --project, the flag's name before
+// projects were called apps, stays as a hidden spelling so scripts keep
+// working. Both may be passed when they name the same app; two different
+// apps are a usage error rather than one silently winning.
+func AddAppFlagVar(cmd *cobra.Command, p *string, usage string) {
+	set := map[string]bool{}
+	cmd.Flags().Var(&appFlagValue{value: p, name: "app", other: "project", set: set}, "app", usage)
+	cmd.Flags().Var(&appFlagValue{value: p, name: "project", other: "app", set: set}, "project", usage)
+	cmd.Flags().Lookup("project").Hidden = true
+}
+
+// appFlagValue is one spelling of the --app flag; both spellings share the
+// value and know which of them were passed.
+type appFlagValue struct {
+	value       *string
+	name, other string
+	set         map[string]bool
+}
+
+func (f *appFlagValue) String() string { return *f.value }
+func (f *appFlagValue) Type() string   { return "string" }
+func (f *appFlagValue) Set(value string) error {
+	if f.set[f.other] && *f.value != value {
+		return fmt.Errorf("--%s already names %q; pass the app once, with --app", f.other, *f.value)
+	}
+	f.set[f.name] = true
+	*f.value = value
+	return nil
 }
 
 // OutputFlags are --json and -q/--quiet of a command that prints API objects.
@@ -116,6 +159,37 @@ func AddHiddenAlias(cmd *cobra.Command, alias, name string) {
 	hidden.NoOptDefVal = flag.NoOptDefVal
 }
 
+// HideAliases adds names as aliases of cmd that run it like its own name but
+// are left out of help: for a command that was renamed, so scripts written
+// for the old name keep working.
+func HideAliases(cmd *cobra.Command, names ...string) {
+	cmd.Aliases = append(cmd.Aliases, names...)
+	if cmd.Annotations == nil {
+		cmd.Annotations = map[string]string{}
+	}
+	cmd.Annotations[hiddenAliasesAnnotation] = strings.Join(append(HiddenAliases(cmd), names...), ",")
+}
+
+// HiddenAliases are the aliases [HideAliases] added to cmd.
+func HiddenAliases(cmd *cobra.Command) []string {
+	if hidden := cmd.Annotations[hiddenAliasesAnnotation]; hidden != "" {
+		return strings.Split(hidden, ",")
+	}
+	return nil
+}
+
+// shownAliases are the aliases of cmd that help lists.
+func shownAliases(cmd *cobra.Command) []string {
+	hidden := HiddenAliases(cmd)
+	var shown []string
+	for _, alias := range cmd.Aliases {
+		if !slices.Contains(hidden, alias) {
+			shown = append(shown, alias)
+		}
+	}
+	return shown
+}
+
 // Changed reports whether the flag was passed on the command line, for a
 // flag whose zero value is also a meaningful value.
 func Changed(cmd *cobra.Command, name string) bool {
@@ -124,7 +198,7 @@ func Changed(cmd *cobra.Command, name string) bool {
 
 // Arg describes one positional argument of a command.
 type Arg struct {
-	// Name is how usage shows it: "project".
+	// Name is how usage shows it: "app".
 	Name string
 	// Help describes it in the command's help.
 	Help string
@@ -143,7 +217,7 @@ const argsAnnotation = "voidhash/args"
 // too many as a usage error. A command without arguments needs no call:
 // extra arguments are rejected for every command.
 //
-//	cli.SetArgs(cmd, cli.Arg{Name: "project", Help: "The project's slug, organization/slug, name or id", Optional: true})
+//	cli.SetArgs(cmd, cli.Arg{Name: "app", Help: "The app's slug, organization/slug, name or id", Optional: true})
 func SetArgs(cmd *cobra.Command, args ...Arg) {
 	encoded, err := json.Marshal(args)
 	if err != nil {
@@ -215,8 +289,9 @@ func ArgAt(args []string, index int) string {
 }
 
 const (
-	stubAnnotation  = "voidhash/stub"
-	groupAnnotation = "voidhash/group"
+	stubAnnotation          = "voidhash/stub"
+	groupAnnotation         = "voidhash/group"
+	hiddenAliasesAnnotation = "voidhash/hidden-aliases"
 )
 
 // Stub is a command that is not ported yet: it has the right name, aliases

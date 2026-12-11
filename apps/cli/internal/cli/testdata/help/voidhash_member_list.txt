@@ -7,7 +7,7 @@ Flags:
   -h, --help       Show help for this command
       --json       Print the API objects as JSON, for scripts
       --org <org>  Organization to act on: its slug, name or id (default: the organization of this
-                   directory's or your default project)
+                   directory's or your default app)
   -q, --quiet      Print only ids, one per line
 
 Global flags:

@@ -132,8 +132,8 @@ type adSettings struct {
 func newSettings(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "settings",
-		Short: "The project's ads settings.",
-		Long:  "The project's ads settings: the landing pages that mark website ads as web-to-app, which send people on to your app.",
+		Short: "The app's ads settings.",
+		Long:  "The app's ads settings: the landing pages that mark website ads as web-to-app, which send people on to your app.",
 	}
 	cmd.AddCommand(newSettingsView(app), newSettingsWebToApp(app))
 	return cmd

@@ -15,7 +15,7 @@ Aliases:
   experiment, experiments
 
 Commands:
-  list        List the project's experiments with their status and arms.
+  list        List the app's experiments with their status and arms.
   view        Show an experiment: its status, metric, audience and what each arm does.
   create      Set up an experiment as a draft, optionally with its arms.
   edit        Change an experiment's name, hypothesis, metrics, arms or audience.

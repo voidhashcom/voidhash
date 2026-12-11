@@ -36,7 +36,7 @@ func slugTakenHint(slug string) string {
 func newList(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "list",
-		Short:   "List the project's perks and the products that grant each.",
+		Short:   "List the app's perks and the products that grant each.",
 		Example: "voidhash perk list\nvoidhash perk list --json",
 	}
 	project := cli.AddProjectFlag(cmd)

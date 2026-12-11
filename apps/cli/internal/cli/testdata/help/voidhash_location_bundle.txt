@@ -23,6 +23,8 @@ Arguments:
   location  The locations' slugs, names or ids
 
 Flags:
+      --app <app>                     The app to act on: its id, slug, organization/slug or name
+                                      (default: this directory's app, then your default app)
   -h, --help                          Show help for this command
       --json                          Print the files written, and what each holds and needs, as
                                       JSON
@@ -32,8 +34,6 @@ Flags:
                                       day it runs)
       --out <directory>               The directory to write into, created if missing; its files of
                                       the same names are replaced
-      --project <project>             Project to act on: its id, slug, organization/slug or name
-                                      (default: this directory's project, then your default project)
       --revision <location=revision>  The interface revision your app presents a location at
                                       (default 0), as location=revision (can be repeated)
 

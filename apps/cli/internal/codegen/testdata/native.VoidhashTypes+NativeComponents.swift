@@ -2,7 +2,7 @@
 // @voidhash:version sha256:natives
 // @voidhash:fetched-at 2026-11-18T12:00:00.000Z
 //
-// The project's components designed in the editor and marked for native rendering, as
+// The app's components designed in the editor and marked for native rendering, as
 // types for the app's own views of them. Implement a component's Component and register
 // it with the renderer, for example
 //

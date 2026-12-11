@@ -38,9 +38,9 @@ func New(app *cli.App) *cobra.Command {
 		Short:   "Add Voidhash to this app, with a coding agent wiring it into your code.",
 		Long: `Add Voidhash to the app in this directory, from nothing to a checked integration.
 
-The CLI does what needs no knowledge of your code: it finds out what kind of app this is, signs you in, chooses or creates the project, creates the perk, product or location you ask for, installs the SDK with your package manager, and writes voidhash.json, the SDK client or environment values, and the generated types.
+The CLI does what needs no knowledge of your code: it finds out what kind of app this is, signs you in, chooses or creates the app, creates the perk, product or location you ask for, installs the SDK with your package manager, and writes voidhash.json, the SDK client or environment values, and the generated types.
 
-A coding agent you already have (Claude Code, Codex, OpenCode, Grok Build, Cursor or fx) then does what needs your code read: mounting the SDK where the app starts, identifying the user, gating on a perk, selling a product. It runs without its own interface and with your own account, may run your project's own checks but install nothing, and is kept to this directory and off .env files as far as that agent can be; the plan says how far, before anything runs. Its whole task is written to .voidhash/integrate/task.md first, so you can read what it is told. With no such agent, or --agent none, the task is written for you to hand to any agent or to follow yourself; run the command again afterwards to check the result.
+A coding agent you already have (Claude Code, Codex, OpenCode, Grok Build, Cursor or fx) then does what needs your code read: mounting the SDK where the app starts, identifying the user, gating on a perk, selling a product. It runs without its own interface and with your own account, may run your app's own checks but install nothing, and is kept to this directory and off .env files as far as that agent can be; the plan says how far, before anything runs. Its whole task is written to .voidhash/integrate/task.md first, so you can read what it is told. With no such agent, or --agent none, the task is written for you to hand to any agent or to follow yourself; run the command again afterwards to check the result.
 
 Then the CLI checks the result instead of taking the agent's word: your typecheck or build must pass, the SDK must be in your code, and, when you start the app, its first event must arrive. The summary lists the files git shows as changed and what is left for you, such as store setup. Nothing is committed.
 
@@ -52,21 +52,21 @@ Platforms:
   ios, android, nitro-ui    result checked`,
 		Example: `voidhash integrate
 voidhash integrate --dry-run
-voidhash integrate --project acme/app --perk premium --product pro_monthly --yes
+voidhash integrate --app acme/app --perk premium --product pro_monthly --yes
 voidhash integrate --agent none
-voidhash integrate --project acme/app --agent codex --yes --json`,
+voidhash integrate --app acme/app --agent codex --yes --json`,
 	}
 	var opts options
 	flags := cmd.Flags()
-	flags.StringVar(&opts.project, "project", "", "The project to integrate: its slug, organization/slug, name or id (default: the one voidhash.json names, else asks)")
+	cli.AddAppFlagVar(cmd, &opts.project, "The `app` to integrate: its slug, organization/slug, name or id (default: the one voidhash.json names, else asks)")
 	platform := cli.AddChoiceFlag(cmd, "platform", "", integrate.PlatformIDs(), "", "The kind of app, when it is not the one found")
 	agent := cli.AddChoiceFlag(cmd, "agent", "", append(integrate.AgentIDs(), noAgent), "",
 		"The coding agent that edits your code, or none to write its task only (default: the one installed; asks in a terminal when there are several)")
 	flags.StringVar(&opts.model, "model", "", "The model the agent works with, named as that agent names its models (default: the one the agent is set up with)")
-	flags.StringVar(&opts.perk, "perk", "", "The slug of the perk the app gates on; created when the project has none by it")
-	flags.StringVar(&opts.product, "product", "", "The slug of the product the app sells; created as a monthly subscription when the project has none by it")
-	flags.StringVar(&opts.location, "location", "", "The slug of the paywall location the app presents; created when the project has none by it")
-	checks := cli.AddStringsFlag(cmd, "check", "", "A command that must pass, instead of the project's typecheck or build")
+	flags.StringVar(&opts.perk, "perk", "", "The slug of the perk the app gates on; created when the app has none by it")
+	flags.StringVar(&opts.product, "product", "", "The slug of the product the app sells; created as a monthly subscription when the app has none by it")
+	flags.StringVar(&opts.location, "location", "", "The slug of the paywall location the app presents; created when the app has none by it")
+	checks := cli.AddStringsFlag(cmd, "check", "", "A command that must pass, instead of the app's typecheck or build")
 	flags.BoolVar(&opts.allowDirty, "allow-dirty", false, "Run although git shows uncommitted changes, or this is not a git repository")
 	flags.BoolVar(&opts.restart, "restart", false, "Forget an earlier run here and start over")
 	flags.BoolVar(&opts.mcp, "mcp", false, "Also add the Voidhash MCP server to your AI agents (default: asks in a terminal)")
@@ -217,7 +217,7 @@ func (r *run) inspect(ctx context.Context) error {
 	return nil
 }
 
-// chooseProject decides the Voidhash project: the one --project or this
+// chooseProject decides the Voidhash project: the one --app or this
 // directory's voidhash.json names, else one chosen or created on a terminal.
 func (r *run) chooseProject(ctx context.Context) error {
 	session, err := initcmd.SignedIn(r.cmd, r.app)
@@ -240,13 +240,13 @@ func (r *run) chooseProject(ctx context.Context) error {
 		return err
 	}
 	if resolved.Organization == nil {
-		return cli.Failf("The project %s is named by its organization, which this key does not show.", resolved.Project.Slug).
+		return cli.Failf("The app %s is named by its organization, which this key does not show.", resolved.Project.Slug).
 			WithHint("Sign in as yourself with 'voidhash login', then run 'voidhash integrate' again.")
 	}
 	r.organization = initcmd.Named{ID: resolved.Organization.Id, Name: resolved.Organization.Name, Slug: resolved.Organization.Slug}
 	r.target = initcmd.Named{ID: resolved.Project.Id, Name: resolved.Project.Name, Slug: resolved.Project.Slug}
 	if r.resumed && r.state.Project != r.organization.Slug+"/"+r.target.Slug {
-		return cli.Usagef("An earlier run here integrated the project %s, not %s/%s.", r.state.Project, r.organization.Slug, r.target.Slug).
+		return cli.Usagef("An earlier run here integrated the app %s, not %s/%s.", r.state.Project, r.organization.Slug, r.target.Slug).
 			WithHint("Pass --restart to start over.")
 	}
 	return nil

@@ -22,7 +22,7 @@ import (
 func New(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "settings",
-		Short: "The project's settings, explained: view them and change one.",
+		Short: "The app's settings, explained: view them and change one.",
 	}
 	cmd.AddCommand(newView(app), newSet(app))
 	return cmd
@@ -206,7 +206,7 @@ func settingsList() string {
 func newView(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "view",
-		Short:   "Show the project's settings: restored purchases, store sandbox, simulated purchases and ads.",
+		Short:   "Show the app's settings: restored purchases, store sandbox, simulated purchases and ads.",
 		Example: "voidhash settings view\nvoidhash settings view --json",
 	}
 	project := cli.AddProjectFlag(cmd)

@@ -30,7 +30,7 @@ var OrganizationKind = ItemKind[api.SessionOrganizationJsonEncoding]{
 // AddOrgFlag adds --org to a command that acts on an organization. Pass its
 // value to [App.ResolveOrganization].
 func AddOrgFlag(cmd *cobra.Command) *string {
-	return cmd.Flags().String("org", "", "Organization to act on: its slug, name or id (default: the organization of this directory's or your default project)")
+	return cmd.Flags().String("org", "", "Organization to act on: its slug, name or id (default: the organization of this directory's or your default app)")
 }
 
 // ResolveOrganization decides the organization an organization-scoped

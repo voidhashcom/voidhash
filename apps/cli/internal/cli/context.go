@@ -20,7 +20,7 @@ import (
 //
 // A project-scoped command acts on, in this order:
 //
-//  1. the project --project names (an id, a slug, organization/slug or a name);
+//  1. the project --app names (an id, a slug, organization/slug or a name);
 //  2. the project of the current directory: the one its committed
 //     configuration names, else the one `voidhash link` bound it, or the
 //     nearest directory above it, to;
@@ -53,7 +53,7 @@ func (s *Session) IsKey() bool { return s.Person.Id == "" }
 // "a project secret key".
 func (s *Session) Holder() string {
 	if s.IsKey() {
-		return "a project secret key"
+		return "an app's secret key"
 	}
 	return s.Person.Name
 }
@@ -61,7 +61,7 @@ func (s *Session) Holder() string {
 // holderTitle is Holder at the start of a sentence.
 func (s *Session) holderTitle() string {
 	if s.IsKey() {
-		return "A project secret key"
+		return "An app's secret key"
 	}
 	return s.Person.Name
 }
@@ -177,7 +177,7 @@ func ProjectKind(session *Session) ItemKind[api.SessionProjectJsonEncoding] {
 		return project.OrganizationId + "/" + project.Slug
 	}
 	return ItemKind[api.SessionProjectJsonEncoding]{
-		Noun:        "project",
+		Noun:        "app",
 		ID:          func(project api.SessionProjectJsonEncoding) string { return project.Id },
 		Label:       func(project api.SessionProjectJsonEncoding) string { return project.Name + " (" + path(project) + ")" },
 		ListCommand: "voidhash whoami",
@@ -221,7 +221,7 @@ func ProjectNamedBy(directoryConfig *projectconfig.Config, session *Session) (*a
 		}
 	}
 	return nil, nil, &UserError{
-		Message: fmt.Sprintf("%s names the project %s/%s, which %s cannot reach.",
+		Message: fmt.Sprintf("%s names the app %s/%s, which %s cannot reach.",
 			directoryConfig.FileBase(), directoryConfig.Team, directoryConfig.Project, session.Holder()),
 		Hint:     "Sign in with the account that can ('voidhash login'), or run 'voidhash init' again.",
 		ExitCode: ExitNotFound,
@@ -259,15 +259,15 @@ type ProjectSource struct {
 func (s ProjectSource) Describe() string {
 	switch s.Kind {
 	case "flag":
-		return "named by --project"
+		return "named by --app"
 	case "config":
 		return "named by " + s.File + " here"
 	case "link":
 		return "linked to " + s.Directory
 	case "default":
-		return "your default project"
+		return "your default app"
 	case "only":
-		return "the only project you can use"
+		return "the only app you can use"
 	default:
 		return "chosen just now"
 	}
@@ -290,7 +290,7 @@ func (c *ProjectContext) Label() string {
 }
 
 // ResolveProject decides the project a project-scoped command acts on, in
-// the order this file describes. flag is the command's --project value,
+// the order this file describes. flag is the command's --app value,
 // empty when it was not passed.
 //
 //	target, err := app.ResolveProject(ctx, *project)
@@ -351,7 +351,7 @@ func (a *App) ResolveProject(ctx context.Context, flag string) (*ProjectContext,
 		return resolved(*project, ProjectSource{Kind: "link", Directory: directory}), nil
 	}
 	if settings.DefaultProject != "" {
-		project, err := stored(settings.DefaultProject, "Your default project is", "Choose another with 'voidhash switch'.")
+		project, err := stored(settings.DefaultProject, "Your default app is", "Choose another with 'voidhash switch'.")
 		if err != nil {
 			return nil, err
 		}
@@ -363,18 +363,18 @@ func (a *App) ResolveProject(ctx context.Context, flag string) (*ProjectContext,
 		return resolved(session.Projects[0], ProjectSource{Kind: "only"}), nil
 	case len(session.Projects) == 0:
 		return nil, &UserError{
-			Message:  session.holderTitle() + " cannot use any project.",
-			Hint:     "Create one with 'voidhash project create', or sign in with another account ('voidhash login').",
+			Message:  session.holderTitle() + " cannot use any app.",
+			Hint:     "Create one with 'voidhash app create', or sign in with another account ('voidhash login').",
 			ExitCode: ExitNotFound,
 		}
 	case !a.IsInteractive():
-		lines := []string{fmt.Sprintf("Which project? %s can use %d:", session.holderTitle(), len(session.Projects))}
+		lines := []string{fmt.Sprintf("Which app? %s can use %d:", session.holderTitle(), len(session.Projects))}
 		for _, project := range session.Projects {
 			lines = append(lines, "  "+kind.Label(project)+"  "+project.Id)
 		}
 		return nil, &UserError{
 			Message:  strings.Join(lines, "\n"),
-			Hint:     "Pass --project <project>, link this directory with 'voidhash link <project>', or choose a default with 'voidhash switch <project>'.",
+			Hint:     "Pass --app <app>, link this directory with 'voidhash link <app>', or choose a default with 'voidhash switch <app>'.",
 			ExitCode: ExitUsage,
 		}
 	}
@@ -382,7 +382,7 @@ func (a *App) ResolveProject(ctx context.Context, flag string) (*ProjectContext,
 	if err != nil {
 		return nil, err
 	}
-	a.Notef("'voidhash link' makes a project this directory's; 'voidhash switch' makes it your default.")
+	a.Notef("'voidhash link' makes an app this directory's; 'voidhash switch' makes it your default.")
 	return resolved(chosen, ProjectSource{Kind: "chosen"}), nil
 }
 

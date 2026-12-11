@@ -1,5 +1,5 @@
-Delete an organization with its projects and all their data. This cannot be undone. Asks you to type
-its name; --yes skips that.
+Delete an organization with its apps and all their data. This cannot be undone. Asks you to type its
+name; --yes skips that.
 
 Usage:
   voidhash org delete [org] [flags]

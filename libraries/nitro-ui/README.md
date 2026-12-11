@@ -41,7 +41,7 @@ simulators and emulators included.
 
 ## Create the client
 
-Create the client once, at module scope, with your project's publishable key. There is no schema
+Create the client once, at module scope, with your app's publishable key. There is no schema
 argument: the schema lives on the server and is fetched when the provider mounts.
 
 ```ts

@@ -7,6 +7,8 @@ Usage:
   voidhash provider connect google-play [flags]
 
 Flags:
+      --app <app>                    The app to act on: its id, slug, organization/slug or name
+                                     (default: this directory's app, then your default app)
       --forward-notifications-to <url>
                                      Also forward the store's notifications to this HTTPS url, such
                                      as your own server
@@ -15,8 +17,6 @@ Flags:
       --notifications-topic <topic>  The Pub/Sub topic of its real-time developer notifications,
                                      projects/<project>/topics/<topic>
       --package-name <name>          The app's package name, such as com.acme.app
-      --project <project>            Project to act on: its id, slug, organization/slug or name
-                                     (default: this directory's project, then your default project)
   -q, --quiet                        Print only ids, one per line
       --service-account-key <file>   The JSON key file of a Google Cloud service account with access
                                      to the app in Play Console

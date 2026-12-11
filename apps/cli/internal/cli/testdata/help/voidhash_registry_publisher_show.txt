@@ -1,13 +1,13 @@
-Show the namespace the project's organization publishes components under.
+Show the namespace the app's organization publishes components under.
 
 Usage:
   voidhash registry publisher show [flags]
 
 Flags:
-  -h, --help               Show help for this command
-      --json               Print the API objects as JSON, for scripts
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
+      --app <app>  The app to act on: its id, slug, organization/slug or name (default: this
+                   directory's app, then your default app)
+  -h, --help       Show help for this command
+      --json       Print the API objects as JSON, for scripts
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error

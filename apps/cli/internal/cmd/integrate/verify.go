@@ -270,7 +270,7 @@ func (r *run) connectAgents(ctx context.Context) error {
 	if r.opts.yes || !r.app.IsInteractive() || r.resumed {
 		return nil
 	}
-	connect, err := r.app.Prompter().Confirm(ctx, "Connect your AI agents (Claude Code, Cursor, Codex, ...) to Voidhash too, so they can read and change the project as you?", true)
+	connect, err := r.app.Prompter().Confirm(ctx, "Connect your AI agents (Claude Code, Cursor, Codex, ...) to Voidhash too, so they can read and change the app as you?", true)
 	if err != nil || !connect {
 		return err
 	}

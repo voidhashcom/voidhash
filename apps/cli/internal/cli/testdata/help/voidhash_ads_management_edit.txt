@@ -11,6 +11,8 @@ Arguments:
   account  The ad account's name, act_ id or id (default: the only one connected)
 
 Flags:
+      --app <app>                    The app to act on: its id, slug, organization/slug or name
+                                     (default: this directory's app, then your default app)
       --clear-dataset                Remove the default dataset
       --clear-dsa                    Leave the EU beneficiary and payor to Meta's own defaults
       --clear-instagram              Remove the default Instagram account
@@ -28,8 +30,6 @@ Flags:
       --instagram <username>         The Instagram account ads run as: its username or id
       --json                         Print the API objects as JSON, for scripts
       --page <page>                  The Facebook Page ads run as: its name or id
-      --project <project>            Project to act on: its id, slug, organization/slug or name
-                                     (default: this directory's project, then your default project)
       --url-parameters <parameters>  The parameters added to ads' links; they must carry
                                      campaign_id, adset_id and ad_id
 

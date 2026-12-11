@@ -1,4 +1,4 @@
-Copy a paywall's current design into a new paywall of the same project, to try a variation without
+Copy a paywall's current design into a new paywall of the same app, to try a variation without
 touching the original. The copy is made for the same locations and uses the same images, fonts,
 components and products. It has no builds and no location shows it, so nobody sees it until it is
 deployed and shown. It is named after the paywall with "copy" and a free slug unless --name and
@@ -11,14 +11,14 @@ Arguments:
   paywall  The paywall's slug, name or id
 
 Flags:
-  -h, --help               Show help for this command
-      --json               Print the API objects as JSON, for scripts
-      --name <name>        The copy's name (default: the paywall's name followed by "copy")
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
-  -q, --quiet              Print only ids, one per line
-      --slug <slug>        The copy's slug, which cannot change later (default: the paywall's slug
-                           followed by -copy)
+      --app <app>    The app to act on: its id, slug, organization/slug or name (default: this
+                     directory's app, then your default app)
+  -h, --help         Show help for this command
+      --json         Print the API objects as JSON, for scripts
+      --name <name>  The copy's name (default: the paywall's name followed by "copy")
+  -q, --quiet        Print only ids, one per line
+      --slug <slug>  The copy's slug, which cannot change later (default: the paywall's slug
+                     followed by -copy)
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error

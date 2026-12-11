@@ -2,7 +2,7 @@ Add a component to the working copy: .voidhash/components/<name>/, a Rust crate 
 component and its editor panel, under the id project/<name>.
 
 It stays on this computer until 'voidhash publish' creates its first catalog version. Run it in your
-project's root, where voidhash.json is.
+app's root, where voidhash.json is.
 
 Usage:
   voidhash new <name> [flags]

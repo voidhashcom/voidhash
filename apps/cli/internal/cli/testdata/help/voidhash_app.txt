@@ -1,0 +1,24 @@
+Your apps: list, create, rename and delete them.
+
+Usage:
+  voidhash app <command> [flags]
+
+Aliases:
+  app, apps
+
+Commands:
+  list       List the apps of an organization.
+  create     Create an app in an organization.
+  edit       Rename an app or change its logo.
+  delete     Delete an app and everything in it.
+
+Flags:
+  -h, --help  Show help for this command
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Run 'voidhash app <command> --help' for more about a command.

@@ -24,7 +24,7 @@ import (
 func newConfig(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "config",
-		Short: "The push services the project sends through (APNs, FCM, Expo): list, set up, turn on or off, delete.",
+		Short: "The push services the app sends through (APNs, FCM, Expo): list, set up, turn on or off, delete.",
 	}
 	set := &cobra.Command{
 		Use:   "set",
@@ -38,7 +38,7 @@ func newConfig(app *cli.App) *cobra.Command {
 func newConfigList(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "list",
-		Short:   "List the push services the project sends through.",
+		Short:   "List the push services the app sends through.",
 		Example: "voidhash push config list",
 	}
 	project := cli.AddProjectFlag(cmd)
@@ -122,7 +122,7 @@ func saveConfiguration(ctx context.Context, app *cli.App, projectID string, serv
 	})
 	return saved, cli.APIError(err, map[string]string{
 		"invalid_push_notification_configuration":   "Check the values and files you passed; nothing was turned on.",
-		"push_notification_configuration_key_taken": "Another push configuration of this project uses these credentials.",
+		"push_notification_configuration_key_taken": "Another push configuration of this app uses these credentials.",
 	})
 }
 
@@ -358,7 +358,7 @@ func requireConfiguration(ctx context.Context, app *cli.App, projectID, input, u
 		}
 	}
 	return none, &cli.UserError{
-		Message:  serviceLabel(service) + " is not set up in this project.",
+		Message:  serviceLabel(service) + " is not set up in this app.",
 		Hint:     fmt.Sprintf("Set it up with 'voidhash push config set %s ...'.", service),
 		ExitCode: cli.ExitNotFound,
 	}

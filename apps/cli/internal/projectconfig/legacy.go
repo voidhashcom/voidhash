@@ -75,7 +75,7 @@ func readLegacy(path string) (*Config, error) {
 // migration says how to replace a legacy file the CLI cannot read.
 func migration(partial Config) string {
 	if partial.Team == "" || partial.Project == "" {
-		return "Replace it with a " + FileName + ` like {"team": "<organization slug>", "project": "<project slug>"}, or delete it and run 'voidhash init'`
+		return "Replace it with a " + FileName + ` like {"team": "<organization slug>", "project": "<app slug>"}, or delete it and run 'voidhash init'`
 	}
 	// Compact, so the whole message stays on one line.
 	replacement, _ := json.Marshal(&partial)

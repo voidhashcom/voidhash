@@ -28,6 +28,8 @@ Usage:
   voidhash analytics alerts create [flags]
 
 Flags:
+      --app <app>                  The app to act on: its id, slug, organization/slug or name
+                                   (default: this directory's app, then your default app)
       --basis <gross|net_of_tax|proceeds>
                                    For a money metric: what its amounts count (default: the metric's
                                    own)
@@ -51,8 +53,6 @@ Flags:
       --min-people <people>        For event_count: distinct people it must affect (default: 2). Use
                                    1 when one person matters
       --name <name>                What a person reads in the notice
-      --project <project>          Project to act on: its id, slug, organization/slug or name
-                                   (default: this directory's project, then your default project)
       --success-event <event>      For failure_share: the event of an attempt that worked
       --threshold <threshold>      For event_count, the count that fires it; for failure_share and
                                    volume_drop, a share from 0 to 1; for metric_threshold, the

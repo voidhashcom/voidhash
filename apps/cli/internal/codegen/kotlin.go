@@ -24,7 +24,7 @@ func (kotlin) Emit(schema Schema, options Options) string {
 	lines = append(lines, markers(options)...)
 	lines = append(lines,
 		"//",
-		"// The slugs of the project's products, paywall locations and perks, as types.",
+		"// The slugs of the app's products, paywall locations and perks, as types.",
 		"// The Voidhash SDK takes a slug as a String: pass a constant's value, for example",
 		"//",
 		"//   voidhash.presentFlow(activity, VoidhashLocationSlug.ONBOARDING.value)",
@@ -34,7 +34,7 @@ func (kotlin) Emit(schema Schema, options Options) string {
 		"// A slug that is not a Kotlin name is spelled as one (pro-monthly is PRO_MONTHLY), and",
 		"// slugs that would share a name are numbered in the order of the slugs.",
 		"//",
-		"// Run `voidhash types generate` again when the project's products, locations or perks",
+		"// Run `voidhash types generate` again when the app's products, locations or perks",
 		"// change; `voidhash types check` fails while this file is behind.",
 	)
 	packageName := options.Package
@@ -98,7 +98,7 @@ func KotlinPackage(output string) string {
 func kotlinEnum(name, what string, slugs []string) []string {
 	lines := []string{
 		"",
-		"/** The slugs of the project's " + what + ". */",
+		"/** The slugs of the app's " + what + ". */",
 		"enum class " + name + "(val value: String) {",
 	}
 	names := identifiers(slugs, upperSnake, "SLUG", "_", nil)
@@ -112,7 +112,7 @@ func kotlinEnum(name, what string, slugs []string) []string {
 		"    override fun toString(): String = value",
 		"",
 		"    companion object {",
-		"        /** The constant of a slug, or null when the project had no such slug when this file was generated. */",
+		"        /** The constant of a slug, or null when the app had no such slug when this file was generated. */",
 		"        fun fromValue(value: String): "+name+"? = values().firstOrNull { it.value == value }",
 		"    }",
 		"}",

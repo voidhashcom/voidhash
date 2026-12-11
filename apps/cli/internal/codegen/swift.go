@@ -43,7 +43,7 @@ func (swift) Emit(schema Schema, options Options) string {
 	lines = append(lines, markers(options)...)
 	lines = append(lines,
 		"//",
-		"// The slugs of the project's products, paywall locations and perks, as types.",
+		"// The slugs of the app's products, paywall locations and perks, as types.",
 		"// The Voidhash SDK takes a slug as a String: pass a case's rawValue, for example",
 		"//",
 		"//   try await voidhash.presentFlow(location: VoidhashLocationSlug.onboarding.rawValue)",
@@ -53,7 +53,7 @@ func (swift) Emit(schema Schema, options Options) string {
 		"// A slug that is not a Swift name is spelled as one (pro-monthly is proMonthly), and",
 		"// slugs that would share a name are numbered in the order of the slugs.",
 		"//",
-		"// Run `voidhash types generate` again when the project's products, locations or perks",
+		"// Run `voidhash types generate` again when the app's products, locations or perks",
 		"// change; `voidhash types check` fails while this file is behind.",
 	)
 	if len(schema.Flows) > 0 {
@@ -73,13 +73,13 @@ func swiftEnum(name, what string, slugs []string) []string {
 		// An enum without cases cannot have a raw type.
 		return []string{
 			"",
-			"/// The slugs of the project's " + what + ": it has none yet.",
+			"/// The slugs of the app's " + what + ": it has none yet.",
 			"public enum " + name + ": Sendable {}",
 		}
 	}
 	lines := []string{
 		"",
-		"/// The slugs of the project's " + what + ".",
+		"/// The slugs of the app's " + what + ".",
 		"public enum " + name + ": String, CaseIterable, Sendable {",
 	}
 	names := identifiers(slugs, lowerCamel, "slug", "", swiftReserved)

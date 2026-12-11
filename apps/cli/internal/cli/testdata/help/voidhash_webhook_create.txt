@@ -15,6 +15,8 @@ Usage:
   voidhash webhook create [flags]
 
 Flags:
+      --app <app>                  The app to act on: its id, slug, organization/slug or name
+                                   (default: this directory's app, then your default app)
       --description <description>  A note for your team
       --environment <production|test>
                                    Which purchase events it receives: production (default), or test
@@ -24,8 +26,6 @@ Flags:
   -h, --help                       Show help for this command
       --json                       Print the API objects as JSON, for scripts
       --name <name>                What it is for, such as Orders backend
-      --project <project>          Project to act on: its id, slug, organization/slug or name
-                                   (default: this directory's project, then your default project)
   -q, --quiet                      Print only ids, one per line
       --url <url>                  The public URL Voidhash POSTs events to
 

@@ -6,7 +6,7 @@ Usage:
   voidhash analytics alerts <command> [flags]
 
 Commands:
-  list       List the project's alerts and how each stood at its latest check.
+  list       List the app's alerts and how each stood at its latest check.
   create     Add a rule that tells owners and admins when events or money look wrong.
   enable     Turn an alert back on.
   disable    Turn an alert off without deleting it.

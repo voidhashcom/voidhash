@@ -11,10 +11,10 @@ Arguments:
   version    The version to deprecate (the whole component when omitted)
 
 Flags:
+      --app <app>          The app to act on: its id, slug, organization/slug or name (default: this
+                           directory's app, then your default app)
   -h, --help               Show help for this command
       --message <message>  Why, shown wherever the component is used
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
       --undo               Lift the deprecation
 
 Global flags:

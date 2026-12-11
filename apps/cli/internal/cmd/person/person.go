@@ -43,8 +43,8 @@ func orDash(value *string) string {
 func newList(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
-		Short: "List the project's newest persons.",
-		Long:  "List the project's newest persons. A project can hold millions, so this shows the newest only; 'voidhash person find' looks one up.",
+		Short: "List the app's newest persons.",
+		Long:  "List the app's newest persons. An app can hold millions, so this shows the newest only; 'voidhash person find' looks one up.",
 		Example: `voidhash person list
 voidhash person list --limit 100 --json`,
 	}

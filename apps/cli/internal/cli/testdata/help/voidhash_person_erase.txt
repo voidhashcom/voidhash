@@ -13,13 +13,13 @@ Arguments:
   person  The person's email, distinct id (the id your app identifies them by) or id
 
 Flags:
-  -h, --help               Show help for this command
-      --json               Print the API objects as JSON, for scripts
-      --no-wait            Return once the erasure is requested, without waiting for it to finish
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
-  -q, --quiet              Print only ids, one per line
-  -y, --yes                Make the change without asking for confirmation
+      --app <app>  The app to act on: its id, slug, organization/slug or name (default: this
+                   directory's app, then your default app)
+  -h, --help       Show help for this command
+      --json       Print the API objects as JSON, for scripts
+      --no-wait    Return once the erasure is requested, without waiting for it to finish
+  -q, --quiet      Print only ids, one per line
+  -y, --yes        Make the change without asking for confirmation
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error

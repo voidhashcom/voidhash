@@ -22,8 +22,8 @@ func New(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "provider",
 		Aliases: []string{"providers"},
-		Short:   "Where the project takes payments: stores and payment sources.",
-		Long:    "Where the project takes payments: connect the App Store, Google Play, Stripe or a payment source, check that they work, map their store products to products and import their purchase history.",
+		Short:   "Where the app takes payments: stores and payment sources.",
+		Long:    "Where the app takes payments: connect the App Store, Google Play, Stripe or a payment source, check that they work, map their store products to products and import their purchase history.",
 	}
 	cmd.AddCommand(
 		newList(app), newView(app), newConnect(app), newTest(app), newEdit(app),
@@ -51,8 +51,8 @@ func storeProductCount(entries []catalogEntry) string {
 func newList(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
-		Short: "List where the project takes payments, with each provider's health.",
-		Long:  "List where the project takes payments, with each provider's health: enabled, store products read and mapped, purchases waiting for a mapping.",
+		Short: "List where the app takes payments, with each provider's health.",
+		Long:  "List where the app takes payments, with each provider's health: enabled, store products read and mapped, purchases waiting for a mapping.",
 		Example: `voidhash provider list
 voidhash provider list --json`,
 	}

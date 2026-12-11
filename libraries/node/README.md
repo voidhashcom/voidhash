@@ -19,9 +19,9 @@ calls `require("effect")`, and `effect` v4 is ESM-only, so older runtimes throw
 
 ## Secret key
 
-Create a secret key in Studio under **Project settings → API keys**. Its value
-is shown once, when you create it. A key belongs to one project, and can be
-limited to some of that project's permissions.
+Create a secret key in Studio under **Settings → API keys**. Its value
+is shown once, when you create it. A key belongs to one app, and can be
+limited to some of that app's permissions.
 
 Keep the key in an environment variable or your secret manager. Never ship it
 to a browser, a mobile app, or a public repo.
@@ -44,7 +44,7 @@ const voidhash = createVoidhashSdk({
 | Option           | Type                     | Default                       | Notes                                                                                              |
 | ---------------- | ------------------------ | ----------------------------- | -------------------------------------------------------------------------------------------------- |
 | `secretKey`      | `string`                 | —                             | Required. Sent as `Authorization: Bearer <secretKey>`.                                             |
-| `projectId`      | `string`                 | the key's project             | Optional. The project every project-scoped call acts on; see [Project](#project).                  |
+| `projectId`      | `string`                 | the key's app                 | Optional. The app every project-scoped call acts on; see [Project](#project).                      |
 | `baseUrl`        | `string`                 | `https://api.voidhash.com`    | Must be `http:` or `https:`.                                                                       |
 | `ingestUrl`      | `string`                 | `https://ingest.voidhash.com` | Analytics ingestion base URL. Must be `http:` or `https:`.                                         |
 | `publishableKey` | `string`                 | —                             | Optional. Sent as the body `token` on capture, matching the client SDKs. Capture works without it. |
@@ -84,14 +84,15 @@ const updated = await voidhash.products.update({
 
 ### Project
 
-Project-scoped calls (nearly all of them) act on one project, so you never pass
-its id. A secret key belongs to exactly one project: without `projectId`, the
+The API calls an app a project, so `projectId` is the ID of an app in Studio.
+Project-scoped calls (nearly all of them) act on one app, so you never pass
+its id. A secret key belongs to exactly one app: without `projectId`, the
 SDK reads it from `GET /api/v1/session` on the first project-scoped call and
 keeps it for the client's lifetime. Calls made at the same time share that one
 lookup, and a failed lookup is tried again on the next call.
 
 Set `projectId` to skip the lookup, or when the credential can use several
-projects. When the SDK cannot choose a project, project-scoped calls reject
+apps. When the SDK cannot choose an app, project-scoped calls reject
 with `VoidhashNodeConfigurationError` asking you to set it.
 
 ```ts
@@ -178,9 +179,9 @@ costs one extra `perks.list` round trip to look the slug up, so prefer
 `perkId` on a hot path — or resolve the slug once at boot and keep the id.
 
 `hasActivePerk` returns `false` for a `distinctId` Voidhash has never seen (and
-for a `perkSlug` that matches no perk in the project): an unknown user has no
+for a `perkSlug` that matches no perk in the app): an unknown user has no
 access. It does **not** absorb `unauthenticated` or `permission_denied` errors,
-other `not_found` errors such as an unknown project, 5xx or transport failures —
+other `not_found` errors such as an unknown app, 5xx or transport failures —
 those reject, so a mistyped secret key is never mistaken for "nobody has
 premium".
 
@@ -246,8 +247,8 @@ The secret key decides which grants you get:
 | Test (`vh_sk_test_…`)  | Store sandbox and test purchases (such as Stripe test mode), never production ones   |
 
 Store sandbox purchases (TestFlight, Google Play testers, App Review) unlock
-production apps by default. A project can turn that off in Studio's project
-settings; then a production key returns no sandbox grants.
+production apps by default. An app can turn that off in its settings in
+Studio; then a production key returns no sandbox grants.
 
 No request header changes what a key reads; an `x-environment` header is
 ignored. To read test grants, including the simulated purchases of mobile debug
@@ -548,7 +549,7 @@ try {
 | `invalid_request`   | 400    | The request is malformed or breaks a rule; `param` names the field |
 | `unauthenticated`   | 401    | No credential, or it is invalid or expired                         |
 | `permission_denied` | 403    | The key cannot do this here                                        |
-| `not_found`         | 404    | The resource does not exist in this project                        |
+| `not_found`         | 404    | The resource does not exist in this app                            |
 | `conflict`          | 409    | The state forbids it now, or it already exists                     |
 | `rate_limited`      | 429    | Too many requests                                                  |
 | `unavailable`       | 503    | This deployment or a dependency cannot do it                       |
@@ -559,7 +560,7 @@ timeouts), reject with an Effect `HttpClientError` instead, for which
 `getVoidhashApiError` returns `undefined`. Treat those as _unknown_, not as a
 definitive answer — see [Caching and failure handling](#caching-and-failure-handling).
 `VoidhashNodeConfigurationError` means the client is misconfigured, for
-example when it cannot choose a [project](#project).
+example when it cannot choose an [app](#project).
 
 ## Webhooks
 

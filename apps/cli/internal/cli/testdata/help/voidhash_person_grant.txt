@@ -13,17 +13,15 @@ Arguments:
   perk    The perk's slug (what your app checks), name or id
 
 Flags:
-      --days <days>        How many days from now it lasts
-  -h, --help               Show help for this command
-      --json               Print the API objects as JSON, for scripts
-      --note <note>        Why it is granted, for your team, such as a ticket number; no personal
-                           data
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
-  -q, --quiet              Print only ids, one per line
-      --test               Grant it in test, for apps using test keys, instead of production
-      --until <date>       The last date it lasts, as YYYY-MM-DD (it ends at the end of that day,
-                           UTC)
+      --app <app>     The app to act on: its id, slug, organization/slug or name (default: this
+                      directory's app, then your default app)
+      --days <days>   How many days from now it lasts
+  -h, --help          Show help for this command
+      --json          Print the API objects as JSON, for scripts
+      --note <note>   Why it is granted, for your team, such as a ticket number; no personal data
+  -q, --quiet         Print only ids, one per line
+      --test          Grant it in test, for apps using test keys, instead of production
+      --until <date>  The last date it lasts, as YYYY-MM-DD (it ends at the end of that day, UTC)
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error

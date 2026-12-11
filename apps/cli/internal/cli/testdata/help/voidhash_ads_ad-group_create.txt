@@ -54,8 +54,8 @@ Flags:
       --placement <placement>     Show ads only on this platform: facebook, instagram, messenger,
                                   audience-network, threads (default: Meta chooses) (can be
                                   repeated)
-      --project <project>         Project to act on: its id, slug, organization/slug or name
-                                  (default: this directory's project, then your default project)
+      --project <app>             The app to act on: its id, slug, organization/slug or name
+                                  (default: this directory's app, then your default app)
   -q, --quiet                     Print only ids, one per line
       --starts <time>             When it starts, as a day or time in the account's time zone
                                   (default: right away)

@@ -20,12 +20,12 @@ import (
 func New(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "status",
-		Short: "Show the project commands act on here, and what its setup still needs.",
-		Long: `Show the project commands act on here and why, who you are signed in as, and the health of the project's setup: the stores it is connected to, products mapped to store products, purchases waiting for a product, events from the SDKs, and webhooks. Each part that needs something names the command that fixes it, and the last line is what to do next.
+		Short: "Show the app commands act on here, and what its setup still needs.",
+		Long: `Show the app commands act on here and why, who you are signed in as, and the health of the app's setup: the stores it is connected to, products mapped to store products, purchases waiting for a product, events from the SDKs, and webhooks. Each part that needs something names the command that fixes it, and the last line is what to do next.
 
 A part your credential cannot read shows as "could not check"; the rest is still reported.`,
 		Example: `voidhash status
-voidhash status --project acme/app --json`,
+voidhash status --app acme/app --json`,
 	}
 	project := cli.AddProjectFlag(cmd)
 	asJSON := cli.AddJSONFlag(cmd)
@@ -58,7 +58,7 @@ voidhash status --project acme/app --json`,
 			stateProblem:   style.Red("✗"),
 			stateUnknown:   style.Dim("?"),
 		}
-		signedIn := "a project secret key"
+		signedIn := "an app's secret key"
 		if !target.Session.IsKey() {
 			signedIn = target.Session.Person.Name + " <" + target.Session.Person.Email + ">"
 		}
@@ -66,7 +66,7 @@ voidhash status --project acme/app --json`,
 			signedIn += " (read-only)"
 		}
 		fields := []cli.Field{
-			{Label: "Project", Value: target.Project.Id + ", " + target.Source.Describe()},
+			{Label: "App", Value: target.Project.Id + ", " + target.Source.Describe()},
 			{Label: "Signed in", Value: signedIn},
 		}
 		if hasDashboard {

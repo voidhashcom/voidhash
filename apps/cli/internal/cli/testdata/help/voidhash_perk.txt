@@ -8,7 +8,7 @@ Aliases:
   perk, perks
 
 Commands:
-  list       List the project's perks and the products that grant each.
+  list       List the app's perks and the products that grant each.
   create     Create a perk, the access your app checks for.
   edit       Rename a perk or change the slug your app checks for.
   delete     Delete a perk, which everyone who has it loses.

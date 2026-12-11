@@ -10,6 +10,8 @@ Usage:
 Flags:
       --api-key <file>          The App Store Connect API key file (AuthKey_....p8)
       --api-key-id <id>         Its key id (default: from the file name)
+      --app <app>               The app to act on: its id, slug, organization/slug or name (default:
+                                this directory's app, then your default app)
       --apple-id <number>       The app's Apple ID: the number in its App Store Connect address
       --bundle-id <id>          The app's bundle id, such as com.acme.app
       --forward-notifications-to <url>
@@ -21,8 +23,6 @@ Flags:
       --issuer-id <id>          The issuer id of your App Store Connect keys (Users and Access,
                                 Integrations)
       --json                    Print the API objects as JSON, for scripts
-      --project <project>       Project to act on: its id, slug, organization/slug or name (default:
-                                this directory's project, then your default project)
   -q, --quiet                   Print only ids, one per line
       --vendor-number <number>  Your vendor number, from Payments and Financial Reports
 

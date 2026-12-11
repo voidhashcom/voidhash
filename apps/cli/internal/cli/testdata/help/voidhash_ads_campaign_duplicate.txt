@@ -7,12 +7,12 @@ Arguments:
   campaign  The campaign's name or id
 
 Flags:
-  -h, --help               Show help for this command
-      --json               Print the API objects as JSON, for scripts
-      --name <name>        The copy's name (default: Meta names it after the original)
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
-  -q, --quiet              Print only ids, one per line
+      --app <app>    The app to act on: its id, slug, organization/slug or name (default: this
+                     directory's app, then your default app)
+  -h, --help         Show help for this command
+      --json         Print the API objects as JSON, for scripts
+      --name <name>  The copy's name (default: Meta names it after the original)
+  -q, --quiet        Print only ids, one per line
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error

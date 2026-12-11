@@ -17,8 +17,8 @@ import (
 func New(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "config",
-		Short: "Show the CLI settings: API and dashboard URLs, credential, default project and links.",
-		Long: `Show the CLI settings: the API and dashboard URLs, the credential in use (masked), the default project and the linked directories.
+		Short: "Show the CLI settings: API and dashboard URLs, credential, default app and links.",
+		Long: `Show the CLI settings: the API and dashboard URLs, the credential in use (masked), the default app and the linked directories.
 
 Settings live in ~/.voidhash. With --profile (or VOIDHASH_PROFILE) a named profile's settings override the base ones, such as a staging server's URLs.`,
 		Example: `voidhash config
@@ -86,7 +86,7 @@ func newSet(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "set",
 		Short: "Set a CLI setting: api_url, web_url or default_project.",
-		Long: `Set a CLI setting: api_url (the API server), web_url (the dashboard) or default_project (a project id; 'voidhash switch' sets it by name).
+		Long: `Set a CLI setting: api_url (the API server), web_url (the dashboard) or default_project (an app id; 'voidhash switch' sets it by name).
 
 With --profile the value is stored in that profile and overrides the base setting while the profile is active.`,
 		Example: `voidhash config set api_url http://localhost:8787
@@ -142,7 +142,7 @@ func newReset(app *cli.App) *cobra.Command {
 		Short: "Return the API and dashboard URLs to their defaults.",
 		Long: `Return api_url and web_url to their defaults. With --profile, clear that profile's settings instead, so it falls back to the base ones.
 
-Stored sign-ins, the default project and links are kept; to sign out, use 'voidhash logout'.`,
+Stored sign-ins, the default app and links are kept; to sign out, use 'voidhash logout'.`,
 		RunE: func(*cobra.Command, []string) error {
 			if err := app.ConfigStore().Reset(); err != nil {
 				return cli.Failf("Could not write the CLI config, ~/.voidhash: %v", err)

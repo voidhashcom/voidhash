@@ -1,9 +1,9 @@
 Build the paywall's current design without deploying it. --wait waits for the result, shows why a
 build failed, and warns of what a build never fails on: a screen an end user cannot leave without
 buying (where apps show their own close button, unless the paywall is a hard paywall), a product the
-project cannot sell in the App Store or Google Play where it sells, no working store connection, and
-a language whose texts have no translation. Starting a build needs you signed in as yourself; a
-project key cannot.
+app cannot sell in the App Store or Google Play where it sells, no working store connection, and a
+language whose texts have no translation. Starting a build needs you signed in as yourself; an app's
+secret key cannot.
 
 Usage:
   voidhash paywall build [paywall] [flags]
@@ -12,10 +12,10 @@ Arguments:
   paywall  The paywall's slug, name or id
 
 Flags:
+      --app <app>          The app to act on: its id, slug, organization/slug or name (default: this
+                           directory's app, then your default app)
   -h, --help               Show help for this command
       --json               Print the API objects as JSON, for scripts
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
   -q, --quiet              Print only ids, one per line
       --timeout <seconds>  How many seconds to wait for the build (default: 300)
       --wait               Wait until the build is ready or failed

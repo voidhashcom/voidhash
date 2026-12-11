@@ -19,14 +19,14 @@ Arguments:
   paywall   The paywall's slug, name or id
 
 Flags:
+      --app <app>              The app to act on: its id, slug, organization/slug or name (default:
+                               this directory's app, then your default app)
       --env <production|test>  Whose apps the pin answers: production (the default), which answers
                                every app, or test, which answers apps using a test key only and wins
                                there
   -h, --help                   Show help for this command
       --json                   Print the API objects as JSON, for scripts
       --note <note>            Why, such as QA
-      --project <project>      Project to act on: its id, slug, organization/slug or name (default:
-                               this directory's project, then your default project)
   -q, --quiet                  Print only ids, one per line
 
 Global flags:

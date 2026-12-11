@@ -290,7 +290,7 @@ func (b *backend) Integrate(ctx context.Context, options IntegrateOptions, progr
 	if agent == "" {
 		agent = "none"
 	}
-	args := []string{"integrate", "--yes", "--project", options.ProjectID, "--agent", agent,
+	args := []string{"integrate", "--yes", "--app", options.ProjectID, "--agent", agent,
 		"--mcp=" + boolean(options.MCP), "--allow-dirty=" + boolean(options.AllowDirty)}
 	// The model flag is always passed, so a second setup in the same run
 	// does not keep the first one's.
@@ -529,7 +529,7 @@ func (b *backend) Open(ctx context.Context, what string) error {
 		}
 		dashboard, ok := cli.DashboardURL(settings.WebURL, target, page)
 		if !ok {
-			return &Failure{Message: "This key does not show the project's organization, so its dashboard address is not known."}
+			return &Failure{Message: "This key does not show the app's organization, so its dashboard address is not known."}
 		}
 		address = dashboard
 	}

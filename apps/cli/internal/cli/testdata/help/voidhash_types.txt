@@ -1,5 +1,5 @@
-Generate and check the type files of this directory's project: its product, paywall location and
-perk slugs as types of your app's language, so a mistyped slug does not compile.
+Generate and check the type files of this directory's app: its product, paywall location and perk
+slugs as types of your app's language, so a mistyped slug does not compile.
 
 The files are listed under "types" in voidhash.json, each with its "language" (typescript, swift or
 kotlin) and "output" path. Without any, one TypeScript declaration file is written to
@@ -7,15 +7,15 @@ voidhash.gen.d.ts.
 
 A TypeScript file types the Voidhash SDKs the package.json in this directory depends on,
 @voidhash/react-native, @voidhash/nitro-ui and @voidhash/web, or @voidhash/react-native without any
-of them. It also lists the project's feature flag keys, leaving archived flags out, and the text
-values of their variants; a flag or variant added since the file was written is not in it.
+of them. It also lists the app's feature flag keys, leaving archived flags out, and the text values
+of their variants; a flag or variant added since the file was written is not in it.
 
 Usage:
   voidhash types <command> [flags]
 
 Commands:
-  generate   Write the type files from the project as it is now.
-  check      Fail when a type file is behind the project.
+  generate   Write the type files from the app as it is now.
+  check      Fail when a type file is behind the app.
 
 Flags:
   -h, --help  Show help for this command

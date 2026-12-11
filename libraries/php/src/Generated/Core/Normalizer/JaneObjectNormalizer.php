@@ -258,6 +258,22 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\UpdateConnectedAppBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\UpdateConnectedAppBodyJsonEncodingNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\AgentProjectFileJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\AgentProjectFileJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SetAgentProjectFileContentBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SetAgentProjectFileContentBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AgentProjectFileContentJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\AgentProjectFileContentJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\UpdateAgentProjectFileBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\UpdateAgentProjectFileBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\CreateAgentProjectFileBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreateAgentProjectFileBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AgentProjectFileWithPathJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\AgentProjectFileWithPathJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AgentProjectFilePathEntryJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\AgentProjectFilePathEntryJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AgentProjectJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\AgentProjectJsonEncodingNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\InboxUnreadCountJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\InboxUnreadCountJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\InboxSelectionBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\InboxSelectionBodyJsonEncodingNormalizer::class,
@@ -265,6 +281,8 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         \Voidhash\Generated\Core\Model\MarkInboxReadBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\MarkInboxReadBodyJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\InboxItemJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\InboxItemJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\InboxNoticeJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\InboxNoticeJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\ActivityJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ActivityJsonEncodingNormalizer::class,
         
@@ -384,19 +402,15 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\NoticePreferencesJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\NoticePreferencesJsonEncodingNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\NotificationEventPreferenceJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\NotificationEventPreferenceJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\NotificationChannelPreferenceJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\NotificationChannelPreferenceJsonEncodingNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\NoticeCategoryPreferenceJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\NoticeCategoryPreferenceJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\UpdateNoticePreferencesBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\UpdateNoticePreferencesBodyJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\NoticeCategoryPreferenceChangeJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\NoticeCategoryPreferenceChangeJsonEncodingNormalizer::class,
-        
-        \Voidhash\Generated\Core\Model\NoticeUnreadCountJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\NoticeUnreadCountJsonEncodingNormalizer::class,
-        
-        \Voidhash\Generated\Core\Model\NoticeSelectionBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\NoticeSelectionBodyJsonEncodingNormalizer::class,
-        
-        \Voidhash\Generated\Core\Model\MarkNoticesReadBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\MarkNoticesReadBodyJsonEncodingNormalizer::class,
-        
-        \Voidhash\Generated\Core\Model\NoticeJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\NoticeJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\OrganizationInvitationJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\OrganizationInvitationJsonEncodingNormalizer::class,
         
@@ -1592,8 +1606,6 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\ApiV1OrganizationsOrganizationIdInvitationsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1OrganizationsOrganizationIdInvitationsGetResponse200Normalizer::class,
         
-        \Voidhash\Generated\Core\Model\ApiV1OrganizationsOrganizationIdNoticesGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1OrganizationsOrganizationIdNoticesGetResponse200Normalizer::class,
-        
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdFilesGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdFilesGetResponse200Normalizer::class,
         
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAssetsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdAssetsGetResponse200Normalizer::class,
@@ -1609,6 +1621,10 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdActivityGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdActivityGetResponse200Normalizer::class,
         
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdInboxGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdInboxGetResponse200Normalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAgentProjectsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdAgentProjectsGetResponse200Normalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAgentProjectFilesGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdAgentProjectFilesGetResponse200Normalizer::class,
         
         \Voidhash\Generated\Core\Model\ApiV1MeConnectedAppsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1MeConnectedAppsGetResponse200Normalizer::class,
         
@@ -1782,10 +1798,19 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\CreateTrackingDomainBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ConnectedAppJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\UpdateConnectedAppBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\AgentProjectFileJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SetAgentProjectFileContentBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\AgentProjectFileContentJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\UpdateAgentProjectFileBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\CreateAgentProjectFileBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\AgentProjectFileWithPathJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\AgentProjectFilePathEntryJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\AgentProjectJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\InboxUnreadCountJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\InboxSelectionBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\MarkInboxReadBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\InboxItemJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\InboxNoticeJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ActivityJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\SubscriptionJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\CommentJsonEncoding::class => false,
@@ -1845,13 +1870,11 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\FileWithPathJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\FilePathEntryJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\NoticePreferencesJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\NotificationEventPreferenceJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\NotificationChannelPreferenceJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\NoticeCategoryPreferenceJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\UpdateNoticePreferencesBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\NoticeCategoryPreferenceChangeJsonEncoding::class => false,
-            \Voidhash\Generated\Core\Model\NoticeUnreadCountJsonEncoding::class => false,
-            \Voidhash\Generated\Core\Model\NoticeSelectionBodyJsonEncoding::class => false,
-            \Voidhash\Generated\Core\Model\MarkNoticesReadBodyJsonEncoding::class => false,
-            \Voidhash\Generated\Core\Model\NoticeJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\OrganizationInvitationJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\OrganizationInvitationWithUrlJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\CreateOrganizationInvitationBodyJsonEncoding::class => false,
@@ -2449,7 +2472,6 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAuditLogGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1OrganizationsOrganizationIdMembersGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1OrganizationsOrganizationIdInvitationsGetResponse200::class => false,
-            \Voidhash\Generated\Core\Model\ApiV1OrganizationsOrganizationIdNoticesGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdFilesGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAssetsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdParticipantsGetResponse200::class => false,
@@ -2458,6 +2480,8 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdSubscriptionsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdActivityGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdInboxGetResponse200::class => false,
+            \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAgentProjectsGetResponse200::class => false,
+            \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAgentProjectFilesGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1MeConnectedAppsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdTrackingDomainsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdsCampaignsGetResponse200::class => false,

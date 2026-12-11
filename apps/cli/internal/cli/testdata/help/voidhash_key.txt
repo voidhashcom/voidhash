@@ -1,4 +1,4 @@
-See the project's API keys. Keys are created, rotated and deleted by a person in the dashboard:
+See the app's API keys. Keys are created, rotated and deleted by a person in the dashboard:
 'voidhash open keys'.
 
 Usage:
@@ -8,7 +8,7 @@ Aliases:
   key, keys
 
 Commands:
-  list       List the project's API keys.
+  list       List the app's API keys.
 
 Flags:
   -h, --help  Show help for this command

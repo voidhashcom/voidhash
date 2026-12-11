@@ -50,6 +50,26 @@ class UpdateNoticePreferencesBodyJsonEncodingNormalizer implements DenormalizerI
         elseif (\array_key_exists('categories', $data) && $data['categories'] === null) {
             $object->setCategories(null);
         }
+        if (\array_key_exists('channels', $data) && $data['channels'] !== null) {
+            $values_1 = [];
+            foreach ($data['channels'] as $value_1) {
+                $values_1[] = $this->denormalizer->denormalize($value_1, \Voidhash\Generated\Core\Model\NotificationChannelPreferenceJsonEncoding::class, 'json', $context);
+            }
+            $object->setChannels($values_1);
+        }
+        elseif (\array_key_exists('channels', $data) && $data['channels'] === null) {
+            $object->setChannels(null);
+        }
+        if (\array_key_exists('events', $data) && $data['events'] !== null) {
+            $values_2 = [];
+            foreach ($data['events'] as $value_2) {
+                $values_2[] = $this->denormalizer->denormalize($value_2, \Voidhash\Generated\Core\Model\NotificationEventPreferenceJsonEncoding::class, 'json', $context);
+            }
+            $object->setEvents($values_2);
+        }
+        elseif (\array_key_exists('events', $data) && $data['events'] === null) {
+            $object->setEvents(null);
+        }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
@@ -64,6 +84,20 @@ class UpdateNoticePreferencesBodyJsonEncodingNormalizer implements DenormalizerI
                 $values[] = $this->normalizer->normalize($value, 'json', $context);
             }
             $dataArray['categories'] = $values;
+        }
+        if ($data->isInitialized('channels')) {
+            $values_1 = [];
+            foreach ($data->getChannels() as $value_1) {
+                $values_1[] = $this->normalizer->normalize($value_1, 'json', $context);
+            }
+            $dataArray['channels'] = $values_1;
+        }
+        if ($data->isInitialized('events')) {
+            $values_2 = [];
+            foreach ($data->getEvents() as $value_2) {
+                $values_2[] = $this->normalizer->normalize($value_2, 'json', $context);
+            }
+            $dataArray['events'] = $values_2;
         }
         return $dataArray;
     }

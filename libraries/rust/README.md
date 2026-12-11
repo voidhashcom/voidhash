@@ -46,11 +46,12 @@ production.
 
 ### Projects
 
-Project resources act on one project. A project secret key belongs to exactly
+The API calls an app a project, so `project_id` is the ID of an app in Studio.
+Project resources act on one app. An app's secret key belongs to exactly
 one, so by default the client reads it from the session on the first call that
 needs it and keeps it; building the client makes no network calls. To skip
-that lookup, or for a credential that can use several projects, set the
-project explicitly:
+that lookup, or for a credential that can use several apps, set the
+app explicitly:
 
 ```rust
 let client = voidhash::VoidhashClient::builder()
@@ -59,7 +60,7 @@ let client = voidhash::VoidhashClient::builder()
     .build()?;
 ```
 
-Without `project_id`, a credential that can use no project or several fails
+Without `project_id`, a credential that can use no app or several fails
 the call with `voidhash::Error::Request` asking you to set one.
 
 ### Errors

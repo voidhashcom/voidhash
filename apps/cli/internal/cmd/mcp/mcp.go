@@ -21,7 +21,7 @@ func New(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "mcp",
 		Short: "Connect AI agents to Voidhash over MCP.",
-		Long:  "Connect AI agents, such as Claude Code, Cursor and Codex, to Voidhash over the Model Context Protocol, so they can read and change your projects as you.",
+		Long:  "Connect AI agents, such as Claude Code, Cursor and Codex, to Voidhash over the Model Context Protocol, so they can read and change your apps as you.",
 	}
 	cmd.AddCommand(newInstall(app))
 	return cmd
@@ -81,7 +81,7 @@ func agents(app *cli.App) []agent {
 			detect: func(ctx context.Context) bool { return isInstalled(ctx, "claude") },
 			install: func(ctx context.Context, url string) (string, error) {
 				if succeeded(ctx, "claude", "mcp", "add", "--transport", "http", "--scope", "user", serverName, url) {
-					return "added for every project (user scope)", nil
+					return "added for every directory (user scope)", nil
 				}
 				return "not changed; it may already list a voidhash server ('claude mcp list' shows it)", nil
 			},

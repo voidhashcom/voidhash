@@ -14,10 +14,10 @@ is built.
 Warns, and deploys anyway, when a screen of the design gives end users no way to leave without
 buying (SDK versions from 0.5.0 on show their own close button there, older ones keep end users on
 it on iPhone and iPad; 'voidhash paywall edit --hard-paywall' marks a paywall meant to keep them),
-when a product it sells has no App Store or Google Play product in a store the project sells through
+when a product it sells has no App Store or Google Play product in a store the app sells through
 (the paywall is not shown to end users there; apps on SDK versions before 0.5 show it without a
-price), when the project has no working store connection, and when a language of the design has
-texts without a translation (end users reading it see the design's own language there).
+price), when the app has no working store connection, and when a language of the design has texts
+without a translation (end users reading it see the design's own language there).
 
 An arm of a running or paused experiment keeps the build it started with; the result names each one.
 'voidhash experiment deploy-arm' moves an arm to another build.
@@ -29,14 +29,14 @@ Arguments:
   paywall  The paywall's slug, name or id
 
 Flags:
+      --app <app>              The app to act on: its id, slug, organization/slug or name (default:
+                               this directory's app, then your default app)
       --build <number>         Deploy this existing build, by number or id, such as an older one to
                                roll back (default: build the current design)
       --env <production|test>  Deploy to this environment only: production (end users) or test (apps
                                using a test key) (default: both)
   -h, --help                   Show help for this command
       --json                   Print the API objects as JSON, for scripts
-      --project <project>      Project to act on: its id, slug, organization/slug or name (default:
-                               this directory's project, then your default project)
   -q, --quiet                  Print only ids, one per line
       --timeout <seconds>      How many seconds to wait for the build (default: 300)
   -y, --yes                    Make the change without asking for confirmation

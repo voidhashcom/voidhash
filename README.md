@@ -37,7 +37,7 @@ still change between releases.
 | PHP              | `voidhash/voidhash-php`                        | [`libraries/php`](libraries/php)                   |
 | Rust             | `voidhash`                                     | [`libraries/rust`](libraries/rust)                 |
 
-The [`voidhash-cli`](apps/cli) package manages your projects from the terminal,
+The [`voidhash-cli`](apps/cli) package manages your apps from the terminal,
 in scripts and in CI. Paywall components and their editor panels are written in
 Rust with the [`voidhash-ui`](crates/voidhash-ui) crate.
 

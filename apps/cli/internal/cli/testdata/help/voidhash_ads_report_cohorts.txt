@@ -1,14 +1,16 @@
 Payback by acquisition cohort: ROAS, revenue per payer or payers by day since people's first ad
 touch, for the people acquired each week or month.
 
-A cell marked * is still maturing, ~ is projected from the project's renewal and trial history, and
-+ is a projection that is likely low. The period is the last 13 complete weeks unless --last or
---from says otherwise.
+A cell marked * is still maturing, ~ is projected from the app's renewal and trial history, and + is
+a projection that is likely low. The period is the last 13 complete weeks unless --last or --from
+says otherwise.
 
 Usage:
   voidhash ads report cohorts [flags]
 
 Flags:
+      --app <app>          The app to act on: its id, slug, organization/slug or name (default: this
+                           directory's app, then your default app)
       --by <platform|surface|campaign|ad-group>
                            What the groups are (default: platform)
       --currency <code>    ISO 4217 code money is reported in (default: the ad accounts' currency)
@@ -23,8 +25,6 @@ Flags:
                            1y (default: 13w)
       --metric <roas|revenue-per-payer|payers>
                            What the cells show (default: roas)
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
       --timezone <zone>    IANA time zone days are cut in (default: the ad accounts' time zone)
       --to <day>           Last day to report on, YYYY-MM-DD (default: today; with --from)
       --unit <week|month>  Cohort size (default: week)

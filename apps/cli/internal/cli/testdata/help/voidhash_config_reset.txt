@@ -1,7 +1,7 @@
 Return api_url and web_url to their defaults. With --profile, clear that profile's settings instead,
 so it falls back to the base ones.
 
-Stored sign-ins, the default project and links are kept; to sign out, use 'voidhash logout'.
+Stored sign-ins, the default app and links are kept; to sign out, use 'voidhash logout'.
 
 Usage:
   voidhash config reset [flags]

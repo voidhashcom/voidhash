@@ -28,7 +28,7 @@ func IsComponentSlug(name string) bool { return definition.IsSlug(name) }
 
 // WorkspaceCargoToml is the workspace manifest written once into a new
 // working copy. The developer owns it afterwards; the CLI never rewrites it.
-const WorkspaceCargoToml = `# The Cargo workspace of this project's Voidhash components, one crate per
+const WorkspaceCargoToml = `# The Cargo workspace of this app's Voidhash components, one crate per
 # directory under components/. voidhash dev builds and serves them;
 # voidhash publish publishes them. Add to this file as you need.
 [workspace]
@@ -268,7 +268,7 @@ func (w *WorkingCopy) ReadState() (*State, error) {
 		state.Components[slug] = component
 	}
 	if state.ProjectID != w.ProjectID {
-		return nil, &StateError{Message: fmt.Sprintf("%s is the working copy of project %s, but this directory's configuration names project %s. Move %s away to start a working copy of this project.", w.Directory, state.ProjectID, w.ProjectID, w.Directory)}
+		return nil, &StateError{Message: fmt.Sprintf("%s is the working copy of app %s, but this directory's configuration names app %s. Move %s away to start a working copy of this app.", w.Directory, state.ProjectID, w.ProjectID, w.Directory)}
 	}
 	return state, nil
 }

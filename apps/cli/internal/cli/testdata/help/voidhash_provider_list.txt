@@ -1,15 +1,15 @@
-List where the project takes payments, with each provider's health: enabled, store products read and
+List where the app takes payments, with each provider's health: enabled, store products read and
 mapped, purchases waiting for a mapping.
 
 Usage:
   voidhash provider list [flags]
 
 Flags:
-  -h, --help               Show help for this command
-      --json               Print the API objects as JSON, for scripts
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
-  -q, --quiet              Print only ids, one per line
+      --app <app>  The app to act on: its id, slug, organization/slug or name (default: this
+                   directory's app, then your default app)
+  -h, --help       Show help for this command
+      --json       Print the API objects as JSON, for scripts
+  -q, --quiet      Print only ids, one per line
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error

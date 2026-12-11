@@ -290,7 +290,7 @@ func newView(app *cli.App) *cobra.Command {
 		Short: "Show a person: their profile, access, subscriptions, purchases, flag overrides and recent events.",
 		Long: `Show a person: their profile, the perks they can use and why, their subscriptions and purchases, the flag overrides naming them, and their recent events.
 
-Only production store purchases are shown. Recent events are those among the project's 300 newest. With --json the person is printed with entitlements, subscriptions, purchases, flagOverrides and recentEvents added; a part your access does not include is null.`,
+Only production store purchases are shown. Recent events are those among the app's 300 newest. With --json the person is printed with entitlements, subscriptions, purchases, flagOverrides and recentEvents added; a part your access does not include is null.`,
 		Example: `voidhash person view ada@example.com
 voidhash person view distinct_id:user-42 --json`,
 	}
@@ -400,7 +400,7 @@ voidhash person view distinct_id:user-42 --json`,
 				}
 				seen = append(seen, item.Name+"  "+app.FormatTimeAgo(item.Timestamp))
 			}
-			recent = lines(seen, "none among the project's 300 newest events")
+			recent = lines(seen, "none among the app's 300 newest events")
 		}
 		firstSeen := "-"
 		if person.CreatedAt != nil {

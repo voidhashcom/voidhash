@@ -1,22 +1,15 @@
-Archive notices, which also marks them read.
+Removed: run 'voidhash inbox archive'.
 
 Usage:
-  voidhash notices archive [notice...] [flags]
-
-Arguments:
-  notice  A notice's id, as 'voidhash notices list' shows; repeat for each
+  voidhash notices archive [flags]
 
 Flags:
   -h, --help       Show help for this command
-      --json       Print the API objects as JSON, for scripts
-      --org <org>  Organization to act on: its slug, name or id (default: the organization of this
-                   directory's or your default project)
+      --json       Ignored; taken as earlier versions did
+      --org <org>  Ignored; taken as earlier versions did
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error
       --no-color           Print without colors (also when NO_COLOR is set)
       --profile <profile>  Use a named config profile: its settings override the base config
                            (default: VOIDHASH_PROFILE)
-
-Examples:
-  voidhash notices archive notice_123 notice_456

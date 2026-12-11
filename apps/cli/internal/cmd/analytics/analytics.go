@@ -37,7 +37,7 @@ func addReportFlags(cmd *cobra.Command) reportFlags {
 		network:               cmd.Flags().String("network", "", "Only people whose credited touch came from this network, such as meta"),
 		campaign:              cmd.Flags().String("campaign", "", "Only people whose credited touch carried this campaign `id`"),
 		adset:                 cmd.Flags().String("adset", "", "Only people whose credited touch carried this ad set `id`"),
-		attributionWindowDays: cmd.Flags().Int("attribution-window-days", 0, "How long before a signup a campaign touch may be credited with it, in `days` from 1 to 90 (default: the project's setting)"),
+		attributionWindowDays: cmd.Flags().Int("attribution-window-days", 0, "How long before a signup a campaign touch may be credited with it, in `days` from 1 to 90 (default: the app's setting)"),
 		currency:              cmd.Flags().String("currency", "", "ISO 4217 `code` money is reported in (default: USD)"),
 		timezone:              cmd.Flags().String("timezone", "", "IANA time `zone` days are cut in, such as Europe/Prague (default: UTC)"),
 		environment: cli.AddChoiceFlag(cmd, "environment", "", []string{"production", "sandbox", "test"}, "",
@@ -130,7 +130,7 @@ voidhash analytics acquisition --from 2026-10-01 --to 2026-10-31 --json`,
 	by := cli.AddChoiceFlag(cmd, "by", "", []string{"network", "campaign", "adset", "ad", "surface"}, "campaign", "What people are grouped by (default: campaign)")
 	filters := addReportFlags(cmd)
 	ad := cmd.Flags().String("ad", "", "Only people whose credited touch carried this ad `id`")
-	keyConversion := cli.AddChoiceFlag(cmd, "key-conversion", "", []string{"signup", "trial", "payer"}, "", "The conversion counted as KEY (default: the project's setting)")
+	keyConversion := cli.AddChoiceFlag(cmd, "key-conversion", "", []string{"signup", "trial", "payer"}, "", "The conversion counted as KEY (default: the app's setting)")
 	asJSON := cmd.Flags().Bool("json", false, "Print the API report as JSON, for scripts")
 
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
@@ -258,7 +258,7 @@ func newCohorts(app *cli.App) *cobra.Command {
 		Short: "Show how revenue from people acquired each week grows over time.",
 		Long: `Show how revenue from people acquired each week grows by day 0, 7, 30, 90, 180 and 365 after the touch credited with their signup, projected for days the cohort has not reached.
 
-A cell marked * is still maturing, ~ is projected from the project's renewal and trial history, and + is a projection that is likely low. --json has each group's cohorts and every projection's range.`,
+A cell marked * is still maturing, ~ is projected from the app's renewal and trial history, and + is a projection that is likely low. --json has each group's cohorts and every projection's range.`,
 		Example: `voidhash analytics cohorts
 voidhash analytics cohorts --by campaign --last 26w
 voidhash analytics cohorts --network meta --json`,
@@ -324,7 +324,7 @@ voidhash analytics cohorts --network meta --json`,
 		if len(report.Total) > 0 {
 			app.Notef("* still maturing: some of the cohort's people are not that many days in yet.")
 			if report.Projection != nil {
-				app.Notef("~ projected from the project's renewal and trial history; --json has each 80%% range.")
+				app.Notef("~ projected from the app's renewal and trial history; --json has each 80%% range.")
 				app.Notef("+ partial: some renewals cannot be projected yet, so likely low.")
 			}
 		}

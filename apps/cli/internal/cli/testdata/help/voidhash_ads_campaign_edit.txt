@@ -11,6 +11,8 @@ Arguments:
   campaign  The campaign's name or id
 
 Flags:
+      --app <app>                The app to act on: its id, slug, organization/slug or name
+                                 (default: this directory's app, then your default app)
       --bid-strategy <lowest-cost|cost-cap|bid-cap|min-roas>
                                  How its budget is bid
       --budget <amount>          Its new daily budget, as an amount in the account's currency: 1200
@@ -19,8 +21,6 @@ Flags:
   -h, --help                     Show help for this command
       --json                     Print the API objects as JSON, for scripts
       --name <name>              Its new name
-      --project <project>        Project to act on: its id, slug, organization/slug or name
-                                 (default: this directory's project, then your default project)
   -q, --quiet                    Print only ids, one per line
       --spending-limit <amount>  The most it may ever spend, as an amount
   -y, --yes                      Start or raise spending without asking for confirmation

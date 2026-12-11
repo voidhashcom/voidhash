@@ -1,11 +1,11 @@
-Make a project this directory's: commands run here, and in the directories below, act on it. The
-link is yours, kept in ~/.voidhash, not in the repository. Without a project, asks which.
+Make an app this directory's: commands run here, and in the directories below, act on it. The link
+is yours, kept in ~/.voidhash, not in the repository. Without an app, asks which.
 
 Usage:
-  voidhash link [project] [flags]
+  voidhash link [app] [flags]
 
 Arguments:
-  project  The project's slug, organization/slug, name or id
+  app  The app's slug, organization/slug, name or id
 
 Flags:
   -h, --help  Show help for this command

@@ -1,7 +1,7 @@
 Fix a flag for one end user (on, off or a variant) in production, or in test with --env test,
 whatever its rules and rollout say. 'clear' lets the flag decide for them again.
 
-cohort:<id> names every member of a static cohort of the project instead of one end user.
+cohort:<id> names every member of a static cohort of the app instead of one end user.
 
 A flag that is off in an environment stays off there for everyone, overrides included.
 
@@ -19,13 +19,13 @@ Arguments:
   setting  on, off, a variant (its value, label or id), or clear
 
 Flags:
+      --app <app>              The app to act on: its id, slug, organization/slug or name (default:
+                               this directory's app, then your default app)
       --env <production|test>  The environment: production, or test, which apps using a test key
                                read; test follows production until something is changed in it
   -h, --help                   Show help for this command
       --json                   Print the API objects as JSON, for scripts
       --note <note>            Why, such as QA
-      --project <project>      Project to act on: its id, slug, organization/slug or name (default:
-                               this directory's project, then your default project)
   -q, --quiet                  Print only ids, one per line
 
 Global flags:

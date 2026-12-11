@@ -26,7 +26,7 @@ func newTemplateList(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List the templates, with the products each one sells and the links it opens.",
-		Long:  "List the templates a new paywall or onboarding flow can start from, with what each holds, the products it sells and the links it opens. 'voidhash paywall create --template <template>' takes the project's product for each with --product and each link's address with --link, so the paywall can be built right away.",
+		Long:  "List the templates a new paywall or onboarding flow can start from, with what each holds, the products it sells and the links it opens. 'voidhash paywall create --template <template>' takes the app's product for each with --product and each link's address with --link, so the paywall can be built right away.",
 		Example: `voidhash paywall template list
 voidhash paywall template list --kind onboarding -q`,
 	}

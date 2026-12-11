@@ -5,12 +5,12 @@ Usage:
   voidhash location create [flags]
 
 Flags:
+      --app <app>                  The app to act on: its id, slug, organization/slug or name
+                                   (default: this directory's app, then your default app)
       --description <description>  Where in the app it is
   -h, --help                       Show help for this command
       --json                       Print the API objects as JSON, for scripts
       --name <name>                What people see, such as Onboarding end
-      --project <project>          Project to act on: its id, slug, organization/slug or name
-                                   (default: this directory's project, then your default project)
   -q, --quiet                      Print only ids, one per line
       --show <paywall>             A paywall with a live build to show there right away
       --slug <slug>                What your app asks for (default: made from the name); it cannot

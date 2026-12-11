@@ -109,7 +109,7 @@ func TwoProjectSession() M {
 }
 
 // OneProjectSession is [TwoProjectSession] with acme/app only, so commands
-// act on it without a --project, a link or a default.
+// act on it without a --app, a link or a default.
 func OneProjectSession() M {
 	session := TwoProjectSession()
 	session["projects"] = session["projects"].([]any)[:1]

@@ -366,6 +366,96 @@ export const groupCoreClient = <ProjectIdError>(
         client.adsUpdateSettings(resolvedProjectId, request.payload),
       ),
   },
+  agentProjectFiles: {
+    archive: (request: { params: { readonly fileId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.agentProjectFilesArchive(resolvedProjectId, request.params["fileId"]),
+      ),
+    create: (request: { payload: Parameters<VoidhashCoreClient["agentProjectFilesCreate"]>[1] }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.agentProjectFilesCreate(resolvedProjectId, request.payload),
+      ),
+    delete: (request: { params: { readonly fileId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.agentProjectFilesDelete(resolvedProjectId, request.params["fileId"]),
+      ),
+    get: (request: { params: { readonly fileId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.agentProjectFilesGet(resolvedProjectId, request.params["fileId"]),
+      ),
+    getContent: (request: { params: { readonly fileId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.agentProjectFilesGetContent(resolvedProjectId, request.params["fileId"]),
+      ),
+    list: (request: {
+      params: {
+        readonly cursor?: string;
+        readonly limit?: number;
+        readonly agentProjectId: string;
+        readonly space?: "project" | "user";
+        readonly parentId?: string;
+        readonly isArchived?: "true" | "false";
+      };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.agentProjectFilesList(resolvedProjectId, {
+          cursor: request.params["cursor"],
+          limit: request.params["limit"],
+          agentProjectId: request.params["agentProjectId"],
+          space: request.params["space"],
+          parentId: request.params["parentId"],
+          isArchived: request.params["isArchived"],
+        }),
+      ),
+    setContent: (request: {
+      params: { readonly fileId: string };
+      payload: Parameters<VoidhashCoreClient["agentProjectFilesSetContent"]>[2];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.agentProjectFilesSetContent(
+          resolvedProjectId,
+          request.params["fileId"],
+          request.payload,
+        ),
+      ),
+    unarchive: (request: { params: { readonly fileId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.agentProjectFilesUnarchive(resolvedProjectId, request.params["fileId"]),
+      ),
+    update: (request: {
+      params: { readonly fileId: string };
+      payload: Parameters<VoidhashCoreClient["agentProjectFilesUpdate"]>[2];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.agentProjectFilesUpdate(
+          resolvedProjectId,
+          request.params["fileId"],
+          request.payload,
+        ),
+      ),
+  },
+  agentProjects: {
+    get: (request: { params: { readonly agentProjectId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.agentProjectsGet(resolvedProjectId, request.params["agentProjectId"]),
+      ),
+    list: (request?: {
+      params?: {
+        readonly cursor?: string;
+        readonly limit?: number;
+        readonly key?: string;
+        readonly isArchived?: "true" | "false";
+      };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.agentProjectsList(resolvedProjectId, {
+          cursor: request?.params?.["cursor"],
+          limit: request?.params?.["limit"],
+          key: request?.params?.["key"],
+          isArchived: request?.params?.["isArchived"],
+        }),
+      ),
+  },
   analytics: {
     reportAcquisition: (request: {
       payload: Parameters<VoidhashCoreClient["analyticsReportAcquisition"]>[1];
@@ -1659,6 +1749,7 @@ export const groupCoreClient = <ProjectIdError>(
         readonly limit?: number;
         readonly isUnread?: "true" | "false";
         readonly isArchived?: "true" | "false";
+        readonly isNotice?: "true" | "false";
       };
     }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
@@ -1667,6 +1758,7 @@ export const groupCoreClient = <ProjectIdError>(
           limit: request?.params?.["limit"],
           isUnread: request?.params?.["isUnread"],
           isArchived: request?.params?.["isArchived"],
+          isNotice: request?.params?.["isNotice"],
         }),
       ),
     markRead: (request: { payload: Parameters<VoidhashCoreClient["inboxMarkRead"]>[1] }) =>
@@ -1727,35 +1819,8 @@ export const groupCoreClient = <ProjectIdError>(
       ),
   },
   notices: {
-    archive: (request: {
-      params: { readonly organizationId: string };
-      payload: Parameters<VoidhashCoreClient["noticesArchive"]>[1];
-    }) => client.noticesArchive(request.params["organizationId"], request.payload),
     getPreferences: (request: { params: { readonly organizationId: string } }) =>
       client.noticesGetPreferences(request.params["organizationId"]),
-    getUnreadCount: (request: { params: { readonly organizationId: string } }) =>
-      client.noticesGetUnreadCount(request.params["organizationId"]),
-    list: (request: {
-      params: {
-        readonly organizationId: string;
-        readonly cursor?: string;
-        readonly limit?: number;
-        readonly isArchived?: "true" | "false";
-      };
-    }) =>
-      client.noticesList(request.params["organizationId"], {
-        cursor: request.params["cursor"],
-        limit: request.params["limit"],
-        isArchived: request.params["isArchived"],
-      }),
-    markRead: (request: {
-      params: { readonly organizationId: string };
-      payload: Parameters<VoidhashCoreClient["noticesMarkRead"]>[1];
-    }) => client.noticesMarkRead(request.params["organizationId"], request.payload),
-    unarchive: (request: {
-      params: { readonly organizationId: string };
-      payload: Parameters<VoidhashCoreClient["noticesUnarchive"]>[1];
-    }) => client.noticesUnarchive(request.params["organizationId"], request.payload),
     updatePreferences: (request: {
       params: { readonly organizationId: string };
       payload: Parameters<VoidhashCoreClient["noticesUpdatePreferences"]>[1];

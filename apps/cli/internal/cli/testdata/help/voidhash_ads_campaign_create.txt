@@ -12,6 +12,8 @@ Arguments:
 Flags:
       --account <account>        The ad account to create it in: its name, act_ id or id (default:
                                  the only one connected)
+      --app <app>                The app to act on: its id, slug, organization/slug or name
+                                 (default: this directory's app, then your default app)
       --bid-strategy <lowest-cost|cost-cap|bid-cap|min-roas>
                                  How the campaign's budget is bid (default: lowest-cost)
       --budget <amount>          The daily budget its ad groups share, as an amount in the account's
@@ -20,8 +22,6 @@ Flags:
       --json                     Print the API objects as JSON, for scripts
       --objective <awareness|traffic|engagement|leads|app-promotion|sales>
                                  What it is to achieve (default: sales)
-      --project <project>        Project to act on: its id, slug, organization/slug or name
-                                 (default: this directory's project, then your default project)
   -q, --quiet                    Print only ids, one per line
       --spending-limit <amount>  The most it may ever spend, as an amount (default: no limit)
       --status <on|paused>       Create it paused, or on: it then spends as soon as what it is in is

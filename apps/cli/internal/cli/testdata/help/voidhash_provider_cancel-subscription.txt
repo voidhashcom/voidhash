@@ -8,11 +8,11 @@ Arguments:
   source  The payment source: its slug, name or id
 
 Flags:
+      --app <app>          The app to act on: its id, slug, organization/slug or name (default: this
+                           directory's app, then your default app)
   -h, --help               Show help for this command
       --json               Print the API objects as JSON, for scripts
       --now                End access now instead of at the end of the paid period
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
   -q, --quiet              Print only ids, one per line
       --subscription <id>  The subscription's id at the source
   -y, --yes                Make the change without asking for confirmation

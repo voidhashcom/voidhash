@@ -18,6 +18,8 @@ Arguments:
           static cohort
 
 Flags:
+      --app <app>              The app to act on: its id, slug, organization/slug or name (default:
+                               this directory's app, then your default app)
       --env <production|test>  The environment: production, or test, which apps using a test key
                                read; test follows production until something is changed in it
       --first                  Read it before the other rules, not after them
@@ -25,8 +27,6 @@ Flags:
       --id <id>                The rule's id (default: made from the name)
       --json                   Print the API objects as JSON, for scripts
       --name <name>            A name for the rule, such as Beta testers
-      --project <project>      Project to act on: its id, slug, organization/slug or name (default:
-                               this directory's project, then your default project)
   -q, --quiet                  Print only ids, one per line
       --rollout <share>        The share of them who get the flag, such as 100%; 0% keeps them out
       --variant <variant>      The variant they get (its value, label or id); left out, they are

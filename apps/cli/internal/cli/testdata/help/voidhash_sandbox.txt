@@ -16,7 +16,7 @@ Commands:
   refund        Refund a person's one-time simulated purchase; the access it granted ends.
   revoke        Revoke a person's simulated purchase or subscription, as when the store takes it
                 back.
-  reset         Delete every simulated purchase in the project, to start testing over.
+  reset         Delete every simulated purchase in the app, to start testing over.
 
 Flags:
   -h, --help  Show help for this command

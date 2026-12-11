@@ -12,6 +12,8 @@ Arguments:
   provider  The provider: app-store, google-play, stripe, a payment source's slug or name, or its id
 
 Flags:
+      --app <app>                 The app to act on: its id, slug, organization/slug or name
+                                  (default: this directory's app, then your default app)
       --disable                   Stop processing its purchases
       --disconnect-endpoint       Stop calling a payment source's endpoint
       --disconnect-test-endpoint  Stop calling a payment source's test endpoint; test requests go to
@@ -23,8 +25,6 @@ Flags:
   -h, --help                      Show help for this command
       --json                      Print the API objects as JSON, for scripts
       --name <name>               Its new name
-      --project <project>         Project to act on: its id, slug, organization/slug or name
-                                  (default: this directory's project, then your default project)
   -q, --quiet                     Print only ids, one per line
       --rotate-secret             Give a payment source's endpoint a new signing secret
       --rotate-test-secret        Give a payment source's test endpoint a new signing secret

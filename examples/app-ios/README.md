@@ -18,7 +18,7 @@ Store. Paywalls and flows are drawn natively by the `VoidhashUI` package.
 - **Presenting a flow and handling how it ended.** `presentFlow(location:)` returns when the
   flow ends, with its `outcome` (`purchased`, `restored`, `dismissed`, or the outcome the flow
   finished with) and its `output`, and throws a `FlowError` when nothing could be shown. A
-  project with no published paywall throws `FlowError.notAssigned` — the normal state on day
+  Voidhash app with no published paywall throws `FlowError.notAssigned` — the normal state on day
   one, not an error — and the app quietly falls back to its own Upgrade tab.
   The flow is drawn by the `VoidhashUI` renderer, which the SDK finds once the app links it. A
   purchase tapped on it runs through the same SDK purchase, and a paywall then ends with
@@ -35,7 +35,7 @@ Store. Paywalls and flows are drawn natively by the `VoidhashUI` package.
 
 - Xcode 16 or newer (the SDK needs a Swift 6 toolchain; the app targets iOS 15).
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) — `brew install xcodegen`.
-- A Voidhash project and its **publishable key**. Debug builds in development mode need the
+- A Voidhash app and its **publishable key**. Debug builds in development mode need the
   test key (`vh_pk_test_…`); a release build uses the production key (`vh_pk_…`)
   ([API keys](https://voidhash.com/docs/setup/environments#api-keys)).
 
@@ -99,7 +99,7 @@ example takes at an exact release, as an app does (`project.yml`).
 ## Test purchases
 
 Buying needs products the App Store knows. Create them in App Store Connect with the IDs you
-connect to the Voidhash products, connect App Store Connect to your Voidhash project, and run
+connect to the Voidhash products, connect App Store Connect to your Voidhash app, and run
 Nimbus on a device signed into a Sandbox Apple account. Voidhash verifies each purchase with the
 App Store and grants the `pro` perk attached to the product, and the Account tab shows it.
 
@@ -155,7 +155,7 @@ The app's own upgrade screen, and the fallback whenever the paywall cannot be sh
 | Manage subscriptions | StoreKit's `manageSubscriptionsSheet(isPresented:)`      |
 
 An empty product list is presented as "no products yet" with the slugs to create, because that
-is what an unconfigured project legitimately returns.
+is what an unconfigured Voidhash app legitimately returns.
 
 ### Account — [`AccountScreen.swift`](Nimbus/Screens/AccountScreen.swift)
 

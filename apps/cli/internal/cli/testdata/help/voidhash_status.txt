@@ -1,7 +1,7 @@
-Show the project commands act on here and why, who you are signed in as, and the health of the
-project's setup: the stores it is connected to, products mapped to store products, purchases waiting
-for a product, events from the SDKs, and webhooks. Each part that needs something names the command
-that fixes it, and the last line is what to do next.
+Show the app commands act on here and why, who you are signed in as, and the health of the app's
+setup: the stores it is connected to, products mapped to store products, purchases waiting for a
+product, events from the SDKs, and webhooks. Each part that needs something names the command that
+fixes it, and the last line is what to do next.
 
 A part your credential cannot read shows as "could not check"; the rest is still reported.
 
@@ -9,10 +9,10 @@ Usage:
   voidhash status [flags]
 
 Flags:
-  -h, --help               Show help for this command
-      --json               Print the API objects as JSON, for scripts
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
+      --app <app>  The app to act on: its id, slug, organization/slug or name (default: this
+                   directory's app, then your default app)
+  -h, --help       Show help for this command
+      --json       Print the API objects as JSON, for scripts
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error
@@ -22,4 +22,4 @@ Global flags:
 
 Examples:
   voidhash status
-  voidhash status --project acme/app --json
+  voidhash status --app acme/app --json

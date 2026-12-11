@@ -1,5 +1,5 @@
 Remove the link 'voidhash link' made for this directory, or for the nearest linked directory above
-it. Commands here then act on your default project.
+it. Commands here then act on your default app.
 
 Usage:
   voidhash unlink [flags]

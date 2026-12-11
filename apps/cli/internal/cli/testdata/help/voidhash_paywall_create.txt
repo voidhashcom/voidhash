@@ -2,17 +2,19 @@ Create a paywall or onboarding flow, empty or starting as a template's design ('
 template list'). It is designed in the dashboard, and nobody sees it until it is deployed and a
 location shows it.
 
-A template that sells products or opens links is made ready to build: --product names the project's
+A template that sells products or opens links is made ready to build: --product names the app's
 product (its slug or id) the design sells in place of each of the template's products, and --link
-the address of each page it links to, such as your Terms of Use. A template product the project has
-a product of the same slug for sells that one. What is missing is asked for on a terminal; without
-one, the command fails with exit code 2, naming every flag still needed and the project's products,
-and creates nothing.
+the address of each page it links to, such as your Terms of Use. A template product the app has a
+product of the same slug for sells that one. What is missing is asked for on a terminal; without
+one, the command fails with exit code 2, naming every flag still needed and the app's products, and
+creates nothing.
 
 Usage:
   voidhash paywall create [flags]
 
 Flags:
+      --app <app>                  The app to act on: its id, slug, organization/slug or name
+                                   (default: this directory's app, then your default app)
   -h, --help                       Show help for this command
       --json                       Print the API objects as JSON, for scripts
       --kind <paywall|onboarding>  A paywall (the default, or the template's purpose), or
@@ -21,10 +23,8 @@ Flags:
                                    link=address (can be repeated)
       --name <name>                What people see, such as Summer sale
       --product <template-product=product>
-                                   With --template, the project's product to sell in place of one of
-                                   the template's, as template-product=product (can be repeated)
-      --project <project>          Project to act on: its id, slug, organization/slug or name
-                                   (default: this directory's project, then your default project)
+                                   With --template, the app's product to sell in place of one of the
+                                   template's, as template-product=product (can be repeated)
   -q, --quiet                      Print only ids, one per line
       --slug <slug>                How analytics name it (default: made from the name); it cannot
                                    change later

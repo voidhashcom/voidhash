@@ -208,7 +208,7 @@ func newAlerts(app *cli.App) *cobra.Command {
 func newAlertsList(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "list",
-		Short:   "List the project's alerts and how each stood at its latest check.",
+		Short:   "List the app's alerts and how each stood at its latest check.",
 		Example: `voidhash analytics alerts list`,
 	}
 	project := cli.AddProjectFlag(cmd)

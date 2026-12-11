@@ -751,6 +751,18 @@ const (
 	AdsResultChangeTypeWebsitePurchase AdsResultChangeType = "website_purchase"
 )
 
+// Defines values for AgentProjectFileKind.
+const (
+	AgentProjectFileKindFile   AgentProjectFileKind = "file"
+	AgentProjectFileKindFolder AgentProjectFileKind = "folder"
+)
+
+// Defines values for AgentProjectFileSpace.
+const (
+	AgentProjectFileSpaceProject AgentProjectFileSpace = "project"
+	AgentProjectFileSpaceUser    AgentProjectFileSpace = "user"
+)
+
 // Defines values for AnalyticsAcquisitionSourceDimensionKind.
 const (
 	AnalyticsAcquisitionSourceDimensionKindAcquisitionSource AnalyticsAcquisitionSourceDimensionKind = "acquisition_source"
@@ -2400,11 +2412,11 @@ const (
 
 // Defines values for FeatureFlagIdentityType.
 const (
-	Cohort     FeatureFlagIdentityType = "cohort"
-	DistinctId FeatureFlagIdentityType = "distinct_id"
-	Email      FeatureFlagIdentityType = "email"
-	ExternalId FeatureFlagIdentityType = "external_id"
-	PersonId   FeatureFlagIdentityType = "person_id"
+	FeatureFlagIdentityTypeCohort     FeatureFlagIdentityType = "cohort"
+	FeatureFlagIdentityTypeDistinctId FeatureFlagIdentityType = "distinct_id"
+	FeatureFlagIdentityTypeEmail      FeatureFlagIdentityType = "email"
+	FeatureFlagIdentityTypeExternalId FeatureFlagIdentityType = "external_id"
+	FeatureFlagIdentityTypePersonId   FeatureFlagIdentityType = "person_id"
 )
 
 // Defines values for FeatureFlagType.
@@ -2417,10 +2429,10 @@ const (
 
 // Defines values for FileKind.
 const (
-	Board             FileKind = "board"
-	FileKindDashboard FileKind = "dashboard"
-	FileKindReport    FileKind = "report"
-	Folder            FileKind = "folder"
+	FileKindBoard             FileKind = "board"
+	FileKindFileKindDashboard FileKind = "dashboard"
+	FileKindFileKindReport    FileKind = "report"
+	FileKindFolder            FileKind = "folder"
 )
 
 // Defines values for FileRole.
@@ -2437,6 +2449,17 @@ const (
 	FlowInterfaceActionFieldTypeList    FlowInterfaceActionFieldType = "list"
 	FlowInterfaceActionFieldTypeNumber  FlowInterfaceActionFieldType = "number"
 	FlowInterfaceActionFieldTypeString  FlowInterfaceActionFieldType = "string"
+)
+
+// Defines values for InboxNoticeCategory.
+const (
+	InboxNoticeCategoryAccount      InboxNoticeCategory = "account"
+	InboxNoticeCategoryBilling      InboxNoticeCategory = "billing"
+	InboxNoticeCategoryIntegrations InboxNoticeCategory = "integrations"
+	InboxNoticeCategoryLegal        InboxNoticeCategory = "legal"
+	InboxNoticeCategoryProduct      InboxNoticeCategory = "product"
+	InboxNoticeCategoryRunStopped   InboxNoticeCategory = "run_stopped"
+	InboxNoticeCategorySecurity     InboxNoticeCategory = "security"
 )
 
 // Defines values for InsightInputActor0Kind.
@@ -2709,6 +2732,20 @@ const (
 	En NoticeLocale = "en"
 )
 
+// Defines values for NotificationChannel.
+const (
+	NotificationChannelDesktop NotificationChannel = "desktop"
+	NotificationChannelEmail   NotificationChannel = "email"
+)
+
+// Defines values for NotificationEvent.
+const (
+	AgentAsks                   NotificationEvent = "agent_asks"
+	ChatFinished                NotificationEvent = "chat_finished"
+	Mentioned                   NotificationEvent = "mentioned"
+	NotificationEventRunStopped NotificationEvent = "run_stopped"
+)
+
 // Defines values for OrganizationInvitationJsonEncodingRole.
 const (
 	OrganizationInvitationJsonEncodingRoleAdmin  OrganizationInvitationJsonEncodingRole = "admin"
@@ -2746,8 +2783,8 @@ const (
 
 // Defines values for ParticipantKind.
 const (
-	ParticipantKindBot  ParticipantKind = "bot"
-	ParticipantKindUser ParticipantKind = "user"
+	Bot  ParticipantKind = "bot"
+	User ParticipantKind = "user"
 )
 
 // Defines values for PaymentProviderConnectionCheckStatus.
@@ -3643,10 +3680,16 @@ const (
 	WebhookWithSecretJsonEncodingStatusFailed   WebhookWithSecretJsonEncodingStatus = "failed"
 )
 
-// Defines values for NoticesListParamsIsArchived.
+// Defines values for AgentProjectFilesListParamsIsArchived.
 const (
-	NoticesListParamsIsArchivedFalse NoticesListParamsIsArchived = "false"
-	NoticesListParamsIsArchivedTrue  NoticesListParamsIsArchived = "true"
+	AgentProjectFilesListParamsIsArchivedFalse AgentProjectFilesListParamsIsArchived = "false"
+	AgentProjectFilesListParamsIsArchivedTrue  AgentProjectFilesListParamsIsArchived = "true"
+)
+
+// Defines values for AgentProjectsListParamsIsArchived.
+const (
+	AgentProjectsListParamsIsArchivedFalse AgentProjectsListParamsIsArchived = "false"
+	AgentProjectsListParamsIsArchivedTrue  AgentProjectsListParamsIsArchived = "true"
 )
 
 // Defines values for AutomationsListParamsIsArchived.
@@ -3707,6 +3750,12 @@ const (
 const (
 	InboxListParamsIsArchivedFalse InboxListParamsIsArchived = "false"
 	InboxListParamsIsArchivedTrue  InboxListParamsIsArchived = "true"
+)
+
+// Defines values for InboxListParamsIsNotice.
+const (
+	InboxListParamsIsNoticeFalse InboxListParamsIsNotice = "false"
+	InboxListParamsIsNoticeTrue  InboxListParamsIsNotice = "true"
 )
 
 // Defines values for PaymentProvidersListCatalogParamsIsUnmapped.
@@ -5181,7 +5230,7 @@ type AdCampaignJsonEncoding struct {
 	CreatedAt *string `json:"createdAt"`
 
 	// DeliveryReasons Why it delivers the way it does, blocking reasons first; empty when nothing holds it back.
-	DeliveryReasons Arrays5 `json:"deliveryReasons"`
+	DeliveryReasons Arrays4 `json:"deliveryReasons"`
 
 	// DeliveryStatus Whether an object delivers: `delivering`; `learning` or `learning_limited` (running, still learning or unable to finish learning); `not_delivering` (on, but stopped by an issue, or none of its children deliver); `in_review` or `rejected` (the platform's ad review); `paused`; `off_by_parent` (on, but a parent is off); `scheduled` or `ended` (before its start or after its end, removed objects included); `account_issue` (the ad account cannot deliver); `unknown` (only in the answer to a change that was made but could not be read back, see the reason `not_read_back`).
 	DeliveryStatus AdDeliveryStatus `json:"deliveryStatus"`
@@ -5369,7 +5418,7 @@ type AdGroupJsonEncoding struct {
 	CreatedAt *string `json:"createdAt"`
 
 	// DeliveryReasons Why it delivers the way it does, blocking reasons first; empty when nothing holds it back.
-	DeliveryReasons Arrays5 `json:"deliveryReasons"`
+	DeliveryReasons Arrays4 `json:"deliveryReasons"`
 
 	// DeliveryStatus Whether an object delivers: `delivering`; `learning` or `learning_limited` (running, still learning or unable to finish learning); `not_delivering` (on, but stopped by an issue, or none of its children deliver); `in_review` or `rejected` (the platform's ad review); `paused`; `off_by_parent` (on, but a parent is off); `scheduled` or `ended` (before its start or after its end, removed objects included); `account_issue` (the ad account cannot deliver); `unknown` (only in the answer to a change that was made but could not be read back, see the reason `not_read_back`).
 	DeliveryStatus AdDeliveryStatus `json:"deliveryStatus"`
@@ -5477,7 +5526,7 @@ type AdJsonEncoding struct {
 	CreativeId *string `json:"creativeId"`
 
 	// DeliveryReasons Why it delivers the way it does, blocking reasons first; empty when nothing holds it back.
-	DeliveryReasons Arrays5 `json:"deliveryReasons"`
+	DeliveryReasons Arrays4 `json:"deliveryReasons"`
 
 	// DeliveryStatus Whether an object delivers: `delivering`; `learning` or `learning_limited` (running, still learning or unable to finish learning); `not_delivering` (on, but stopped by an issue, or none of its children deliver); `in_review` or `rejected` (the platform's ad review); `paused`; `off_by_parent` (on, but a parent is off); `scheduled` or `ended` (before its start or after its end, removed objects included); `account_issue` (the ad account cannot deliver); `unknown` (only in the answer to a change that was made but could not be read back, see the reason `not_read_back`).
 	DeliveryStatus AdDeliveryStatus `json:"deliveryStatus"`
@@ -5805,7 +5854,7 @@ type AdsChangesReportJsonEncoding struct {
 	Until string `json:"until"`
 
 	// Warnings Caveats about how complete or comparable the numbers are; empty when there are none.
-	Warnings Arrays6 `json:"warnings"`
+	Warnings Arrays5 `json:"warnings"`
 }
 
 // AdsCohortValue The report's `metric` on one day since acquisition.
@@ -5955,7 +6004,7 @@ type AdsCohortsReportJsonEncoding struct {
 	Unit AdsCohortsReportJsonEncodingUnit `json:"unit"`
 
 	// Warnings Caveats about how complete or comparable the numbers are; empty when there are none.
-	Warnings Arrays6 `json:"warnings"`
+	Warnings Arrays5 `json:"warnings"`
 }
 
 // AdsCohortsReportJsonEncodingEnvironment Environment measured purchases were read from: `production`, `sandbox` (store sandboxes such as TestFlight) or `test` (simulated purchases).
@@ -6171,7 +6220,7 @@ type AdsCreativesReportJsonEncoding struct {
 	To string `json:"to"`
 
 	// Warnings Caveats about how complete or comparable the numbers are; empty when there are none.
-	Warnings Arrays6 `json:"warnings"`
+	Warnings Arrays5 `json:"warnings"`
 }
 
 // AdsCreativesReportJsonEncodingEnvironment Environment measured purchases were read from: `production`, `sandbox` (store sandboxes such as TestFlight) or `test` (simulated purchases).
@@ -6237,7 +6286,7 @@ type AdsDeliveryChange struct {
 	Clicks int `json:"clicks"`
 
 	// Conversions Change in conversions, by kind.
-	Conversions Arrays8 `json:"conversions"`
+	Conversions Arrays7 `json:"conversions"`
 
 	// Currency ISO 4217 code of the amounts, the ad account's.
 	Currency string `json:"currency"`
@@ -6261,7 +6310,7 @@ type AdsDeliveryChange struct {
 	ReadAt string `json:"readAt"`
 
 	// Results Change in results, by type. Results of different types are never added.
-	Results Arrays7 `json:"results"`
+	Results Arrays6 `json:"results"`
 
 	// Spend Change in spend, in minor units of `currency`; negative where lowered.
 	Spend int `json:"spend"`
@@ -6495,7 +6544,7 @@ type AdsPerformanceReportJsonEncoding struct {
 	} `json:"unallocated"`
 
 	// Warnings Caveats about how complete or comparable the numbers are; empty when there are none.
-	Warnings Arrays6 `json:"warnings"`
+	Warnings Arrays5 `json:"warnings"`
 }
 
 // AdsPerformanceReportJsonEncodingEnvironment Environment measured purchases were read from: `production`, `sandbox` (store sandboxes such as TestFlight) or `test` (simulated purchases).
@@ -6797,7 +6846,7 @@ type AdsRevision struct {
 	Clicks int `json:"clicks"`
 
 	// Conversions Change in conversions, by kind.
-	Conversions Arrays8 `json:"conversions"`
+	Conversions Arrays7 `json:"conversions"`
 
 	// Currency ISO 4217 code of the amounts, the ad account's.
 	Currency string `json:"currency"`
@@ -6824,10 +6873,140 @@ type AdsRevision struct {
 	ReadAt string `json:"readAt"`
 
 	// Results Change in results, by type. Results of different types are never added.
-	Results Arrays7 `json:"results"`
+	Results Arrays6 `json:"results"`
 
 	// Spend Change in spend, in minor units of `currency`; negative where lowered.
 	Spend int `json:"spend"`
+}
+
+// AgentProjectFileContentJsonEncoding defines model for AgentProjectFileContentJsonEncoding.
+type AgentProjectFileContentJsonEncoding struct {
+	// DownloadUrl A signed link to the file's bytes, valid until `downloadUrlExpiresAt`.
+	DownloadUrl          string                       `json:"downloadUrl"`
+	DownloadUrlExpiresAt string                       `json:"downloadUrlExpiresAt"`
+	File                 AgentProjectFileJsonEncoding `json:"file"`
+
+	// Text The text of a text file of at most 1 MB; null for any other file.
+	Text *string `json:"text"`
+}
+
+// AgentProjectFileJsonEncoding defines model for AgentProjectFileJsonEncoding.
+type AgentProjectFileJsonEncoding struct {
+	// AgentProjectId The agent project it belongs to, `ap_...`.
+	AgentProjectId string `json:"agentProjectId"`
+
+	// ArchivedAt When it was moved to the trash; null when it isn't there.
+	ArchivedAt *string `json:"archivedAt"`
+
+	// ContentType A file's media type, such as `text/markdown`; null for a folder.
+	ContentType *string `json:"contentType"`
+	CreatedAt   string  `json:"createdAt"`
+
+	// CreatedBy Who did it: `user:<id>` for a person, `bot:<key>` for an agent.
+	CreatedBy string `json:"createdBy"`
+
+	// Id The file's id, `apf_...`.
+	Id string `json:"id"`
+
+	// Kind A `folder`, or a `file` with content.
+	Kind AgentProjectFileKind `json:"kind"`
+
+	// Name Its name.
+	Name string `json:"name"`
+
+	// ParentId The folder it is in; null at the top of its space.
+	ParentId *string `json:"parentId"`
+
+	// Revision Starts at 0 and moves on by one each time a file's content is replaced; send it as `expectedRevision` to replace the content only if nobody did since.
+	Revision int `json:"revision"`
+
+	// SizeBytes A file's size in bytes; null for a folder.
+	SizeBytes *int `json:"sizeBytes"`
+
+	// Space Which of an agent project's spaces: `project`, shared by everyone in it and its agent, or `user`, the caller's own, which nobody else sees.
+	Space     AgentProjectFileSpace `json:"space"`
+	UpdatedAt string                `json:"updatedAt"`
+
+	// UpdatedBy Who did it: `user:<id>` for a person, `bot:<key>` for an agent.
+	UpdatedBy string `json:"updatedBy"`
+}
+
+// AgentProjectFileKind A `folder`, or a `file` with content.
+type AgentProjectFileKind string
+
+// AgentProjectFilePathEntryJsonEncoding defines model for AgentProjectFilePathEntryJsonEncoding.
+type AgentProjectFilePathEntryJsonEncoding struct {
+	// Id The folder's id, `apf_...`.
+	Id string `json:"id"`
+
+	// Name Its name.
+	Name string `json:"name"`
+}
+
+// AgentProjectFileSpace Which of an agent project's spaces: `project`, shared by everyone in it and its agent, or `user`, the caller's own, which nobody else sees.
+type AgentProjectFileSpace string
+
+// AgentProjectFileWithPathJsonEncoding defines model for AgentProjectFileWithPathJsonEncoding.
+type AgentProjectFileWithPathJsonEncoding struct {
+	// AgentProjectId The agent project it belongs to, `ap_...`.
+	AgentProjectId string `json:"agentProjectId"`
+
+	// ArchivedAt When it was moved to the trash; null when it isn't there.
+	ArchivedAt *string `json:"archivedAt"`
+
+	// ContentType A file's media type, such as `text/markdown`; null for a folder.
+	ContentType *string `json:"contentType"`
+	CreatedAt   string  `json:"createdAt"`
+
+	// CreatedBy Who did it: `user:<id>` for a person, `bot:<key>` for an agent.
+	CreatedBy string `json:"createdBy"`
+
+	// Id The file's id, `apf_...`.
+	Id string `json:"id"`
+
+	// Kind A `folder`, or a `file` with content.
+	Kind AgentProjectFileKind `json:"kind"`
+
+	// Name Its name.
+	Name string `json:"name"`
+
+	// ParentId The folder it is in; null at the top of its space.
+	ParentId *string `json:"parentId"`
+
+	// Path The folders above it, the top of its space first; empty at the top.
+	Path []AgentProjectFilePathEntryJsonEncoding `json:"path"`
+
+	// Revision Starts at 0 and moves on by one each time a file's content is replaced; send it as `expectedRevision` to replace the content only if nobody did since.
+	Revision int `json:"revision"`
+
+	// SizeBytes A file's size in bytes; null for a folder.
+	SizeBytes *int `json:"sizeBytes"`
+
+	// Space Which of an agent project's spaces: `project`, shared by everyone in it and its agent, or `user`, the caller's own, which nobody else sees.
+	Space     AgentProjectFileSpace `json:"space"`
+	UpdatedAt string                `json:"updatedAt"`
+
+	// UpdatedBy Who did it: `user:<id>` for a person, `bot:<key>` for an agent.
+	UpdatedBy string `json:"updatedBy"`
+}
+
+// AgentProjectJsonEncoding defines model for AgentProjectJsonEncoding.
+type AgentProjectJsonEncoding struct {
+	// BoardId Its one board's id, which `boards.*` work on. In a list it is null until someone first opens the board; reading the agent project opens it.
+	BoardId   *string `json:"boardId"`
+	CreatedAt string  `json:"createdAt"`
+
+	// Id The agent project's id, `ap_...`.
+	Id string `json:"id"`
+
+	// IsArchived Whether it is archived: kept with its files and board, but no longer working.
+	IsArchived bool `json:"isArchived"`
+
+	// Key Its agent's key, unique in the project, as mentions and agent tools name it.
+	Key string `json:"key"`
+
+	// Name Its name, up to 80 characters.
+	Name string `json:"name"`
 }
 
 // AnalyticsAcquisitionSourceDimension The ad network of the person's first campaign touch, such as `meta`, as lifetime value by source reads it, as it is now; `$unknown` for a person with no tracked touch. Every metric reads it of a person: an event's, or for money and subscriptions the one who pays or subscribes. As by a trait, a value of fewer than five people counts under `$other`. It is not the acquisition report's credit, which goes to a signup's last touch within its attribution window, so the two can differ per network.
@@ -8982,20 +9161,17 @@ type Arrays2 = []string
 // Arrays3 The events the webhook receives.
 type Arrays3 = []string
 
-// Arrays4 Ids of the person's notices, `notice_...`, up to 200.
-type Arrays4 = []string
+// Arrays4 Why it delivers the way it does, blocking reasons first; empty when nothing holds it back.
+type Arrays4 = []AdDeliveryReason
 
-// Arrays5 Why it delivers the way it does, blocking reasons first; empty when nothing holds it back.
-type Arrays5 = []AdDeliveryReason
+// Arrays5 Caveats about how complete or comparable the numbers are; empty when there are none.
+type Arrays5 = []AdsReportWarning
 
-// Arrays6 Caveats about how complete or comparable the numbers are; empty when there are none.
-type Arrays6 = []AdsReportWarning
+// Arrays6 Change in results, by type. Results of different types are never added.
+type Arrays6 = []AdsResultChange
 
-// Arrays7 Change in results, by type. Results of different types are never added.
-type Arrays7 = []AdsResultChange
-
-// Arrays8 Change in conversions, by kind.
-type Arrays8 = []AdsConversionChange
+// Arrays7 Change in conversions, by kind.
+type Arrays7 = []AdsConversionChange
 
 // AssetJsonEncoding defines model for AssetJsonEncoding.
 type AssetJsonEncoding struct {
@@ -10203,6 +10379,27 @@ type CreateAdGroupBodyJsonEncoding struct {
 type CreateAdImageBodyJsonEncoding struct {
 	// AssetId The asset of the project's library to register, a JPEG or PNG of up to 30 MB; `POST /assets/uploads` adds one.
 	AssetId string `json:"assetId"`
+}
+
+// CreateAgentProjectFileBodyJsonEncoding defines model for CreateAgentProjectFileBodyJsonEncoding.
+type CreateAgentProjectFileBodyJsonEncoding struct {
+	// AgentProjectId The agent project to make it in, `ap_...`.
+	AgentProjectId string `json:"agentProjectId"`
+
+	// Content The file's text, UTF-8, at most 1 MB. A file with text is Markdown (`.md`), JSON (`.json`), CSV (`.csv`) or plain text, by its name.
+	Content *string `json:"content"`
+
+	// Kind A `folder`, or a `file` with content.
+	Kind AgentProjectFileKind `json:"kind"`
+
+	// Name Its name, 1 to 255 characters without "/", unique in its folder ignoring case.
+	Name string `json:"name"`
+
+	// ParentId The folder to make it in; the top of the space when left out or null.
+	ParentId *string `json:"parentId"`
+
+	// Space Which of an agent project's spaces: `project`, shared by everyone in it and its agent, or `user`, the caller's own, which nobody else sees.
+	Space *AgentProjectFileSpace `json:"space,omitempty"`
 }
 
 // CreateAnalyticsAlertBodyJsonEncoding defines model for CreateAnalyticsAlertBodyJsonEncoding.
@@ -11762,19 +11959,41 @@ type InboxItemIds = []string
 
 // InboxItemJsonEncoding defines model for InboxItemJsonEncoding.
 type InboxItemJsonEncoding struct {
-	Actor       string                 `json:"actor"`
-	ArchivedAt  *string                `json:"archivedAt"`
-	CommentId   *string                `json:"commentId"`
-	Data        map[string]interface{} `json:"data"`
-	Id          string                 `json:"id"`
-	Kind        string                 `json:"kind"`
-	OccurredAt  string                 `json:"occurredAt"`
-	Place       *string                `json:"place"`
-	ReadAt      *string                `json:"readAt"`
-	Snippet     *string                `json:"snippet"`
-	SubjectId   string                 `json:"subjectId"`
-	SubjectType string                 `json:"subjectType"`
-	Title       string                 `json:"title"`
+	Actor       string                  `json:"actor"`
+	ArchivedAt  *string                 `json:"archivedAt"`
+	CommentId   *string                 `json:"commentId"`
+	Data        map[string]interface{}  `json:"data"`
+	Id          string                  `json:"id"`
+	Kind        string                  `json:"kind"`
+	Notice      InboxNoticeJsonEncoding `json:"notice"`
+	OccurredAt  string                  `json:"occurredAt"`
+	Place       *string                 `json:"place"`
+	ReadAt      *string                 `json:"readAt"`
+	Snippet     *string                 `json:"snippet"`
+	SubjectId   string                  `json:"subjectId"`
+	SubjectType string                  `json:"subjectType"`
+	Title       string                  `json:"title"`
+}
+
+// InboxNoticeCategory What the notice is about: one of the notice categories (`billing`, `legal`, `security`, `account`, `integrations`, `product`), or `run_stopped` for an agent run the person started that stopped before finishing.
+type InboxNoticeCategory string
+
+// InboxNoticeJsonEncoding defines model for InboxNoticeJsonEncoding.
+type InboxNoticeJsonEncoding struct {
+	// Body The notice's text, as plain text in the person's notice language.
+	Body string `json:"body"`
+
+	// Category What the notice is about: one of the notice categories (`billing`, `legal`, `security`, `account`, `integrations`, `product`), or `run_stopped` for an agent run the person started that stopped before finishing.
+	Category InboxNoticeCategory `json:"category"`
+
+	// IsUrgent Whether the notice needs action now; the dashboard shows it as a banner until it is resolved or archived.
+	IsUrgent bool `json:"isUrgent"`
+
+	// ResolvedAt When what the notice reported stopped holding, such as a raised spend cap; null while it still holds.
+	ResolvedAt *string `json:"resolvedAt"`
+
+	// Type What happened, as `category.event`.
+	Type string `json:"type"`
 }
 
 // InboxSelectionBodyJsonEncoding defines model for InboxSelectionBodyJsonEncoding.
@@ -12353,12 +12572,6 @@ type MarkInboxReadBodyJsonEncoding struct {
 	ItemIds *InboxItemIds `json:"itemIds,omitempty"`
 }
 
-// MarkNoticesReadBodyJsonEncoding defines model for MarkNoticesReadBodyJsonEncoding.
-type MarkNoticesReadBodyJsonEncoding struct {
-	// NoticeIds Ids of the person's notices, `notice_...`, up to 200.
-	NoticeIds *Arrays4 `json:"noticeIds,omitempty"`
-}
-
 // MeJsonEncoding defines model for MeJsonEncoding.
 type MeJsonEncoding struct {
 	// AvatarUrl The URL of their uploaded picture, or else the one from their sign-in account; null when neither exists.
@@ -12559,50 +12772,14 @@ type NoticeCategoryPreferenceJsonEncoding struct {
 	// Category What a notice is about: `billing`, `legal`, `security`, `account`, `integrations` or `product`. Billing, legal and security notices cannot be muted.
 	Category NoticeCategory `json:"category"`
 
-	// IsEmailEnabled Whether the category's notices are emailed to the person. On by default.
+	// IsEmailEnabled The person's choice to have the category's notices emailed. On by default. It is kept while the `email` channel is off, when nothing but mandatory notices is emailed.
 	IsEmailEnabled bool `json:"isEmailEnabled"`
 
-	// IsInboxEnabled Whether the category's notices reach the person's inbox. On by default.
+	// IsInboxEnabled Whether the category's notices reach the person's inbox in each of the organization's projects. On by default.
 	IsInboxEnabled bool `json:"isInboxEnabled"`
 
 	// IsMandatory Whether the category cannot be muted, as for billing, legal and security; both channels are then always on.
 	IsMandatory bool `json:"isMandatory"`
-}
-
-// NoticeJsonEncoding defines model for NoticeJsonEncoding.
-type NoticeJsonEncoding struct {
-	// ArchivedAt When the person archived the notice; null while it is in the inbox.
-	ArchivedAt *string `json:"archivedAt"`
-
-	// Body The notice's text, as plain text in the person's notice language.
-	Body string `json:"body"`
-
-	// Category What a notice is about: `billing`, `legal`, `security`, `account`, `integrations` or `product`. Billing, legal and security notices cannot be muted.
-	Category NoticeCategory `json:"category"`
-
-	// CreatedAt When the notice was sent, as an ISO 8601 timestamp.
-	CreatedAt string `json:"createdAt"`
-
-	// Id The notice's id, `notice_...`.
-	Id string `json:"id"`
-
-	// IsUrgent Whether the notice needs action now; the dashboard shows it as a banner until it is resolved or archived.
-	IsUrgent bool `json:"isUrgent"`
-
-	// OrganizationId The organization that sent the notice, `org_...`.
-	OrganizationId string `json:"organizationId"`
-
-	// ReadAt When the person read the notice; null while it is unread.
-	ReadAt *string `json:"readAt"`
-
-	// ResolvedAt When what the notice reported stopped holding, such as a raised spend cap; null while it still holds.
-	ResolvedAt *string `json:"resolvedAt"`
-
-	// Title The notice's title, in the person's notice language.
-	Title string `json:"title"`
-
-	// Type What happened, as `category.event`.
-	Type string `json:"type"`
 }
 
 // NoticeLocale The language notices are written in: `en` (English) or `cs` (Czech).
@@ -12613,6 +12790,12 @@ type NoticePreferencesJsonEncoding struct {
 	// Categories The channels of every category, one entry each.
 	Categories []NoticeCategoryPreferenceJsonEncoding `json:"categories"`
 
+	// Channels Whether each channel is on in the organization. Off, nothing reaches the person on it but billing, legal and security notices. On by default.
+	Channels []NotificationChannelPreferenceJsonEncoding `json:"channels"`
+
+	// Events The person's own events, one entry each, with their channels.
+	Events []NotificationEventPreferenceJsonEncoding `json:"events"`
+
 	// Locale The language notices are written in: `en` (English) or `cs` (Czech).
 	Locale NoticeLocale `json:"locale"`
 
@@ -12620,19 +12803,28 @@ type NoticePreferencesJsonEncoding struct {
 	OrganizationId string `json:"organizationId"`
 }
 
-// NoticeSelectionBodyJsonEncoding defines model for NoticeSelectionBodyJsonEncoding.
-type NoticeSelectionBodyJsonEncoding struct {
-	// NoticeIds Ids of the person's notices, `notice_...`, up to 200.
-	NoticeIds Arrays4 `json:"noticeIds"`
+// NotificationChannel `email`, or `desktop`: a system notification from the Voidhash desktop app or an open browser tab, shown while the person is in another tab or app.
+type NotificationChannel string
+
+// NotificationChannelPreferenceJsonEncoding defines model for NotificationChannelPreferenceJsonEncoding.
+type NotificationChannelPreferenceJsonEncoding struct {
+	// Channel `email`, or `desktop`: a system notification from the Voidhash desktop app or an open browser tab, shown while the person is in another tab or app.
+	Channel NotificationChannel `json:"channel"`
+
+	// IsEnabled Whether it is on: for a whole channel, the switch; for an event's channel, the person's choice, kept while the whole channel is off.
+	IsEnabled bool `json:"isEnabled"`
 }
 
-// NoticeUnreadCountJsonEncoding defines model for NoticeUnreadCountJsonEncoding.
-type NoticeUnreadCountJsonEncoding struct {
-	// Count How many notices in the person's inbox are unread.
-	Count int `json:"count"`
+// NotificationEvent Something that happens to the person: `agent_asks` (an agent needs their answer or approval), `chat_finished` (a chat they started finishes), `mentioned` (someone mentions them on a comment or board task), `run_stopped` (an agent's run they started stopped before finishing, such as when the team's credits ran out; it always reaches their inbox too).
+type NotificationEvent string
 
-	// OrganizationId The organization counted, `org_...`.
-	OrganizationId string `json:"organizationId"`
+// NotificationEventPreferenceJsonEncoding defines model for NotificationEventPreferenceJsonEncoding.
+type NotificationEventPreferenceJsonEncoding struct {
+	// Channels The channels the event is sent on, each with the person's choice, which is kept while that channel is off as a whole; a channel left out is not offered for the event.
+	Channels []NotificationChannelPreferenceJsonEncoding `json:"channels"`
+
+	// Event Something that happens to the person: `agent_asks` (an agent needs their answer or approval), `chat_finished` (a chat they started finishes), `mentioned` (someone mentions them on a comment or board task), `run_stopped` (an agent's run they started stopped before finishing, such as when the team's credits ran out; it always reaches their inbox too).
+	Event NotificationEvent `json:"event"`
 }
 
 // Objects1 defines model for Objects_1.
@@ -16263,6 +16455,15 @@ type SessionProjectJsonEncoding struct {
 	Slug string `json:"slug"`
 }
 
+// SetAgentProjectFileContentBodyJsonEncoding defines model for SetAgentProjectFileContentBodyJsonEncoding.
+type SetAgentProjectFileContentBodyJsonEncoding struct {
+	// ExpectedRevision The revision you read. When the file has moved on since, nothing is written (`conflict`, `agent_project_file_conflict`).
+	ExpectedRevision *int `json:"expectedRevision"`
+
+	// Text The file's text, UTF-8, at most 1 MB. A file with text is Markdown (`.md`), JSON (`.json`), CSV (`.csv`) or plain text, by its name.
+	Text string `json:"text"`
+}
+
 // SetPaywallEnvironmentBodyJsonEncoding defines model for SetPaywallEnvironmentBodyJsonEncoding.
 type SetPaywallEnvironmentBodyJsonEncoding struct {
 	// BuildId The ready build to deploy there, `pw_build_...`.
@@ -16603,6 +16804,15 @@ type UpdateAdSettingsBodyJsonEncoding struct {
 	WebToAppLandingPrefixes *[]string `json:"webToAppLandingPrefixes"`
 }
 
+// UpdateAgentProjectFileBodyJsonEncoding defines model for UpdateAgentProjectFileBodyJsonEncoding.
+type UpdateAgentProjectFileBodyJsonEncoding struct {
+	// Name Its name, 1 to 255 characters without "/", unique in its folder ignoring case.
+	Name *string `json:"name"`
+
+	// ParentId Moves it to this folder of its space; null moves it to the top.
+	ParentId *string `json:"parentId"`
+}
+
 // UpdateAnalyticsAlertBodyJsonEncoding defines model for UpdateAnalyticsAlertBodyJsonEncoding.
 type UpdateAnalyticsAlertBodyJsonEncoding struct {
 	// Currency The currency the alert's `threshold` is in, for a money metric only; send `threshold` with it, which is read in it. Omitted, the alert keeps its own, or takes the organization's reporting currency when its metric becomes money.
@@ -16813,6 +17023,12 @@ type UpdateMetaMeasurementSettingsBodyJsonEncoding struct {
 type UpdateNoticePreferencesBodyJsonEncoding struct {
 	// Categories The categories whose channels change in this organization; categories left out keep theirs.
 	Categories *[]NoticeCategoryPreferenceChangeJsonEncoding `json:"categories"`
+
+	// Channels The channels to switch on or off in this organization; others keep theirs.
+	Channels *[]NotificationChannelPreferenceJsonEncoding `json:"channels"`
+
+	// Events The events whose channels change in this organization; events and channels left out keep theirs.
+	Events *[]NotificationEventPreferenceJsonEncoding `json:"events"`
 
 	// Locale The language notices are written in: `en` (English) or `cs` (Czech).
 	Locale *NoticeLocale `json:"locale,omitempty"`
@@ -17439,21 +17655,6 @@ type OrganizationMembersListParams struct {
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
-// NoticesListParams defines parameters for NoticesList.
-type NoticesListParams struct {
-	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
-	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
-
-	// Limit How many items to return, from 1 to 100. Defaults to 50.
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
-
-	// IsArchived `true` lists the archive instead of the inbox. Defaults to `false`.
-	IsArchived *NoticesListParamsIsArchived `form:"isArchived,omitempty" json:"isArchived,omitempty"`
-}
-
-// NoticesListParamsIsArchived defines parameters for NoticesList.
-type NoticesListParamsIsArchived string
-
 // ProjectsListParams defines parameters for ProjectsList.
 type ProjectsListParams struct {
 	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
@@ -17587,6 +17788,46 @@ type AdsGetCreativePreviewParams struct {
 	// Media Which of the creative's images and videos, counted from 0 in the order the creatives report lists its `media`. Defaults to 0.
 	Media *int `form:"media,omitempty" json:"media,omitempty"`
 }
+
+// AgentProjectFilesListParams defines parameters for AgentProjectFilesList.
+type AgentProjectFilesListParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// AgentProjectId The agent project whose files to list, `ap_...`.
+	AgentProjectId string                 `form:"agentProjectId" json:"agentProjectId"`
+	Space          *AgentProjectFileSpace `form:"space,omitempty" json:"space,omitempty"`
+
+	// ParentId The folder to list; the top of the space without it.
+	ParentId *string `form:"parentId,omitempty" json:"parentId,omitempty"`
+
+	// IsArchived `true` lists the space's trash instead. Defaults to `false`.
+	IsArchived *AgentProjectFilesListParamsIsArchived `form:"isArchived,omitempty" json:"isArchived,omitempty"`
+}
+
+// AgentProjectFilesListParamsIsArchived defines parameters for AgentProjectFilesList.
+type AgentProjectFilesListParamsIsArchived string
+
+// AgentProjectsListParams defines parameters for AgentProjectsList.
+type AgentProjectsListParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Key Only the agent project with this key.
+	Key *string `form:"key,omitempty" json:"key,omitempty"`
+
+	// IsArchived `true` lists the archived agent projects instead. Defaults to `false`.
+	IsArchived *AgentProjectsListParamsIsArchived `form:"isArchived,omitempty" json:"isArchived,omitempty"`
+}
+
+// AgentProjectsListParamsIsArchived defines parameters for AgentProjectsList.
+type AgentProjectsListParamsIsArchived string
 
 // AnalyticsAlertsListParams defines parameters for AnalyticsAlertsList.
 type AnalyticsAlertsListParams struct {
@@ -18004,6 +18245,7 @@ type InboxListParams struct {
 	Limit      *int                       `form:"limit,omitempty" json:"limit,omitempty"`
 	IsUnread   *InboxListParamsIsUnread   `form:"isUnread,omitempty" json:"isUnread,omitempty"`
 	IsArchived *InboxListParamsIsArchived `form:"isArchived,omitempty" json:"isArchived,omitempty"`
+	IsNotice   *InboxListParamsIsNotice   `form:"isNotice,omitempty" json:"isNotice,omitempty"`
 }
 
 // InboxListParamsIsUnread defines parameters for InboxList.
@@ -18011,6 +18253,9 @@ type InboxListParamsIsUnread string
 
 // InboxListParamsIsArchived defines parameters for InboxList.
 type InboxListParamsIsArchived string
+
+// InboxListParamsIsNotice defines parameters for InboxList.
+type InboxListParamsIsNotice string
 
 // ParticipantsListParams defines parameters for ParticipantsList.
 type ParticipantsListParams struct {
@@ -19534,15 +19779,6 @@ type OrganizationMembersUpdateJSONRequestBody = UpdateOrganizationMemberBodyJson
 // NoticesUpdatePreferencesJSONRequestBody defines body for NoticesUpdatePreferences for application/json ContentType.
 type NoticesUpdatePreferencesJSONRequestBody = UpdateNoticePreferencesBodyJsonEncoding
 
-// NoticesArchiveJSONRequestBody defines body for NoticesArchive for application/json ContentType.
-type NoticesArchiveJSONRequestBody = NoticeSelectionBodyJsonEncoding
-
-// NoticesMarkReadJSONRequestBody defines body for NoticesMarkRead for application/json ContentType.
-type NoticesMarkReadJSONRequestBody = MarkNoticesReadBodyJsonEncoding
-
-// NoticesUnarchiveJSONRequestBody defines body for NoticesUnarchive for application/json ContentType.
-type NoticesUnarchiveJSONRequestBody = NoticeSelectionBodyJsonEncoding
-
 // ProjectsCreateJSONRequestBody defines body for ProjectsCreate for application/json ContentType.
 type ProjectsCreateJSONRequestBody = CreateProjectBodyJsonEncoding
 
@@ -19611,6 +19847,15 @@ type AdsReportPerformanceJSONRequestBody = AdsPerformanceReportBodyJsonEncoding
 
 // AdsUpdateSettingsJSONRequestBody defines body for AdsUpdateSettings for application/json ContentType.
 type AdsUpdateSettingsJSONRequestBody = UpdateAdSettingsBodyJsonEncoding
+
+// AgentProjectFilesCreateJSONRequestBody defines body for AgentProjectFilesCreate for application/json ContentType.
+type AgentProjectFilesCreateJSONRequestBody = CreateAgentProjectFileBodyJsonEncoding
+
+// AgentProjectFilesUpdateJSONRequestBody defines body for AgentProjectFilesUpdate for application/json ContentType.
+type AgentProjectFilesUpdateJSONRequestBody = UpdateAgentProjectFileBodyJsonEncoding
+
+// AgentProjectFilesSetContentJSONRequestBody defines body for AgentProjectFilesSetContent for application/json ContentType.
+type AgentProjectFilesSetContentJSONRequestBody = SetAgentProjectFileContentBodyJsonEncoding
 
 // AnalyticsAlertsCreateJSONRequestBody defines body for AnalyticsAlertsCreate for application/json ContentType.
 type AnalyticsAlertsCreateJSONRequestBody = CreateAnalyticsAlertBodyJsonEncoding
@@ -24919,27 +25164,6 @@ type ClientInterface interface {
 
 	NoticesUpdatePreferences(ctx context.Context, organizationId string, body NoticesUpdatePreferencesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// NoticesList request
-	NoticesList(ctx context.Context, organizationId string, params *NoticesListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// NoticesArchiveWithBody request with any body
-	NoticesArchiveWithBody(ctx context.Context, organizationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	NoticesArchive(ctx context.Context, organizationId string, body NoticesArchiveJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// NoticesMarkReadWithBody request with any body
-	NoticesMarkReadWithBody(ctx context.Context, organizationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	NoticesMarkRead(ctx context.Context, organizationId string, body NoticesMarkReadJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// NoticesUnarchiveWithBody request with any body
-	NoticesUnarchiveWithBody(ctx context.Context, organizationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	NoticesUnarchive(ctx context.Context, organizationId string, body NoticesUnarchiveJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// NoticesGetUnreadCount request
-	NoticesGetUnreadCount(ctx context.Context, organizationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
 	// ProjectsList request
 	ProjectsList(ctx context.Context, organizationId string, params *ProjectsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -25138,6 +25362,45 @@ type ClientInterface interface {
 	AdsUpdateSettingsWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	AdsUpdateSettings(ctx context.Context, projectId string, body AdsUpdateSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AgentProjectFilesList request
+	AgentProjectFilesList(ctx context.Context, projectId string, params *AgentProjectFilesListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AgentProjectFilesCreateWithBody request with any body
+	AgentProjectFilesCreateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AgentProjectFilesCreate(ctx context.Context, projectId string, body AgentProjectFilesCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AgentProjectFilesDelete request
+	AgentProjectFilesDelete(ctx context.Context, projectId string, fileId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AgentProjectFilesGet request
+	AgentProjectFilesGet(ctx context.Context, projectId string, fileId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AgentProjectFilesUpdateWithBody request with any body
+	AgentProjectFilesUpdateWithBody(ctx context.Context, projectId string, fileId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AgentProjectFilesUpdate(ctx context.Context, projectId string, fileId string, body AgentProjectFilesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AgentProjectFilesArchive request
+	AgentProjectFilesArchive(ctx context.Context, projectId string, fileId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AgentProjectFilesGetContent request
+	AgentProjectFilesGetContent(ctx context.Context, projectId string, fileId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AgentProjectFilesSetContentWithBody request with any body
+	AgentProjectFilesSetContentWithBody(ctx context.Context, projectId string, fileId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AgentProjectFilesSetContent(ctx context.Context, projectId string, fileId string, body AgentProjectFilesSetContentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AgentProjectFilesUnarchive request
+	AgentProjectFilesUnarchive(ctx context.Context, projectId string, fileId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AgentProjectsList request
+	AgentProjectsList(ctx context.Context, projectId string, params *AgentProjectsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AgentProjectsGet request
+	AgentProjectsGet(ctx context.Context, projectId string, agentProjectId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// AnalyticsAlertsList request
 	AnalyticsAlertsList(ctx context.Context, projectId string, params *AnalyticsAlertsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -26774,102 +27037,6 @@ func (c *Client) NoticesUpdatePreferences(ctx context.Context, organizationId st
 	return c.Client.Do(req)
 }
 
-func (c *Client) NoticesList(ctx context.Context, organizationId string, params *NoticesListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewNoticesListRequest(c.Server, organizationId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) NoticesArchiveWithBody(ctx context.Context, organizationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewNoticesArchiveRequestWithBody(c.Server, organizationId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) NoticesArchive(ctx context.Context, organizationId string, body NoticesArchiveJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewNoticesArchiveRequest(c.Server, organizationId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) NoticesMarkReadWithBody(ctx context.Context, organizationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewNoticesMarkReadRequestWithBody(c.Server, organizationId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) NoticesMarkRead(ctx context.Context, organizationId string, body NoticesMarkReadJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewNoticesMarkReadRequest(c.Server, organizationId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) NoticesUnarchiveWithBody(ctx context.Context, organizationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewNoticesUnarchiveRequestWithBody(c.Server, organizationId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) NoticesUnarchive(ctx context.Context, organizationId string, body NoticesUnarchiveJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewNoticesUnarchiveRequest(c.Server, organizationId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) NoticesGetUnreadCount(ctx context.Context, organizationId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewNoticesGetUnreadCountRequest(c.Server, organizationId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
 func (c *Client) ProjectsList(ctx context.Context, organizationId string, params *ProjectsListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewProjectsListRequest(c.Server, organizationId, params)
 	if err != nil {
@@ -27748,6 +27915,174 @@ func (c *Client) AdsUpdateSettingsWithBody(ctx context.Context, projectId string
 
 func (c *Client) AdsUpdateSettings(ctx context.Context, projectId string, body AdsUpdateSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAdsUpdateSettingsRequest(c.Server, projectId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AgentProjectFilesList(ctx context.Context, projectId string, params *AgentProjectFilesListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAgentProjectFilesListRequest(c.Server, projectId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AgentProjectFilesCreateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAgentProjectFilesCreateRequestWithBody(c.Server, projectId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AgentProjectFilesCreate(ctx context.Context, projectId string, body AgentProjectFilesCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAgentProjectFilesCreateRequest(c.Server, projectId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AgentProjectFilesDelete(ctx context.Context, projectId string, fileId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAgentProjectFilesDeleteRequest(c.Server, projectId, fileId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AgentProjectFilesGet(ctx context.Context, projectId string, fileId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAgentProjectFilesGetRequest(c.Server, projectId, fileId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AgentProjectFilesUpdateWithBody(ctx context.Context, projectId string, fileId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAgentProjectFilesUpdateRequestWithBody(c.Server, projectId, fileId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AgentProjectFilesUpdate(ctx context.Context, projectId string, fileId string, body AgentProjectFilesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAgentProjectFilesUpdateRequest(c.Server, projectId, fileId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AgentProjectFilesArchive(ctx context.Context, projectId string, fileId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAgentProjectFilesArchiveRequest(c.Server, projectId, fileId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AgentProjectFilesGetContent(ctx context.Context, projectId string, fileId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAgentProjectFilesGetContentRequest(c.Server, projectId, fileId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AgentProjectFilesSetContentWithBody(ctx context.Context, projectId string, fileId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAgentProjectFilesSetContentRequestWithBody(c.Server, projectId, fileId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AgentProjectFilesSetContent(ctx context.Context, projectId string, fileId string, body AgentProjectFilesSetContentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAgentProjectFilesSetContentRequest(c.Server, projectId, fileId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AgentProjectFilesUnarchive(ctx context.Context, projectId string, fileId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAgentProjectFilesUnarchiveRequest(c.Server, projectId, fileId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AgentProjectsList(ctx context.Context, projectId string, params *AgentProjectsListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAgentProjectsListRequest(c.Server, projectId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AgentProjectsGet(ctx context.Context, projectId string, agentProjectId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAgentProjectsGetRequest(c.Server, projectId, agentProjectId)
 	if err != nil {
 		return nil, err
 	}
@@ -34230,269 +34565,6 @@ func NewNoticesUpdatePreferencesRequestWithBody(server string, organizationId st
 	return req, nil
 }
 
-// NewNoticesListRequest generates requests for NoticesList
-func NewNoticesListRequest(server string, organizationId string, params *NoticesListParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "organizationId", runtime.ParamLocationPath, organizationId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/organizations/%s/notices", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Cursor != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.IsArchived != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "isArchived", runtime.ParamLocationQuery, *params.IsArchived); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewNoticesArchiveRequest calls the generic NoticesArchive builder with application/json body
-func NewNoticesArchiveRequest(server string, organizationId string, body NoticesArchiveJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewNoticesArchiveRequestWithBody(server, organizationId, "application/json", bodyReader)
-}
-
-// NewNoticesArchiveRequestWithBody generates requests for NoticesArchive with any type of body
-func NewNoticesArchiveRequestWithBody(server string, organizationId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "organizationId", runtime.ParamLocationPath, organizationId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/organizations/%s/notices/archive", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewNoticesMarkReadRequest calls the generic NoticesMarkRead builder with application/json body
-func NewNoticesMarkReadRequest(server string, organizationId string, body NoticesMarkReadJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewNoticesMarkReadRequestWithBody(server, organizationId, "application/json", bodyReader)
-}
-
-// NewNoticesMarkReadRequestWithBody generates requests for NoticesMarkRead with any type of body
-func NewNoticesMarkReadRequestWithBody(server string, organizationId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "organizationId", runtime.ParamLocationPath, organizationId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/organizations/%s/notices/mark-read", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewNoticesUnarchiveRequest calls the generic NoticesUnarchive builder with application/json body
-func NewNoticesUnarchiveRequest(server string, organizationId string, body NoticesUnarchiveJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewNoticesUnarchiveRequestWithBody(server, organizationId, "application/json", bodyReader)
-}
-
-// NewNoticesUnarchiveRequestWithBody generates requests for NoticesUnarchive with any type of body
-func NewNoticesUnarchiveRequestWithBody(server string, organizationId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "organizationId", runtime.ParamLocationPath, organizationId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/organizations/%s/notices/unarchive", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewNoticesGetUnreadCountRequest generates requests for NoticesGetUnreadCount
-func NewNoticesGetUnreadCountRequest(server string, organizationId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "organizationId", runtime.ParamLocationPath, organizationId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/organizations/%s/notices/unread-count", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
 // NewProjectsListRequest generates requests for ProjectsList
 func NewProjectsListRequest(server string, organizationId string, params *ProjectsListParams) (*http.Request, error) {
 	var err error
@@ -37311,6 +37383,643 @@ func NewAdsUpdateSettingsRequestWithBody(server string, projectId string, conten
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAgentProjectFilesListRequest generates requests for AgentProjectFilesList
+func NewAgentProjectFilesListRequest(server string, projectId string, params *AgentProjectFilesListParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/agent-project-files", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if queryFrag, err := runtime.StyleParamWithLocation("form", true, "agentProjectId", runtime.ParamLocationQuery, params.AgentProjectId); err != nil {
+			return nil, err
+		} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+			return nil, err
+		} else {
+			for k, v := range parsed {
+				for _, v2 := range v {
+					queryValues.Add(k, v2)
+				}
+			}
+		}
+
+		if params.Space != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "space", runtime.ParamLocationQuery, *params.Space); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.ParentId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "parentId", runtime.ParamLocationQuery, *params.ParentId); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.IsArchived != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "isArchived", runtime.ParamLocationQuery, *params.IsArchived); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAgentProjectFilesCreateRequest calls the generic AgentProjectFilesCreate builder with application/json body
+func NewAgentProjectFilesCreateRequest(server string, projectId string, body AgentProjectFilesCreateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAgentProjectFilesCreateRequestWithBody(server, projectId, "application/json", bodyReader)
+}
+
+// NewAgentProjectFilesCreateRequestWithBody generates requests for AgentProjectFilesCreate with any type of body
+func NewAgentProjectFilesCreateRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/agent-project-files", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAgentProjectFilesDeleteRequest generates requests for AgentProjectFilesDelete
+func NewAgentProjectFilesDeleteRequest(server string, projectId string, fileId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "fileId", runtime.ParamLocationPath, fileId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/agent-project-files/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAgentProjectFilesGetRequest generates requests for AgentProjectFilesGet
+func NewAgentProjectFilesGetRequest(server string, projectId string, fileId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "fileId", runtime.ParamLocationPath, fileId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/agent-project-files/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAgentProjectFilesUpdateRequest calls the generic AgentProjectFilesUpdate builder with application/json body
+func NewAgentProjectFilesUpdateRequest(server string, projectId string, fileId string, body AgentProjectFilesUpdateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAgentProjectFilesUpdateRequestWithBody(server, projectId, fileId, "application/json", bodyReader)
+}
+
+// NewAgentProjectFilesUpdateRequestWithBody generates requests for AgentProjectFilesUpdate with any type of body
+func NewAgentProjectFilesUpdateRequestWithBody(server string, projectId string, fileId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "fileId", runtime.ParamLocationPath, fileId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/agent-project-files/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAgentProjectFilesArchiveRequest generates requests for AgentProjectFilesArchive
+func NewAgentProjectFilesArchiveRequest(server string, projectId string, fileId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "fileId", runtime.ParamLocationPath, fileId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/agent-project-files/%s/archive", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAgentProjectFilesGetContentRequest generates requests for AgentProjectFilesGetContent
+func NewAgentProjectFilesGetContentRequest(server string, projectId string, fileId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "fileId", runtime.ParamLocationPath, fileId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/agent-project-files/%s/content", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAgentProjectFilesSetContentRequest calls the generic AgentProjectFilesSetContent builder with application/json body
+func NewAgentProjectFilesSetContentRequest(server string, projectId string, fileId string, body AgentProjectFilesSetContentJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAgentProjectFilesSetContentRequestWithBody(server, projectId, fileId, "application/json", bodyReader)
+}
+
+// NewAgentProjectFilesSetContentRequestWithBody generates requests for AgentProjectFilesSetContent with any type of body
+func NewAgentProjectFilesSetContentRequestWithBody(server string, projectId string, fileId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "fileId", runtime.ParamLocationPath, fileId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/agent-project-files/%s/content", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PUT", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAgentProjectFilesUnarchiveRequest generates requests for AgentProjectFilesUnarchive
+func NewAgentProjectFilesUnarchiveRequest(server string, projectId string, fileId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "fileId", runtime.ParamLocationPath, fileId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/agent-project-files/%s/unarchive", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAgentProjectsListRequest generates requests for AgentProjectsList
+func NewAgentProjectsListRequest(server string, projectId string, params *AgentProjectsListParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/agent-projects", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Key != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "key", runtime.ParamLocationQuery, *params.Key); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.IsArchived != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "isArchived", runtime.ParamLocationQuery, *params.IsArchived); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAgentProjectsGetRequest generates requests for AgentProjectsGet
+func NewAgentProjectsGetRequest(server string, projectId string, agentProjectId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "agentProjectId", runtime.ParamLocationPath, agentProjectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/agent-projects/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -45772,6 +46481,22 @@ func NewInboxListRequest(server string, projectId string, params *InboxListParam
 		if params.IsArchived != nil {
 
 			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "isArchived", runtime.ParamLocationQuery, *params.IsArchived); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.IsNotice != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "isNotice", runtime.ParamLocationQuery, *params.IsNotice); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
@@ -58086,27 +58811,6 @@ type ClientWithResponsesInterface interface {
 
 	NoticesUpdatePreferencesWithResponse(ctx context.Context, organizationId string, body NoticesUpdatePreferencesJSONRequestBody, reqEditors ...RequestEditorFn) (*NoticesUpdatePreferencesResponse, error)
 
-	// NoticesListWithResponse request
-	NoticesListWithResponse(ctx context.Context, organizationId string, params *NoticesListParams, reqEditors ...RequestEditorFn) (*NoticesListResponse, error)
-
-	// NoticesArchiveWithBodyWithResponse request with any body
-	NoticesArchiveWithBodyWithResponse(ctx context.Context, organizationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*NoticesArchiveResponse, error)
-
-	NoticesArchiveWithResponse(ctx context.Context, organizationId string, body NoticesArchiveJSONRequestBody, reqEditors ...RequestEditorFn) (*NoticesArchiveResponse, error)
-
-	// NoticesMarkReadWithBodyWithResponse request with any body
-	NoticesMarkReadWithBodyWithResponse(ctx context.Context, organizationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*NoticesMarkReadResponse, error)
-
-	NoticesMarkReadWithResponse(ctx context.Context, organizationId string, body NoticesMarkReadJSONRequestBody, reqEditors ...RequestEditorFn) (*NoticesMarkReadResponse, error)
-
-	// NoticesUnarchiveWithBodyWithResponse request with any body
-	NoticesUnarchiveWithBodyWithResponse(ctx context.Context, organizationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*NoticesUnarchiveResponse, error)
-
-	NoticesUnarchiveWithResponse(ctx context.Context, organizationId string, body NoticesUnarchiveJSONRequestBody, reqEditors ...RequestEditorFn) (*NoticesUnarchiveResponse, error)
-
-	// NoticesGetUnreadCountWithResponse request
-	NoticesGetUnreadCountWithResponse(ctx context.Context, organizationId string, reqEditors ...RequestEditorFn) (*NoticesGetUnreadCountResponse, error)
-
 	// ProjectsListWithResponse request
 	ProjectsListWithResponse(ctx context.Context, organizationId string, params *ProjectsListParams, reqEditors ...RequestEditorFn) (*ProjectsListResponse, error)
 
@@ -58305,6 +59009,45 @@ type ClientWithResponsesInterface interface {
 	AdsUpdateSettingsWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdsUpdateSettingsResponse, error)
 
 	AdsUpdateSettingsWithResponse(ctx context.Context, projectId string, body AdsUpdateSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*AdsUpdateSettingsResponse, error)
+
+	// AgentProjectFilesListWithResponse request
+	AgentProjectFilesListWithResponse(ctx context.Context, projectId string, params *AgentProjectFilesListParams, reqEditors ...RequestEditorFn) (*AgentProjectFilesListResponse, error)
+
+	// AgentProjectFilesCreateWithBodyWithResponse request with any body
+	AgentProjectFilesCreateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AgentProjectFilesCreateResponse, error)
+
+	AgentProjectFilesCreateWithResponse(ctx context.Context, projectId string, body AgentProjectFilesCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*AgentProjectFilesCreateResponse, error)
+
+	// AgentProjectFilesDeleteWithResponse request
+	AgentProjectFilesDeleteWithResponse(ctx context.Context, projectId string, fileId string, reqEditors ...RequestEditorFn) (*AgentProjectFilesDeleteResponse, error)
+
+	// AgentProjectFilesGetWithResponse request
+	AgentProjectFilesGetWithResponse(ctx context.Context, projectId string, fileId string, reqEditors ...RequestEditorFn) (*AgentProjectFilesGetResponse, error)
+
+	// AgentProjectFilesUpdateWithBodyWithResponse request with any body
+	AgentProjectFilesUpdateWithBodyWithResponse(ctx context.Context, projectId string, fileId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AgentProjectFilesUpdateResponse, error)
+
+	AgentProjectFilesUpdateWithResponse(ctx context.Context, projectId string, fileId string, body AgentProjectFilesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*AgentProjectFilesUpdateResponse, error)
+
+	// AgentProjectFilesArchiveWithResponse request
+	AgentProjectFilesArchiveWithResponse(ctx context.Context, projectId string, fileId string, reqEditors ...RequestEditorFn) (*AgentProjectFilesArchiveResponse, error)
+
+	// AgentProjectFilesGetContentWithResponse request
+	AgentProjectFilesGetContentWithResponse(ctx context.Context, projectId string, fileId string, reqEditors ...RequestEditorFn) (*AgentProjectFilesGetContentResponse, error)
+
+	// AgentProjectFilesSetContentWithBodyWithResponse request with any body
+	AgentProjectFilesSetContentWithBodyWithResponse(ctx context.Context, projectId string, fileId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AgentProjectFilesSetContentResponse, error)
+
+	AgentProjectFilesSetContentWithResponse(ctx context.Context, projectId string, fileId string, body AgentProjectFilesSetContentJSONRequestBody, reqEditors ...RequestEditorFn) (*AgentProjectFilesSetContentResponse, error)
+
+	// AgentProjectFilesUnarchiveWithResponse request
+	AgentProjectFilesUnarchiveWithResponse(ctx context.Context, projectId string, fileId string, reqEditors ...RequestEditorFn) (*AgentProjectFilesUnarchiveResponse, error)
+
+	// AgentProjectsListWithResponse request
+	AgentProjectsListWithResponse(ctx context.Context, projectId string, params *AgentProjectsListParams, reqEditors ...RequestEditorFn) (*AgentProjectsListResponse, error)
+
+	// AgentProjectsGetWithResponse request
+	AgentProjectsGetWithResponse(ctx context.Context, projectId string, agentProjectId string, reqEditors ...RequestEditorFn) (*AgentProjectsGetResponse, error)
 
 	// AnalyticsAlertsListWithResponse request
 	AnalyticsAlertsListWithResponse(ctx context.Context, projectId string, params *AnalyticsAlertsListParams, reqEditors ...RequestEditorFn) (*AnalyticsAlertsListResponse, error)
@@ -60231,147 +60974,6 @@ func (r NoticesUpdatePreferencesResponse) StatusCode() int {
 	return 0
 }
 
-type NoticesListResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *struct {
-		// Data The items on this page, in list order.
-		Data []NoticeJsonEncoding `json:"data"`
-
-		// PageInfo Where this page ends.
-		PageInfo PageInfo `json:"pageInfo"`
-	}
-	JSON400 *InvalidRequestErrorJsonEncoding
-	JSON401 *UnauthenticatedErrorJsonEncoding
-	JSON403 *PermissionDeniedErrorJsonEncoding
-	JSON404 *NotFoundErrorJsonEncoding
-	JSON500 *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r NoticesListResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r NoticesListResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type NoticesArchiveResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *NoticeUnreadCountJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r NoticesArchiveResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r NoticesArchiveResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type NoticesMarkReadResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *NoticeUnreadCountJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r NoticesMarkReadResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r NoticesMarkReadResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type NoticesUnarchiveResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *NoticeUnreadCountJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r NoticesUnarchiveResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r NoticesUnarchiveResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type NoticesGetUnreadCountResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *NoticeUnreadCountJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r NoticesGetUnreadCountResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r NoticesGetUnreadCountResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
 type ProjectsListResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -61816,6 +62418,320 @@ func (r AdsUpdateSettingsResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r AdsUpdateSettingsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AgentProjectFilesListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []AgentProjectFileJsonEncoding `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AgentProjectFilesListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AgentProjectFilesListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AgentProjectFilesCreateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *AgentProjectFileJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AgentProjectFilesCreateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AgentProjectFilesCreateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AgentProjectFilesDeleteResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AgentProjectFilesDeleteResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AgentProjectFilesDeleteResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AgentProjectFilesGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AgentProjectFileWithPathJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AgentProjectFilesGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AgentProjectFilesGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AgentProjectFilesUpdateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AgentProjectFileJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AgentProjectFilesUpdateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AgentProjectFilesUpdateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AgentProjectFilesArchiveResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AgentProjectFileJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AgentProjectFilesArchiveResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AgentProjectFilesArchiveResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AgentProjectFilesGetContentResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AgentProjectFileContentJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AgentProjectFilesGetContentResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AgentProjectFilesGetContentResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AgentProjectFilesSetContentResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AgentProjectFileJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AgentProjectFilesSetContentResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AgentProjectFilesSetContentResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AgentProjectFilesUnarchiveResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AgentProjectFileJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AgentProjectFilesUnarchiveResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AgentProjectFilesUnarchiveResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AgentProjectsListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []AgentProjectJsonEncoding `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AgentProjectsListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AgentProjectsListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AgentProjectsGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AgentProjectJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AgentProjectsGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AgentProjectsGetResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -71329,75 +72245,6 @@ func (c *ClientWithResponses) NoticesUpdatePreferencesWithResponse(ctx context.C
 	return ParseNoticesUpdatePreferencesResponse(rsp)
 }
 
-// NoticesListWithResponse request returning *NoticesListResponse
-func (c *ClientWithResponses) NoticesListWithResponse(ctx context.Context, organizationId string, params *NoticesListParams, reqEditors ...RequestEditorFn) (*NoticesListResponse, error) {
-	rsp, err := c.NoticesList(ctx, organizationId, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseNoticesListResponse(rsp)
-}
-
-// NoticesArchiveWithBodyWithResponse request with arbitrary body returning *NoticesArchiveResponse
-func (c *ClientWithResponses) NoticesArchiveWithBodyWithResponse(ctx context.Context, organizationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*NoticesArchiveResponse, error) {
-	rsp, err := c.NoticesArchiveWithBody(ctx, organizationId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseNoticesArchiveResponse(rsp)
-}
-
-func (c *ClientWithResponses) NoticesArchiveWithResponse(ctx context.Context, organizationId string, body NoticesArchiveJSONRequestBody, reqEditors ...RequestEditorFn) (*NoticesArchiveResponse, error) {
-	rsp, err := c.NoticesArchive(ctx, organizationId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseNoticesArchiveResponse(rsp)
-}
-
-// NoticesMarkReadWithBodyWithResponse request with arbitrary body returning *NoticesMarkReadResponse
-func (c *ClientWithResponses) NoticesMarkReadWithBodyWithResponse(ctx context.Context, organizationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*NoticesMarkReadResponse, error) {
-	rsp, err := c.NoticesMarkReadWithBody(ctx, organizationId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseNoticesMarkReadResponse(rsp)
-}
-
-func (c *ClientWithResponses) NoticesMarkReadWithResponse(ctx context.Context, organizationId string, body NoticesMarkReadJSONRequestBody, reqEditors ...RequestEditorFn) (*NoticesMarkReadResponse, error) {
-	rsp, err := c.NoticesMarkRead(ctx, organizationId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseNoticesMarkReadResponse(rsp)
-}
-
-// NoticesUnarchiveWithBodyWithResponse request with arbitrary body returning *NoticesUnarchiveResponse
-func (c *ClientWithResponses) NoticesUnarchiveWithBodyWithResponse(ctx context.Context, organizationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*NoticesUnarchiveResponse, error) {
-	rsp, err := c.NoticesUnarchiveWithBody(ctx, organizationId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseNoticesUnarchiveResponse(rsp)
-}
-
-func (c *ClientWithResponses) NoticesUnarchiveWithResponse(ctx context.Context, organizationId string, body NoticesUnarchiveJSONRequestBody, reqEditors ...RequestEditorFn) (*NoticesUnarchiveResponse, error) {
-	rsp, err := c.NoticesUnarchive(ctx, organizationId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseNoticesUnarchiveResponse(rsp)
-}
-
-// NoticesGetUnreadCountWithResponse request returning *NoticesGetUnreadCountResponse
-func (c *ClientWithResponses) NoticesGetUnreadCountWithResponse(ctx context.Context, organizationId string, reqEditors ...RequestEditorFn) (*NoticesGetUnreadCountResponse, error) {
-	rsp, err := c.NoticesGetUnreadCount(ctx, organizationId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseNoticesGetUnreadCountResponse(rsp)
-}
-
 // ProjectsListWithResponse request returning *ProjectsListResponse
 func (c *ClientWithResponses) ProjectsListWithResponse(ctx context.Context, organizationId string, params *ProjectsListParams, reqEditors ...RequestEditorFn) (*ProjectsListResponse, error) {
 	rsp, err := c.ProjectsList(ctx, organizationId, params, reqEditors...)
@@ -72039,6 +72886,129 @@ func (c *ClientWithResponses) AdsUpdateSettingsWithResponse(ctx context.Context,
 		return nil, err
 	}
 	return ParseAdsUpdateSettingsResponse(rsp)
+}
+
+// AgentProjectFilesListWithResponse request returning *AgentProjectFilesListResponse
+func (c *ClientWithResponses) AgentProjectFilesListWithResponse(ctx context.Context, projectId string, params *AgentProjectFilesListParams, reqEditors ...RequestEditorFn) (*AgentProjectFilesListResponse, error) {
+	rsp, err := c.AgentProjectFilesList(ctx, projectId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAgentProjectFilesListResponse(rsp)
+}
+
+// AgentProjectFilesCreateWithBodyWithResponse request with arbitrary body returning *AgentProjectFilesCreateResponse
+func (c *ClientWithResponses) AgentProjectFilesCreateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AgentProjectFilesCreateResponse, error) {
+	rsp, err := c.AgentProjectFilesCreateWithBody(ctx, projectId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAgentProjectFilesCreateResponse(rsp)
+}
+
+func (c *ClientWithResponses) AgentProjectFilesCreateWithResponse(ctx context.Context, projectId string, body AgentProjectFilesCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*AgentProjectFilesCreateResponse, error) {
+	rsp, err := c.AgentProjectFilesCreate(ctx, projectId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAgentProjectFilesCreateResponse(rsp)
+}
+
+// AgentProjectFilesDeleteWithResponse request returning *AgentProjectFilesDeleteResponse
+func (c *ClientWithResponses) AgentProjectFilesDeleteWithResponse(ctx context.Context, projectId string, fileId string, reqEditors ...RequestEditorFn) (*AgentProjectFilesDeleteResponse, error) {
+	rsp, err := c.AgentProjectFilesDelete(ctx, projectId, fileId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAgentProjectFilesDeleteResponse(rsp)
+}
+
+// AgentProjectFilesGetWithResponse request returning *AgentProjectFilesGetResponse
+func (c *ClientWithResponses) AgentProjectFilesGetWithResponse(ctx context.Context, projectId string, fileId string, reqEditors ...RequestEditorFn) (*AgentProjectFilesGetResponse, error) {
+	rsp, err := c.AgentProjectFilesGet(ctx, projectId, fileId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAgentProjectFilesGetResponse(rsp)
+}
+
+// AgentProjectFilesUpdateWithBodyWithResponse request with arbitrary body returning *AgentProjectFilesUpdateResponse
+func (c *ClientWithResponses) AgentProjectFilesUpdateWithBodyWithResponse(ctx context.Context, projectId string, fileId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AgentProjectFilesUpdateResponse, error) {
+	rsp, err := c.AgentProjectFilesUpdateWithBody(ctx, projectId, fileId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAgentProjectFilesUpdateResponse(rsp)
+}
+
+func (c *ClientWithResponses) AgentProjectFilesUpdateWithResponse(ctx context.Context, projectId string, fileId string, body AgentProjectFilesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*AgentProjectFilesUpdateResponse, error) {
+	rsp, err := c.AgentProjectFilesUpdate(ctx, projectId, fileId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAgentProjectFilesUpdateResponse(rsp)
+}
+
+// AgentProjectFilesArchiveWithResponse request returning *AgentProjectFilesArchiveResponse
+func (c *ClientWithResponses) AgentProjectFilesArchiveWithResponse(ctx context.Context, projectId string, fileId string, reqEditors ...RequestEditorFn) (*AgentProjectFilesArchiveResponse, error) {
+	rsp, err := c.AgentProjectFilesArchive(ctx, projectId, fileId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAgentProjectFilesArchiveResponse(rsp)
+}
+
+// AgentProjectFilesGetContentWithResponse request returning *AgentProjectFilesGetContentResponse
+func (c *ClientWithResponses) AgentProjectFilesGetContentWithResponse(ctx context.Context, projectId string, fileId string, reqEditors ...RequestEditorFn) (*AgentProjectFilesGetContentResponse, error) {
+	rsp, err := c.AgentProjectFilesGetContent(ctx, projectId, fileId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAgentProjectFilesGetContentResponse(rsp)
+}
+
+// AgentProjectFilesSetContentWithBodyWithResponse request with arbitrary body returning *AgentProjectFilesSetContentResponse
+func (c *ClientWithResponses) AgentProjectFilesSetContentWithBodyWithResponse(ctx context.Context, projectId string, fileId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AgentProjectFilesSetContentResponse, error) {
+	rsp, err := c.AgentProjectFilesSetContentWithBody(ctx, projectId, fileId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAgentProjectFilesSetContentResponse(rsp)
+}
+
+func (c *ClientWithResponses) AgentProjectFilesSetContentWithResponse(ctx context.Context, projectId string, fileId string, body AgentProjectFilesSetContentJSONRequestBody, reqEditors ...RequestEditorFn) (*AgentProjectFilesSetContentResponse, error) {
+	rsp, err := c.AgentProjectFilesSetContent(ctx, projectId, fileId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAgentProjectFilesSetContentResponse(rsp)
+}
+
+// AgentProjectFilesUnarchiveWithResponse request returning *AgentProjectFilesUnarchiveResponse
+func (c *ClientWithResponses) AgentProjectFilesUnarchiveWithResponse(ctx context.Context, projectId string, fileId string, reqEditors ...RequestEditorFn) (*AgentProjectFilesUnarchiveResponse, error) {
+	rsp, err := c.AgentProjectFilesUnarchive(ctx, projectId, fileId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAgentProjectFilesUnarchiveResponse(rsp)
+}
+
+// AgentProjectsListWithResponse request returning *AgentProjectsListResponse
+func (c *ClientWithResponses) AgentProjectsListWithResponse(ctx context.Context, projectId string, params *AgentProjectsListParams, reqEditors ...RequestEditorFn) (*AgentProjectsListResponse, error) {
+	rsp, err := c.AgentProjectsList(ctx, projectId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAgentProjectsListResponse(rsp)
+}
+
+// AgentProjectsGetWithResponse request returning *AgentProjectsGetResponse
+func (c *ClientWithResponses) AgentProjectsGetWithResponse(ctx context.Context, projectId string, agentProjectId string, reqEditors ...RequestEditorFn) (*AgentProjectsGetResponse, error) {
+	rsp, err := c.AgentProjectsGet(ctx, projectId, agentProjectId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAgentProjectsGetResponse(rsp)
 }
 
 // AnalyticsAlertsListWithResponse request returning *AnalyticsAlertsListResponse
@@ -77477,317 +78447,6 @@ func ParseNoticesUpdatePreferencesResponse(rsp *http.Response) (*NoticesUpdatePr
 	return response, nil
 }
 
-// ParseNoticesListResponse parses an HTTP response from a NoticesListWithResponse call
-func ParseNoticesListResponse(rsp *http.Response) (*NoticesListResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &NoticesListResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest struct {
-			// Data The items on this page, in list order.
-			Data []NoticeJsonEncoding `json:"data"`
-
-			// PageInfo Where this page ends.
-			PageInfo PageInfo `json:"pageInfo"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseNoticesArchiveResponse parses an HTTP response from a NoticesArchiveWithResponse call
-func ParseNoticesArchiveResponse(rsp *http.Response) (*NoticesArchiveResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &NoticesArchiveResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest NoticeUnreadCountJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseNoticesMarkReadResponse parses an HTTP response from a NoticesMarkReadWithResponse call
-func ParseNoticesMarkReadResponse(rsp *http.Response) (*NoticesMarkReadResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &NoticesMarkReadResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest NoticeUnreadCountJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseNoticesUnarchiveResponse parses an HTTP response from a NoticesUnarchiveWithResponse call
-func ParseNoticesUnarchiveResponse(rsp *http.Response) (*NoticesUnarchiveResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &NoticesUnarchiveResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest NoticeUnreadCountJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseNoticesGetUnreadCountResponse parses an HTTP response from a NoticesGetUnreadCountWithResponse call
-func ParseNoticesGetUnreadCountResponse(rsp *http.Response) (*NoticesGetUnreadCountResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &NoticesGetUnreadCountResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest NoticeUnreadCountJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
 // ParseProjectsListResponse parses an HTTP response from a ProjectsListWithResponse call
 func ParseProjectsListResponse(rsp *http.Response) (*ProjectsListResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -81149,6 +81808,724 @@ func ParseAdsUpdateSettingsResponse(rsp *http.Response) (*AdsUpdateSettingsRespo
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest AdSettingsJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAgentProjectFilesListResponse parses an HTTP response from a AgentProjectFilesListWithResponse call
+func ParseAgentProjectFilesListResponse(rsp *http.Response) (*AgentProjectFilesListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AgentProjectFilesListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []AgentProjectFileJsonEncoding `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAgentProjectFilesCreateResponse parses an HTTP response from a AgentProjectFilesCreateWithResponse call
+func ParseAgentProjectFilesCreateResponse(rsp *http.Response) (*AgentProjectFilesCreateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AgentProjectFilesCreateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest AgentProjectFileJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAgentProjectFilesDeleteResponse parses an HTTP response from a AgentProjectFilesDeleteWithResponse call
+func ParseAgentProjectFilesDeleteResponse(rsp *http.Response) (*AgentProjectFilesDeleteResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AgentProjectFilesDeleteResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAgentProjectFilesGetResponse parses an HTTP response from a AgentProjectFilesGetWithResponse call
+func ParseAgentProjectFilesGetResponse(rsp *http.Response) (*AgentProjectFilesGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AgentProjectFilesGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AgentProjectFileWithPathJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAgentProjectFilesUpdateResponse parses an HTTP response from a AgentProjectFilesUpdateWithResponse call
+func ParseAgentProjectFilesUpdateResponse(rsp *http.Response) (*AgentProjectFilesUpdateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AgentProjectFilesUpdateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AgentProjectFileJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAgentProjectFilesArchiveResponse parses an HTTP response from a AgentProjectFilesArchiveWithResponse call
+func ParseAgentProjectFilesArchiveResponse(rsp *http.Response) (*AgentProjectFilesArchiveResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AgentProjectFilesArchiveResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AgentProjectFileJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAgentProjectFilesGetContentResponse parses an HTTP response from a AgentProjectFilesGetContentWithResponse call
+func ParseAgentProjectFilesGetContentResponse(rsp *http.Response) (*AgentProjectFilesGetContentResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AgentProjectFilesGetContentResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AgentProjectFileContentJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAgentProjectFilesSetContentResponse parses an HTTP response from a AgentProjectFilesSetContentWithResponse call
+func ParseAgentProjectFilesSetContentResponse(rsp *http.Response) (*AgentProjectFilesSetContentResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AgentProjectFilesSetContentResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AgentProjectFileJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAgentProjectFilesUnarchiveResponse parses an HTTP response from a AgentProjectFilesUnarchiveWithResponse call
+func ParseAgentProjectFilesUnarchiveResponse(rsp *http.Response) (*AgentProjectFilesUnarchiveResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AgentProjectFilesUnarchiveResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AgentProjectFileJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAgentProjectsListResponse parses an HTTP response from a AgentProjectsListWithResponse call
+func ParseAgentProjectsListResponse(rsp *http.Response) (*AgentProjectsListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AgentProjectsListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []AgentProjectJsonEncoding `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAgentProjectsGetResponse parses an HTTP response from a AgentProjectsGetWithResponse call
+func ParseAgentProjectsGetResponse(rsp *http.Response) (*AgentProjectsGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AgentProjectsGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AgentProjectJsonEncoding
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

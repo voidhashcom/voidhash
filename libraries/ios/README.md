@@ -266,7 +266,7 @@ A different key or `baseUrl` (compared as written, so adding a trailing slash co
 fresh state: a new anonymous identity and empty queues. Nothing still queued under the previous
 configuration is carried over or sent. Keep both stable across app updates. After changing one,
 identify signed-in users again; anonymous purchasers get their access back by restoring
-purchases, subject to your project's paid access sharing setting.
+purchases, subject to your app's paid access sharing setting.
 
 `Voidhash.shared` returns the most recently configured client. Initialization (store
 connection, schema fetch, reconciliation of transactions observed while the app was away) runs
@@ -330,7 +330,7 @@ It is honored **only in debug builds**; release builds always use the real App S
 
 In development mode purchases run against a mock store: products come from the schema's
 development metadata, a confirmation sheet replaces the StoreKit sheet, and the recorded purchase
-is a test purchase, so it never unlocks access in production. Configure the project's test
+is a test purchase, so it never unlocks access in production. Configure the app's test
 publishable key (`vh_pk_test_…`) in debug builds: Voidhash refuses simulated purchases made with
 the production key. Swiping the confirmation sheet away cancels the purchase, like its Cancel
 button. Purchases need owner mode: in observer mode `purchase(_:options:)` still throws
@@ -409,7 +409,7 @@ the App Store while another runs is bought once that one ends.
   for the person
   (from iOS 26 as Apple's JWS, which StoreKit checks there; below iOS 26, where StoreKit cannot
   check a JWS, with the legacy signature; and with the legacy signature on any version when the
-  project has no In-App Purchase issuer id) and a
+  Voidhash app has no In-App Purchase issuer id) and a
   win-back offer is applied by StoreKit. An offer the customer cannot have, or that cannot be signed
   or applied, throws `OFFER_UNAVAILABLE` and never buys the product at its regular price instead;
   when the App Store refused it as the customer is not eligible, the error's `reason` is
@@ -602,14 +602,14 @@ Previously queued purchases retain their original identity and are delivered bef
 
 A purchase made with `purchase(_:options:)`, or one you report, goes to the current user, even when
 the Apple Account's earlier purchase or subscription belongs to another user, who keeps access only
-when the project's paid access sharing setting shares it. Voidhash moves only a purchase the App
+when the app's paid access sharing setting shares it. Voidhash moves only a purchase the App
 Store made in the last 24 hours, and the SDK claims each transaction this way once: reported again
 after another user signed in, it stays where it went. When the device has no signed transaction for
 a report, it is recorded for the user who has the purchase, and the SDK emits a
 `TRANSACTION_SIGNATURE_UNAVAILABLE` diagnostic.
 
 `restorePurchases()`, or a report marked as a restore, can share or move a purchase that already
-gives another user access: the project's paid access sharing setting decides whether both keep
+gives another user access: the app's paid access sharing setting decides whether both keep
 access, access moves to the restoring user, or it stays with the original user. Recovery scans,
 observed renewals and `syncPurchases()` record such a purchase for the user who has it, so signing
 out or switching accounts on a shared Apple ID never takes a subscription away from its owner.
@@ -1065,7 +1065,7 @@ the images the package lists in the background, and an image downloaded while a 
 is kept as well. A flow shown again, or preloaded, therefore has its backgrounds, product art and
 icons when the host serving them is down or the device is offline. An image that cannot be
 fetched never keeps a flow from showing; it is fetched again the next time it is needed. The
-images belong to the project, not to a person: `reset()` and `signOut()` leave them in place.
+images belong to the Voidhash app, not to a person: `reset()` and `signOut()` leave them in place.
 A kept image is not downloaded again, so upload changed artwork as a new asset rather than
 replacing the content behind a URL.
 

@@ -106,11 +106,11 @@ initializes (development builds warn about it). Purchase reports, `syncPurchases
 `restorePurchases()`, `identify(...)`, `identifySync(...)`, `reset()` and `signOut()` made on the
 replaced instance are handed to the live one.
 
-Clients for different publishable keys or base URLs (two projects, or an environment switched at
+Clients for different publishable keys or base URLs (two Voidhash apps, or an environment switched at
 runtime) run side by side on iOS. Android runs one Voidhash client per process, so there a client
-that initializes ends the one that was running, whichever project it belongs to (development builds
+that initializes ends the one that was running, whichever Voidhash app it belongs to (development builds
 warn about it). The ended client reports `isInitialized` as `false` and answers reads with
-`VOIDHASH_CLIENT_NOT_INITIALIZED`; nothing made on it is handed to the other project's client. An
+`VOIDHASH_CLIENT_NOT_INITIALIZED`; nothing made on it is handed to the other client. An
 identity call or a purchase report on it starts it again, which ends the other one in turn, so on
 Android use one client at a time and `end()` it before switching.
 
@@ -505,7 +505,7 @@ Observer reconciliation:
   a later renewal or revocation, so it is skipped only for 30 minutes after Voidhash accepted it.
 - A purchase that already gives another user access stays with that user unless
   `restorePurchases()` or a report marked as a restore sends it. A restore shares, transfers or
-  keeps it according to the project's paid access sharing setting.
+  keeps it according to the app's paid access sharing setting.
 - On an iOS device where in-app purchases are restricted (Screen Time, device management), purchases
   are still observed, scanned and restored.
 
@@ -574,7 +574,7 @@ const { restore, isLoading } = voidhash.useRestorePurchases({
 
 `restorePurchases()` revalidates restorable purchases for the identity that requested the restore, including receipts already accepted for another user.
 Only a restore can share or move a purchase that already gives another user access; the
-project's paid access sharing setting decides whether both keep access, access moves to the
+app's paid access sharing setting decides whether both keep access, access moves to the
 restoring user, or it stays with the original user. Previously queued purchases retain their
 original identity and are delivered before the restore.
 
@@ -728,7 +728,7 @@ a `Result`, and `client.getFeatureFlags(keys)` answers every flag's evaluation. 
 cache first, like every other read (see "Reads are cache-first").
 
 With the types `voidhash-cli types generate` writes, flag keys are typed: `useFeatureFlags`,
-`isEnabled`, `getVariant`, `getVariantValue` and `client.getFeatureFlags` take only the project's
+`isEnabled`, `getVariant`, `getVariantValue` and `client.getFeatureFlags` take only the app's
 flags (archived ones left out), and `getVariantValue` answers the text values of the flag's
 variants, such as `"control" | "first_day" | null`. The exported `FeatureFlagKey` and
 `FeatureFlagValue<K>` types name them. A flag or variant added after you generated the file is not

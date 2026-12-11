@@ -1,5 +1,5 @@
-Show the CLI settings: the API and dashboard URLs, the credential in use (masked), the default
-project and the linked directories.
+Show the CLI settings: the API and dashboard URLs, the credential in use (masked), the default app
+and the linked directories.
 
 Settings live in ~/.voidhash. With --profile (or VOIDHASH_PROFILE) a named profile's settings
 override the base ones, such as a staging server's URLs.

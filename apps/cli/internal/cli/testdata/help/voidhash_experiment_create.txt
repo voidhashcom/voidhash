@@ -14,6 +14,8 @@ Usage:
   voidhash experiment create [flags]
 
 Flags:
+      --app <app>                The app to act on: its id, slug, organization/slug or name
+                                 (default: this directory's app, then your default app)
       --arm <NAME=PAYWALL>       An arm as NAME=PAYWALL (with --location) or
                                  NAME=LOCATION:PAYWALL[,LOCATION:PAYWALL], the control first.
                                  Replaces the arms (can be repeated)
@@ -39,8 +41,6 @@ Flags:
                                  Which end users it may enroll by when they were first seen:
                                  everyone, new-since-start (first seen since it first started) or
                                  new-within-days (with --new-within)
-      --project <project>        Project to act on: its id, slug, organization/slug or name
-                                 (default: this directory's project, then your default project)
   -q, --quiet                    Print only ids, one per line
       --weights <shares>         The shares of the arms, in the order of --arm, such as 60,40
                                  (default: even)

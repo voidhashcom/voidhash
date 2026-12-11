@@ -1,4 +1,4 @@
-The organizations that own your projects: list, create, rename and delete them.
+The organizations that own your apps: list, create, rename and delete them.
 
 Usage:
   voidhash org <command> [flags]
@@ -7,10 +7,10 @@ Aliases:
   org, orgs
 
 Commands:
-  list       List the organizations you belong to and their projects.
+  list       List the organizations you belong to and their apps.
   create     Create an organization, with you as its owner.
   edit       Rename an organization or change its logo.
-  delete     Delete an organization with its projects and all their data.
+  delete     Delete an organization with its apps and all their data.
 
 Flags:
   -h, --help  Show help for this command

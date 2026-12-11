@@ -19,8 +19,8 @@ import (
 func newList(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
-		Short: "List the project's feature flags.",
-		Long:  "List the project's feature flags with their state in production, whether test follows it, and their variants.",
+		Short: "List the app's feature flags.",
+		Long:  "List the app's feature flags with their state in production, whether test follows it, and their variants.",
 		Example: `voidhash flag list
 voidhash flag list --archived
 voidhash flag list --json`,
@@ -344,7 +344,7 @@ voidhash flag evaluate alice@example.com --platform ios --app-version 2.4.1 --co
 				}
 			}},
 			{Header: "WHY", Cell: func(one evaluation) string { return whyEvaluated(one, inUse.Items, *env) }},
-		}, evaluations, "The project has no flags in use.")
+		}, evaluations, "The app has no flags in use.")
 		return nil
 	}
 	return cmd

@@ -334,8 +334,8 @@ voidhash sandbox %[1]s user-42 pro-monthly --json`, action.verb),
 func newReset(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "reset",
-		Short:   "Delete every simulated purchase in the project, to start testing over.",
-		Long:    "Delete every simulated purchase in the project, to start testing over. Stripe and payment source test purchases stay. Asks first; --yes skips that.",
+		Short:   "Delete every simulated purchase in the app, to start testing over.",
+		Long:    "Delete every simulated purchase in the app, to start testing over. Stripe and payment source test purchases stay. Asks first; --yes skips that.",
 		Example: "voidhash sandbox reset --yes",
 	}
 	project := cli.AddProjectFlag(cmd)

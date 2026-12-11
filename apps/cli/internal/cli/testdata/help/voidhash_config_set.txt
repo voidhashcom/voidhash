@@ -1,5 +1,5 @@
-Set a CLI setting: api_url (the API server), web_url (the dashboard) or default_project (a project
-id; 'voidhash switch' sets it by name).
+Set a CLI setting: api_url (the API server), web_url (the dashboard) or default_project (an app id;
+'voidhash switch' sets it by name).
 
 With --profile the value is stored in that profile and overrides the base setting while the profile
 is active.

@@ -159,7 +159,7 @@ func (f *Fake) catalogRoutes() {
 		for _, item := range f.Products {
 			if item["slug"] == r.Text("slug") {
 				return clitest.Failure(409, "conflict", "product_slug_taken",
-					"This project already has a product with the slug "+r.Text("slug")+".")
+					"Another product in this app already uses the slug \""+r.Text("slug")+"\".")
 			}
 		}
 		created := M{
@@ -175,7 +175,7 @@ func (f *Fake) catalogRoutes() {
 	f.Handle("DELETE "+base+"/products/{id}", func(r *clitest.Request) clitest.Answer {
 		_, index := find(f.Products, r.Param("id"))
 		if index < 0 {
-			return clitest.NotFound("product_not_found", "This project has no such product.")
+			return clitest.NotFound("product_not_found", "This app has no such product.")
 		}
 		for _, mapping := range f.Mappings {
 			if mapping["productId"] == r.Param("id") {
@@ -212,7 +212,7 @@ func (f *Fake) catalogRoutes() {
 	f.Handle("POST "+base+"/perks", func(r *clitest.Request) clitest.Answer {
 		for _, item := range f.Perks {
 			if item["slug"] == r.Text("slug") {
-				return clitest.Failure(409, "conflict", "perk_slug_taken", "This project already has a perk with the slug "+r.Text("slug")+".")
+				return clitest.Failure(409, "conflict", "perk_slug_taken", "Another perk in this app already uses the slug \""+r.Text("slug")+"\".")
 			}
 		}
 		created := perk(f.id("perk"), r.Text("slug"), r.Text("name"))
@@ -225,7 +225,7 @@ func (f *Fake) catalogRoutes() {
 	f.Handle("DELETE "+base+"/perks/{id}", func(r *clitest.Request) clitest.Answer {
 		_, index := find(f.Perks, r.Param("id"))
 		if index < 0 {
-			return clitest.NotFound("perk_not_found", "This project has no such perk.")
+			return clitest.NotFound("perk_not_found", "This app has no such perk.")
 		}
 		f.Perks = append(f.Perks[:index:index], f.Perks[index+1:]...)
 		return clitest.NoContent()
@@ -236,7 +236,7 @@ func (f *Fake) catalogRoutes() {
 func rename(items []M, r *clitest.Request, missing string) clitest.Answer {
 	found, _ := find(items, r.Param("id"))
 	if found == nil {
-		return clitest.NotFound(missing, "This project has no such item.")
+		return clitest.NotFound(missing, "This app has no such item.")
 	}
 	for _, key := range []string{"name", "slug"} {
 		if value, ok := r.Body[key].(string); ok {
@@ -272,7 +272,7 @@ func (f *Fake) providerRoutes() {
 	f.Handle("PATCH "+providers+"/{id}", func(r *clitest.Request) clitest.Answer {
 		found, _ := find(f.Providers, r.Param("id"))
 		if found == nil {
-			return clitest.NotFound("payment_provider_not_found", "This project has no such payment provider.")
+			return clitest.NotFound("payment_provider_not_found", "This app has no such payment provider.")
 		}
 		if name, ok := r.Body["name"].(string); ok {
 			found["name"] = name
@@ -581,7 +581,7 @@ func (f *Fake) sandboxRoutes() {
 		if found, _ := find(f.Persons, r.Param("id")); found != nil {
 			return clitest.OK(found)
 		}
-		return clitest.NotFound("person_not_found", "This project has no such person.")
+		return clitest.NotFound("person_not_found", "This app has no such person.")
 	})
 	f.Handle("GET "+base+"/sandbox/state", func(r *clitest.Request) clitest.Answer {
 		personID := r.Query.Get("personId")

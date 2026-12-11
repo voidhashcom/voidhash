@@ -7,7 +7,7 @@ Aliases:
   domain, domains
 
 Commands:
-  list       List the project's tracking domains, with what each still needs before it serves.
+  list       List the app's tracking domains, with what each still needs before it serves.
   add        Serve the web SDK from your own subdomain.
   verify     Check a tracking domain's DNS and certificate now, and say what it still needs.
   remove     Stop serving a tracking domain and remove it.

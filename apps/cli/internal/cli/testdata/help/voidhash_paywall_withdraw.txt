@@ -17,13 +17,13 @@ Arguments:
   paywall  The paywall's slug, name or id
 
 Flags:
-      --build <number>     The build, by number or id
-  -h, --help               Show help for this command
-      --json               Print the API objects as JSON, for scripts
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
-  -q, --quiet              Print only ids, one per line
-  -y, --yes                Make the change without asking for confirmation
+      --app <app>       The app to act on: its id, slug, organization/slug or name (default: this
+                        directory's app, then your default app)
+      --build <number>  The build, by number or id
+  -h, --help            Show help for this command
+      --json            Print the API objects as JSON, for scripts
+  -q, --quiet           Print only ids, one per line
+  -y, --yes             Make the change without asking for confirmation
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error

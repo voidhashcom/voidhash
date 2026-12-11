@@ -7,7 +7,7 @@ Aliases:
   product, products
 
 Commands:
-  list       List the project's products.
+  list       List the app's products.
   view       Show a product, its perks and its store products.
   create     Create a product.
   edit       Rename a product or change its slug.

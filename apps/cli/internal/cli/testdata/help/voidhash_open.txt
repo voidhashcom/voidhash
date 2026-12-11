@@ -1,5 +1,5 @@
-Open a page of the project's dashboard in your browser, and print its address. Without a page, opens
-the project's overview. Off a terminal, or with --no-browser, the address is only printed.
+Open a page of the app's dashboard in your browser, and print its address. Without a page, opens the
+app's overview. Off a terminal, or with --no-browser, the address is only printed.
 
 Pages: overview, products, product, perks, persons, person, flags, flag, experiments, experiment,
 paywalls, paywall, locations, location, components, events, event-settings, analytics, ads,
@@ -19,10 +19,10 @@ Arguments:
         or id; for provider: app-store, google-play, stripe or a payment source's slug
 
 Flags:
-  -h, --help               Show help for this command
-      --no-browser         Only print the page's address
-      --project <project>  Project to act on: its id, slug, organization/slug or name (default: this
-                           directory's project, then your default project)
+      --app <app>   The app to act on: its id, slug, organization/slug or name (default: this
+                    directory's app, then your default app)
+  -h, --help        Show help for this command
+      --no-browser  Only print the page's address
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error

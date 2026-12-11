@@ -17,6 +17,8 @@ Arguments:
   product        The product buying it grants: its slug, name or id
 
 Flags:
+      --app <app>                  The app to act on: its id, slug, organization/slug or name
+                                   (default: this directory's app, then your default app)
       --environment <all|production|test>
                                    For a payment source whose test system names products
                                    differently: the purchases this store product key names (default
@@ -28,8 +30,6 @@ Flags:
                                    provider, keep selling that one
       --offer <id=store-offer-id>  An offer a paywall can sell on it, as id=store-offer-id; repeat
                                    for each. Replaces the saved offers (can be repeated)
-      --project <project>          Project to act on: its id, slug, organization/slug or name
-                                   (default: this directory's project, then your default project)
       --provider <provider>        The provider selling it (app-store, google-play, stripe, a
                                    payment source's slug); needed only when several do
   -q, --quiet                      Print only ids, one per line

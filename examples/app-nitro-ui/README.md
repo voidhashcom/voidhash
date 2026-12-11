@@ -31,8 +31,8 @@ names.
   [NitroUI 0.3.0](https://nitro-ui.com/docs/installation): Xcode with an iOS Simulator for iOS;
   JDK 17, the Android SDK, NDK and CMake NitroUI names for Android, with `ANDROID_HOME` set and
   `platform-tools` on `PATH`.
-- A Voidhash project. Create one in [Studio](https://voidhash.com), then copy its **publishable
-  keys** from Project settings → API keys. Publishable keys are meant to ship inside apps; the secret
+- A Voidhash app. Create one in [Studio](https://voidhash.com), then copy its **publishable
+  keys** from Settings → API keys. Publishable keys are meant to ship inside apps; the secret
   key (`vh_sk_…`) belongs on a server and never in this repository. Debug builds run in development
   mode, which needs the test key (`vh_pk_test_…`); release builds use the production key (`vh_pk_…`)
   ([API keys](https://voidhash.com/docs/setup/environments#api-keys)).
@@ -65,7 +65,7 @@ cleartext HTTP; release builds do not. A release build also downloads paywalls o
 against an API on your computer it opens the Upgrade tab where a debug build shows the paywall.
 
 Slug arguments (`"pro"`, `"onboarding"`, `"pro-monthly"`) are typed as `string` until you generate
-types for your own project. Add a `voidhash.json` that names it, then generate:
+types for your own Voidhash app. Add a `voidhash.json` that names it, then generate:
 
 ```json
 { "team": "<your-team-slug>", "project": "<your-project-slug>" }
@@ -114,9 +114,9 @@ This example has no lockfile, so `bun install` takes the newest SDK release in t
 ## Development mode
 
 `src/lib/voidhash.ts` passes `dev: true`. In debug builds that replaces the real store adapter with
-a fake one: `getProducts()` returns the products configured in Studio priced from your project's
+a fake one: `getProducts()` returns the products configured in Studio priced from your app's
 development configuration, and buying one opens a plain confirmation sheet instead of a StoreKit or
-Play Billing sheet. Confirm it and a test transaction is recorded against your project, the `pro`
+Play Billing sheet. Confirm it and a test transaction is recorded against your Voidhash app, the `pro`
 perk is granted, and the Notes tab unlocks. Simulated purchases need the test publishable key; with
 the production key Voidhash refuses them.
 
@@ -154,7 +154,7 @@ The list, the quota banner and the two actions that touch Voidhash.
 
 ### Upgrade — `src/screens/upgrade.tsx`
 
-The app-owned fallback, and the screen a brand-new project sees before a paywall is published.
+The app-owned fallback, and the screen a brand-new Voidhash app shows before a paywall is published.
 
 - `voidhash.useProducts(PRO_PRODUCT_SLUGS)` answers the three plans Nimbus knows, in that order,
   `undefined` for one the store does not sell; `useProducts()` adds anything else the store
@@ -200,7 +200,7 @@ The app-owned fallback, and the screen a brand-new project sees before a paywall
 `@voidhash/nitro-ui/navigation` to `NavigationContainer`. Every screen the user lands on — a tab,
 the pushed note, the list again after Back — is recorded as a `$screen` event named after the
 focused route, with the chain of navigators as its path, such as `/NotesTab/Note`. Voidhash keeps
-`$screen` events once Screen views is turned on among the project's built-in events.
+`$screen` events once Screen views is turned on among the app's built-in events in Studio.
 
 ## Every way a paywall can end or decline
 

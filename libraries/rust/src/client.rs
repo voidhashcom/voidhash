@@ -487,7 +487,7 @@ impl PersonsApi<'_> {
             status: 404,
             type_: "not_found".to_string(),
             code: "person_not_found".to_string(),
-            message: format!("This project has no person with the distinct id {distinct_id}."),
+            message: format!("This app has no person with the distinct id {distinct_id}."),
             param: Some("distinctId".to_string()),
             request_id: None,
         })

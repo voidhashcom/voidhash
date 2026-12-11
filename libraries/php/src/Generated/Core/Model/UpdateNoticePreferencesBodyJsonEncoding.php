@@ -25,6 +25,18 @@ class UpdateNoticePreferencesBodyJsonEncoding
      */
     protected $categories;
     /**
+     * The channels to switch on or off in this organization; others keep theirs.
+     *
+     * @var list<NotificationChannelPreferenceJsonEncoding>|null
+     */
+    protected $channels;
+    /**
+     * The events whose channels change in this organization; events and channels left out keep theirs.
+     *
+     * @var list<NotificationEventPreferenceJsonEncoding>|null
+     */
+    protected $events;
+    /**
      * The language notices are written in: `en` (English) or `cs` (Czech).
      *
      * @return string
@@ -66,6 +78,50 @@ class UpdateNoticePreferencesBodyJsonEncoding
     {
         $this->initialized['categories'] = true;
         $this->categories = $categories;
+        return $this;
+    }
+    /**
+     * The channels to switch on or off in this organization; others keep theirs.
+     *
+     * @return list<NotificationChannelPreferenceJsonEncoding>|null
+     */
+    public function getChannels(): ?array
+    {
+        return $this->channels;
+    }
+    /**
+     * The channels to switch on or off in this organization; others keep theirs.
+     *
+     * @param list<NotificationChannelPreferenceJsonEncoding>|null $channels
+     *
+     * @return self
+     */
+    public function setChannels(?array $channels): self
+    {
+        $this->initialized['channels'] = true;
+        $this->channels = $channels;
+        return $this;
+    }
+    /**
+     * The events whose channels change in this organization; events and channels left out keep theirs.
+     *
+     * @return list<NotificationEventPreferenceJsonEncoding>|null
+     */
+    public function getEvents(): ?array
+    {
+        return $this->events;
+    }
+    /**
+     * The events whose channels change in this organization; events and channels left out keep theirs.
+     *
+     * @param list<NotificationEventPreferenceJsonEncoding>|null $events
+     *
+     * @return self
+     */
+    public function setEvents(?array $events): self
+    {
+        $this->initialized['events'] = true;
+        $this->events = $events;
         return $this;
     }
 }

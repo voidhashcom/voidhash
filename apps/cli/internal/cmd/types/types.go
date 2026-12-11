@@ -23,14 +23,14 @@ import (
 
 const configured = `The files are listed under "types" in voidhash.json, each with its "language" (typescript, swift or kotlin) and "output" path. Without any, one TypeScript declaration file is written to voidhash.gen.d.ts.
 
-A TypeScript file types the Voidhash SDKs the package.json in this directory depends on, @voidhash/react-native, @voidhash/nitro-ui and @voidhash/web, or @voidhash/react-native without any of them. It also lists the project's feature flag keys, leaving archived flags out, and the text values of their variants; a flag or variant added since the file was written is not in it.`
+A TypeScript file types the Voidhash SDKs the package.json in this directory depends on, @voidhash/react-native, @voidhash/nitro-ui and @voidhash/web, or @voidhash/react-native without any of them. It also lists the app's feature flag keys, leaving archived flags out, and the text values of their variants; a flag or variant added since the file was written is not in it.`
 
 // New creates `voidhash types`.
 func New(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "types",
-		Short: "Generate and check the type files of the project's slugs.",
-		Long: `Generate and check the type files of this directory's project: its product, paywall location and perk slugs as types of your app's language, so a mistyped slug does not compile.
+		Short: "Generate and check the type files of the app's slugs.",
+		Long: `Generate and check the type files of this directory's app: its product, paywall location and perk slugs as types of your app's language, so a mistyped slug does not compile.
 
 ` + configured,
 	}
@@ -105,7 +105,7 @@ func projectHere(ctx context.Context, app *cli.App) (*projectconfig.Config, api.
 		return nil, none, err
 	}
 	if !found {
-		return nil, none, cli.Failf("This directory has no %s, which names the project its types are generated from.", projectconfig.FileName).
+		return nil, none, cli.Failf("This directory has no %s, which names the app its types are generated from.", projectconfig.FileName).
 			WithHint("Run 'voidhash init' here to create one.")
 	}
 	session, err := app.Session(ctx)
@@ -408,7 +408,7 @@ func nativeConflict(schema codegen.Schema) error {
 // when the project has some and no file of another language is configured.
 func noteUntypedNatives(app *cli.App, schema codegen.Schema, targets []target) {
 	if len(schema.NativeComponents) > 0 && !bindsNatives(targets) {
-		app.Notef("The project's paywalls have components the app can render with its own views. Swift and Kotlin files get bindings for them; TypeScript files do not, since React Native apps cannot provide such views yet.")
+		app.Notef("The app's paywalls have components the app can render with its own views. Swift and Kotlin files get bindings for them; TypeScript files do not, since React Native apps cannot provide such views yet.")
 	}
 }
 
@@ -454,7 +454,7 @@ func write(app *cli.App, schema codegen.Schema, version string, targets []target
 						if err := os.Remove(beside); err != nil {
 							return cli.Failf("Could not remove %s: %s.", companion.Output, pathProblem(err))
 						}
-						app.Printf("Removed %s, which the project no longer needs\n", companion.Output)
+						app.Printf("Removed %s, which the app no longer needs\n", companion.Output)
 					}
 				}
 				continue
@@ -481,17 +481,17 @@ func pathProblem(err error) string {
 func newGenerate(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "generate",
-		Short: "Write the type files from the project as it is now.",
-		Long: `Write the type files of this directory's project from its products, paywall locations and perks as they are now.
+		Short: "Write the type files from the app as it is now.",
+		Long: `Write the type files of this directory's app from its products, paywall locations and perks as they are now.
 
 ` + configured + `
 
-With --watch the command keeps running: it asks the server for the project's version every --poll-interval-ms and writes the files again when it changed. The version does not cover feature flags, so it reads them every 30 seconds at most and writes the files again when they changed. The React Native Metro plugin runs it this way next to the dev server.`,
+With --watch the command keeps running: it asks the server for the app's version every --poll-interval-ms and writes the files again when it changed. The version does not cover feature flags, so it reads them every 30 seconds at most and writes the files again when they changed. The React Native Metro plugin runs it this way next to the dev server.`,
 		Example: `voidhash types generate
 voidhash types generate --watch
 voidhash types generate --language swift --output App/VoidhashTypes.swift`,
 	}
-	watch := cmd.Flags().Bool("watch", false, "Keep running, and write the files again when the project changes")
+	watch := cmd.Flags().Bool("watch", false, "Keep running, and write the files again when the app changes")
 	pollIntervalMs := cmd.Flags().Int("poll-interval-ms", 5000, "How often --watch asks the server, in `milliseconds` (default: 5000)")
 	chosen := addSelection(cmd)
 
@@ -542,7 +542,7 @@ voidhash types generate --language swift --output App/VoidhashTypes.swift`,
 				return ctx.Err()
 			}
 			if err != nil {
-				warn("Could not ask for the project's version; trying again", err)
+				warn("Could not ask for the app's version; trying again", err)
 				continue
 			}
 			polls++
@@ -559,21 +559,21 @@ voidhash types generate --language swift --output App/VoidhashTypes.swift`,
 					return ctx.Err()
 				}
 				if err != nil {
-					warn("Could not read the project's flags; trying again", err)
+					warn("Could not read the app's flags; trying again", err)
 					continue
 				}
 				if flagsFingerprint(read) == flags {
 					lastWarning = ""
 					continue
 				}
-				app.Notef("The project's feature flags changed; writing the types again.")
+				app.Notef("The app's feature flags changed; writing the types again.")
 				if err := write(app, read, writtenVersion, targets); err != nil {
 					warn("Could not write the types; trying again", err)
 					continue
 				}
 				written, latest = read, writtenVersion
 			} else {
-				app.Notef("The project changed; writing the types again.")
+				app.Notef("The app changed; writing the types again.")
 				read, writtenVersion, err := generate(ctx, app, project.Id, targets)
 				if ctx.Err() != nil {
 					return ctx.Err()
@@ -614,7 +614,7 @@ func staleness(path, current string) string {
 		return "has no @voidhash:version line, so it was not generated or was edited"
 	}
 	if local != current {
-		return fmt.Sprintf("is stale: generated from %s, the project is at %s", local, current)
+		return fmt.Sprintf("is stale: generated from %s, the app is at %s", local, current)
 	}
 	return ""
 }
@@ -623,8 +623,8 @@ func staleness(path, current string) string {
 func newCheck(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "check",
-		Short: "Fail when a type file is behind the project.",
-		Long: `Check that every type file of this directory was generated from the project as it is now, by the version each file carries in its header. Exits with 1 when a file is stale, missing or carries no version, so a build can stop before shipping slugs that no longer exist.
+		Short: "Fail when a type file is behind the app.",
+		Long: `Check that every type file of this directory was generated from the app as it is now, by the version each file carries in its header. Exits with 1 when a file is stale, missing or carries no version, so a build can stop before shipping slugs that no longer exist.
 
 ` + configured,
 		Example: `voidhash types check
@@ -680,15 +680,15 @@ voidhash types check --language kotlin`,
 			if needed {
 				report(companion.Output, staleness(beside, current))
 			} else if content, err := os.ReadFile(beside); err == nil && codegen.IsGenerated(string(content)) {
-				report(companion.Output, "is stale: the project has no native components now")
+				report(companion.Output, "is stale: the app has no native components now")
 			}
 		}
 		if behind == 0 {
 			return nil
 		}
-		message := "The type file is not up to date with the project."
+		message := "The type file is not up to date with the app."
 		if checked > 1 {
-			message = fmt.Sprintf("%d of %d type files are not up to date with the project.", behind, checked)
+			message = fmt.Sprintf("%d of %d type files are not up to date with the app.", behind, checked)
 		}
 		return cli.Failf("%s", message).WithHint("Run 'voidhash types generate', then commit the files it wrote.")
 	}

@@ -9,12 +9,12 @@ Arguments:
   rule  The rule's id or name; 'voidhash flag view' lists them
 
 Flags:
+      --app <app>              The app to act on: its id, slug, organization/slug or name (default:
+                               this directory's app, then your default app)
       --env <production|test>  The environment: production, or test, which apps using a test key
                                read; test follows production until something is changed in it
   -h, --help                   Show help for this command
       --json                   Print the API objects as JSON, for scripts
-      --project <project>      Project to act on: its id, slug, organization/slug or name (default:
-                               this directory's project, then your default project)
   -q, --quiet                  Print only ids, one per line
   -y, --yes                    Make the change without asking for confirmation
 

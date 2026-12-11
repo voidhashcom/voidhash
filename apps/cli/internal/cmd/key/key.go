@@ -19,8 +19,8 @@ func New(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "key",
 		Aliases: []string{"keys"},
-		Short:   "See the project's API keys.",
-		Long:    "See the project's API keys. " + managedInDashboard,
+		Short:   "See the app's API keys.",
+		Long:    "See the app's API keys. " + managedInDashboard,
 	}
 	cmd.AddCommand(newList(app))
 	return cmd
@@ -79,8 +79,8 @@ func keyAccess(key api.ApiKeyJsonEncoding) string {
 func newList(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
-		Short: "List the project's API keys.",
-		Long: `List the project's API keys: the publishable keys apps ship with, in full, and secret keys by their ends.
+		Short: "List the app's API keys.",
+		Long: `List the app's API keys: the publishable keys apps ship with, in full, and secret keys by their ends.
 
 A production key reads production purchases. A test key, such as a staging build's or server's, reads store sandbox and test purchases and records what it reports as test. Debug builds simulate purchases only with the test publishable key.`,
 		Example: `voidhash key list
@@ -134,7 +134,7 @@ voidhash key list --environment test --json`,
 			{Header: "EXPIRES", Cell: func(key api.ApiKeyJsonEncoding) string { return orDash(key.ExpiresAt, app.FormatDate) }},
 			{Header: "LAST USED", Cell: func(key api.ApiKeyJsonEncoding) string { return orDash(key.LastUsedAt, app.FormatTimeAgo) }},
 			{Header: "ID", Cell: func(key api.ApiKeyJsonEncoding) string { return key.Id }},
-		}, keys.Items, "The project has no keys.")
+		}, keys.Items, "The app has no keys.")
 		app.Notef("%s", managedInDashboard)
 		return nil
 	}

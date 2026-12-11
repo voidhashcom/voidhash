@@ -91,8 +91,8 @@ func newerLabel(builds []paywalls.Build) string {
 func newList(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
-		Short: "List the project's paywalls with what is live and where each is shown.",
-		Long:  "List the project's paywalls with the build end users see, a newer build that is not live, and the locations that show each paywall.",
+		Short: "List the app's paywalls with what is live and where each is shown.",
+		Long:  "List the app's paywalls with the build end users see, a newer build that is not live, and the locations that show each paywall.",
 		Example: `voidhash paywall list
 voidhash paywall list --archived -q`,
 	}
@@ -263,7 +263,7 @@ func newCreate(app *cli.App) *cobra.Command {
 		Short: "Create a paywall or onboarding flow, empty or from a template.",
 		Long: `Create a paywall or onboarding flow, empty or starting as a template's design ('voidhash paywall template list'). It is designed in the dashboard, and nobody sees it until it is deployed and a location shows it.
 
-A template that sells products or opens links is made ready to build: --product names the project's product (its slug or id) the design sells in place of each of the template's products, and --link the address of each page it links to, such as your Terms of Use. A template product the project has a product of the same slug for sells that one. What is missing is asked for on a terminal; without one, the command fails with exit code 2, naming every flag still needed and the project's products, and creates nothing.`,
+A template that sells products or opens links is made ready to build: --product names the app's product (its slug or id) the design sells in place of each of the template's products, and --link the address of each page it links to, such as your Terms of Use. A template product the app has a product of the same slug for sells that one. What is missing is asked for on a terminal; without one, the command fails with exit code 2, naming every flag still needed and the app's products, and creates nothing.`,
 		Example: `voidhash paywall create --name "Summer sale"
 voidhash paywall create --name "Summer sale" --template plan-picker \
   --product pro_yearly=pro-annual --product pro_monthly=pro-monthly \
@@ -274,7 +274,7 @@ voidhash paywall create --name Welcome --slug welcome --kind onboarding`,
 	slug := cmd.Flags().String("slug", "", "How analytics name it (default: made from the name); it cannot change later")
 	kind := cli.AddChoiceFlag(cmd, "kind", "", []string{"paywall", "onboarding"}, "paywall", "A paywall (the default, or the template's purpose), or onboarding, a flow of screens")
 	template := cmd.Flags().String("template", "", "A `template` whose design it starts as, such as plan-picker; 'voidhash paywall template list' lists them")
-	productFlags := cmd.Flags().StringArray("product", nil, "With --template, the project's product to sell in place of one of the template's, as `template-product=product`")
+	productFlags := cmd.Flags().StringArray("product", nil, "With --template, the app's product to sell in place of one of the template's, as `template-product=product`")
 	linkFlags := cmd.Flags().StringArray("link", nil, "With --template, the web address one of its links opens, as `link=address`")
 	project := cli.AddProjectFlag(cmd)
 	output := cli.AddOutputFlags(cmd)
@@ -339,7 +339,7 @@ voidhash paywall create --name Welcome --slug welcome --kind onboarding`,
 			return cli.APIError(err, map[string]string{
 				"paywall_slug_taken":              fmt.Sprintf("Choose another --slug; 'voidhash paywall view %s' shows the paywall that has it.", paywallSlug),
 				"paywall_template_not_found":      "'voidhash paywall template list' lists the templates and their purposes.",
-				"paywall_template_choice_invalid": "'voidhash product list' lists the project's products; a link's address is a web page's, such as https://example.com/terms.",
+				"paywall_template_choice_invalid": "'voidhash product list' lists the app's products; a link's address is a web page's, such as https://example.com/terms.",
 			})
 		}
 		made := created.Value
@@ -370,7 +370,7 @@ func newDuplicate(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "duplicate",
 		Short: "Copy a paywall's design into a new paywall.",
-		Long:  "Copy a paywall's current design into a new paywall of the same project, to try a variation without touching the original. The copy is made for the same locations and uses the same images, fonts, components and products. It has no builds and no location shows it, so nobody sees it until it is deployed and shown. It is named after the paywall with \"copy\" and a free slug unless --name and --slug say otherwise.",
+		Long:  "Copy a paywall's current design into a new paywall of the same app, to try a variation without touching the original. The copy is made for the same locations and uses the same images, fonts, components and products. It has no builds and no location shows it, so nobody sees it until it is deployed and shown. It is named after the paywall with \"copy\" and a free slug unless --name and --slug say otherwise.",
 		Example: `voidhash paywall duplicate summer-sale
 voidhash paywall duplicate summer-sale --name "Summer sale B" --slug summer-sale-b`,
 	}
@@ -531,7 +531,7 @@ func newBuild(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "build",
 		Short: "Build the paywall's current design without deploying it.",
-		Long:  "Build the paywall's current design without deploying it. --wait waits for the result, shows why a build failed, and warns of what a build never fails on: a screen an end user cannot leave without buying (where apps show their own close button, unless the paywall is a hard paywall), a product the project cannot sell in the App Store or Google Play where it sells, no working store connection, and a language whose texts have no translation. Starting a build needs you signed in as yourself; a project key cannot.",
+		Long:  "Build the paywall's current design without deploying it. --wait waits for the result, shows why a build failed, and warns of what a build never fails on: a screen an end user cannot leave without buying (where apps show their own close button, unless the paywall is a hard paywall), a product the app cannot sell in the App Store or Google Play where it sells, no working store connection, and a language whose texts have no translation. Starting a build needs you signed in as yourself; an app's secret key cannot.",
 		Example: `voidhash paywall build pro --wait
 voidhash paywall build pro -q`,
 	}
@@ -597,7 +597,7 @@ func newDeploy(app *cli.App) *cobra.Command {
 
 Asks first when a location shows the paywall and the deploy reaches production, because end users see the change on their next visit; --yes skips that. Without a terminal and without --yes, nothing is built.
 
-Warns, and deploys anyway, when a screen of the design gives end users no way to leave without buying (SDK versions from 0.5.0 on show their own close button there, older ones keep end users on it on iPhone and iPad; 'voidhash paywall edit --hard-paywall' marks a paywall meant to keep them), when a product it sells has no App Store or Google Play product in a store the project sells through (the paywall is not shown to end users there; apps on SDK versions before 0.5 show it without a price), when the project has no working store connection, and when a language of the design has texts without a translation (end users reading it see the design's own language there).
+Warns, and deploys anyway, when a screen of the design gives end users no way to leave without buying (SDK versions from 0.5.0 on show their own close button there, older ones keep end users on it on iPhone and iPad; 'voidhash paywall edit --hard-paywall' marks a paywall meant to keep them), when a product it sells has no App Store or Google Play product in a store the app sells through (the paywall is not shown to end users there; apps on SDK versions before 0.5 show it without a price), when the app has no working store connection, and when a language of the design has texts without a translation (end users reading it see the design's own language there).
 
 An arm of a running or paused experiment keeps the build it started with; the result names each one. 'voidhash experiment deploy-arm' moves an arm to another build.`,
 		Example: `voidhash paywall deploy pro --env test

@@ -42,10 +42,11 @@ Resources: `$client->auth`, `apiKeys`, `persons`, `perks`, `organizations`,
 `notifications`, `users`, `webhooks` and `eventCapture`. Lists return every
 item, following the pages for you.
 
-The secret key is sent as `Authorization: Bearer`. Calls about a project's
-data are made in the key's project, which the client asks the API for once,
-on its first such call. Pass `projectId` to skip that lookup, or to choose a
-project when the credential can use several, such as a CLI key:
+The secret key is sent as `Authorization: Bearer`. Calls about an app's
+data are made in the key's app, which the client asks the API for once,
+on its first such call. The API calls an app a project: pass `projectId` to skip
+that lookup, or to choose an app when the credential can use several, such as a
+CLI key:
 
 ```php
 $client = VoidhashClient::create('vh_sk_...', ['projectId' => 'prj_...']);
@@ -226,7 +227,7 @@ try {
 ```
 
 A client that cannot make a call as configured, for example one whose
-credential can use several projects but has no `projectId`, throws an
+credential can use several apps but has no `projectId`, throws an
 `ApiException` with status 0 and code `configuration_error`.
 
 ### Webhooks

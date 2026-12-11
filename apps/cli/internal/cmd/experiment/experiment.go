@@ -303,7 +303,7 @@ func armShares(arms []arm) string {
 func newList(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
-		Short: "List the project's experiments with their status and arms.",
+		Short: "List the app's experiments with their status and arms.",
 		Example: `voidhash experiment list
 voidhash experiment list --status running
 voidhash experiment list --archived --json`,

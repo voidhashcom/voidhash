@@ -133,7 +133,7 @@ func (e SyncEvent) Format() string {
 		}
 		return fmt.Sprintf("%s\n  ! %s %s with your changes: resolve the <<<<<<< local / >>>>>>> v%d markers.", line, strings.Join(e.Merge.Conflicted, ", "), verb, e.Version)
 	case BecameLocal:
-		return "- " + e.Slug + ": the project no longer has this component; its files stay as a local component."
+		return "- " + e.Slug + ": the app no longer has this component; its files stay as a local component."
 	case NotEditable:
 		return "- " + e.Slug + ": its newest version is a prebuilt module without source, so it is not in the working copy."
 	default:

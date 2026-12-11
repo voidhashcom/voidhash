@@ -2,7 +2,7 @@
 // @voidhash:version sha256:8d1f0c1e5a4b7c3d9e2f6a0b4c8d2e6f0a4b8c2d6e0f4a8b2c6d0e4f8a2b6c0d
 // @voidhash:fetched-at 2026-10-28T12:00:00.250Z
 //
-// The slugs of the project's products, paywall locations and perks, as types.
+// The slugs of the app's products, paywall locations and perks, as types.
 // The Voidhash SDK takes a slug as a String: pass a constant's value, for example
 //
 //   voidhash.presentFlow(activity, VoidhashLocationSlug.ONBOARDING.value)
@@ -12,43 +12,43 @@
 // A slug that is not a Kotlin name is spelled as one (pro-monthly is PRO_MONTHLY), and
 // slugs that would share a name are numbered in the order of the slugs.
 //
-// Run `voidhash types generate` again when the project's products, locations or perks
+// Run `voidhash types generate` again when the app's products, locations or perks
 // change; `voidhash types check` fails while this file is behind.
 
 package com.acme.app
 
-/** The slugs of the project's products. */
+/** The slugs of the app's products. */
 enum class VoidhashProductSlug(val value: String) {
     ;
 
     override fun toString(): String = value
 
     companion object {
-        /** The constant of a slug, or null when the project had no such slug when this file was generated. */
+        /** The constant of a slug, or null when the app had no such slug when this file was generated. */
         fun fromValue(value: String): VoidhashProductSlug? = values().firstOrNull { it.value == value }
     }
 }
 
-/** The slugs of the project's paywall locations. */
+/** The slugs of the app's paywall locations. */
 enum class VoidhashLocationSlug(val value: String) {
     ;
 
     override fun toString(): String = value
 
     companion object {
-        /** The constant of a slug, or null when the project had no such slug when this file was generated. */
+        /** The constant of a slug, or null when the app had no such slug when this file was generated. */
         fun fromValue(value: String): VoidhashLocationSlug? = values().firstOrNull { it.value == value }
     }
 }
 
-/** The slugs of the project's perks. */
+/** The slugs of the app's perks. */
 enum class VoidhashPerkSlug(val value: String) {
     ;
 
     override fun toString(): String = value
 
     companion object {
-        /** The constant of a slug, or null when the project had no such slug when this file was generated. */
+        /** The constant of a slug, or null when the app had no such slug when this file was generated. */
         fun fromValue(value: String): VoidhashPerkSlug? = values().firstOrNull { it.value == value }
     }
 }

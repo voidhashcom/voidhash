@@ -21,6 +21,7 @@ import (
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/feedback"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/flag"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/home"
+	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/inbox"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/initcmd"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/insights"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/integrate"
@@ -61,11 +62,11 @@ type group struct {
 func NewRoot(app *cli.App) *cobra.Command {
 	root := &cobra.Command{
 		Use:   cli.BinaryName,
-		Short: "Manage your Voidhash projects from the terminal.",
-		Long: `Manage your Voidhash projects from the terminal. On a terminal, 'voidhash' alone opens a screen that sets your app up and shows its project; 'voidhash status' prints the same in a few lines.
+		Short: "Manage your Voidhash apps from the terminal.",
+		Long: `Manage your Voidhash apps from the terminal. On a terminal, 'voidhash' alone opens a screen that sets your code up and shows its app; 'voidhash status' prints the same in a few lines.
 
 Environment, for CI and scripts:
-  VOIDHASH_API_KEY  A project secret key or a person's token; used instead of the stored sign-in
+  VOIDHASH_API_KEY  An app's secret key or a person's token; used instead of the stored sign-in
   VOIDHASH_API_URL  The API server, instead of the configured api_url
   VOIDHASH_PROFILE  The config profile, when --profile is not passed
   NO_COLOR          Print without colors`,
@@ -78,7 +79,7 @@ voidhash product list --json`,
 		{"start", "Get started", []*cobra.Command{
 			initcmd.New(app), integrate.New(app), auth.NewLogin(app), auth.NewLogout(app), auth.NewWhoami(app),
 		}},
-		{"project", "Choose a project", []*cobra.Command{
+		{"project", "Choose an app", []*cobra.Command{
 			status.New(app), link.NewLink(app), link.NewUnlink(app), link.NewSwitch(app), open.New(app),
 		}},
 		{"persons", "Persons and access", []*cobra.Command{person.New(app)}},
@@ -93,7 +94,8 @@ voidhash product list --json`,
 		{"messaging", "Messaging", []*cobra.Command{push.New(app)}},
 		{"team", "Team and settings", []*cobra.Command{
 			org.New(app), project.New(app), member.New(app), settings.New(app), domain.New(app),
-			sandbox.New(app), key.New(app), audit.New(app), notices.New(app), feedback.New(app),
+			sandbox.New(app), key.New(app), audit.New(app), inbox.New(app), notices.New(app),
+			feedback.New(app),
 		}},
 		{"components", "Paywall components", []*cobra.Command{
 			dev.New(app), newcmd.New(app), publish.New(app), testcmd.New(app), registry.New(app),

@@ -95,6 +95,9 @@ class InboxItemJsonEncodingNormalizer implements DenormalizerInterface, Normaliz
         elseif (\array_key_exists('archivedAt', $data) && $data['archivedAt'] === null) {
             $object->setArchivedAt(null);
         }
+        if (\array_key_exists('notice', $data)) {
+            $object->setNotice($this->denormalizer->denormalize($data['notice'], \Voidhash\Generated\Core\Model\InboxNoticeJsonEncoding::class, 'json', $context));
+        }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
@@ -117,6 +120,7 @@ class InboxItemJsonEncodingNormalizer implements DenormalizerInterface, Normaliz
         $dataArray['occurredAt'] = $data->getOccurredAt();
         $dataArray['readAt'] = $data->getReadAt();
         $dataArray['archivedAt'] = $data->getArchivedAt();
+        $dataArray['notice'] = $this->normalizer->normalize($data->getNotice(), 'json', $context);
         return $dataArray;
     }
     public function getSupportedTypes(?string $format = null): array

@@ -187,7 +187,7 @@ func templateFlagsUsage(template api.PaywallTemplateJsonEncoding) string {
 // noProducts is the failure of a template that sells products in a project
 // that has none to choose from.
 func noProducts(template api.PaywallTemplateJsonEncoding) *cli.UserError {
-	return cli.Failf("The %s template sells products, and this project has none yet.", template.Id).
+	return cli.Failf("The %s template sells products, and this app has none yet.", template.Id).
 		WithHint("Create them first with 'voidhash product create', or start blank without --template.")
 }
 
@@ -242,7 +242,7 @@ func missingChoices(template api.PaywallTemplateJsonEncoding, chosen, links map[
 		for index, product := range products {
 			names[index] = product.Slug
 		}
-		message += "\nThe project's products, by slug: " + strings.Join(names, ", ") + "."
+		message += "\nThe app's products, by slug: " + strings.Join(names, ", ") + "."
 	}
 	return cli.Usagef("%s", message).WithHint(fmt.Sprintf("For example: voidhash paywall create --name <name> --template %s %s", template.Id, strings.Join(flags, " ")))
 }

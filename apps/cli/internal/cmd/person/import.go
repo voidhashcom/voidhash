@@ -277,7 +277,7 @@ func findPersonImports(ctx context.Context, app *cli.App, projectID string) (lat
 	for range maxImportPages {
 		var page cli.List[api.PersonImport]
 		var info api.PageInfo
-		err := sendWithRetry(ctx, app, "Reading the project's imports", func() (err error) {
+		err := sendWithRetry(ctx, app, "Reading the app's imports", func() (err error) {
 			page, info, err = cli.FetchPage[api.PersonImport](ctx, app, func(c *api.Client) (*http.Response, error) {
 				return c.PersonImportsList(ctx, projectID, &api.PersonImportsListParams{Cursor: cursor, Limit: &limit})
 			})
@@ -310,7 +310,7 @@ func isOpen(found api.PersonImport) bool {
 func cancelPersonImport(ctx context.Context, app *cli.App, mode cli.OutputMode, input personImport) error {
 	if input.open == nil {
 		return &cli.UserError{
-			Message:  "No import of this project is uploading or running.",
+			Message:  "No import of this app is uploading or running.",
 			Hint:     "Start one with '" + importUsage + "'.",
 			ExitCode: cli.ExitNotFound,
 		}
@@ -335,7 +335,7 @@ func retryPersonImport(ctx context.Context, app *cli.App, mode cli.OutputMode, i
 		if input.latest != nil {
 			status = "is " + string(input.latest.Value.Status)
 		}
-		return cli.Failf("Only a failed import can be retried; this project's latest %s.", status).
+		return cli.Failf("Only a failed import can be retried; this app's latest %s.", status).
 			WithHint("'voidhash person import --watch' follows the latest import.")
 	}
 	id := input.latest.Value.Id
@@ -390,10 +390,10 @@ func openPersonImport(ctx context.Context, app *cli.App, input personImport) (cu
 			if open.Value.Status == api.PersonImportStatusRunning {
 				// Such as when the answer to concluding this file's upload was lost.
 				if sameFile {
-					return open, false, cli.Failf("This project's import %s of %s holds the whole file and is running.", open.Value.Id, file.shown).
+					return open, false, cli.Failf("This app's import %s of %s holds the whole file and is running.", open.Value.Id, file.shown).
 						WithHint("Follow it with 'voidhash person import --watch'.")
 				}
-				return open, false, cli.Failf("This project's import %s is still running.", open.Value.Id).
+				return open, false, cli.Failf("This app's import %s is still running.", open.Value.Id).
 					WithHint("Follow it with 'voidhash person import --watch', and import the file once it ends; or stop it with 'voidhash person import --cancel'.")
 			}
 			if !sameFile {
@@ -401,7 +401,7 @@ func openPersonImport(ctx context.Context, app *cli.App, input personImport) (cu
 				if open.Value.FileName != nil {
 					name = *open.Value.FileName
 				}
-				return open, false, cli.Failf("This project's import %s is still uploading %s, a different file from %s.", open.Value.Id, name, file.shown).
+				return open, false, cli.Failf("This app's import %s is still uploading %s, a different file from %s.", open.Value.Id, name, file.shown).
 					WithHint(continueUpload(open.Value) + ", or cancel it with 'voidhash person import --cancel' and run this again.")
 			}
 			if input.modeChanged && string(open.Value.Mode) != input.mode {
@@ -431,7 +431,7 @@ func openPersonImport(ctx context.Context, app *cli.App, input personImport) (cu
 			if input.open != nil {
 				continue
 			}
-			return current, false, cli.Failf("This project's previous import was still open a moment ago.").WithHint("Run the command again.")
+			return current, false, cli.Failf("This app's previous import was still open a moment ago.").WithHint("Run the command again.")
 		}
 		return current, false, err
 	}
@@ -450,11 +450,11 @@ func sameMapping(open api.PersonImport, input personImport) error {
 	var message string
 	switch startedBy(open) {
 	case "studio":
-		message = fmt.Sprintf("This project's import %s is uploading %s from Studio, and only Studio continues it.", open.Id, input.file.shown)
+		message = fmt.Sprintf("This app's import %s is uploading %s from Studio, and only Studio continues it.", open.Id, input.file.shown)
 	case "cli":
-		message = fmt.Sprintf("This project's import %s is uploading %s with other column, push or mode settings than this command's, or the file changed since.", open.Id, input.file.shown)
+		message = fmt.Sprintf("This app's import %s is uploading %s with other column, push or mode settings than this command's, or the file changed since.", open.Id, input.file.shown)
 	default:
-		message = fmt.Sprintf("This project's import %s is uploading %s, started by another program, so this command cannot tell whether it maps the file's columns the same way.", open.Id, input.file.shown)
+		message = fmt.Sprintf("This app's import %s is uploading %s, started by another program, so this command cannot tell whether it maps the file's columns the same way.", open.Id, input.file.shown)
 	}
 	return cli.Failf("%s", message).WithHint(continueUpload(open) + ", or cancel it with 'voidhash person import --cancel' and run this again.")
 }

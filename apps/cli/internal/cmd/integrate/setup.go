@@ -117,11 +117,11 @@ func (r *run) readProject(ctx context.Context) error {
 			}
 		}
 		if facts.ProductionKey == "" {
-			return cli.Failf("The project %s has no production publishable key for the app to use.", r.target.Slug).
+			return cli.Failf("The app %s has no production publishable key to ship with.", r.target.Slug).
 				WithHint("Create one in the dashboard ('voidhash open keys'), then run 'voidhash integrate' again.")
 		}
 		if facts.TestKey == "" {
-			r.app.Warnf("The project has no test publishable key, so debug builds use the production key too. Create one with 'voidhash open keys'.")
+			r.app.Warnf("The app has no test publishable key, so debug builds use the production key too. Create one with 'voidhash open keys'.")
 			facts.TestKey = facts.ProductionKey
 		}
 	}
@@ -202,13 +202,13 @@ func (r *run) readProject(ctx context.Context) error {
 // and which of them have to be created first: the ones the flags name, or,
 // asked on a terminal, a first perk and product for a project with none.
 func (r *run) planCatalog(ctx context.Context, facts *integrate.Facts) error {
-	project := "--project=" + r.target.ID
+	project := "--app=" + r.target.ID
 	ask := func(what, suggestion string) (string, error) {
 		if r.opts.yes || !r.app.IsInteractive() || r.resumed {
 			return "", nil
 		}
 		answer, err := r.app.Prompter().Text(ctx,
-			fmt.Sprintf("The project has no %s yet. Create one for the app to use? Type its slug, or - for none", what),
+			fmt.Sprintf("The app has no %s yet. Create one for the app to use? Type its slug, or - for none", what),
 			prompt.TextOptions{Default: suggestion, Validate: func(answer string) (string, error) {
 				if answer == "-" || slugPattern.MatchString(answer) {
 					return answer, nil
@@ -237,7 +237,7 @@ func (r *run) planCatalog(ctx context.Context, facts *integrate.Facts) error {
 		if wanted == "" {
 			if len(*existing) > 0 && suggestion != "" {
 				if len(*existing) > 1 {
-					r.app.Notef("The project has several %ss; the app is wired to %s. Pass --%s to choose another.", what, (*existing)[0], what)
+					r.app.Notef("The app has several %ss; the app is wired to %s. Pass --%s to choose another.", what, (*existing)[0], what)
 				}
 				return (*existing)[0], false, nil
 			}
@@ -247,7 +247,7 @@ func (r *run) planCatalog(ctx context.Context, facts *integrate.Facts) error {
 			return wanted, false, nil
 		}
 		if !slugPattern.MatchString(wanted) {
-			return "", false, cli.Usagef("The project has no %s %q, and it cannot be created by that slug.", what, wanted).
+			return "", false, cli.Usagef("The app has no %s %q, and it cannot be created by that slug.", what, wanted).
 				WithHint("A slug has lowercase letters, digits, - and _.")
 		}
 		*existing = append(*existing, wanted)
@@ -456,7 +456,7 @@ func (r *run) writeFiles(ctx context.Context) error {
 			for _, file := range r.facts.TypesFiles {
 				r.wrote(file)
 			}
-			r.step("Generated the project's slugs as types: %s", strings.Join(r.facts.TypesFiles, ", "))
+			r.step("Generated the app's slugs as types: %s", strings.Join(r.facts.TypesFiles, ", "))
 		}
 	}
 	return r.save()

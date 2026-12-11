@@ -284,7 +284,7 @@ func newDelivery(app *cli.App) *cobra.Command {
 		read, err := getDelivery(ctx, app, projectID, id)
 		if err != nil {
 			return cli.APIError(err, map[string]string{
-				"webhook_delivery_not_found": "'voidhash webhook deliveries' lists the deliveries of this project.",
+				"webhook_delivery_not_found": "'voidhash webhook deliveries' lists the deliveries of this app.",
 			})
 		}
 		switch mode {
@@ -478,7 +478,7 @@ func retryOne(ctx context.Context, app *cli.App, projectID string, webhooks []we
 	unsendable := func(err error) (string, *cli.Object[delivery], bool, error) {
 		switch cli.APIErrorCode(err) {
 		case "webhook_delivery_not_found":
-			return id + ": no such delivery in this project", nil, false, nil
+			return id + ": no such delivery in this app", nil, false, nil
 		case "webhook_delivery_not_retryable":
 			return id + ": not sent; it succeeded or is still being sent", nil, false, nil
 		}

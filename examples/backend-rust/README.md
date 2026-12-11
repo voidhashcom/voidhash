@@ -24,13 +24,13 @@ example, not a database tutorial.
 ## Prerequisites
 
 - Rust 1.85 or newer (edition 2021, `let`-else, async traits in `impl` blocks).
-- A Voidhash project with:
+- A Voidhash app with:
   - a perk with slug **`pro`**,
   - products **`pro-monthly`**, **`pro-annual`**, **`pro-lifetime`** granting it,
-  - a **secret key** (`vh_sk_…`) from Project settings → API keys; staging uses
+  - a **secret key** (`vh_sk_…`) from Settings → API keys; staging uses
     a test secret key (`vh_sk_test_…`).
 
-The secret key grants full project access — including analytics capture. Keep
+The secret key grants full app access — including analytics capture. Keep
 it on the server; the apps use a publishable key instead.
 
 ## Configure
@@ -59,7 +59,7 @@ than failing on the first request:
 ```
 $ cargo run
 nimbus: VOIDHASH_SECRET_KEY is not set.
-Create one in Studio under Project settings -> API keys (it starts with "vh_sk_") and export it before starting the server:
+Create one in Studio under Settings -> API keys (it starts with "vh_sk_") and export it before starting the server:
 
     export VOIDHASH_SECRET_KEY=vh_sk_...
 ```
@@ -82,7 +82,7 @@ INFO nimbus listening address=0.0.0.0:8080 base_url=https://api.voidhash.com
 ## Routes
 
 Every example below assumes `BASE=http://localhost:8080` and a distinct id that
-exists in your project. Responses are real output, trimmed of nothing.
+exists in your Voidhash app. Responses are real output, trimmed of nothing.
 
 ### `GET /health`
 
@@ -377,7 +377,7 @@ Every failure uses the same envelope:
 ## Testing the webhook locally
 
 Point a tunnel at the route (`ngrok http 8080`), register the URL in Studio
-under Project settings → Webhooks, subscribe it to the `subscription.*` and
+under Settings → Webhooks, subscribe it to the `subscription.*` and
 `purchase.*` events, and copy the signing secret into
 `VOIDHASH_WEBHOOK_SECRET`. **Test endpoint** in Studio then sends a signed
 delivery.
@@ -504,7 +504,7 @@ id from the caller's access token and never from user-controlled input.
 ## A note on analytics capture
 
 [`src/analytics.rs`](src/analytics.rs) wraps the SDK. Both calls authenticate
-with the project's secret key — capture needs no second credential:
+with the app's secret key — capture needs no second credential:
 
 - `client.event_capture().capture()` posts to ingest, which lives on its own
   origin (`VOIDHASH_INGEST_URL`) and reads the secret key from `x-secret-key`.

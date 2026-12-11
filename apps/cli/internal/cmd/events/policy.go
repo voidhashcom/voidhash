@@ -52,8 +52,8 @@ func fetchPolicy(cmd *cobra.Command, app *cli.App, projectID string) (cli.Object
 func newPolicy(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "policy",
-		Short: "Which events the project stores.",
-		Long:  "Which events the project stores: built-in events are stored once enabled, custom events unless blocked.",
+		Short: "Which events the app stores.",
+		Long:  "Which events the app stores: built-in events are stored once enabled, custom events unless blocked.",
 	}
 	cmd.AddCommand(newPolicyView(app), newSetBuiltin(app, true), newSetBuiltin(app, false), newSetCustom(app, true), newSetCustom(app, false))
 	return cmd

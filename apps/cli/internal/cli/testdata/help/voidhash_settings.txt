@@ -1,10 +1,10 @@
-The project's settings, explained: view them and change one.
+The app's settings, explained: view them and change one.
 
 Usage:
   voidhash settings <command> [flags]
 
 Commands:
-  view       Show the project's settings: restored purchases, store sandbox, simulated purchases and
+  view       Show the app's settings: restored purchases, store sandbox, simulated purchases and
              ads.
   set        Change one setting.
 

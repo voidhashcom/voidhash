@@ -7,9 +7,9 @@ Aliases:
   events, event
 
 Commands:
-  list       List the project's latest events, newest first.
+  list       List the app's latest events, newest first.
   tail       Show events as they arrive, until Ctrl+C or --count of them.
-  policy     Which events the project stores.
+  policy     Which events the app stores.
 
 Flags:
   -h, --help  Show help for this command

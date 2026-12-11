@@ -10,12 +10,12 @@ Arguments:
             distinct_id: or person_id: to say which
 
 Flags:
+      --app <app>              The app to act on: its id, slug, organization/slug or name (default:
+                               this directory's app, then your default app)
       --env <production|test>  Whose apps the pin answers: production (the default), which answers
                                every app, or test, which answers apps using a test key only and wins
                                there
   -h, --help                   Show help for this command
-      --project <project>      Project to act on: its id, slug, organization/slug or name (default:
-                               this directory's project, then your default project)
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error

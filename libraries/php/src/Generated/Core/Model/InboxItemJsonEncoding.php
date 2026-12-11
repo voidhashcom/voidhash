@@ -65,6 +65,10 @@ class InboxItemJsonEncoding
      */
     protected $archivedAt;
     /**
+     * @var InboxNoticeJsonEncoding
+     */
+    protected $notice;
+    /**
      * @return string
      */
     public function getId(): string
@@ -296,6 +300,24 @@ class InboxItemJsonEncoding
     {
         $this->initialized['archivedAt'] = true;
         $this->archivedAt = $archivedAt;
+        return $this;
+    }
+    /**
+     * @return InboxNoticeJsonEncoding
+     */
+    public function getNotice(): InboxNoticeJsonEncoding
+    {
+        return $this->notice;
+    }
+    /**
+     * @param InboxNoticeJsonEncoding $notice
+     *
+     * @return self
+     */
+    public function setNotice(InboxNoticeJsonEncoding $notice): self
+    {
+        $this->initialized['notice'] = true;
+        $this->notice = $notice;
         return $this;
     }
 }
