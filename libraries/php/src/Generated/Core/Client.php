@@ -4785,6 +4785,82 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SdkEvaluateFeatureFlags($requestBody, $headerParameters), $fetch);
     }
     /**
+     * Opens a temporary device preview. Enter the returned code in Studio to send a build of this project.
+     * @param \Voidhash\Generated\Core\Model\SdkStartFlowPreviewBody $requestBody
+     * @param array{
+     *    "x-distinct-id": string, //The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+     *    "x-distinct-id-encoding"?: string, //`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+     *    "x-publishable-key": string, //The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+     *    "x-client-bundle-id": string, //The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+     *    "x-client-locale"?: string, //The end user's most preferred locale, such as `en-US`.
+     *    "x-client-version"?: string, //The app's version, such as `2.4.1`.
+     *    "x-is-backgrounded": string, //`true` when the app sent the request from the background, otherwise `false`.
+     *    "x-is-debug-build": string, //`true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+     *    "x-nonce"?: string, //A random id, new for every request, such as a lowercase UUID.
+     *    "x-observer-mode": string, //`true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+     *    "x-platform": string, //The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+     *    "x-platform-brand"?: string, //The device's manufacturer, such as `Apple` or `Google`.
+     *    "x-platform-device"?: string, //The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+     *    "x-platform-flavor": string, //`native` in an app, `browser` in a web page.
+     *    "x-platform-flavor-version"?: string, //The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+     *    "x-platform-version"?: string, //The operating system's version, such as `17.4`; in a browser, its user agent.
+     *    "x-preferred-locales"?: string, //The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+     *    "x-sdk": string, //The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+     *    "x-sdk-version": string, //The version of the SDK making the request, such as `1.4.0`.
+     *    "x-storefront"?: string, //The app store storefront (country) the end user buys from, when the SDK knows it.
+     * } $headerParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\SdkStartFlowPreviewBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\SdkStartFlowPreviewUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\SdkStartFlowPreviewForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\SdkStartFlowPreviewTooManyRequestsException
+     * @throws \Voidhash\Generated\Core\Exception\SdkStartFlowPreviewInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\SdkFlowPreviewSession : \Psr\Http\Message\ResponseInterface)
+     */
+    public function sdkStartFlowPreview(\Voidhash\Generated\Core\Model\SdkStartFlowPreviewBody $requestBody, array $headerParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SdkStartFlowPreview($requestBody, $headerParameters), $fetch);
+    }
+    /**
+     * Checks a device's private preview session for a new build, or ends the session. Poll only while the preview is open.
+     * @param \Voidhash\Generated\Core\Model\SdkPollFlowPreviewBody $requestBody
+     * @param array{
+     *    "x-distinct-id": string, //The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+     *    "x-distinct-id-encoding"?: string, //`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+     *    "x-publishable-key": string, //The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+     *    "x-client-bundle-id": string, //The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+     *    "x-client-locale"?: string, //The end user's most preferred locale, such as `en-US`.
+     *    "x-client-version"?: string, //The app's version, such as `2.4.1`.
+     *    "x-is-backgrounded": string, //`true` when the app sent the request from the background, otherwise `false`.
+     *    "x-is-debug-build": string, //`true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+     *    "x-nonce"?: string, //A random id, new for every request, such as a lowercase UUID.
+     *    "x-observer-mode": string, //`true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+     *    "x-platform": string, //The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+     *    "x-platform-brand"?: string, //The device's manufacturer, such as `Apple` or `Google`.
+     *    "x-platform-device"?: string, //The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+     *    "x-platform-flavor": string, //`native` in an app, `browser` in a web page.
+     *    "x-platform-flavor-version"?: string, //The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+     *    "x-platform-version"?: string, //The operating system's version, such as `17.4`; in a browser, its user agent.
+     *    "x-preferred-locales"?: string, //The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+     *    "x-sdk": string, //The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+     *    "x-sdk-version": string, //The version of the SDK making the request, such as `1.4.0`.
+     *    "x-storefront"?: string, //The app store storefront (country) the end user buys from, when the SDK knows it.
+     * } $headerParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\SdkPollFlowPreviewBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\SdkPollFlowPreviewUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\SdkPollFlowPreviewForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\SdkPollFlowPreviewTooManyRequestsException
+     * @throws \Voidhash\Generated\Core\Exception\SdkPollFlowPreviewInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\SdkFlowPreviewUpdate : \Psr\Http\Message\ResponseInterface)
+     */
+    public function sdkPollFlowPreview(\Voidhash\Generated\Core\Model\SdkPollFlowPreviewBody $requestBody, array $headerParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SdkPollFlowPreview($requestBody, $headerParameters), $fetch);
+    }
+    /**
      * Resolves what a paywall location shows the person: the paywall and its deployed build (`paywallRelease`), with where to download it. Answers null when the location does not exist, shows nothing, or shows a build this version of the SDK cannot display.
      * @param \Voidhash\Generated\Core\Model\SdkResolvePaywallBodyJsonEncoding $requestBody
      * @param array{

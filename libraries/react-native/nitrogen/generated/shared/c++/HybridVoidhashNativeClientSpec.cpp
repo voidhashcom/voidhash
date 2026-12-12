@@ -62,6 +62,7 @@ namespace margelo::nitro::voidhash {
       prototype.registerHybridMethod("getSessionId", &HybridVoidhashNativeClientSpec::getSessionId);
       prototype.registerHybridMethod("presentFlow", &HybridVoidhashNativeClientSpec::presentFlow);
       prototype.registerHybridMethod("updateFlowInput", &HybridVoidhashNativeClientSpec::updateFlowInput);
+      prototype.registerHybridMethod("presentPreview", &HybridVoidhashNativeClientSpec::presentPreview);
       prototype.registerHybridMethod("dismissFlow", &HybridVoidhashNativeClientSpec::dismissFlow);
     });
   }

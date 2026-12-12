@@ -39,6 +39,11 @@ build installs with the rest of the SDK. It adds about 3 MB to an app's download
 2.5 MB per CPU architecture on Android, and runs on every architecture NitroUI builds for,
 simulators and emulators included.
 
+In Studio, choose **Preview on Device**. In a debug build with the project's test key, hold two
+fingers down for two seconds and enter the code in Studio. To open the panel from an internal
+testing menu, use `await voidhash.presentPreview()`. You can [try different builds](https://voidhash.com/docs/help/paywalls/build-and-deploy#try-a-build-on-a-device)
+without deploying them. Purchases, restores, permissions and app actions are simulated.
+
 ## Create the client
 
 Create the client once, at module scope, with your app's publishable key. There is no schema

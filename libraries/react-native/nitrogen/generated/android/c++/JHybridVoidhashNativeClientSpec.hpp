@@ -102,6 +102,7 @@ namespace margelo::nitro::voidhash {
     std::string getSessionId() override;
     std::shared_ptr<Promise<std::string>> presentFlow(const std::string& location, const NativeFlowPresentation& presentation, const std::function<std::shared_ptr<Promise<std::shared_ptr<Promise<std::string>>>>(const std::string& /* name */, const std::string& /* argsJson */)>& onAction) override;
     std::shared_ptr<Promise<void>> updateFlowInput(const std::string& valuesJson) override;
+    std::shared_ptr<Promise<void>> presentPreview() override;
     std::shared_ptr<Promise<void>> dismissFlow() override;
 
   private:

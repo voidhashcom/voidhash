@@ -1,7 +1,6 @@
 package com.voidhash.example.nimbus
 
 import android.app.Application
-import com.voidhash.sdk.FlowCapability
 import com.voidhash.sdk.Voidhash
 import com.voidhash.sdk.VoidhashClient
 import com.voidhash.sdk.VOIDHASH_DEFAULT_BASE_URL
@@ -40,13 +39,6 @@ class NimbusApplication : Application() {
                 // ignore the flag and always use real Play Billing.
                 dev = true,
                 debug = BuildConfig.DEBUG,
-                // What flows may do besides purchasing and restoring. Asking for
-                // notifications also needs POST_NOTIFICATIONS in the manifest.
-                flowCapabilities = setOf(
-                    FlowCapability.LINKS,
-                    FlowCapability.ATTRIBUTES,
-                    FlowCapability.NOTIFICATIONS,
-                ),
             ),
         )
     }

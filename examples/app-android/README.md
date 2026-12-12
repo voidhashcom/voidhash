@@ -193,14 +193,12 @@ purchase made before sign in follows the user.
 
 ### How this example depends on the SDK
 
-As in your own project, the app module resolves the SDK from `mavenCentral()`:
-`com.voidhash:voidhash` and `com.voidhash:voidhash-ui` (the `voidhash-android`
-entries in `gradle/libs.versions.toml`, at the version set there):
+The app resolves `com.voidhash:voidhash` from Maven Central. The version is set in
+`gradle/libs.versions.toml`.
 
 ```kotlin
 dependencies {
     implementation(libs.voidhash.android)
-    implementation(libs.voidhash.android.ui)
 }
 ```
 
@@ -210,11 +208,10 @@ Gradle substitutes their modules for those coordinates. Built from source, the
 `ui` module has no native library, so the example then draws flows only once
 that library has been added to `ui/src/main/jniLibs`.
 
-`com.voidhash:voidhash-ui` is the renderer that draws flows; the SDK finds it
-on its own once the app depends on it. `NimbusApplication` grants the flows
-the `LINKS`, `ATTRIBUTES` and `NOTIFICATIONS` capabilities through
-`VoidhashOptions.flowCapabilities`, so a flow can open links, set person
-attributes and ask for the notification permission.
+To preview a build before deploying, run this app in debug with your project’s test key. In
+Studio choose **Preview on Device**, hold two fingers on the phone for two seconds and enter the
+code in Studio. In an internal testing menu you can also call `voidhash.presentPreview(activity)`. Purchases and
+permissions in previews are simulated.
 
 The SDK contributes `android.permission.INTERNET` through its own manifest; the
 app adds billing, and the notification permission a flow may ask for on

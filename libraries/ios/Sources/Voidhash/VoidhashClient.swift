@@ -243,6 +243,9 @@ public actor VoidhashClient {
     private var orchestratorStorage: PurchaseOrchestrator?
     private var flowCoordinatorStorage: FlowCoordinator?
     private var flowImageStore: FlowImageStore?
+    #if os(iOS)
+        private let previewDevice = FlowPreviewDevice()
+    #endif
     private var flowPackageStoreStorage: FlowPackageStore?
     private var flowDownloadSessionStorage: URLSession?
     private var initializationTask: Task<RuntimeSchema, any Error>?
@@ -782,6 +785,21 @@ public actor VoidhashClient {
             }
         )
         clientBox.set(self)
+        #if os(iOS) && DEBUG
+            if options.enabled, !dependencies.embedded, publishableKey.hasPrefix("vh_pk_test_") {
+                Task { @MainActor [clientBox, previewDevice, warn] in
+                    previewDevice.observe {
+                        Task {
+                            do {
+                                try await clientBox.get()?.presentPreview()
+                            } catch {
+                                warn("Open the device preview from a visible app screen.")
+                            }
+                        }
+                    }
+                }
+            }
+        #endif
     }
 
     /// Kicks off initialization without waiting for it.
@@ -3530,6 +3548,9 @@ public actor VoidhashClient {
     }
 
     private func retire() async {
+        #if os(iOS)
+            await previewDevice.shutdown()
+        #endif
         personBroadcaster.finish()
         transactionBroadcaster.finish()
         purchaseIntentBroadcaster.finish()
@@ -3903,6 +3924,19 @@ public actor VoidhashClient {
     }
 
     // MARK: - Flows
+
+    #if os(iOS)
+        /// Opens a pairing panel for trying builds from Studio without making purchases or
+        /// calling the app's handlers. In a debug build configured with a test key a two-finger
+        /// hold opens the same panel. Only expose this call from an internal testing menu.
+        public func presentPreview() async throws {
+            guard options.enabled, !isShutDown, !dependencies.embedded else { throw FlowError.disabled }
+            guard let renderer = options.flowRenderer else { throw FlowError.rendererMissing }
+            try await previewDevice.present(
+                renderer: renderer, client: apiClient, headers: headerFactory,
+                session: flowDownloadSession())
+        }
+    #endif
 
     /// Presents the flow or paywall assigned to `location` and returns how it ended.
     ///

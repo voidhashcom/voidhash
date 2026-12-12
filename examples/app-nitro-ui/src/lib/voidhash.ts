@@ -27,8 +27,7 @@ export const voidhash = createVoidhashClient(publishableKey, {
   // The interface revision of each location this build was made against, so
   // the server only sends flows that fit the inputs and handlers below.
   flowRevisions,
-  // Flows may open links (the default) and store answers on the person.
-  flowCapabilities: ["links", "attributes"],
+
   // Without a key there is nothing to talk to. A disabled client mounts every
   // hook and no-ops every call, which keeps hook order identical to a
   // configured build instead of crashing on the first request.

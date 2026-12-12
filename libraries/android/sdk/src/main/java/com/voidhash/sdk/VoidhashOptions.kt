@@ -51,19 +51,14 @@ fun isAnonymousDistinctId(distinctId: String): Boolean =
  *   these events itself turns it off.
  * @property preloadLocations locations whose flows are fetched and cached on the first launch,
  *   so a flow can be presented before the device has ever resolved it online. Locations the
- *   device has already resolved are remembered and preloaded without being listed here. Inert
- *   without a flow renderer.
+ *   device has already resolved are remembered and preloaded without being listed here.
  * @property flowRevisions the revision of each location's interface the app was built against,
  *   by location slug. It is what [VoidhashClient.presentFlow] reports for a location when the
  *   call names no revision, and what preloading reports, so the flow fetched ahead is one this
  *   build of the app can run. A location without an entry counts as revision 0.
- * @property flowRenderer draws flows instead of the renderer the app links. Leave it `null`: with
- *   the `com.voidhash:voidhash-ui` dependency the SDK finds that artifact's renderer itself, and
- *   without one [VoidhashClient.presentFlow] throws [FlowFailure.RENDERER_MISSING]. Pass one only
- *   for a renderer of your own or in tests. Flow packages are downloaded, verified and cached for
- *   offline use.
- * @property flowCapabilities what flows may do beyond showing screens, purchasing and restoring.
- *   Only [FlowCapability.LINKS] is granted by default.
+ * @property flowRenderer overrides the included native renderer for custom hosts and tests.
+ * @property flowCapabilities all actions are enabled by default. Pass a subset to restrict
+ *   them, or an empty set to block links, person attributes and permission requests.
  * @property flowPermissionHandlers the app's own handlers of the permissions flows ask for, by
  *   name ([FlowCapability.NOTIFICATIONS] and [FlowCapability.TRACKING]'s
  *   [FlowCapability.wireName]), in place of the SDK's prompts; see [FlowPermissionHandler] for
@@ -115,7 +110,7 @@ data class VoidhashOptions(
     val preloadLocations: List<String> = emptyList(),
     val flowRevisions: Map<String, Int> = emptyMap(),
     val flowRenderer: FlowRenderer? = null,
-    val flowCapabilities: Set<FlowCapability> = setOf(FlowCapability.LINKS),
+    val flowCapabilities: Set<FlowCapability> = FlowCapability.entries.toSet(),
     val flowPermissionHandlers: Map<String, FlowPermissionHandler> = emptyMap(),
     val onDiagnostic: ((VoidhashDiagnostic) -> Unit)? = null,
     val runInSecondaryProcess: Boolean = false,

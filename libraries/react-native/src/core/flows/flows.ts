@@ -5,9 +5,8 @@ import { VoidhashError, type VoidhashErrorCode } from "../../errors";
 import type { FlowActions, FlowInput, FlowOutcome, FlowOutput } from "../schema/registry";
 
 /**
- * What an app lets its flows do, granted at SDK setup. Purchases, restores,
- * closing and analytics need no grant; an action needing a capability the
- * app did not grant is dropped with a warning.
+ * Flow actions available by default. An explicit `flowCapabilities` list
+ * restricts them to the actions it names.
  *
  * - `notifications`: ask the user to allow notifications.
  * - `tracking`: ask the user to allow tracking (App Tracking Transparency on iOS).
@@ -34,7 +33,12 @@ export type FlowRuntime = "linked" | "module";
 export type FlowLoading = "standard" | "none";
 
 /** Capabilities granted when `flowCapabilities` is not set. */
-export const DEFAULT_FLOW_CAPABILITIES: ReadonlyArray<FlowCapability> = ["links"];
+export const DEFAULT_FLOW_CAPABILITIES: ReadonlyArray<FlowCapability> = [
+  "links",
+  "notifications",
+  "tracking",
+  "attributes",
+];
 
 /** Codes of the errors a failed flow presentation carries. */
 export type FlowErrorCode = Extract<VoidhashErrorCode, `FLOW_${string}`>;

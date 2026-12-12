@@ -1151,6 +1151,8 @@ export interface VoidhashNativeClient extends HybridObject<{
    * values by input name. Does nothing when no flow is shown.
    */
   updateFlowInput(valuesJson: string): Promise<void>;
+  /** Opens Studio's pairing panel for this app. No location or purchase is involved. */
+  presentPreview(): Promise<void>;
   /** Closes the flow on screen, if any; its presentation resolves as dismissed. */
   dismissFlow(): Promise<void>;
 }

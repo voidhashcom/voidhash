@@ -52,9 +52,6 @@ final class AppModel: ObservableObject {
         if let apiBaseUrl = NimbusConfiguration.apiBaseUrl {
             options.baseUrl = apiBaseUrl
         }
-        // What flows may do beyond purchases and analytics. Nimbus lets its onboarding flow
-        // open links, ask for notification permission and store the answers as attributes.
-        options.flowCapabilities = [.links, .notifications, .attributes]
         client = Voidhash.configure(publishableKey: publishableKey, options: options)
     }
 

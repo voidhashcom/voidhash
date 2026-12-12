@@ -234,6 +234,10 @@ abstract class HybridVoidhashNativeClientSpec: HybridObject() {
   
   @DoNotStrip
   @Keep
+  abstract fun presentPreview(): Promise<Unit>
+  
+  @DoNotStrip
+  @Keep
   abstract fun dismissFlow(): Promise<Unit>
 
   // Default implementation of `HybridObject.toString()`

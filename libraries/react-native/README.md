@@ -37,20 +37,9 @@ the app names their version.
 npx expo prebuild
 ```
 
-To show paywalls and flows, add the flow renderer: `["@voidhash/react-native", { "renderer": true }]`
-(see [Paywalls](#paywalls)).
+**Bare React Native** uses autolinking. Run `npx pod-install` and rebuild.
 
-**Bare React Native:** autolinking adds the SDK; run `npx pod-install`. For the flow renderer, set
-the Podfile global inside your app target, above `use_native_modules!`, and the Gradle property in
-`android/gradle.properties`:
-
-```ruby
-$VoidhashRenderer = true
-```
-
-```properties
-Voidhash_renderer=true
-```
+Expo development builds and bare React Native both include [native paywalls](#paywalls).
 
 On iOS the SDK comes in as a Swift package of the CocoaPods project, which needs React Native 0.75
 or later; `pod install` resolves it, and Xcode downloads it on the first build.
@@ -145,7 +134,7 @@ export const voidhash = createVoidhashClient("vh_pk_...", {
 | `installAttribution`       | `true`                     | Credits new installs to the ad behind them; see "Install attribution".            |
 | `metaAppId`                | none                       | Android: also asks Meta's apps about the install; see "Install attribution".      |
 | `screenTracking`           | `{ enabled: true }`        | Automatic `$screen` events; see "Screen tracking".                                |
-| `flowCapabilities`         | `["links"]`                | What paywalls and flows may do; see "Paywalls".                                   |
+| `flowCapabilities`         | All                        | Optional list that restricts the built-in actions. See [Paywalls](#paywalls).     |
 | `featureFlags`             | `{ maxWaitMs: 2000 }`      | How long a first flag read waits, and flag defaults; see "Feature flags".         |
 | `flowRuntime`              | `"linked"`                 | Experimental: `"module"` draws flows with the runtime each flow names; see below. |
 | `preloadLocations`         | `[]`                       | Locations whose flows download at launch; see "Paywalls".                         |
@@ -606,8 +595,14 @@ expired subscription history. Use explicit reporting whenever transaction values
 
 ## Paywalls
 
-Paywalls and multi-screen flows are drawn natively by a renderer the config plugin adds with
-`["@voidhash/react-native", { "renderer": true }]`. `client.presentFlow(location, options)` (or
+The SDK includes native paywalls and multi-screen flows on iOS and Android.
+
+In Studio, choose **Preview on Device**. In a debug build with the project's test key, hold two
+fingers down for two seconds and enter the code in Studio. To open the panel from an internal
+testing menu, use `await voidhash.presentPreview()`. You can [try different builds](https://voidhash.com/docs/help/paywalls/build-and-deploy#try-a-build-on-a-device)
+without deploying them. Purchases, restores, permissions and app actions are simulated.
+
+`client.presentFlow(location, options)` (or
 the `usePresentFlow(location)` hook) presents whatever is assigned to the location, the spot in
 your app where a flow is shown, and resolves once it ends:
 
@@ -688,15 +683,18 @@ rule.
 `flowRuntime: "module"` (experimental) draws flows with the flow runtime module each flow names,
 which the SDK downloads once, verifies and caches, so flows can use paywall editor features newer
 than the SDK; the SDK carries one for when the device is offline. It applies to the whole app
-process from the first `init()` and needs the native flow renderer. The default, `"linked"`, uses
+process from the first `init()`. The default, `"linked"`, uses
 the runtime built into the SDK and leaves a choice made in native code as it is.
 
-A flow may open links by default. Grant more with `flowCapabilities`: `notifications` and
-`tracking` let it ask for those permissions (declare `POST_NOTIFICATIONS` on Android and
-`NSUserTrackingUsageDescription` on iOS), and `attributes` lets it set person attributes. A flow
-resumes with the answers it saved for the current person until it finishes; a purchase also clears
-them in a paywall, but not in an onboarding flow, which keeps going. `identify()` and `reset()` drop
-them.
+Flows can open links, set person attributes and ask for permissions by default. The SDK prompts
+only when a flow reaches a permission action. For notifications on Android 13 and later, declare
+`android.permission.POST_NOTIFICATIONS`. For tracking on iOS, supply `NSUserTrackingUsageDescription`
+in `Info.plist`. Missing declarations and tracking on Android take the unavailable path.
+An explicit `flowCapabilities` list restricts these actions.
+
+A flow resumes with the current person’s saved answers until it finishes. A purchase clears those
+answers in a paywall. An onboarding flow keeps its answers and continues after purchase.
+`identify()` and `reset()` clear saved answers.
 
 ## Feature flags
 
@@ -918,8 +916,7 @@ outage, and its flow package stays on disk. A paywall that sells products also n
 prices; without them `presentFlow()` rejects with `FLOW_PRODUCTS_UNAVAILABLE`. A location that has never resolved makes
 `presentFlow()` reject with `FLOW_UNAVAILABLE`, a state to retry rather than a failure to report.
 `preloadLocations` downloads flows ahead of the first presentation, and locations the device has
-shown before are downloaded again at every launch without being listed. Nothing is resolved or
-downloaded at launch when the build does not include the renderer.
+shown before are downloaded again at every launch without being listed.
 
 ### Diagnostics
 
@@ -1270,15 +1267,14 @@ An app in this repository builds the native SDKs from their sources, without a r
 config plugin's `nativeSdk` option, the directory that holds them, relative to the app:
 
 ```json
-["@voidhash/react-native", { "renderer": true, "nativeSdk": { "path": "../../libraries" } }]
+["@voidhash/react-native", { "nativeSdk": { "path": "../../libraries" } }]
 ```
 
-On iOS it adds the `VoidhashCore`, `Voidhash` and (with `renderer`) `VoidhashUI` pods by `:path`
+On iOS it adds the `VoidhashCore`, `Voidhash` and `VoidhashUI` pods by `:path`
 and sets `$VoidhashNativeSdkPods = true`, which makes `NitroVoidhash.podspec` depend on those pods
 instead of the Swift package. On Android it includes the SDK's modules as projects of the app,
-named after their artifacts (`:voidhash-core`, `:voidhash`, `:voidhash-ui`), which the module then
-depends on instead of the Maven artifacts. With `renderer`, the renderer's native cores have to be
-built first.
+named after their artifacts (`:voidhash-core`, `:voidhash-sdk`, `:voidhash-ui`), which the module then
+depends on instead of the Maven artifacts. Build the renderer’s native cores first.
 
 UUID generation uses native platform APIs and needs no app-owned Web Crypto polyfill. Rebuild
 the native app after updating the SDK so its Nitro specs and native implementation match.

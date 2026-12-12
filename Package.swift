@@ -1,14 +1,14 @@
 // swift-tools-version: 6.0
 import PackageDescription
 
-// Installs the iOS SDK from this repository's URL. The sources live in libraries/ios, whose own
-// manifest serves local and npm installs; keep products, platforms and resources the same in both.
+// Swift Package Manager installs the SDK from this repository's URL. The local manifest in
+// libraries/ios builds the same client and core for tests without downloading the renderer.
 let package = Package(
     name: "Voidhash",
     platforms: [.iOS(.v15), .macOS(.v13)],
     products: [
         .library(name: "VoidhashCore", targets: ["VoidhashCore"]),
-        .library(name: "Voidhash", targets: ["Voidhash"]),
+        .library(name: "Voidhash", targets: ["Voidhash", "VoidhashUI"]),
     ],
     targets: [
         .target(
@@ -24,9 +24,8 @@ let package = Package(
     ]
 )
 
-// The prebuilt core of VoidhashUI, the flow renderer: an asset of this repository's release of
-// the same version, set by each release. Until the first release has one, the package offers no
-// VoidhashUI product. The sources live in libraries/ios-ui, whose own manifest links a local build.
+// Each release pins its prebuilt renderer here. Voidhash includes the renderer, and the
+// separate product stays available for apps importing its view types directly.
 let voidhashUICore: (url: String, checksum: String)? = (
     url: "https://github.com/voidhashcom/voidhash/releases/download/0.5.0/VoidhashUICore.xcframework.zip",
     checksum: "8053a7e2ed0a96ca6901590823cebd41d581d4fd3b74f14862e25dd5061c2de0"

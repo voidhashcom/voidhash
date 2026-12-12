@@ -2,24 +2,17 @@
 
 The bare Voidhash Android SDK plus the shared native core every Voidhash Android surface reuses.
 
-Three Gradle modules live here, each with the Maven coordinate it is published under:
+Use `com.voidhash:voidhash` in your app. It includes the client, the shared engine and the native
+[flow renderer](#flows). Gradle resolves all four modules at the same version.
 
-- **`sdk/`**, `com.voidhash:voidhash` (`com.voidhash.sdk`) — the public SDK: configuration,
-  identity, products, purchases, transaction reporting, feature flags and analytics.
-- **`core/`**, `com.voidhash:voidhash-core` (`com.voidhash.core`) — the shared engine the SDK and
-  the React Native SDK depend on.
-- **`ui/`**, `com.voidhash:voidhash-ui` (`com.voidhash.ui`) — the renderer that draws flows, with
-  its native library; see [Flows](#flows).
-
-The Gradle task `publishToMavenLocal` builds the three artifacts with their sources and javadoc
+The Gradle task `publishToMavenLocal` builds the four artifacts with their sources and javadoc
 jars. They are signed only when a signing key is configured (`signingInMemoryKey`, or the `signing.*`
 properties); Maven Central refuses unsigned ones. The version is this package's.
 
 ## Install
 
-The SDK is on Maven Central. Resolve dependencies from it, as new Android projects do, and depend
-on `com.voidhash:voidhash` in your app module; add `com.voidhash:voidhash-ui`, with the same
-version, to present flows (see [Flows](#flows)):
+The SDK is on Maven Central. Resolve dependencies from it and add `com.voidhash:voidhash` to your
+app module.
 
 ```kotlin
 // settings.gradle.kts
@@ -38,9 +31,9 @@ dependencies {
 }
 ```
 
-The three artifacts always share one version. The SDK is an alpha: a new version can change its
-API, so read the changelog before updating. The `@voidhash/android` npm package, which earlier
-releases offered as source, is deprecated: install from Maven Central instead.
+All four artifacts share one version. The API can change during the alpha, so read the changelog
+before updating. Install from Maven Central. The `@voidhash/android` npm package that distributed
+earlier releases as source is deprecated.
 
 To build from a checkout of this directory instead, include it with
 `includeBuild("path/to/libraries/android")` and depend on the same coordinates without a version:
@@ -376,10 +369,10 @@ one that ran into it, report `WriteStatus.DEFERRED` instead of throwing.
 | `enabled`                | `true`                     | When false the client is inert; see [Disabled clients](#disabled-clients)                             |
 | `readOnly`               | `false`                    | Observer mode: syncs transactions but never finishes them with the store, and refuses purchases       |
 | `dev`                    | `false`                    | Requests development mode (debug builds only); see [Development mode](#development-mode)              |
-| `preloadLocations`       | `emptyList()`              | Locations whose flows are fetched and cached on the first launch; inert without a renderer            |
+| `preloadLocations`       | `emptyList()`              | Locations whose flows are fetched and cached on the first launch                                      |
 | `flowRevisions`          | `emptyMap()`               | The interface revision the app was built against, per location; see [Flows](#flows)                   |
-| `flowRenderer`           | `null`                     | Draws flows instead of the linked `voidhash-ui` renderer; see [Flows](#flows)                         |
-| `flowCapabilities`       | `setOf(LINKS)`             | What flows may do besides purchasing and restoring; see [Flows](#flows)                               |
+| `flowRenderer`           | `null`                     | Overrides the built-in renderer for [flows](#flows)                                                   |
+| `flowCapabilities`       | All                        | Optional list that restricts [flow actions](#flows)                                                   |
 | `onDiagnostic`           | `null`                     | Receives reports about situations the SDK handled itself, on a background thread, in order            |
 | `runInSecondaryProcess`  | `false`                    | Runs the SDK in a process other than the main one; see [Configure](#configure)                        |
 | `analyticsConsent`       | `AnalyticsConsent.GRANTED` | Consent until the app calls `setAnalyticsConsent`; see [Analytics consent](#analytics-consent)        |
@@ -1203,29 +1196,13 @@ fragments created in code or keep their names:
 
 ### Flows
 
-A flow is a paywall, or another sequence of screens such as an onboarding, designed in Studio and
-published to a location, the spot in your app where it is shown. Flows are drawn with Android's own
-views by the `ui` module. Depend on `com.voidhash:voidhash-ui` and the SDK finds its renderer by
-itself (`FlowRendererDiscovery`); configure the capabilities your flows may use. Set
-`VoidhashOptions.flowRenderer` only to draw flows with a renderer of your own.
+A flow is a paywall or sequence of screens such as onboarding, designed in Studio. The SDK
+renders it with Android’s own views.
 
-```kotlin
-// app/build.gradle.kts
-dependencies {
-    implementation("com.voidhash:voidhash:0.5.0")
-    implementation("com.voidhash:voidhash-ui:0.5.0")
-}
-```
-
-```kotlin
-val voidhash = Voidhash.configure(
-    context,
-    "vh_pk_…",
-    VoidhashOptions(
-        flowCapabilities = setOf(FlowCapability.LINKS, FlowCapability.ATTRIBUTES),
-    ),
-)
-```
+In Studio, choose **Preview on Device**. In a debug build with the project's test key, hold two
+fingers down for two seconds and enter the code in Studio. To open the panel from an internal
+testing menu, use `voidhash.presentPreview(activity)` from a coroutine. You can [try different builds](https://voidhash.com/docs/help/paywalls/build-and-deploy#try-a-build-on-a-device)
+without deploying them. Purchases, restores, permissions and app actions are simulated.
 
 `presentFlow` shows the flow assigned to a location fullscreen, edge to edge, above the activity
 you pass, and returns once it is gone. The result has the same shape for every ending: its
@@ -1239,7 +1216,7 @@ val result = try {
     when (error.reason) {
         FlowFailure.NOT_ASSIGNED -> Unit // nothing published to this location for this user
         FlowFailure.UNAVAILABLE -> Unit // nothing cached and Voidhash unreachable, or not ready within 15 s
-        FlowFailure.RENDERER_MISSING -> Unit // the app does not depend on com.voidhash:voidhash-ui
+        FlowFailure.RENDERER_MISSING -> Unit // the native renderer is missing from this build
         FlowFailure.UNSUPPORTED_PACKAGE -> Unit // published for a newer SDK; update it
         FlowFailure.PRODUCTS_UNAVAILABLE -> Unit // Google Play has no price for a product it sells; show your own screen
         FlowFailure.PRESENTATION_FAILED -> Unit // could not be shown, or stopped while on screen
@@ -1503,29 +1480,20 @@ layout of your own, it works best in a window drawn edge to edge or one with
 `android:windowSoftInputMode="adjustResize"`. `adjustPan` is not recommended: Android then moves
 the window as well as the flow making room.
 
-#### Capabilities
+#### Actions and permissions
 
-Anything a flow does beyond showing screens, purchasing and restoring needs a capability you grant
-in `flowCapabilities`. An action needing a capability you did not grant is dropped, and the SDK
-logs a warning with `debug = true`.
+Flows can open links, set person attributes and ask for notification permission by default.
+An explicit `flowCapabilities` list restricts the available actions.
 
-| Capability      | Lets a flow                                                                             |
-| --------------- | --------------------------------------------------------------------------------------- |
-| `LINKS`         | Open links in the browser or the app that handles them. Granted by default              |
-| `ATTRIBUTES`    | Set attributes on the current person, as `setPersonAttributes(...)` does                |
-| `NOTIFICATIONS` | Ask the user for permission to post notifications                                       |
-| `TRACKING`      | Ask for tracking permission. Android has no such prompt, so the request answers `false` |
-
-On Android 13 and later, a notification request shows the system prompt. Declare the permission
-in your app's manifest, or the SDK refuses the request with a warning and the flow is told it was
-not granted:
+On Android 13 and later, declare the permission if you use notification prompts. The SDK asks
+only when the flow reaches that action.
 
 ```xml
 <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 ```
 
-Earlier Android versions have no prompt; the flow is told whether notifications are enabled for
-the app.
+Without the declaration the flow takes the unavailable path, as it does for tracking on Android.
+On earlier Android versions, the flow learns whether notifications are enabled for the app.
 
 #### Saved progress
 
@@ -1578,9 +1546,6 @@ its location and download its package. A flow that is not ready by then is not s
 appear over whatever the user went on to do. The call throws a `FlowException` with
 `FlowFailure.UNAVAILABLE`, and the download finishes in the background, so the next `presentFlow`
 for the location shows the flow from the cache. A flow that is on screen has no time limit.
-
-Without a renderer no flow can be shown: `presentFlow` throws `RENDERER_MISSING`,
-`resolvePaywall(...)` returns `null` and `preloadLocations` is inert.
 
 #### Runtime modules
 
@@ -1642,11 +1607,10 @@ next client you configure with the same publishable key and base URL.
   `purchases.history`. A schema cached by an earlier
   release is fetched again, as it lacks the product ids.
 - **Paywalls are flows.** `presentPaywall`, `presentPaywallForStatus`, `PaywallStatus` and
-  `PaywallListener` are removed, and so is the WebView paywall. Add the
-  `com.voidhash:voidhash-ui` dependency and call `presentFlow(activity, location)`,
-  which returns how the flow ended. React to the outcomes `purchased` and `restored` where you used
-  `onPurchaseCompleted` and `onRestoreCompleted`. Flows that open links, set attributes or ask
-  for permissions need the matching `flowCapabilities`. `ResolvedPaywall` now describes the
+  `PaywallListener` are removed, and so is the WebView paywall. Call `presentFlow(activity, location)`
+  with the included native renderer. React to the outcomes `purchased` and `restored` where you used
+  `onPurchaseCompleted` and `onRestoreCompleted`. Flows can open links, set attributes and ask for
+  supported permissions by default. `ResolvedPaywall` now describes the
   release's flow package instead of an HTML page.
 
 The other changes are behaviour changes; existing call sites keep compiling.

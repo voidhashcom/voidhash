@@ -36,10 +36,8 @@ public struct VoidhashOptions: Sendable {
     public var onDiagnostic: VoidhashDiagnosticHandler?
     /// Locations to fetch and warm on the first launch, before the app asks for them.
     ///
-    /// Inert while no flow can be shown: without a ``flowRenderer`` or a linked one the SDK resolves,
-    /// remembers and warms no location. Otherwise locations the device has already resolved are
-    /// remembered and preloaded automatically; this option covers the very first launch, where
-    /// there is no history yet.
+    /// The SDK remembers and preloads locations the device has already resolved, so you only
+    /// need to list the ones your app needs on its first launch.
     public var preloadLocations: [String]
     /// The revision of each location's interface the app was built against, by location slug.
     ///
@@ -47,21 +45,14 @@ public struct VoidhashOptions: Sendable {
     /// and a presentation that names no revision uses it. A location that is not listed counts
     /// as revision 0, or, once presented, as the revision it was last presented with.
     public var flowRevisions: [String: Int]
-    /// Native renderer for flows. `nil`, the default, uses the renderer of the `VoidhashUI`
-    /// product when the app links it (see ``FlowRendererDiscovery``); set one only for tests or a
-    /// custom host. Without either, ``VoidhashClient/presentFlow(location:revision:input:actions:)``
-    /// throws ``FlowError/rendererMissing``.
+    /// Overrides the included native renderer, for custom hosts and tests.
     public var flowRenderer: (any FlowRenderer)?
-    /// What flows may do beyond purchases, restores and analytics. Defaults to opening links.
-    ///
-    /// Grant ``FlowCapability/notifications`` or ``FlowCapability/tracking`` only when the app
-    /// wants a flow to ask for that permission, and ``FlowCapability/attributes`` to let flows set
-    /// person attributes. Tracking also needs a handler in ``flowPermissionHandlers``: the SDK
-    /// has none of its own, so without one flows hear that tracking is unavailable.
+    /// All flow actions are available by default. Pass a subset to restrict them, or an
+    /// empty set to block links, person attributes and permission requests.
     public var flowCapabilities: Set<FlowCapability>
     /// The app's own handlers of the permissions flows ask for, by the permission's name
     /// (`FlowCapability.notifications.rawValue`, `FlowCapability.tracking.rawValue`), in place of
-    /// the SDK's prompts. Notifications without one are asked by the SDK; tracking needs one. A
+    /// the SDK's prompts. Tracking uses the app's `NSUserTrackingUsageDescription`. A
     /// flow asks only for a permission ``flowCapabilities`` grants. See ``FlowPermissionHandler``
     /// for when the SDK calls a handler.
     public var flowPermissionHandlers: [String: FlowPermissionHandler]
@@ -133,7 +124,7 @@ public struct VoidhashOptions: Sendable {
         automaticLifecycleEvents: Bool = true,
         analyticsConsent: AnalyticsConsent = .granted,
         flowRenderer: (any FlowRenderer)? = nil,
-        flowCapabilities: Set<FlowCapability> = [.links],
+        flowCapabilities: Set<FlowCapability> = Set(FlowCapability.allCases),
         flowPermissionHandlers: [String: FlowPermissionHandler] = [:],
         featureFlags: FeatureFlagOptions = FeatureFlagOptions(),
         installAttribution: Bool = true,

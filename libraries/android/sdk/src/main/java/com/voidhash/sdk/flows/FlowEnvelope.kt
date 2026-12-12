@@ -278,16 +278,24 @@ object FlowEnvelope {
         now: Long = System.currentTimeMillis(),
         timeZone: TimeZone = TimeZone.getDefault(),
         randomSeed: Long = Random.nextLong(0, 1L shl 53),
+    ): String = configureMessage(config.toJson(), requestId, now, timeZone, randomSeed)
+
+    internal fun configureMessage(
+        payload: JSONObject,
+        requestId: String?,
+        now: Long = System.currentTimeMillis(),
+        timeZone: TimeZone = TimeZone.getDefault(),
+        randomSeed: Long = Random.nextLong(0, 1L shl 53),
     ): String = envelope(
         "configure",
         requestId,
-        config.toJson()
+        payload
             .put("now", now)
             .put("utcOffset", timeZone.getOffset(now) / 60_000)
             .put("randomSeed", randomSeed),
     )
 
-    private fun envelope(type: String, requestId: String?, payload: JSONObject): String {
+    internal fun envelope(type: String, requestId: String?, payload: JSONObject): String {
         val json = JSONObject()
             .put("version", PaywallBridge.VERSION)
             .put("type", type)

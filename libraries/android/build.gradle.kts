@@ -26,7 +26,8 @@ subprojects {
 val artifactDescriptions = mapOf(
     "voidhash-core" to "The shared native core of the Voidhash Android SDK.",
     "voidhash" to "The Voidhash Android SDK: purchases, entitlements, feature flags, analytics and flows.",
-    "voidhash-ui" to "Draws Voidhash flows with Android views; the Voidhash SDK finds it when the app depends on it.",
+    "voidhash-sdk" to "The Voidhash client and flow interfaces.",
+    "voidhash-ui" to "The native Android renderer included with Voidhash.",
 )
 val packageVersion = (JsonSlurper().parse(file("package.json")) as Map<*, *>)["version"] as String
 // Signs only with a key at hand (`signingInMemoryKey`, or the `signing.*` properties), so local

@@ -20,12 +20,8 @@ Store. Paywalls and flows are drawn natively by the `VoidhashUI` package.
   finished with) and its `output`, and throws a `FlowError` when nothing could be shown. A
   Voidhash app with no published paywall throws `FlowError.notAssigned` — the normal state on day
   one, not an error — and the app quietly falls back to its own Upgrade tab.
-  The flow is drawn by the `VoidhashUI` renderer, which the SDK finds once the app links it. A
-  purchase tapped on it runs through the same SDK purchase, and a paywall then ends with
-  `.purchased`.
-- **Granting flow capabilities.** `options.flowCapabilities = [.links, .notifications,
-.attributes]` lets the onboarding flow open links, ask for notification permission and save
-  its answers as person attributes. Anything not granted is refused.
+  The SDK includes the native renderer. A purchase on a paywall goes through the same SDK
+  purchase path and ends the paywall with `.purchased`.
 - **Errors that are not failures.** A cancelled purchase or App Store sign-in is silent, a
   purchase waiting for approval gets its own message, everything else is shown.
 - **A real failure state.** If the first round-trip fails the app renders the reason and a
@@ -90,11 +86,13 @@ In Xcode, that is _File → Add Package Dependencies…_ with `https://github.co
 and the rule _Exact Version_. To build against the SDK sources in this repository instead, replace
 `url` and `exactVersion` with `path: ../..` and run `xcodegen generate` again.
 
-The target links three products: `Voidhash` is the SDK, `VoidhashCore` carries the wire model
-types its public API hands back (`SdkPerson`, `SdkEntitlementGrant`, `JSONValue`,
-`VoidhashStoreError`), and `VoidhashUI` draws flows. Any app that reads a person or branches on an
-error code needs the first two. All three come from the one `Voidhash` package, which this
-example takes at an exact release, as an app does (`project.yml`).
+The target links `Voidhash`, which includes the renderer, and `VoidhashCore` for the model and
+error types the example uses.
+
+To preview a build before deploying, run this app in debug with your project’s test key. In
+Studio choose **Preview on Device**, hold two fingers on the phone for two seconds and enter the
+code in Studio. In an internal testing menu you can also call `try await voidhash.presentPreview()`. Purchases and
+permissions in previews are simulated.
 
 ## Test purchases
 

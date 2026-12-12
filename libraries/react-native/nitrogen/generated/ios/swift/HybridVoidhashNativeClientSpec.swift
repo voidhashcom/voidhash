@@ -61,6 +61,7 @@ public protocol HybridVoidhashNativeClientSpec_protocol: HybridObject {
   func getSessionId() throws -> String
   func presentFlow(location: String, presentation: NativeFlowPresentation, onAction: @escaping (_ name: String, _ argsJson: String) -> Promise<Promise<String>>) throws -> Promise<String>
   func updateFlowInput(valuesJson: String) throws -> Promise<Void>
+  func presentPreview() throws -> Promise<Void>
   func dismissFlow() throws -> Promise<Void>
 }
 

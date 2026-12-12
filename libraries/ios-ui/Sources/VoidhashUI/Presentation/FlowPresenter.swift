@@ -396,6 +396,9 @@ import VoidhashCore
             await dismissPresented()
 
             let controller = FlowViewController(locationSlug: locationSlug, flowView: flowView)
+            context.installPreviewControls?(controller) { [weak flowView] held in
+                (flowView as? FlowView)?.isClockHeld = held
+            }
             controller.showFallbackClose(fallbackCloseLocation == locationSlug, animated: false)
 
             guard let candidate = context.presentingViewController() else {

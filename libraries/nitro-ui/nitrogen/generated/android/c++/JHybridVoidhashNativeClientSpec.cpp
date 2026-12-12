@@ -103,6 +103,7 @@ namespace margelo::nitro::voidhash {
       clazz.registerHybridMethod("getSessionId", &JHybridVoidhashNativeClientSpec::getSessionId);
       clazz.registerHybridMethod("presentFlow", &JHybridVoidhashNativeClientSpec::presentFlow);
       clazz.registerHybridMethod("updateFlowInput", &JHybridVoidhashNativeClientSpec::updateFlowInput);
+      clazz.registerHybridMethod("presentPreview", &JHybridVoidhashNativeClientSpec::presentPreview);
       clazz.registerHybridMethod("dismissFlow", &JHybridVoidhashNativeClientSpec::dismissFlow);
       clazz.registerHybridConstructor(&JHybridVoidhashNativeClientSpec::constructor);
     });
@@ -376,6 +377,11 @@ namespace margelo::nitro::voidhash {
   jni::local_ref<JTypedPromise<void>> JHybridVoidhashNativeClientSpec::updateFlowInput(const jni::local_ref<jni::JString>& valuesJson) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>(jni::alias_ref<jni::JString> /* valuesJson */)>("updateFlowInput");
     auto __result = __method(_javaPart, CxxPart::getClass(), valuesJson);
+    return __result;
+  }
+  jni::local_ref<JTypedPromise<void>> JHybridVoidhashNativeClientSpec::presentPreview() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>()>("presentPreview");
+    auto __result = __method(_javaPart, CxxPart::getClass());
     return __result;
   }
   jni::local_ref<JTypedPromise<void>> JHybridVoidhashNativeClientSpec::dismissFlow() {

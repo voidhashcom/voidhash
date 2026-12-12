@@ -19,13 +19,13 @@ public typealias FlowLoadingCancelledHandler = @Sendable () -> Void
 
 /// A native renderer for flows published as flow packages.
 ///
-/// The renderer lives in the separate `VoidhashUI` module: linking it is enough, the client finds
-/// it through ``FlowRendererDiscovery``. ``VoidhashOptions/flowRenderer`` overrides it, for tests
-/// and custom hosts. The SDK downloads, verifies and caches each package and handles every
+/// The SDK includes the native `VoidhashUI` renderer and finds it automatically through
+/// ``FlowRendererDiscovery``. Tests and custom hosts can override it with
+/// ``VoidhashOptions/flowRenderer``. The SDK verifies and caches each package and handles every
 /// message the flow sends (purchases, restores, permissions, attributes, analytics, saved state);
 /// the renderer only draws the package and relays messages.
 public protocol FlowRenderer: Sendable {
-    /// Creates the presenter the client shows flow packages with. Called at most once per client.
+    /// Creates a presenter for live flows. Each device preview gets a separate presenter.
     func makePresenter(context: FlowRendererContext) -> any FlowPresenting
 
     /// What the renderer's engine can run, reported when the SDK resolves a paywall so the
@@ -66,7 +66,7 @@ public enum FlowRendererDiscovery {
     /// The Objective-C name of the `VoidhashUI` renderer's provider class.
     public static let providerClassName = "VoidhashFlowRendererProvider"
 
-    /// The linked renderer, or `nil` when the app did not add one; with `runtimeModules`,
+    /// The linked renderer, or `nil` for builds without the UI module; with `runtimeModules`,
     /// switched to flow runtime modules first (the React Native `flowRuntime` option), and
     /// without its loading state when `showsLoading` is `false` (the `flowLoading` option).
     public static func linkedRenderer(runtimeModules: Bool = false, showsLoading: Bool = true)
@@ -96,6 +96,11 @@ public struct FlowRendererContext: Sendable {
     public var onImageMismatch: (@Sendable (_ url: String) -> Void)?
 
     #if canImport(UIKit)
+        /// Installs the testing controls over an isolated device preview, including on hard paywalls.
+        @_spi(VoidhashFlows)
+        public var installPreviewControls:
+            (@MainActor @Sendable (UIViewController, @escaping @MainActor (Bool) -> Void) -> Void)?
+
         /// Resolves the view controller to present from: the one passed to
         /// ``VoidhashClient/presentFlow(location:revision:input:actions:from:)``, or else the
         /// top view controller of the key window.

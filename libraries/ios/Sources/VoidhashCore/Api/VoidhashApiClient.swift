@@ -137,6 +137,13 @@ public final class VoidhashApiClient: Sendable {
         return response.accepted
     }
 
+    /// Opens or checks the SDK's temporary preview session. Its credentials travel only in the body.
+    @_spi(VoidhashFlows)
+    public func flowPreview(headers: [String: String], body: [String: JSONValue]) async throws -> Data {
+        let path = body["token"] == nil ? "/api/v1/sdk/flow-previews" : "/api/v1/sdk/flow-previews/poll"
+        return try await send(method: "POST", path: path, headers: headers, body: body).body
+    }
+
     private func send(
         method: String,
         path: String,

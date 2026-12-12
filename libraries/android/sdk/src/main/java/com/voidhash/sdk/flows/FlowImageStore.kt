@@ -74,14 +74,14 @@ private const val IMAGE_FILE_HEADER_BYTES = 8 + DIGEST_BYTES
  * stops once it has written half of what the store holds, so no pass can push out everything the
  * packages before it stored. An image a flow displays is always loaded, whatever the connection.
  *
- * @param directory where the images are stored. Resolved on first use, so building the store
- *   touches no storage.
+ * @param directory where the images are stored, or null for a preview that bypasses disk.
+ *   Resolved on first use, so building the store touches no storage.
  * @param download fetches the bytes at a URL, `pinned` when its flow's build pinned the image
  *   there, throwing when it cannot.
  * @param isMetered whether the connection in use is billed by volume, such as cellular data.
  */
 internal class FlowImageStore(
-    directory: () -> File,
+    directory: () -> File?,
     private val download: suspend (url: String, pinned: Boolean) -> ByteArray,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val maxBytes: Long = MAX_FLOW_IMAGE_STORE_BYTES,
@@ -150,13 +150,14 @@ internal class FlowImageStore(
         val budget = maxBytes / 2
         val written = AtomicLong(0)
         withContext(ioDispatcher) {
+            val cache = directory ?: return@withContext
             coroutineScope {
                 for (url in wanted) {
                     launch {
                         permits.withPermit {
                             try {
                                 requireHttp(url, pinned = listed.sha256[url] != null)
-                                val stored = imageFile(url)
+                                val stored = cache.imageFile(url)
                                 when {
                                     // Still wanted: not the first to go when the store fills up.
                                     stored.isFile -> stored.setLastModified(now())
@@ -188,7 +189,7 @@ internal class FlowImageStore(
      */
     suspend fun discard(url: String) {
         if (runCatching { requireHttp(url, pinned = true) }.isFailure) return
-        withContext(ioDispatcher) { synchronized(writes) { imageFile(url).delete() } }
+        withContext(ioDispatcher) { synchronized(writes) { directory?.imageFile(url)?.delete() } }
     }
 
     /** What one load shares with others in flight: a pinned image's never an unverified one's. */
@@ -203,7 +204,7 @@ internal class FlowImageStore(
      * [sha256] by its build, does not hash to it.
      */
     private fun read(url: String, sha256: String?): ByteArray? {
-        val file = imageFile(url)
+        val file = directory?.imageFile(url) ?: return null
         if (!file.isFile) return null
         val stored = try {
             file.readBytes()
@@ -231,14 +232,15 @@ internal class FlowImageStore(
     private fun write(url: String, image: ByteArray, digest: ByteArray): Long {
         // One the store could never hold is shown and not kept.
         if (image.size + IMAGE_FILE_HEADER_BYTES > maxBytes) return 0L
+        val cache = directory ?: return 0L
         try {
             synchronized(writes) {
-                if (!directory.isDirectory && !directory.mkdirs()) {
-                    throw IOException("could not create ${directory.name}")
+                if (!cache.isDirectory && !cache.mkdirs()) {
+                    throw IOException("could not create ${cache.name}")
                 }
-                val target = imageFile(url)
+                val target = cache.imageFile(url)
                 // Written aside and renamed, so a reader never sees a partial image.
-                val partial = File.createTempFile("${target.nameWithoutExtension}-", PARTIAL_SUFFIX, directory)
+                val partial = File.createTempFile("${target.nameWithoutExtension}-", PARTIAL_SUFFIX, cache)
                 try {
                     partial.outputStream().use { output ->
                         output.write(header(image, digest))
@@ -249,7 +251,7 @@ internal class FlowImageStore(
                 } finally {
                     partial.delete()
                 }
-                prune()
+                prune(cache)
             }
             return image.size.toLong() + IMAGE_FILE_HEADER_BYTES
         } catch (error: IOException) {
@@ -260,7 +262,7 @@ internal class FlowImageStore(
     }
 
     /** Deletes the images used longest ago until the store fits [maxBytes], and abandoned partial files. */
-    private fun prune() {
+    private fun prune(directory: File) {
         val files = directory.listFiles() ?: return
         val abandonedBefore = now() - ABANDONED_PARTIAL_AGE_MS
         files.filter { it.name.endsWith(PARTIAL_SUFFIX) && it.lastModified() < abandonedBefore }.forEach(File::delete)
@@ -294,10 +296,10 @@ internal class FlowImageStore(
         return image.takeIf { sha256 == null || FlowPackageStore.hex(digest) == sha256.lowercase() }
     }
 
-    private fun imageFile(url: String): File {
+    private fun File.imageFile(url: String): File {
         val key = MessageDigest.getInstance("SHA-256").digest(url.toByteArray(Charsets.UTF_8))
             .joinToString("") { "%02x".format(it) }
-        return File(directory, key + IMAGE_SUFFIX)
+        return File(this, key + IMAGE_SUFFIX)
     }
 
     private companion object {

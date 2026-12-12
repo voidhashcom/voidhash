@@ -105,6 +105,7 @@ namespace margelo::nitro::voidhash {
     swift::String getSessionId();
     Promise<swift::String> presentFlow(const swift::String& location, const ::NitroVoidhash::NativeFlowPresentation& presentation, const Callback<Promise<swift::String>(const swift::String&, const swift::String&)>& onAction);
     Promise<void> updateFlowInput(const swift::String& valuesJson);
+    Promise<void> presentPreview();
     Promise<void> dismissFlow();
     // Constructor
     static ::NitroVoidhash::HybridVoidhashNativeClientSpec_cxx constructor();

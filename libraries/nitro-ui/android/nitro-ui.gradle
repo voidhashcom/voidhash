@@ -6,8 +6,8 @@
 
 // An artifact of the Android SDK this package runs on: from Maven Central at this package's own
 // version, since the SDKs are released together under one version. An app that builds the SDK from
-// source (`libraries/android` of the public repository) includes its modules `core`, `sdk` and `ui`
-// as projects named after their artifacts (`:voidhash-core`, `:voidhash`, `:voidhash-ui`), with the
+// source (`libraries/android` of the public repository) includes its modules `core`, `sdk`, `ui` and `bundle`
+// as projects named after their artifacts (`:voidhash-core`, `:voidhash-sdk`, `:voidhash-ui`, `:voidhash`), with the
 // extra properties `voidhash.coreProjectPath` and `voidhash.sdkProjectPath` naming the first two,
 // and gets those instead. Including its build (`includeBuild`) substitutes the artifacts too, but
 // only when the app uses the same Android Gradle plugin version as that build.

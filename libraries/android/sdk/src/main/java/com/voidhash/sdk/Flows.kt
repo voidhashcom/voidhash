@@ -3,9 +3,7 @@ package com.voidhash.sdk
 import android.app.Activity
 
 /**
- * What a presented flow may do beyond showing screens, purchasing and restoring. Grant them
- * through [VoidhashOptions.flowCapabilities]; a flow action that needs a capability the app did
- * not grant is dropped.
+ * Actions available to flows by default. [VoidhashOptions.flowCapabilities] can restrict them.
  *
  * @property wireName the name the flow knows the capability by.
  */
@@ -230,10 +228,7 @@ enum class FlowFailure {
      */
     UNAVAILABLE,
 
-    /**
-     * The app links no flow renderer: it depends on neither `com.voidhash:voidhash-ui` nor sets
-     * [VoidhashOptions.flowRenderer].
-     */
+    /** This build of the SDK is missing its native renderer. */
     RENDERER_MISSING,
 
     /**

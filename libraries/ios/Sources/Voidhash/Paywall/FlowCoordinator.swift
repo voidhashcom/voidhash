@@ -1,15 +1,14 @@
 import Foundation
 import VoidhashCore
 
-/// What an app lets its flows do, granted at SDK setup.
+/// Actions available to flows by default. An explicit list at setup restricts them.
 ///
 /// Purchases, restores, closing and analytics need no grant. An action needing a capability the
 /// app did not grant is dropped with a warning.
 public enum FlowCapability: String, CaseIterable, Sendable, Hashable {
     /// Ask the user to allow notifications.
     case notifications
-    /// Ask the user to allow tracking (App Tracking Transparency), through the app's own handler
-    /// in ``VoidhashOptions/flowPermissionHandlers``.
+    /// Ask for App Tracking Transparency permission when the app has a usage description.
     case tracking
     /// Set attributes on the current person.
     case attributes
@@ -26,7 +25,7 @@ public enum FlowError: Error, Sendable, Equatable, CustomStringConvertible {
     /// Nothing is cached for the location and the backend cannot be reached, or the flow's
     /// package could not be downloaded.
     case unavailable
-    /// The app did not link the `VoidhashUI` renderer.
+    /// This SDK build cannot find its native renderer.
     case rendererMissing
     /// The flow's build uses a package format this SDK build cannot read; `abiVersion` names it.
     case unsupportedPackage(abiVersion: Int)
@@ -49,7 +48,7 @@ public enum FlowError: Error, Sendable, Equatable, CustomStringConvertible {
                 "FLOW_UNAVAILABLE: the flow is not cached on this device and could not be loaded"
         case .rendererMissing:
             return
-                "FLOW_RENDERER_MISSING: add the VoidhashUI product to the app; no option is needed"
+                "FLOW_RENDERER_MISSING: the native renderer is missing from this build of the SDK"
         case .unsupportedPackage(let abiVersion):
             return
                 "FLOW_UNSUPPORTED_PACKAGE: the flow uses package format \(abiVersion), which this SDK build cannot read; report it with abiVersion \(abiVersion)"
@@ -369,8 +368,8 @@ actor FlowCoordinator {
     private(set) var runningMessageLoops = 0
 
     /// - Parameters:
-    ///   - presenter: The renderer's presenter; `nil` when the app did not add one, which fails
-    ///     every presentation with ``FlowError/rendererMissing``.
+    ///   - presenter: The renderer's presenter. A build without a renderer passes `nil` and
+    ///     every presentation fails with ``FlowError/rendererMissing``.
     ///   - loadPackage: Loads a flow package's verified bytes.
     ///   - resolvePaywall: Resolves what is assigned to a location for the interface revision
     ///     the presentation names; throws when nothing is cached and the backend cannot be

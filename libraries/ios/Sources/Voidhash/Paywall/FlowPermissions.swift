@@ -2,6 +2,8 @@ import Foundation
 import VoidhashCore
 
 #if os(iOS)
+    import AppTrackingTransparency
+    import UIKit
     import UserNotifications
 #endif
 
@@ -39,9 +41,8 @@ public enum FlowPermissionResult: String, Sendable, Equatable {
 ///   request calls `request` again.
 /// - A handler cannot throw; answer ``FlowPermissionResult/unavailable`` for a failure.
 ///
-/// The SDK asks for notifications itself (alert, badge and sound). It has no handler of its own
-/// for tracking: register one to let flows ask for App Tracking Transparency; without one,
-/// flows hear that tracking is unavailable.
+/// By default the SDK asks for notifications (alert, badge and sound) and, when the app
+/// declares why it needs tracking, App Tracking Transparency.
 public struct FlowPermissionHandler: Sendable {
     /// The permission's status, without asking.
     public var status: @Sendable () async -> FlowPermissionStatus
@@ -68,16 +69,72 @@ enum FlowPermissions {
         return app[permission] ?? builtIn(permission, warn: warn)
     }
 
-    /// The SDK's handler of `permission`: notifications only.
+    /// A permission that is unsupported on this device answers unavailable.
     static func builtIn(_ permission: String, warn: @escaping VoidhashWarningHandler)
         -> FlowPermissionHandler?
     {
+        if permission == FlowCapability.tracking.rawValue {
+            return FlowPermissionHandler(
+                status: { trackingStatus() },
+                request: { await requestTracking(warn: warn) })
+        }
         guard permission == FlowCapability.notifications.rawValue else {
             return nil
         }
         return FlowPermissionHandler(
             status: { await notificationStatus() },
             request: { await requestNotifications(warn: warn) })
+    }
+
+    private static func trackingStatus() -> FlowPermissionStatus {
+        #if os(iOS)
+            // Never touch ATT before checking the host's purpose string. A missing string
+            // can terminate the app, even if the request came from a published flow.
+            guard !ExtensionSafeApplication.isAppExtension,
+                let reason = Bundle.main.object(forInfoDictionaryKey: "NSUserTrackingUsageDescription") as? String,
+                !reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            else { return .unavailable }
+            switch ATTrackingManager.trackingAuthorizationStatus {
+            case .authorized: return .granted
+            case .denied, .restricted: return .denied
+            case .notDetermined: return .notDetermined
+            @unknown default: return .unavailable
+            }
+        #else
+            return .unavailable
+        #endif
+    }
+
+    @MainActor
+    private static func requestTracking(warn: VoidhashWarningHandler) async -> FlowPermissionResult {
+        switch trackingStatus() {
+        case .unavailable:
+            warn("Tracking permission is unavailable. On iOS the app needs NSUserTrackingUsageDescription.")
+            return .unavailable
+        case .granted: return .granted
+        case .denied: return .denied
+        case .notDetermined:
+            #if os(iOS)
+                guard let application = ExtensionSafeApplication.shared else { return .unavailable }
+                // A notification prompt may just have closed. ATT ignores requests until
+                // the application is active again.
+                if application.applicationState != .active {
+                    // Send only the activation signal across actors. A notification can carry non-Sendable data.
+                    let active = NotificationCenter.default
+                        .notifications(named: UIApplication.didBecomeActiveNotification)
+                        .map { @Sendable _ in () }
+                    for await _ in active { break }
+                }
+                guard !Task.isCancelled, application.applicationState == .active else { return .unavailable }
+                switch await ATTrackingManager.requestTrackingAuthorization() {
+                case .authorized: return .granted
+                case .denied, .restricted: return .denied
+                default: return .unavailable
+                }
+            #else
+                return .unavailable
+            #endif
+        }
     }
 
     private static func notificationStatus() async -> FlowPermissionStatus {

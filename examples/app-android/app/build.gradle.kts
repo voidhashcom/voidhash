@@ -71,7 +71,6 @@ kotlin {
 
 dependencies {
     implementation(libs.voidhash.android)
-    implementation(libs.voidhash.android.ui)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

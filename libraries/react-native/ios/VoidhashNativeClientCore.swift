@@ -1197,6 +1197,14 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
         try await call { client in await client.updateFlowInput(values) }
     }
 
+    func presentPreview() async throws {
+        #if os(iOS)
+            try await call { client in try await client.presentPreview() }
+        #else
+            throw NativeClientError(code: "FLOW_UNAVAILABLE", detail: "Device preview requires iOS")
+        #endif
+    }
+
     func dismissFlow() async throws {
         try await call { client in await client.dismissFlow() }
     }
@@ -1376,8 +1384,7 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
 /// The app's own handlers of the permissions flows ask for, which JavaScript cannot supply:
 /// register them in native code before the JavaScript client starts (in the app delegate's
 /// `application(_:didFinishLaunchingWithOptions:)`), by the permission's name. A client started
-/// afterwards uses them; see ``FlowPermissionHandler`` for when the SDK calls one. Tracking
-/// needs one: the SDK has no tracking prompt of its own.
+/// afterwards uses them; see ``FlowPermissionHandler`` for when the SDK calls one.
 ///
 /// ```swift
 /// VoidhashFlowPermissionHandlers.register(

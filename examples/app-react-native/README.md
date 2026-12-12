@@ -92,9 +92,10 @@ pnpm start       # bundler only, for an already-installed development build
 `pnpm prebuild` regenerates the native projects if you change `app.json`. `pnpm typecheck` and
 `pnpm lint` do what they say.
 
-Paywalls are drawn by a native renderer that the Voidhash config plugin adds to the build.
-`app.json` turns it on with `["@voidhash/react-native", { "renderer": true }]`; without it,
-`present()` answers `FLOW_RENDERER_MISSING` and Nimbus opens its Upgrade screen instead.
+To preview a build before deploying, run this app in debug with your project’s test key. In
+Studio choose **Preview on Device**, hold two fingers on the phone for two seconds and enter the
+code in Studio. In an internal testing menu you can also call `await voidhash.presentPreview()`. Purchases and
+permissions in previews are simulated.
 
 The native iOS and Android SDKs install from Swift Package Manager and Maven Central at the version
 of `@voidhash/react-native`, as in your app. To build them from this repository's sources instead,
@@ -131,8 +132,6 @@ The list, the quota banner and the two actions that touch Voidhash.
   the paywall is gone and says how it ended: `purchased` and `restored` refetch access. It rejects
   when nothing could be shown, which opens the Upgrade screen. A location the device has
   shown before is downloaded again at launch, so the next `present()` is usually instant.
-- `lib/voidhash.ts` grants flows the `links` and `attributes` capabilities, so a paywall can open a
-  link and store an answer on the person. Anything else a paywall asks for is ignored.
 
 ### Upgrade — `app/(tabs)/upgrade.tsx`
 

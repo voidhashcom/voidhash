@@ -8,8 +8,7 @@ options:
   groupSortPosition: top
 
 packages:
-  # The SDK as an app adds it: the repository's package at an exact release, whose VoidhashUI
-  # product presents flows. To build against the sources in this repository instead, replace
+  # To build against the sources in this repository instead of the release, replace
   # `url` and `exactVersion` with `path: ../..`.
   Voidhash:
     url: https://github.com/voidhashcom/voidhash
@@ -42,10 +41,6 @@ targets:
         product: Voidhash
       - package: Voidhash
         product: VoidhashCore
-      # Shows paywalls and flows natively; the SDK finds it without an option. Without it
-      # `presentFlow` throws `FlowError.rendererMissing`.
-      - package: Voidhash
-        product: VoidhashUI
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.voidhash.examples.nimbus

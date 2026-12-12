@@ -206,6 +206,10 @@ const FAILURES = {
     passThrough: ["UNSUPPORTED_PLATFORM"],
   },
   canMakePayments: { fallback: "FAILED_TO_CHECK_CAN_MAKE_PAYMENTS" },
+  presentPreview: {
+    fallback: "FLOW_PRESENTATION_FAILED",
+    passThrough: ["FLOW_DISABLED", "FLOW_RENDERER_MISSING", "FLOW_UNAVAILABLE"],
+  },
   dismissFlow: { fallback: "FLOW_PRESENTATION_FAILED" },
   updateFlowInput: { fallback: "FLOW_PRESENTATION_FAILED" },
   flush: { fallback: "FAILED_TO_FLUSH_ANALYTICS" },
@@ -1302,6 +1306,7 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
     },
     updateFlowInput: (values: FlowValues) =>
       call(FAILURES.updateFlowInput, () => native.updateFlowInput(encodeFlowValues(values))),
+    presentPreview: () => call(FAILURES.presentPreview, () => native.presentPreview()),
     dismissFlow: () => call(FAILURES.dismissFlow, () => native.dismissFlow()),
   } as const;
 };

@@ -16,6 +16,8 @@ import android.view.WindowManager
 import android.window.BackEvent
 import android.window.OnBackAnimationCallback
 import android.window.OnBackInvokedDispatcher
+import com.voidhash.sdk.VoidhashHostApi
+import com.voidhash.sdk.flows.FlowPreviewHost
 import com.voidhash.sdk.flows.FlowRendererHost
 import com.voidhash.sdk.flows.FlowRendererSession
 
@@ -51,6 +53,7 @@ import com.voidhash.sdk.flows.FlowRendererSession
  * nothing while a purchase or restore waits for its result, as for back. [barAreas] are the
  * system bars' areas over [view], replaced only by tests.
  */
+@OptIn(VoidhashHostApi::class)
 internal fun presentInDialog(
     activity: Activity,
     view: View,
@@ -91,6 +94,9 @@ internal fun presentInDialog(
     // shows from the first screen, it reads as the status bar's icons.
     bars?.watchOverlay(close.button) { light -> close.lightBackground = light }
     val flowView = view as? FlowView
+    if (host is FlowPreviewHost && flowView != null) {
+        host.attachControls(content) { held -> flowView.isClockHeld = held }
+    }
     flowView?.onScreensChange = { close.direction(flowView.flowLayoutDirection) }
     if (overLoading != null) {
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))

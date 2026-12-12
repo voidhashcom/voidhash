@@ -606,6 +606,16 @@ public final class HybridVoidhashNativeClientSpec_cxx {
     }
   }
 
+  public final func presentPreview(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.presentPreview()
+      __outResult.initializeMemory(as: margelo.nitro.voidhash.swift_bridge.Promise_void.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   public final func dismissFlow(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.dismissFlow()

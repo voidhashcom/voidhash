@@ -5,8 +5,8 @@ import com.voidhash.sdk.api.FlowPackageReference
 import java.util.ServiceLoader
 
 /**
- * Draws flows natively. The `com.voidhash:voidhash-ui` artifact provides one, `FlowViewRenderer`,
- * which the SDK finds by itself once the app depends on it ([FlowRendererDiscovery]); pass a
+ * Draws flows natively. The SDK includes `FlowViewRenderer` and finds it automatically
+ * ([FlowRendererDiscovery]). Pass a
  * renderer as [com.voidhash.sdk.VoidhashOptions.flowRenderer] only to use another one.
  *
  * The SDK downloads and verifies a flow's package and asks the renderer to present it;
@@ -178,8 +178,8 @@ interface FlowRendererSession {
  *
  * A renderer artifact registers its [FlowRenderer] as a `java.util.ServiceLoader` provider in
  * `META-INF/services/com.voidhash.sdk.flows.FlowRenderer`, with a public constructor without
- * arguments. `com.voidhash:voidhash-ui` registers its `FlowViewRenderer`, so an app that adds it
- * presents flows without configuring a renderer. R8 resolves the lookup at build time.
+ * arguments. The bundled `FlowViewRenderer` registers itself this way. R8 resolves the lookup
+ * at build time.
  */
 object FlowRendererDiscovery {
     /**

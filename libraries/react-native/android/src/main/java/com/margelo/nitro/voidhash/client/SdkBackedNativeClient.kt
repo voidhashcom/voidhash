@@ -224,12 +224,15 @@ abstract class SdkBackedNativeClient internal constructor(
             if (starting?.isCompleted == false) return promise
             val thisRun = ++run
             starting = lifecycleScope.launch {
-                val outcome = runCatching { startClient(thisRun) }
+                val initialized = runCatching { startClient(thisRun) }
                 // Queued from the start itself and under the lock, with the start taken out of
                 // `starting` in the same step: a `start()` made from here on begins anew instead
                 // of adding its promise to a list nobody settles any more, and a shutdown that
                 // finds no start to wait for resolves after these.
                 synchronized(lock) {
+                    // Shutdown can take the published client while initialize() is still
+                    // delivering the initial events. All joined starts share its rejection.
+                    val outcome = if (run == thisRun) initialized else Result.failure(notInitialized())
                     val settling = startPromises.toList()
                     startPromises.clear()
                     if (starting === coroutineContext[Job]) starting = null
@@ -341,6 +344,7 @@ abstract class SdkBackedNativeClient internal constructor(
             options,
             platform,
             HostSettings(
+                currentActivity = activityProvider,
                 sdkName = sdkName,
                 sdkVersion = configuration.sdkVersion,
                 onEvent = { event -> if (isCurrent(thisRun, configured.get())) onClientEvent(event) },
@@ -866,6 +870,8 @@ abstract class SdkBackedNativeClient internal constructor(
 
     override fun updateFlowInput(valuesJson: String): Promise<Unit> =
         call { it.updateFlowInput(VoidhashFlowsCore.flowValues(valuesJson)) }
+
+    override fun presentPreview(): Promise<Unit> = call { it.presentPreview(requireActivity()) }
 
     override fun dismissFlow(): Promise<Unit> = call { it.dismissFlow() }
 

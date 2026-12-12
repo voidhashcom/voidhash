@@ -5,15 +5,10 @@ var __importDefault =
     return mod && mod.__esModule ? mod : { default: mod };
   };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.RENDERER_GRADLE_PROPERTY = void 0;
 /* oxlint-disable effect/use-path-service, effect/prefer-effect-is, effect/prefer-option-over-null, effect/no-length-comparison, effect/prefer-arr-match, typescript/unbound-method -- Expo plugins run in CommonJS and cannot import the ESM-only Effect runtime. */
 const node_path_1 = require("node:path");
 const config_plugins_1 = require("expo/config-plugins");
 const package_json_1 = __importDefault(require("../../package.json"));
-/** Gradle property the Android module reads to add the renderer. */
-exports.RENDERER_GRADLE_PROPERTY = "Voidhash_renderer";
-/** Podfile global the podspec reads to add the renderer. */
-const RENDERER_PODFILE_GLOBAL = "$VoidhashRenderer";
 /** Podfile global that makes the podspec depend on pods the Podfile declares instead. */
 const SOURCE_PODS_PODFILE_GLOBAL = "$VoidhashNativeSdkPods";
 const PODFILE_ANCHORS = [/use_expo_modules!/, /use_native_modules!/];
@@ -37,16 +32,11 @@ const hasManualPodDeclaration = (contents, podName) => {
     contentsWithoutBlock.includes(`pod '${podName}'`)
   );
 };
-/**
- * Tells `NitroVoidhash.podspec` what to link through Podfile globals, set inside the app target
- * before the pods are evaluated: the renderer, and, building from source, that the SDK pods come
- * from the `:path` declarations next to them instead of Swift Package Manager.
- */
-const withVoidhashPodfile = (config, { renderer, nativeSdkPath }) =>
+/** Source builds use the local SDK and renderer pods instead of Swift Package Manager. */
+const withVoidhashPodfile = (config, { nativeSdkPath }) =>
   (0, config_plugins_1.withPodfile)(config, (podfileConfig) => {
     const contents = podfileConfig.modResults.contents;
     const lines = [];
-    if (renderer) lines.push(`  ${RENDERER_PODFILE_GLOBAL} = true`);
     if (nativeSdkPath !== undefined) {
       const nativeSdkDirectory = (0, node_path_1.resolve)(
         podfileConfig.modRequest.projectRoot,
@@ -56,14 +46,7 @@ const withVoidhashPodfile = (config, { renderer, nativeSdkPath }) =>
       const pods = [
         { directory: (0, node_path_1.resolve)(nativeSdkDirectory, "ios"), name: "VoidhashCore" },
         { directory: (0, node_path_1.resolve)(nativeSdkDirectory, "ios"), name: "Voidhash" },
-        ...(renderer
-          ? [
-              {
-                directory: (0, node_path_1.resolve)(nativeSdkDirectory, "ios-ui"),
-                name: "VoidhashUI",
-              },
-            ]
-          : []),
+        { directory: (0, node_path_1.resolve)(nativeSdkDirectory, "ios-ui"), name: "VoidhashUI" },
       ].filter((pod) => !hasManualPodDeclaration(contents, pod.name));
       lines.push(
         ...pods.map(
@@ -104,7 +87,7 @@ const withVoidhashPodfile = (config, { renderer, nativeSdkPath }) =>
  * the `com.voidhash` artifacts. They join the app's own build rather than coming in as an included
  * build, so they build with the app's Android Gradle plugin, whatever version that is.
  */
-const withVoidhashSettingsGradle = (config, { renderer, nativeSdkPath }) =>
+const withVoidhashSettingsGradle = (config, { nativeSdkPath }) =>
   (0, config_plugins_1.withSettingsGradle)(config, (settingsConfig) => {
     const { projectRoot, platformProjectRoot } = settingsConfig.modRequest;
     const removed = config_plugins_1.CodeGenerator.removeContents({
@@ -123,8 +106,9 @@ const withVoidhashSettingsGradle = (config, { renderer, nativeSdkPath }) =>
     );
     const modules = [
       { project: ":voidhash-core", directory: "core" },
-      { project: ":voidhash", directory: "sdk" },
-      ...(renderer ? [{ project: ":voidhash-ui", directory: "ui" }] : []),
+      { project: ":voidhash-sdk", directory: "sdk" },
+      { project: ":voidhash-ui", directory: "ui" },
+      { project: ":voidhash", directory: "bundle" },
     ];
     // The modules name each other by these project paths (see the Android SDK's settings).
     const projectPaths =
@@ -132,13 +116,13 @@ const withVoidhashSettingsGradle = (config, { renderer, nativeSdkPath }) =>
         ? [
             "gradle.beforeProject {",
             '  extensions.extraProperties["voidhash.coreProjectPath"] = ":voidhash-core"',
-            '  extensions.extraProperties["voidhash.sdkProjectPath"] = ":voidhash"',
+            '  extensions.extraProperties["voidhash.sdkProjectPath"] = ":voidhash-sdk"',
             "}",
           ]
         : [
             "gradle.beforeProject { project ->",
             '  project.ext.set("voidhash.coreProjectPath", ":voidhash-core")',
-            '  project.ext.set("voidhash.sdkProjectPath", ":voidhash")',
+            '  project.ext.set("voidhash.sdkProjectPath", ":voidhash-sdk")',
             "}",
           ];
     const block = [
@@ -159,30 +143,16 @@ const withVoidhashSettingsGradle = (config, { renderer, nativeSdkPath }) =>
     ].join("\n");
     return settingsConfig;
   });
-/**
- * Sets the Gradle property the Android module reads to add the renderer, and removes it when the
- * option is off so turning it off takes effect on the next prebuild.
- */
-const withRendererGradleProperty = (config, { renderer }) =>
-  (0, config_plugins_1.withGradleProperties)(config, (gradleConfig) => {
-    const properties = gradleConfig.modResults.filter(
-      (item) => item.type !== "property" || item.key !== exports.RENDERER_GRADLE_PROPERTY,
+const withVoidhashReactNative = (config, options) => {
+  const resolved = { nativeSdkPath: options?.nativeSdk?.path };
+  const native = withVoidhashSettingsGradle(withVoidhashPodfile(config, resolved), resolved);
+  // Remove the flag written by older versions on the next prebuild.
+  return (0, config_plugins_1.withGradleProperties)(native, (gradleConfig) => {
+    gradleConfig.modResults = gradleConfig.modResults.filter(
+      (item) => item.type !== "property" || item.key !== "Voidhash_renderer",
     );
-    gradleConfig.modResults = renderer
-      ? [...properties, { key: exports.RENDERER_GRADLE_PROPERTY, type: "property", value: "true" }]
-      : properties;
     return gradleConfig;
   });
-const withVoidhashReactNative = (config, options) => {
-  const { renderer, nativeSdk } = options ?? {};
-  const resolved = {
-    renderer: renderer === true || renderer === "views",
-    nativeSdkPath: nativeSdk?.path,
-  };
-  return withRendererGradleProperty(
-    withVoidhashSettingsGradle(withVoidhashPodfile(config, resolved), resolved),
-    resolved,
-  );
 };
 exports.default = (0, config_plugins_1.createRunOncePlugin)(
   withVoidhashReactNative,

@@ -270,11 +270,9 @@ export interface VoidhashClientOptions {
    */
   enabled?: boolean;
   /**
-   * What flows may do in this app (default `["links"]`). Purchases, restores,
-   * closing and analytics need no grant. `notifications` and `tracking` let a
-   * flow ask for those system permissions, `attributes` lets it set person
-   * attributes and `links` lets it open links outside the app. A flow action
-   * needing a capability that is not granted is ignored.
+   * Optionally restrict flow actions. All four are enabled by default. Pass
+   * an empty list to prevent flows from opening links, setting attributes
+   * or asking for permissions. This does not change analytics consent.
    */
   flowCapabilities?: ReadonlyArray<FlowCapability>;
   /**
@@ -313,8 +311,7 @@ export interface VoidhashClientOptions {
   /**
    * Locations whose flows are downloaded at boot, so their first
    * `presentFlow()` shows without a round trip. Locations the device has
-   * presented before are preloaded anyway. Nothing is preloaded when the app
-   * does not include the flow renderer.
+   * presented before are preloaded automatically.
    */
   preloadLocations?: string[];
   /**
@@ -2250,6 +2247,22 @@ export class VoidhashClient {
     const initialized = await this.whenInitialized();
     if (initialized.isErr()) throw flowError("FLOW_UNAVAILABLE", initialized.error.message);
     return initialized.value.presentFlow(location, options);
+  }
+
+  /**
+   * Opens the device pairing panel for previewing a build from Studio.
+   * In debug builds with a test key, holding two fingers down for two seconds
+   * opens the same panel. Only expose this method from an internal testing menu.
+   * Preview purchases and app actions are simulated. Resolves when the panel opens.
+   */
+  async presentPreview(): Promise<void> {
+    if (!this.setup.enabled) throw flowError("FLOW_DISABLED", "Voidhash is disabled");
+    const replacement = this.replacement();
+    if (Option.isSome(replacement)) return replacement.value.presentPreview();
+    const initialized = await this.whenInitialized();
+    if (initialized.isErr()) throw flowError("FLOW_UNAVAILABLE", initialized.error.message);
+    const opened = await initialized.value.presentPreview();
+    if (opened.isErr()) throw opened.error;
   }
 
   /**

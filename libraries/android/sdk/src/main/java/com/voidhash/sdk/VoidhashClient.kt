@@ -72,6 +72,7 @@ import com.voidhash.sdk.flows.BundledFlows
 import com.voidhash.sdk.flows.FlowEngineCapabilities
 import com.voidhash.sdk.flows.FlowHost
 import com.voidhash.sdk.flows.FlowCoordinator
+import com.voidhash.sdk.flows.FlowPreviews
 import com.voidhash.sdk.flows.EXPOSURE_TOKEN_PROPERTY
 import com.voidhash.sdk.flows.FLOW_HANDED_OFF_EVENT
 import com.voidhash.sdk.flows.FlowPackageStore
@@ -488,6 +489,7 @@ class VoidhashClient internal constructor(
     private val flowRevisions: Map<String, Int> = emptyMap(),
     private val featureFlagOptions: FeatureFlagOptions = FeatureFlagOptions(),
     /** Builds the flow coordinator around the client; `null` when the app configured no renderer. */
+    internal val previews: FlowPreviews? = null,
     flowCoordinatorFactory: ((FlowHost) -> FlowCoordinator)? = null,
     /**
      * What the renderer's engine can run, sent when resolving a paywall. Read per resolve, so
@@ -3576,6 +3578,18 @@ class VoidhashClient internal constructor(
     }
 
     /**
+     * Opens the device pairing panel above [activity]. Call this from an internal testing
+     * menu. In a debug build with a test key, a two-finger hold opens the same panel.
+     * The preview simulates app actions and purchases, and never grants access.
+     */
+    suspend fun presentPreview(activity: Activity) {
+        takenOverBy?.let { return it.presentPreview(activity) }
+        if (!enabled || isClosed) throw FlowException(FlowFailure.DISABLED, "Voidhash is disabled or was shut down")
+        val controller = previews ?: throw FlowException(FlowFailure.RENDERER_MISSING, "The native renderer is unavailable")
+        withContext(Dispatchers.Main.immediate) { controller.present(activity) }
+    }
+
+    /**
      * Presents the flow assigned to [location] above [activity] and returns how it ended.
      *
      * [input] are the inputs the app passes the flow, by name: each a [String], a [Number] or a
@@ -3627,7 +3641,7 @@ class VoidhashClient internal constructor(
         }
         val coordinator = flowCoordinator ?: throw FlowException(
             FlowFailure.RENDERER_MISSING,
-            "No flow renderer is linked: add the com.voidhash:voidhash-ui dependency to the app",
+            "The native flow renderer is missing from this build of the SDK",
         )
         val interfaceRevision = (revision ?: flowRevisions[location] ?: 0).coerceAtLeast(0)
         // What a refresh of the location asks for from now on, when the options name no revision.

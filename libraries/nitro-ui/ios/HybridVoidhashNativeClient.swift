@@ -401,6 +401,10 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
         })
     }
 
+    func presentPreview() throws -> any Promise<Void> {
+        return .async(nil, Self.bridging { [core] in try await core.presentPreview() })
+    }
+
     func dismissFlow() throws -> any Promise<Void> {
         return .async(nil, Self.bridging { [core] in try await core.dismissFlow() })
     }

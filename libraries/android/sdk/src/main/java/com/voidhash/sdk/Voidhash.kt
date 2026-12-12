@@ -59,6 +59,8 @@ import com.voidhash.sdk.flows.FlowPackageStore
 import com.voidhash.sdk.flows.FlowUrlPolicy
 import com.voidhash.sdk.flows.FlowRendererDiscovery
 import com.voidhash.sdk.flows.FlowCoordinator
+import com.voidhash.sdk.flows.FlowPreviews
+import com.voidhash.sdk.flows.previewGestureEnabled
 import com.voidhash.sdk.flows.downloadFlowImage
 import com.voidhash.sdk.flows.downloadFlowPackage
 import com.voidhash.sdk.flows.FlowPackageImages
@@ -462,7 +464,7 @@ object Voidhash {
             onWarning = warn,
         )
 
-        // The renderer the options name, or else the one of the renderer artifact the app links.
+        // Use the built-in renderer unless the host supplies its own.
         val flowRenderer = if (!active) null else options.flowRenderer ?: try {
             FlowRendererDiscovery.linkedRenderer()
         } catch (error: ServiceConfigurationError) {
@@ -492,7 +494,20 @@ object Voidhash {
             )
         }
 
+        // Preview requests share the connection pool but never affect customer request retries,
+        // circuit breakers, identity or purchase delivery.
+        val previews = flowRenderer?.let { renderer ->
+            FlowPreviews(
+                automatic = previewGestureEnabled(platformInfo.isDebugBuild, key),
+                scope = scope,
+                renderer = renderer,
+                api = { VoidhashApiClient(options.baseUrl, headers, httpClient) },
+                download = { url -> downloadFlowPackage(httpClient, url) },
+                downloadImage = { url, pinned -> downloadFlowImage(httpClient, url, pinned = pinned) },
+            )
+        }
         val client = VoidhashClient(
+            previews = previews,
             apiClient = apiClient,
             cacheManager = cacheManager,
             identityStore = identityStore,
@@ -566,6 +581,7 @@ object Voidhash {
             // configure must leave its successor's callbacks and monitor running.
             onShutdown = {
                 stopAwaitingUnlock.getAndSet(null)?.invoke()
+                previews?.shutdown()
                 application?.unregisterActivityLifecycleCallbacks(lifecycleCallbacks)
                 monitor?.stop()
                 PlayFinishJob.unregister(playFinishHooks)
@@ -601,6 +617,7 @@ object Voidhash {
 
         if (active) PlayFinishJob.register(playFinishHooks)
         application?.registerActivityLifecycleCallbacks(lifecycleCallbacks)
+        previews?.configuredIn { context as? Activity ?: host.currentActivity?.invoke() }
         monitor?.start { becameValidated -> clientRef.get()?.onConnectivityRestored(becameValidated) }
         // A client configured before the first unlock answers through the one configured for the
         // same project in its place, whether the SDK or the host configured it, and that one gets

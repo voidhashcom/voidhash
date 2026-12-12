@@ -1,5 +1,6 @@
 package com.voidhash.sdk
 
+import android.app.Activity
 import com.voidhash.sdk.api.FeatureFlag
 import com.voidhash.sdk.api.VoidhashPerson
 import com.voidhash.sdk.billing.VoidhashTransactionUpdate
@@ -90,12 +91,15 @@ sealed class ClientEvent {
  * @property sdkVersion sent as `x-sdk-version` and `$sdk_version`: the wrapping SDK's version.
  * @property onEvent receives every [ClientEvent], synchronously where it happened, from
  *   `initialize` on.
+ * @property currentActivity the screen already resumed before the host started the SDK. Read
+ *   on the main thread only when installing the device preview gesture.
  */
 @VoidhashHostApi
 data class HostSettings(
     val sdkName: String = "android",
     val sdkVersion: String = VOIDHASH_SDK_VERSION,
     val onEvent: ((ClientEvent) -> Unit)? = null,
+    val currentActivity: (() -> Activity?)? = null,
 )
 
 /**

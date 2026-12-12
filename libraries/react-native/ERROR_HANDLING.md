@@ -44,8 +44,8 @@ carrying one of these codes:
 - `FLOW_NOT_ASSIGNED`: No published paywall is assigned to the location.
 - `FLOW_UNAVAILABLE`: Nothing is cached for the location and the server cannot be reached, or its
   flow package could not be downloaded or verified.
-- `FLOW_RENDERER_MISSING`: The build does not include the flow renderer (config plugin option
-  `renderer: true`).
+- `FLOW_RENDERER_MISSING` means the bundled native renderer is unavailable. Rebuild the app
+  with the same SDK version as your JavaScript bundle.
 - `FLOW_UNSUPPORTED_PACKAGE`: The paywall was published in a format this SDK version cannot draw.
 - `FLOW_PRODUCTS_UNAVAILABLE`: The paywall sells a product the store returned no price for, or the
   store's products could not be read (in development mode, a product the simulated store does not

@@ -1,12 +1,7 @@
 import type { ConfigPlugin } from "expo/config-plugins";
 /** Options of the Voidhash config plugin. */
 export interface VoidhashPluginOptions {
-  /**
-   * Adds the native flow renderer, which `presentFlow()` needs: on iOS the
-   * `VoidhashUI` product, on Android `com.voidhash:voidhash-ui`. `"views"`, the
-   * name of the renderer before it became the only one, adds the same. Off by
-   * default, so apps that do not show flows do not ship it.
-   */
+  /** @deprecated Paywalls are included in every build. This option is ignored. */
   renderer?: boolean | "views";
   /**
    * Builds the native SDKs from a checkout of their sources instead of
@@ -21,7 +16,5 @@ export interface VoidhashPluginOptions {
     path: string;
   };
 }
-/** Gradle property the Android module reads to add the renderer. */
-export declare const RENDERER_GRADLE_PROPERTY = "Voidhash_renderer";
 declare const _default: ConfigPlugin<void | VoidhashPluginOptions>;
 export default _default;

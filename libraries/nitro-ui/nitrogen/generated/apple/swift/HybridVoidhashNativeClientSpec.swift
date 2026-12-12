@@ -64,6 +64,7 @@ public protocol HybridVoidhashNativeClientSpec_protocol: HybridVoidhashNativeCli
   func getSessionId() throws -> String
   func presentFlow(location: String, presentation: NativeFlowPresentation, onAction: any Callback<(/* name */ String, /* argsJson */ String), any Promise<String>>) throws -> any Promise<String>
   func updateFlowInput(valuesJson: String) throws -> any Promise<Void>
+  func presentPreview() throws -> any Promise<Void>
   func dismissFlow() throws -> any Promise<Void>
 
   // Static Properties

@@ -3,15 +3,8 @@
 The native renderer of the Voidhash iOS SDK: it presents paywalls and flows with UIKit's own
 views, on a prebuilt core that lays them out and runs them.
 
-Install it as the **VoidhashUI** product of the Swift package at
-`https://github.com/voidhashcom/voidhash`, next to **Voidhash**, at the same exact version:
-
-```swift
-.product(name: "Voidhash", package: "voidhash"),
-.product(name: "VoidhashUI", package: "voidhash"),
-```
-
-Linking it is enough: `presentFlow()` finds the renderer without an option. The
+The **Voidhash** product of the Swift package at `https://github.com/voidhashcom/voidhash`
+includes this renderer. Import `VoidhashUI` to customize the renderer or embed a view. The
 [iOS SDK's README](../ios/README.md#paywalls-and-flows) covers installation, presenting paywalls and
 customizing the renderer, and the [documentation](https://voidhash.com/docs/sdks/swift/paywalls)
 has the full guide.

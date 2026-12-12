@@ -609,6 +609,14 @@ namespace margelo::nitro::voidhash {
       auto __value = std::move(__result.value());
       return __value;
     }
+    inline std::shared_ptr<Promise<void>> presentPreview() override {
+      auto __result = _swiftPart.presentPreview();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
     inline std::shared_ptr<Promise<void>> dismissFlow() override {
       auto __result = _swiftPart.dismissFlow();
       if (__result.hasError()) [[unlikely]] {

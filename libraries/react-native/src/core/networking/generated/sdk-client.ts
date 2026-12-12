@@ -1653,6 +1653,398 @@ export type SdkEvaluateFeatureFlags500 =
 /**
  * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
  */
+export type SdkStartFlowPreviewParamsXDistinctIdEncoding = "percent";
+
+/**
+ * `true` when the app sent the request from the background, otherwise `false`.
+ */
+export type SdkStartFlowPreviewParamsXIsBackgrounded = "true" | "false";
+
+/**
+ * `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+ */
+export type SdkStartFlowPreviewParamsXIsDebugBuild = "true" | "false";
+
+/**
+ * `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+ */
+export type SdkStartFlowPreviewParamsXObserverMode = "true" | "false";
+
+/**
+ * `native` in an app, `browser` in a web page.
+ */
+export type SdkStartFlowPreviewParamsXPlatformFlavor = "native" | "browser";
+
+/**
+ * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+ */
+export type SdkStartFlowPreviewParamsXSdk = "react-native" | "nitro-ui" | "web" | "ios" | "android";
+
+export interface SdkStartFlowPreviewParams {
+  /**
+   * The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+   */
+  readonly "x-distinct-id": string;
+  /**
+   * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+   */
+  readonly "x-distinct-id-encoding"?: SdkStartFlowPreviewParamsXDistinctIdEncoding | undefined;
+  /**
+   * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+   */
+  readonly "x-publishable-key": string;
+  /**
+   * The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+   */
+  readonly "x-client-bundle-id": string;
+  /**
+   * The end user's most preferred locale, such as `en-US`.
+   */
+  readonly "x-client-locale"?: string | undefined;
+  /**
+   * The app's version, such as `2.4.1`.
+   */
+  readonly "x-client-version"?: string | undefined;
+  /**
+   * `true` when the app sent the request from the background, otherwise `false`.
+   */
+  readonly "x-is-backgrounded": SdkStartFlowPreviewParamsXIsBackgrounded;
+  /**
+   * `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+   */
+  readonly "x-is-debug-build": SdkStartFlowPreviewParamsXIsDebugBuild;
+  /**
+   * A random id, new for every request, such as a lowercase UUID.
+   */
+  readonly "x-nonce"?: string | undefined;
+  /**
+   * `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+   */
+  readonly "x-observer-mode": SdkStartFlowPreviewParamsXObserverMode;
+  /**
+   * The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+   */
+  readonly "x-platform": string;
+  /**
+   * The device's manufacturer, such as `Apple` or `Google`.
+   */
+  readonly "x-platform-brand"?: string | undefined;
+  /**
+   * The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+   */
+  readonly "x-platform-device"?: string | undefined;
+  /**
+   * `native` in an app, `browser` in a web page.
+   */
+  readonly "x-platform-flavor": SdkStartFlowPreviewParamsXPlatformFlavor;
+  /**
+   * The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+   */
+  readonly "x-platform-flavor-version"?: string | undefined;
+  /**
+   * The operating system's version, such as `17.4`; in a browser, its user agent.
+   */
+  readonly "x-platform-version"?: string | undefined;
+  /**
+   * The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+   */
+  readonly "x-preferred-locales"?: string | undefined;
+  /**
+   * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+   */
+  readonly "x-sdk": SdkStartFlowPreviewParamsXSdk;
+  /**
+   * The version of the SDK making the request, such as `1.4.0`.
+   */
+  readonly "x-sdk-version": string;
+  /**
+   * The app store storefront (country) the end user buys from, when the SDK knows it.
+   */
+  readonly "x-storefront"?: string | undefined;
+}
+
+export interface SdkStartFlowPreviewBody {
+  /**
+   * A short device model to show in Studio, such as iPhone.
+   */
+  readonly device: string;
+}
+
+export interface SdkFlowPreviewSession {
+  /**
+   * The six digits displayed on the device. Only a signed-in Studio user can pair it.
+   */
+  readonly code: string;
+  /**
+   * The device's private session token. Never display it or include it in a URL.
+   */
+  readonly token: string;
+  /**
+   * How long the code can be used to pair.
+   */
+  readonly expiresInSeconds: number;
+}
+
+export type SdkStartFlowPreview401 =
+  | ApiAuthenticationErrorJsonEncoding
+  | ApiNotAuthenticatedErrorJsonEncoding;
+
+/**
+ * The error's machine-readable code. Branch on it, never on the message.
+ */
+export type ApiActionForbiddenErrorJsonEncodingTag = "Api/ActionForbiddenError";
+
+export interface ApiActionForbiddenErrorJsonEncoding {
+  /**
+   * The error's machine-readable code. Branch on it, never on the message.
+   */
+  readonly _tag: ApiActionForbiddenErrorJsonEncodingTag;
+  /**
+   * What went wrong, written for a developer reading logs. It can change, so do not parse it.
+   */
+  readonly message: string;
+}
+
+export type SdkStartFlowPreview500 =
+  | ApiSdkServiceErrorJsonEncoding
+  | ApiAuthServiceErrorJsonEncoding;
+
+/**
+ * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+ */
+export type SdkPollFlowPreviewParamsXDistinctIdEncoding = "percent";
+
+/**
+ * `true` when the app sent the request from the background, otherwise `false`.
+ */
+export type SdkPollFlowPreviewParamsXIsBackgrounded = "true" | "false";
+
+/**
+ * `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+ */
+export type SdkPollFlowPreviewParamsXIsDebugBuild = "true" | "false";
+
+/**
+ * `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+ */
+export type SdkPollFlowPreviewParamsXObserverMode = "true" | "false";
+
+/**
+ * `native` in an app, `browser` in a web page.
+ */
+export type SdkPollFlowPreviewParamsXPlatformFlavor = "native" | "browser";
+
+/**
+ * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+ */
+export type SdkPollFlowPreviewParamsXSdk = "react-native" | "nitro-ui" | "web" | "ios" | "android";
+
+export interface SdkPollFlowPreviewParams {
+  /**
+   * The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+   */
+  readonly "x-distinct-id": string;
+  /**
+   * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+   */
+  readonly "x-distinct-id-encoding"?: SdkPollFlowPreviewParamsXDistinctIdEncoding | undefined;
+  /**
+   * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+   */
+  readonly "x-publishable-key": string;
+  /**
+   * The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+   */
+  readonly "x-client-bundle-id": string;
+  /**
+   * The end user's most preferred locale, such as `en-US`.
+   */
+  readonly "x-client-locale"?: string | undefined;
+  /**
+   * The app's version, such as `2.4.1`.
+   */
+  readonly "x-client-version"?: string | undefined;
+  /**
+   * `true` when the app sent the request from the background, otherwise `false`.
+   */
+  readonly "x-is-backgrounded": SdkPollFlowPreviewParamsXIsBackgrounded;
+  /**
+   * `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+   */
+  readonly "x-is-debug-build": SdkPollFlowPreviewParamsXIsDebugBuild;
+  /**
+   * A random id, new for every request, such as a lowercase UUID.
+   */
+  readonly "x-nonce"?: string | undefined;
+  /**
+   * `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+   */
+  readonly "x-observer-mode": SdkPollFlowPreviewParamsXObserverMode;
+  /**
+   * The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+   */
+  readonly "x-platform": string;
+  /**
+   * The device's manufacturer, such as `Apple` or `Google`.
+   */
+  readonly "x-platform-brand"?: string | undefined;
+  /**
+   * The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+   */
+  readonly "x-platform-device"?: string | undefined;
+  /**
+   * `native` in an app, `browser` in a web page.
+   */
+  readonly "x-platform-flavor": SdkPollFlowPreviewParamsXPlatformFlavor;
+  /**
+   * The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+   */
+  readonly "x-platform-flavor-version"?: string | undefined;
+  /**
+   * The operating system's version, such as `17.4`; in a browser, its user agent.
+   */
+  readonly "x-platform-version"?: string | undefined;
+  /**
+   * The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+   */
+  readonly "x-preferred-locales"?: string | undefined;
+  /**
+   * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+   */
+  readonly "x-sdk": SdkPollFlowPreviewParamsXSdk;
+  /**
+   * The version of the SDK making the request, such as `1.4.0`.
+   */
+  readonly "x-sdk-version": string;
+  /**
+   * The app store storefront (country) the end user buys from, when the SDK knows it.
+   */
+  readonly "x-storefront"?: string | undefined;
+}
+
+export interface SdkPollFlowPreviewBody {
+  /**
+   * The six digits displayed on the device. Only a signed-in Studio user can pair it.
+   */
+  readonly code: string;
+  /**
+   * The device's private session token. Never display it or include it in a URL.
+   */
+  readonly token: string;
+  /**
+   * The last delivery the device received, so a retry never restarts a running flow.
+   */
+  readonly lastDeliveryId?: string | null | undefined;
+  /**
+   * End this session and discard its queued build.
+   */
+  readonly end?: boolean | null | undefined;
+}
+
+/**
+ * Whether pairing is pending, the session is active, it ended, or its build was withdrawn.
+ */
+export type SdkFlowPreviewUpdateState = "waiting" | "paired" | "ended" | "withdrawn";
+
+export type SdkFlowPreviewDeliveryFlowPackageAbiVersionEnum = "Infinity" | "-Infinity" | "NaN";
+
+export type SdkFlowPreviewFieldType = "string" | "number" | "boolean" | "list";
+
+export interface SdkFlowPreviewDelivery {
+  readonly id: string;
+  readonly name: string;
+  readonly number: number;
+  readonly flowPackage: {
+    /**
+     * The package's format version.
+     */
+    readonly abiVersion: number | SdkFlowPreviewDeliveryFlowPackageAbiVersionEnum;
+    /**
+     * What the flow is for, such as `paywall` or `onboarding`.
+     */
+    readonly kind: string;
+    /**
+     * The store product ids the package can offer, for prefetching their prices.
+     */
+    readonly productIds: ReadonlyArray<string>;
+    /**
+     * Whether a successful purchase closes the flow, as on a paywall, rather than letting it continue, as in onboarding.
+     */
+    readonly shouldEndFlowOnPurchase: boolean;
+    /**
+     * The screens an end user cannot leave without buying, by the index the flow reports a screen by: show a close button of your own on them. Empty when every screen has a way out, or when the paywall is meant to keep people until they buy. Absent for releases built before it was recorded; read that as empty.
+     */
+    readonly screensWithoutExit?: ReadonlyArray<number> | null | undefined;
+    /**
+     * The SHA-256 hash of the package's bytes, as hex; verify the download against it.
+     */
+    readonly sha256: string;
+    /**
+     * Where to download the package; its content never changes, so cache it by `sha256`.
+     */
+    readonly url: string;
+    /**
+     * The flow runtime module the release needs, for SDKs that run the flow runtime as a downloaded module; null when none is offered for it. Other SDKs ignore it.
+     */
+    readonly runtime: {
+      /**
+       * The flow runtime version the release was built for, as `major.minor.patch`; a runtime module of the same major version and not older also runs it.
+       */
+      readonly version: string;
+      /**
+       * The SHA-256 hash of the runtime module's bytes, as hex; verify the download against it.
+       */
+      readonly sha256: string;
+      /**
+       * Where to download the runtime module; its content never changes, so cache it by `sha256`.
+       */
+      readonly url: string;
+      /**
+       * The runtime module's signature, as hex; empty for a module too old to be offered for download. SDKs run a downloaded module only when this signature verifies under a key built into the SDK, and otherwise show the flow with the runtime built into the SDK when it can.
+       */
+      readonly signature: string;
+    } | null;
+  };
+  readonly inputs: ReadonlyArray<{
+    readonly name: string;
+    readonly type: SdkFlowPreviewFieldType;
+    readonly default: string | number | boolean | ReadonlyArray<string>;
+  }>;
+  readonly actions: ReadonlyArray<{
+    readonly name: string;
+    readonly reply: ReadonlyArray<{
+      readonly name: string;
+      readonly type: SdkFlowPreviewFieldType;
+    }>;
+  }>;
+  /**
+   * Sample prices and offers for the products referenced by this build.
+   */
+  readonly products: ReadonlyArray<Record<string, unknown>>;
+}
+
+export interface SdkFlowPreviewUpdate {
+  /**
+   * Whether pairing is pending, the session is active, it ended, or its build was withdrawn.
+   */
+  readonly state: SdkFlowPreviewUpdateState;
+  /**
+   * The newest preview sent from Studio, or null until another is sent.
+   */
+  readonly delivery: SdkFlowPreviewDelivery | null;
+}
+
+export type SdkPollFlowPreview401 =
+  | ApiAuthenticationErrorJsonEncoding
+  | ApiNotAuthenticatedErrorJsonEncoding;
+
+export type SdkPollFlowPreview500 =
+  | ApiSdkServiceErrorJsonEncoding
+  | ApiAuthServiceErrorJsonEncoding;
+
+/**
+ * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+ */
 export type SdkResolvePaywallParamsXDistinctIdEncoding = "percent";
 
 /**
@@ -2307,22 +2699,6 @@ export type SdkRegisterDevice401 =
 /**
  * The error's machine-readable code. Branch on it, never on the message.
  */
-export type ApiActionForbiddenErrorJsonEncodingTag = "Api/ActionForbiddenError";
-
-export interface ApiActionForbiddenErrorJsonEncoding {
-  /**
-   * The error's machine-readable code. Branch on it, never on the message.
-   */
-  readonly _tag: ApiActionForbiddenErrorJsonEncodingTag;
-  /**
-   * What went wrong, written for a developer reading logs. It can change, so do not parse it.
-   */
-  readonly message: string;
-}
-
-/**
- * The error's machine-readable code. Branch on it, never on the message.
- */
 export type ApiPushDeviceNotFoundErrorJsonEncodingTag = "Api/PushDeviceNotFoundError";
 
 export interface ApiPushDeviceNotFoundErrorJsonEncoding {
@@ -2912,6 +3288,72 @@ export const make = (
           "500": "SdkEvaluateFeatureFlags500",
         }),
       ),
+    sdkStartFlowPreview: (options) =>
+      HttpClientRequest.post(`/api/v1/sdk/flow-previews`).pipe(
+        HttpClientRequest.setHeaders({
+          "x-distinct-id": options.params?.["x-distinct-id"] ?? undefined,
+          "x-distinct-id-encoding": options.params?.["x-distinct-id-encoding"] ?? undefined,
+          "x-publishable-key": options.params?.["x-publishable-key"] ?? undefined,
+          "x-client-bundle-id": options.params?.["x-client-bundle-id"] ?? undefined,
+          "x-client-locale": options.params?.["x-client-locale"] ?? undefined,
+          "x-client-version": options.params?.["x-client-version"] ?? undefined,
+          "x-is-backgrounded": options.params?.["x-is-backgrounded"] ?? undefined,
+          "x-is-debug-build": options.params?.["x-is-debug-build"] ?? undefined,
+          "x-nonce": options.params?.["x-nonce"] ?? undefined,
+          "x-observer-mode": options.params?.["x-observer-mode"] ?? undefined,
+          "x-platform": options.params?.["x-platform"] ?? undefined,
+          "x-platform-brand": options.params?.["x-platform-brand"] ?? undefined,
+          "x-platform-device": options.params?.["x-platform-device"] ?? undefined,
+          "x-platform-flavor": options.params?.["x-platform-flavor"] ?? undefined,
+          "x-platform-flavor-version": options.params?.["x-platform-flavor-version"] ?? undefined,
+          "x-platform-version": options.params?.["x-platform-version"] ?? undefined,
+          "x-preferred-locales": options.params?.["x-preferred-locales"] ?? undefined,
+          "x-sdk": options.params?.["x-sdk"] ?? undefined,
+          "x-sdk-version": options.params?.["x-sdk-version"] ?? undefined,
+          "x-storefront": options.params?.["x-storefront"] ?? undefined,
+        }),
+        HttpClientRequest.bodyJsonUnsafe(options.payload),
+        onRequest(["2xx"], {
+          "400": "ApiSdkValidationErrorJsonEncoding",
+          "401": "SdkStartFlowPreview401",
+          "403": "ApiActionForbiddenErrorJsonEncoding",
+          "429": "ApiSdkRateLimitedErrorJsonEncoding",
+          "500": "SdkStartFlowPreview500",
+        }),
+      ),
+    sdkPollFlowPreview: (options) =>
+      HttpClientRequest.post(`/api/v1/sdk/flow-previews/poll`).pipe(
+        HttpClientRequest.setHeaders({
+          "x-distinct-id": options.params?.["x-distinct-id"] ?? undefined,
+          "x-distinct-id-encoding": options.params?.["x-distinct-id-encoding"] ?? undefined,
+          "x-publishable-key": options.params?.["x-publishable-key"] ?? undefined,
+          "x-client-bundle-id": options.params?.["x-client-bundle-id"] ?? undefined,
+          "x-client-locale": options.params?.["x-client-locale"] ?? undefined,
+          "x-client-version": options.params?.["x-client-version"] ?? undefined,
+          "x-is-backgrounded": options.params?.["x-is-backgrounded"] ?? undefined,
+          "x-is-debug-build": options.params?.["x-is-debug-build"] ?? undefined,
+          "x-nonce": options.params?.["x-nonce"] ?? undefined,
+          "x-observer-mode": options.params?.["x-observer-mode"] ?? undefined,
+          "x-platform": options.params?.["x-platform"] ?? undefined,
+          "x-platform-brand": options.params?.["x-platform-brand"] ?? undefined,
+          "x-platform-device": options.params?.["x-platform-device"] ?? undefined,
+          "x-platform-flavor": options.params?.["x-platform-flavor"] ?? undefined,
+          "x-platform-flavor-version": options.params?.["x-platform-flavor-version"] ?? undefined,
+          "x-platform-version": options.params?.["x-platform-version"] ?? undefined,
+          "x-preferred-locales": options.params?.["x-preferred-locales"] ?? undefined,
+          "x-sdk": options.params?.["x-sdk"] ?? undefined,
+          "x-sdk-version": options.params?.["x-sdk-version"] ?? undefined,
+          "x-storefront": options.params?.["x-storefront"] ?? undefined,
+        }),
+        HttpClientRequest.bodyJsonUnsafe(options.payload),
+        onRequest(["2xx"], {
+          "400": "ApiSdkValidationErrorJsonEncoding",
+          "401": "SdkPollFlowPreview401",
+          "403": "ApiActionForbiddenErrorJsonEncoding",
+          "429": "ApiSdkRateLimitedErrorJsonEncoding",
+          "500": "SdkPollFlowPreview500",
+        }),
+      ),
     sdkResolvePaywall: (options) =>
       HttpClientRequest.post(`/api/v1/sdk/resolve-paywall`).pipe(
         HttpClientRequest.setHeaders({
@@ -3227,6 +3669,48 @@ export interface VoidhashSdkClient {
         ApiSdkRateLimitedErrorJsonEncoding
       >
     | VoidhashSdkClientError<"SdkEvaluateFeatureFlags500", SdkEvaluateFeatureFlags500>
+  >;
+  /**
+   * Opens a temporary device preview. Enter the returned code in Studio to send a build of this project.
+   */
+  readonly sdkStartFlowPreview: (options: {
+    readonly params: SdkStartFlowPreviewParams;
+    readonly payload: SdkStartFlowPreviewBody;
+  }) => Effect.Effect<
+    SdkFlowPreviewSession,
+    | HttpClientError.HttpClientError
+    | VoidhashSdkClientError<"ApiSdkValidationErrorJsonEncoding", ApiSdkValidationErrorJsonEncoding>
+    | VoidhashSdkClientError<"SdkStartFlowPreview401", SdkStartFlowPreview401>
+    | VoidhashSdkClientError<
+        "ApiActionForbiddenErrorJsonEncoding",
+        ApiActionForbiddenErrorJsonEncoding
+      >
+    | VoidhashSdkClientError<
+        "ApiSdkRateLimitedErrorJsonEncoding",
+        ApiSdkRateLimitedErrorJsonEncoding
+      >
+    | VoidhashSdkClientError<"SdkStartFlowPreview500", SdkStartFlowPreview500>
+  >;
+  /**
+   * Checks a device's private preview session for a new build, or ends the session. Poll only while the preview is open.
+   */
+  readonly sdkPollFlowPreview: (options: {
+    readonly params: SdkPollFlowPreviewParams;
+    readonly payload: SdkPollFlowPreviewBody;
+  }) => Effect.Effect<
+    SdkFlowPreviewUpdate,
+    | HttpClientError.HttpClientError
+    | VoidhashSdkClientError<"ApiSdkValidationErrorJsonEncoding", ApiSdkValidationErrorJsonEncoding>
+    | VoidhashSdkClientError<"SdkPollFlowPreview401", SdkPollFlowPreview401>
+    | VoidhashSdkClientError<
+        "ApiActionForbiddenErrorJsonEncoding",
+        ApiActionForbiddenErrorJsonEncoding
+      >
+    | VoidhashSdkClientError<
+        "ApiSdkRateLimitedErrorJsonEncoding",
+        ApiSdkRateLimitedErrorJsonEncoding
+      >
+    | VoidhashSdkClientError<"SdkPollFlowPreview500", SdkPollFlowPreview500>
   >;
   /**
    * Resolves what a paywall location shows the person: the paywall and its deployed build (`paywallRelease`), with where to download it. Answers null when the location does not exist, shows nothing, or shows a build this version of the SDK cannot display.

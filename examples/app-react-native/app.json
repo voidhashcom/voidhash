@@ -14,7 +14,7 @@
     },
     "plugins": [
       "expo-router",
-      ["@voidhash/react-native", { "renderer": true }],
+      "@voidhash/react-native",
       [
         "expo-splash-screen",
         {

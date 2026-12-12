@@ -74,6 +74,12 @@ class VoidhashApiClient(
      */
     val transactionCircuitKey: String = "transactions:$host"
 
+    /** A preview uses a fresh anonymous id, never the app's signed-in person. */
+    internal suspend fun preview(distinctId: String, payload: JSONObject): JSONObject {
+        val path = if (payload.has("token")) "/api/v1/sdk/flow-previews/poll" else "/api/v1/sdk/flow-previews"
+        return requestJson("POST", path, distinctId, payload) { json -> requireBody(json, path) }
+    }
+
     /** Fetches the runtime schema for the current app. */
     suspend fun getSchema(distinctId: String): JSONObject {
         val path = "/api/v1/sdk/schema"

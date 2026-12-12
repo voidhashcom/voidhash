@@ -11,6 +11,7 @@ renderer (see [Paywalls and flows](#paywalls-and-flows)).
 The Swift package ships three library products:
 
 - **`Voidhash`** — the SDK you integrate against (`Voidhash.configure(…)` → `VoidhashClient`).
+  This includes the native renderer. It's the only product you need for paywalls.
 - **`VoidhashCore`** — the shared native core (StoreKit engine, API client, identity, caching,
   schema). Also consumed by `@voidhash/react-native`'s native
   layer. It defines the model and error types the SDK returns, such as `SdkPerson` and
@@ -155,10 +156,6 @@ maps as follows:
 every SDK, and every diagnostic's `kind` (`transport`, `eviction`, `breaker`, `auth`, `cache`,
 `consent`, `store`) routes the same way.
 
-`options.preloadLocations` is inert unless a native paywall renderer is configured: without one
-the SDK resolves, remembers and warms no location, so it makes no paywall request and downloads
-no flow package.
-
 ## Install
 
 The SDK installs with Swift Package Manager from `https://github.com/voidhashcom/voidhash`, whose
@@ -166,8 +163,7 @@ releases are tagged with their version, such as `0.5.0`. In Xcode: _File → Add
 Dependencies…_, enter the repository URL, set the dependency rule to _Exact Version_ with the
 latest release, and add the **Voidhash** library to your app target. Add **VoidhashCore** as well
 when your code names its types, such as `SdkPerson` or `VoidhashStoreError`, and
-`import VoidhashCore` where it does. Add **VoidhashUI** to present paywalls and flows (see
-[Paywalls and flows](#paywalls-and-flows)).
+`import VoidhashCore` where it does. The main library includes [native paywalls and flows](#paywalls-and-flows).
 
 In a `Package.swift`:
 
@@ -181,15 +177,13 @@ targets: [
         dependencies: [
             .product(name: "Voidhash", package: "voidhash"),
             .product(name: "VoidhashCore", package: "voidhash"),
-            .product(name: "VoidhashUI", package: "voidhash"), // paywalls and flows
         ]
     )
 ]
 ```
 
 The SDK is an alpha: a new version can change its API, so pin an exact version and read the
-changelog before updating. `VoidhashUI` is in the package from the first release that includes its
-prebuilt core.
+changelog before updating.
 
 The SDK is not published for CocoaPods. The `@voidhash/ios` npm package, which earlier releases
 offered for CocoaPods, is deprecated: install with Swift Package Manager instead.
@@ -965,17 +959,17 @@ ones the platform reports.
 
 ## Paywalls and flows
 
-Paywalls and multi-screen flows (onboarding, surveys) are drawn natively by the `VoidhashUI`
-product, which renders them with UIKit's own views. A paywall is a flow with one screen. Add
-`VoidhashUI` to your app target (see [Install](#install)). Linking it is enough, the SDK finds the
-renderer without an option; then grant what flows may do:
+The SDK renders paywalls and multi-screen flows with UIKit’s own views.
+
+In Studio, choose **Preview on Device**. In a debug build with the project's test key, hold two
+fingers down for two seconds and enter the code in Studio. To open the panel from an internal
+testing menu, use `try await voidhash.presentPreview()`. You can [try different builds](https://voidhash.com/docs/help/paywalls/build-and-deploy#try-a-build-on-a-device)
+without deploying them. Purchases, restores, permissions and app actions are simulated.
 
 ```swift
 import Voidhash
 
-var options = VoidhashOptions()
-options.flowCapabilities = [.links, .notifications, .attributes]
-let voidhash = Voidhash.configure(publishableKey: "vh_pk_…", options: options)
+let voidhash = Voidhash.configure(publishableKey: "vh_pk_…")
 
 do {
     let result = try await voidhash.presentFlow(
@@ -1147,7 +1141,7 @@ A flow that could not be shown is not an outcome: `presentFlow` throws a `FlowEr
 why nothing was shown: `.notAssigned` when nothing is published for the
 location, `.unavailable` when it was never downloaded and the backend cannot be reached, or it
 was not ready within 15 seconds,
-`.rendererMissing` when the app does not link `VoidhashUI`, `.unsupportedPackage` when the flow needs
+`.rendererMissing` when the renderer is missing from the installed package, `.unsupportedPackage` when the flow needs
 a newer SDK, `.productsUnavailable(missing:lookupError:)` (code `FLOW_PRODUCTS_UNAVAILABLE`) when
 the flow sells a product the App Store returned no price for, or the products could not be read,
 `.presentationFailed` when there is nothing to present from or the flow can no longer
@@ -1155,18 +1149,13 @@ be drawn, and `.disabled` for a disabled or shut-down client. Before a flow appe
 up the products it sells: `missing` names the products without a price (in development mode, a
 product the simulated store does not sell), `lookupError` the error when the lookup failed, and
 `onWarning` names each missing product. Show your fallback screen for it, and give each product
-the flow sells its App Store product. A flow that sells nothing is not looked up. Without a renderer no location is
-resolved or preloaded and no paywall request is made.
+the flow sells its App Store product. A flow that sells nothing is not looked up.
 
-**Capabilities.** Purchases, restores, closing and analytics need no grant. Everything else a
-flow can do is off until you grant it in `options.flowCapabilities` (default `[.links]`); an
-action you did not grant is skipped and reported through `onWarning`:
-
-- `.links` opens links outside the app.
-- `.notifications` asks for notification permission (`UNUserNotificationCenter`).
-- `.tracking` asks for App Tracking Transparency permission. Your Info.plist needs
-  `NSUserTrackingUsageDescription`; without it the request is refused.
-- `.attributes` sets person attributes, like `setPersonAttributes`.
+**Actions and permissions.** Flows can open links, set person attributes, and request notification
+or tracking permission by default. The SDK asks only when the flow reaches a permission action.
+For tracking, provide a non-empty `NSUserTrackingUsageDescription` in `Info.plist`. Without one
+the flow takes the unavailable path. Custom `flowPermissionHandlers` override the system defaults.
+An explicit `flowCapabilities` list restricts the available actions.
 
 **Analytics.** Each presentation that resolved to a flow package reports exactly one first event,
 with `loadDurationMs` (from the `presentFlow` call; every event about the flow also carries

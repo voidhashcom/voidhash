@@ -381,6 +381,10 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
         return Self.promise { [core] in try await core.updateFlowInput(valuesJson: valuesJson) }
     }
 
+    func presentPreview() throws -> Promise<Void> {
+        return Self.promise { [core] in try await core.presentPreview() }
+    }
+
     func dismissFlow() throws -> Promise<Void> {
         return Self.promise { [core] in try await core.dismissFlow() }
     }

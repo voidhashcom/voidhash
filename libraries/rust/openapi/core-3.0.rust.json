@@ -55836,6 +55836,624 @@
         }
       }
     },
+    "/api/v1/sdk/flow-previews": {
+      "post": {
+        "tags": ["sdk"],
+        "operationId": "sdk.startFlowPreview",
+        "parameters": [
+          {
+            "name": "x-distinct-id",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.",
+              "example": "user_8231"
+            },
+            "required": true,
+            "description": "The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.",
+            "example": "vh_anon_preview"
+          },
+          {
+            "name": "x-distinct-id-encoding",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["percent"],
+              "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
+            },
+            "required": false,
+            "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
+          },
+          {
+            "name": "x-publishable-key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.",
+              "example": "vh_pk_..."
+            },
+            "required": true,
+            "description": "The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases."
+          },
+          {
+            "name": "x-client-bundle-id",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.",
+              "example": "com.example.app"
+            },
+            "required": true,
+            "description": "The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers."
+          },
+          {
+            "name": "x-client-locale",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The end user's most preferred locale, such as `en-US`."
+            },
+            "required": false,
+            "description": "The end user's most preferred locale, such as `en-US`."
+          },
+          {
+            "name": "x-client-version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The app's version, such as `2.4.1`."
+            },
+            "required": false,
+            "description": "The app's version, such as `2.4.1`."
+          },
+          {
+            "name": "x-is-backgrounded",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"],
+              "description": "`true` when the app sent the request from the background, otherwise `false`."
+            },
+            "required": true,
+            "description": "`true` when the app sent the request from the background, otherwise `false`."
+          },
+          {
+            "name": "x-is-debug-build",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"],
+              "description": "`true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases."
+            },
+            "required": true,
+            "description": "`true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases."
+          },
+          {
+            "name": "x-nonce",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "A random id, new for every request, such as a lowercase UUID."
+            },
+            "required": false,
+            "description": "A random id, new for every request, such as a lowercase UUID."
+          },
+          {
+            "name": "x-observer-mode",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"],
+              "description": "`true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`."
+            },
+            "required": true,
+            "description": "`true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`."
+          },
+          {
+            "name": "x-platform",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.",
+              "example": "ios"
+            },
+            "required": true,
+            "description": "The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up."
+          },
+          {
+            "name": "x-platform-brand",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The device's manufacturer, such as `Apple` or `Google`."
+            },
+            "required": false,
+            "description": "The device's manufacturer, such as `Apple` or `Google`."
+          },
+          {
+            "name": "x-platform-device",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`."
+            },
+            "required": false,
+            "description": "The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`."
+          },
+          {
+            "name": "x-platform-flavor",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["native", "browser"],
+              "description": "`native` in an app, `browser` in a web page."
+            },
+            "required": true,
+            "description": "`native` in an app, `browser` in a web page."
+          },
+          {
+            "name": "x-platform-flavor-version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out."
+            },
+            "required": false,
+            "description": "The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out."
+          },
+          {
+            "name": "x-platform-version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The operating system's version, such as `17.4`; in a browser, its user agent."
+            },
+            "required": false,
+            "description": "The operating system's version, such as `17.4`; in a browser, its user agent."
+          },
+          {
+            "name": "x-preferred-locales",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`."
+            },
+            "required": false,
+            "description": "The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`."
+          },
+          {
+            "name": "x-sdk",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["react-native", "nitro-ui", "web", "ios", "android"],
+              "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
+            },
+            "required": true,
+            "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
+          },
+          {
+            "name": "x-sdk-version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The version of the SDK making the request, such as `1.4.0`.",
+              "example": "0.0.1-alpha.1"
+            },
+            "required": true,
+            "description": "The version of the SDK making the request, such as `1.4.0`."
+          },
+          {
+            "name": "x-storefront",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The app store storefront (country) the end user buys from, when the SDK knows it."
+            },
+            "required": false,
+            "description": "The app store storefront (country) the end user buys from, when the SDK knows it."
+          }
+        ],
+        "security": [
+          {
+            "publishableKey": []
+          },
+          {
+            "secretKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SdkFlowPreviewSession",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SdkFlowPreviewSession"
+                },
+                "example": {
+                  "code": "031405",
+                  "token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "expiresInSeconds": 120
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Api/SdkValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Api/AuthenticationError | Api/NotAuthenticatedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Api/ActionForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Api/SdkRateLimitedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Api/SdkServiceError | Api/AuthServiceError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Opens a temporary device preview. Enter the returned code in Studio to send a build of this project.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SdkStartFlowPreviewBody"
+              },
+              "example": {
+                "device": "Pixel"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/v1/sdk/flow-previews/poll": {
+      "post": {
+        "tags": ["sdk"],
+        "operationId": "sdk.pollFlowPreview",
+        "parameters": [
+          {
+            "name": "x-distinct-id",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.",
+              "example": "user_8231"
+            },
+            "required": true,
+            "description": "The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.",
+            "example": "vh_anon_preview"
+          },
+          {
+            "name": "x-distinct-id-encoding",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["percent"],
+              "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
+            },
+            "required": false,
+            "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
+          },
+          {
+            "name": "x-publishable-key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.",
+              "example": "vh_pk_..."
+            },
+            "required": true,
+            "description": "The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases."
+          },
+          {
+            "name": "x-client-bundle-id",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.",
+              "example": "com.example.app"
+            },
+            "required": true,
+            "description": "The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers."
+          },
+          {
+            "name": "x-client-locale",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The end user's most preferred locale, such as `en-US`."
+            },
+            "required": false,
+            "description": "The end user's most preferred locale, such as `en-US`."
+          },
+          {
+            "name": "x-client-version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The app's version, such as `2.4.1`."
+            },
+            "required": false,
+            "description": "The app's version, such as `2.4.1`."
+          },
+          {
+            "name": "x-is-backgrounded",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"],
+              "description": "`true` when the app sent the request from the background, otherwise `false`."
+            },
+            "required": true,
+            "description": "`true` when the app sent the request from the background, otherwise `false`."
+          },
+          {
+            "name": "x-is-debug-build",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"],
+              "description": "`true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases."
+            },
+            "required": true,
+            "description": "`true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases."
+          },
+          {
+            "name": "x-nonce",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "A random id, new for every request, such as a lowercase UUID."
+            },
+            "required": false,
+            "description": "A random id, new for every request, such as a lowercase UUID."
+          },
+          {
+            "name": "x-observer-mode",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"],
+              "description": "`true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`."
+            },
+            "required": true,
+            "description": "`true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`."
+          },
+          {
+            "name": "x-platform",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.",
+              "example": "ios"
+            },
+            "required": true,
+            "description": "The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up."
+          },
+          {
+            "name": "x-platform-brand",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The device's manufacturer, such as `Apple` or `Google`."
+            },
+            "required": false,
+            "description": "The device's manufacturer, such as `Apple` or `Google`."
+          },
+          {
+            "name": "x-platform-device",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`."
+            },
+            "required": false,
+            "description": "The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`."
+          },
+          {
+            "name": "x-platform-flavor",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["native", "browser"],
+              "description": "`native` in an app, `browser` in a web page."
+            },
+            "required": true,
+            "description": "`native` in an app, `browser` in a web page."
+          },
+          {
+            "name": "x-platform-flavor-version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out."
+            },
+            "required": false,
+            "description": "The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out."
+          },
+          {
+            "name": "x-platform-version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The operating system's version, such as `17.4`; in a browser, its user agent."
+            },
+            "required": false,
+            "description": "The operating system's version, such as `17.4`; in a browser, its user agent."
+          },
+          {
+            "name": "x-preferred-locales",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`."
+            },
+            "required": false,
+            "description": "The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`."
+          },
+          {
+            "name": "x-sdk",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["react-native", "nitro-ui", "web", "ios", "android"],
+              "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
+            },
+            "required": true,
+            "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
+          },
+          {
+            "name": "x-sdk-version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The version of the SDK making the request, such as `1.4.0`.",
+              "example": "0.0.1-alpha.1"
+            },
+            "required": true,
+            "description": "The version of the SDK making the request, such as `1.4.0`."
+          },
+          {
+            "name": "x-storefront",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The app store storefront (country) the end user buys from, when the SDK knows it."
+            },
+            "required": false,
+            "description": "The app store storefront (country) the end user buys from, when the SDK knows it."
+          }
+        ],
+        "security": [
+          {
+            "publishableKey": []
+          },
+          {
+            "secretKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SdkFlowPreviewUpdate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SdkFlowPreviewUpdate"
+                },
+                "example": {
+                  "state": "waiting",
+                  "delivery": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Api/SdkValidationError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Api/AuthenticationError | Api/NotAuthenticatedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Api/ActionForbiddenError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Api/SdkRateLimitedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Api/SdkServiceError | Api/AuthServiceError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Checks a device's private preview session for a new build, or ends the session. Poll only while the preview is open.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SdkPollFlowPreviewBody"
+              },
+              "example": {
+                "code": "031405",
+                "token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
     "/api/v1/sdk/resolve-paywall": {
       "post": {
         "tags": ["sdk"],
@@ -103514,6 +104132,266 @@
           }
         },
         "required": ["locationSlug"],
+        "additionalProperties": false
+      },
+      "SdkFlowPreviewUpdate": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": ["waiting", "paired", "ended", "withdrawn"],
+            "description": "Whether pairing is pending, the session is active, it ended, or its build was withdrawn."
+          },
+          "delivery": {
+            "description": "The newest preview sent from Studio, or null until another is sent.",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SdkFlowPreviewDelivery"
+              }
+            ]
+          }
+        },
+        "required": ["state", "delivery"],
+        "additionalProperties": false
+      },
+      "SdkFlowPreviewDelivery": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "number": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "flowPackage": {
+            "type": "object",
+            "properties": {
+              "abiVersion": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string",
+                    "enum": ["Infinity", "-Infinity", "NaN"]
+                  }
+                ],
+                "description": "The package's format version."
+              },
+              "kind": {
+                "type": "string",
+                "description": "What the flow is for, such as `paywall` or `onboarding`."
+              },
+              "productIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The store product ids the package can offer, for prefetching their prices."
+              },
+              "shouldEndFlowOnPurchase": {
+                "type": "boolean",
+                "description": "Whether a successful purchase closes the flow, as on a paywall, rather than letting it continue, as in onboarding."
+              },
+              "screensWithoutExit": {
+                "description": "The screens an end user cannot leave without buying, by the index the flow reports a screen by: show a close button of your own on them. Empty when every screen has a way out, or when the paywall is meant to keep people until they buy. Absent for releases built before it was recorded; read that as empty.",
+                "nullable": true,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "example": [1]
+              },
+              "sha256": {
+                "type": "string",
+                "description": "The SHA-256 hash of the package's bytes, as hex; verify the download against it."
+              },
+              "url": {
+                "type": "string",
+                "description": "Where to download the package; its content never changes, so cache it by `sha256`."
+              },
+              "runtime": {
+                "description": "The flow runtime module the release needs, for SDKs that run the flow runtime as a downloaded module; null when none is offered for it. Other SDKs ignore it.",
+                "nullable": true,
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "string",
+                    "description": "The flow runtime version the release was built for, as `major.minor.patch`; a runtime module of the same major version and not older also runs it.",
+                    "example": "0.1.0"
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "description": "The SHA-256 hash of the runtime module's bytes, as hex; verify the download against it."
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "Where to download the runtime module; its content never changes, so cache it by `sha256`."
+                  },
+                  "signature": {
+                    "type": "string",
+                    "description": "The runtime module's signature, as hex; empty for a module too old to be offered for download. SDKs run a downloaded module only when this signature verifies under a key built into the SDK, and otherwise show the flow with the runtime built into the SDK when it can."
+                  }
+                },
+                "required": ["version", "sha256", "url", "signature"],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "abiVersion",
+              "kind",
+              "productIds",
+              "shouldEndFlowOnPurchase",
+              "sha256",
+              "url",
+              "runtime"
+            ],
+            "additionalProperties": false
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "type": {
+                  "$ref": "#/components/schemas/SdkFlowPreviewFieldType"
+                },
+                "default": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                }
+              },
+              "required": ["name", "type", "default"],
+              "additionalProperties": false
+            }
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "reply": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "$ref": "#/components/schemas/SdkFlowPreviewFieldType"
+                      }
+                    },
+                    "required": ["name", "type"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": ["name", "reply"],
+              "additionalProperties": false
+            }
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "Sample prices and offers for the products referenced by this build."
+          }
+        },
+        "required": ["id", "name", "number", "flowPackage", "inputs", "actions", "products"],
+        "additionalProperties": false
+      },
+      "SdkFlowPreviewFieldType": {
+        "type": "string",
+        "enum": ["string", "number", "boolean", "list"]
+      },
+      "SdkPollFlowPreviewBody": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The six digits displayed on the device. Only a signed-in Studio user can pair it."
+          },
+          "token": {
+            "type": "string",
+            "description": "The device's private session token. Never display it or include it in a URL."
+          },
+          "lastDeliveryId": {
+            "description": "The last delivery the device received, so a retry never restarts a running flow.",
+            "nullable": true,
+            "type": "string",
+            "maxLength": 64
+          },
+          "end": {
+            "description": "End this session and discard its queued build.",
+            "nullable": true,
+            "type": "boolean"
+          }
+        },
+        "required": ["code", "token"],
+        "additionalProperties": false
+      },
+      "SdkFlowPreviewSession": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The six digits displayed on the device. Only a signed-in Studio user can pair it."
+          },
+          "token": {
+            "type": "string",
+            "description": "The device's private session token. Never display it or include it in a URL."
+          },
+          "expiresInSeconds": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "How long the code can be used to pair."
+          }
+        },
+        "required": ["code", "token", "expiresInSeconds"],
+        "additionalProperties": false
+      },
+      "SdkStartFlowPreviewBody": {
+        "type": "object",
+        "properties": {
+          "device": {
+            "type": "string",
+            "pattern": "^[^\\p{Cc}\\p{Cf}]{1,80}$",
+            "description": "A short device model to show in Studio, such as iPhone."
+          }
+        },
+        "required": ["device"],
         "additionalProperties": false
       },
       "SdkFeatureFlagsResponseJsonEncoding": {

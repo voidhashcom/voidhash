@@ -111,6 +111,11 @@ comes with them.
 This example has no lockfile, so `bun install` takes the newest SDK release in the range
 `package.json` names. Commit the lockfile of your own app.
 
+To preview a build before deploying, run this app in debug with your project’s test key. In
+Studio choose **Preview on Device**, hold two fingers on the phone for two seconds and enter the
+code in Studio. In an internal testing menu you can also call `await voidhash.presentPreview()`. Purchases and
+permissions in previews are simulated.
+
 ## Development mode
 
 `src/lib/voidhash.ts` passes `dev: true`. In debug builds that replaces the real store adapter with
@@ -147,8 +152,6 @@ The list, the quota banner and the two actions that touch Voidhash.
   the paywall is gone and says how it ended: `purchased` and `restored` refetch access. It rejects
   when nothing could be shown, which opens the Upgrade tab. A location the device has shown before
   is downloaded again at launch, so the next `present()` is usually instant.
-- `src/lib/voidhash.ts` grants flows the `links` and `attributes` capabilities, so a paywall can open
-  a link and store an answer on the person. Anything else a paywall asks for is ignored.
 - Tapping a note pushes it onto the tab's stack (`src/screens/note.tsx`), where it can be deleted.
   The native back button, the back gesture and Android's Back return to the list.
 

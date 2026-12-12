@@ -610,6 +610,26 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\SdkResolvePaywallBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkResolvePaywallBodyJsonEncodingNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\SdkFlowPreviewUpdate::class => \Voidhash\Generated\Core\Normalizer\SdkFlowPreviewUpdateNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkFlowPreviewDelivery::class => \Voidhash\Generated\Core\Normalizer\SdkFlowPreviewDeliveryNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkFlowPreviewDeliveryFlowPackage::class => \Voidhash\Generated\Core\Normalizer\SdkFlowPreviewDeliveryFlowPackageNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkFlowPreviewDeliveryFlowPackageRuntime::class => \Voidhash\Generated\Core\Normalizer\SdkFlowPreviewDeliveryFlowPackageRuntimeNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkFlowPreviewDeliveryInputsItem::class => \Voidhash\Generated\Core\Normalizer\SdkFlowPreviewDeliveryInputsItemNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkFlowPreviewDeliveryActionsItem::class => \Voidhash\Generated\Core\Normalizer\SdkFlowPreviewDeliveryActionsItemNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkFlowPreviewDeliveryActionsItemReplyItem::class => \Voidhash\Generated\Core\Normalizer\SdkFlowPreviewDeliveryActionsItemReplyItemNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkPollFlowPreviewBody::class => \Voidhash\Generated\Core\Normalizer\SdkPollFlowPreviewBodyNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkFlowPreviewSession::class => \Voidhash\Generated\Core\Normalizer\SdkFlowPreviewSessionNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkStartFlowPreviewBody::class => \Voidhash\Generated\Core\Normalizer\SdkStartFlowPreviewBodyNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\SdkFeatureFlagsResponseJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkFeatureFlagsResponseJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\SdkFeatureFlagResultJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkFeatureFlagResultJsonEncodingNormalizer::class,
@@ -1974,6 +1994,16 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\SdkResolvedPaywallShowingJsonEncodingPaywallReleaseFlowPackage::class => false,
             \Voidhash\Generated\Core\Model\SdkResolvedPaywallShowingJsonEncodingPaywallReleaseFlowPackageRuntime::class => false,
             \Voidhash\Generated\Core\Model\SdkResolvePaywallBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SdkFlowPreviewUpdate::class => false,
+            \Voidhash\Generated\Core\Model\SdkFlowPreviewDelivery::class => false,
+            \Voidhash\Generated\Core\Model\SdkFlowPreviewDeliveryFlowPackage::class => false,
+            \Voidhash\Generated\Core\Model\SdkFlowPreviewDeliveryFlowPackageRuntime::class => false,
+            \Voidhash\Generated\Core\Model\SdkFlowPreviewDeliveryInputsItem::class => false,
+            \Voidhash\Generated\Core\Model\SdkFlowPreviewDeliveryActionsItem::class => false,
+            \Voidhash\Generated\Core\Model\SdkFlowPreviewDeliveryActionsItemReplyItem::class => false,
+            \Voidhash\Generated\Core\Model\SdkPollFlowPreviewBody::class => false,
+            \Voidhash\Generated\Core\Model\SdkFlowPreviewSession::class => false,
+            \Voidhash\Generated\Core\Model\SdkStartFlowPreviewBody::class => false,
             \Voidhash\Generated\Core\Model\SdkFeatureFlagsResponseJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\SdkFeatureFlagResultJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\EvaluateFeatureFlagsBodyJsonEncoding::class => false,

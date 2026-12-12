@@ -52,6 +52,7 @@ internal class VoidhashActivityLifecycleCallbacks(
     }
 
     override fun onActivityResumed(activity: Activity) {
+        clientProvider()?.previews?.resumed(activity)
         if (!screenTracking.automatic || activity.isFinishing) return
         // Deferred: fragments resume after the activity does, and a Compose tracker attaches in
         // the first frame; either one is the screen instead of the activity hosting it.
@@ -70,7 +71,9 @@ internal class VoidhashActivityLifecycleCallbacks(
         }
     }
 
-    override fun onActivityPaused(activity: Activity) {}
+    override fun onActivityPaused(activity: Activity) {
+        clientProvider()?.previews?.paused(activity)
+    }
 
     override fun onActivityStopped(activity: Activity) {
         val client = clientProvider()
@@ -86,6 +89,7 @@ internal class VoidhashActivityLifecycleCallbacks(
     override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
 
     override fun onActivityDestroyed(activity: Activity) {
+        clientProvider()?.previews?.destroyed(activity)
         fragmentHosts.remove(activity)
     }
 }

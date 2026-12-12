@@ -32,14 +32,10 @@ Pod::Spec.new do |s|
 
   # The iOS SDK this bridge runs on, from Swift Package Manager: the public repository at this
   # package's own version, since the React Native, iOS and Android SDKs are released together.
-  # Podfile globals, which the config plugin writes into the app target, choose what is linked:
-  # `$VoidhashRenderer = true` adds the flow renderer (`VoidhashUI`), and
-  # `$VoidhashNativeSdkPods = true` takes the SDK from pods the Podfile declares with `:path`
-  # instead, to build it from source.
+  # Source builds use local pods named by the config plugin instead of Swift Package Manager.
   # A prerelease build names, in `voidhash.nativeSdkVersion`, the released version it runs on.
   native_sdk_version = package.dig("voidhash", "nativeSdkVersion") || package["version"]
-  voidhash_products = ["VoidhashCore", "Voidhash"]
-  voidhash_products << "VoidhashUI" if defined?($VoidhashRenderer) && $VoidhashRenderer
+  voidhash_products = ["VoidhashCore", "Voidhash", "VoidhashUI"]
   if defined?($VoidhashNativeSdkPods) && $VoidhashNativeSdkPods
     voidhash_products.each { |product| s.dependency product }
   else

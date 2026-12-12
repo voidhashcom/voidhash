@@ -476,6 +476,16 @@ namespace margelo::nitro::voidhash {
     return std::move(__result.value());
   }
 
+  Promise<void> HybridVoidhashNativeClientSpecSwift::presentPreview() {
+    auto __result = withCxxResult<Promise<void>>([&](void* __outResult) {
+      return _swiftPart.presentPreview(__outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   Promise<void> HybridVoidhashNativeClientSpecSwift::dismissFlow() {
     auto __result = withCxxResult<Promise<void>>([&](void* __outResult) {
       return _swiftPart.dismissFlow(__outResult);
@@ -546,6 +556,7 @@ namespace margelo::nitro::voidhash {
       clazz.registerHybridMethod("getSessionId", &HybridVoidhashNativeClientSpecSwift::getSessionId);
       clazz.registerHybridMethod("presentFlow", &HybridVoidhashNativeClientSpecSwift::presentFlow);
       clazz.registerHybridMethod("updateFlowInput", &HybridVoidhashNativeClientSpecSwift::updateFlowInput);
+      clazz.registerHybridMethod("presentPreview", &HybridVoidhashNativeClientSpecSwift::presentPreview);
       clazz.registerHybridMethod("dismissFlow", &HybridVoidhashNativeClientSpecSwift::dismissFlow);
       clazz.registerHybridConstructor(&HybridVoidhashNativeClientSpecSwift::constructor);
     });

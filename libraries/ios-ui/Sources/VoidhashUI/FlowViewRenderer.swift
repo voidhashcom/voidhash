@@ -9,7 +9,7 @@ import VoidhashCore
 
 /// Renders Voidhash flows with UIKit's own views.
 ///
-/// An app that links `VoidhashUI` needs no option: the SDK finds this renderer through
+/// The SDK includes this renderer and finds it through
 /// ``VoidhashFlowRendererProvider``, and ``VoidhashClient/presentFlow(location:revision:input:actions:)``
 /// shows flows full screen in a ``FlowView``:
 ///
@@ -55,14 +55,15 @@ public struct FlowViewRenderer: FlowRenderer {
             return registrations.compactMap(\.type)
         }
 
-        /// The renderer's own registry of its components, which every view it presents shows
-        /// and its capabilities are read from. Copies of the renderer share it; it is released
-        /// with the last of them, while views already showing a flow keep what they show.
-        let registry: NativeComponentRegistry
+        // The default registry has no app state. Create it only when resolving or showing
+        // a flow. Custom registrations are still validated as the renderer is constructed.
+        private static let builtIn = NativeComponentRegistry(registering: [], refused: { _ in })
+        private let customRegistry: NativeComponentRegistry?
+        var registry: NativeComponentRegistry { customRegistry ?? Self.builtIn }
 
         public init() {
             registrations = []
-            registry = NativeComponentRegistry(registering: [], refused: { _ in })
+            customRegistry = nil
         }
 
         /// A renderer that also shows the app's own components, which flows place by their
@@ -90,7 +91,7 @@ public struct FlowViewRenderer: FlowRenderer {
         ///   registered, as ``init(components:)`` does.
         @_spi(NativeComponents)
         public init(registrations: [VoidhashNativeComponentRegistration]) throws {
-            registry = try NativeComponentRegistry(
+            customRegistry = try NativeComponentRegistry(
                 registering: registrations, refused: { throw $0 })
             self.registrations = registrations
         }

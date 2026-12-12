@@ -3290,6 +3290,29 @@ const (
 	SdkEntitlementGrantJsonEncodingStatusExpired SdkEntitlementGrantJsonEncodingStatus = "expired"
 )
 
+// Defines values for SdkFlowPreviewDeliveryFlowPackageAbiVersion1.
+const (
+	SdkFlowPreviewDeliveryFlowPackageAbiVersion1Infinity      SdkFlowPreviewDeliveryFlowPackageAbiVersion1 = "Infinity"
+	SdkFlowPreviewDeliveryFlowPackageAbiVersion1MinusInfinity SdkFlowPreviewDeliveryFlowPackageAbiVersion1 = "-Infinity"
+	SdkFlowPreviewDeliveryFlowPackageAbiVersion1NaN           SdkFlowPreviewDeliveryFlowPackageAbiVersion1 = "NaN"
+)
+
+// Defines values for SdkFlowPreviewFieldType.
+const (
+	SdkFlowPreviewFieldTypeBoolean SdkFlowPreviewFieldType = "boolean"
+	SdkFlowPreviewFieldTypeList    SdkFlowPreviewFieldType = "list"
+	SdkFlowPreviewFieldTypeNumber  SdkFlowPreviewFieldType = "number"
+	SdkFlowPreviewFieldTypeString  SdkFlowPreviewFieldType = "string"
+)
+
+// Defines values for SdkFlowPreviewUpdateState.
+const (
+	SdkFlowPreviewUpdateStateEnded     SdkFlowPreviewUpdateState = "ended"
+	SdkFlowPreviewUpdateStatePaired    SdkFlowPreviewUpdateState = "paired"
+	SdkFlowPreviewUpdateStateWaiting   SdkFlowPreviewUpdateState = "waiting"
+	SdkFlowPreviewUpdateStateWithdrawn SdkFlowPreviewUpdateState = "withdrawn"
+)
+
 // Defines values for SdkPersonJsonEncodingSnapshotContextMode.
 const (
 	Persisted                SdkPersonJsonEncodingSnapshotContextMode = "persisted"
@@ -3912,6 +3935,82 @@ const (
 	SdkEvaluateFeatureFlagsParamsXSdkNitroUi     SdkEvaluateFeatureFlagsParamsXSdk = "nitro-ui"
 	SdkEvaluateFeatureFlagsParamsXSdkReactNative SdkEvaluateFeatureFlagsParamsXSdk = "react-native"
 	SdkEvaluateFeatureFlagsParamsXSdkWeb         SdkEvaluateFeatureFlagsParamsXSdk = "web"
+)
+
+// Defines values for SdkStartFlowPreviewParamsXDistinctIdEncoding.
+const (
+	SdkStartFlowPreviewParamsXDistinctIdEncodingPercent SdkStartFlowPreviewParamsXDistinctIdEncoding = "percent"
+)
+
+// Defines values for SdkStartFlowPreviewParamsXIsBackgrounded.
+const (
+	SdkStartFlowPreviewParamsXIsBackgroundedFalse SdkStartFlowPreviewParamsXIsBackgrounded = "false"
+	SdkStartFlowPreviewParamsXIsBackgroundedTrue  SdkStartFlowPreviewParamsXIsBackgrounded = "true"
+)
+
+// Defines values for SdkStartFlowPreviewParamsXIsDebugBuild.
+const (
+	SdkStartFlowPreviewParamsXIsDebugBuildFalse SdkStartFlowPreviewParamsXIsDebugBuild = "false"
+	SdkStartFlowPreviewParamsXIsDebugBuildTrue  SdkStartFlowPreviewParamsXIsDebugBuild = "true"
+)
+
+// Defines values for SdkStartFlowPreviewParamsXObserverMode.
+const (
+	SdkStartFlowPreviewParamsXObserverModeFalse SdkStartFlowPreviewParamsXObserverMode = "false"
+	SdkStartFlowPreviewParamsXObserverModeTrue  SdkStartFlowPreviewParamsXObserverMode = "true"
+)
+
+// Defines values for SdkStartFlowPreviewParamsXPlatformFlavor.
+const (
+	SdkStartFlowPreviewParamsXPlatformFlavorBrowser SdkStartFlowPreviewParamsXPlatformFlavor = "browser"
+	SdkStartFlowPreviewParamsXPlatformFlavorNative  SdkStartFlowPreviewParamsXPlatformFlavor = "native"
+)
+
+// Defines values for SdkStartFlowPreviewParamsXSdk.
+const (
+	SdkStartFlowPreviewParamsXSdkAndroid     SdkStartFlowPreviewParamsXSdk = "android"
+	SdkStartFlowPreviewParamsXSdkIos         SdkStartFlowPreviewParamsXSdk = "ios"
+	SdkStartFlowPreviewParamsXSdkNitroUi     SdkStartFlowPreviewParamsXSdk = "nitro-ui"
+	SdkStartFlowPreviewParamsXSdkReactNative SdkStartFlowPreviewParamsXSdk = "react-native"
+	SdkStartFlowPreviewParamsXSdkWeb         SdkStartFlowPreviewParamsXSdk = "web"
+)
+
+// Defines values for SdkPollFlowPreviewParamsXDistinctIdEncoding.
+const (
+	SdkPollFlowPreviewParamsXDistinctIdEncodingPercent SdkPollFlowPreviewParamsXDistinctIdEncoding = "percent"
+)
+
+// Defines values for SdkPollFlowPreviewParamsXIsBackgrounded.
+const (
+	SdkPollFlowPreviewParamsXIsBackgroundedFalse SdkPollFlowPreviewParamsXIsBackgrounded = "false"
+	SdkPollFlowPreviewParamsXIsBackgroundedTrue  SdkPollFlowPreviewParamsXIsBackgrounded = "true"
+)
+
+// Defines values for SdkPollFlowPreviewParamsXIsDebugBuild.
+const (
+	SdkPollFlowPreviewParamsXIsDebugBuildFalse SdkPollFlowPreviewParamsXIsDebugBuild = "false"
+	SdkPollFlowPreviewParamsXIsDebugBuildTrue  SdkPollFlowPreviewParamsXIsDebugBuild = "true"
+)
+
+// Defines values for SdkPollFlowPreviewParamsXObserverMode.
+const (
+	SdkPollFlowPreviewParamsXObserverModeFalse SdkPollFlowPreviewParamsXObserverMode = "false"
+	SdkPollFlowPreviewParamsXObserverModeTrue  SdkPollFlowPreviewParamsXObserverMode = "true"
+)
+
+// Defines values for SdkPollFlowPreviewParamsXPlatformFlavor.
+const (
+	SdkPollFlowPreviewParamsXPlatformFlavorBrowser SdkPollFlowPreviewParamsXPlatformFlavor = "browser"
+	SdkPollFlowPreviewParamsXPlatformFlavorNative  SdkPollFlowPreviewParamsXPlatformFlavor = "native"
+)
+
+// Defines values for SdkPollFlowPreviewParamsXSdk.
+const (
+	SdkPollFlowPreviewParamsXSdkAndroid     SdkPollFlowPreviewParamsXSdk = "android"
+	SdkPollFlowPreviewParamsXSdkIos         SdkPollFlowPreviewParamsXSdk = "ios"
+	SdkPollFlowPreviewParamsXSdkNitroUi     SdkPollFlowPreviewParamsXSdk = "nitro-ui"
+	SdkPollFlowPreviewParamsXSdkReactNative SdkPollFlowPreviewParamsXSdk = "react-native"
+	SdkPollFlowPreviewParamsXSdkWeb         SdkPollFlowPreviewParamsXSdk = "web"
 )
 
 // Defines values for SdkIdentifyPersonParamsXDistinctIdEncoding.
@@ -15653,6 +15752,119 @@ type SdkFeatureFlagsResponseJsonEncoding struct {
 	Flags []SdkFeatureFlagResultJsonEncoding `json:"flags"`
 }
 
+// SdkFlowPreviewDelivery defines model for SdkFlowPreviewDelivery.
+type SdkFlowPreviewDelivery struct {
+	Actions []struct {
+		Name  string `json:"name"`
+		Reply []struct {
+			Name string                  `json:"name"`
+			Type SdkFlowPreviewFieldType `json:"type"`
+		} `json:"reply"`
+	} `json:"actions"`
+	FlowPackage struct {
+		// AbiVersion The package's format version.
+		AbiVersion SdkFlowPreviewDelivery_FlowPackage_AbiVersion `json:"abiVersion"`
+
+		// Kind What the flow is for, such as `paywall` or `onboarding`.
+		Kind string `json:"kind"`
+
+		// ProductIds The store product ids the package can offer, for prefetching their prices.
+		ProductIds []string `json:"productIds"`
+
+		// Runtime The flow runtime module the release needs, for SDKs that run the flow runtime as a downloaded module; null when none is offered for it. Other SDKs ignore it.
+		Runtime *struct {
+			// Sha256 The SHA-256 hash of the runtime module's bytes, as hex; verify the download against it.
+			Sha256 string `json:"sha256"`
+
+			// Signature The runtime module's signature, as hex; empty for a module too old to be offered for download. SDKs run a downloaded module only when this signature verifies under a key built into the SDK, and otherwise show the flow with the runtime built into the SDK when it can.
+			Signature string `json:"signature"`
+
+			// Url Where to download the runtime module; its content never changes, so cache it by `sha256`.
+			Url string `json:"url"`
+
+			// Version The flow runtime version the release was built for, as `major.minor.patch`; a runtime module of the same major version and not older also runs it.
+			Version string `json:"version"`
+		} `json:"runtime"`
+
+		// ScreensWithoutExit The screens an end user cannot leave without buying, by the index the flow reports a screen by: show a close button of your own on them. Empty when every screen has a way out, or when the paywall is meant to keep people until they buy. Absent for releases built before it was recorded; read that as empty.
+		ScreensWithoutExit *[]int `json:"screensWithoutExit"`
+
+		// Sha256 The SHA-256 hash of the package's bytes, as hex; verify the download against it.
+		Sha256 string `json:"sha256"`
+
+		// ShouldEndFlowOnPurchase Whether a successful purchase closes the flow, as on a paywall, rather than letting it continue, as in onboarding.
+		ShouldEndFlowOnPurchase bool `json:"shouldEndFlowOnPurchase"`
+
+		// Url Where to download the package; its content never changes, so cache it by `sha256`.
+		Url string `json:"url"`
+	} `json:"flowPackage"`
+	Id     string `json:"id"`
+	Inputs []struct {
+		Default SdkFlowPreviewDelivery_Inputs_Default `json:"default"`
+		Name    string                                `json:"name"`
+		Type    SdkFlowPreviewFieldType               `json:"type"`
+	} `json:"inputs"`
+	Name   string `json:"name"`
+	Number int    `json:"number"`
+
+	// Products Sample prices and offers for the products referenced by this build.
+	Products []map[string]interface{} `json:"products"`
+}
+
+// SdkFlowPreviewDeliveryFlowPackageAbiVersion0 defines model for .
+type SdkFlowPreviewDeliveryFlowPackageAbiVersion0 = float32
+
+// SdkFlowPreviewDeliveryFlowPackageAbiVersion1 defines model for SdkFlowPreviewDelivery.FlowPackage.AbiVersion.1.
+type SdkFlowPreviewDeliveryFlowPackageAbiVersion1 string
+
+// SdkFlowPreviewDelivery_FlowPackage_AbiVersion The package's format version.
+type SdkFlowPreviewDelivery_FlowPackage_AbiVersion struct {
+	union json.RawMessage
+}
+
+// SdkFlowPreviewDeliveryInputsDefault0 defines model for .
+type SdkFlowPreviewDeliveryInputsDefault0 = string
+
+// SdkFlowPreviewDeliveryInputsDefault1 defines model for .
+type SdkFlowPreviewDeliveryInputsDefault1 = float32
+
+// SdkFlowPreviewDeliveryInputsDefault2 defines model for .
+type SdkFlowPreviewDeliveryInputsDefault2 = bool
+
+// SdkFlowPreviewDeliveryInputsDefault3 defines model for .
+type SdkFlowPreviewDeliveryInputsDefault3 = []string
+
+// SdkFlowPreviewDelivery_Inputs_Default defines model for SdkFlowPreviewDelivery.Inputs.Default.
+type SdkFlowPreviewDelivery_Inputs_Default struct {
+	union json.RawMessage
+}
+
+// SdkFlowPreviewFieldType defines model for SdkFlowPreviewFieldType.
+type SdkFlowPreviewFieldType string
+
+// SdkFlowPreviewSession defines model for SdkFlowPreviewSession.
+type SdkFlowPreviewSession struct {
+	// Code The six digits displayed on the device. Only a signed-in Studio user can pair it.
+	Code string `json:"code"`
+
+	// ExpiresInSeconds How long the code can be used to pair.
+	ExpiresInSeconds int `json:"expiresInSeconds"`
+
+	// Token The device's private session token. Never display it or include it in a URL.
+	Token string `json:"token"`
+}
+
+// SdkFlowPreviewUpdate defines model for SdkFlowPreviewUpdate.
+type SdkFlowPreviewUpdate struct {
+	Delivery SdkFlowPreviewDelivery `json:"delivery"`
+
+	// State Whether pairing is pending, the session is active, it ended, or its build was withdrawn.
+	State SdkFlowPreviewUpdateState `json:"state"`
+}
+
+// SdkFlowPreviewUpdateState Whether pairing is pending, the session is active, it ended, or its build was withdrawn.
+type SdkFlowPreviewUpdateState string
+
 // SdkIdentifyBodyJsonEncoding defines model for SdkIdentifyBodyJsonEncoding.
 type SdkIdentifyBodyJsonEncoding struct {
 	// DistinctId The distinct id to identify the end user as, such as your own user id. It cannot start with the anonymous prefix `vh_anon_`.
@@ -15719,6 +15931,21 @@ type SdkPersonJsonEncoding struct {
 
 // SdkPersonJsonEncodingSnapshotContextMode `persisted` when the response shows only this person; `temporary_pending_transfer` when an identify is still moving the anonymous person's purchases over, and both are shown together until it finishes.
 type SdkPersonJsonEncodingSnapshotContextMode string
+
+// SdkPollFlowPreviewBody defines model for SdkPollFlowPreviewBody.
+type SdkPollFlowPreviewBody struct {
+	// Code The six digits displayed on the device. Only a signed-in Studio user can pair it.
+	Code string `json:"code"`
+
+	// End End this session and discard its queued build.
+	End *bool `json:"end"`
+
+	// LastDeliveryId The last delivery the device received, so a retry never restarts a running flow.
+	LastDeliveryId *string `json:"lastDeliveryId"`
+
+	// Token The device's private session token. Never display it or include it in a URL.
+	Token string `json:"token"`
+}
 
 // SdkPromotionalOfferSignatureBodyJsonEncoding defines model for SdkPromotionalOfferSignatureBodyJsonEncoding.
 type SdkPromotionalOfferSignatureBodyJsonEncoding struct {
@@ -16124,6 +16351,12 @@ type SdkSchemaProductJsonEncodingDuration string
 
 // SdkSchemaProductJsonEncodingType What kind of product it is: a `subscription`, a `one-time` purchase bought once, or a `one-time-consumable` bought again and again.
 type SdkSchemaProductJsonEncodingType string
+
+// SdkStartFlowPreviewBody defines model for SdkStartFlowPreviewBody.
+type SdkStartFlowPreviewBody struct {
+	// Device A short device model to show in Studio, such as iPhone.
+	Device string `json:"device"`
+}
 
 // SdkSubscriptionHistoryEntryJsonEncoding defines model for SdkSubscriptionHistoryEntryJsonEncoding.
 type SdkSubscriptionHistoryEntryJsonEncoding struct {
@@ -18937,6 +19170,168 @@ type SdkEvaluateFeatureFlagsParamsXPlatformFlavor string
 // SdkEvaluateFeatureFlagsParamsXSdk defines parameters for SdkEvaluateFeatureFlags.
 type SdkEvaluateFeatureFlagsParamsXSdk string
 
+// SdkStartFlowPreviewParams defines parameters for SdkStartFlowPreview.
+type SdkStartFlowPreviewParams struct {
+	// XDistinctId The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+	XDistinctId string `json:"x-distinct-id"`
+
+	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+	XDistinctIdEncoding *SdkStartFlowPreviewParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
+
+	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+	XPublishableKey string `json:"x-publishable-key"`
+
+	// XClientBundleId The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+	XClientBundleId string `json:"x-client-bundle-id"`
+
+	// XClientLocale The end user's most preferred locale, such as `en-US`.
+	XClientLocale *string `json:"x-client-locale,omitempty"`
+
+	// XClientVersion The app's version, such as `2.4.1`.
+	XClientVersion *string `json:"x-client-version,omitempty"`
+
+	// XIsBackgrounded `true` when the app sent the request from the background, otherwise `false`.
+	XIsBackgrounded SdkStartFlowPreviewParamsXIsBackgrounded `json:"x-is-backgrounded"`
+
+	// XIsDebugBuild `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+	XIsDebugBuild SdkStartFlowPreviewParamsXIsDebugBuild `json:"x-is-debug-build"`
+
+	// XNonce A random id, new for every request, such as a lowercase UUID.
+	XNonce *string `json:"x-nonce,omitempty"`
+
+	// XObserverMode `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+	XObserverMode SdkStartFlowPreviewParamsXObserverMode `json:"x-observer-mode"`
+
+	// XPlatform The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+	XPlatform string `json:"x-platform"`
+
+	// XPlatformBrand The device's manufacturer, such as `Apple` or `Google`.
+	XPlatformBrand *string `json:"x-platform-brand,omitempty"`
+
+	// XPlatformDevice The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+	XPlatformDevice *string `json:"x-platform-device,omitempty"`
+
+	// XPlatformFlavor `native` in an app, `browser` in a web page.
+	XPlatformFlavor SdkStartFlowPreviewParamsXPlatformFlavor `json:"x-platform-flavor"`
+
+	// XPlatformFlavorVersion The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+	XPlatformFlavorVersion *string `json:"x-platform-flavor-version,omitempty"`
+
+	// XPlatformVersion The operating system's version, such as `17.4`; in a browser, its user agent.
+	XPlatformVersion *string `json:"x-platform-version,omitempty"`
+
+	// XPreferredLocales The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+	XPreferredLocales *string `json:"x-preferred-locales,omitempty"`
+
+	// XSdk The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+	XSdk SdkStartFlowPreviewParamsXSdk `json:"x-sdk"`
+
+	// XSdkVersion The version of the SDK making the request, such as `1.4.0`.
+	XSdkVersion string `json:"x-sdk-version"`
+
+	// XStorefront The app store storefront (country) the end user buys from, when the SDK knows it.
+	XStorefront *string `json:"x-storefront,omitempty"`
+}
+
+// SdkStartFlowPreviewParamsXDistinctIdEncoding defines parameters for SdkStartFlowPreview.
+type SdkStartFlowPreviewParamsXDistinctIdEncoding string
+
+// SdkStartFlowPreviewParamsXIsBackgrounded defines parameters for SdkStartFlowPreview.
+type SdkStartFlowPreviewParamsXIsBackgrounded string
+
+// SdkStartFlowPreviewParamsXIsDebugBuild defines parameters for SdkStartFlowPreview.
+type SdkStartFlowPreviewParamsXIsDebugBuild string
+
+// SdkStartFlowPreviewParamsXObserverMode defines parameters for SdkStartFlowPreview.
+type SdkStartFlowPreviewParamsXObserverMode string
+
+// SdkStartFlowPreviewParamsXPlatformFlavor defines parameters for SdkStartFlowPreview.
+type SdkStartFlowPreviewParamsXPlatformFlavor string
+
+// SdkStartFlowPreviewParamsXSdk defines parameters for SdkStartFlowPreview.
+type SdkStartFlowPreviewParamsXSdk string
+
+// SdkPollFlowPreviewParams defines parameters for SdkPollFlowPreview.
+type SdkPollFlowPreviewParams struct {
+	// XDistinctId The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+	XDistinctId string `json:"x-distinct-id"`
+
+	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+	XDistinctIdEncoding *SdkPollFlowPreviewParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
+
+	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+	XPublishableKey string `json:"x-publishable-key"`
+
+	// XClientBundleId The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+	XClientBundleId string `json:"x-client-bundle-id"`
+
+	// XClientLocale The end user's most preferred locale, such as `en-US`.
+	XClientLocale *string `json:"x-client-locale,omitempty"`
+
+	// XClientVersion The app's version, such as `2.4.1`.
+	XClientVersion *string `json:"x-client-version,omitempty"`
+
+	// XIsBackgrounded `true` when the app sent the request from the background, otherwise `false`.
+	XIsBackgrounded SdkPollFlowPreviewParamsXIsBackgrounded `json:"x-is-backgrounded"`
+
+	// XIsDebugBuild `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+	XIsDebugBuild SdkPollFlowPreviewParamsXIsDebugBuild `json:"x-is-debug-build"`
+
+	// XNonce A random id, new for every request, such as a lowercase UUID.
+	XNonce *string `json:"x-nonce,omitempty"`
+
+	// XObserverMode `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+	XObserverMode SdkPollFlowPreviewParamsXObserverMode `json:"x-observer-mode"`
+
+	// XPlatform The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+	XPlatform string `json:"x-platform"`
+
+	// XPlatformBrand The device's manufacturer, such as `Apple` or `Google`.
+	XPlatformBrand *string `json:"x-platform-brand,omitempty"`
+
+	// XPlatformDevice The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+	XPlatformDevice *string `json:"x-platform-device,omitempty"`
+
+	// XPlatformFlavor `native` in an app, `browser` in a web page.
+	XPlatformFlavor SdkPollFlowPreviewParamsXPlatformFlavor `json:"x-platform-flavor"`
+
+	// XPlatformFlavorVersion The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+	XPlatformFlavorVersion *string `json:"x-platform-flavor-version,omitempty"`
+
+	// XPlatformVersion The operating system's version, such as `17.4`; in a browser, its user agent.
+	XPlatformVersion *string `json:"x-platform-version,omitempty"`
+
+	// XPreferredLocales The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+	XPreferredLocales *string `json:"x-preferred-locales,omitempty"`
+
+	// XSdk The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+	XSdk SdkPollFlowPreviewParamsXSdk `json:"x-sdk"`
+
+	// XSdkVersion The version of the SDK making the request, such as `1.4.0`.
+	XSdkVersion string `json:"x-sdk-version"`
+
+	// XStorefront The app store storefront (country) the end user buys from, when the SDK knows it.
+	XStorefront *string `json:"x-storefront,omitempty"`
+}
+
+// SdkPollFlowPreviewParamsXDistinctIdEncoding defines parameters for SdkPollFlowPreview.
+type SdkPollFlowPreviewParamsXDistinctIdEncoding string
+
+// SdkPollFlowPreviewParamsXIsBackgrounded defines parameters for SdkPollFlowPreview.
+type SdkPollFlowPreviewParamsXIsBackgrounded string
+
+// SdkPollFlowPreviewParamsXIsDebugBuild defines parameters for SdkPollFlowPreview.
+type SdkPollFlowPreviewParamsXIsDebugBuild string
+
+// SdkPollFlowPreviewParamsXObserverMode defines parameters for SdkPollFlowPreview.
+type SdkPollFlowPreviewParamsXObserverMode string
+
+// SdkPollFlowPreviewParamsXPlatformFlavor defines parameters for SdkPollFlowPreview.
+type SdkPollFlowPreviewParamsXPlatformFlavor string
+
+// SdkPollFlowPreviewParamsXSdk defines parameters for SdkPollFlowPreview.
+type SdkPollFlowPreviewParamsXSdk string
+
 // SdkIdentifyPersonParams defines parameters for SdkIdentifyPerson.
 type SdkIdentifyPersonParams struct {
 	// XDistinctId The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
@@ -20204,6 +20599,12 @@ type SdkDevelopmentPurchaseJSONRequestBody = SdkDevelopmentPurchaseBodyJsonEncod
 
 // SdkEvaluateFeatureFlagsJSONRequestBody defines body for SdkEvaluateFeatureFlags for application/json ContentType.
 type SdkEvaluateFeatureFlagsJSONRequestBody = EvaluateFeatureFlagsBodyJsonEncoding
+
+// SdkStartFlowPreviewJSONRequestBody defines body for SdkStartFlowPreview for application/json ContentType.
+type SdkStartFlowPreviewJSONRequestBody = SdkStartFlowPreviewBody
+
+// SdkPollFlowPreviewJSONRequestBody defines body for SdkPollFlowPreview for application/json ContentType.
+type SdkPollFlowPreviewJSONRequestBody = SdkPollFlowPreviewBody
 
 // SdkIdentifyPersonJSONRequestBody defines body for SdkIdentifyPerson for application/json ContentType.
 type SdkIdentifyPersonJSONRequestBody = SdkIdentifyBodyJsonEncoding
@@ -24497,6 +24898,182 @@ func (t *SdkDevelopmentPurchaseBodyJsonEncoding_Quantity) UnmarshalJSON(b []byte
 	return err
 }
 
+// AsSdkFlowPreviewDeliveryFlowPackageAbiVersion0 returns the union data inside the SdkFlowPreviewDelivery_FlowPackage_AbiVersion as a SdkFlowPreviewDeliveryFlowPackageAbiVersion0
+func (t SdkFlowPreviewDelivery_FlowPackage_AbiVersion) AsSdkFlowPreviewDeliveryFlowPackageAbiVersion0() (SdkFlowPreviewDeliveryFlowPackageAbiVersion0, error) {
+	var body SdkFlowPreviewDeliveryFlowPackageAbiVersion0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSdkFlowPreviewDeliveryFlowPackageAbiVersion0 overwrites any union data inside the SdkFlowPreviewDelivery_FlowPackage_AbiVersion as the provided SdkFlowPreviewDeliveryFlowPackageAbiVersion0
+func (t *SdkFlowPreviewDelivery_FlowPackage_AbiVersion) FromSdkFlowPreviewDeliveryFlowPackageAbiVersion0(v SdkFlowPreviewDeliveryFlowPackageAbiVersion0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSdkFlowPreviewDeliveryFlowPackageAbiVersion0 performs a merge with any union data inside the SdkFlowPreviewDelivery_FlowPackage_AbiVersion, using the provided SdkFlowPreviewDeliveryFlowPackageAbiVersion0
+func (t *SdkFlowPreviewDelivery_FlowPackage_AbiVersion) MergeSdkFlowPreviewDeliveryFlowPackageAbiVersion0(v SdkFlowPreviewDeliveryFlowPackageAbiVersion0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSdkFlowPreviewDeliveryFlowPackageAbiVersion1 returns the union data inside the SdkFlowPreviewDelivery_FlowPackage_AbiVersion as a SdkFlowPreviewDeliveryFlowPackageAbiVersion1
+func (t SdkFlowPreviewDelivery_FlowPackage_AbiVersion) AsSdkFlowPreviewDeliveryFlowPackageAbiVersion1() (SdkFlowPreviewDeliveryFlowPackageAbiVersion1, error) {
+	var body SdkFlowPreviewDeliveryFlowPackageAbiVersion1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSdkFlowPreviewDeliveryFlowPackageAbiVersion1 overwrites any union data inside the SdkFlowPreviewDelivery_FlowPackage_AbiVersion as the provided SdkFlowPreviewDeliveryFlowPackageAbiVersion1
+func (t *SdkFlowPreviewDelivery_FlowPackage_AbiVersion) FromSdkFlowPreviewDeliveryFlowPackageAbiVersion1(v SdkFlowPreviewDeliveryFlowPackageAbiVersion1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSdkFlowPreviewDeliveryFlowPackageAbiVersion1 performs a merge with any union data inside the SdkFlowPreviewDelivery_FlowPackage_AbiVersion, using the provided SdkFlowPreviewDeliveryFlowPackageAbiVersion1
+func (t *SdkFlowPreviewDelivery_FlowPackage_AbiVersion) MergeSdkFlowPreviewDeliveryFlowPackageAbiVersion1(v SdkFlowPreviewDeliveryFlowPackageAbiVersion1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t SdkFlowPreviewDelivery_FlowPackage_AbiVersion) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *SdkFlowPreviewDelivery_FlowPackage_AbiVersion) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsSdkFlowPreviewDeliveryInputsDefault0 returns the union data inside the SdkFlowPreviewDelivery_Inputs_Default as a SdkFlowPreviewDeliveryInputsDefault0
+func (t SdkFlowPreviewDelivery_Inputs_Default) AsSdkFlowPreviewDeliveryInputsDefault0() (SdkFlowPreviewDeliveryInputsDefault0, error) {
+	var body SdkFlowPreviewDeliveryInputsDefault0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSdkFlowPreviewDeliveryInputsDefault0 overwrites any union data inside the SdkFlowPreviewDelivery_Inputs_Default as the provided SdkFlowPreviewDeliveryInputsDefault0
+func (t *SdkFlowPreviewDelivery_Inputs_Default) FromSdkFlowPreviewDeliveryInputsDefault0(v SdkFlowPreviewDeliveryInputsDefault0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSdkFlowPreviewDeliveryInputsDefault0 performs a merge with any union data inside the SdkFlowPreviewDelivery_Inputs_Default, using the provided SdkFlowPreviewDeliveryInputsDefault0
+func (t *SdkFlowPreviewDelivery_Inputs_Default) MergeSdkFlowPreviewDeliveryInputsDefault0(v SdkFlowPreviewDeliveryInputsDefault0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSdkFlowPreviewDeliveryInputsDefault1 returns the union data inside the SdkFlowPreviewDelivery_Inputs_Default as a SdkFlowPreviewDeliveryInputsDefault1
+func (t SdkFlowPreviewDelivery_Inputs_Default) AsSdkFlowPreviewDeliveryInputsDefault1() (SdkFlowPreviewDeliveryInputsDefault1, error) {
+	var body SdkFlowPreviewDeliveryInputsDefault1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSdkFlowPreviewDeliveryInputsDefault1 overwrites any union data inside the SdkFlowPreviewDelivery_Inputs_Default as the provided SdkFlowPreviewDeliveryInputsDefault1
+func (t *SdkFlowPreviewDelivery_Inputs_Default) FromSdkFlowPreviewDeliveryInputsDefault1(v SdkFlowPreviewDeliveryInputsDefault1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSdkFlowPreviewDeliveryInputsDefault1 performs a merge with any union data inside the SdkFlowPreviewDelivery_Inputs_Default, using the provided SdkFlowPreviewDeliveryInputsDefault1
+func (t *SdkFlowPreviewDelivery_Inputs_Default) MergeSdkFlowPreviewDeliveryInputsDefault1(v SdkFlowPreviewDeliveryInputsDefault1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSdkFlowPreviewDeliveryInputsDefault2 returns the union data inside the SdkFlowPreviewDelivery_Inputs_Default as a SdkFlowPreviewDeliveryInputsDefault2
+func (t SdkFlowPreviewDelivery_Inputs_Default) AsSdkFlowPreviewDeliveryInputsDefault2() (SdkFlowPreviewDeliveryInputsDefault2, error) {
+	var body SdkFlowPreviewDeliveryInputsDefault2
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSdkFlowPreviewDeliveryInputsDefault2 overwrites any union data inside the SdkFlowPreviewDelivery_Inputs_Default as the provided SdkFlowPreviewDeliveryInputsDefault2
+func (t *SdkFlowPreviewDelivery_Inputs_Default) FromSdkFlowPreviewDeliveryInputsDefault2(v SdkFlowPreviewDeliveryInputsDefault2) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSdkFlowPreviewDeliveryInputsDefault2 performs a merge with any union data inside the SdkFlowPreviewDelivery_Inputs_Default, using the provided SdkFlowPreviewDeliveryInputsDefault2
+func (t *SdkFlowPreviewDelivery_Inputs_Default) MergeSdkFlowPreviewDeliveryInputsDefault2(v SdkFlowPreviewDeliveryInputsDefault2) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSdkFlowPreviewDeliveryInputsDefault3 returns the union data inside the SdkFlowPreviewDelivery_Inputs_Default as a SdkFlowPreviewDeliveryInputsDefault3
+func (t SdkFlowPreviewDelivery_Inputs_Default) AsSdkFlowPreviewDeliveryInputsDefault3() (SdkFlowPreviewDeliveryInputsDefault3, error) {
+	var body SdkFlowPreviewDeliveryInputsDefault3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSdkFlowPreviewDeliveryInputsDefault3 overwrites any union data inside the SdkFlowPreviewDelivery_Inputs_Default as the provided SdkFlowPreviewDeliveryInputsDefault3
+func (t *SdkFlowPreviewDelivery_Inputs_Default) FromSdkFlowPreviewDeliveryInputsDefault3(v SdkFlowPreviewDeliveryInputsDefault3) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSdkFlowPreviewDeliveryInputsDefault3 performs a merge with any union data inside the SdkFlowPreviewDelivery_Inputs_Default, using the provided SdkFlowPreviewDeliveryInputsDefault3
+func (t *SdkFlowPreviewDelivery_Inputs_Default) MergeSdkFlowPreviewDeliveryInputsDefault3(v SdkFlowPreviewDeliveryInputsDefault3) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t SdkFlowPreviewDelivery_Inputs_Default) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *SdkFlowPreviewDelivery_Inputs_Default) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsSdkPromotionalOfferSignatureJsonEncodingTimestamp0 returns the union data inside the SdkPromotionalOfferSignatureJsonEncoding_Timestamp as a SdkPromotionalOfferSignatureJsonEncodingTimestamp0
 func (t SdkPromotionalOfferSignatureJsonEncoding_Timestamp) AsSdkPromotionalOfferSignatureJsonEncodingTimestamp0() (SdkPromotionalOfferSignatureJsonEncodingTimestamp0, error) {
 	var body SdkPromotionalOfferSignatureJsonEncodingTimestamp0
@@ -26551,6 +27128,16 @@ type ClientInterface interface {
 	SdkEvaluateFeatureFlagsWithBody(ctx context.Context, params *SdkEvaluateFeatureFlagsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	SdkEvaluateFeatureFlags(ctx context.Context, params *SdkEvaluateFeatureFlagsParams, body SdkEvaluateFeatureFlagsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SdkStartFlowPreviewWithBody request with any body
+	SdkStartFlowPreviewWithBody(ctx context.Context, params *SdkStartFlowPreviewParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	SdkStartFlowPreview(ctx context.Context, params *SdkStartFlowPreviewParams, body SdkStartFlowPreviewJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SdkPollFlowPreviewWithBody request with any body
+	SdkPollFlowPreviewWithBody(ctx context.Context, params *SdkPollFlowPreviewParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	SdkPollFlowPreview(ctx context.Context, params *SdkPollFlowPreviewParams, body SdkPollFlowPreviewJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SdkIdentifyPersonWithBody request with any body
 	SdkIdentifyPersonWithBody(ctx context.Context, params *SdkIdentifyPersonParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -33147,6 +33734,54 @@ func (c *Client) SdkEvaluateFeatureFlagsWithBody(ctx context.Context, params *Sd
 
 func (c *Client) SdkEvaluateFeatureFlags(ctx context.Context, params *SdkEvaluateFeatureFlagsParams, body SdkEvaluateFeatureFlagsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSdkEvaluateFeatureFlagsRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SdkStartFlowPreviewWithBody(ctx context.Context, params *SdkStartFlowPreviewParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSdkStartFlowPreviewRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SdkStartFlowPreview(ctx context.Context, params *SdkStartFlowPreviewParams, body SdkStartFlowPreviewJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSdkStartFlowPreviewRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SdkPollFlowPreviewWithBody(ctx context.Context, params *SdkPollFlowPreviewParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSdkPollFlowPreviewRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SdkPollFlowPreview(ctx context.Context, params *SdkPollFlowPreviewParams, body SdkPollFlowPreviewJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSdkPollFlowPreviewRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -56144,6 +56779,494 @@ func NewSdkEvaluateFeatureFlagsRequestWithBody(server string, params *SdkEvaluat
 	return req, nil
 }
 
+// NewSdkStartFlowPreviewRequest calls the generic SdkStartFlowPreview builder with application/json body
+func NewSdkStartFlowPreviewRequest(server string, params *SdkStartFlowPreviewParams, body SdkStartFlowPreviewJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSdkStartFlowPreviewRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewSdkStartFlowPreviewRequestWithBody generates requests for SdkStartFlowPreview with any type of body
+func NewSdkStartFlowPreviewRequestWithBody(server string, params *SdkStartFlowPreviewParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/sdk/flow-previews")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithLocation("simple", false, "x-distinct-id", runtime.ParamLocationHeader, params.XDistinctId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-distinct-id", headerParam0)
+
+		if params.XDistinctIdEncoding != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithLocation("simple", false, "x-distinct-id-encoding", runtime.ParamLocationHeader, *params.XDistinctIdEncoding)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-distinct-id-encoding", headerParam1)
+		}
+
+		var headerParam2 string
+
+		headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-publishable-key", headerParam2)
+
+		var headerParam3 string
+
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam3)
+
+		if params.XClientLocale != nil {
+			var headerParam4 string
+
+			headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-client-locale", headerParam4)
+		}
+
+		if params.XClientVersion != nil {
+			var headerParam5 string
+
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-client-version", headerParam5)
+		}
+
+		var headerParam6 string
+
+		headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-backgrounded", headerParam6)
+
+		var headerParam7 string
+
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam7)
+
+		if params.XNonce != nil {
+			var headerParam8 string
+
+			headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-nonce", headerParam8)
+		}
+
+		var headerParam9 string
+
+		headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-observer-mode", headerParam9)
+
+		var headerParam10 string
+
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam10)
+
+		if params.XPlatformBrand != nil {
+			var headerParam11 string
+
+			headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-brand", headerParam11)
+		}
+
+		if params.XPlatformDevice != nil {
+			var headerParam12 string
+
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-device", headerParam12)
+		}
+
+		var headerParam13 string
+
+		headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform-flavor", headerParam13)
+
+		if params.XPlatformFlavorVersion != nil {
+			var headerParam14 string
+
+			headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-flavor-version", headerParam14)
+		}
+
+		if params.XPlatformVersion != nil {
+			var headerParam15 string
+
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-version", headerParam15)
+		}
+
+		if params.XPreferredLocales != nil {
+			var headerParam16 string
+
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-preferred-locales", headerParam16)
+		}
+
+		var headerParam17 string
+
+		headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk", headerParam17)
+
+		var headerParam18 string
+
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam18)
+
+		if params.XStorefront != nil {
+			var headerParam19 string
+
+			headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-storefront", headerParam19)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewSdkPollFlowPreviewRequest calls the generic SdkPollFlowPreview builder with application/json body
+func NewSdkPollFlowPreviewRequest(server string, params *SdkPollFlowPreviewParams, body SdkPollFlowPreviewJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSdkPollFlowPreviewRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewSdkPollFlowPreviewRequestWithBody generates requests for SdkPollFlowPreview with any type of body
+func NewSdkPollFlowPreviewRequestWithBody(server string, params *SdkPollFlowPreviewParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/sdk/flow-previews/poll")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithLocation("simple", false, "x-distinct-id", runtime.ParamLocationHeader, params.XDistinctId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-distinct-id", headerParam0)
+
+		if params.XDistinctIdEncoding != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithLocation("simple", false, "x-distinct-id-encoding", runtime.ParamLocationHeader, *params.XDistinctIdEncoding)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-distinct-id-encoding", headerParam1)
+		}
+
+		var headerParam2 string
+
+		headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-publishable-key", headerParam2)
+
+		var headerParam3 string
+
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam3)
+
+		if params.XClientLocale != nil {
+			var headerParam4 string
+
+			headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-client-locale", headerParam4)
+		}
+
+		if params.XClientVersion != nil {
+			var headerParam5 string
+
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-client-version", headerParam5)
+		}
+
+		var headerParam6 string
+
+		headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-backgrounded", headerParam6)
+
+		var headerParam7 string
+
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam7)
+
+		if params.XNonce != nil {
+			var headerParam8 string
+
+			headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-nonce", headerParam8)
+		}
+
+		var headerParam9 string
+
+		headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-observer-mode", headerParam9)
+
+		var headerParam10 string
+
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam10)
+
+		if params.XPlatformBrand != nil {
+			var headerParam11 string
+
+			headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-brand", headerParam11)
+		}
+
+		if params.XPlatformDevice != nil {
+			var headerParam12 string
+
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-device", headerParam12)
+		}
+
+		var headerParam13 string
+
+		headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform-flavor", headerParam13)
+
+		if params.XPlatformFlavorVersion != nil {
+			var headerParam14 string
+
+			headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-flavor-version", headerParam14)
+		}
+
+		if params.XPlatformVersion != nil {
+			var headerParam15 string
+
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-version", headerParam15)
+		}
+
+		if params.XPreferredLocales != nil {
+			var headerParam16 string
+
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-preferred-locales", headerParam16)
+		}
+
+		var headerParam17 string
+
+		headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk", headerParam17)
+
+		var headerParam18 string
+
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam18)
+
+		if params.XStorefront != nil {
+			var headerParam19 string
+
+			headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-storefront", headerParam19)
+		}
+
+	}
+
+	return req, nil
+}
+
 // NewSdkIdentifyPersonRequest calls the generic SdkIdentifyPerson builder with application/json body
 func NewSdkIdentifyPersonRequest(server string, params *SdkIdentifyPersonParams, body SdkIdentifyPersonJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -60198,6 +61321,16 @@ type ClientWithResponsesInterface interface {
 	SdkEvaluateFeatureFlagsWithBodyWithResponse(ctx context.Context, params *SdkEvaluateFeatureFlagsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkEvaluateFeatureFlagsResponse, error)
 
 	SdkEvaluateFeatureFlagsWithResponse(ctx context.Context, params *SdkEvaluateFeatureFlagsParams, body SdkEvaluateFeatureFlagsJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkEvaluateFeatureFlagsResponse, error)
+
+	// SdkStartFlowPreviewWithBodyWithResponse request with any body
+	SdkStartFlowPreviewWithBodyWithResponse(ctx context.Context, params *SdkStartFlowPreviewParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkStartFlowPreviewResponse, error)
+
+	SdkStartFlowPreviewWithResponse(ctx context.Context, params *SdkStartFlowPreviewParams, body SdkStartFlowPreviewJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkStartFlowPreviewResponse, error)
+
+	// SdkPollFlowPreviewWithBodyWithResponse request with any body
+	SdkPollFlowPreviewWithBodyWithResponse(ctx context.Context, params *SdkPollFlowPreviewParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkPollFlowPreviewResponse, error)
+
+	SdkPollFlowPreviewWithResponse(ctx context.Context, params *SdkPollFlowPreviewParams, body SdkPollFlowPreviewJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkPollFlowPreviewResponse, error)
 
 	// SdkIdentifyPersonWithBodyWithResponse request with any body
 	SdkIdentifyPersonWithBodyWithResponse(ctx context.Context, params *SdkIdentifyPersonParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkIdentifyPersonResponse, error)
@@ -71567,6 +72700,68 @@ func (r SdkEvaluateFeatureFlagsResponse) StatusCode() int {
 	return 0
 }
 
+type SdkStartFlowPreviewResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *SdkFlowPreviewSession
+	JSON400      *ApiSdkValidationErrorJsonEncoding
+	JSON401      *struct {
+		union json.RawMessage
+	}
+	JSON403 *ApiActionForbiddenErrorJsonEncoding
+	JSON429 *ApiSdkRateLimitedErrorJsonEncoding
+	JSON500 *struct {
+		union json.RawMessage
+	}
+}
+
+// Status returns HTTPResponse.Status
+func (r SdkStartFlowPreviewResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SdkStartFlowPreviewResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type SdkPollFlowPreviewResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *SdkFlowPreviewUpdate
+	JSON400      *ApiSdkValidationErrorJsonEncoding
+	JSON401      *struct {
+		union json.RawMessage
+	}
+	JSON403 *ApiActionForbiddenErrorJsonEncoding
+	JSON429 *ApiSdkRateLimitedErrorJsonEncoding
+	JSON500 *struct {
+		union json.RawMessage
+	}
+}
+
+// Status returns HTTPResponse.Status
+func (r SdkPollFlowPreviewResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SdkPollFlowPreviewResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type SdkIdentifyPersonResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -76691,6 +77886,40 @@ func (c *ClientWithResponses) SdkEvaluateFeatureFlagsWithResponse(ctx context.Co
 		return nil, err
 	}
 	return ParseSdkEvaluateFeatureFlagsResponse(rsp)
+}
+
+// SdkStartFlowPreviewWithBodyWithResponse request with arbitrary body returning *SdkStartFlowPreviewResponse
+func (c *ClientWithResponses) SdkStartFlowPreviewWithBodyWithResponse(ctx context.Context, params *SdkStartFlowPreviewParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkStartFlowPreviewResponse, error) {
+	rsp, err := c.SdkStartFlowPreviewWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSdkStartFlowPreviewResponse(rsp)
+}
+
+func (c *ClientWithResponses) SdkStartFlowPreviewWithResponse(ctx context.Context, params *SdkStartFlowPreviewParams, body SdkStartFlowPreviewJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkStartFlowPreviewResponse, error) {
+	rsp, err := c.SdkStartFlowPreview(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSdkStartFlowPreviewResponse(rsp)
+}
+
+// SdkPollFlowPreviewWithBodyWithResponse request with arbitrary body returning *SdkPollFlowPreviewResponse
+func (c *ClientWithResponses) SdkPollFlowPreviewWithBodyWithResponse(ctx context.Context, params *SdkPollFlowPreviewParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkPollFlowPreviewResponse, error) {
+	rsp, err := c.SdkPollFlowPreviewWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSdkPollFlowPreviewResponse(rsp)
+}
+
+func (c *ClientWithResponses) SdkPollFlowPreviewWithResponse(ctx context.Context, params *SdkPollFlowPreviewParams, body SdkPollFlowPreviewJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkPollFlowPreviewResponse, error) {
+	rsp, err := c.SdkPollFlowPreview(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSdkPollFlowPreviewResponse(rsp)
 }
 
 // SdkIdentifyPersonWithBodyWithResponse request with arbitrary body returning *SdkIdentifyPersonResponse
@@ -102724,6 +103953,136 @@ func ParseSdkEvaluateFeatureFlagsResponse(rsp *http.Response) (*SdkEvaluateFeatu
 			return nil, err
 		}
 		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ApiSdkRateLimitedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSdkStartFlowPreviewResponse parses an HTTP response from a SdkStartFlowPreviewWithResponse call
+func ParseSdkStartFlowPreviewResponse(rsp *http.Response) (*SdkStartFlowPreviewResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SdkStartFlowPreviewResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SdkFlowPreviewSession
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ApiSdkValidationErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiActionForbiddenErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ApiSdkRateLimitedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSdkPollFlowPreviewResponse parses an HTTP response from a SdkPollFlowPreviewWithResponse call
+func ParseSdkPollFlowPreviewResponse(rsp *http.Response) (*SdkPollFlowPreviewResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SdkPollFlowPreviewResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SdkFlowPreviewUpdate
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ApiSdkValidationErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ApiActionForbiddenErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest ApiSdkRateLimitedErrorJsonEncoding

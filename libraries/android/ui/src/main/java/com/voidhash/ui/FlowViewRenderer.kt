@@ -120,7 +120,7 @@ class FlowViewRenderer @ExperimentalNativeComponents constructor(
     private val components: Map<String, NativeComponentFactory>
 
     /** The core's registry of [components]; `null` without the core on this device, where no flow is shown. */
-    private val registry: ComponentRegistry?
+    private val registry: ComponentRegistry? by lazy { createRegistry() }
 
     init {
         val byId = LinkedHashMap<String, NativeComponentFactory>()
@@ -128,18 +128,26 @@ class FlowViewRenderer @ExperimentalNativeComponents constructor(
             require(byId.put(factory.id, factory) == null) { "Two native components have the id ${factory.id}" }
         }
         this.components = byId
-        registry = if (ViewsNative.isAvailable) ComponentRegistry() else null
+        // Registration errors belong to the caller of this constructor. With no custom
+        // components, load the native library only when the app actually needs a flow.
+        if (byId.isNotEmpty()) registry
+    }
+
+    private fun createRegistry(): ComponentRegistry? {
+        if (!ViewsNative.isAvailable) return null
+        val registry = ComponentRegistry()
         try {
-            for (factory in byId.values) {
-                registry?.register(factory.id, factory.version, factory.id)?.let { reason ->
+            for (factory in components.values) {
+                registry.register(factory.id, factory.version, factory.id)?.let { reason ->
                     throw IllegalArgumentException("Native component ${factory.id}@${factory.version} cannot be registered: $reason")
                 }
             }
         } catch (error: IllegalArgumentException) {
             // No renderer holds the registry: it goes now rather than when it is collected.
-            registry?.release()
+            registry.release()
             throw error
         }
+        return registry
     }
 
     override fun supportsAbiVersion(abiVersion: Int): Boolean =

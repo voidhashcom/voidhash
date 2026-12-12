@@ -148,6 +148,7 @@ namespace margelo::nitro::voidhash {
     jni::local_ref<jni::JString> getSessionId();
     jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>> presentFlow(const jni::local_ref<jni::JString>& location, const jni::local_ref<JNativeFlowPresentation>& presentation, const jni::local_ref<JCallback<margelo::nitro::voidhash::JCallback_Promise_std__string__std__string_std__string::JavaPart>>& onAction);
     jni::local_ref<JTypedPromise<void>> updateFlowInput(const jni::local_ref<jni::JString>& valuesJson);
+    jni::local_ref<JTypedPromise<void>> presentPreview();
     jni::local_ref<JTypedPromise<void>> dismissFlow();
 
   public:

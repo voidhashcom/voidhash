@@ -1,8 +1,8 @@
 // swift-tools-version: 6.0
 import PackageDescription
 
-// The repository root carries a second manifest over these sources, so the SDK installs from the
-// repository URL. Keep its products, platforms and resources the same as here.
+// Local tests build the client and core without a renderer binary. The repository manifest
+// includes the native renderer in the Voidhash product customers install.
 let package = Package(
     name: "Voidhash",
     platforms: [.iOS(.v15), .macOS(.v13)],
