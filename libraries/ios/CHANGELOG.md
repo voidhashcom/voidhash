@@ -1,5 +1,19 @@
 # @voidhash/ios
 
+## 0.6.0
+
+### Minor Changes
+
+- Paywalls now ship with the native renderer. Flows can open links, set person attributes and request permissions by default. Existing explicit capability lists and custom permission handlers still apply. The SDK handles App Tracking Transparency when your iOS app supplies its usage description.
+
+  Preview a ready build from Studio in your own app. Hold two fingers down for two seconds in a debug build with a test key, or open the preview from an internal menu with `presentPreview()` (`presentPreview(activity)` on Android). Preview purchases, restores and permissions are simulated.
+
+  On Android, React Native and NitroUI now reject pending starts with `NOT_INITIALIZED` if the app shuts the client down during initialization.
+
+### Patch Changes
+
+- The README now calls a Voidhash project an app, as the dashboard and the documentation do, and points to API keys under **Settings → API keys**. Option names such as `projectId`, environment variables and the API are unchanged: a project in the API is the app you see in the dashboard.
+
 ## 0.5.0
 
 ### Minor Changes

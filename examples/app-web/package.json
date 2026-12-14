@@ -17,7 +17,7 @@
     "typecheck": "tsrs --noEmit"
   },
   "dependencies": {
-    "@voidhash/web": "^0.1.0",
+    "@voidhash/web": "^0.1.1",
     "effect": "^4.0.7"
   },
   "devDependencies": {

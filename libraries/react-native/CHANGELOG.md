@@ -1,5 +1,21 @@
 # @voidhash/react-native
 
+## 0.6.0
+
+### Minor Changes
+
+- Push notifications can be sent through Expo's push service. A push configuration of type `expo` takes an optional `accessToken`, needed only when your Expo project requires one to send; it is stored encrypted, a read shows only `hasAccessToken`, and `null` removes it. Register a device with provider `expo` and its Expo push token (`ExponentPushToken[...]` or `ExpoPushToken[...]`) as `platformToken`; `platform` may be left out for it, and `bundleId` and `environment` are ignored. Registering the same Expo push token again without `platform` keeps the platform it was registered with. `platform` stays required with `apns` and `fcm`. In the Go and Rust libraries the registration's `platform` is now optional (a pointer in Go, an `Option` in Rust), so code that sets it needs a small change. An Expo push token is accepted only with `expo`, and `expo` accepts only an Expo push token.
+- Paywalls now ship with the native renderer. Flows can open links, set person attributes and request permissions by default. Existing explicit capability lists and custom permission handlers still apply. The SDK handles App Tracking Transparency when your iOS app supplies its usage description.
+
+  Preview a ready build from Studio in your own app. Hold two fingers down for two seconds in a debug build with a test key, or open the preview from an internal menu with `presentPreview()` (`presentPreview(activity)` on Android). Preview purchases, restores and permissions are simulated.
+
+  On Android, React Native and NitroUI now reject pending starts with `NOT_INITIALIZED` if the app shuts the client down during initialization.
+
+### Patch Changes
+
+- Build `libNitroVoidhash.so` with 16 KB page alignment on Android arm64-v8a and x86_64, including when using NDK 27.
+- The README now calls a Voidhash project an app, as the dashboard and the documentation do, and points to API keys under **Settings → API keys**. Option names such as `projectId`, environment variables and the API are unchanged: a project in the API is the app you see in the dashboard.
+
 ## 0.5.0
 
 ### Minor Changes

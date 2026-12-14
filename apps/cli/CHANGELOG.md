@@ -1,5 +1,19 @@
 # voidhash-cli
 
+## 0.5.0
+
+### Minor Changes
+
+- Apps have their own command and flag: `voidhash app list`, `voidhash app create`, `voidhash app edit` and `voidhash app delete` (also `voidhash apps …`), and `--app <app>` names the app a command acts on, such as `voidhash key list --app acme/web`. `voidhash registry publish` takes `--from-app` for a ready app component. The earlier spellings `voidhash project …`, `voidhash projects …`, `--project` and `--from-project` keep working as before; they are no longer listed in help. Passing `--app` and `--project` with different apps is an error. On `voidhash ads ad-group create`, where `--app` is the app's id on Meta, the Voidhash app is still named with `--project`. `voidhash.json`, the `default_project` setting and JSON output are unchanged.
+- Read your inbox from the terminal. `voidhash inbox list` lists what you may have to react to in a project, latest first: tasks for you, mentions, and the notices your organization sent you with their text (`--unread` leaves out what you have read, `--archived` lists the archive, `--notices` lists only the notices). `voidhash inbox read`, `unread`, `archive` and `unarchive` act on the items you name, and `voidhash inbox read --all` marks the whole inbox read. A notice is in the inbox of each of its organization's projects, so reading or archiving it in one does so in all. `voidhash notices list`, `read`, `archive` and `unarchive` are removed: they now fail and name the `voidhash inbox` command to run instead. `voidhash notices preferences` stays.
+- `voidhash person import --file users.csv` imports your users from a CSV file in UTF-8: their email, name, signup date and traits, their push tokens and their Stripe customer ids. Headers are matched ignoring case, spaces and punctuation, and common names such as `user_id` or `created_at` are recognized; when several columns could fill a field, the command says which it chose. Every other column becomes a trait, a number or true/false when all its values are, and `--column` maps one otherwise. Push tokens may be APNs, FCM or Expo push tokens (`--push-provider apns`, `fcm` or `expo`); an Expo push token with no push service given is imported under `expo` and needs no platform, which an FCM token does, and the command names the lines of tokens given under a service they are not for before sending anything. `--mode fill` (the default) writes traits, email and name only where the person has none; `--mode overwrite` replaces older values with the file's. An interrupted upload continues where it stopped when you run the same command again with the same file and flags (an upload started in Studio continues in Studio), and a failed request is sent again on its own. `--watch` follows the import, `--report` writes what became of each row, `--retry` starts a failed import again and `--cancel` stops the open one. The reports of `voidhash person import` and `voidhash provider import` keep a cell that starts with `=`, `+`, `-` or `@` as text, so a spreadsheet does not run it as a formula.
+- `voidhash push config set expo` connects Expo's push service, for apps that register Expo push tokens. It needs no credentials; pass `--access-token-file <file>` (or `-` for standard input) when your Expo project requires an access token to send, and `--remove-access-token` to remove a stored one. `push config list`, `enable`, `disable` and `delete` and `push deliveries` show and accept Expo beside APNs and FCM.
+
+### Patch Changes
+
+- The home screen shows the new Voidhash mark.
+- Help, prompts and messages now call a Voidhash project an app, as the dashboard does. `voidhash.json` and JSON output are unchanged.
+
 ## 0.4.0
 
 ### Minor Changes
