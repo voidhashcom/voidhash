@@ -1,5 +1,11 @@
 # @voidhash/android
 
+## 0.6.1
+
+### Patch Changes
+
+- Align the native paywall renderer (`libvoidhash_ui_views.so`) for 16 KB pages on arm64-v8a and x86_64 Android devices.
+
 ## 0.6.0
 
 ### Minor Changes
