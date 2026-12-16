@@ -114,6 +114,125 @@ function AppNavigation() {
 installs; the main entry point never loads it. Record other screens with `voidhash.client.screen()`.
 See [Track screens](https://voidhash.com/docs/sdks/nitro-ui#track-screens).
 
+## Measure installs and events
+
+Set `adAttributionConsent: "pending"` while you ask about attribution, then call
+`await voidhash.client.setAdAttributionConsent("granted")` or pass `"denied"`.
+Without a separate choice, attribution follows analytics consent. Withdrawing
+attribution removes unsent data and revokes an already reported install.
+Use `analyticsConsent` and `setAnalyticsConsent()` for analytics events.
+
+### IAB TCF v2 consent
+
+Set `tcfConsent: true` to follow your consent management platform (CMP) in
+`UserDefaults.standard` on iOS and the app's default `SharedPreferences` on Android.
+This option is off by default. Voidhash is not a registered TCF vendor, so your CMP
+must cover Voidhash.
+
+When GDPR applies and the CMP has an answer, attribution and ad data sharing require consent
+to purposes 1 and 7. Personalization requires consent to purposes 1, 3 and 4. Legitimate
+interest never counts. Your app still sets analytics consent. The SDK remembers each CMP
+grant across restarts and sends it once for the current person when analytics consent is
+granted. Withdrawals go through immediately, even without analytics consent.
+
+If GDPR does not apply or the CMP has no answer, your settings stay in effect. Start with
+`adAttributionConsent` pending if you need to wait for an answer. A later manual choice
+stands until the corresponding CMP decision changes, even after a restart. A new anonymous
+visitor gets the CMP's sharing and personalization choices again.
+
+### Read the install source
+
+After initialization, read the current answer or listen for changes. A server update can
+add names to the campaign and ad IDs.
+
+```ts
+const { client } = voidhash;
+const result = await client.getAttribution({ timeoutMs: 3000 });
+if (result.isOk() && result.value.status === "attributed") {
+  console.log(result.value.campaignName);
+}
+const stop = client.onAttribution((answer) => console.log(answer.status));
+// Call stop() when you leave the screen.
+```
+
+A timeout returns `pending`. Without attribution consent the answer is `unavailable`
+with reason `consent`. An `organic` answer means the SDK found no paid source.
+
+### Open links
+
+Android observes incoming activity intents by default. Set `automaticDeepLinks: false`
+when your own handler calls `await client.handleDeepLink(url)`.
+
+On iOS, NitroUI's `Linking` only opens outgoing URLs. In your app's scene delegate
+or SwiftUI `onOpenURL`, forward the incoming URL string to your JavaScript router.
+Pass it to the client after initialization, including the URL that launched the app.
+
+```ts
+async function onIncomingURL(url: string) {
+  await voidhash.client.handleDeepLink(url);
+}
+```
+
+`client.onDeepLink(link => openRoute(link.path, link.data))` returns an unsubscribe
+function. The first listener also receives earlier routes, including a link tapped
+before installation. Use a route your app recognizes. Opening a route needs no
+analytics consent. Recording the open requires analytics consent, and reading campaign
+values or claiming a deferred link requires attribution consent.
+
+### Report ad earnings and set event properties
+
+With analytics consent, report each impression in millionths of the currency unit.
+Invalid revenue is ignored and reported to `onDiagnostic` as `ANALYTICS_EVENT_INVALID`.
+
+```ts
+await client.setEventProperties({ plan: "free" });
+await client.trackAdRevenue({
+  adNetwork: "example",
+  revenueMicros: 12500,
+  currency: "USD",
+  precision: "estimated",
+});
+await client.unsetEventProperty("plan");
+```
+
+Defaults persist across launches. A value on the event wins and names starting with
+`$` are ignored. Use `clearEventProperties()` or `reset()` to remove all defaults.
+
+### Register a push token
+
+After the person opts in to notifications, call `await client.registerPushToken(token, "expo")`
+or use `"fcm"` or `"apns"` (a hex token on iOS). Register again when the token changes.
+The SDK keeps it with the current user across identity changes. Call
+`await client.unregisterPushToken()` when the person opts out. These calls are independent
+of analytics and attribution consent.
+
+### Ask for tracking permission
+
+On iOS, set `NSUserTrackingUsageDescription` in Info.plist. Read the status without
+prompting. Ask when the person understands why you need permission.
+
+```ts
+const status = await client.getTrackingAuthorizationStatus();
+if (status.isOk() && status.value === "not_determined") {
+  const request = await client.requestTrackingAuthorization();
+  if (request.isErr()) console.warn(request.error.code);
+}
+```
+
+A missing description returns a `VoidhashError` with code
+`TRACKING_USAGE_DESCRIPTION_MISSING`.
+
+Advertising ID collection is off by default. Set `collectAdvertisingId: true` on the
+client only if you need it. It requires attribution consent plus ATT authorization on
+iOS or the Google advertising ID permission on Android. Use
+`setAdPersonalization(true)` only with agreement and analytics consent. You can always
+revoke it with `setAdPersonalization(false)`.
+
+With attribution consent and project conversion rules enabled, iOS updates conversion
+values automatically. To request a manual update, use
+`await client.updateConversionValue(10, "low", false)`. Set `conversionValues: false`
+to disable both. Android returns `not_applicable` for conversions and tracking requests.
+
 ## Typed slugs
 
 `npx voidhash-cli types generate` writes `voidhash.gen.d.ts`, which types your products,

@@ -80,6 +80,14 @@ namespace margelo::nitro::voidhash { struct NativePrice; }
 namespace margelo::nitro::voidhash { struct NativePeriod; }
 // Forward declaration of `NativePeriodUnit` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativePeriodUnit; }
+// Forward declaration of `NativeInstallAttribution` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeInstallAttribution; }
+// Forward declaration of `NativeAttributionStatus` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativeAttributionStatus; }
+// Forward declaration of `NativeDeepLink` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeDeepLink; }
+// Forward declaration of `NativeDeepLinkCampaign` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeDeepLinkCampaign; }
 // Forward declaration of `NativeIdentifyResult` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeIdentifyResult; }
 // Forward declaration of `NativeWriteStatus` to properly resolve imports.
@@ -126,6 +134,10 @@ namespace margelo::nitro::voidhash { enum class NativeAppStoreSubscriptionState;
 namespace margelo::nitro::voidhash { struct NativeInAppMessageResult; }
 // Forward declaration of `NativeInAppMessageStatus` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeInAppMessageStatus; }
+// Forward declaration of `NativeTrackingAuthorizationStatus` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativeTrackingAuthorizationStatus; }
+// Forward declaration of `NativeAdRevenue` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeAdRevenue; }
 // Forward declaration of `NativeFlowPresentation` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 
@@ -169,6 +181,10 @@ namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 #include "NativePrice.hpp"
 #include "NativePeriod.hpp"
 #include "NativePeriodUnit.hpp"
+#include "NativeInstallAttribution.hpp"
+#include "NativeAttributionStatus.hpp"
+#include "NativeDeepLink.hpp"
+#include "NativeDeepLinkCampaign.hpp"
 #include "NativeIdentifyResult.hpp"
 #include "NativeWriteStatus.hpp"
 #include "NativePersonWriteResult.hpp"
@@ -192,6 +208,8 @@ namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 #include "NativeAppStoreSubscriptionState.hpp"
 #include "NativeInAppMessageResult.hpp"
 #include "NativeInAppMessageStatus.hpp"
+#include "NativeTrackingAuthorizationStatus.hpp"
+#include "NativeAdRevenue.hpp"
 #include "NativeFlowPresentation.hpp"
 
 #include "NitroVoidhash-Swift-Cxx-Umbrella.hpp"
@@ -552,6 +570,128 @@ namespace margelo::nitro::voidhash {
     }
     inline NativeAdAttributionConsent getAdAttributionConsent() override {
       auto __result = _swiftPart.getAdAttributionConsent();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<NativeInstallAttribution>> getAttribution(double timeoutMs) override {
+      auto __result = _swiftPart.getAttribution(std::forward<decltype(timeoutMs)>(timeoutMs));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline void onAttribution(double subscriptionId) override {
+      auto __result = _swiftPart.onAttribution(std::forward<decltype(subscriptionId)>(subscriptionId));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
+    inline void onDeepLink(double subscriptionId) override {
+      auto __result = _swiftPart.onDeepLink(std::forward<decltype(subscriptionId)>(subscriptionId));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
+    inline void removeMeasurementListener(double subscriptionId) override {
+      auto __result = _swiftPart.removeMeasurementListener(std::forward<decltype(subscriptionId)>(subscriptionId));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
+    inline bool claimInitialURL() override {
+      auto __result = _swiftPart.claimInitialURL();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<NativeDeepLink>> handleDeepLink(const std::string& url) override {
+      auto __result = _swiftPart.handleDeepLink(url);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>> getTrackingAuthorizationStatus() override {
+      auto __result = _swiftPart.getTrackingAuthorizationStatus();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>> requestTrackingAuthorization() override {
+      auto __result = _swiftPart.requestTrackingAuthorization();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<void>> setAdPersonalization(bool granted) override {
+      auto __result = _swiftPart.setAdPersonalization(std::forward<decltype(granted)>(granted));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<void>> registerPushToken(const std::string& token, const std::string& provider) override {
+      auto __result = _swiftPart.registerPushToken(token, provider);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<void>> unregisterPushToken() override {
+      auto __result = _swiftPart.unregisterPushToken();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<void>> trackAdRevenue(const NativeAdRevenue& revenue) override {
+      auto __result = _swiftPart.trackAdRevenue(std::forward<decltype(revenue)>(revenue));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<void>> setEventProperties(const std::string& propertiesJson) override {
+      auto __result = _swiftPart.setEventProperties(propertiesJson);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<void>> unsetEventProperty(const std::string& name) override {
+      auto __result = _swiftPart.unsetEventProperty(name);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<void>> clearEventProperties() override {
+      auto __result = _swiftPart.clearEventProperties();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<std::string>> updateConversionValue(double fine, const std::string& coarse, bool lockWindow) override {
+      auto __result = _swiftPart.updateConversionValue(std::forward<decltype(fine)>(fine), coarse, std::forward<decltype(lockWindow)>(lockWindow));
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

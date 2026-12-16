@@ -67,6 +67,10 @@ public struct VoidhashApiError: Error, Equatable, Sendable, CustomStringConverti
     /// unknown.
     public static let authenticationTag = "Api/AuthenticationError"
 
+    /// `_tag` of the backend's `403` for something turned off for the team, such as notifications.
+    /// The publishable key is fine: only that request is refused.
+    public static let actionForbiddenTag = "Api/ActionForbiddenError"
+
     /// Code of the failure raised without sending anything while outbound traffic is paused
     /// after the publishable key was rejected.
     public static let outboundPausedCode = "OUTBOUND_PAUSED"
@@ -104,8 +108,8 @@ public struct VoidhashApiError: Error, Equatable, Sendable, CustomStringConverti
         return !isLocal && NetworkPolicy.classify(statusCode: statusCode, tag: tag) == .verdict
     }
 
-    /// Whether the backend rejected the publishable key: a `401`/`403` it tagged. One that is
-    /// not tagged came from something in front of it and is transient.
+    /// Whether the backend rejected the publishable key: a `401`/`403` it tagged, other than
+    /// ``actionForbiddenTag``. One that is not tagged came from something in front of it and is transient.
     public var isAuthFailure: Bool {
         return !isLocal
             && NetworkPolicy.classify(statusCode: statusCode, tag: tag) == .authentication
@@ -187,7 +191,9 @@ extension VoidhashApiError {
         case 401, 403:
             // Untagged, it is a page from something in front of the backend, which must not be
             // reported as a rejected publishable key.
-            code = tag?.isEmpty == false ? "AUTHENTICATION_FAILED" : "API_ERROR"
+            code =
+                NetworkPolicy.classify(statusCode: statusCode, tag: tag) == .authentication
+                ? "AUTHENTICATION_FAILED" : "API_ERROR"
         case 404:
             code = "NOT_FOUND"
         case 409:

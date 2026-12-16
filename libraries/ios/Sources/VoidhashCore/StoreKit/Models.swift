@@ -255,6 +255,10 @@ public struct StoreKitTransactionInfo: Sendable, Equatable {
     public let purchaseDate: Date
     public let expirationDate: Date?
     public let quantity: Int
+    /// The amount actually charged, including any offer, when provided by StoreKit.
+    @_spi(VoidhashFlows) public private(set) var chargedPrice: Decimal?
+    /// ISO currency of the charged amount.
+    @_spi(VoidhashFlows) public private(set) var chargedCurrency: String?
     /// The app account token the purchase was made with, in StoreKit's uppercase form.
     public let appAccountToken: String?
     public let productType: VoidhashAppStoreProductType
@@ -720,6 +724,12 @@ extension StoreKitTransactionInfo {
                 revocationReason: revocationReason,
                 appTransactionId: appTransactionId.isEmpty ? nil : appTransactionId,
                 jwsRepresentation: jwsRepresentation))
+        chargedPrice = transaction.price
+        if #available(iOS 16, *) {
+            chargedCurrency = transaction.currency?.identifier
+        } else {
+            chargedCurrency = transaction.currencyCode
+        }
     }
 
     private static func offerKind(_ type: Transaction.OfferType) -> VoidhashOfferKind {

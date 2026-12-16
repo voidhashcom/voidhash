@@ -13,6 +13,12 @@ class AdsCreativesReportBodyJsonEncoding
         return array_key_exists($property, $this->initialized);
     }
     /**
+     * The connected ad platform.
+     *
+     * @var string
+     */
+    protected $platform;
+    /**
      * The first day of the range, `YYYY-MM-DD` in `timezone`.
      *
      * @var string
@@ -66,6 +72,28 @@ class AdsCreativesReportBodyJsonEncoding
      * @var string|null
      */
     protected $cursor;
+    /**
+     * The connected ad platform.
+     *
+     * @return string
+     */
+    public function getPlatform(): string
+    {
+        return $this->platform;
+    }
+    /**
+     * The connected ad platform.
+     *
+     * @param string $platform
+     *
+     * @return self
+     */
+    public function setPlatform(string $platform): self
+    {
+        $this->initialized['platform'] = true;
+        $this->platform = $platform;
+        return $this;
+    }
     /**
      * The first day of the range, `YYYY-MM-DD` in `timezone`.
      *

@@ -1,0 +1,30 @@
+Edit an existing link. Supplied maps replace all entries.
+
+Usage:
+  voidhash ads link edit [link] [flags]
+
+Arguments:
+  link  The link's id, code or name
+
+Flags:
+      --android-url <android-url>  HTTPS fallback for Android (empty to clear)
+      --app <app>                  The app to act on: its id, slug, organization/slug or name
+                                   (default: this directory's app, then your default app)
+      --campaign <campaign>        Campaign key=value, repeat for each or pass an empty value to
+                                   clear (can be repeated)
+      --data <data>                Public app data key=value, repeat for each or pass an empty value
+                                   to clear (can be repeated)
+  -h, --help                       Show help for this command
+      --ios-url <ios-url>          HTTPS fallback for iOS (empty to clear)
+      --json                       Print the API objects as JSON, for scripts
+      --name <name>                New name
+      --path <path>                Path in the app beginning with / (empty to clear)
+  -q, --quiet                      Print only ids, one per line
+      --web-url <web-url>          HTTPS fallback for other platforms (empty to clear)
+  -y, --yes                        Make the change without asking for confirmation
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)

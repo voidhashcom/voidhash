@@ -32,14 +32,14 @@ private val CLICK_ID_NETWORKS = linkedMapOf(
     "epik" to "pinterest",
 )
 
-private val UTM_PARAMS = listOf("utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "utm_id")
-private val AD_OBJECT_PARAMS = listOf("campaign_id", "adset_id", "ad_id")
+internal val UTM_PARAMS = listOf("utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "utm_id")
+private val AD_OBJECT_PARAMS = listOf("campaign_id", "adset_id", "ad_id", "ad_campaign_id", "ad_adset_id")
 
 /** Referrer parameters whose presence makes a referrer a touch. */
-private val TOUCH_PARAMS = UTM_PARAMS + CLICK_ID_NETWORKS.keys + AD_OBJECT_PARAMS
+internal val TOUCH_PARAMS = UTM_PARAMS + CLICK_ID_NETWORKS.keys + AD_OBJECT_PARAMS + "ad_network"
 
 /** Every value a native touch carries, written under both trait prefixes. */
-private val TOUCH_KEYS = UTM_PARAMS + CLICK_ID_NETWORKS.keys + listOf(
+internal val TOUCH_KEYS = UTM_PARAMS + CLICK_ID_NETWORKS.keys + listOf(
     "ad_network",
     "ad_campaign_id",
     "ad_adset_id",
@@ -88,6 +88,7 @@ private const val MAX_VALUE_LENGTH = 1_000
  */
 internal fun adNetworkOf(params: Map<String, String>): String? {
     CLICK_ID_NETWORKS.entries.firstOrNull { it.key in params }?.let { return it.value }
+    params["ad_network"]?.let { return it }
     val source = params["utm_source"]?.lowercase(Locale.ROOT)
     val normalizedSource = source?.let { AD_PLATFORM_SOURCES[it] ?: it }
     val medium = params["utm_medium"]?.lowercase(Locale.ROOT)
@@ -99,7 +100,7 @@ internal fun adNetworkOf(params: Map<String, String>): String? {
 }
 
 internal fun adCampaignIdOf(params: Map<String, String>): String? =
-    params["campaign_id"] ?: params["utm_id"] ?: params["gad_campaignid"]
+    params["ad_campaign_id"] ?: params["campaign_id"] ?: params["utm_id"] ?: params["gad_campaignid"]
 
 /**
  * Decodes a referrer query string like `URLSearchParams.get`: only the first value of a name counts,
@@ -146,7 +147,7 @@ private fun hexDigit(byte: Byte): Int = Character.digit(byte.toInt(), 16)
  * The epoch milliseconds of a referrer's `touch_at`, the ISO-8601 UTC form the web SDK writes; `null`
  * for anything else.
  */
-private fun parseReferrerTouchAt(text: String): Long? {
+internal fun parseReferrerTouchAt(text: String): Long? {
     for (pattern in listOf("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd'T'HH:mm:ss'Z'")) {
         val formatter = SimpleDateFormat(pattern, Locale.US)
         formatter.timeZone = TimeZone.getTimeZone("UTC")
@@ -183,6 +184,10 @@ internal data class PlayReferrerDetails(
     val installReferrer: String?,
     val clickTimestampSeconds: Long,
     val clickTimestampServerSeconds: Long,
+    val installBeginSeconds: Long = 0,
+    val installBeginServerSeconds: Long = 0,
+    val installVersion: String? = null,
+    val instant: Boolean = false,
 )
 
 /**
@@ -194,8 +199,11 @@ internal data class PlayReferrerDetails(
  * expired ad click look fresh. A `touch_at` cannot move the touch later than Play's click, and one
  * in the future or unreadable is ignored. It is not a touch parameter: on its own it is no touch.
  */
-internal fun playReferrerTouch(details: PlayReferrerDetails, nowMs: Long): Map<String, String>? {
-    val params = parseReferrerQuery(details.installReferrer.orEmpty())
+internal fun playReferrerTouch(
+    details: PlayReferrerDetails,
+    nowMs: Long,
+    params: Map<String, String> = parseReferrerQuery(details.installReferrer.orEmpty()),
+): Map<String, String>? {
     val touchParams = params.filterKeys { it in TOUCH_PARAMS }
     if (touchParams.isEmpty() || isPlayOrganicDefault(touchParams)) return null
 
@@ -203,7 +211,7 @@ internal fun playReferrerTouch(details: PlayReferrerDetails, nowMs: Long): Map<S
     val clickedAtMs = (
         details.clickTimestampServerSeconds.takeIf { it > 0 }
             ?: details.clickTimestampSeconds.takeIf { it > 0 }
-        )?.times(1_000) ?: nowMs
+        )?.times(1_000)
     val carriedAtMs = params["touch_at"]?.let(::parseReferrerTouchAt)?.takeIf { it in 1..nowMs }
     return buildMap {
         for (key in UTM_PARAMS + CLICK_ID_NETWORKS.keys) {
@@ -211,10 +219,10 @@ internal fun playReferrerTouch(details: PlayReferrerDetails, nowMs: Long): Map<S
         }
         (if (encrypted != null) "meta" else adNetworkOf(touchParams))?.let { put("ad_network", it.take(MAX_VALUE_LENGTH)) }
         adCampaignIdOf(touchParams)?.let { put("ad_campaign_id", it.take(MAX_VALUE_LENGTH)) }
-        touchParams["adset_id"]?.let { put("ad_adset_id", it.take(MAX_VALUE_LENGTH)) }
+        (touchParams["ad_adset_id"] ?: touchParams["adset_id"])?.let { put("ad_adset_id", it.take(MAX_VALUE_LENGTH)) }
         touchParams["ad_id"]?.let { put("ad_id", it.take(MAX_VALUE_LENGTH)) }
         put("touch_source", TOUCH_SOURCE_PLAY)
-        put("touch_at", formatIsoTimestamp(minOf(clickedAtMs, carriedAtMs ?: clickedAtMs)))
+        listOfNotNull(clickedAtMs, carriedAtMs).minOrNull()?.let { put("touch_at", formatIsoTimestamp(it)) }
         if (encrypted != null) {
             remove("utm_content")
             put("meta_referrer_data", encrypted.data)
@@ -240,15 +248,18 @@ internal data class MetaReferrerRow(
  * a referrer is a Meta touch even when the encrypted values are not where they used to be: Meta's
  * keys may change, and the network, kind and time are still worth having.
  */
-internal fun metaReferrerTouch(row: MetaReferrerRow, nowMs: Long): Map<String, String>? {
+internal fun metaReferrerTouch(row: MetaReferrerRow): Map<String, String>? {
     val raw = row.installReferrer?.takeIf { it.isNotBlank() } ?: return null
     val referrer = runCatching { JSONObject(raw) }.getOrNull()
     val encrypted = metaEncryptedReferrer(referrer?.opt("utm_content"))
     val touchedAtSeconds = row.actualTimestampSeconds?.trim()?.toLongOrNull()?.takeIf { it > 0 }
     return buildMap {
-        for (key in UTM_PARAMS) {
+        for (key in UTM_PARAMS + CLICK_ID_NETWORKS.keys + AD_OBJECT_PARAMS) {
             (referrer?.opt(key) as? String)?.trim()?.takeIf { it.isNotEmpty() }?.let { put(key, it.take(MAX_VALUE_LENGTH)) }
         }
+        adCampaignIdOf(this)?.let { put("ad_campaign_id", it) }
+        remove("campaign_id")
+        remove("adset_id")?.let { put("ad_adset_id", it) }
         put("ad_network", "meta")
         put("touch_source", TOUCH_SOURCE_META)
         when (row.isClickThrough?.trim()?.toLongOrNull()) {
@@ -256,7 +267,7 @@ internal fun metaReferrerTouch(row: MetaReferrerRow, nowMs: Long): Map<String, S
             0L -> put("touch_kind", "view")
             else -> {}
         }
-        put("touch_at", formatIsoTimestamp(touchedAtSeconds?.times(1_000) ?: nowMs))
+        touchedAtSeconds?.let { put("touch_at", formatIsoTimestamp(it * 1_000)) }
         if (encrypted != null) {
             remove("utm_content")
             put("meta_referrer_data", encrypted.data)

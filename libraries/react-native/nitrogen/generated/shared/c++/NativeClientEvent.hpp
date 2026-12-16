@@ -44,6 +44,10 @@ namespace margelo::nitro::voidhash { struct NativeDiagnostic; }
 namespace margelo::nitro::voidhash { struct NativeTransactionUpdate; }
 // Forward declaration of `NativePurchaseIntent` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativePurchaseIntent; }
+// Forward declaration of `NativeInstallAttribution` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeInstallAttribution; }
+// Forward declaration of `NativeDeepLink` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeDeepLink; }
 
 #include "NativeClientEventType.hpp"
 #include "NativeIdentityChange.hpp"
@@ -55,6 +59,8 @@ namespace margelo::nitro::voidhash { struct NativePurchaseIntent; }
 #include "NativeDiagnostic.hpp"
 #include "NativeTransactionUpdate.hpp"
 #include "NativePurchaseIntent.hpp"
+#include "NativeInstallAttribution.hpp"
+#include "NativeDeepLink.hpp"
 
 namespace margelo::nitro::voidhash {
 
@@ -72,10 +78,13 @@ namespace margelo::nitro::voidhash {
     std::optional<NativeDiagnostic> diagnostic     SWIFT_PRIVATE;
     std::optional<NativeTransactionUpdate> transaction     SWIFT_PRIVATE;
     std::optional<NativePurchaseIntent> purchaseIntent     SWIFT_PRIVATE;
+    std::optional<double> subscriptionId     SWIFT_PRIVATE;
+    std::optional<NativeInstallAttribution> attribution     SWIFT_PRIVATE;
+    std::optional<NativeDeepLink> deepLink     SWIFT_PRIVATE;
 
   public:
     NativeClientEvent() = default;
-    explicit NativeClientEvent(NativeClientEventType type, std::optional<NativeIdentityChange> identity, std::optional<NativePersonState> person, std::optional<NativeFeatureFlagsResult> flags, std::optional<std::string> schemaJson, std::optional<NativeAnalyticsConsent> consent, std::optional<NativeDiagnostic> diagnostic, std::optional<NativeTransactionUpdate> transaction, std::optional<NativePurchaseIntent> purchaseIntent): type(type), identity(identity), person(person), flags(flags), schemaJson(schemaJson), consent(consent), diagnostic(diagnostic), transaction(transaction), purchaseIntent(purchaseIntent) {}
+    explicit NativeClientEvent(NativeClientEventType type, std::optional<NativeIdentityChange> identity, std::optional<NativePersonState> person, std::optional<NativeFeatureFlagsResult> flags, std::optional<std::string> schemaJson, std::optional<NativeAnalyticsConsent> consent, std::optional<NativeDiagnostic> diagnostic, std::optional<NativeTransactionUpdate> transaction, std::optional<NativePurchaseIntent> purchaseIntent, std::optional<double> subscriptionId, std::optional<NativeInstallAttribution> attribution, std::optional<NativeDeepLink> deepLink): type(type), identity(identity), person(person), flags(flags), schemaJson(schemaJson), consent(consent), diagnostic(diagnostic), transaction(transaction), purchaseIntent(purchaseIntent), subscriptionId(subscriptionId), attribution(attribution), deepLink(deepLink) {}
 
   public:
     friend bool operator==(const NativeClientEvent& lhs, const NativeClientEvent& rhs) = default;
@@ -99,7 +108,10 @@ namespace margelo::nitro {
         JSIConverter<std::optional<margelo::nitro::voidhash::NativeAnalyticsConsent>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "consent"))),
         JSIConverter<std::optional<margelo::nitro::voidhash::NativeDiagnostic>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "diagnostic"))),
         JSIConverter<std::optional<margelo::nitro::voidhash::NativeTransactionUpdate>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "transaction"))),
-        JSIConverter<std::optional<margelo::nitro::voidhash::NativePurchaseIntent>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "purchaseIntent")))
+        JSIConverter<std::optional<margelo::nitro::voidhash::NativePurchaseIntent>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "purchaseIntent"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "subscriptionId"))),
+        JSIConverter<std::optional<margelo::nitro::voidhash::NativeInstallAttribution>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "attribution"))),
+        JSIConverter<std::optional<margelo::nitro::voidhash::NativeDeepLink>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "deepLink")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::voidhash::NativeClientEvent& arg) {
@@ -113,6 +125,9 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "diagnostic"), JSIConverter<std::optional<margelo::nitro::voidhash::NativeDiagnostic>>::toJSI(runtime, arg.diagnostic));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "transaction"), JSIConverter<std::optional<margelo::nitro::voidhash::NativeTransactionUpdate>>::toJSI(runtime, arg.transaction));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "purchaseIntent"), JSIConverter<std::optional<margelo::nitro::voidhash::NativePurchaseIntent>>::toJSI(runtime, arg.purchaseIntent));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "subscriptionId"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.subscriptionId));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "attribution"), JSIConverter<std::optional<margelo::nitro::voidhash::NativeInstallAttribution>>::toJSI(runtime, arg.attribution));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "deepLink"), JSIConverter<std::optional<margelo::nitro::voidhash::NativeDeepLink>>::toJSI(runtime, arg.deepLink));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -132,6 +147,9 @@ namespace margelo::nitro {
       if (!JSIConverter<std::optional<margelo::nitro::voidhash::NativeDiagnostic>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "diagnostic")))) return false;
       if (!JSIConverter<std::optional<margelo::nitro::voidhash::NativeTransactionUpdate>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "transaction")))) return false;
       if (!JSIConverter<std::optional<margelo::nitro::voidhash::NativePurchaseIntent>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "purchaseIntent")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "subscriptionId")))) return false;
+      if (!JSIConverter<std::optional<margelo::nitro::voidhash::NativeInstallAttribution>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "attribution")))) return false;
+      if (!JSIConverter<std::optional<margelo::nitro::voidhash::NativeDeepLink>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "deepLink")))) return false;
       return true;
     }
   };

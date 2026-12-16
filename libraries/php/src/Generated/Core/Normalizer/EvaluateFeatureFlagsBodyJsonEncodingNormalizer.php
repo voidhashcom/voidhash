@@ -47,6 +47,9 @@ class EvaluateFeatureFlagsBodyJsonEncodingNormalizer implements DenormalizerInte
         elseif (\array_key_exists('flagKeys', $data) && $data['flagKeys'] === null) {
             $object->setFlagKeys(null);
         }
+        if (\array_key_exists('attribution', $data)) {
+            $object->setAttribution($this->denormalizer->denormalize($data['attribution'], \Voidhash\Generated\Core\Model\SdkAttributionInput::class, 'json', $context));
+        }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
@@ -58,6 +61,9 @@ class EvaluateFeatureFlagsBodyJsonEncodingNormalizer implements DenormalizerInte
                 $values[] = $value;
             }
             $dataArray['flagKeys'] = $values;
+        }
+        if ($data->isInitialized('attribution') && null !== $data->getAttribution()) {
+            $dataArray['attribution'] = $this->normalizer->normalize($data->getAttribution(), 'json', $context);
         }
         return $dataArray;
     }

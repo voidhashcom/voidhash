@@ -76,8 +76,11 @@ class AdsRevisionNormalizer implements DenormalizerInterface, NormalizerInterfac
         if (\array_key_exists('clicks', $data)) {
             $object->setClicks($data['clicks']);
         }
-        if (\array_key_exists('linkClicks', $data)) {
+        if (\array_key_exists('linkClicks', $data) && $data['linkClicks'] !== null) {
             $object->setLinkClicks($data['linkClicks']);
+        }
+        elseif (\array_key_exists('linkClicks', $data) && $data['linkClicks'] === null) {
+            $object->setLinkClicks(null);
         }
         if (\array_key_exists('results', $data)) {
             $values = [];

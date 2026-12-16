@@ -43,6 +43,12 @@ class RegisterDeviceBodyJsonEncoding
      */
     protected $environment;
     /**
+     * Installation UUID when ad attribution consent is granted. Unknown installs are ignored.
+     *
+     * @var string|null
+     */
+    protected $installId;
+    /**
      * The device-token id an earlier install of the app registered, which is removed now that it is replaced.
      *
      * @var string|null
@@ -156,6 +162,28 @@ class RegisterDeviceBodyJsonEncoding
     {
         $this->initialized['environment'] = true;
         $this->environment = $environment;
+        return $this;
+    }
+    /**
+     * Installation UUID when ad attribution consent is granted. Unknown installs are ignored.
+     *
+     * @return string|null
+     */
+    public function getInstallId(): ?string
+    {
+        return $this->installId;
+    }
+    /**
+     * Installation UUID when ad attribution consent is granted. Unknown installs are ignored.
+     *
+     * @param string|null $installId
+     *
+     * @return self
+     */
+    public function setInstallId(?string $installId): self
+    {
+        $this->initialized['installId'] = true;
+        $this->installId = $installId;
         return $this;
     }
     /**

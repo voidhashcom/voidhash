@@ -6,7 +6,7 @@ class AdAccountsQueryAvailable extends \Voidhash\Generated\Core\Runtime\Client\B
 {
     protected $projectId;
     /**
-     * Checks an access token with Meta and lists the ad accounts it can read, suggested ones first, marking those this project already connected. The token is used for these reads only and not stored; connect accounts with `POST /ads/accounts`. A token without `ads_read` lists no accounts. Fails with `invalid_request` (`ad_account_rejected`) when Meta rejects the token, with `param` set to `accessToken`. Safe to repeat. Needs `project:ads:manage`.
+     * Checks a Meta token or Apple Ads API credential and lists the ad accounts it can read, suggested ones first, marking those this project already connected. The token is used for these reads only and not stored; connect accounts with `POST /ads/accounts`. A token without `ads_read` lists no accounts. Fails with `invalid_request` (`ad_account_rejected`) when the platform rejects the token, with `param` set to `accessToken`. Safe to repeat. Needs `project:ads:manage`.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param \Voidhash\Generated\Core\Model\QueryAvailableAdAccountsBodyJsonEncoding $requestBody
      */

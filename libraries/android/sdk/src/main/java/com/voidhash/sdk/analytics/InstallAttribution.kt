@@ -1,8 +1,15 @@
 package com.voidhash.sdk.analytics
 
 import com.voidhash.sdk.cache.CacheManager
+import com.voidhash.sdk.api.optStringOrNull
+import com.voidhash.sdk.fields
 import com.voidhash.sdk.diagnostics.DiagnosticEmitter
 import com.voidhash.sdk.diagnostics.VoidhashDiagnosticKind
+import com.voidhash.sdk.network.formatIsoTimestamp
+import com.voidhash.sdk.platform.PlatformInfo
+import com.voidhash.sdk.storage.PersistenceWriter
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import org.json.JSONObject
 
 /**
@@ -19,18 +26,6 @@ private const val STATUS_PENDING = "pending"
 /** The referrers were read and the touch they carried is stored in the state, not delivered yet. */
 private const val STATUS_READ = "read"
 private const val STATUS_DONE = "done"
-
-/** How one attempt to read this install's referrers ended. */
-internal sealed interface InstallAttributionOutcome {
-    /** A definitive answer with a touch to record. */
-    data class Touch(val values: Map<String, String>) : InstallAttributionOutcome
-
-    /** A definitive answer: this install has no touch. */
-    data object NoTouch : InstallAttributionOutcome
-
-    /** No answer yet; a later launch asks again. */
-    data object TryLater : InstallAttributionOutcome
-}
 
 /**
  * The once-per-install read of the store referrers: what is asked, what the answer means, and the
@@ -67,99 +62,297 @@ internal class InstallAttribution(
     private val metaAppId: String?,
     private val metaProviders: MetaProviderLookup,
     private val playConnection: () -> PlayReferrerConnection,
-    private val now: () -> Long,
+    now: () -> Long,
     private val diagnostics: DiagnosticEmitter,
+    private val writer: PersistenceWriter? = null,
+    val installId: suspend () -> String,
+    val deviceFacts: suspend (PlatformInfo, Set<String>) -> JSONObject,
 ) {
-    /** Settles whether this install is ever read; on every launch, once the cache has warmed. */
+    private val launchedAt = now()
+
     @Synchronized
     fun prepare() {
         val state = readState()
-        when {
-            state == null -> when (hadIdentityBeforeThisLaunch()) {
-                true -> writeState(if (wasUpdated() == false) STATUS_PENDING else STATUS_DONE, attempts = 0)
-                false -> writeState(if (wasUpdated() == true) STATUS_DONE else STATUS_PENDING, attempts = 0)
-                null -> Unit
-            }
-            restoredFromAnotherInstall(state) -> writeState(STATUS_PENDING, attempts = 0)
+        if (state != null && !restoredFromAnotherInstall(state)) {
+            if (!state.has("openedAt")) save(state.put("openedAt", launchedAt))
+            return
         }
+        // The entire push registration, including any interrupted request, belongs to the old phone.
+        if (state != null) cacheManager.delete(PUSH_KEY)
+        val fresh = if (state != null) true else when (hadIdentityBeforeThisLaunch()) {
+            true -> wasUpdated() == false
+            false -> wasUpdated() != true
+            null -> return
+        }
+        save(JSONObject().put("openedAt", launchedAt).put("firstInstallTime", firstInstallTime)
+            .put("status", if (fresh) STATUS_PENDING else STATUS_DONE).put("attempts", 0))
     }
 
-    /**
-     * Claims this launch's attempt; `false` when the install needs none. The attempt counts from
-     * here, so one interrupted by the app being killed counts too.
-     */
-    @Synchronized
-    fun beginAttempt(): Boolean {
-        prepare()
-        val state = readState()
-        if (state == null) {
-            reportDeferred("The SDK's storage could not be read to tell a fresh install")
-            return false
-        }
-        if (state.optString("status") == STATUS_DONE) return false
+    private fun save(state: JSONObject) = cacheManager.set(INSTALL_ATTRIBUTION_CACHE_KEY, state)
+
+    /** Reads each source until it gives a definitive answer. A later launch keeps earlier answers. */
+    suspend fun sources(disabled: Set<String>): JSONObject? {
+        val state = readState() ?: return null
+        val opened = state.getLong("openedAt")
+        val sources = state.optJSONObject("sources") ?: JSONObject()
+        disabled.forEach { sources.remove(it) }
         val attempts = state.optInt("attempts")
         if (attempts >= INSTALL_ATTRIBUTION_MAX_ATTEMPTS) {
             diagnostics.emit(
                 VoidhashDiagnosticKind.TRANSPORT,
                 code = "INSTALL_ATTRIBUTION_ABANDONED",
                 operation = "attribution.install",
-                message = "Stopped asking the store for this install's referrer after $attempts launches without an answer",
+                message = "Stopped asking the store after $attempts launches without an answer",
             )
-            markDone()
-            return false
+            return sources
         }
-        writeState(STATUS_PENDING, attempts + 1)
-        return true
-    }
-
-    /**
-     * Asks Meta's apps, then Google Play: a touch from Meta is preferred over Play's. Without a touch
-     * the answer is definitive only when no Meta app failed: one that could not answer may still
-     * hold the touch on a later launch.
-     */
-    suspend fun read(): InstallAttributionOutcome {
-        val meta = metaAppId?.let { readMetaReferrers(metaProviders, it, now()) }
-        meta?.touch?.let { return InstallAttributionOutcome.Touch(it) }
-        val metaFailed = meta?.failed == true
-        return when (val answer = readPlayReferrer(playConnection())) {
-            is PlayReferrerAnswer.Found -> {
-                val touch = playReferrerTouch(answer.details, now())
-                if (touch == null) {
-                    noTouchFromPlay(metaFailed)
-                } else {
-                    if (metaFailed) {
-                        diagnostics.emit(
-                            VoidhashDiagnosticKind.TRANSPORT,
-                            code = "INSTALL_ATTRIBUTION_ABANDONED",
-                            operation = "attribution.install",
-                            message = "A Meta app could not answer; the touch from Google Play is recorded, and Meta's apps are not asked again",
-                        )
-                    }
-                    InstallAttributionOutcome.Touch(touch)
-                }
+        state.put("attempts", attempts + 1).put("sources", sources)
+        val context = currentCoroutineContext()
+        fun checkpoint() = synchronized(this) {
+            context.ensureActive()
+            save(state)
+        }
+        checkpoint()
+        var deferred: String? = null
+        if (TOUCH_SOURCE_META !in disabled && !sources.has(TOUCH_SOURCE_META)) {
+            val meta = metaAppId?.let { readMetaReferrers(metaProviders, it) }
+            if (meta?.failed == true && meta.touch == null) {
+                deferred = "A Meta app could not answer"
+            } else {
+                sources.put(TOUCH_SOURCE_META, sourceAnswer(meta?.touch, meta?.supported == true))
+                checkpoint()
             }
-            is PlayReferrerAnswer.Refused -> {
-                if (!metaFailed) {
-                    diagnostics.emit(
+        }
+        context.ensureActive()
+        if (TOUCH_SOURCE_PLAY !in disabled && !sources.has(TOUCH_SOURCE_PLAY)) {
+            when (val answer = readPlayReferrer(playConnection())) {
+                is PlayReferrerAnswer.Found -> sources.put(TOUCH_SOURCE_PLAY, answer.details.answer(opened))
+                is PlayReferrerAnswer.Refused -> {
+                    sources.put(TOUCH_SOURCE_PLAY, sourceAnswer(null, false))
+                    if (deferred == null) diagnostics.emit(
                         VoidhashDiagnosticKind.TRANSPORT,
                         code = "INSTALL_ATTRIBUTION_ABANDONED",
                         operation = "attribution.install",
-                        message = "Google Play will not provide this install's referrer: it answered ${answer.responseCode}",
+                        message = "Google Play will not provide this install's referrer: ${answer.responseCode}",
                     )
                 }
-                noTouchFromPlay(metaFailed)
+                is PlayReferrerAnswer.Unavailable -> deferred = answer.reason
             }
-            is PlayReferrerAnswer.Unavailable -> {
-                reportDeferred(answer.reason)
-                InstallAttributionOutcome.TryLater
+            checkpoint()
+        }
+        if (deferred != null) {
+            reportDeferred(deferred)
+            return null
+        }
+        return sources
+    }
+
+    fun needsSources() = readState()?.optString("status") == STATUS_PENDING
+
+    /** Store the install and its winning touch together, before either can leave the device. */
+    suspend fun stage(
+        platform: PlatformInfo,
+        sdkVersion: String,
+        facts: JSONObject,
+        sources: JSONObject?,
+        analytics: AnalyticsClient,
+        deferred: JSONObject?,
+    ) {
+        val snapshot = readState() ?: return
+        val opened = snapshot.getLong("openedAt")
+        val ids = facts.optJSONObject("ad_identifiers") ?: JSONObject()
+        val version = platform.appVersion.orEmpty()
+        if (sources == null && snapshot.optString("version") == version &&
+            snapshot.optJSONObject("identifiers")?.fields() == ids.fields()) return
+        val install = facts.put("install_id", installId()).put("platform", "android")
+            .put("opened_at", formatIsoTimestamp(opened))
+            .put("app_version", version).put("os_version", platform.systemVersion.orEmpty())
+            .put("sdk_version", sdkVersion).put("sources", sources).put("ad_identifiers", ids)
+        val context = currentCoroutineContext()
+        synchronized(this) {
+            context.ensureActive()
+            val state = readState() ?: return
+            if (sources != null) {
+                val result = creditInstall(sources, opened)
+                state.put("result", result)
+                result.optStringOrNull("source")?.let { source ->
+                    val touch = creditedTouch(source, sources.getJSONObject(source))
+                    val event = analytics.touchEvent(touchEventProperties(touch)) ?: return
+                    state.put("touch", event.toRecord() ?: return)
+                }
+                state.remove("sources")
+                state.put("deferred", deferred)
             }
+            val name = if (sources == null) APP_INSTALL_UPDATE else APP_INSTALL
+            val event = analytics.touchEvent(mapOf("\$process_person_profile" to true, "\$install" to install), name)
+                ?: return
+            state.put("install", event.toRecord() ?: return)
+            state.put("status", STATUS_READ).put("version", version).put("identifiers", ids)
+            save(state)
         }
     }
 
-    private fun noTouchFromPlay(metaFailed: Boolean): InstallAttributionOutcome {
-        if (!metaFailed) return InstallAttributionOutcome.NoTouch
-        reportDeferred("A Meta app could not answer")
-        return InstallAttributionOutcome.TryLater
+    suspend fun awaitStored() { writer?.drain() }
+
+    /** Recheck identifier access and disabled sources without changing the queued event's UUID. */
+    @Synchronized
+    fun refreshPending(disabled: Set<String>, facts: JSONObject) {
+        val state = readState() ?: return
+        if (state.optString("status") != STATUS_READ) return
+        val event = AnalyticsEvent.fromRecord(state.optString("install"))
+        val install = event?.properties?.get("\$install") as? JSONObject
+        val ids = facts.optJSONObject("ad_identifiers") ?: JSONObject()
+        if (disabled.isEmpty() && state.optJSONObject("identifiers")?.fields() == ids.fields()) return
+        if (install != null) {
+            install.put("ad_identifiers", ids)
+            state.put("identifiers", ids)
+        }
+        val sources = install?.optJSONObject("sources")
+        if (sources != null && disabled.isNotEmpty()) {
+            for (name in disabled) sources.remove(name)
+            if (TOUCH_SOURCE_PLAY in disabled || DEFERRED_LINK in disabled) {
+                sources.remove(DEFERRED_LINK)
+                state.remove("deferred")
+            }
+            state.put("result", creditInstall(sources, state.getLong("openedAt")))
+        }
+        if (install != null) state.put("install", event.toRecord())
+        val touch = AnalyticsEvent.fromRecord(state.optString("touch"))
+        val latest = touch?.properties?.get("\$set") as? JSONObject
+        val source = latest?.optStringOrNull("\$latest_touch_source")
+        if (source in disabled || source == DEFERRED_LINK && TOUCH_SOURCE_PLAY in disabled) {
+            val winner = state.optJSONObject("result")?.optStringOrNull("source")
+            if (sources != null && winner != null && touch != null) {
+                val values = creditedTouch(winner, sources.getJSONObject(winner))
+                state.put("touch", touch.copy(properties = touch.properties + touchEventProperties(values)).toRecord())
+            } else {
+                state.remove("touch")
+            }
+        }
+        if (!state.has("touch") && !state.has("install")) state.put("status", STATUS_DONE)
+        save(state)
+    }
+
+    /** Old releases may have only a touch in the read state. Never ask the store again for it. */
+    fun undelivered(revoking: Boolean): AnalyticsEvent? {
+        val state = readState() ?: return null
+        if (revoking) return AnalyticsEvent.fromRecord(state.optString("revocation"))
+        return AnalyticsEvent.fromRecord(state.optString("touch")) ?: AnalyticsEvent.fromRecord(state.optString("install"))
+    }
+
+    @Synchronized
+    fun settle(event: AnalyticsEvent, revoking: Boolean) {
+        val state = readState() ?: return
+        val key = when {
+            revoking -> "revocation"
+            event.name == TOUCH_EVENT -> "touch"
+            else -> "install"
+        }
+        if (AnalyticsEvent.fromRecord(state.optString(key))?.uuid != event.uuid) return
+        state.remove(key)
+        // An install withdrawn before its answer came is still to be reported after a later grant.
+        if (revoking) state.put("revoked", true)
+        else if (!state.has("touch") && !state.has("install")) state.put("status", STATUS_DONE)
+        save(state)
+    }
+
+    /**
+     * Stores who the install is first sent as, before the request: Voidhash may hold it even if no
+     * answer comes. Only a withdrawal naming them finds it, whoever uses the app by then.
+     */
+    @Synchronized
+    fun markSending(event: AnalyticsEvent) {
+        val state = readState() ?: return
+        if (state.has("sentAs") || !event.properties.containsKey("\$install")) return
+        save(state.put("sentAs", event.distinctId))
+    }
+
+    /** Only an install that was sent can have identifiers to remove on the server. */
+    suspend fun stageRevocation(analytics: AnalyticsClient): Boolean {
+        val state = readState() ?: return false
+        val owner = state.optStringOrNull("sentAs") ?: return false
+        if (state.optBoolean("revoked")) return false
+        if (state.has("revocation")) return true
+        val id = installId()
+        val context = currentCoroutineContext()
+        synchronized(this) {
+            context.ensureActive()
+            val event = analytics.revocation(id, owner)
+            save(state.put("revocation", event.toRecord() ?: return false))
+        }
+        return true
+    }
+
+    /** Clearing the stored identifier snapshot on withdrawal forces a full update on grant. */
+    @Synchronized
+    fun cancelRevocation() {
+        if (!cacheManager.isWarm) return
+        val state = readState() ?: return
+        if (!state.has("revocation") && !state.has("revoked")) return
+        state.remove("revocation")
+        state.remove("revoked")
+        save(state)
+    }
+
+    @Synchronized
+    fun storeServerAnswer(answer: JSONObject, owner: String) {
+        val state = readState() ?: return
+        save(state.put("result", answer).put("resultOwner", owner))
+    }
+
+    /** Whether the stored credit is the server's answer for [person], not only this device's own. */
+    @Synchronized
+    fun isServerAnswerFor(person: String): Boolean = readState()?.optStringOrNull("resultOwner") == person
+
+    /** Local credit belongs to the installation. Only the server's answer belongs to a person. */
+    @Synchronized
+    fun discardOtherAnswer(person: String): Boolean {
+        val state = readState() ?: return false
+        val owner = state.optStringOrNull("resultOwner") ?: return false
+        if (owner == person) return false
+        state.remove("resultOwner")
+        state.remove("result")
+        save(state)
+        return true
+    }
+
+    @Synchronized
+    fun markDeferredRecorded() {
+        val state = readState() ?: return
+        state.optJSONObject("deferred")?.put("recorded", true)
+        save(state)
+    }
+
+    @Synchronized
+    fun consumeDeferred() {
+        val state = readState() ?: return
+        if (state.remove("deferred") != null) save(state)
+    }
+
+    /** Keep the independent attribution grant, but permanently drop analytics attached to queued writes. */
+    @Synchronized
+    fun discardAnalytics() {
+        if (!cacheManager.isWarm) return
+        val state = readState() ?: return
+        if (state.optString("status") != STATUS_READ) return
+        for (key in listOf("touch", "install")) {
+            val event = AnalyticsEvent.fromRecord(state.optString(key)) ?: continue
+            state.put(key, event.withoutAnalytics().toRecord())
+        }
+        save(state)
+    }
+
+    @Synchronized
+    fun discardTouch() {
+        if (!cacheManager.isWarm) return
+        val state = readState() ?: return
+        if (restoredFromAnotherInstall(state)) return
+        val update = AnalyticsEvent.fromRecord(state.optString("install"))?.name == APP_INSTALL_UPDATE
+        if (state.optString("status") == STATUS_READ) state.put("status", if (update) STATUS_DONE else STATUS_PENDING)
+        val sensitive = listOf("touch", "sources", "install", "result", "resultOwner", "identifiers", "deferred")
+        if (sensitive.none(state::has)) return
+        for (key in sensitive) state.remove(key)
+        save(state)
     }
 
     /** Reports that the install stays pending, and why. */
@@ -173,33 +366,7 @@ internal class InstallAttribution(
         )
     }
 
-    /** The touch read on this launch or an earlier one that Voidhash does not have yet. */
-    @Synchronized
-    fun undeliveredTouch(): AnalyticsEvent? =
-        readState()?.takeIf { it.optString("status") == STATUS_READ }
-            ?.let { AnalyticsEvent.fromRecord(it.optString("touch")) }
-
-    /** Keeps [touch] until it is delivered, so the referrers are not read again for it. */
-    @Synchronized
-    fun storeTouch(touch: AnalyticsEvent) {
-        val record = touch.toRecord() ?: return
-        writeState(STATUS_READ, attempts = readState()?.optInt("attempts") ?: 0, touch = record)
-    }
-
-    /** Deletes a touch not delivered yet. The install is read again should consent be granted again. */
-    @Synchronized
-    fun discardTouch() {
-        val state = readState() ?: return
-        if (state.optString("status") == STATUS_READ) writeState(STATUS_PENDING, state.optInt("attempts"))
-    }
-
-    /** The install is settled for good. Call once Voidhash has its touch, if any. */
-    @Synchronized
-    fun markDone() {
-        writeState(STATUS_DONE, attempts = readState()?.optInt("attempts") ?: 0)
-    }
-
-    private fun readState(): JSONObject? = cacheManager.getObject(INSTALL_ATTRIBUTION_CACHE_KEY)?.value
+    fun readState(): JSONObject? = cacheManager.getObject(INSTALL_ATTRIBUTION_CACHE_KEY)?.value
 
     private fun restoredFromAnotherInstall(state: JSONObject): Boolean =
         firstInstallTime != null && state.has("firstInstallTime") && state.optLong("firstInstallTime") != firstInstallTime
@@ -207,11 +374,4 @@ internal class InstallAttribution(
     /** Whether the app was updated since it was installed, `null` when Android does not tell. */
     private fun wasUpdated(): Boolean? =
         if (firstInstallTime == null || lastUpdateTime == null) null else lastUpdateTime > firstInstallTime
-
-    private fun writeState(status: String, attempts: Int, touch: String? = null) {
-        val state = JSONObject().put("status", status).put("attempts", attempts)
-        firstInstallTime?.let { state.put("firstInstallTime", it) }
-        touch?.let { state.put("touch", it) }
-        cacheManager.set(INSTALL_ATTRIBUTION_CACHE_KEY, state)
-    }
 }

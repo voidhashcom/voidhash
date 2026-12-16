@@ -9,7 +9,7 @@ Flags:
   -h, --help   Show help for this command
       --json   Print the API objects as JSON, for scripts
   -q, --quiet  Print only ids, one per line
-      --section <overview|revenue|subscribers|trials|churn|audience|paywalls|acquisition|web|app|locations|push|health>
+      --section <overview|revenue|ad-revenue|subscribers|trials|churn|audience|paywalls|acquisition|web|app|locations|push|health>
                Only the charts of one built-in dashboard, or overview
 
 Global flags:

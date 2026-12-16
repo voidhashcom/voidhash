@@ -43,7 +43,9 @@ enum class PersonWriteKind {
 }
 
 /** The person trait that holds the agreement to sharing with ad platforms. */
+internal const val PERSONALIZATION_TRAIT = "\$ad_personalization"
 internal const val AD_DATA_SHARING_TRAIT = "\$ad_data_sharing"
+internal val AD_AGREEMENTS = setOf(AD_DATA_SHARING_TRAIT, PERSONALIZATION_TRAIT)
 
 /** How long a revocation is asked again for a person Voidhash does not have. */
 internal const val REVOCATION_LIFETIME_MS = 48 * 60 * 60 * 1000L
@@ -98,7 +100,7 @@ data class PersonWrite(
         get() = when (kind) {
             PersonWriteKind.IDENTIFY -> "IDENTIFY:${distinctId.length}:$distinctId:$target"
             PersonWriteKind.TRAITS -> "TRAITS:$distinctId"
-            PersonWriteKind.AD_DATA_SHARING_REVOCATION -> "AD_DATA_SHARING_REVOCATION:$distinctId"
+            PersonWriteKind.AD_DATA_SHARING_REVOCATION -> "AD_DATA_SHARING_REVOCATION:${traits.keys.singleOrNull()}:$distinctId"
         }
 
     @VoidhashHostApi
@@ -353,14 +355,14 @@ class PersonWriteOutbox(
      *
      * An agreement still queued for the person goes: sent after the revocation, it would undo it.
      */
-    internal suspend fun enqueueAdDataSharingRevocation(distinctId: String) {
+    internal suspend fun enqueueAdDataSharingRevocation(distinctId: String, trait: String = AD_DATA_SHARING_TRAIT) {
         restored.await()
         val queued = synchronized(records) {
             val iterator = records.listIterator()
             while (iterator.hasNext()) {
                 val write = iterator.next()
                 if (write.kind != PersonWriteKind.TRAITS || write.distinctId != distinctId) continue
-                val traits = write.traits - AD_DATA_SHARING_TRAIT
+                val traits = write.traits - trait
                 when {
                     traits.size == write.traits.size -> Unit
                     traits.isEmpty() && write.email == null && write.name == null -> iterator.remove()
@@ -371,7 +373,7 @@ class PersonWriteOutbox(
             val revocation = PersonWrite(
                 kind = PersonWriteKind.AD_DATA_SHARING_REVOCATION,
                 distinctId = distinctId,
-                traits = mapOf(AD_DATA_SHARING_TRAIT to false),
+                traits = mapOf(trait to false),
                 availableAt = now,
                 revision = ++lastRevision,
                 queuedAt = now,
@@ -386,10 +388,10 @@ class PersonWriteOutbox(
      * take the new agreement back. Waits for a drain in flight, which may be sending it, so the
      * agreement lands after it.
      */
-    internal suspend fun cancelAdDataSharingRevocation(distinctId: String) {
+    internal suspend fun cancelAdDataSharingRevocation(distinctId: String, trait: String = AD_DATA_SHARING_TRAIT) {
         restored.await()
         fun isRevocation(write: PersonWrite) =
-            write.kind == PersonWriteKind.AD_DATA_SHARING_REVOCATION && write.distinctId == distinctId
+            write.kind == PersonWriteKind.AD_DATA_SHARING_REVOCATION && write.distinctId == distinctId && trait in write.traits
         if (synchronized(records) { records.none(::isRevocation) }) return
         drainMutex.withLock {
             if (synchronized(records) { records.removeAll(::isRevocation) }) persist()
@@ -520,8 +522,8 @@ class PersonWriteOutbox(
             val iterator = records.listIterator()
             while (iterator.hasNext()) {
                 val write = iterator.next()
-                if (write.kind != PersonWriteKind.TRAITS || AD_DATA_SHARING_TRAIT !in write.traits) continue
-                val traits = write.traits - AD_DATA_SHARING_TRAIT
+                if (write.kind != PersonWriteKind.TRAITS || AD_AGREEMENTS.none { it in write.traits }) continue
+                val traits = write.traits - AD_AGREEMENTS
                 if (traits.isEmpty() && write.email == null && write.name == null) {
                     iterator.remove()
                 } else {

@@ -145,6 +145,37 @@ extension HybridVoidhashNativeClient {
             message: diagnostic.message)
     }
 
+    static func attribution(_ answer: InstallAttribution) -> NativeInstallAttribution {
+        NativeInstallAttribution(
+            status: NativeAttributionStatus(fromString: answer.status.rawValue) ?? .unavailable,
+            reason: answer.reason, source: answer.source, adNetwork: answer.adNetwork,
+            campaignId: answer.campaignId, campaignName: answer.campaignName,
+            adsetId: answer.adsetId, adsetName: answer.adsetName, adId: answer.adId,
+            adName: answer.adName, kind: answer.kind, touchedAt: answer.touchedAt,
+            isReinstall: answer.isReinstall, deepLinkPath: answer.deepLinkPath,
+            dataJson: VoidhashNativeClientCore.json(answer.data) ?? "{}")
+    }
+
+    static func deepLink(_ link: DeepLink) -> NativeDeepLink {
+        NativeDeepLink(
+            url: link.url.absoluteString, path: link.path, params: link.params,
+            isDeferred: link.isDeferred, linkId: link.linkId,
+            dataJson: VoidhashNativeClientCore.json(link.data) ?? "{}",
+            campaign: link.campaign.map {
+                NativeDeepLinkCampaign(
+                    adNetwork: $0.adNetwork, campaignId: $0.campaignId,
+                    adsetId: $0.adsetId, adId: $0.adId)
+            })
+    }
+
+    static func adRevenue(_ value: NativeAdRevenue) -> AdRevenue {
+        AdRevenue(
+            adNetwork: value.adNetwork, revenueMicros: Int64(exactly: value.revenueMicros) ?? -1,
+            currency: value.currency, mediation: value.mediation, adUnitId: value.adUnitId,
+            placement: value.placement, format: value.format, impressionId: value.impressionId,
+            precision: value.precision.flatMap(AdRevenue.Precision.init(rawValue:)) ?? .unknown)
+    }
+
     static func event(_ event: NativeClientCoreEvent) -> NativeClientEvent {
         var identity: NativeIdentityChange?
         var person: NativePersonState?
@@ -154,8 +185,19 @@ extension HybridVoidhashNativeClient {
         var diagnostic: NativeDiagnostic?
         var transaction: NativeTransactionUpdate?
         var purchaseIntent: NativePurchaseIntent?
+        var subscriptionId: Double?
+        var attribution: NativeInstallAttribution?
+        var deepLink: NativeDeepLink?
         let type: NativeClientEventType
         switch event {
+        case .attribution(let id, let answer):
+            type = .attribution
+            subscriptionId = id
+            attribution = Self.attribution(answer)
+        case .deepLink(let id, let link):
+            type = .deeplink
+            subscriptionId = id
+            deepLink = Self.deepLink(link)
         case .identity(let change):
             type = .identity
             identity = Self.identity(change)
@@ -186,6 +228,7 @@ extension HybridVoidhashNativeClient {
         return NativeClientEvent(
             type: type, identity: identity, person: person, flags: flags, schemaJson: schemaJson,
             consent: consent, diagnostic: diagnostic, transaction: transaction,
-            purchaseIntent: purchaseIntent)
+            purchaseIntent: purchaseIntent, subscriptionId: subscriptionId, attribution: attribution,
+            deepLink: deepLink)
     }
 }

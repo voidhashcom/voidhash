@@ -1,0 +1,24 @@
+Manage short links to your app and its store listings.
+
+Usage:
+  voidhash ads link <command> [flags]
+
+Commands:
+  list       List active and archived attribution links.
+  qr-code    Print the link's QR code as SVG.
+  view       Show a link's destinations, campaign and clicks.
+  create     Create a short link with a permanent code.
+  edit       Edit an existing link. Supplied maps replace all entries.
+  archive    Stop serving a link and reserve its code.
+  unarchive  Resume serving a link at its original URL.
+
+Flags:
+  -h, --help  Show help for this command
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Run 'voidhash ads link <command> --help' for more about a command.

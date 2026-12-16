@@ -11,6 +11,7 @@ import * as R from "effect/Record";
 import * as Result from "effect/Result";
 import type { CaptureAcceptedResponse } from "@voidhash/generated-clients/event-capture";
 
+import { mapSequential } from "../sequential";
 import type {
   AnalyticsConsent,
   AnalyticsFlushResult,
@@ -28,7 +29,6 @@ import { CircuitBreaker } from "../networking/circuit-breaker";
 import { HttpTransport } from "../networking/http";
 import {
   QUEUE_BACKOFF_CAP_MS,
-  REQUEST_TIMEOUT_MS,
   backoffMs,
   breakerKey,
   countsTowardsBreaker,
@@ -40,7 +40,8 @@ import { SingleFlight } from "../networking/single-flight";
 import { PlatformProvider } from "../platform/platform-provider";
 import { SdkConfiguration } from "../sdk-configuration";
 import {
-  AD_DATA_SHARING_REVOCATIONS_KEY,
+  PERSISTED_CONSENT_KEYS,
+  AD_ATTRIBUTION_CONSENT_KEY,
   ANALYTICS_CONSENT_HEADER,
   ANALYTICS_CONSENT_IMPLIED_KEY,
   ANALYTICS_CONSENT_KEY,
@@ -49,13 +50,15 @@ import {
 } from "./analytics-consent";
 import { GROUP_IDENTIFY_EVENT } from "../identity/identity-manager";
 import { isJsonObject } from "../json";
+import { createAnalyticsEvent, isPlainObject, normalizeAnalyticsRecord } from "./analytics-context";
 import {
-  createAnalyticsEvent,
-  createEventId,
-  isPlainObject,
-  normalizeAnalyticsRecord,
-} from "./analytics-context";
-import { touchStateKey, writeTouchState } from "./attribution";
+  AD_FIELDS,
+  FB_TRAITS_KEY,
+  LATEST_TOUCH_KEY,
+  readRecordedTouches,
+  touchStateKey,
+  writeTouchState,
+} from "./attribution";
 import { heldLockNames, holdQueueOwnerLock, isQueueOwnerAlive, withQueueLock } from "./queue-lock";
 import type { AnalyticsRequestEvent, QueuedAnalyticsEvent } from "./contracts";
 
@@ -102,15 +105,10 @@ export const STORAGE_RETRY_INTERVAL_MS = 60_000;
 // Browsers cap `keepalive` request bodies at 64 KB; anything above is rejected
 // outright, so the pagehide flush sends at most that much and leaves the rest.
 const KEEPALIVE_MAX_BATCH_BYTES = 64 * 1024;
-const ANALYTICS_SEND_FAILURE: { readonly _tag: "AnalyticsSendFailure" } = {
-  _tag: "AnalyticsSendFailure",
-};
-const KEEPALIVE_SEND_FAILURE: { readonly _tag: "KeepaliveSendFailure" } = {
-  _tag: "KeepaliveSendFailure",
-};
 const NOTHING_FLUSHED: AnalyticsFlushStatus = { flushed: 0, pending: 0 };
 // Shared by every tab, and under the analytics prefix so revoking consent
 // clears it with the queue.
+export const EVENT_PROPERTIES_KEY = "analytics:event-properties";
 const SESSION_KEY = "analytics:session";
 /**
  * Inactivity window after which the next event starts a new session, the same
@@ -128,6 +126,7 @@ export const MAX_BUFFERED_EVENTS = 100;
 
 /** What `enqueue` takes besides an event's name and properties. */
 interface EnqueueOptions {
+  readonly attributionOnly?: boolean;
   /** The page the event is about, when the visitor has moved on from it. */
   readonly context?: VoidhashEventContext;
   readonly eventId?: string;
@@ -175,44 +174,11 @@ const buildIdSet = (events: ReadonlyArray<QueuedAnalyticsEvent>): ReadonlySet<st
 /** An event as it is sent once the page it left is really gone. */
 const withoutProvisional = ({ provisional: _provisional, ...event }: QueuedAnalyticsEvent) => event;
 
-const optionalNumber = (value: unknown) => {
-  if (P.isNumber(value)) {
-    return value;
-  }
-  return undefined;
-};
-
 const isCaptureAcceptedResponse = (value: unknown): value is CaptureAcceptedResponse => {
   if (!isJsonObject(value)) {
     return false;
   }
   return P.isNumber(value.accepted) && P.isNumber(value.rejected);
-};
-
-/** The error code ingest means by a status, when its body does not say. */
-const ERROR_CODE_BY_STATUS: Readonly<Record<number, string>> = {
-  400: "invalid_request",
-  401: "unauthorized",
-  413: "payload_too_large",
-  429: "rate_limited",
-  500: "internal_error",
-  503: "dependency_unavailable",
-};
-
-const extractCaptureError = (input: {
-  data?: unknown;
-  status: number;
-}): Option.Option<{ code: string; retry_after_ms?: number }> => {
-  if (isJsonObject(input.data) && P.isString(input.data.code)) {
-    return Option.some({
-      code: input.data.code,
-      retry_after_ms: optionalNumber(input.data.retry_after_ms),
-    });
-  }
-
-  return Option.map(Option.fromUndefinedOr(ERROR_CODE_BY_STATUS[input.status]), (code) => ({
-    code,
-  }));
 };
 
 export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsService() {
@@ -229,6 +195,7 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
   const cacheAdapter = yield* CacheAdapter;
   const singleFlight = yield* SingleFlight;
 
+  const mayFlush = () => consent.current() === "granted" || consent.attribution() === "granted";
   const ingestBreakerKey = breakerKey("ingest", config.analytics.baseUrl);
   const isAppSource = config.analyticsConsentSource === "app";
   const tabId = platform.randomId();
@@ -299,10 +266,7 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
       const cached = yield* cacheManager.get<QueuedAnalyticsEvent[]>(segmentKey, {
         refresh: true,
       });
-      const stored = Option.match(cached, {
-        onNone: (): ReadonlyArray<QueuedAnalyticsEvent> => [],
-        onSome: (hit) => hit.value,
-      });
+      const stored = Option.getOrUndefined(cached)?.value ?? [];
       storedIds = buildIdSet(stored);
       // Held in memory past the budget, so older than what storage kept. A
       // provisional `$pageleave` found here closed a page view that ended when
@@ -341,10 +305,8 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
         : (yield* cacheManager.getCacheKeys())
             .filter((key) => key.startsWith(QUEUE_OWNER_PREFIX) && key !== ownerKey)
             .map((key) => key.slice(QUEUE_OWNER_PREFIX.length));
-      const stored = yield* Effect.forEach(
-        otherTabs,
-        (tab) => cacheManager.storedLength(`${QUEUE_SEGMENT_PREFIX}${tab}`),
-        { concurrency: 1 },
+      const stored = yield* mapSequential(otherTabs, (tab) =>
+        cacheManager.storedLength(`${QUEUE_SEGMENT_PREFIX}${tab}`),
       );
       return {
         ids: new Set(otherTabs),
@@ -422,14 +384,11 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
       const keys = (yield* cacheManager.getCacheKeys()).filter(
         (key) => key !== segmentKey && isQueueSegment(key) && !adoptedSegments.has(key),
       );
-      const measured = yield* Effect.forEach(
-        keys,
-        (key) =>
-          Effect.map(cacheManager.storedLength(key), (length) => ({
-            isLive: otherLiveTabIds.has(key.slice(QUEUE_SEGMENT_PREFIX.length)),
-            length,
-          })),
-        { concurrency: 1 },
+      const measured = yield* mapSequential(keys, (key) =>
+        Effect.map(cacheManager.storedLength(key), (length) => ({
+          isLive: otherLiveTabIds.has(key.slice(QUEUE_SEGMENT_PREFIX.length)),
+          length,
+        })),
       );
       return Arr.reduce(measured, { leftBehind: 0, live: 0 }, (total, segment) =>
         segment.isLive
@@ -500,7 +459,7 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
       // Without consent nothing reaches storage, even from work that was
       // already running when consent was revoked. A queue not loaded since it
       // was held is what storage already holds.
-      if (consent.current() !== "granted" || !isLoaded) return;
+      if (!mayFlush() || !isLoaded) return;
       const now = yield* Clock.currentTimeMillis;
       if (!isBackedUp()) {
         isOverStorageBudget = false;
@@ -587,10 +546,7 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
       if (!(yield* isOrphanSegment(key))) return false;
 
       const segment = yield* cacheManager.get<QueuedAnalyticsEvent[]>(key, { refresh: true });
-      const left = Option.match(segment, {
-        onNone: (): ReadonlyArray<QueuedAnalyticsEvent> => [],
-        onSome: (hit) => hit.value,
-      });
+      const left = Option.getOrUndefined(segment)?.value ?? [];
       // The page that sent these with `keepalive` is gone, so nobody will see
       // whether they arrived. Browsers deliver such requests after the page
       // closes, so they count as delivered rather than being sent twice.
@@ -630,21 +586,17 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
       if (Arr.isReadonlyArrayEmpty(candidates)) return;
 
       yield* countLiveTabs();
-      const adopted = yield* Effect.filter(candidates, adoptSegment, { concurrency: 1 });
+      const taken = yield* mapSequential(candidates, adoptSegment);
+      const adopted = candidates.filter((_, index) => taken[index]);
       if (Arr.isReadonlyArrayEmpty(adopted)) return;
       yield* enforceQueueCap();
-      const removeAdopted = Effect.forEach(
-        adopted,
-        (key) =>
-          Effect.andThen(
-            cacheManager.delete(key),
-            key === SHARED_QUEUE_KEY
-              ? Effect.void
-              : cacheManager.delete(
-                  `${QUEUE_OWNER_PREFIX}${key.slice(QUEUE_SEGMENT_PREFIX.length)}`,
-                ),
-          ),
-        { concurrency: 1, discard: true },
+      const removeAdopted = mapSequential(adopted, (key) =>
+        Effect.andThen(
+          cacheManager.delete(key),
+          key === SHARED_QUEUE_KEY
+            ? Effect.void
+            : cacheManager.delete(`${QUEUE_OWNER_PREFIX}${key.slice(QUEUE_SEGMENT_PREFIX.length)}`),
+        ),
       );
       // Their events are this tab's now: stored here first, while the
       // segments still hold them, and the segments go after. When storage
@@ -740,48 +692,35 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
   // leaves out rather than sending them a second time.
   const sending = new Set<string>();
 
-  const peekBatch = (input: {
-    maxBatchBytes: number;
-    maxBatchSize: number;
-    now: number;
-    leaveOutSending?: boolean;
-  }) => {
-    const dueEvents = events.filter(
-      (event) => isDue(event, input.now) && !(input.leaveOutSending && sending.has(event.id)),
-    );
-    if (Arr.isReadonlyArrayEmpty(dueEvents)) return [];
-
-    const firstDistinctId = dueEvents[0]?.payload.distinct_id;
-    const initial: {
-      readonly selected: ReadonlyArray<QueuedAnalyticsEvent>;
-      readonly stopped: boolean;
-      readonly totalBytes: number;
-    } = { selected: [], stopped: false, totalBytes: 0 };
-    const result = Arr.reduce(dueEvents, initial, (state, event) => {
-      if (state.stopped || event.payload.distinct_id !== firstDistinctId) {
-        return { ...state, stopped: true };
-      }
-      const nextBytes = estimateEventBytes(event);
+  // Stop at the first other identity or consent mode. A batch has one set of headers.
+  const peekBatch = (now: number, keepalive = false) => {
+    const selected: QueuedAnalyticsEvent[] = [];
+    let bytes = 0;
+    events.some((event) => {
       if (
-        Arr.isReadonlyArrayNonEmpty(state.selected) &&
-        state.totalBytes + nextBytes > input.maxBatchBytes
-      ) {
-        return { ...state, stopped: true };
-      }
-      const selected = [...state.selected, event];
-      return {
-        selected,
-        stopped: selected.length >= input.maxBatchSize,
-        totalBytes: state.totalBytes + nextBytes,
-      };
+        (event.attributionOnly ? consent.attribution() : consent.current()) !== "granted" ||
+        !isDue(event, now) ||
+        (keepalive && sending.has(event.id))
+      )
+        return false;
+      const first = selected[0];
+      bytes += estimateEventBytes(event);
+      if (
+        first &&
+        (first.attributionOnly !== event.attributionOnly ||
+          first.payload.distinct_id !== event.payload.distinct_id ||
+          bytes > config.analytics.maxBatchBytes)
+      )
+        return true;
+      return selected.push(event) >= batchSize;
     });
-
-    return result.selected;
+    return selected;
   };
 
   const buildBatchRequest = (
     batchEvents: ReadonlyArray<AnalyticsRequestEvent>,
-    options?: { readonly keepalive?: boolean },
+    attributionOnly?: boolean,
+    keepalive?: boolean,
   ) =>
     Effect.map(Clock.currentTimeMillis, (sentAt) => {
       // A batch built just before consent was revoked tells ingest to reject it.
@@ -801,36 +740,26 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
         // a round trip the `keepalive` send of a closing page can least afford.
         headers: {
           "content-type": "text/plain;charset=UTF-8",
-          ...(current === "granted" ? {} : { [ANALYTICS_CONSENT_HEADER]: current }),
+          ...(attributionOnly
+            ? {
+                [ANALYTICS_CONSENT_HEADER]: current === "pending" ? "pending" : "denied",
+                "x-ad-attribution-consent": consent.attribution(),
+              }
+            : current === "granted"
+              ? {}
+              : { [ANALYTICS_CONSENT_HEADER]: current }),
         },
-        keepalive: options?.keepalive,
+        keepalive,
         method: "POST" as const,
         path: "/i/v1/batch",
       };
     });
 
-  const sendBatchViaClient = (batchEvents: ReadonlyArray<AnalyticsRequestEvent>) =>
-    Effect.gen(function* sendBatchViaClient() {
-      const response = yield* transport.send(yield* buildBatchRequest(batchEvents));
-      return {
-        data: Option.getOrUndefined(response.json),
-        headers: response.headers,
-        status: response.status,
-      };
-    }).pipe(
-      Effect.timeout(REQUEST_TIMEOUT_MS),
-      Effect.mapError(() => ANALYTICS_SEND_FAILURE),
-    );
-
-  // Best-effort delivery on pagehide: `keepalive` lets the browser finish the
-  // request after the document is gone.
-  const sendBatchKeepalive = (batchEvents: ReadonlyArray<AnalyticsRequestEvent>) =>
-    Effect.gen(function* sendBatchKeepalive() {
-      return yield* transport.send(yield* buildBatchRequest(batchEvents, { keepalive: true }));
-    }).pipe(
-      Effect.timeout(REQUEST_TIMEOUT_MS),
-      Effect.mapError(() => KEEPALIVE_SEND_FAILURE),
-    );
+  const sendBatchViaClient = (
+    events: ReadonlyArray<AnalyticsRequestEvent>,
+    attributionOnly?: boolean,
+    keepalive?: boolean,
+  ) => Effect.flatMap(buildBatchRequest(events, attributionOnly, keepalive), transport.send);
 
   const reportTransport = (input: {
     code: string;
@@ -927,7 +856,9 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
           markKeepalive(ids, yield* Clock.currentTimeMillis);
           yield* persistQueue();
         }
-        const result = yield* Effect.exit(sendBatchKeepalive(batchPayloads));
+        const result = yield* Effect.exit(
+          sendBatchViaClient(batchPayloads, batch[0]?.attributionOnly, true),
+        );
         if (Exit.isSuccess(result) && result.value.status === 202) {
           dropEvents(ids);
         } else {
@@ -948,18 +879,21 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
       }
 
       Arr.forEach(batch, (event) => sending.add(event.id));
-      const result = yield* Effect.exit(sendBatchViaClient(batchPayloads)).pipe(
+      const result = yield* Effect.exit(
+        sendBatchViaClient(batchPayloads, batch[0]?.attributionOnly),
+      ).pipe(
         Effect.ensuring(Effect.sync(() => Arr.forEach(batch, (event) => sending.delete(event.id)))),
       );
 
       if (Exit.isSuccess(result)) {
         const { headers, status } = result.value;
+        const data = Option.getOrUndefined(result.value.json);
         if (options?.authProbe) {
           yield* authGate.completeProbe(!isAuthStatus(status));
         }
 
         if (status === 202) {
-          const capture = result.value.data;
+          const capture = data;
           yield* breaker.recordSuccess(ingestBreakerKey);
           if (!isCaptureAcceptedResponse(capture)) {
             yield* reportTransport({
@@ -1005,16 +939,16 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
           return Option.none();
         }
 
-        const error = extractCaptureError(result.value);
+        const error = isJsonObject(data) && P.isString(data.code) ? data : undefined;
 
-        if (status === 413 || Option.exists(error, (it) => it.code === "payload_too_large")) {
+        if (status === 413 || error?.code === "payload_too_large") {
           return yield* handlePayloadTooLarge(batch, options);
         }
 
         // Voidhash's verdict about the payload: a 4xx carrying its error.
         // Retrying cannot change it and the batch would block the head of
         // the queue forever, so it is dropped with a diagnostic.
-        if (isRefusal(status, result.value.data, "ingest")) {
+        if (isRefusal(status, data, "ingest")) {
           yield* dropBatch(batch, ids, status);
           return Option.none();
         }
@@ -1022,13 +956,13 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
         // Anything else, every 5xx included, says nothing about the batch: a
         // proxy in front of an unreachable origin answers 520–530, and a
         // misconfigured one a 4xx without Voidhash's error.
-        if (countsTowardsBreaker(status, result.value.data, "ingest")) {
+        if (countsTowardsBreaker(status, data, "ingest")) {
           yield* breaker.recordFailure(ingestBreakerKey, "analytics.flush", true);
         }
         const now = yield* Clock.currentTimeMillis;
         const retryAfter = resolveRetryAfterMs(
           headers,
-          Option.flatMap(error, (it) => Option.fromNullishOr(it.retry_after_ms)),
+          Option.filter(Option.fromUndefinedOr(error?.retry_after_ms), P.isNumber),
           now,
         );
         yield* reportTransport({
@@ -1053,14 +987,11 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
       // Whatever the outcome, the probe slot taken above must be freed or the
       // half-open breaker would never admit another attempt.
       Effect.ensuring(
-        Effect.all(
-          [
-            options?.skipBreaker || options?.keepalive
-              ? Effect.void
-              : breaker.releaseProbe(ingestBreakerKey),
-            options?.authProbe ? authGate.completeProbe(false) : Effect.void,
-          ],
-          { concurrency: "unbounded", discard: true },
+        Effect.andThen(
+          options?.skipBreaker || options?.keepalive
+            ? Effect.void
+            : breaker.releaseProbe(ingestBreakerKey),
+          options?.authProbe ? authGate.completeProbe(false) : Effect.void,
         ),
       ),
     );
@@ -1170,16 +1101,13 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
    * once {@link recordSessionActivity} records the event.
    */
   const sessionAt = (now: number) =>
-    Effect.map(findActiveSession(now), (active): AnalyticsSession => ({
-      id: Option.match(active, {
-        onNone: () => platform.randomId(),
-        onSome: (value) => value.id,
-      }),
-      lastEventAt: Math.max(
-        now,
-        Option.match(active, { onNone: () => 0, onSome: (value) => value.lastEventAt }),
-      ),
-    }));
+    Effect.map(findActiveSession(now), (active): AnalyticsSession => {
+      const session = Option.getOrUndefined(active);
+      return {
+        id: session?.id ?? platform.randomId(),
+        lastEventAt: Math.max(now, session?.lastEventAt ?? 0),
+      };
+    });
 
   /** Records an event queued in `next`, the session {@link sessionAt} returned. */
   const recordSessionActivity = (next: AnalyticsSession) =>
@@ -1329,6 +1257,29 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
       }));
     });
 
+  // Read once per page (or storage change), not once for every event.
+  let defaults = Option.none<Record<string, unknown>>();
+  const readDefaults = () =>
+    Effect.map(cacheManager.get<unknown>(EVENT_PROPERTIES_KEY, { refresh: true }), (hit) => {
+      const value = Option.getOrUndefined(hit)?.value;
+      return isJsonObject(value) ? R.filter(value, (_, key) => !key.startsWith("$")) : {};
+    });
+
+  const setEventProperties = (update?: Record<string, unknown> | string) =>
+    Effect.gen(function* setEventProperties() {
+      if (update !== undefined && (consent.current() !== "granted" || consent.isPaused())) return;
+      const next = update === undefined ? {} : yield* readDefaults();
+      if (P.isString(update)) delete next[update];
+      else if (update)
+        Object.assign(
+          next,
+          normalizeAnalyticsRecord(R.filter(update, (_, key) => !key.startsWith("$"))),
+        );
+      defaults = Option.some(next);
+      if (R.isEmptyRecord(next)) yield* cacheManager.delete(EVENT_PROPERTIES_KEY);
+      else yield* cacheManager.set(EVENT_PROPERTIES_KEY, next);
+    });
+
   /**
    * An event's properties with the groups the end user belongs to as `$groups`, where a group
    * the event names itself wins for its type. A `$groupidentify` gets none: it describes a group,
@@ -1383,10 +1334,8 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
     Effect.suspend(() => {
       const held = buffered;
       buffered = [];
-      return Effect.forEach(
-        held,
-        (event) => enqueue(event.eventName, event.properties, event.options),
-        { concurrency: 1, discard: true },
+      return Effect.asVoid(
+        mapSequential(held, (event) => enqueue(event.eventName, event.properties, event.options)),
       );
     });
 
@@ -1416,7 +1365,15 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
         yield* buffer(eventName, properties, options);
         return 0;
       }
-      if (!(yield* permits("analytics.enqueue"))) return undefined;
+      if (eventName === "$pageview" && consent.attribution() !== "granted" && properties)
+        properties = withoutAdFields(properties);
+      const attributionOnly = options?.attributionOnly;
+      if (
+        attributionOnly
+          ? consent.attribution() !== "granted" || consent.isPaused()
+          : !(yield* permits("analytics.enqueue"))
+      )
+        return undefined;
 
       yield* loadQueue();
 
@@ -1424,30 +1381,52 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
       if (Option.isNone(distinctId)) return;
 
       const availableAt = yield* Clock.currentTimeMillis;
-      const activeSession = P.isString(options?.sessionId)
-        ? Option.none<AnalyticsSession>()
-        : Option.some(yield* sessionAt(availableAt));
-      const context = options?.recordedOn ?? {
-        ...platform.buildAnalyticsContext(yield* readPage()),
-        ...options?.context,
-      };
+      const activeSession =
+        attributionOnly || P.isString(options?.sessionId)
+          ? Option.none<AnalyticsSession>()
+          : Option.some(yield* sessionAt(availableAt));
+      const context = attributionOnly
+        ? {}
+        : (options?.recordedOn ?? {
+            ...platform.buildAnalyticsContext(yield* readPage()),
+            ...options?.context,
+          });
+      if (!attributionOnly && Option.isNone(defaults))
+        defaults = Option.some(yield* readDefaults());
       const built = yield* createAnalyticsEvent(
         platform,
         distinctId.value,
         eventName,
         context,
-        withGroups(eventName, properties),
-        {
-          ...options,
-          sessionId: Option.match(activeSession, {
-            onNone: () => options?.sessionId,
-            onSome: (value) => value.id,
-          }),
-        },
+        attributionOnly
+          ? properties
+          : withGroups(eventName, { ...Option.getOrUndefined(defaults), ...properties }),
+        { ...options, sessionId: Option.getOrUndefined(activeSession)?.id ?? options?.sessionId },
+        !attributionOnly,
       );
       const kept = yield* applyBeforeSend(built, context);
       if (Option.isNone(kept)) return undefined;
-      const event = kept.value;
+      let event = kept.value;
+      // Analytics hooks may redact the touch but cannot attach unrelated
+      // context, groups or traits to a request without analytics consent.
+      if (attributionOnly && config.analytics.beforeSend.length) {
+        const keepTraits = (name: string) => {
+          const original = properties?.[name];
+          const kept = event.properties?.[name];
+          return isJsonObject(original) && isJsonObject(kept)
+            ? R.filter(kept, (_, key) => Object.hasOwn(original, key))
+            : {};
+        };
+        event = {
+          ...event,
+          context: {},
+          properties: normalizeAnalyticsRecord({
+            $process_person_profile: event.properties?.$process_person_profile,
+            $set: keepTraits("$set"),
+            $set_once: keepTraits("$set_once"),
+          }),
+        };
+      }
       if (Option.isSome(activeSession)) yield* recordSessionActivity(activeSession.value);
 
       events.push({
@@ -1455,6 +1434,7 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
         availableAt,
         id: event.uuid,
         payload: event,
+        ...(attributionOnly && { attributionOnly }),
         ...(options?.personWrite && { personWrite: true }),
         ...(options?.provisional && { provisional: true }),
       });
@@ -1481,15 +1461,15 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
       const distinctId = identityManager.getDistinctId();
       if (consent.isPaused() || Option.isNone(distinctId)) return false;
       const kept = yield* applyBeforeSend(
-        {
-          context: {},
-          distinct_id: distinctId.value,
-          event: GROUP_IDENTIFY_EVENT,
-          properties: normalizeAnalyticsRecord(properties),
-          // oxlint-disable-next-line effect/use-clock-service -- formats the time read from the Clock service.
-          timestamp: new Date(yield* Clock.currentTimeMillis).toISOString(),
-          uuid: createEventId(platform),
-        },
+        yield* createAnalyticsEvent(
+          platform,
+          distinctId.value,
+          GROUP_IDENTIFY_EVENT,
+          {},
+          properties,
+          undefined,
+          false,
+        ),
         {},
       );
       if (Option.isNone(kept)) return false;
@@ -1526,35 +1506,21 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
     );
     const budget = Math.min(config.analytics.maxBatchBytes, KEEPALIVE_MAX_BATCH_BYTES);
 
-    const initial: {
-      readonly selected: ReadonlyArray<QueuedAnalyticsEvent>;
-      readonly stopped: boolean;
-      readonly usedBytes: number;
-    } = { selected: [], stopped: false, usedBytes: envelopeBytes };
-
-    return Arr.reduce(batch, initial, (state, event) => {
-      if (state.stopped) return state;
-      const separatorBytes = Arr.isReadonlyArrayNonEmpty(state.selected) ? 1 : 0;
-      const usedBytes = state.usedBytes + estimateEventBytes(event) + separatorBytes;
-      if (usedBytes > budget) {
-        return { ...state, stopped: true };
-      }
-      return { selected: [...state.selected, event], stopped: false, usedBytes };
-    }).selected;
+    let bytes = envelopeBytes;
+    const end = batch.findIndex((event, index) => {
+      bytes += estimateEventBytes(event) + (index ? 1 : 0);
+      return bytes > budget;
+    });
+    return end < 0 ? batch : batch.slice(0, end);
   };
 
   const flushOnce = (options?: { keepalive?: boolean }) =>
     Effect.gen(function* flushOnce() {
       // Consent may have changed while the flush waited for the queue lock.
-      if (consent.current() !== "granted") return buildStatus(0);
+      if (!mayFlush()) return buildStatus(0);
       yield* loadQueue();
       const now = yield* Clock.currentTimeMillis;
-      const due = peekBatch({
-        leaveOutSending: options?.keepalive,
-        maxBatchBytes: config.analytics.maxBatchBytes,
-        maxBatchSize: batchSize,
-        now,
-      });
+      const due = peekBatch(now, options?.keepalive);
       // oxlint-disable-next-line effect/use-clock-service -- formats the time read from the Clock service.
       const sentAt = new Date(yield* Clock.currentTimeMillis).toISOString();
       const batch = options?.keepalive ? withinKeepaliveBudget(due, sentAt) : due;
@@ -1595,14 +1561,10 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
     batchesSent: number,
   ): Effect.Effect<AnalyticsFlushStatus> =>
     Effect.gen(function* drainRemainingBatches() {
-      if (batchesSent >= MAX_BATCHES_PER_FLUSH || consent.current() !== "granted") {
+      if (batchesSent >= MAX_BATCHES_PER_FLUSH || !mayFlush()) {
         return buildStatus(flushed);
       }
-      const batch = peekBatch({
-        maxBatchBytes: config.analytics.maxBatchBytes,
-        maxBatchSize: batchSize,
-        now: yield* Clock.currentTimeMillis,
-      });
+      const batch = peekBatch(yield* Clock.currentTimeMillis);
       if (Arr.isReadonlyArrayEmpty(batch) || authGate.isPaused()) return buildStatus(flushed);
       const result = yield* sendBatch(batch);
       if (Option.isNone(result)) return buildStatus(flushed);
@@ -1617,7 +1579,7 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
    */
   const flush = (options?: { keepalive?: boolean }): Effect.Effect<AnalyticsFlushStatus> =>
     Effect.gen(function* flushEffect() {
-      if (consent.current() !== "granted") return NOTHING_FLUSHED;
+      if (!mayFlush()) return NOTHING_FLUSHED;
       yield* loadQueue();
 
       // On pagehide there is no time for cross-tab maintenance, and this tab
@@ -1663,7 +1625,7 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
 
   const startFlushTicker = () =>
     Effect.gen(function* startFlushTicker() {
-      if (Option.isSome(flushTickerFiber) || consent.current() !== "granted") return;
+      if (Option.isSome(flushTickerFiber) || !mayFlush()) return;
       ownerLockRelease = yield* holdQueueOwnerLock(ownerLockKey);
       // Without the owner lock, a marker tells other tabs this segment is
       // owned; only its presence is read. A tab that holds the lock writes
@@ -1795,58 +1757,166 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
       // refused write, the storage adapter answers with the copy it holds in
       // memory. Held earlier and not reloaded since, as when the answer went
       // back to `pending` before anything was sent, events stay held too.
-      const held = [...heldInMemory, ...events];
-      heldInMemory = Arr.dedupeWith(held, (a, b) => a.id === b.id).filter(
-        (event) => !storedIds.has(event.id),
-      );
+      const seen = new Set(storedIds);
+      heldInMemory = [...heldInMemory, ...events].filter(({ id }) => {
+        if (seen.has(id)) return false;
+        seen.add(id);
+        return true;
+      });
       events = [];
       isLoaded = false;
       storageRefusedAt = Option.none();
     });
 
+  const withoutAdFields = <T>(properties: Record<string, T>) =>
+    R.filter(properties, (_, key) => !AD_FIELDS.has(key.slice(1)));
+
+  // Withdrawal also covers events that a closed tab queued before going offline.
+  const permittedEvents = (queue: readonly QueuedAnalyticsEvent[]) =>
+    queue.flatMap((entry): QueuedAnalyticsEvent[] => {
+      if (entry.attributionOnly) return consent.attribution() === "granted" ? [entry] : [];
+      if (consent.current() !== "granted" && !(isAppSource && consent.current() === "pending"))
+        return [];
+      if (consent.attribution() === "granted") return [entry];
+      const { payload } = entry;
+      const properties = payload.properties ?? {};
+      if (payload.event === "$pageview") {
+        return [
+          {
+            ...entry,
+            payload: {
+              ...payload,
+              properties: withoutAdFields(properties),
+            },
+          },
+        ];
+      }
+      if (payload.event !== "$set" || entry.personWrite) return [entry];
+      const clean = (value: unknown) =>
+        isJsonObject(value)
+          ? R.filter(
+              value,
+              (_, key) =>
+                key !== "$fbc" &&
+                key !== "$fbp" &&
+                !AD_FIELDS.has(key.replace(/^\$(initial|latest)_/, "")),
+            )
+          : {};
+      const $set = clean(properties.$set);
+      const $set_once = clean(properties.$set_once);
+      if (R.isEmptyRecord($set) && R.isEmptyRecord($set_once)) return [];
+      return [
+        {
+          ...entry,
+          payload: {
+            ...payload,
+            properties: normalizeAnalyticsRecord({ ...properties, $set, $set_once }),
+          },
+        },
+      ];
+    });
+
+  const restrictTracking = (discard = false) =>
+    Effect.gen(function* restrictTracking() {
+      const analytics = !discard;
+      const ads = consent.attribution() === "granted";
+      yield* cacheManager.delete(FB_TRAITS_KEY);
+      const { first, current } = yield* readRecordedTouches(cacheManager, analytics, ads);
+      if (first || current) {
+        yield* cacheManager.set(LATEST_TOUCH_KEY, {
+          first: first?.store_referrer,
+          current: current?.store_referrer,
+        });
+      } else yield* cacheManager.delete(LATEST_TOUCH_KEY);
+      if (!ads)
+        buffered = buffered.map((event) =>
+          event.eventName === "$pageview"
+            ? { ...event, properties: withoutAdFields(event.properties ?? {}) }
+            : event,
+        );
+      events = permittedEvents(events);
+      heldInMemory = permittedEvents(heldInMemory);
+      const keys = yield* cacheManager.getCacheKeys();
+      yield* mapSequential(keys, (key) =>
+        Effect.gen(function* () {
+          if (isQueueSegment(key)) {
+            const hit = yield* cacheManager.get<QueuedAnalyticsEvent[]>(key, { refresh: true });
+            if (Option.isNone(hit)) return;
+            const kept = permittedEvents(hit.value.value);
+            if (kept.length) {
+              yield* cacheManager.set(key, kept);
+              return;
+            }
+            yield* cacheManager.delete(key);
+          } else if (
+            discard &&
+            key.startsWith(ANALYTICS_KEY_PREFIX) &&
+            key !== LATEST_TOUCH_KEY &&
+            !key.startsWith(QUEUE_OWNER_PREFIX)
+          ) {
+            yield* cacheManager.delete(key);
+          }
+        }),
+      );
+    });
+
+  const applyAttribution = (next: AnalyticsConsent, persist: boolean) =>
+    Effect.gen(function* applyAttribution() {
+      const previous = consent.attribution();
+      consent.setAttribution(next);
+      if (persist) yield* cacheManager.set(AD_ATTRIBUTION_CONSENT_KEY, next);
+      if (previous === next || !config.analytics.enabled) return false;
+      if (next !== "granted") {
+        yield* interruptFlush();
+        if (!mayFlush()) yield* stopFlushTicker();
+        yield* restrictTracking(consent.current() === "denied");
+      } else if (isStarted) yield* startFlushTicker();
+      return isStarted;
+    });
+
   /**
-   * Discards everything analytics holds once consent is gone: the flush in
-   * progress, the in-memory queue, and every `analytics:` key in storage,
-   * including the segments of other tabs and closed tabs.
+   * Discards analytics on withdrawal, including the segments of closed
+   * tabs. A separately permitted ad touch can still be delivered.
    */
   const discardAnalytics = () =>
     Effect.gen(function* discardAnalytics() {
       yield* cancelPendingPersist();
       yield* stopFlushTicker();
       yield* interruptFlush();
+      yield* identityManager.dropQueuedGrants();
       // What the app said about a person is not analytics: still queued, it
       // goes on as a person write, which consent does not hold back.
       yield* loadQueue();
-      yield* Effect.forEach(
-        events,
-        ({ payload, personWrite }) => {
-          const attributes = payload.properties?.$set;
-          return personWrite && isJsonObject(attributes)
-            ? identityManager.queuePersonWrite(payload.distinct_id, attributes)
-            : Effect.void;
-        },
-        { concurrency: 1, discard: true },
-      );
-      events = [];
-      heldInMemory = [];
+      yield* mapSequential(events, ({ payload, personWrite }) => {
+        const attributes = payload.properties?.$set;
+        return personWrite && isJsonObject(attributes)
+          ? identityManager.queuePersonWrite(payload.distinct_id, attributes)
+          : Effect.void;
+      });
+      const keepAds = consent.attribution() === "granted";
+      if (!keepAds) {
+        events = [];
+        heldInMemory = [];
+      }
       storageRefusedAt = Option.none();
       isLoaded = true;
+      defaults = Option.none();
       session = Option.none();
       persistedSession = Option.none();
       // Only this tab writes its own segment, so it needs no lock.
-      yield* cacheManager.delete(segmentKey);
+      if (!keepAds) yield* cacheManager.delete(segmentKey);
       // If another tab holds the lock, it receives the same consent change
       // through storage and clears the shared keys itself.
       yield* withQueueLock({
         name: MAINTENANCE_LOCK_KEY,
         onSkipped: undefined,
         owner: tabId,
-        work: cacheManager.clearPrefix(ANALYTICS_KEY_PREFIX),
+        work: keepAds ? restrictTracking(true) : cacheManager.clearPrefix(ANALYTICS_KEY_PREFIX),
       }).pipe(Effect.provideService(CacheAdapter, cacheAdapter));
     });
 
-  const readStoredConsent = (options?: { readonly refresh?: boolean }) =>
-    Effect.map(cacheManager.get<unknown>(ANALYTICS_CONSENT_KEY, options), (stored) =>
+  const readStoredConsent = (key = ANALYTICS_CONSENT_KEY) =>
+    Effect.map(cacheManager.get<unknown>(key, { refresh: true }), (stored) =>
       Option.filter(
         Option.map(stored, (hit) => hit.value),
         isAnalyticsConsent,
@@ -1872,10 +1942,7 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
     Effect.gen(function* holdStateInMemory() {
       if (config.storeBeforeConsent) return;
       yield* cacheManager.holdInMemory(
-        (key) =>
-          key === ANALYTICS_CONSENT_KEY ||
-          key === AD_DATA_SHARING_REVOCATIONS_KEY ||
-          key.startsWith(ANALYTICS_KEY_PREFIX),
+        (key) => PERSISTED_CONSENT_KEYS.includes(key) || key.startsWith(ANALYTICS_KEY_PREFIX),
       );
       writeTouchState(touchStateKey(config.publishableKey), {});
     });
@@ -1888,7 +1955,7 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
    */
   const storeConsent = (next: AnalyticsConsent) =>
     Effect.gen(function* storeConsent() {
-      if (isAppSource && Option.contains(yield* readStoredConsent({ refresh: true }), next)) {
+      if (isAppSource && Option.contains(yield* readStoredConsent(), next)) {
         return;
       }
       yield* cacheManager.set(ANALYTICS_CONSENT_KEY, next);
@@ -1920,7 +1987,7 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
       const previousChoice = consent.choice();
       // Before `initialize()`, the choice is still the option's, and the one an
       // earlier visit stored is about to be overwritten.
-      const stored = yield* readStoredConsent({ refresh: true });
+      const stored = yield* readStoredConsent();
       consent.set(next);
       const choice = consent.choice();
       // State held in memory goes onto the device before the choice does, so
@@ -1959,7 +2026,6 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
 
       if (effective === "granted") {
         consentDiagnosticReported = false;
-        if (isStarted) yield* startFlushTicker();
         // What was held for the answer goes first. A grant followed from
         // another tab comes with that tab's identity, so the client replays
         // once it has taken that on.
@@ -1970,6 +2036,7 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
       } else if (previous === "granted") {
         yield* holdAnalytics();
       }
+      if (isStarted && mayFlush()) yield* startFlushTicker();
       if (effective === "denied") buffered = [];
       eventBus.emit("analytics-consent-changed", { consent: effective });
     });
@@ -2000,6 +2067,8 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
       const previous = consent.current();
       const stored = yield* readStoredConsent();
       const answer = consent.restore(stored);
+      const attribution = yield* readStoredConsent(AD_ATTRIBUTION_CONSENT_KEY);
+      if (Option.isSome(attribution)) consent.setAttribution(attribution.value);
       if (Option.isSome(answer)) {
         yield* cacheManager.set(ANALYTICS_CONSENT_KEY, answer.value);
         // The end user withdrew in the app's consent tool while the SDK was not running.
@@ -2017,6 +2086,12 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
       const isWaiting = isAppSource && effective === "pending";
       if (config.analytics.enabled && effective !== "granted" && !isWaiting) {
         yield* discardAnalytics();
+      } else if (
+        config.analytics.enabled &&
+        consent.attribution() !== "granted" &&
+        (!isWaiting || config.adAttributionConsent !== undefined || Option.isSome(attribution))
+      ) {
+        yield* restrictTracking();
       }
       if (effective !== previous) {
         eventBus.emit("analytics-consent-changed", { consent: effective });
@@ -2024,11 +2099,17 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
     });
 
   /** Picks up a consent change another tab stored. */
-  const syncConsentFromStorage = () =>
+  const syncConsentFromStorage = (adsOnly: boolean) =>
     Effect.gen(function* syncConsentFromStorage() {
-      const stored = yield* readStoredConsent({ refresh: true });
-      if (Option.isNone(stored)) return;
-      yield* applyConsent(stored.value, { persist: false });
+      defaults = Option.none();
+      const attribution = yield* readStoredConsent(AD_ATTRIBUTION_CONSENT_KEY);
+      const changed =
+        Option.isSome(attribution) && (yield* applyAttribution(attribution.value, false));
+      if (!adsOnly) {
+        const stored = yield* readStoredConsent();
+        if (Option.isSome(stored)) yield* applyConsent(stored.value, { persist: false });
+      }
+      return changed;
     });
 
   /**
@@ -2038,7 +2119,7 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
    */
   const resetBackoff = () =>
     Effect.gen(function* resetBackoff() {
-      if (consent.current() !== "granted") return;
+      if (!mayFlush()) return;
       yield* loadQueue();
       const now = yield* Clock.currentTimeMillis;
       events = events.map((event) => ({ ...event, availableAt: now }));
@@ -2048,6 +2129,7 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
   return {
     acceptedEvents,
     applyConsent,
+    applyAttribution,
     describeGroup,
     enqueue,
     flush,
@@ -2063,6 +2145,7 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
     resetBackoff,
     restoreConsent,
     rotateSession,
+    setEventProperties,
     settleProvisionalLeave,
     start,
     statusSince,

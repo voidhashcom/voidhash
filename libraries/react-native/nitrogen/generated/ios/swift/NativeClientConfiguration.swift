@@ -18,7 +18,7 @@ public extension NativeClientConfiguration {
   /**
    * Create a new instance of `NativeClientConfiguration`.
    */
-  init(publishableKey: String, baseUrl: String, ingestUrl: String?, debug: Bool, developmentMode: Bool, distinctId: String?, readOnly: Bool, analyticsConsent: NativeAnalyticsConsent, chosenAnalyticsConsent: NativeAnalyticsConsent?, analyticsWhilePending: NativePendingAnalytics, grantConsentOnIdentify: Bool, automaticLifecycleEvents: Bool, installAttribution: Bool, adAttributionConsent: NativeAdAttributionConsent?, chosenAdAttributionConsent: NativeAdAttributionConsent?, metaAppId: String?, preloadLocations: [String], flowRevisions: [NativeFlowRevision], flowCapabilities: [NativeFlowCapability], flowRuntime: NativeFlowRuntime, flowLoading: NativeFlowLoading, screenTrackingEnabled: Bool, featureFlagMaxWaitMs: Double?, featureFlagDefaults: Dictionary<String, Bool>?, internalSchemaJson: String?, appStoreMessages: NativeAppStoreMessages, purchaseIntents: NativePurchaseIntents, sdkVersion: String) {
+  init(publishableKey: String, baseUrl: String, ingestUrl: String?, debug: Bool, developmentMode: Bool, distinctId: String?, readOnly: Bool, analyticsConsent: NativeAnalyticsConsent, chosenAnalyticsConsent: NativeAnalyticsConsent?, analyticsWhilePending: NativePendingAnalytics, grantConsentOnIdentify: Bool, automaticLifecycleEvents: Bool, installAttribution: Bool, collectAdvertisingId: Bool, tcfConsent: Bool, automaticDeepLinks: Bool, conversionValues: Bool, adAttributionConsent: NativeAdAttributionConsent?, chosenAdAttributionConsent: NativeAdAttributionConsent?, metaAppId: String?, preloadLocations: [String], flowRevisions: [NativeFlowRevision], flowCapabilities: [NativeFlowCapability], flowRuntime: NativeFlowRuntime, flowLoading: NativeFlowLoading, screenTrackingEnabled: Bool, featureFlagMaxWaitMs: Double?, featureFlagDefaults: Dictionary<String, Bool>?, internalSchemaJson: String?, appStoreMessages: NativeAppStoreMessages, purchaseIntents: NativePurchaseIntents, sdkVersion: String) {
     self.init(std.string(publishableKey), std.string(baseUrl), { () -> bridge.std__optional_std__string_ in
       if let __unwrappedValue = ingestUrl {
         return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
@@ -37,7 +37,7 @@ public extension NativeClientConfiguration {
       } else {
         return .init()
       }
-    }(), analyticsWhilePending, grantConsentOnIdentify, automaticLifecycleEvents, installAttribution, { () -> bridge.std__optional_NativeAdAttributionConsent_ in
+    }(), analyticsWhilePending, grantConsentOnIdentify, automaticLifecycleEvents, installAttribution, collectAdvertisingId, tcfConsent, automaticDeepLinks, conversionValues, { () -> bridge.std__optional_NativeAdAttributionConsent_ in
       if let __unwrappedValue = adAttributionConsent {
         return bridge.create_std__optional_NativeAdAttributionConsent_(__unwrappedValue)
       } else {
@@ -177,6 +177,26 @@ public extension NativeClientConfiguration {
   @inline(__always)
   var installAttribution: Bool {
     return self.__installAttribution
+  }
+  
+  @inline(__always)
+  var collectAdvertisingId: Bool {
+    return self.__collectAdvertisingId
+  }
+  
+  @inline(__always)
+  var tcfConsent: Bool {
+    return self.__tcfConsent
+  }
+  
+  @inline(__always)
+  var automaticDeepLinks: Bool {
+    return self.__automaticDeepLinks
+  }
+  
+  @inline(__always)
+  var conversionValues: Bool {
+    return self.__conversionValues
   }
   
   @inline(__always)

@@ -34,6 +34,7 @@ class EventPropertyValueLimitExceeded extends Error {
  */
 export const toJsonSafeProperties = (
   properties: Record<string, unknown>,
+  kind: "event" | "defaults" = "event",
 ): Result.Result<Record<string, unknown>, string> => {
   let remaining = EVENT_PROPERTY_VALUE_LIMIT;
   // By identity: a structural set would hash, and so read, the host's whole
@@ -62,7 +63,9 @@ export const toJsonSafeProperties = (
     return Option.some(
       R.fromEntries(
         R.keys(value).flatMap((key) =>
-          Arr.fromOption(Option.map(copy(value[key]), (item) => [key, item] as const)),
+          kind === "defaults" && value === properties && key.startsWith("$")
+            ? []
+            : Arr.fromOption(Option.map(copy(value[key]), (item) => [key, item] as const)),
         ),
       ),
     );
@@ -71,7 +74,9 @@ export const toJsonSafeProperties = (
   const copyObject = (value: object): Option.Option<unknown> => {
     if (ancestors.has(value)) return Option.none();
     ancestors.add(value);
-    const toJson = Reflect.get(value, "toJSON");
+    // Defaults are a map of property names. Skip reserved keys before reading their values.
+    const toJson =
+      kind === "defaults" && value === properties ? undefined : Reflect.get(value, "toJSON");
     const json: unknown = P.isFunction(toJson) ? Reflect.apply(toJson, value, []) : value;
     const copied = json === value ? copyEntries(value) : copy(json);
     ancestors.delete(value);

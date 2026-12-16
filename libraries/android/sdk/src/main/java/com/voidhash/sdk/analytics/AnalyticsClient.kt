@@ -67,6 +67,8 @@ private const val ANALYTICS_BATCH_SIZE = 20
 /** How often the daemon flushes while the queue is non-empty. */
 private const val ANALYTICS_FLUSH_INTERVAL_MS = 5_000L
 
+internal enum class MeasurementDelivery { ACCEPTED, REFUSED, RETRY }
+
 /** Queue capacity. Overflow evicts the oldest events first. */
 internal const val ANALYTICS_QUEUE_CAPACITY = 1_000
 
@@ -270,6 +272,8 @@ class AnalyticsClient(
     private val gate: OutboundGate? = null,
     private val diagnostics: DiagnosticEmitter = DiagnosticEmitter(),
     private val onWarning: (String) -> Unit = {},
+    /** Available before the queue restore starts, including when it runs inline. */
+    private val attributionGranted: () -> Boolean = { false },
     /**
      * The end user's analytics consent. Unless it is granted, nothing is queued, restored from
      * disk or sent, and a batch sent as it is withdrawn carries it in `x-analytics-consent`.
@@ -284,6 +288,13 @@ class AnalyticsClient(
 
     /** Ingest-plane breaker key, separate from configuration on the same origin. */
     val circuitKey: String = "ingest:$host"
+
+    internal var eventProperties: () -> Map<String, Any?> = { emptyMap() }
+
+    private fun propertiesWithDefaults(properties: Map<String, Any?>): Map<String, Any?> {
+        val defaults = eventProperties()
+        return if (defaults.isEmpty()) properties else defaults + properties
+    }
 
     private val queue = ArrayList<AnalyticsEvent>()
     private val unpersisted = ArrayList<AnalyticsEvent>()
@@ -331,8 +342,10 @@ class AnalyticsClient(
     @Volatile
     private var detached = false
 
-    /** Advanced by every [discardQueued]; a batch taken before one is never put back. Guarded by [queue]. */
+    /** Both withdrawals invalidate in-flight batches. Only analytics withdrawal drops whole events. */
     private var discardGeneration = 0L
+    private var discardRestoredEvents = false
+    private var discardRestoredCampaigns = false
 
     /** The [discardGeneration] the running flush takes its batches in; guarded by [flushMutex]. */
     private var flushGeneration = 0L
@@ -367,7 +380,7 @@ class AnalyticsClient(
         storeReadFailed = loaded.readFailed
         // Events queued before consent was withdrawn are never delivered: not while it is
         // withdrawn, nor once it is granted again after a discard the file predates.
-        val discarded = synchronized(queue) { discardGeneration > 0 }
+        val discarded = synchronized(queue) { discardRestoredEvents }
         if (discarded || consentProvider() != AnalyticsConsent.GRANTED) {
             if (loaded.records.isNotEmpty() || loaded.readFailed) {
                 storeReadFailed = !store.replaceAll(emptyList())
@@ -379,11 +392,18 @@ class AnalyticsClient(
         val (fromDisk, invalid) = loaded.records
             .mapNotNull(AnalyticsEvent::fromRecord)
             .partition { it.name.isNotBlank() && it.distinctId.isNotBlank() }
+        var redacted = false
         synchronized(queue) {
             val liveIds = queue.mapTo(HashSet()) { it.uuid }
-            val recovered = fromDisk.filter { liveIds.add(it.uuid) }
+            val stripCampaigns = discardRestoredCampaigns || !attributionGranted()
+            val recovered = fromDisk.mapNotNull { event ->
+                if (discardRestoredEvents || !liveIds.add(event.uuid)) return@mapNotNull null
+                val restoredEvent = if (stripCampaigns) event.withoutLinkCampaign() else event
+                if (restoredEvent !== event) redacted = true
+                restoredEvent
+            }
             if (recovered.isNotEmpty()) queue.addAll(0, recovered)
-            if (invalid.isNotEmpty()) queueDirty = true
+            if (redacted || invalid.isNotEmpty()) queueDirty = true
             // The file is rewritten only every so many evictions, so it can hold more than the
             // queue did; the queue had kept the newest events.
             val excess = queue.size - ANALYTICS_QUEUE_CAPACITY
@@ -395,6 +415,7 @@ class AnalyticsClient(
                 evictedSinceCompaction += excess
             }
         }
+        if (redacted) compact(evictionThreshold = 1)
         if (invalid.isNotEmpty()) {
             reportInvalidEvent(
                 "Dropped ${invalid.size} stored analytics events without a name or a distinct id",
@@ -470,6 +491,7 @@ class AnalyticsClient(
     internal fun discardQueued() {
         synchronized(queue) {
             discardGeneration++
+            discardRestoredEvents = true
             queue.clear()
             inFlight.clear()
             unpersisted.clear()
@@ -482,6 +504,28 @@ class AnalyticsClient(
             if (!detached) storeReadFailed = !store.replaceAll(emptyList())
         }
         if (writer == null) wipe() else writer.submit(wipe)
+    }
+
+    private fun AnalyticsEvent.withoutLinkCampaign(): AnalyticsEvent {
+        if (name != DEEP_LINK_OPENED || properties.keys.none { it in LINK_CAMPAIGN_PROPERTIES }) return this
+        return copy(properties = properties - LINK_CAMPAIGN_PROPERTIES)
+    }
+
+    /** Remove campaign fields without losing unrelated analytics on attribution withdrawal. */
+    internal fun discardLinkCampaigns() {
+        synchronized(queue) {
+            discardRestoredCampaigns = true
+            val events = undelivered()
+            if (events.none { it.name == DEEP_LINK_OPENED }) return
+            discardGeneration++
+            inFlight.clear()
+            queue.clear()
+            unpersisted.clear()
+            events.mapTo(queue) { it.withoutLinkCampaign() }
+            queueDirty = true
+            inFlightCall?.cancel()
+        }
+        persistAndCompact()
     }
 
     /**
@@ -536,7 +580,7 @@ class AnalyticsClient(
             // The standardized properties describe the app and device this event came from,
             // so they win on a key conflict.
             properties = withGroups(
-                properties,
+                propertiesWithDefaults(properties),
                 if (eventName == GROUP_IDENTIFY_EVENT) emptyMap() else groupsProvider(),
             ) + resolvedStandardProperties,
             availableAt = now,
@@ -1134,9 +1178,10 @@ class AnalyticsClient(
     }
 
     private suspend fun send(events: List<AnalyticsEvent>): SendOutcome {
+        val attributed = events.any { it.name == DEEP_LINK_OPENED } && attributionGranted()
         // The platform encoder reports an unwritable document as `null` rather than throwing.
         val body: String? = try {
-            buildBody(events).toString()
+            buildBody(events, attributed).toString()
         } catch (error: Throwable) {
             return SendOutcome.Unserializable(error.message.orEmpty())
         }
@@ -1151,7 +1196,7 @@ class AnalyticsClient(
 
         var settled = false
         try {
-            val outcome = post(body, permit)
+            val outcome = post(body, permit, attributed)
             settled = true
             return outcome
         } catch (error: CancellationException) {
@@ -1245,18 +1290,32 @@ class AnalyticsClient(
      * The [TOUCH_EVENT] that writes the touch in [properties] onto the person in effect now, for
      * [sendTouch]; `null` while there is no distinct id.
      */
-    internal fun touchEvent(properties: Map<String, Any?>): AnalyticsEvent? {
+    internal fun touchEvent(properties: Map<String, Any?>, name: String = TOUCH_EVENT): AnalyticsEvent? {
         val distinctId = distinctIdProvider()
         if (distinctId.isBlank()) return null
         val collected = consentProvider() == AnalyticsConsent.GRANTED
         val now = clock.now()
         return AnalyticsEvent(
             uuid = uuidFactory(),
-            name = TOUCH_EVENT,
+            name = name,
             distinctId = distinctId,
             sessionId = if (collected) sessionIdProvider() else "",
             timestamp = now,
-            properties = if (collected) withGroups(properties, groupsProvider()) + resolvedStandardProperties else properties,
+            properties = if (collected) withGroups(propertiesWithDefaults(properties), groupsProvider()) + resolvedStandardProperties else properties,
+            availableAt = now,
+        )
+    }
+
+    /** A revocation never carries a profile write, analytics defaults or a session. */
+    internal fun revocation(installId: String, distinctId: String): AnalyticsEvent {
+        val now = clock.now()
+        return AnalyticsEvent(
+            uuid = uuidFactory(),
+            name = APP_INSTALL_UPDATE,
+            distinctId = distinctId,
+            sessionId = "",
+            timestamp = now,
+            properties = mapOf("\$install" to mapOf("install_id" to installId, "is_revoked" to true)),
             availableAt = now,
         )
     }
@@ -1270,17 +1329,18 @@ class AnalyticsClient(
      * device. The request names that consent as every other does, and beside it the one it is sent
      * under, which is what the API keeps it for.
      */
-    internal suspend fun sendTouch(touch: AnalyticsEvent): Boolean {
+    internal suspend fun sendTouch(touch: AnalyticsEvent, revoking: Boolean = false): MeasurementDelivery {
+        currentCoroutineContext().ensureActive()
         val sent = if (consentProvider() == AnalyticsConsent.GRANTED) {
             touch
         } else {
-            touch.copy(sessionId = "", properties = touch.properties.filterKeys { it in TOUCH_EVENT_PROPERTIES })
+            touch.withoutAnalytics()
         }
         val request = batchRequest(buildBody(listOf(sent)).toString()).newBuilder()
-            .header("x-ad-attribution-consent", "granted")
+            .header("x-ad-attribution-consent", if (revoking) "denied" else "granted")
             .build()
         val permit = gate?.tryAcquire(circuitKey)
-        if (gate != null && permit == null) return false
+        if (gate != null && permit == null) return MeasurementDelivery.RETRY
         var settled = false
         try {
             val result = coroutineScope {
@@ -1302,34 +1362,36 @@ class AnalyticsClient(
             val outcome = outcomeOf(result, permit)
             settled = true
             return when (outcome) {
-                SendOutcome.Success -> true
+                SendOutcome.Success -> MeasurementDelivery.ACCEPTED
                 is SendOutcome.Drop -> reportRefusedTouch(outcome.status)
-                is SendOutcome.Invalid -> outcome.tagged && reportRefusedTouch(outcome.status)
-                else -> false
+                is SendOutcome.Invalid -> if (outcome.tagged) reportRefusedTouch(outcome.status) else MeasurementDelivery.RETRY
+                else -> MeasurementDelivery.RETRY
             }
         } catch (error: IOException) {
             currentCoroutineContext().ensureActive()
             gate?.recordRetryableFailure(permit, "attribution.install")
             settled = true
-            return false
+            return MeasurementDelivery.RETRY
         } finally {
             if (!settled) gate?.release(permit)
         }
     }
 
-    private fun reportRefusedTouch(status: Int?): Boolean {
+    private fun reportRefusedTouch(status: Int?): MeasurementDelivery {
         diagnostics.emit(
             VoidhashDiagnosticKind.EVICTION,
             code = "INSTALL_ATTRIBUTION_ABANDONED",
             operation = "attribution.install",
             httpStatus = status,
-            message = "The ingest API refused the touch read from this install's referrers",
+            message = "The ingest API refused an attribution event",
         )
-        return true
+        return MeasurementDelivery.REFUSED
     }
 
-    private suspend fun post(body: String, permit: CircuitPermit?): SendOutcome {
-        val request = batchRequest(body)
+    private suspend fun post(body: String, permit: CircuitPermit?, attributed: Boolean): SendOutcome {
+        val request = if (attributed) {
+            batchRequest(body).newBuilder().header("x-ad-attribution-consent", "granted").build()
+        } else batchRequest(body)
 
         // The call and the body read share one IO hop: `body.string()` is a blocking socket
         // read, so reading it after `withContext` returned would put the network back on the
@@ -1373,8 +1435,9 @@ class AnalyticsClient(
         // Only a tagged API error is the ingest API's answer, about the key or about the payload.
         // An untagged one, a 401 or 403 included, comes from something in front of the API and
         // keeps the batch, like any outage does.
-        val tagged = parseApiErrorTag(result.body) != null
-        if (classifyStatus(result.status, tagged) == FailureClass.AUTH) {
+        val tag = parseApiErrorTag(result.body)
+        val tagged = tag != null
+        if (classifyStatus(result.status, tag) == FailureClass.AUTH) {
             gate?.recordAuthFailure(
                 permit,
                 result.status,
@@ -1395,7 +1458,7 @@ class AnalyticsClient(
             }
             return SendOutcome.Invalid(result.status, tagged, "status ${result.status}")
         }
-        if (classifyStatus(result.status, tagged) == FailureClass.VERDICT) {
+        if (classifyStatus(result.status, tag) == FailureClass.VERDICT) {
             gate?.recordAuthenticatedResponse(permit)
             return SendOutcome.Drop(result.status, "status ${result.status}")
         }
@@ -1408,7 +1471,7 @@ class AnalyticsClient(
         return SendOutcome.Retry(retryAfterMs, result.status, "status ${result.status}")
     }
 
-    internal fun buildBody(events: List<AnalyticsEvent>): JSONObject = JSONObject().apply {
+    internal fun buildBody(events: List<AnalyticsEvent>, attributed: Boolean = false): JSONObject = JSONObject().apply {
         val now = clock.now()
         // An empty token fails the request schema, a 400 the queue would take for a verdict on
         // each event; without one the API answers 401 and the queue waits for a usable key.
@@ -1429,7 +1492,7 @@ class AnalyticsClient(
                         if (event.sessionId.isNotBlank()) put("session_id", event.sessionId)
                         put("timestamp", formatIsoTimestamp(event.timestamp))
                         put("context", JSONObject())
-                        put("properties", encodeProperties(event))
+                        put("properties", encodeProperties(if (attributed) event else event.withoutLinkCampaign()))
                     }
                 },
             ),

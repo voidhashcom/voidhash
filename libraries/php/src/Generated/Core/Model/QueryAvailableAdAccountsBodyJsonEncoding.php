@@ -13,19 +13,19 @@ class QueryAvailableAdAccountsBodyJsonEncoding
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * The ad platform: `meta` (Facebook and Instagram ads), the only one today.
+     * The platform accepting an entered credential.
      *
      * @var string
      */
     protected $platform;
     /**
-     * A system user access token to check; it needs `ads_read` on the accounts to list them. Used for this request only and not stored.
+     * A Meta system user token with ads_read or an Apple Ads API credential as JSON. Used for this request only and not stored.
      *
      * @var string
      */
     protected $accessToken;
     /**
-     * The ad platform: `meta` (Facebook and Instagram ads), the only one today.
+     * The platform accepting an entered credential.
      *
      * @return string
      */
@@ -34,7 +34,7 @@ class QueryAvailableAdAccountsBodyJsonEncoding
         return $this->platform;
     }
     /**
-     * The ad platform: `meta` (Facebook and Instagram ads), the only one today.
+     * The platform accepting an entered credential.
      *
      * @param string $platform
      *
@@ -47,7 +47,7 @@ class QueryAvailableAdAccountsBodyJsonEncoding
         return $this;
     }
     /**
-     * A system user access token to check; it needs `ads_read` on the accounts to list them. Used for this request only and not stored.
+     * A Meta system user token with ads_read or an Apple Ads API credential as JSON. Used for this request only and not stored.
      *
      * @return string
      */
@@ -56,7 +56,7 @@ class QueryAvailableAdAccountsBodyJsonEncoding
         return $this->accessToken;
     }
     /**
-     * A system user access token to check; it needs `ads_read` on the accounts to list them. Used for this request only and not stored.
+     * A Meta system user token with ads_read or an Apple Ads API credential as JSON. Used for this request only and not stored.
      *
      * @param string $accessToken
      *

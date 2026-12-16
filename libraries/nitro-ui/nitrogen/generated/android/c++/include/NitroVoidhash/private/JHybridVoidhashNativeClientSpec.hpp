@@ -39,12 +39,16 @@
 #include <NitroVoidhash/private/JNativeInAppMessageResult.hpp>
 #include <NitroVoidhash/private/JNativeAnalyticsConsent.hpp>
 #include <NitroVoidhash/private/JNativeAdAttributionConsent.hpp>
+#include <NitroVoidhash/private/JNativeInstallAttribution.hpp>
+#include <NitroVoidhash/private/JNativeDeepLink.hpp>
+#include <NitroVoidhash/private/JNativeTrackingAuthorizationStatus.hpp>
 #include <NitroVoidhash/private/JNativeClientConfiguration.hpp>
 #include <NitroVoidhash/private/JCallback_void_NativeClientEvent.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroVoidhash/private/JNativeClientEvent.hpp>
 #include <NitroVoidhash/private/JNativePurchaseOptions.hpp>
 #include <NitroVoidhash/private/JNativeReportedTransaction.hpp>
+#include <NitroVoidhash/private/JNativeAdRevenue.hpp>
 #include <NitroVoidhash/private/JNativeFlowPresentation.hpp>
 #include <NitroVoidhash/private/JCallback_Promise_std__string__std__string_std__string.hpp>
 #include <NitroVoidhash/private/JHybridVoidhashNativeClientSpec.hpp>
@@ -141,6 +145,22 @@ namespace margelo::nitro::voidhash {
     jni::local_ref<JNativeAnalyticsConsent> getAnalyticsConsent();
     jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>> setAdAttributionConsent(const jni::local_ref<JNativeAdAttributionConsent>& consent);
     jni::local_ref<JNativeAdAttributionConsent> getAdAttributionConsent();
+    jni::local_ref<JTypedPromise<jni::local_ref<JNativeInstallAttribution>>> getAttribution(jdouble timeoutMs);
+    void onAttribution(jdouble subscriptionId);
+    void onDeepLink(jdouble subscriptionId);
+    void removeMeasurementListener(jdouble subscriptionId);
+    jboolean claimInitialURL();
+    jni::local_ref<JTypedPromise<jni::local_ref<JNativeDeepLink>>> handleDeepLink(const jni::local_ref<jni::JString>& url);
+    jni::local_ref<JTypedPromise<jni::local_ref<JNativeTrackingAuthorizationStatus>>> getTrackingAuthorizationStatus();
+    jni::local_ref<JTypedPromise<jni::local_ref<JNativeTrackingAuthorizationStatus>>> requestTrackingAuthorization();
+    jni::local_ref<JTypedPromise<void>> setAdPersonalization(jboolean granted);
+    jni::local_ref<JTypedPromise<void>> registerPushToken(const jni::local_ref<jni::JString>& token, const jni::local_ref<jni::JString>& provider);
+    jni::local_ref<JTypedPromise<void>> unregisterPushToken();
+    jni::local_ref<JTypedPromise<void>> trackAdRevenue(const jni::local_ref<JNativeAdRevenue>& revenue);
+    jni::local_ref<JTypedPromise<void>> setEventProperties(const jni::local_ref<jni::JString>& propertiesJson);
+    jni::local_ref<JTypedPromise<void>> unsetEventProperty(const jni::local_ref<jni::JString>& name);
+    jni::local_ref<JTypedPromise<void>> clearEventProperties();
+    jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>> updateConversionValue(jdouble fine, const jni::local_ref<jni::JString>& coarse, jboolean lockWindow);
     void setReadOnly(jboolean readOnly);
     jboolean isReadOnly();
     void capture(const jni::local_ref<jni::JString>& eventName, const jni::local_ref<jni::JString>& propertiesJson);

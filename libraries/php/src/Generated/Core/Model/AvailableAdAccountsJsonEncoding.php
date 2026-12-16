@@ -13,7 +13,7 @@ class AvailableAdAccountsJsonEncoding
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * What Meta reports about the token checked.
+     * What the platform reports about the token checked.
      *
      * @var AvailableAdAccountsJsonEncodingToken
      */
@@ -25,7 +25,7 @@ class AvailableAdAccountsJsonEncoding
      */
     protected $accounts;
     /**
-     * What Meta reports about the token checked.
+     * What the platform reports about the token checked.
      *
      * @return AvailableAdAccountsJsonEncodingToken
      */
@@ -34,7 +34,7 @@ class AvailableAdAccountsJsonEncoding
         return $this->token;
     }
     /**
-     * What Meta reports about the token checked.
+     * What the platform reports about the token checked.
      *
      * @param AvailableAdAccountsJsonEncodingToken $token
      *

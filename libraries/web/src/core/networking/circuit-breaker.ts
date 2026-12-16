@@ -5,6 +5,7 @@ import * as Option from "effect/Option";
 import * as P from "effect/Predicate";
 import * as Random from "effect/Random";
 
+import { mapSequential } from "../sequential";
 import { CacheManager } from "../caching/cache-manager";
 import { Diagnostics } from "../diagnostics";
 import { PlatformProvider } from "../platform/platform-provider";
@@ -72,33 +73,30 @@ export const makeCircuitBreaker = Effect.fnUntraced(function* makeCircuitBreaker
   const storedKeys = (yield* cacheManager.getCacheKeys()).filter((key) =>
     key.startsWith(STORED_PREFIX),
   );
-  yield* Effect.forEach(
-    storedKeys,
-    (storedKey) =>
-      Effect.gen(function* loadStoredCircuit() {
-        const read = Option.map(yield* cacheManager.get<unknown>(storedKey), (hit) => hit.value);
-        // Nothing this page may read yet, as before consent: another page's
-        // circuit stays where it is.
-        if (Option.isNone(read)) return;
-        const stored = Option.filter(read, isStoredCircuit);
-        if (
-          Option.isNone(stored) ||
-          startedAt - stored.value.openUntil > MAX_OPEN_MS ||
-          stored.value.openUntil - startedAt > MAX_OPEN_MS * (1 + JITTER_RATIO)
-        ) {
-          yield* cacheManager.delete(storedKey);
-          return;
-        }
-        states.set(storedKey.slice(STORED_PREFIX.length), {
-          ...initialState(),
-          consecutiveFailures: FAILURE_THRESHOLD,
-          isStored: true,
-          openMs: stored.value.openMs,
-          // Half-open: the next request probes.
-          openUntil: stored.value.byAnswers === true ? stored.value.openUntil : 1,
-        });
-      }),
-    { concurrency: 1, discard: true },
+  yield* mapSequential(storedKeys, (storedKey) =>
+    Effect.gen(function* loadStoredCircuit() {
+      const read = Option.map(yield* cacheManager.get<unknown>(storedKey), (hit) => hit.value);
+      // Nothing this page may read yet, as before consent: another page's
+      // circuit stays where it is.
+      if (Option.isNone(read)) return;
+      const stored = Option.filter(read, isStoredCircuit);
+      if (
+        Option.isNone(stored) ||
+        startedAt - stored.value.openUntil > MAX_OPEN_MS ||
+        stored.value.openUntil - startedAt > MAX_OPEN_MS * (1 + JITTER_RATIO)
+      ) {
+        yield* cacheManager.delete(storedKey);
+        return;
+      }
+      states.set(storedKey.slice(STORED_PREFIX.length), {
+        ...initialState(),
+        consecutiveFailures: FAILURE_THRESHOLD,
+        isStored: true,
+        openMs: stored.value.openMs,
+        // Half-open: the next request probes.
+        openUntil: stored.value.byAnswers === true ? stored.value.openUntil : 1,
+      });
+    }),
   );
 
   const stateOf = (key: string) => {

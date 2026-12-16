@@ -18,7 +18,7 @@ public extension NativeClientEvent {
   /**
    * Create a new instance of `NativeClientEvent`.
    */
-  init(type: NativeClientEventType, identity: NativeIdentityChange?, person: NativePersonState?, flags: NativeFeatureFlagsResult?, schemaJson: String?, consent: NativeAnalyticsConsent?, diagnostic: NativeDiagnostic?, transaction: NativeTransactionUpdate?, purchaseIntent: NativePurchaseIntent?) {
+  init(type: NativeClientEventType, identity: NativeIdentityChange?, person: NativePersonState?, flags: NativeFeatureFlagsResult?, schemaJson: String?, consent: NativeAnalyticsConsent?, diagnostic: NativeDiagnostic?, transaction: NativeTransactionUpdate?, purchaseIntent: NativePurchaseIntent?, subscriptionId: Double?, attribution: NativeInstallAttribution?, deepLink: NativeDeepLink?) {
     self.init(type, { () -> bridge.std__optional_NativeIdentityChange_ in
       if let __unwrappedValue = identity {
         return bridge.create_std__optional_NativeIdentityChange_(__unwrappedValue)
@@ -64,6 +64,24 @@ public extension NativeClientEvent {
     }(), { () -> bridge.std__optional_NativePurchaseIntent_ in
       if let __unwrappedValue = purchaseIntent {
         return bridge.create_std__optional_NativePurchaseIntent_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = subscriptionId {
+        return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_NativeInstallAttribution_ in
+      if let __unwrappedValue = attribution {
+        return bridge.create_std__optional_NativeInstallAttribution_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_NativeDeepLink_ in
+      if let __unwrappedValue = deepLink {
+        return bridge.create_std__optional_NativeDeepLink_(__unwrappedValue)
       } else {
         return .init()
       }
@@ -120,5 +138,27 @@ public extension NativeClientEvent {
   @inline(__always)
   var purchaseIntent: NativePurchaseIntent? {
     return self.__purchaseIntent.value
+  }
+  
+  @inline(__always)
+  var subscriptionId: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__subscriptionId) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__subscriptionId)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var attribution: NativeInstallAttribution? {
+    return self.__attribution.value
+  }
+  
+  @inline(__always)
+  var deepLink: NativeDeepLink? {
+    return self.__deepLink.value
   }
 }

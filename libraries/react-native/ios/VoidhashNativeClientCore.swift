@@ -86,6 +86,10 @@ struct NativeClientCoreConfiguration: Sendable, Equatable {
     var grantConsentOnIdentify: Bool = false
     var automaticLifecycleEvents: Bool
     var installAttribution: Bool
+    var collectAdvertisingId = false
+    var automaticDeepLinks = true
+    var conversionValues = true
+    var tcfConsent = false
     /// `nil` attributes installs under the analytics consent.
     var adAttributionConsent: AdAttributionConsent? = nil
     var chosenAdAttributionConsent: AdAttributionConsent? = nil
@@ -180,6 +184,8 @@ enum NativeClientCoreEvent: Sendable {
     case person(NativePersonPayload)
     case flags(NativeFlagsPayload)
     case schema(String)
+    case attribution(Double, InstallAttribution)
+    case deepLink(Double, DeepLink)
     case consent(AnalyticsConsent)
     case diagnostic(VoidhashDiagnostic)
     /// An element of the client's ``VoidhashClient/transactionUpdates()``.
@@ -318,11 +324,17 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
     static let maxCapturesBeforeStart = 100
     /// The version of the bridge contract (`src/specs/VoidhashNativeClient.nitro.ts`) this module
     /// implements: the facade's `NATIVE_CONTRACT_VERSION`, which starts no client of another.
-    static let contractVersion = 2
+    static let contractVersion = 3
 
     /// Whether some client of this process started already: the `distinctId` option applies to
     /// the first start of the process only.
     private static let processStarted = AtomicBool(false)
+    private static let initialURLClaimed = AtomicBool(false)
+    private var measurementTasks: [Double: Task<Void, Never>] = [:]
+
+    deinit {
+        for task in measurementTasks.values { task.cancel() }
+    }
 
     private struct HeldCapture {
         let name: String
@@ -501,7 +513,11 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
             grantConsentOnIdentify: configuration.grantConsentOnIdentify,
             appStoreMessages: configuration.appStoreMessages,
             purchaseIntents: configuration.purchaseIntents,
-            adAttributionConsent: configuration.adAttributionConsent)
+            adAttributionConsent: configuration.adAttributionConsent,
+            collectAdvertisingId: configuration.collectAdvertisingId,
+            automaticDeepLinks: configuration.automaticDeepLinks,
+            conversionValues: configuration.conversionValues,
+            tcfConsent: configuration.tcfConsent)
         // Diagnostics reach the facade as events, which its `onDiagnostic` dispatches.
         options.onWarning = VoidhashWarnings.ignore
         let host = VoidhashHostOptions(
@@ -614,6 +630,8 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
                 droppedCaptures = 0
                 heldProducts = [:]
                 productsLoads += 1
+                for task in measurementTasks.values { task.cancel() }
+                measurementTasks.removeAll()
                 updateForwarders = []
                 run += 1
             }
@@ -643,7 +661,11 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
     }
 
     func removeEventListener() {
-        lock.withLock { listener = nil }
+        lock.withLock {
+            listener = nil
+            for task in measurementTasks.values { task.cancel() }
+            measurementTasks.removeAll()
+        }
     }
 
     private func forward(_ event: VoidhashClientEvent) {
@@ -1108,6 +1130,100 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
 
     func getAdAttributionConsent() throws -> AdAttributionConsent {
         return try started().adAttributionConsent
+    }
+
+    // MARK: - Install measurement and links
+
+    func getAttribution(_ timeoutMs: Double) async throws -> InstallAttribution {
+        try await call { await $0.getAttribution(timeoutMs: Int(exactly: timeoutMs) ?? 3000) }
+    }
+
+    func claimInitialURL() -> Bool {
+        !Self.initialURLClaimed.exchange(true)
+    }
+
+    func handleDeepLink(_ url: URL) async throws -> DeepLink {
+        try await call { await $0.handleDeepLink(url) }
+    }
+
+    func onAttribution(_ id: Double) throws {
+        try observe(id, stream: { $0.attributionUpdates() }, event: { .attribution(id, $0) })
+    }
+
+    func onDeepLink(_ id: Double) throws {
+        try observe(id, stream: { $0.deepLinks() }, event: { .deepLink(id, $0) })
+    }
+
+    private func observe<Value: Sendable>(
+        _ id: Double, stream: (VoidhashClient) -> AsyncStream<Value>,
+        event: @escaping @Sendable (Value) -> NativeClientCoreEvent
+    ) throws {
+        try lock.withLock {
+            guard let client, !client.isRetired else { throw NativeClientError.notInitialized() }
+            measurementTasks[id]?.cancel()
+            // Register before starting the task. The first subscriber owns the deferred route.
+            let values = stream(client)
+            measurementTasks[id] = Task { [weak self] in
+                for await value in values {
+                    guard !Task.isCancelled, !client.isRetired else { break }
+                    self?.deliver(event(value))
+                }
+            }
+        }
+    }
+
+    func removeMeasurementListener(_ id: Double) {
+        lock.withLock { measurementTasks.removeValue(forKey: id)?.cancel() }
+    }
+
+    func getTrackingAuthorizationStatus() async throws -> TrackingAuthorizationStatus {
+        try await call { $0.getTrackingAuthorizationStatus() }
+    }
+
+    func requestTrackingAuthorization() async throws -> TrackingAuthorizationStatus {
+        try await call { try await $0.requestTrackingAuthorization() }
+    }
+
+    func setAdPersonalization(_ granted: Bool) async throws {
+        try await call { _ = try await $0.setAdPersonalization(granted) }
+    }
+
+    func registerPushToken(_ token: String, provider: String) async throws {
+        guard let provider = PushProvider(rawValue: provider), !token.isEmpty else {
+            throw NativeClientError.invalidArgument("Expected a non-empty apns, fcm or expo token")
+        }
+        try await call { await $0.registerPushToken(token, provider: provider) }
+    }
+
+    func unregisterPushToken() async throws {
+        try await call { await $0.unregisterPushToken() }
+    }
+
+    func trackAdRevenue(_ revenue: AdRevenue) async throws {
+        try await call { await $0.trackAdRevenue(revenue) }
+    }
+
+    func setEventProperties(_ json: String) async throws {
+        guard let properties = Self.object(json) else {
+            throw NativeClientError.invalidArgument("Event properties must be a JSON object")
+        }
+        try await call { await $0.setEventProperties(properties) }
+    }
+
+    func unsetEventProperty(_ name: String) async throws {
+        try await call { await $0.unsetEventProperty(name) }
+    }
+
+    func clearEventProperties() async throws {
+        try await call { await $0.clearEventProperties() }
+    }
+
+    func updateConversionValue(_ fine: Double, coarse: String, lockWindow: Bool) async throws -> String {
+        guard let fine = Int(exactly: fine), (0...63).contains(fine),
+            let coarse = ConversionValue(rawValue: coarse)
+        else { throw NativeClientError.invalidArgument("Expected 0...63 and low, medium or high") }
+        try await call { await $0.updateConversionValue(fine: fine, coarse: coarse, lockWindow: lockWindow) }
+        return "submitted"
     }
 
     func setReadOnly(_ readOnly: Bool) {

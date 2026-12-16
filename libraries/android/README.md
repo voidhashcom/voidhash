@@ -270,7 +270,7 @@ the time `presentFlow` waits before a flow is ready to show at 15 seconds.
 when (voidhash.identifyWithStatus("user-123", email = "a@b.co").status) {
     WriteStatus.CONFIRMED -> Unit // the backend has it
     WriteStatus.DEFERRED -> Unit  // applied locally, queued for delivery
-    WriteStatus.SKIPPED -> Unit   // only an ad data sharing agreement, without consent
+    WriteStatus.SKIPPED -> Unit   // an ad sharing or personalization agreement without consent
 }
 ```
 
@@ -379,7 +379,10 @@ one that ran into it, report `WriteStatus.DEFERRED` instead of throwing.
 | `analyticsWhilePending`  | `PendingAnalytics.DROP`    | `BUFFER` holds events in memory while consent is pending; see [Analytics consent](#analytics-consent)               |
 | `grantConsentOnIdentify` | `false`                    | `identify` grants a pending consent; see [Analytics consent](#analytics-consent)                                    |
 | `installAttribution`     | `true`                     | Credits new installs to the ad behind them; see [Install attribution](#install-attribution)                         |
+| `tcfConsent`             | `false`                    | Follow [IAB TCF v2 consent](#iab-tcf-v2-consent) from the app’s CMP                                                 |
 | `adAttributionConsent`   | `null`                     | Consent to `installAttribution`; `null` follows `analyticsConsent`; see [Install attribution](#install-attribution) |
+| `collectAdvertisingId`   | `false`                    | Read the advertising ID with attribution consent and tracking allowed                                               |
+| `automaticDeepLinks`     | `true`                     | Observe activity VIEW intents without changing them                                                                 |
 | `metaAppId`              | `null`                     | Also asks Meta's apps about the install; see [Install attribution](#install-attribution)                            |
 | `featureFlags`           | `FeatureFlagOptions()`     | `maxWaitMs` (2 s) bounds a flag read with nothing cached; `defaults` answer for unevaluated flags                   |
 
@@ -932,7 +935,7 @@ wrote it, and caches it. A map with nothing to send sends and queues nothing; it
 `WriteStatus.DEFERRED` while a write for the person is still queued and `WriteStatus.CONFIRMED`
 otherwise.
 Attributes are what your app says about the person, so they are written whatever the analytics
-consent; only agreeing to [ad data sharing](#ad-data-sharing) needs it.
+consent; agreeing to [ad data sharing or personalization](#ad-data-sharing) needs it.
 
 `identify` can be called whenever your app learns who the user is, such as on every launch.
 Repeating it for the current user with the same email and name as the last time sends nothing,
@@ -1110,7 +1113,7 @@ voidhash.setAnalyticsConsent(if (accepted) AnalyticsConsent.GRANTED else Analyti
 Consent answers one question: may Voidhash record what this person does? Only `GRANTED` collects
 usage analytics; `DENIED` and `PENDING` behave the same. Without consent `sessionId` is empty and the SDK captures no
 events, screens or lifecycle events, including flow events, stores no analytics session, reads no
-install attribution unless the app asked for that [separately](#install-attribution), and does not write an agreement to ad data sharing. No event is queued, stored
+install attribution unless the app asked for that [separately](#install-attribution), and skips agreements to ad data sharing and personalization. No usage event is queued, stored
 on the device or sent, and `$app_installed` / `$app_updated` waits for a later grant. Requests to
 Voidhash carry `x-analytics-consent: denied` or `pending`.
 
@@ -1142,7 +1145,7 @@ remembered across launches and lasts until the user signs out: `signOut()` and `
 what is queued, waiting at most two seconds, and return the consent to `PENDING`. Calling `setAnalyticsConsent` makes the decision the app's own, which `signOut()` and
 `reset()` keep.
 
-Revenue reporting is unaffected. Metrics built from analytics events, such as paywall impressions
+Store purchase reporting is unaffected. Metrics built from analytics events, such as paywall impressions
 and conversion rates, only include users who granted consent.
 
 ### Ad data sharing
@@ -1155,48 +1158,132 @@ device and retried until Voidhash has written it, or for 48 hours while Voidhash
 it records no analytics. Setting the trait to `false` as a person attribute does the same. Declining
 analytics does not take it back by itself, so when someone rejects everything, call both `setAdDataSharing(false)` and `setAnalyticsConsent(AnalyticsConsent.DENIED)`, and `setAdAttributionConsent(AdAttributionConsent.DENIED)` when the app asks about that.
 
+Use `setAdPersonalization(granted)` to record the separate `$ad_personalization` preference.
+The same consent and retry rules apply. Revoking either preference leaves the other one alone.
+
+### IAB TCF v2 consent
+
+Pass `VoidhashOptions(tcfConsent = true)` to follow your consent management platform (CMP)
+in the app's default `SharedPreferences`. This option is off by default. Voidhash is not a registered
+TCF vendor, so your CMP must cover Voidhash.
+
+When GDPR applies and the CMP has an answer, attribution and ad data sharing require consent
+to purposes 1 and 7. Personalization requires consent to purposes 1, 3 and 4. Legitimate
+interest never counts. Your app still sets analytics consent. The SDK remembers each CMP
+grant across restarts and sends it once for the current person when analytics consent is
+granted. Withdrawals go through immediately, even without analytics consent.
+
+If GDPR does not apply or the CMP has no answer, your settings stay in effect. Start with
+`adAttributionConsent` pending if you need to wait for an answer. A later manual choice
+stands until the corresponding CMP decision changes, even after a restart. A new anonymous
+visitor gets the CMP's sharing and personalization choices again.
+
 ### Install attribution
 
-On a new install the SDK reads the Google Play install referrer and records the campaign it names on
-the person as a touch (`$initial_*` and `$latest_*` traits), which a later `identify` carries over from
-an anonymous person. The `utm_*` parameters, click IDs and `campaign_id`, `adset_id` and `ad_id` are
-read under the same rules as the web SDK. Play's organic default and a referrer without those
-parameters record nothing. The time comes from the server's click time, then the client's, then now;
-a `touch_at` in the referrer, which `playStoreUrl()` on the web writes, replaces it when earlier, so an
-old ad click does not look fresh. One in the future or unreadable is ignored, and `touch_at` alone is no
-touch. A referrer carries campaign values only: an identity in it is never adopted.
+Voidhash checks Google Play and, when you set `metaAppId`, the installed Facebook, Instagram and
+Facebook Lite apps. The SDK declares the package queries for those apps. Add the referrer decryption
+key to your Meta settings in Voidhash to recover campaign IDs from encrypted referrers.
 
-With `metaAppId` set, the SDK first asks the Facebook, Instagram and Facebook Lite apps, whose answer
-is preferred over Play's. The SDK's manifest declares the `<queries>` they need. Meta's encrypted
-referrer, from those apps or in a Play `utm_content`, is sent as `meta_referrer_data` and
-`meta_referrer_nonce` for the backend to decrypt. Add the decryption key to the app's Meta settings in Voidhash.
-
-It runs once per install, off the launch path, once an activity has started, and only with consent. A device without Play is
-settled for good and reported as `INSTALL_ATTRIBUTION_ABANDONED`. A service that is unavailable or
-disconnects and a Meta app that fails while Play has no touch are reported as
-`INSTALL_ATTRIBUTION_DEFERRED`, and a later launch asks again, up to 10 launches. A touch that was read
-is stored until Voidhash has it, and sent in a request of its own. An app that was installed before it
-contained Voidhash and then updated is not read. A reinstall counts as new, even where Android restored the SDK's storage from a backup. Pass
-`installAttribution = false` to turn it off.
-
-Analytics consent covers it until the app sets a consent of its own, with the `adAttributionConsent`
-option or at runtime:
+The SDK uses analytics consent for attribution until you give it a separate choice.
+To ask first, configure it with the following option and record the answer when it arrives.
 
 ```kotlin
-// Nothing is read until the end user answers.
-VoidhashOptions(adAttributionConsent = AdAttributionConsent.PENDING)
+val options = VoidhashOptions(adAttributionConsent = AdAttributionConsent.PENDING)
+val voidhash = Voidhash.configure(context, "pk_live_…", options)
 
-voidhash.setAdAttributionConsent(if (accepted) AdAttributionConsent.GRANTED else AdAttributionConsent.DENIED)
+// When the end user decides
+voidhash.setAdAttributionConsent(
+    if (accepted) AdAttributionConsent.GRANTED else AdAttributionConsent.DENIED
+)
 ```
 
-While it is `PENDING` or `DENIED` neither Google Play nor Meta's apps are asked; the SDK only records on
-the device that the install is new. A grant reads the install then, also after an `identify`, on a later
-launch or after a denial; Google Play keeps the referrer for 90 days. Withdrawing it cancels a read or a
-send in progress and deletes what was read and not sent yet; what Voidhash has already stays on the
-person until the person is erased. With analytics denied, a granted install's touch is sent alone,
-without events, a session or device details. The choice is stored on the device, wins over the option on
-every later launch, and `signOut()` and `reset()` keep it. Whether reading this needs consent, and on
-what legal basis it is read, is the app's decision, not Voidhash's.
+Pending and denied consent prevent source reads. Granting consent later still works after sign-in
+or a restart. The stored choice wins over the option and survives `reset()` and `signOut()`.
+Withdrawing it cancels reads and delivery, removes pending attribution data and clears local credit.
+If Voidhash already accepted an install or update, the SDK sends one revocation with just the
+install ID and a revocation marker. This clears ad identifiers and stops pending conversions.
+The SDK retries the revocation after a restart. Granting consent again cancels an unsent
+revocation and sends a full update.
+
+With analytics denied and attribution granted, only the install, its updates and campaign touches
+are sent for measurement, each in a separate request without a session, groups or custom event defaults.
+
+Install measurement runs in the background after the first activity starts. With no cached settings,
+the SDK waits up to two seconds for project settings before checking sources. Disabled sources are
+skipped. A temporary failure leaves the remaining sources for another launch, up to ten attempts.
+An install that predates measurement sends an update and skips the referrer checks. A reinstall gets
+a fresh ID, even after Android restores a backup. Set `installAttribution = false` to skip install measurement.
+
+A click within 30 days of first open beats a view within one day. The latest eligible touch of the
+winning kind gets credit. Meta's eligible answer takes precedence over a duplicate Meta report
+from Play. Play's server time takes precedence over its device time. An earlier valid `touch_at`
+from a web campaign preserves the original click time. The SDK sends `$app_install` for a new
+install, writes the winning campaign to `$initial_*` and `$latest_*` person traits and sends
+`$app_install_update` for changes such as a new app version or advertising ID. It never uploads a raw referrer.
+
+```kotlin
+// In a coroutine, after initialize()
+val credit = voidhash.getAttribution(timeoutMs = 3_000)
+voidhash.attributionUpdates.collect { result ->
+    // A server answer can add campaign names or change local credit.
+}
+```
+
+The status is `pending` on timeout, `attributed` with a winner, `organic` when Play answered
+without a winner, or `unavailable`. Without permission the reason is `consent`.
+`getTrackingAuthorizationStatus()` returns `not_applicable` on Android.
+
+To use the Google advertising ID, set `collectAdvertisingId = true`, include
+`com.google.android.gms:play-services-ads-identifier` and declare the following permission in your
+app manifest. Voidhash skips the ID when tracking is limited, the returned ID is all zeros, or
+the library is missing. If your app includes Meta's SDK, Voidhash can read its anonymous app ID
+with attribution consent independently of this option.
+
+```xml
+<uses-permission android:name="com.google.android.gms.permission.AD_ID" />
+```
+
+### Deep links
+
+Configure Android App Links or a custom scheme as usual. Voidhash observes VIEW intents and
+leaves your router in control. For manual routing, set `automaticDeepLinks = false` and call
+`voidhash.handleDeepLink(url)` from a coroutine. Also forward a link delivered to `onNewIntent`
+if your activity does not replace its current intent. Repeated opens of the same URL within two
+seconds count once.
+
+```kotlin
+voidhash.deepLinks.collect { link ->
+    if (link.isDeferred && link.path == "/offer") showOffer()
+}
+```
+
+The first collector also gets routes received before it subscribed. With analytics consent,
+a direct route waiting for its first collector survives an app restart as a path only.
+Voidhash resolves short links on configured hosts using just the host and code. Campaign fields
+and deferred links from Google Play require attribution consent. The analytics event
+`$deep_link_opened` contains the host and path without the query or fragment.
+Treat incoming routes and parameters as untrusted input.
+
+### Push tokens and ad revenue
+
+Register an FCM or Expo token from a coroutine when it arrives or rotates. The SDK retries
+delivery and registers the token for a new identity after sign-in, reset or sign-out.
+Call `voidhash.unregisterPushToken()` to stop delivery.
+
+```kotlin
+voidhash.registerPushToken(token, provider = "fcm")
+voidhash.trackAdRevenue(
+    AdRevenue(adNetwork = "example", revenueMicros = 12_500, currency = "USD", precision = "estimated")
+)
+```
+
+One million micros equals one unit of the ISO 4217 currency. Precision can be `exact`, `estimated`,
+`publisher_defined` or `unknown`. Ad revenue and event defaults require analytics consent.
+
+In a coroutine, call `voidhash.setEventProperties(mapOf("plan" to "basic"))` to merge defaults
+into later events. Event-specific values win. Names starting with `$` are reserved.
+`unsetEventProperty("plan")` removes one default and `clearEventProperties()` removes them all.
+Defaults survive restarts and clear on reset, sign-out or analytics withdrawal.
 
 ### Screen tracking
 

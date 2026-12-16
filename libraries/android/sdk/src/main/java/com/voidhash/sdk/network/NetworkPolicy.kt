@@ -12,7 +12,7 @@ import kotlin.random.Random
 
 /** What a failed request means for the data it was carrying. */
 enum class FailureClass {
-    /** A tagged 401/403: the API rejected the publishable key. Traffic pauses; queues are kept. */
+    /** A tagged 401/403 about the publishable key. Traffic pauses; queues are kept. */
     AUTH,
 
     /** The server gave no usable answer. The data is kept and retried with backoff. */
@@ -29,6 +29,12 @@ private val TERMINAL_REQUEST_CODES = setOf("INVALID_REQUEST", "INVALID_PAYLOAD",
 internal const val PERSON_NOT_FOUND_TAG = "Api/SdkPersonNotFoundError"
 
 /**
+ * The tag of the API's 403 for something turned off for the team, such as notifications. The key
+ * is fine: only that request is refused.
+ */
+private const val ACTION_FORBIDDEN_TAG = "Api/ActionForbiddenError"
+
+/**
  * Whether [error] is the API's own answer that it has no person for the request's distinct id.
  * Only the tagged 404 says so; any other 404 comes from something in between.
  */
@@ -43,18 +49,20 @@ internal fun isAliasAlreadyIdentified(error: Throwable): Boolean =
     error is VoidhashApiException && error.status == 409 && error.tag == "Api/SdkPersonAlreadyIdentifiedError"
 
 /**
- * Classifies a failed response by its [status] and whether its body is a Voidhash API error
- * ([tagged]: a JSON object carrying `_tag`).
+ * Classifies a failed response by its [status] and the `_tag` of its body, `null` when the body
+ * is not a Voidhash API error.
  *
- * Only a tagged 4xx is the API's answer: a rejected key for 401 and 403, a verdict otherwise. An
+ * Only a tagged 4xx is the API's answer: a rejected key for 401 and 403, unless the 403 says only
+ * that the action is turned off, and a verdict otherwise. An
  * untagged 3xx or 4xx, 401 and 403 included, comes from something between the SDK and the API —
  * an edge, a firewall, a proxy, a captive portal — and says nothing about the request or the
  * key, and a 2xx only reaches this function when its body could not be used. 408, 425, 429 and
  * every 5xx are transient whatever their body says.
  */
-fun classifyStatus(status: Int, tagged: Boolean): FailureClass = when {
+fun classifyStatus(status: Int, tag: String?): FailureClass = when {
     status == 408 || status == 425 || status == 429 || status >= 500 -> FailureClass.TRANSIENT
-    !tagged -> FailureClass.TRANSIENT
+    tag == null -> FailureClass.TRANSIENT
+    status == 403 && tag == ACTION_FORBIDDEN_TAG -> FailureClass.VERDICT
     status == 401 || status == 403 -> FailureClass.AUTH
     status in 400..499 -> FailureClass.VERDICT
     else -> FailureClass.TRANSIENT
@@ -70,7 +78,7 @@ fun classifyStatus(status: Int, tagged: Boolean): FailureClass = when {
  */
 fun classifyFailure(error: Throwable): FailureClass = when (error) {
     is VoidhashOutboundPausedException -> FailureClass.AUTH
-    is VoidhashApiException -> classifyStatus(error.status, error.tag != null)
+    is VoidhashApiException -> classifyStatus(error.status, error.tag)
     is VoidhashException ->
         if (error.code in TERMINAL_REQUEST_CODES) FailureClass.VERDICT else FailureClass.TRANSIENT
     else -> FailureClass.TRANSIENT
@@ -80,8 +88,8 @@ fun classifyFailure(error: Throwable): FailureClass = when (error) {
  * Whether a failed response is evidence that the host is unhealthy: every transient failure,
  * rate limiting included. A rejected key and a verdict are answers, and never count.
  */
-fun countsTowardsCircuitBreaker(status: Int, tagged: Boolean): Boolean =
-    classifyStatus(status, tagged) == FailureClass.TRANSIENT
+fun countsTowardsCircuitBreaker(status: Int, tag: String?): Boolean =
+    classifyStatus(status, tag) == FailureClass.TRANSIENT
 
 /** Reads the `_tag` of a Voidhash API error body; `null` when [body] is not one. */
 internal fun parseApiErrorTag(body: String?): String? {

@@ -20,10 +20,16 @@ namespace margelo::nitro::voidhash { struct NativeAppStorePurchaseOptions; }
 namespace margelo::nitro::voidhash { enum class NativeAppStoreSubscriptionState; }
 // Forward declaration of `NativeAppStoreSubscriptionStatus` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeAppStoreSubscriptionStatus; }
+// Forward declaration of `NativeAttributionStatus` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativeAttributionStatus; }
 // Forward declaration of `NativeClientEventType` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeClientEventType; }
 // Forward declaration of `NativeClientEvent` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeClientEvent; }
+// Forward declaration of `NativeDeepLinkCampaign` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeDeepLinkCampaign; }
+// Forward declaration of `NativeDeepLink` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeDeepLink; }
 // Forward declaration of `NativeDiagnosticKind` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeDiagnosticKind; }
 // Forward declaration of `NativeDiagnostic` to properly resolve imports.
@@ -52,6 +58,8 @@ namespace margelo::nitro::voidhash { struct NativeIdentityChange; }
 namespace margelo::nitro::voidhash { struct NativeInAppMessageResult; }
 // Forward declaration of `NativeInAppMessageStatus` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeInAppMessageStatus; }
+// Forward declaration of `NativeInstallAttribution` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeInstallAttribution; }
 // Forward declaration of `NativeOfferKind` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeOfferKind; }
 // Forward declaration of `NativeOffer` to properly resolve imports.
@@ -94,6 +102,8 @@ namespace margelo::nitro::voidhash { struct NativeSubscriptionInfo; }
 namespace margelo::nitro::voidhash { enum class NativeSubscriptionReplacementMode; }
 // Forward declaration of `NativeSubscriptionReplacement` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeSubscriptionReplacement; }
+// Forward declaration of `NativeTrackingAuthorizationStatus` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativeTrackingAuthorizationStatus; }
 // Forward declaration of `NativeTransactionOfferKind` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeTransactionOfferKind; }
 // Forward declaration of `NativeTransactionOffer` to properly resolve imports.
@@ -116,8 +126,11 @@ namespace NitroVoidhash { class HybridVoidhashNativeClientSpec_cxx; }
 #include "NativeAppStorePurchaseOptions.hpp"
 #include "NativeAppStoreSubscriptionState.hpp"
 #include "NativeAppStoreSubscriptionStatus.hpp"
+#include "NativeAttributionStatus.hpp"
 #include "NativeClientEvent.hpp"
 #include "NativeClientEventType.hpp"
+#include "NativeDeepLink.hpp"
+#include "NativeDeepLinkCampaign.hpp"
 #include "NativeDiagnostic.hpp"
 #include "NativeDiagnosticKind.hpp"
 #include "NativeEnvironment.hpp"
@@ -132,6 +145,7 @@ namespace NitroVoidhash { class HybridVoidhashNativeClientSpec_cxx; }
 #include "NativeIdentityChange.hpp"
 #include "NativeInAppMessageResult.hpp"
 #include "NativeInAppMessageStatus.hpp"
+#include "NativeInstallAttribution.hpp"
 #include "NativeOffer.hpp"
 #include "NativeOfferKind.hpp"
 #include "NativePaymentMode.hpp"
@@ -153,6 +167,7 @@ namespace NitroVoidhash { class HybridVoidhashNativeClientSpec_cxx; }
 #include "NativeSubscriptionInfo.hpp"
 #include "NativeSubscriptionReplacement.hpp"
 #include "NativeSubscriptionReplacementMode.hpp"
+#include "NativeTrackingAuthorizationStatus.hpp"
 #include "NativeTransaction.hpp"
 #include "NativeTransactionOffer.hpp"
 #include "NativeTransactionOfferKind.hpp"
@@ -615,6 +630,76 @@ namespace margelo::nitro::voidhash::bridge::swift {
     return optional.value();
   }
   
+  // pragma MARK: std::optional<NativeInstallAttribution>
+  /**
+   * Specialized version of `std::optional<NativeInstallAttribution>`.
+   */
+  using std__optional_NativeInstallAttribution_ = std::optional<NativeInstallAttribution>;
+  inline std::optional<NativeInstallAttribution> create_std__optional_NativeInstallAttribution_(const NativeInstallAttribution& value) noexcept {
+    return std::optional<NativeInstallAttribution>(value);
+  }
+  inline bool has_value_std__optional_NativeInstallAttribution_(const std::optional<NativeInstallAttribution>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline NativeInstallAttribution get_std__optional_NativeInstallAttribution_(const std::optional<NativeInstallAttribution>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::unordered_map<std::string, std::string>
+  /**
+   * Specialized version of `std::unordered_map<std::string, std::string>`.
+   */
+  using std__unordered_map_std__string__std__string_ = std::unordered_map<std::string, std::string>;
+  inline std::unordered_map<std::string, std::string> create_std__unordered_map_std__string__std__string_(size_t size) noexcept {
+    std::unordered_map<std::string, std::string> map;
+    map.reserve(size);
+    return map;
+  }
+  inline std::vector<std::string> get_std__unordered_map_std__string__std__string__keys(const std__unordered_map_std__string__std__string_& map) noexcept {
+    std::vector<std::string> keys;
+    keys.reserve(map.size());
+    for (const auto& entry : map) {
+      keys.push_back(entry.first);
+    }
+    return keys;
+  }
+  inline std::string get_std__unordered_map_std__string__std__string__value(const std__unordered_map_std__string__std__string_& map, const std::string& key) noexcept {
+    return map.find(key)->second;
+  }
+  inline void emplace_std__unordered_map_std__string__std__string_(std__unordered_map_std__string__std__string_& map, const std::string& key, const std::string& value) noexcept {
+    map.emplace(key, value);
+  }
+  
+  // pragma MARK: std::optional<NativeDeepLinkCampaign>
+  /**
+   * Specialized version of `std::optional<NativeDeepLinkCampaign>`.
+   */
+  using std__optional_NativeDeepLinkCampaign_ = std::optional<NativeDeepLinkCampaign>;
+  inline std::optional<NativeDeepLinkCampaign> create_std__optional_NativeDeepLinkCampaign_(const NativeDeepLinkCampaign& value) noexcept {
+    return std::optional<NativeDeepLinkCampaign>(value);
+  }
+  inline bool has_value_std__optional_NativeDeepLinkCampaign_(const std::optional<NativeDeepLinkCampaign>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline NativeDeepLinkCampaign get_std__optional_NativeDeepLinkCampaign_(const std::optional<NativeDeepLinkCampaign>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::optional<NativeDeepLink>
+  /**
+   * Specialized version of `std::optional<NativeDeepLink>`.
+   */
+  using std__optional_NativeDeepLink_ = std::optional<NativeDeepLink>;
+  inline std::optional<NativeDeepLink> create_std__optional_NativeDeepLink_(const NativeDeepLink& value) noexcept {
+    return std::optional<NativeDeepLink>(value);
+  }
+  inline bool has_value_std__optional_NativeDeepLink_(const std::optional<NativeDeepLink>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline NativeDeepLink get_std__optional_NativeDeepLink_(const std::optional<NativeDeepLink>& optional) noexcept {
+    return optional.value();
+  }
+  
   // pragma MARK: std::function<void(const NativeClientEvent& /* event */)>
   /**
    * Specialized version of `std::function<void(const NativeClientEvent&)>`.
@@ -737,31 +822,6 @@ namespace margelo::nitro::voidhash::bridge::swift {
   Func_void_NativeIdentityChange create_Func_void_NativeIdentityChange(void* NON_NULL swiftClosureWrapper) noexcept;
   inline Func_void_NativeIdentityChange_Wrapper wrap_Func_void_NativeIdentityChange(Func_void_NativeIdentityChange value) noexcept {
     return Func_void_NativeIdentityChange_Wrapper(std::move(value));
-  }
-  
-  // pragma MARK: std::unordered_map<std::string, std::string>
-  /**
-   * Specialized version of `std::unordered_map<std::string, std::string>`.
-   */
-  using std__unordered_map_std__string__std__string_ = std::unordered_map<std::string, std::string>;
-  inline std::unordered_map<std::string, std::string> create_std__unordered_map_std__string__std__string_(size_t size) noexcept {
-    std::unordered_map<std::string, std::string> map;
-    map.reserve(size);
-    return map;
-  }
-  inline std::vector<std::string> get_std__unordered_map_std__string__std__string__keys(const std__unordered_map_std__string__std__string_& map) noexcept {
-    std::vector<std::string> keys;
-    keys.reserve(map.size());
-    for (const auto& entry : map) {
-      keys.push_back(entry.first);
-    }
-    return keys;
-  }
-  inline std::string get_std__unordered_map_std__string__std__string__value(const std__unordered_map_std__string__std__string_& map, const std::string& key) noexcept {
-    return map.find(key)->second;
-  }
-  inline void emplace_std__unordered_map_std__string__std__string_(std__unordered_map_std__string__std__string_& map, const std::string& key, const std::string& value) noexcept {
-    map.emplace(key, value);
   }
   
   // pragma MARK: std::shared_ptr<Promise<NativePersonWriteResult>>
@@ -1302,6 +1362,108 @@ namespace margelo::nitro::voidhash::bridge::swift {
     return Func_void_NativeInAppMessageResult_Wrapper(std::move(value));
   }
   
+  // pragma MARK: std::shared_ptr<Promise<NativeInstallAttribution>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<NativeInstallAttribution>>`.
+   */
+  using std__shared_ptr_Promise_NativeInstallAttribution__ = std::shared_ptr<Promise<NativeInstallAttribution>>;
+  inline std::shared_ptr<Promise<NativeInstallAttribution>> create_std__shared_ptr_Promise_NativeInstallAttribution__() noexcept {
+    return Promise<NativeInstallAttribution>::create();
+  }
+  inline PromiseHolder<NativeInstallAttribution> wrap_std__shared_ptr_Promise_NativeInstallAttribution__(std::shared_ptr<Promise<NativeInstallAttribution>> promise) noexcept {
+    return PromiseHolder<NativeInstallAttribution>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const NativeInstallAttribution& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const NativeInstallAttribution&)>`.
+   */
+  using Func_void_NativeInstallAttribution = std::function<void(const NativeInstallAttribution& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const NativeInstallAttribution& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_NativeInstallAttribution_Wrapper final {
+  public:
+    explicit Func_void_NativeInstallAttribution_Wrapper(std::function<void(const NativeInstallAttribution& /* result */)>&& func): _function(std::make_unique<std::function<void(const NativeInstallAttribution& /* result */)>>(std::move(func))) {}
+    inline void call(NativeInstallAttribution result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const NativeInstallAttribution& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_NativeInstallAttribution create_Func_void_NativeInstallAttribution(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_NativeInstallAttribution_Wrapper wrap_Func_void_NativeInstallAttribution(Func_void_NativeInstallAttribution value) noexcept {
+    return Func_void_NativeInstallAttribution_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::shared_ptr<Promise<NativeDeepLink>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<NativeDeepLink>>`.
+   */
+  using std__shared_ptr_Promise_NativeDeepLink__ = std::shared_ptr<Promise<NativeDeepLink>>;
+  inline std::shared_ptr<Promise<NativeDeepLink>> create_std__shared_ptr_Promise_NativeDeepLink__() noexcept {
+    return Promise<NativeDeepLink>::create();
+  }
+  inline PromiseHolder<NativeDeepLink> wrap_std__shared_ptr_Promise_NativeDeepLink__(std::shared_ptr<Promise<NativeDeepLink>> promise) noexcept {
+    return PromiseHolder<NativeDeepLink>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const NativeDeepLink& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const NativeDeepLink&)>`.
+   */
+  using Func_void_NativeDeepLink = std::function<void(const NativeDeepLink& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const NativeDeepLink& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_NativeDeepLink_Wrapper final {
+  public:
+    explicit Func_void_NativeDeepLink_Wrapper(std::function<void(const NativeDeepLink& /* result */)>&& func): _function(std::make_unique<std::function<void(const NativeDeepLink& /* result */)>>(std::move(func))) {}
+    inline void call(NativeDeepLink result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const NativeDeepLink& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_NativeDeepLink create_Func_void_NativeDeepLink(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_NativeDeepLink_Wrapper wrap_Func_void_NativeDeepLink(Func_void_NativeDeepLink value) noexcept {
+    return Func_void_NativeDeepLink_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>>`.
+   */
+  using std__shared_ptr_Promise_NativeTrackingAuthorizationStatus__ = std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>>;
+  inline std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>> create_std__shared_ptr_Promise_NativeTrackingAuthorizationStatus__() noexcept {
+    return Promise<NativeTrackingAuthorizationStatus>::create();
+  }
+  inline PromiseHolder<NativeTrackingAuthorizationStatus> wrap_std__shared_ptr_Promise_NativeTrackingAuthorizationStatus__(std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>> promise) noexcept {
+    return PromiseHolder<NativeTrackingAuthorizationStatus>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(NativeTrackingAuthorizationStatus /* result */)>
+  /**
+   * Specialized version of `std::function<void(NativeTrackingAuthorizationStatus)>`.
+   */
+  using Func_void_NativeTrackingAuthorizationStatus = std::function<void(NativeTrackingAuthorizationStatus /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(NativeTrackingAuthorizationStatus / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_NativeTrackingAuthorizationStatus_Wrapper final {
+  public:
+    explicit Func_void_NativeTrackingAuthorizationStatus_Wrapper(std::function<void(NativeTrackingAuthorizationStatus /* result */)>&& func): _function(std::make_unique<std::function<void(NativeTrackingAuthorizationStatus /* result */)>>(std::move(func))) {}
+    inline void call(int result) const noexcept {
+      _function->operator()(static_cast<NativeTrackingAuthorizationStatus>(result));
+    }
+  private:
+    std::unique_ptr<std::function<void(NativeTrackingAuthorizationStatus /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_NativeTrackingAuthorizationStatus create_Func_void_NativeTrackingAuthorizationStatus(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_NativeTrackingAuthorizationStatus_Wrapper wrap_Func_void_NativeTrackingAuthorizationStatus(Func_void_NativeTrackingAuthorizationStatus value) noexcept {
+    return Func_void_NativeTrackingAuthorizationStatus_Wrapper(std::move(value));
+  }
+  
   // pragma MARK: std::function<std::shared_ptr<Promise<std::shared_ptr<Promise<std::string>>>>(const std::string& /* name */, const std::string& /* argsJson */)>
   /**
    * Specialized version of `std::function<std::shared_ptr<Promise<std::shared_ptr<Promise<std::string>>>>(const std::string&, const std::string&)>`.
@@ -1560,6 +1722,15 @@ namespace margelo::nitro::voidhash::bridge::swift {
     return Result<NativeAdAttributionConsent>::withError(error);
   }
   
+  // pragma MARK: Result<std::shared_ptr<Promise<NativeInstallAttribution>>>
+  using Result_std__shared_ptr_Promise_NativeInstallAttribution___ = Result<std::shared_ptr<Promise<NativeInstallAttribution>>>;
+  inline Result_std__shared_ptr_Promise_NativeInstallAttribution___ create_Result_std__shared_ptr_Promise_NativeInstallAttribution___(const std::shared_ptr<Promise<NativeInstallAttribution>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<NativeInstallAttribution>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_NativeInstallAttribution___ create_Result_std__shared_ptr_Promise_NativeInstallAttribution___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<NativeInstallAttribution>>>::withError(error);
+  }
+  
   // pragma MARK: Result<bool>
   using Result_bool_ = Result<bool>;
   inline Result_bool_ create_Result_bool_(bool value) noexcept {
@@ -1567,6 +1738,24 @@ namespace margelo::nitro::voidhash::bridge::swift {
   }
   inline Result_bool_ create_Result_bool_(const std::exception_ptr& error) noexcept {
     return Result<bool>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<NativeDeepLink>>>
+  using Result_std__shared_ptr_Promise_NativeDeepLink___ = Result<std::shared_ptr<Promise<NativeDeepLink>>>;
+  inline Result_std__shared_ptr_Promise_NativeDeepLink___ create_Result_std__shared_ptr_Promise_NativeDeepLink___(const std::shared_ptr<Promise<NativeDeepLink>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<NativeDeepLink>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_NativeDeepLink___ create_Result_std__shared_ptr_Promise_NativeDeepLink___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<NativeDeepLink>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>>>
+  using Result_std__shared_ptr_Promise_NativeTrackingAuthorizationStatus___ = Result<std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>>>;
+  inline Result_std__shared_ptr_Promise_NativeTrackingAuthorizationStatus___ create_Result_std__shared_ptr_Promise_NativeTrackingAuthorizationStatus___(const std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_NativeTrackingAuthorizationStatus___ create_Result_std__shared_ptr_Promise_NativeTrackingAuthorizationStatus___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>>>::withError(error);
   }
   
   // pragma MARK: Result<std::string>

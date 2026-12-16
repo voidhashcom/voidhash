@@ -37,6 +37,10 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
                 grantConsentOnIdentify: configuration.grantConsentOnIdentify,
                 automaticLifecycleEvents: configuration.automaticLifecycleEvents,
                 installAttribution: configuration.installAttribution,
+                collectAdvertisingId: configuration.collectAdvertisingId,
+                automaticDeepLinks: configuration.automaticDeepLinks,
+                conversionValues: configuration.conversionValues,
+                tcfConsent: configuration.tcfConsent,
                 adAttributionConsent: configuration.adAttributionConsent.map(Self.consent),
                 chosenAdAttributionConsent: configuration.chosenAdAttributionConsent.map(
                     Self.consent),
@@ -88,6 +92,104 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
 
     func removeEventListener() throws {
         core.removeEventListener()
+    }
+
+    func dispose() {
+        core.removeEventListener()
+    }
+
+    func onAttribution(subscriptionId: Double) throws {
+        try core.onAttribution(subscriptionId)
+    }
+
+    func onDeepLink(subscriptionId: Double) throws {
+        try core.onDeepLink(subscriptionId)
+    }
+
+    func removeMeasurementListener(subscriptionId: Double) throws {
+        core.removeMeasurementListener(subscriptionId)
+    }
+
+    func claimInitialURL() throws -> Bool {
+        core.claimInitialURL()
+    }
+
+    func getAttribution(timeoutMs: Double) throws -> any Promise<NativeInstallAttribution> {
+        return .async(nil, Self.bridging { [core] in
+            Self.attribution(try await core.getAttribution(timeoutMs))
+        })
+    }
+
+    func handleDeepLink(url: String) throws -> any Promise<NativeDeepLink> {
+        return .async(nil, Self.bridging { [core] in
+            guard let parsed = URL(string: url) else {
+                return NativeDeepLink(
+                    url: url, path: "", params: [:], isDeferred: false, linkId: nil, dataJson: "{}",
+                    campaign: nil)
+            }
+            return Self.deepLink(try await core.handleDeepLink(parsed))
+        })
+    }
+
+    func getTrackingAuthorizationStatus() throws -> any Promise<NativeTrackingAuthorizationStatus> {
+        return .async(nil, Self.bridging { [core] in
+            NativeTrackingAuthorizationStatus(fromString: try await core.getTrackingAuthorizationStatus().rawValue) ?? .notDetermined
+        })
+    }
+
+    func requestTrackingAuthorization() throws -> any Promise<NativeTrackingAuthorizationStatus> {
+        return .async(nil, Self.bridging { [core] in
+            NativeTrackingAuthorizationStatus(fromString: try await core.requestTrackingAuthorization().rawValue) ?? .notDetermined
+        })
+    }
+
+    func setAdPersonalization(granted: Bool) throws -> any Promise<Void> {
+        return .async(nil, Self.bridging { [core] in
+            try await core.setAdPersonalization(granted)
+        })
+    }
+
+    func registerPushToken(token: String, provider: String) throws -> any Promise<Void> {
+        return .async(nil, Self.bridging { [core] in
+            try await core.registerPushToken(token, provider: provider)
+        })
+    }
+
+    func unregisterPushToken() throws -> any Promise<Void> {
+        return .async(nil, Self.bridging { [core] in
+            try await core.unregisterPushToken()
+        })
+    }
+
+    func trackAdRevenue(revenue: NativeAdRevenue) throws -> any Promise<Void> {
+        let value = Self.adRevenue(revenue)
+        return .async(nil, Self.bridging { [core] in
+            try await core.trackAdRevenue(value)
+        })
+    }
+
+    func setEventProperties(propertiesJson: String) throws -> any Promise<Void> {
+        return .async(nil, Self.bridging { [core] in
+            try await core.setEventProperties(propertiesJson)
+        })
+    }
+
+    func unsetEventProperty(name: String) throws -> any Promise<Void> {
+        return .async(nil, Self.bridging { [core] in
+            try await core.unsetEventProperty(name)
+        })
+    }
+
+    func clearEventProperties() throws -> any Promise<Void> {
+        return .async(nil, Self.bridging { [core] in
+            try await core.clearEventProperties()
+        })
+    }
+
+    func updateConversionValue(fine: Double, coarse: String, lockWindow: Bool) throws -> any Promise<String> {
+        return .async(nil, Self.bridging { [core] in
+            try await core.updateConversionValue(fine, coarse: coarse, lockWindow: lockWindow)
+        })
     }
 
     // MARK: - Identity and person

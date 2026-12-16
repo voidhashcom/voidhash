@@ -28,6 +28,7 @@ const QUEUEABLE_METHODS: ReadonlySet<string> = new Set([
   ...METHODS_BEFORE_INITIALIZE,
   "on",
   "setAnalyticsConsent",
+  "setAdAttributionConsent",
 ]);
 
 /**
@@ -43,11 +44,6 @@ const report = (error: unknown) => {
     throw error;
   }, 0);
 };
-
-/** `"false"` turns a flag off; present with any other value, it is on. */
-// oxlint-disable-next-line effect/prefer-option-over-null -- a `data-*` attribute reads as `undefined` when absent, and the options take it as is.
-const readFlag = (value: string | undefined) =>
-  value === undefined ? undefined : value !== "false";
 
 /**
  * The client options the loader snippet left as `window.voidhash.options`,
@@ -68,40 +64,33 @@ const startFromScriptTag = (script: HTMLScriptElement) => {
   const publishableKey = dataset.publishableKey ?? options.publishableKey;
   if (publishableKey === undefined) return;
 
+  // A misspelled consent must not fall back to the granted default.
+  const invalid = (attribute: string, values: string) =>
+    report(
+      new VoidhashConfigurationError(
+        `data-${attribute} must be ${values}. Voidhash did not start.`,
+      ),
+    );
   const consent = dataset.analyticsConsent;
-  // A misspelled consent must not fall back to the `granted` default.
-  if (consent !== undefined && !isAnalyticsConsent(consent)) {
-    report(
-      new VoidhashConfigurationError(
-        `data-analytics-consent must be "granted", "denied", or "pending"; Voidhash did not start.`,
-      ),
-    );
-    return;
-  }
+  const adConsent = dataset.adAttributionConsent;
+  const choices = '"granted", "denied", or "pending"';
+  if (consent !== undefined && !isAnalyticsConsent(consent))
+    return invalid("analytics-consent", choices);
+  if (adConsent !== undefined && !isAnalyticsConsent(adConsent))
+    return invalid("ad-attribution-consent", choices);
   const consentSource = dataset.analyticsConsentSource;
-  if (consentSource !== undefined && consentSource !== "sdk" && consentSource !== "app") {
-    report(
-      new VoidhashConfigurationError(
-        `data-analytics-consent-source must be "sdk" or "app"; Voidhash did not start.`,
-      ),
-    );
-    return;
-  }
+  if (consentSource !== undefined && consentSource !== "sdk" && consentSource !== "app")
+    return invalid("analytics-consent-source", '"sdk" or "app"');
   const whilePending = dataset.analyticsWhilePending;
-  if (whilePending !== undefined && whilePending !== "drop" && whilePending !== "buffer") {
-    report(
-      new VoidhashConfigurationError(
-        `data-analytics-while-pending must be "drop" or "buffer"; Voidhash did not start.`,
-      ),
+  if (whilePending !== undefined && whilePending !== "drop" && whilePending !== "buffer")
+    return invalid("analytics-while-pending", '"drop" or "buffer"');
+  // Only present attributes override the snippet. An empty attribute enables the flag.
+  const flags = (...keys: string[]) =>
+    Object.fromEntries(
+      keys
+        .filter((key) => dataset[key] !== undefined)
+        .map((key) => [key, dataset[key] !== "false"]),
     );
-    return;
-  }
-  const grantConsentOnIdentify = readFlag(dataset.grantConsentOnIdentify);
-  const capturePageViews = readFlag(dataset.capturePageViews);
-  const capturePageLeaves = readFlag(dataset.capturePageLeaves);
-  const captureOutboundClicks = readFlag(dataset.captureOutboundClicks);
-  const storeBeforeConsent = readFlag(dataset.storeBeforeConsent);
-  const crossSubdomainIdentity = readFlag(dataset.crossSubdomainIdentity);
   // The tag's attributes win over the snippet's options. A wrong option is
   // reported, and the page goes on without Voidhash rather than with an
   // exception thrown from the script.
@@ -110,20 +99,22 @@ const startFromScriptTag = (script: HTMLScriptElement) => {
     try: () =>
       createVoidhashClient({
         ...options,
+        ...flags(
+          "tcfConsent",
+          "grantConsentOnIdentify",
+          "storeBeforeConsent",
+          "crossSubdomainIdentity",
+        ),
         publishableKey,
-        ...(dataset.baseUrl !== undefined && { baseUrl: dataset.baseUrl }),
-        ...(isAnalyticsConsent(consent) && { analyticsConsent: consent }),
-        ...(consentSource !== undefined && { analyticsConsentSource: consentSource }),
-        ...(whilePending !== undefined && { analyticsWhilePending: whilePending }),
-        ...(grantConsentOnIdentify !== undefined && { grantConsentOnIdentify }),
+        baseUrl: dataset.baseUrl ?? options.baseUrl,
+        analyticsConsent: consent ?? options.analyticsConsent,
+        adAttributionConsent: adConsent ?? options.adAttributionConsent,
+        analyticsConsentSource: consentSource ?? options.analyticsConsentSource,
+        analyticsWhilePending: whilePending ?? options.analyticsWhilePending,
         analytics: {
           ...options.analytics,
-          ...(capturePageViews !== undefined && { capturePageViews }),
-          ...(capturePageLeaves !== undefined && { capturePageLeaves }),
-          ...(captureOutboundClicks !== undefined && { captureOutboundClicks }),
+          ...flags("capturePageViews", "capturePageLeaves", "captureOutboundClicks"),
         },
-        ...(storeBeforeConsent !== undefined && { storeBeforeConsent }),
-        ...(crossSubdomainIdentity !== undefined && { crossSubdomainIdentity }),
       }),
   });
   if (Result.isFailure(created)) {

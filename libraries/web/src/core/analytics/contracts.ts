@@ -6,6 +6,8 @@ export type AnalyticsRequestEvent = CaptureEvent;
 export type AnalyticsBatchRequest = CaptureBatchRequest;
 
 export interface QueuedAnalyticsEvent {
+  /** A touch recorded without analytics. It always travels separately. */
+  readonly attributionOnly?: boolean;
   readonly attempts: number;
   readonly availableAt: number;
   readonly id: string;

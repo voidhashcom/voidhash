@@ -32,6 +32,7 @@ class HybridVoidhashNativeClient : SdkBackedNativeClient(
     platform = PlatformServices(),
     delivery = deliveryQueue("voidhash-nitro-ui-client"),
     callDispatcher = Dispatchers.Default,
+    observeIncomingLinks = VoidhashNitroUIModule::observeLinks,
 ) {
     companion object : HybridVoidhashNativeClientSpec.Companion {
         override fun constructor(): HybridVoidhashNativeClient = HybridVoidhashNativeClient()

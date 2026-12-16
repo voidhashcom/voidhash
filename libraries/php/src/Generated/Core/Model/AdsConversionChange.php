@@ -21,7 +21,7 @@ class AdsConversionChange
     /**
      * How many more conversions the platform counts; negative when fewer.
      *
-     * @var int
+     * @var float
      */
     protected $count;
     /**
@@ -55,20 +55,20 @@ class AdsConversionChange
     /**
      * How many more conversions the platform counts; negative when fewer.
      *
-     * @return int
+     * @return float
      */
-    public function getCount(): int
+    public function getCount(): float
     {
         return $this->count;
     }
     /**
      * How many more conversions the platform counts; negative when fewer.
      *
-     * @param int $count
+     * @param float $count
      *
      * @return self
      */
-    public function setCount(int $count): self
+    public function setCount(float $count): self
     {
         $this->initialized['count'] = true;
         $this->count = $count;

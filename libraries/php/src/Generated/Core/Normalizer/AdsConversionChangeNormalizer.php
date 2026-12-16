@@ -37,6 +37,9 @@ class AdsConversionChangeNormalizer implements DenormalizerInterface, Normalizer
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
+        if (\array_key_exists('count', $data) && \is_int($data['count'])) {
+            $data['count'] = (float) $data['count'];
+        }
         if (\array_key_exists('kind', $data)) {
             $object->setKind($data['kind']);
         }

@@ -11,13 +11,17 @@
  * landing pages and must never throw into them.
  */
 import * as Arr from "effect/Array";
+import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as P from "effect/Predicate";
 import * as R from "effect/Record";
 import * as Str from "effect/String";
 
+import type { WebAttribution } from "../../types";
+import { digest, type CacheManager } from "../caching/cache-manager";
 import { isJsonObject, isStringRecord, parseJson } from "../json";
 
+const PLAIN = ["utm_source", "utm_medium", "utm_campaign", "utm_id"];
 const UTM_KEYS = [
   "utm_source",
   "utm_medium",
@@ -51,6 +55,17 @@ const AD_ID_PARAMS = ["campaign_id", "adset_id", "ad_id"] as const;
 
 /** URL parameters whose presence makes a page view a touch. */
 export const TOUCH_PARAMS = [...UTM_KEYS, ...CLICK_IDS, ...AD_ID_PARAMS];
+export const LINK_PARAMS = [...TOUCH_PARAMS, "vh_click"];
+export const AD_FIELDS = new Set([
+  "utm_term",
+  "utm_content",
+  ...CLICK_IDS,
+  "ad_network",
+  "ad_campaign_id",
+  "ad_adset_id",
+  "ad_id",
+]);
+export const FB_TRAITS_KEY = "analytics:fb-traits";
 
 /**
  * One touch as flat string values, keyed like the trait suffixes: the `utm_*`
@@ -71,6 +86,7 @@ export interface TouchState {
   readonly first?: Touch;
   readonly latest?: Touch;
   readonly signature?: string;
+  readonly released?: string;
 }
 
 /**
@@ -86,7 +102,7 @@ export interface HeldTouches {
 const decodeTouchState = (raw: string): Option.Option<TouchState> =>
   Option.flatMap(parseJson(raw), (value) => {
     if (!isJsonObject(value)) return Option.none();
-    const { first, latest, signature } = value;
+    const { first, latest, signature, released } = value;
     if (
       (first !== undefined && !isStringRecord(first)) ||
       (latest !== undefined && !isStringRecord(latest)) ||
@@ -95,14 +111,13 @@ const decodeTouchState = (raw: string): Option.Option<TouchState> =>
       return Option.none();
     }
     return Option.some({
-      ...(first !== undefined && { first }),
-      ...(latest !== undefined && { latest }),
-      ...(signature !== undefined && { signature }),
+      first,
+      latest,
+      // Earlier versions joined raw campaign values with pipes.
+      signature: signature?.includes("|") ? undefined : signature,
+      released: P.isString(released) ? released : undefined,
     });
   });
-
-const encodeTouchState = (state: TouchState) =>
-  JSON.stringify({ first: state.first, latest: state.latest, signature: state.signature });
 
 /** What each known ad platform's `utm_source` means, lowercased. */
 const SOURCE_NETWORKS: Readonly<Record<string, string>> = {
@@ -162,101 +177,125 @@ const FBC_FORMAT = /^fb\.\d+\.(\d+)\.(.+)$/;
 export const encodeValue = (value: string) =>
   Option.getOrElse(Option.liftThrowable(encodeURIComponent)(value), () => "");
 
-/** A value, cut to length without leaving half a surrogate pair at its end. */
-const param = (params: URLSearchParams, name: string) =>
-  Option.map(
-    Option.filter(Option.fromNullishOr(params.get(name)?.trim()), Str.isNonEmpty),
-    (value) => value.slice(0, MAX_VALUE_LENGTH).replace(/[\uD800-\uDBFF]$/, ""),
-  );
-
 const originOf = Option.liftThrowable((url: string) => new URL(url).origin);
 
-/**
- * The ad network behind a touch, none when it is organic. The Android SDK
- * applies the same rule to a store referrer; the shared
- * `touch-attribution.json` fixture keeps the two in step.
- */
-const deriveAdNetwork = (params: URLSearchParams) => {
-  const clicked = Arr.findFirst(R.toEntries(CLICK_ID_NETWORKS), ([clickId, network]) =>
-    Option.map(param(params, clickId), () => network),
-  );
-  if (Option.isSome(clicked)) return Option.some<string>(clicked.value);
-
-  const source = Option.map(param(params, "utm_source"), Str.toLowerCase);
-  const network = Option.map(source, (value) =>
-    Option.getOrElse(R.get(SOURCE_NETWORKS, value), () => value),
-  );
-  const medium = param(params, "utm_medium");
-  const isPaid =
-    Option.exists(medium, (value) => PAID_MEDIA.has(value.toLowerCase())) ||
-    Arr.some(AD_ID_PARAMS, (name) => Option.isSome(param(params, name)));
-  if (isPaid) return network;
-  // A known ad platform without a medium is taken at its word; any other
-  // source, or a medium that is not paid, is organic.
-  return Option.isNone(medium) && Option.exists(source, (value) => R.has(SOURCE_NETWORKS, value))
-    ? network
-    : Option.none<string>();
+/** Derive from permitted values only, so a hidden click cannot decide the network. */
+const deriveAdNetwork = (values: Touch) => {
+  const id = CLICK_IDS.find((key) => values[key]);
+  if (id) return CLICK_ID_NETWORKS[id];
+  const source = values.utm_source?.toLowerCase();
+  if (!source) return;
+  const known = Object.hasOwn(SOURCE_NETWORKS, source) ? SOURCE_NETWORKS[source] : undefined;
+  const medium = values.utm_medium?.toLowerCase();
+  return PAID_MEDIA.has(medium ?? "") || AD_ID_PARAMS.some((name) => values[name])
+    ? (known ?? source)
+    : medium
+      ? undefined
+      : known;
 };
 
-/**
- * Reads the touch carried by `url`, if it has any of {@link TOUCH_PARAMS}.
- * `referrer` is the document referrer; only its origin is kept, as only the
- * path of the landing page is.
- */
+/** Rebuild the link from the allowlist even for values read back from disk. */
+const campaignTouch = (
+  params: URLSearchParams,
+  analytics: boolean,
+  ads: boolean,
+  time = params.get("touch_at") ?? "",
+  page?: Touch,
+) => {
+  if (!analytics && !ads) return;
+  const values: Record<string, string> = {};
+  const link: string[] = [];
+  LINK_PARAMS.forEach((name) => {
+    if (!(PLAIN.includes(name) ? analytics : ads)) return;
+    const value = params
+      .get(name)
+      ?.trim()
+      .slice(0, MAX_VALUE_LENGTH)
+      .replace(/[\uD800-\uDBFF]$/, "");
+    if (!value) return;
+    values[name] = value;
+    link.push(`${name}=${encodeValue(value)}`);
+  });
+  if (!link.length || !time) return;
+  const result: Record<string, string> = {
+    touch_at: time,
+    store_referrer: [...link, `touch_at=${encodeValue(time)}`].join("&"),
+  };
+  [...UTM_KEYS, ...CLICK_IDS].forEach((key) => {
+    const value = values[key];
+    if (value) result[key] = value;
+  });
+  if (ads) {
+    const network = deriveAdNetwork(values);
+    const campaign = values.campaign_id ?? values.utm_id ?? values.gad_campaignid;
+    if (network) result.ad_network = network;
+    if (campaign) result.ad_campaign_id = campaign;
+    if (values.adset_id) result.ad_adset_id = values.adset_id;
+    if (values.ad_id) result.ad_id = values.ad_id;
+  }
+  if (analytics && page?.landing_path) result.landing_path = page.landing_path;
+  if (analytics && page?.referrer_origin) result.referrer_origin = page.referrer_origin;
+  return result;
+};
+
+/** Reads only campaign fields, the landing path and the referrer's origin. */
 export const parseTouch = (input: {
   readonly now: Date;
   readonly referrer: string;
   readonly url: URL;
-}): Option.Option<Touch> => {
-  const params = input.url.searchParams;
-  if (!Arr.some(TOUCH_PARAMS, (name) => Option.isSome(param(params, name)))) {
-    return Option.none();
-  }
-
-  const touchAt = input.now.toISOString();
-  return Option.some({
-    ...R.getSomes(
-      R.fromEntries(Arr.map([...UTM_KEYS, ...CLICK_IDS], (name) => [name, param(params, name)])),
-    ),
-    ...R.getSomes({
-      ad_network: deriveAdNetwork(params),
-      ad_campaign_id: Arr.findFirst(["campaign_id", "utm_id", "gad_campaignid"], (name) =>
-        param(params, name),
-      ),
-      ad_adset_id: param(params, "adset_id"),
-      ad_id: param(params, "ad_id"),
-      referrer_origin: Option.filter(originOf(input.referrer), (origin) => origin !== "null"),
-      landing_path: Option.some(input.url.pathname),
-    }),
-    // The parameters as they came, so the Android SDK reads them with the rules
-    // that read them here, and the time of the click, as Play dates an install
-    // referrer to the click on its link, which can be months later.
-    store_referrer: [
-      ...Arr.getSomes(
-        Arr.map(TOUCH_PARAMS, (name) =>
-          Option.map(param(params, name), (value) => `${name}=${encodeValue(value)}`),
+  readonly analytics?: boolean;
+  readonly ads?: boolean;
+}): Option.Option<Touch> =>
+  Option.fromUndefinedOr(
+    campaignTouch(
+      input.url.searchParams,
+      input.analytics ?? true,
+      input.ads ?? true,
+      input.now.toISOString(),
+      {
+        landing_path: input.url.pathname,
+        referrer_origin: Option.getOrElse(
+          Option.filter(originOf(input.referrer), (origin) => origin !== "null"),
+          () => "",
         ),
-      ),
-      `touch_at=${encodeValue(touchAt)}`,
-    ].join("&"),
-    touch_at: touchAt,
-  });
-};
+      },
+    ),
+  );
 
-const SIGNATURE_KEYS = [
-  ...UTM_KEYS,
-  ...CLICK_IDS,
-  "ad_campaign_id",
-  "ad_adset_id",
-  "ad_id",
-] as const;
+/** Limit a pending touch to the consent that now applies to it. */
+export const allowedTouch = (touch: TouchState["latest"], analytics: boolean, ads: boolean) =>
+  touch &&
+  campaignTouch(
+    new URLSearchParams(touch.store_referrer ?? { ...touch }),
+    analytics,
+    ads,
+    touch.touch_at,
+    touch,
+  );
 
-/**
- * Identifies a touch by its campaign values, ignoring time, page and referrer,
- * so a reload or a navigation that keeps the same query is not a new touch.
- */
+/** A reload with the same campaign is not another click. Keep no raw ids in the signature. */
 export const touchSignature = (touch: Touch) =>
-  Arr.map(SIGNATURE_KEYS, (key) => touch[key] ?? "").join("|");
+  digest(touch.store_referrer?.split("&touch_at=")[0] ?? "");
+
+/** The public snapshot never exposes a claim token. */
+export const attributionOf = (touch?: Touch): WebAttribution["first"] => {
+  if (!touch) return null;
+  const data = new URLSearchParams(touch.store_referrer);
+  data.delete("vh_click");
+  data.delete("touch_at");
+  return {
+    status: touch.ad_network ? "attributed" : "organic",
+    source: "web",
+    adNetwork: touch.ad_network ?? null,
+    campaignId: touch.ad_campaign_id ?? null,
+    campaignName: touch.utm_campaign ?? null,
+    adsetId: touch.ad_adset_id ?? null,
+    adId: touch.ad_id ?? null,
+    kind: "click",
+    touchedAt: touch.touch_at ?? "",
+    data: Object.fromEntries(data),
+  };
+};
 
 /**
  * Every value a touch can carry, in the order of the trait contract.
@@ -286,9 +325,19 @@ export const TOUCH_KEYS = [
  * `$latest_ad_id` in place, and a later touch's `$set_once` would fill
  * `$initial_ad_id` for a first visit that had none.
  */
-// oxlint-disable-next-line effect/prefer-option-over-null -- `null` is the JSON value that clears a person trait on the wire; it is never read back here.
-export const touchTraits = (touch: Touch, prefix: string): Record<string, string | null> =>
-  R.fromEntries(Arr.map(TOUCH_KEYS, (key) => [`${prefix}${key}`, touch[key] ?? null]));
+export const touchTraits = (
+  touch: Touch,
+  prefix: string,
+  analytics = true,
+  ads = true,
+  // oxlint-disable-next-line effect/prefer-option-over-null -- null clears a person trait on the wire.
+): Record<string, string | null> =>
+  R.fromEntries(
+    Arr.map(
+      TOUCH_KEYS.filter((key) => key === "touch_at" || (AD_FIELDS.has(key) ? ads : analytics)),
+      (key) => [`${prefix}${key}`, touch[key] ?? null],
+    ),
+  );
 
 /** The `$`-prefixed event properties of a touch, only the keys it has. */
 export const touchProperties = (touch: Touch): Record<string, string> =>
@@ -346,10 +395,27 @@ export const resolveFbc = (input: {
 };
 
 /**
- * The referrer of the latest touch recorded, for `playStoreUrl`. Under the
- * analytics prefix, so withdrawing consent removes it with the rest.
+ * The recorded first and current campaigns, stored as allowlisted link parameters.
  */
 export const LATEST_TOUCH_KEY = "analytics:latest-touch";
+
+/** Older releases held only a single Play referrer string. */
+export const readRecordedTouches = (
+  cache: CacheManager["Service"],
+  analytics: boolean,
+  ads: boolean,
+) =>
+  Effect.map(cache.get<unknown>(LATEST_TOUCH_KEY, { refresh: true }), (hit) => {
+    const value = Option.getOrUndefined(hit)?.value;
+    const pair = P.isString(value)
+      ? { first: value, current: value }
+      : isStringRecord(value)
+        ? value
+        : {};
+    const read = (referrer?: string) =>
+      campaignTouch(new URLSearchParams(referrer), analytics, ads);
+    return { first: read(pair.first), current: read(pair.current) };
+  });
 
 /** `sessionStorage` key of the touch state, one per project. */
 export const touchStateKey = (publishableKey: string) => `@voidhash/web:${publishableKey}:touch`;
@@ -364,7 +430,7 @@ const sessionStorageRef = (): Option.Option<Storage> =>
 
 /**
  * Reads the touch state of this browser session. It lives in `sessionStorage`
- * on purpose: touches noticed before analytics consent are held there and
+ * on purpose: touches noticed while either consent is pending are held there and
  * never outlive the browser session.
  */
 export const readTouchState = (key: string): TouchState =>
@@ -390,7 +456,7 @@ export const writeTouchState = (key: string, state: TouchState) => {
   Option.map(
     sessionStorageRef(),
     Option.liftThrowable((storage: Storage) =>
-      isEmpty ? storage.removeItem(key) : storage.setItem(key, encodeTouchState(state)),
+      isEmpty ? storage.removeItem(key) : storage.setItem(key, JSON.stringify(state)),
     ),
   );
 };

@@ -81,7 +81,7 @@ class AdsDeliveryChange
     /**
      * Change in link clicks.
      *
-     * @var int
+     * @var int|null
      */
     protected $linkClicks;
     /**
@@ -341,20 +341,20 @@ class AdsDeliveryChange
     /**
      * Change in link clicks.
      *
-     * @return int
+     * @return int|null
      */
-    public function getLinkClicks(): int
+    public function getLinkClicks(): ?int
     {
         return $this->linkClicks;
     }
     /**
      * Change in link clicks.
      *
-     * @param int $linkClicks
+     * @param int|null $linkClicks
      *
      * @return self
      */
-    public function setLinkClicks(int $linkClicks): self
+    public function setLinkClicks(?int $linkClicks): self
     {
         $this->initialized['linkClicks'] = true;
         $this->linkClicks = $linkClicks;

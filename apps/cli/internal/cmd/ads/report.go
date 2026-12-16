@@ -18,10 +18,10 @@ import (
 func newReport(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "report",
-		Short: "Ads reports: performance, creatives and cohorts.",
-		Long:  "Ads reports: what campaigns, ad groups and ads spent and earned, which creatives work, and how cohorts pay back. Days are cut in the ad accounts' time zone unless --timezone says otherwise.",
+		Short: "Ads reports: performance, creatives, cohorts, keywords and Apple postbacks.",
+		Long:  "Ads reports: what campaigns, ad groups and ads spent and earned, which creatives work, and how cohorts pay back. Keywords use the account time zone. Apple postbacks use UTC. Days are cut in the ad accounts' time zone unless --timezone says otherwise.",
 	}
-	cmd.AddCommand(newPerformance(app), newCreatives(app), newReportCohorts(app))
+	cmd.AddCommand(newPerformance(app), newCreatives(app), newReportCohorts(app), newKeywords(app), newPostbacks(app))
 	return cmd
 }
 

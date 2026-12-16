@@ -39,6 +39,7 @@ imported in code rendered on a server.
 
 You don't need to wait for the client to start before using it. In a browser, `capture()`,
 `page()`, `identify()`, `signOut()`, `reset()`, `setPersonAttributes()`, `setAdDataSharing()`,
+`setAdPersonalization()`, `setEventProperties()`, `unsetEventProperty()`, `clearEventProperties()`,
 `group()`, `setGroups()` and `resetGroups()` called before `initialize()` wait for it, then run in
 the order they were called. Events keep the time they were captured at. Up to 1000 calls wait;
 past that they are refused with `VoidhashNotInitializedError` until the client starts. If
@@ -87,6 +88,19 @@ consent, `group()` and `setGroups()` hold them until their request is answered, 
 `track()` is the previous name of `capture()` and is deprecated. It returns a promise that rejects
 for a blank name, on a server and after `destroy()`.
 
+### Default event properties
+
+```ts
+await voidhash.setEventProperties({ locale: "en", plan: "free" });
+voidhash.capture("checkout_started", { plan: "pro" }); // locale "en", plan "pro"
+await voidhash.unsetEventProperty("plan");
+await voidhash.clearEventProperties();
+```
+
+With analytics consent, `setEventProperties()` adds to the defaults for later analytics events.
+An event's own properties win. Names starting with `$` are reserved and ignored. Defaults survive
+reloads. Resetting the client, signing a user out or withdrawing analytics consent clears them.
+
 ## Page views, sessions and campaign attribution
 
 - A `$pageview` is recorded on load and after every History API navigation that changes the path.
@@ -102,17 +116,24 @@ for a blank name, on a server and after `destroy()`.
   never its path or query. Turn it off with `analytics: { captureOutboundClicks: false }`.
 - Self-hosted apps store `$pageview`, `$pageleave`, `$outbound_click`, and `$sign_out` only after
   they are turned on in the app's event settings.
-- Every event carries a session id; a session ends after 30 minutes without events.
+- Analytics events carry a session id. A session ends after 30 minutes without events.
 - A visit whose URL carries `utm_*`, an ad platform's click id (`fbclid`, `gclid`, `gbraid`, `wbraid`,
   `gad_source`, `gad_campaignid`, `dclid`, `ttclid`, `msclkid`, `twclid`, `li_fat_id`, `ScCid`,
   `rdt_cid`, `epik`), `campaign_id`, `adset_id` or `ad_id` is a campaign touch. It is written to the
   person as `$initial_*` (first touch, `$set_once`) and `$latest_*` (every new touch, `$set`) traits,
-  with `$fbc` and `$fbp` from Meta's cookies, and sent with that page view as `$`-prefixed properties.
+  and sent with that page view as `$`-prefixed properties. Each value follows the visitor's
+  [consent choices](#ad-attribution-consent).
 - A touch has an `ad_network` from a click id, a paid `utm_medium`, an ad id, or a `utm_source` naming
   an ad platform without a medium; otherwise it is organic.
-- `playStoreUrl(packageName)` builds a Google Play link whose `referrer` carries the latest touch's
-  campaign values and the time of the click as `touch_at`, never an identity. It is the plain link
-  without consent or without a touch.
+- `getAttribution()` returns `{ first, current }` synchronously. Each is a permitted browser touch
+  or `null`. Read `current?.adNetwork`, `current?.campaignId`, `current?.touchedAt` or
+  `current?.data.utm_source`. The link token stays out of the result.
+- `playStoreUrl("com.example.app")` puts the latest permitted campaign parameters, click time
+  (`touch_at`) and any Voidhash link token (`vh_click`) in the Google Play `referrer`. Without a
+  permitted touch it returns the plain store link.
+- `appLinkUrl("https://go.example.com/l/spring")` adds the same values directly to your Voidhash
+  short link. Build links when the visitor follows them so they reflect the latest consent.
+  Both helpers leave out the visitor's identity. Neither uses device matching.
 - `crossSubdomainIdentity: true` shares the anonymous id across your subdomains with a first-party
   cookie on your registrable domain, read and written only while consent is granted. Turn it on only
   when every subdomain is trusted: each can read and set the cookie, and the id gives access to that
@@ -143,7 +164,7 @@ See <https://voidhash.com/docs/sdks/web/page-views-and-attribution>.
 - `reset()` differs from `signOut()` only when nobody is signed in: it then starts a fresh visitor,
   with a new anonymous id, no groups and a new session, and records no event. For a signed-in user
   it is `signOut()`, `$sign_out` included. Use it for a shared device or a guest who starts over.
-- `identify`, `reset`, `signOut`, `group`, `setGroups`, `resetGroups` and `setAnalyticsConsent` take
+- `identify`, `reset`, `signOut`, `group`, `setGroups`, `resetGroups` and both consent setters take
   effect in the order you call them, whether or not you await each one. Events captured after them
   come after them too.
 - `getDistinctId()` and `getSessionId()` return the current ids, or `undefined`. An anonymous
@@ -401,12 +422,12 @@ voidhash.on("analytics-consent-changed", ({ consent }) => {});
   like an `identify` link.
 - By default, a campaign touch seen while consent is `pending` waits in `sessionStorage` and is
   sent if consent is granted in the same browser session; `denied` discards it.
-- `storeBeforeConsent: false` keeps everything but the consent choice off the device while consent
-  is not granted: the anonymous id, cached flags, `identify` links, and a campaign touch live in
+- With `storeBeforeConsent: false`, while analytics consent is missing, the anonymous id, cached
+  flags, `identify` links and any campaign values waiting for consent live in
   memory for the page. The touch survives client-side navigations and is recorded with the time of the
   click on a grant, a denial drops it, and a full page load loses it. Granting consent stores the page's
   state; revoking it removes it from the device again.
-- Revoking consent discards queued events and aborts a batch that is being sent, in every open tab.
+- Revoking analytics consent discards queued analytics events and aborts a batch that is being sent, in every open tab.
   Granting it again does not replay anything. Attributes of `setPersonAttributes` still in the queue
   are not discarded: they are sent as person writes.
 - The choice is stored on the device, takes precedence over the `analyticsConsent` option on later
@@ -427,13 +448,61 @@ voidhash.on("analytics-consent-changed", ({ consent }) => {});
   and `pending` waits for the tool's answer without discarding what earlier pages queued. Pass each
   answer the tool reports to `setAnalyticsConsent()`.
 - `analytics: { enabled: false }` behaves like `denied` without storing a choice.
-- `setAdDataSharing(granted)` records the end user's agreement to sharing purchases with ad
-  platforms, as the person trait `$ad_data_sharing`. `true` needs analytics consent. `false` is a
-  revocation: analytics consent neither blocks nor discards it, it is stored and retried until Voidhash
-  has written it, or for 48 hours while Voidhash has no such person, and it records no analytics. It
-  also reaches anonymous ids this browser gave up for the shared one. When someone rejects everything,
-  call both it and `setAnalyticsConsent("denied")`.
-- `useAnalytics()` exposes `consent`, `enabled`, `setAnalyticsConsent`, and `setAdDataSharing`.
+
+## Ad attribution consent
+
+By default ad attribution follows analytics consent. To ask separately, start with
+`adAttributionConsent: "pending"` (or `data-ad-attribution-consent="pending"` on the script tag).
+Pass the visitor's answer to `await voidhash.setAdAttributionConsent("granted")` or
+`await voidhash.setAdAttributionConsent("denied")`. A saved answer takes precedence over the
+option on later visits and survives `reset()`. Read it with `voidhash.getAdAttributionConsent()`.
+
+- Analytics consent covers `utm_source`, `utm_medium`, `utm_campaign` and `utm_id`.
+- Ad attribution consent covers all click ids, ad campaign, ad set and ad ids, `utm_term`,
+  `utm_content` and the Voidhash link token. The SDK reads Meta's `_fbc` and `_fbp` cookies for
+  `$fbc` and `$fbp` only with both grants.
+- A pending choice holds its part of the touch in `sessionStorage`, or in memory with
+  `storeBeforeConsent: false`. Granting releases it even after a route change. Denying drops it
+  and removes the corresponding values from saved attribution and queued events.
+- With ad attribution alone, the SDK sends just the campaign traits in a separate request.
+  It leaves out page context, session, groups and event defaults.
+
+### IAB TCF v2 consent
+
+Set `tcfConsent: true` (or `data-tcf-consent="true"` on the script tag) to follow your consent
+management platform (CMP). The SDK listens to `window.__tcfapi` and waits up to two seconds
+for it to appear. Load the CMP or its stub before the SDK when possible. This option is off by default. Voidhash is not a registered
+TCF vendor, so your CMP must cover Voidhash.
+
+When GDPR applies and the CMP has an answer, attribution and ad data sharing require consent
+to purposes 1 and 7. Personalization requires consent to purposes 1, 3 and 4. Legitimate
+interest never counts. Your app still sets analytics consent. The SDK remembers each CMP
+grant across restarts and sends it once for the current person when analytics consent is
+granted. Withdrawals go through immediately, even without analytics consent.
+
+If GDPR does not apply or the CMP has no answer, your settings stay in effect. Start with
+`adAttributionConsent` pending if you need to wait for an answer. A later manual choice
+stands until the corresponding CMP decision changes, even after a restart. A new anonymous
+visitor gets the CMP's sharing and personalization choices again.
+
+### Sharing and personalization
+
+`setAdDataSharing(granted)` records agreement to sharing purchases with ad platforms
+(`$ad_data_sharing`). `setAdPersonalization(granted)` records agreement to personalized ads
+(`$ad_personalization`). Each is independent. A `true` needs analytics consent. The SDK stores and
+retries a `false` even without analytics consent, including for anonymous ids this browser gave up
+for a shared one. It retries for up to 48 hours if Voidhash has no such person.
+
+If the visitor declines everything, withdraw each permission.
+
+```ts
+await voidhash.setAdAttributionConsent("denied");
+await voidhash.setAnalyticsConsent("denied");
+await voidhash.setAdDataSharing(false);
+await voidhash.setAdPersonalization(false);
+```
+
+In React, `useAnalytics()` exposes all four setters along with analytics `consent` and `enabled`.
 
 What the SDK stores in the browser, and how to wire a consent tool: see
 <https://voidhash.com/docs/sdks/web/privacy>.
@@ -488,14 +557,6 @@ the event bus as `diagnostic`, and exceptions thrown by the handler are swallowe
 
 ## Bundle size
 
-What a page downloads for the SDK, with the parts of `effect` it uses, minified, measured with
-esbuild (1 kB = 1,000 bytes):
-
-| Entry                                                 | Minified | Gzip    | Brotli  |
-| ----------------------------------------------------- | -------- | ------- | ------- |
-| `@voidhash/web`: `createVoidhashClient` and `capture` | 126 kB   | 43.1 kB | 39.0 kB |
-| With `@voidhash/web/react`: provider and hooks        | 131 kB   | 44.8 kB | 40.3 kB |
-
-About 28 kB of the gzipped size is the SDK's own code; an app that already uses `effect` shares
-the rest. The SDK uses no Effect Schema, HTTP client or hash collections at runtime, which would
-more than double it.
+The minified download, including the parts of `effect` the SDK uses, is about 48 kB gzipped
+for `@voidhash/web`, 50 kB with the React provider and hooks, or 49 kB for the script tag.
+An app that already uses `effect` can share that code.

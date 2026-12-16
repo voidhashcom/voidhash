@@ -3,13 +3,14 @@
  * aborted. It replaces Effect's HTTP client, which carries far more than four
  * JSON endpoints need into every page that loads the SDK.
  */
-import * as Arr from "effect/Array";
 import * as Context from "effect/Context";
 import * as Data from "effect/Data";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as R from "effect/Record";
-import * as Result from "effect/Result";
+import { parseJson } from "../json";
+
+import { REQUEST_TIMEOUT_MS } from "./network-policy";
 
 export interface HttpRequest {
   readonly method: "GET" | "POST";
@@ -41,22 +42,13 @@ export class HttpTransportError extends Data.TaggedError("HttpTransportError")<{
 
 /** Joins a base URL and a path with exactly one slash between them. */
 const joinUrl = (baseUrl: string, path: string) => {
-  const endsWithSlash = baseUrl.endsWith("/");
-  const startsWithSlash = path.startsWith("/");
-  if (endsWithSlash && startsWithSlash) return baseUrl + path.slice(1);
-  if (!endsWithSlash && !startsWithSlash) return `${baseUrl}/${path}`;
-  return baseUrl + path;
+  return baseUrl.replace(/\/$/, "") + "/" + path.replace(/^\//, "");
 };
-
-const parseJson = (text: string): Option.Option<unknown> =>
-  text === ""
-    ? Option.some(null)
-    : Result.getSuccess(Result.try({ catch: () => undefined, try: () => JSON.parse(text) }));
 
 const requestHeaders = (request: HttpRequest) => {
   const headers = R.fromEntries(
-    Arr.filterMap(R.toEntries(request.headers), ([name, value]) =>
-      value === undefined ? Result.failVoid : Result.succeed([name.toLowerCase(), value] as const),
+    R.toEntries(request.headers).flatMap(([name, value]) =>
+      value === undefined ? [] : [[name.toLowerCase(), value] as const],
     ),
   );
   return request.body === undefined ? headers : { "content-type": "application/json", ...headers };
@@ -84,14 +76,22 @@ export const makeHttpTransport = (fetch: typeof globalThis.fetch) => ({
           referrerPolicy: "strict-origin",
           signal,
         });
-        const json = await response.text().then(parseJson, () => Option.none());
+        const json = await response.text().then(
+          (text) => (text === "" ? Option.some(null) : parseJson(text)),
+          () => Option.none(),
+        );
         return {
           headers: R.fromEntries(response.headers.entries()),
           json,
           status: response.status,
         };
       },
-    }),
+    }).pipe(
+      Effect.timeoutOrElse({
+        duration: REQUEST_TIMEOUT_MS,
+        orElse: () => Effect.fail(new HttpTransportError({ cause: "Request timed out" })),
+      }),
+    ),
 });
 
 export class HttpTransport extends Context.Service<

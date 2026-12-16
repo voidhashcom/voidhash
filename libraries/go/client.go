@@ -57,6 +57,7 @@ type Client struct {
 	projectID   string
 
 	Auth           *AuthService
+	Attribution    *AttributionService
 	APIKeys        *APIKeysService
 	Persons        *PersonsService
 	Perks          *PerksService
@@ -206,6 +207,7 @@ func NewWithTokenSource(source TokenSource, opts ...Option) (*Client, error) {
 		projectID:      cfg.projectID,
 	}
 
+	client.Attribution = &AttributionService{client: client}
 	client.Auth = &AuthService{client: client}
 	client.APIKeys = &APIKeysService{client: client}
 	client.Persons = &PersonsService{

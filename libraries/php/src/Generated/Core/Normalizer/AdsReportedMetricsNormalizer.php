@@ -64,8 +64,11 @@ class AdsReportedMetricsNormalizer implements DenormalizerInterface, NormalizerI
         elseif (\array_key_exists('frequency', $data) && $data['frequency'] === null) {
             $object->setFrequency(null);
         }
-        if (\array_key_exists('linkClicks', $data)) {
+        if (\array_key_exists('linkClicks', $data) && $data['linkClicks'] !== null) {
             $object->setLinkClicks($data['linkClicks']);
+        }
+        elseif (\array_key_exists('linkClicks', $data) && $data['linkClicks'] === null) {
+            $object->setLinkClicks(null);
         }
         if (\array_key_exists('ctr', $data) && $data['ctr'] !== null) {
             $object->setCtr($data['ctr']);

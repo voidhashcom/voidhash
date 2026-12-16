@@ -4,11 +4,12 @@ import * as Option from "effect/Option";
 import type { AnalyticsConsent, ResolvedVoidhashConfig } from "../../types";
 
 /**
- * Storage key of the end user's consent choice. It sits outside the
- * `analytics:` prefix on purpose: revoking consent clears every `analytics:`
- * key, and the choice itself must survive that.
+ * Both choices survive a withdrawal, so keep them outside the
+ * `analytics:` prefix cleared with analytics data.
  */
 export const ANALYTICS_CONSENT_KEY = "consent:analytics";
+export const TCF_KEY = "consent:tcf";
+export const AD_ATTRIBUTION_CONSENT_KEY = "consent:ad-attribution";
 
 /**
  * Storage key of the mark that the stored `granted` was implied by `identify()`,
@@ -26,6 +27,14 @@ export const ANALYTICS_CONSENT_IMPLIED_KEY = "consent:analytics-implied";
  * page closed during an outage would leave sharing on.
  */
 export const AD_DATA_SHARING_REVOCATIONS_KEY = "consent:ad-data-sharing-revocations";
+
+/** Keep consent decisions and withdrawals even when storeBeforeConsent is false. */
+export const PERSISTED_CONSENT_KEYS = [
+  ANALYTICS_CONSENT_KEY,
+  TCF_KEY,
+  AD_ATTRIBUTION_CONSENT_KEY,
+  AD_DATA_SHARING_REVOCATIONS_KEY,
+];
 
 /** Checks an untrusted value, such as a stored one, against the consent values. */
 export const isAnalyticsConsent = (value: unknown): value is AnalyticsConsent =>
@@ -46,6 +55,8 @@ export class AnalyticsConsentState extends Context.Service<
      * `analytics.enabled` is `false`.
      */
     readonly current: () => AnalyticsConsent;
+    readonly attribution: () => AnalyticsConsent;
+    readonly setAttribution: (consent: AnalyticsConsent) => void;
     /**
      * The end user's choice, whatever `analytics.enabled` says. What the SDK
      * may store on the device follows it, so a client that records no
@@ -81,8 +92,13 @@ export const makeAnalyticsConsentState = (
   let recording = config.analyticsConsent;
   let choice = config.analyticsConsent;
   let paused = false;
+  let attribution = config.adAttributionConsent;
   return {
     choice: () => choice,
+    attribution: () => (config.analytics.enabled ? (attribution ?? recording) : "denied"),
+    setAttribution: (next) => {
+      attribution = next;
+    },
     current: () => (config.analytics.enabled ? recording : "denied"),
     isPaused: () => paused,
     restore: (stored) => {

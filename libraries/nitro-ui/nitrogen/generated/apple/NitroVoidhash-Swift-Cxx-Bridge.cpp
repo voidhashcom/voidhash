@@ -48,6 +48,12 @@
 #include <NitroVoidhash/private/SwiftContainer_swift__Array___NitroVoidhash__NativeTransaction_-Swift.hpp>
 #include <NitroVoidhash/private/NativeInAppMessageStatus-Swift.hpp>
 #include <NitroVoidhash/private/NativeInAppMessageResult-Swift.hpp>
+#include <NitroVoidhash/private/NativeAttributionStatus-Swift.hpp>
+#include <NitroVoidhash/private/NativeInstallAttribution-Swift.hpp>
+#include <NitroVoidhash/private/Record_swift__String_swift__String-Swift.hpp>
+#include <NitroVoidhash/private/NativeDeepLinkCampaign-Swift.hpp>
+#include <NitroVoidhash/private/NativeDeepLink-Swift.hpp>
+#include <NitroVoidhash/private/NativeTrackingAuthorizationStatus-Swift.hpp>
 #include <NitroVoidhash/private/NativeClientEventType-Swift.hpp>
 #include <NitroVoidhash/private/NativeAnalyticsConsent-Swift.hpp>
 #include <NitroVoidhash/private/NativeDiagnosticKind-Swift.hpp>
@@ -315,6 +321,60 @@ namespace margelo::nitro::voidhash::swift_bridge {
 
   void listen_Promise___NitroVoidhash__NativeInAppMessageResult(const Promise___NitroVoidhash__NativeInAppMessageResult& promise, std::function<void(const void* NON_NULL)> listener) {
     promise.addOnResolvedListener([listener = std::move(listener)](const ::NitroVoidhash::NativeInAppMessageResult& value) {
+      NitroModules::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
+    });
+  }
+
+  Promise___NitroVoidhash__NativeInstallAttribution create_Promise___NitroVoidhash__NativeInstallAttribution() { return Promise___NitroVoidhash__NativeInstallAttribution::pending(); }
+
+  void reject_Promise___NitroVoidhash__NativeInstallAttribution(const Promise___NitroVoidhash__NativeInstallAttribution& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise___NitroVoidhash__NativeInstallAttribution(const Promise___NitroVoidhash__NativeInstallAttribution& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise___NitroVoidhash__NativeInstallAttribution(const Promise___NitroVoidhash__NativeInstallAttribution& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModules::copySwiftValue<::NitroVoidhash::NativeInstallAttribution>(value));
+  }
+
+  void listen_Promise___NitroVoidhash__NativeInstallAttribution(const Promise___NitroVoidhash__NativeInstallAttribution& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const ::NitroVoidhash::NativeInstallAttribution& value) {
+      NitroModules::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
+    });
+  }
+
+  Promise___NitroVoidhash__NativeDeepLink create_Promise___NitroVoidhash__NativeDeepLink() { return Promise___NitroVoidhash__NativeDeepLink::pending(); }
+
+  void reject_Promise___NitroVoidhash__NativeDeepLink(const Promise___NitroVoidhash__NativeDeepLink& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise___NitroVoidhash__NativeDeepLink(const Promise___NitroVoidhash__NativeDeepLink& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise___NitroVoidhash__NativeDeepLink(const Promise___NitroVoidhash__NativeDeepLink& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModules::copySwiftValue<::NitroVoidhash::NativeDeepLink>(value));
+  }
+
+  void listen_Promise___NitroVoidhash__NativeDeepLink(const Promise___NitroVoidhash__NativeDeepLink& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const ::NitroVoidhash::NativeDeepLink& value) {
+      NitroModules::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
+    });
+  }
+
+  Promise___NitroVoidhash__NativeTrackingAuthorizationStatus create_Promise___NitroVoidhash__NativeTrackingAuthorizationStatus() { return Promise___NitroVoidhash__NativeTrackingAuthorizationStatus::pending(); }
+
+  void reject_Promise___NitroVoidhash__NativeTrackingAuthorizationStatus(const Promise___NitroVoidhash__NativeTrackingAuthorizationStatus& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise___NitroVoidhash__NativeTrackingAuthorizationStatus(const Promise___NitroVoidhash__NativeTrackingAuthorizationStatus& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise___NitroVoidhash__NativeTrackingAuthorizationStatus(const Promise___NitroVoidhash__NativeTrackingAuthorizationStatus& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModules::copySwiftValue<::NitroVoidhash::NativeTrackingAuthorizationStatus>(value));
+  }
+
+  void listen_Promise___NitroVoidhash__NativeTrackingAuthorizationStatus(const Promise___NitroVoidhash__NativeTrackingAuthorizationStatus& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const ::NitroVoidhash::NativeTrackingAuthorizationStatus& value) {
       NitroModules::withSwiftValue(value, [&](const void* pointer) {
         listener(pointer);
       });

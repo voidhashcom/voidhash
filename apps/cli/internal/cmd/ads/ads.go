@@ -5,6 +5,7 @@ package ads
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"slices"
@@ -27,12 +28,13 @@ func New(app *cli.App) *cobra.Command {
 
 Voidhash changes ads only in an ad account someone turned managing on for, with a daily budget limit, in Studio; 'voidhash ads management view' shows where. Everything is created paused unless --status on says otherwise, and whatever starts or raises spending says the most it can spend and asks first. Amounts are typed in the ad account's currency, as people write them: 1000 or 1000.50.`,
 	}
-	cmd.AddCommand(newAccounts(app), newConnect(app), newDisconnect(app), newCampaigns(app), newManagement(app), newCampaign(app), newAdGroup(app), newAd(app), newReport(app), newIssues(app), newSettings(app), newMeasurement(app))
+	cmd.AddCommand(newAccounts(app), newConnect(app), newDisconnect(app), newCampaigns(app), newManagement(app), newCampaign(app), newAdGroup(app), newAd(app), newReport(app), newIssues(app), newSettings(app), newMeasurement(app), newAttribution(app), newInstall(app), newLink(app), newDestination(app))
 	return cmd
 }
 
 // account is the part of a connected ad account the commands read.
 type account struct {
+	Platform            string  `json:"platform"`
 	ID                  string  `json:"id"`
 	ExternalID          string  `json:"externalId"`
 	Name                string  `json:"name"`
@@ -46,14 +48,42 @@ type account struct {
 	IsManagementEnabled *bool `json:"isManagementEnabled"`
 }
 
+func reconnectHint(item account) string {
+	switch item.Platform {
+	case "google_ads", "tiktok":
+		return "Sign in again on the dashboard."
+	case "apple_ads":
+		return "Connect it again with 'voidhash ads connect " + item.ExternalID + " --apple-key-file <file> --client-id <client> --team-id <team> --key-id <key>'."
+	default:
+		return "Connect it again with 'voidhash ads connect " + item.ExternalID + "'."
+	}
+}
+
+func accountNumber(platform, id string) string {
+	switch platform {
+	case "apple_ads":
+		return "Apple Ads " + id
+	case "google_ads":
+		return "Google Ads " + id
+	case "tiktok":
+		return "TikTok " + id
+	default:
+		return "act_" + id
+	}
+}
+
 var accountKind = cli.ItemKind[account]{
-	Noun:          "ad account",
-	ID:            func(item account) string { return item.ID },
-	Label:         func(item account) string { return item.Name + " (act_" + item.ExternalID + ")" },
+	Noun: "ad account",
+	ID:   func(item account) string { return item.ID },
+	Label: func(item account) string {
+		return item.Name + " (" + accountNumber(item.Platform, item.ExternalID) + ")"
+	},
 	ListCommand:   "voidhash ads accounts",
 	CreateCommand: "voidhash ads connect",
-	Keys:          func(item account) []string { return []string{item.ExternalID, "act_" + item.ExternalID} },
-	Names:         func(item account) []string { return []string{item.Name} },
+	Keys: func(item account) []string {
+		return []string{item.ExternalID, accountNumber(item.Platform, item.ExternalID)}
+	},
+	Names: func(item account) []string { return []string{item.Name} },
 }
 
 func listAccounts(ctx context.Context, app *cli.App, projectID string) (cli.List[account], error) {
@@ -116,7 +146,7 @@ func newAccounts(app *cli.App) *cobra.Command {
 		}
 		cli.PrintTable(app, []cli.Column[account]{
 			{Header: "NAME", Cell: func(item account) string { return item.Name }},
-			{Header: "ACCOUNT", Cell: func(item account) string { return "act_" + item.ExternalID }},
+			{Header: "ACCOUNT", Cell: func(item account) string { return accountNumber(item.Platform, item.ExternalID) }},
 			{Header: "CURRENCY", Cell: func(item account) string { return item.Currency }},
 			{Header: "TIME ZONE", Cell: func(item account) string { return item.Timezone }},
 			{Header: "SYNC", Cell: syncLabel},
@@ -133,7 +163,7 @@ func newAccounts(app *cli.App) *cobra.Command {
 				return "off"
 			}},
 			{Header: "ID", Cell: func(item account) string { return item.ID }},
-		}, accounts.Items, "No ad accounts connected. Connect a Meta ad account with 'voidhash ads connect'.")
+		}, accounts.Items, "No ad accounts connected. Use 'voidhash ads connect' for Meta or Apple Ads. Sign in on the dashboard for Google Ads or TikTok.")
 		for _, item := range accounts.Items {
 			if item.SyncStatus != "error" && item.SyncStatus != "stopped" {
 				continue
@@ -144,7 +174,7 @@ func newAccounts(app *cli.App) *cobra.Command {
 			}
 			again := ""
 			if item.SyncStatus == "stopped" {
-				again = fmt.Sprintf(" Connect it again with 'voidhash ads connect %s'.", item.ExternalID)
+				again = " " + reconnectHint(item)
 			}
 			app.Warnf("%s", cli.Printable(fmt.Sprintf("%s: %s.%s", accountKind.Label(item), strings.TrimSuffix(problem, "."), again)))
 		}
@@ -165,7 +195,7 @@ type availableAccount struct {
 	IsConnected bool   `json:"isConnected"`
 }
 
-func (a availableAccount) label() string {
+func (a availableAccount) label(platform string) string {
 	status := ""
 	switch a.Status {
 	case "inactive":
@@ -173,23 +203,31 @@ func (a availableAccount) label() string {
 	case "no_spend":
 		status = ", no spend"
 	}
-	return fmt.Sprintf("%s (act_%s, %s%s)", a.Name, a.ExternalID, a.Currency, status)
+	return fmt.Sprintf("%s (%s, %s%s)", a.Name, accountNumber(platform, a.ExternalID), a.Currency, status)
 }
 
 // newConnect creates `voidhash ads connect [account]`.
 func newConnect(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "connect",
-		Short: "Connect a Meta ad account with a system user token.",
+		Short: "Connect a Meta or Apple Ads account.",
 		Long: `Connect a Meta ad account with a system user access token that grants ads_read. To create and change campaigns and ads from Voidhash too, it also grants ads_management, pages_show_list and pages_manage_ads. Connecting an account again replaces its token. The token is asked for without showing it, or piped in with --token-stdin; it is never passed as a flag's value.
+
+For Apple Ads, pass --apple-key-file with the private key and --client-id, --team-id and --key-id. Use - for standard input. Connect Google Ads and TikTok by signing in on the dashboard.
 
 Without an account, you choose from the accounts the token reads. The first sync starts right away and reads --backfill-days of history.`,
 		Example: `voidhash ads connect
 voidhash ads connect act_1234567890
-voidhash ads connect 1234567890 --token-stdin --backfill-days 365 < token.txt`,
+voidhash ads connect 1234567890 --token-stdin --backfill-days 365 < token.txt
+voidhash ads connect 123 --apple-key-file private.pem --client-id CLIENT --team-id TEAM --key-id KEY`,
 	}
-	cli.SetArgs(cmd, cli.Arg{Name: "account", Help: "The Meta ad account id, with or without act_ (default: choose from the token's accounts)", Optional: true})
+	cli.SetArgs(cmd, cli.Arg{Name: "account", Help: "The Apple Ads account id or Meta id with or without act_ (default: choose from the token's accounts)", Optional: true})
 	project := cli.AddProjectFlag(cmd)
+	keyFile := cmd.Flags().String("apple-key-file", "", "Apple Ads private key file, or - for standard input")
+	clientID := cmd.Flags().String("client-id", "", "Apple Ads client id")
+	teamID := cmd.Flags().String("team-id", "", "Apple Ads team id")
+	keyID := cmd.Flags().String("key-id", "", "Apple Ads key id")
+	tokenFile := cmd.Flags().String("token-file", "", "Meta system user token file, or - for standard input")
 	tokenStdin := cmd.Flags().Bool("token-stdin", false, "Read the access token from standard input instead of asking for it")
 	backfillDays := cmd.Flags().Int("backfill-days", 0, "History the first sync reads, in `days` (default: 90, at most 1095)")
 	output := cli.AddOutputFlags(cmd)
@@ -208,16 +246,41 @@ voidhash ads connect 1234567890 --token-stdin --backfill-days 365 < token.txt`,
 			return err
 		}
 		projectID := target.Project.Id
-		token, err := readSecret(ctx, app, *tokenStdin, secretPrompt{
-			What:      "access token",
-			Message:   "Meta system user access token (with ads_read; to change ads, also " + managementPermissions + ")",
-			PipeUsage: connectUsage,
-		})
-		if err != nil {
-			return err
-		}
+		platform := "meta"
+		var token string
 		rejected := map[string]string{
 			"ad_account_rejected": "Check that the token is a system user token with ads_read, and that its user has access to the account.",
+		}
+		switch {
+		case *keyFile != "" || *clientID != "" || *keyID != "" || *teamID != "":
+			if *keyFile == "" || *clientID == "" || *keyID == "" || *teamID == "" || *tokenStdin || *tokenFile != "" {
+				return cli.Usagef("Apple Ads needs --apple-key-file, --client-id, --team-id and --key-id together, without a Meta token.")
+			}
+			key, err := inputFile(app, *keyFile, "Apple Ads private key")
+			if err != nil {
+				return err
+			}
+			platform = "apple_ads"
+			encoded, err := json.Marshal(reports.Body{"clientId": *clientID, "teamId": *teamID, "keyId": *keyID, "privateKey": key})
+			if err != nil {
+				return err
+			}
+			token = string(encoded)
+			rejected["ad_account_rejected"] = "Check the Apple Ads API credentials and access to this account."
+		case *tokenFile != "":
+			if *tokenStdin {
+				return cli.Usagef("Pass just one of --token-file and --token-stdin.")
+			}
+			token, err = inputFile(app, *tokenFile, "Meta access token")
+		default:
+			token, err = readSecret(ctx, app, *tokenStdin, secretPrompt{
+				What:      "access token",
+				Message:   "Meta system user access token (with ads_read; to change ads, also " + managementPermissions + ")",
+				PipeUsage: connectUsage,
+			})
+		}
+		if err != nil {
+			return err
 		}
 		externalID := strings.TrimPrefix(strings.TrimSpace(cli.ArgAt(args, 0)), "act_")
 		if externalID == "" {
@@ -227,12 +290,12 @@ voidhash ads connect 1234567890 --token-stdin --backfill-days 365 < token.txt`,
 				} `json:"token"`
 				Accounts []availableAccount `json:"accounts"`
 			}](ctx, app, func(c *api.Client) (*http.Response, error) {
-				return c.AdAccountsQueryAvailableWithBody(ctx, projectID, reports.ContentType, reports.Body{"platform": "meta", "accessToken": token}.Reader())
+				return c.AdAccountsQueryAvailableWithBody(ctx, projectID, reports.ContentType, reports.Body{"platform": platform, "accessToken": token}.Reader())
 			})
 			if err != nil {
 				return cli.APIError(err, rejected)
 			}
-			if !available.Value.Token.HasRequiredPermission {
+			if platform == "meta" && !available.Value.Token.HasRequiredPermission {
 				return cli.Failf("This token does not grant ads_read, so it reads no ad accounts.").
 					WithHint("Create a system user token with ads_read in Meta Business Settings.")
 			}
@@ -242,9 +305,12 @@ voidhash ads connect 1234567890 --token-stdin --backfill-days 365 < token.txt`,
 			}
 			labels := make([]string, len(choices))
 			for index, choice := range choices {
-				labels[index] = cli.Printable(choice.label())
+				labels[index] = cli.Printable(choice.label(platform))
 			}
 			if !app.IsInteractive() {
+				if platform == "apple_ads" {
+					return cli.Usagef("Which Apple Ads account?\n  %s", strings.Join(labels, "\n  ")).WithHint("Run the command again with the account id.")
+				}
 				return cli.Usagef("Which ad account? The token reads:\n  %s", strings.Join(labels, "\n  ")).WithHint("Run it as: " + connectUsage)
 			}
 			for index, choice := range choices {
@@ -258,7 +324,7 @@ voidhash ads connect 1234567890 --token-stdin --backfill-days 365 < token.txt`,
 			}
 			externalID = choices[picked].ExternalID
 		}
-		body := reports.Body{"platform": "meta", "externalId": externalID, "accessToken": token}
+		body := reports.Body{"platform": platform, "externalId": externalID, "accessToken": token}
 		if cli.Changed(cmd, "backfill-days") {
 			body["backfillDays"] = *backfillDays
 		}
@@ -315,7 +381,7 @@ voidhash ads disconnect act_1234567890 --yes`,
 			return err
 		}
 		index := slices.IndexFunc(accounts.Items, func(item account) bool { return item.ID == found.ID })
-		return app.PrintItem(mode, accounts.Object(index), fmt.Sprintf("Disconnected %s. Connect it again with 'voidhash ads connect %s'.", label, found.ExternalID))
+		return app.PrintItem(mode, accounts.Object(index), fmt.Sprintf("Disconnected %s. %s", label, reconnectHint(found)))
 	}
 	return cmd
 }

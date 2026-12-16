@@ -31,6 +31,12 @@ class SdkResolvePaywallBodyJsonEncoding
      */
     protected $reportsExposure;
     /**
+     * The device's attribution for targeting until the person's stored traits are available.
+     *
+     * @var SdkAttributionInput
+     */
+    protected $attribution;
+    /**
      * The slug of the location to show a paywall at.
      *
      * @return string
@@ -94,6 +100,28 @@ class SdkResolvePaywallBodyJsonEncoding
     {
         $this->initialized['reportsExposure'] = true;
         $this->reportsExposure = $reportsExposure;
+        return $this;
+    }
+    /**
+     * The device's attribution for targeting until the person's stored traits are available.
+     *
+     * @return SdkAttributionInput
+     */
+    public function getAttribution(): SdkAttributionInput
+    {
+        return $this->attribution;
+    }
+    /**
+     * The device's attribution for targeting until the person's stored traits are available.
+     *
+     * @param SdkAttributionInput $attribution
+     *
+     * @return self
+     */
+    public function setAttribution(SdkAttributionInput $attribution): self
+    {
+        $this->initialized['attribution'] = true;
+        $this->attribution = $attribution;
         return $this;
     }
 }

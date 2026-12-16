@@ -63,6 +63,10 @@ internal class DevicePlayReferrerConnection(private val client: InstallReferrerC
             installReferrer = details.installReferrer,
             clickTimestampSeconds = details.referrerClickTimestampSeconds,
             clickTimestampServerSeconds = details.referrerClickTimestampServerSeconds,
+            installBeginSeconds = details.installBeginTimestampSeconds,
+            installBeginServerSeconds = details.installBeginTimestampServerSeconds,
+            installVersion = details.installVersion,
+            instant = details.googlePlayInstantParam,
         )
     }
 
@@ -164,7 +168,7 @@ internal class DeviceMetaProviderLookup(private val context: Context) : MetaProv
  * @property touch the first touch one of them reported, `null` for none.
  * @property failed whether an app that is installed could not answer, so `null` is not the last word.
  */
-internal data class MetaReferrerAnswer(val touch: Map<String, String>?, val failed: Boolean)
+internal data class MetaReferrerAnswer(val touch: Map<String, String>?, val failed: Boolean, val supported: Boolean = false)
 
 /**
  * Asks Meta's apps, in order, for the touch behind this install, and stops at the first one's. An
@@ -175,20 +179,22 @@ internal data class MetaReferrerAnswer(val touch: Map<String, String>?, val fail
 internal suspend fun readMetaReferrers(
     lookup: MetaProviderLookup,
     metaAppId: String,
-    nowMs: Long,
 ): MetaReferrerAnswer = withContext(Dispatchers.IO) {
     var failed = false
+    var supported = false
     for (authority in META_REFERRER_AUTHORITIES) {
         ensureActive()
         try {
             if (!lookup.hasProvider(authority)) continue
-            lookup.firstRow("content://$authority/$metaAppId")?.let { metaReferrerTouch(it, nowMs) }?.let {
-                return@withContext MetaReferrerAnswer(it, failed)
+            val row = lookup.firstRow("content://$authority/$metaAppId")
+            supported = true
+            row?.let(::metaReferrerTouch)?.let { touch ->
+                return@withContext MetaReferrerAnswer(touch, failed, true)
             }
         } catch (_: RuntimeException) {
             // A provider's own failure, or a security refusal, says nothing about the next one.
             failed = true
         }
     }
-    MetaReferrerAnswer(null, failed)
+    MetaReferrerAnswer(null, failed, supported)
 }

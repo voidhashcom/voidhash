@@ -69,13 +69,26 @@ public final class VoidhashApiClient: Sendable {
         return try decode(SdkPerson.self, from: data)
     }
 
+    /// A targeting hint is only ever built while the end user agrees to attribution.
+    private func attributed(_ headers: [String: String], _ hint: [String: JSONValue]?)
+        -> [String: String]
+    {
+        guard hint != nil else { return headers }
+        return headers.merging([SdkHeaders.adAttributionConsentHeader: "granted"]) { $1 }
+    }
+
     /// `POST /api/v1/sdk/evaluate-flags`
-    public func evaluateFlags(headers: [String: String], flagKeys: [String]? = nil) async throws
+    public func evaluateFlags(
+        headers: [String: String], flagKeys: [String]? = nil,
+        attribution: [String: JSONValue]? = nil
+    ) async throws
         -> SdkFeatureFlagsResponse
     {
+        var body = SdkEvaluateFlagsBody(flagKeys: flagKeys)
+        body.attribution = attribution
         let data = try await send(
-            method: "POST", path: "/api/v1/sdk/evaluate-flags", headers: headers,
-            body: SdkEvaluateFlagsBody(flagKeys: flagKeys))
+            method: "POST", path: "/api/v1/sdk/evaluate-flags",
+            headers: attributed(headers, attribution), body: body)
         return try decode(SdkFeatureFlagsResponse.self, from: data)
     }
 
@@ -91,14 +104,17 @@ public final class VoidhashApiClient: Sendable {
     @_spi(VoidhashFlows)
     public func resolvePaywall(
         headers: [String: String], locationSlug: String, engine: FlowEngineCapabilities? = nil,
-        interfaceRevision: Int = 0, reportsExposure: Bool
+        interfaceRevision: Int = 0, reportsExposure: Bool, attribution: [String: JSONValue]? = nil
     ) async throws -> SdkResolvedPaywall? {
+        var body = SdkResolvePaywallBody(
+            locationSlug: locationSlug, interfaceRevision: interfaceRevision,
+            reportsExposure: reportsExposure)
+        body.attribution = attribution
         let data = try await send(
             method: "POST", path: "/api/v1/sdk/resolve-paywall",
-            headers: headers.merging(engine?.headers ?? [:]) { _, reported in reported },
-            body: SdkResolvePaywallBody(
-                locationSlug: locationSlug, interfaceRevision: interfaceRevision,
-                reportsExposure: reportsExposure))
+            headers: attributed(headers, attribution)
+                .merging(engine?.headers ?? [:]) { _, reported in reported },
+            body: body)
         if isNullBody(data.body) {
             return nil
         }
@@ -142,6 +158,17 @@ public final class VoidhashApiClient: Sendable {
     public func flowPreview(headers: [String: String], body: [String: JSONValue]) async throws -> Data {
         let path = body["token"] == nil ? "/api/v1/sdk/flow-previews" : "/api/v1/sdk/flow-previews/poll"
         return try await send(method: "POST", path: path, headers: headers, body: body).body
+    }
+
+    /// Device registration and measurement calls made by the native client.
+    @_spi(VoidhashFlows)
+    public func deviceRequest(
+        _ path: String, headers: [String: String], body: [String: String]? = nil
+    ) async throws -> Data {
+        try await send(
+            method: body == nil ? "GET" : "POST", path: "/api/v1/sdk/" + path,
+            headers: headers, body: body
+        ).body
     }
 
     private func send(

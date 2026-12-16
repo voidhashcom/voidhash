@@ -1,3 +1,4 @@
+import * as Fiber from "effect/Fiber";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Arr from "effect/Array";
@@ -8,6 +9,7 @@ import * as R from "effect/Record";
 import * as Result from "effect/Result";
 import * as Str from "effect/String";
 
+import { mapSequential } from "../sequential";
 import type { FeatureFlagEntry, FeatureFlagsResult } from "../../types";
 import { CacheManager } from "../caching/cache-manager";
 import { Diagnostics } from "../diagnostics";
@@ -19,7 +21,6 @@ import { AuthGate } from "../networking/auth-gate";
 import { CircuitBreaker } from "../networking/circuit-breaker";
 import {
   FRESHNESS_BUDGET_MS,
-  REQUEST_TIMEOUT_MS,
   breakerKey,
   countsTowardsBreaker,
   isAuthStatus,
@@ -157,12 +158,10 @@ export const makeFeatureFlagService = Effect.fnUntraced(function* makeFeatureFla
       }
 
       const outcome = yield* Effect.result(
-        apiClient.sdk
-          .evaluateFeatureFlags({
-            headers: buildHeaders(distinctId),
-            payload: buildEvaluatePayload(keys),
-          })
-          .pipe(Effect.timeout(REQUEST_TIMEOUT_MS)),
+        apiClient.sdk.evaluateFeatureFlags({
+          headers: buildHeaders(distinctId),
+          payload: buildEvaluatePayload(keys),
+        }),
       );
 
       if (Result.isFailure(outcome)) {
@@ -328,12 +327,12 @@ export const makeFeatureFlagService = Effect.fnUntraced(function* makeFeatureFla
     Effect.gen(function* refreshTrackedKeySets() {
       if (trackedKeySets.size === 0) return;
 
-      yield* Effect.all(
-        Arr.fromIterable(trackedKeySets).map((serializedKeys) =>
-          refreshFeatureFlags(deserializeKeys(serializedKeys)),
-        ),
-        { concurrency: "unbounded" },
+      const requests = yield* mapSequential(trackedKeySets, (serializedKeys) =>
+        Effect.forkChild(refreshFeatureFlags(deserializeKeys(serializedKeys)), {
+          startImmediately: true,
+        }),
       );
+      yield* mapSequential(requests, (fiber) => Fiber.join(fiber));
     });
 
   /**
@@ -381,17 +380,14 @@ export const makeFeatureFlagService = Effect.fnUntraced(function* makeFeatureFla
       const visitorKeys = Arr.filter(yield* cacheManager.getCacheKeys(), (key) =>
         key.startsWith(visitorPrefix),
       );
-      yield* Effect.forEach(
-        visitorKeys,
-        (key) =>
-          Effect.gen(function* carryOverEntry() {
-            const visitorEntry = yield* cacheManager.get<FeatureFlagsResult>(key);
-            const userEntry = yield* cacheManager.get<FeatureFlagsResult>(userKeyOf(key));
-            if (Option.isSome(visitorEntry) && Option.isNone(userEntry)) {
-              yield* cacheManager.set(userKeyOf(key), visitorEntry.value.value, { isStale: true });
-            }
-          }),
-        { concurrency: 1, discard: true },
+      yield* mapSequential(visitorKeys, (key) =>
+        Effect.gen(function* carryOverEntry() {
+          const visitorEntry = yield* cacheManager.get<FeatureFlagsResult>(key);
+          const userEntry = yield* cacheManager.get<FeatureFlagsResult>(userKeyOf(key));
+          if (Option.isSome(visitorEntry) && Option.isNone(userEntry)) {
+            yield* cacheManager.set(userKeyOf(key), visitorEntry.value.value, { isStale: true });
+          }
+        }),
       );
       yield* cacheManager.clearPrefix(visitorPrefix);
     });

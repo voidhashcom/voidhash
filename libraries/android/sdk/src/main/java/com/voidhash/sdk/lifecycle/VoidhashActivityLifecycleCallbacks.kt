@@ -3,6 +3,7 @@ package com.voidhash.sdk.lifecycle
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
+import android.content.Intent
 import com.voidhash.sdk.ScreenTrackingOptions
 import com.voidhash.sdk.VoidhashClient
 import com.voidhash.sdk.analytics.LifecycleTracker
@@ -28,6 +29,7 @@ internal class VoidhashActivityLifecycleCallbacks(
     private val clientProvider: () -> VoidhashClient?,
     private val screenTracking: ScreenTrackingOptions,
     private val lifecycleTracker: LifecycleTracker = LifecycleTracker(),
+    private val automaticDeepLinks: Boolean = true,
     private val isFragmentActivityAvailable: () -> Boolean = ::hasFragmentActivity,
     private val postAfterResume: (Activity, Runnable) -> Unit = { activity, task ->
         activity.window?.peekDecorView()?.post(task) ?: task.run()
@@ -37,7 +39,18 @@ internal class VoidhashActivityLifecycleCallbacks(
     private val fragmentHosts: MutableSet<Activity> =
         Collections.synchronizedSet(Collections.newSetFromMap(WeakHashMap()))
 
+    private val observed = WeakHashMap<Activity, Intent>()
+
+    private fun observeLink(activity: Activity, restored: Boolean = false) {
+        if (!automaticDeepLinks) return
+        val intent = activity.intent ?: return
+        if (observed.put(activity, intent) === intent || restored || intent.action != Intent.ACTION_VIEW) return
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        intent.dataString?.let { clientProvider()?.openedLink(it) }
+    }
+
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
+        observeLink(activity, restored = savedInstanceState != null)
         if (!screenTracking.automatic || !screenTracking.fragments) return
         if (!isFragmentActivityAvailable()) return
         FragmentScreenTracking.register(activity, clientProvider) { fragmentHosts.add(activity) }
@@ -52,6 +65,7 @@ internal class VoidhashActivityLifecycleCallbacks(
     }
 
     override fun onActivityResumed(activity: Activity) {
+        observeLink(activity)
         clientProvider()?.previews?.resumed(activity)
         if (!screenTracking.automatic || activity.isFinishing) return
         // Deferred: fragments resume after the activity does, and a Compose tracker attaches in
@@ -90,6 +104,7 @@ internal class VoidhashActivityLifecycleCallbacks(
 
     override fun onActivityDestroyed(activity: Activity) {
         clientProvider()?.previews?.destroyed(activity)
+        observed.remove(activity)
         fragmentHosts.remove(activity)
     }
 }

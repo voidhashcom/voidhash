@@ -64,9 +64,9 @@ public actor AnalyticsClient {
     struct QueuedEvent: Sendable, Equatable, Codable {
         let id: String
         let name: String
-        let properties: [String: JSONValue]
+        var properties: [String: JSONValue]
         let timestamp: String
-        let sessionId: String
+        var sessionId: String
         /// Distinct id at capture time, so an event queued before an `identify` or `reset` is
         /// still attributed to the identity it happened under. `nil` only for records written
         /// before the id was persisted, which take the current id when sent.
@@ -81,6 +81,15 @@ public actor AnalyticsClient {
         /// `$`-properties included, and are sent exactly as stored: an event imported from the
         /// React Native SDK's own queue, stamped by it at capture.
         var sendsPropertiesAsIs = false
+
+        func attributionOnly() -> Self {
+            var copy = self
+            copy.properties = properties.filter {
+                InstallMeasurement.touchEventKeys.contains($0.key)
+            }
+            copy.sessionId = ""
+            return copy
+        }
 
         private enum CodingKeys: String, CodingKey {
             case id, name, properties, timestamp, sessionId, distinctId, attempts, availableAt
@@ -183,6 +192,12 @@ public actor AnalyticsClient {
     private let breaker: CircuitBreaker?
     private let breakerHost: String
 
+    private var propertyCache: CacheManager?
+    private var eventDefaults: [String: JSONValue]?
+    private let propertyKey = "analytics:event-properties"
+    private var attributionConsent: AdAttributionConsentState?
+    private var conversions: ConversionValues?
+    private let conversionEvents = SerialTaskQueue()
     private var queue: [QueuedEvent] = []
     /// The batch a flush took off the queue and has not settled yet. A rewrite of the file while
     /// it is in flight keeps it, so a process killed before the answer arrives sends it again
@@ -342,6 +357,64 @@ public actor AnalyticsClient {
         ]
     }
 
+    func configureMeasurement(
+        cache: CacheManager, consent: AdAttributionConsentState, conversions: ConversionValues?
+    ) {
+        propertyCache = cache
+        attributionConsent = consent
+        self.conversions = conversions
+    }
+
+    private func loadEventDefaults() async {
+        guard eventDefaults == nil, let propertyCache, analyticsConsent() == .granted else {
+            return
+        }
+        let stored = await propertyCache.get(propertyKey, as: [String: JSONValue].self)?.value
+        if eventDefaults == nil, analyticsConsent() == .granted { eventDefaults = stored ?? [:] }
+    }
+
+    func setEventProperties(_ values: [String: JSONValue]) async {
+        await loadEventDefaults()
+        guard analyticsConsent() == .granted else { return }
+        let safe = JSONValue.replacingNonFiniteNumbers(in: values.filter { !$0.key.hasPrefix("$") })
+            .properties
+        eventDefaults = (eventDefaults ?? [:]).merging(safe) { _, value in value }
+        await propertyCache?.set(propertyKey, value: eventDefaults ?? [:])
+    }
+
+    func unsetEventProperty(_ name: String) async {
+        await loadEventDefaults()
+        eventDefaults?[name] = nil
+        if let eventDefaults { await propertyCache?.set(propertyKey, value: eventDefaults) }
+    }
+
+    func clearEventProperties() async {
+        eventDefaults = [:]
+        await propertyCache?.delete(propertyKey)
+    }
+
+    private static func removeCampaign(from event: inout QueuedEvent) {
+        guard event.name == "$deep_link_opened" else { return }
+        event.properties = event.properties.filter {
+            !$0.key.hasPrefix("$utm_")
+                && !["$ad_network", "$ad_campaign_id", "$link_id"].contains($0.key)
+        }
+    }
+
+    func discardLinkCampaigns() async {
+        if let running = inFlightFlush,
+            inFlightBatch.contains(where: { $0.name == "$deep_link_opened" })
+        {
+            running.task.cancel()
+            _ = await running.task.value
+        }
+        await loadQueueIfNeeded()
+        guard queue.contains(where: { $0.name == "$deep_link_opened" }) else { return }
+        for index in queue.indices { Self.removeCampaign(from: &queue[index]) }
+        queueDirty = true
+        await persist()
+    }
+
     /// Queues an event. Every event is ignored while analytics consent is not granted. The name
     /// is trimmed, and a blank one is ignored and reported as `ANALYTICS_EVENT_INVALID`. A full
     /// batch of due events starts a flush.
@@ -380,6 +453,8 @@ public actor AnalyticsClient {
             return
         }
         let normalized = eventName.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Install reports belong exclusively to the consent-gated delivery path.
+        guard normalized != "$app_install", normalized != "$app_install_update" else { return }
         guard !normalized.isEmpty else {
             let message = "Ignored an analytics event with a blank name"
             diagnostics.emit(
@@ -405,7 +480,8 @@ public actor AnalyticsClient {
 
         // Stamped as the event is queued, so an event that waits across an app update reports the
         // release, locale and OS it happened under. The caller cannot shadow these keys.
-        var properties = sanitized.properties
+        await loadEventDefaults()
+        var properties = (eventDefaults ?? [:]).merging(sanitized.properties) { _, event in event }
         for (key, value) in standardProperties {
             properties[key] = value
         }
@@ -454,6 +530,11 @@ public actor AnalyticsClient {
             availableAt: 0,
             sequence: nextSequence
         )
+        if let conversions, attributionConsent?.value == .granted {
+            conversionEvents.enqueue { [properties] in
+                await conversions.capture(normalized, properties: properties)
+            }
+        }
         queue.append(event)
         unpersistedCount += 1
 
@@ -746,9 +827,10 @@ public actor AnalyticsClient {
         var persisted: [QueuedEvent] = []
         var positions: [String: Int] = [:]
         for line in loaded.lines {
-            guard let event = try? decoder.decode(QueuedEvent.self, from: Data(line.utf8)) else {
+            guard var event = try? decoder.decode(QueuedEvent.self, from: Data(line.utf8)) else {
                 continue
             }
+            if attributionConsent?.value != .granted { Self.removeCampaign(from: &event) }
             if let position = positions[event.id] {
                 persisted[position] = event
             } else {
@@ -951,8 +1033,11 @@ public actor AnalyticsClient {
             if !NetworkPolicy.isDue(event.availableAt, now: timestamp) {
                 break
             }
+            let separate = event.name == "$deep_link_opened" || event.name == "$ad_revenue"
+            if separate && !batch.isEmpty { break }
             batch.append(event)
             cutoff += 1
+            if separate { break }
             if batch.count >= AnalyticsClient.batchSize {
                 break
             }
@@ -1187,7 +1272,11 @@ public actor AnalyticsClient {
             "sent_at": AnalyticsClient.iso8601(now()),
             "token": publishableKey,
         ]
-        try await post(body)
+        let link = batch.first?.name == "$deep_link_opened"
+        let headers =
+            link && attributionConsent?.value == .granted
+            ? [SdkHeaders.adAttributionConsentHeader: AdAttributionConsent.granted.rawValue] : [:]
+        try await post(body, headers: headers)
         log("Sent \(batch.count) analytics events")
     }
 
@@ -1232,11 +1321,15 @@ public actor AnalyticsClient {
     }
 
     /// The event that writes the touch in `properties` onto the person in effect now, for
-    /// ``sendTouch(_:)``.
-    func touchEvent(_ properties: [String: JSONValue]) async -> QueuedEvent {
+    /// ``sendTouch(_:revoking:)``.
+    func touchEvent(_ properties: [String: JSONValue], name: String = InstallMeasurement.touchEvent)
+        async -> QueuedEvent
+    {
         var properties = properties
         var sessionId = ""
         if analyticsConsent() == .granted {
+            await loadEventDefaults()
+            properties.merge(eventDefaults ?? [:]) { own, _ in own }
             properties.merge(standardProperties) { _, standard in standard }
             let groups = groupsProvider()
             if !groups.isEmpty {
@@ -1246,10 +1339,23 @@ public actor AnalyticsClient {
             sessionId = await sessionIdProvider()
         }
         return QueuedEvent(
-            id: makeEventId(), name: InstallAttribution.touchEvent, properties: properties,
+            id: makeEventId(), name: name, properties: properties,
             timestamp: AnalyticsClient.iso8601(now()), sessionId: sessionId,
             distinctId: await distinctIdProvider(), attempts: 0, availableAt: 0, sequence: 0)
     }
+
+    /// A withdrawal carries only the id Voidhash needs to erase the installation's identifiers.
+    func revocationEvent(installId: String, sentAs distinctId: String) -> QueuedEvent {
+        QueuedEvent(
+            id: makeEventId(), name: "$app_install_update",
+            properties: [
+                "$install": .object(["install_id": .string(installId), "is_revoked": .bool(true)])
+            ],
+            timestamp: Self.iso8601(now()), sessionId: "", distinctId: distinctId,
+            attempts: 0, availableAt: 0, sequence: 0)
+    }
+
+    enum MeasurementDelivery { case accepted, refused, retry }
 
     /// Sends `touch` as a batch of its own, outside the queue, which analytics consent empties.
     ///
@@ -1257,33 +1363,35 @@ public actor AnalyticsClient {
     /// device. The request names that consent as every other does, and beside it the one it is
     /// sent under, which is what Voidhash keeps it for.
     ///
-    /// - Returns: Whether Voidhash gave an answer that settles it. `false` as well while the
-    ///   publishable key is rejected or the circuit is open, when nothing is sent.
-    func sendTouch(_ touch: QueuedEvent) async -> Bool {
-        guard gate.allowsOutbound() else {
-            return false
+    func sendTouch(_ touch: QueuedEvent, revoking: Bool) async -> MeasurementDelivery {
+        func permitted() -> Bool {
+            guard let consent = attributionConsent?.value else { return false }
+            return revoking ? consent != .granted : consent == .granted
+        }
+        guard !Task.isCancelled, permitted(), gate.allowsOutbound() else {
+            return .retry
         }
         var permit: CircuitBreakerPermit?
         if let breaker {
             permit = await breaker.acquire(host: breakerHost)
             guard permit != nil else {
-                return false
+                return .retry
             }
         }
-        let collected = analyticsConsent() == .granted
-        let properties =
-            collected
-            ? touch.properties
-            : touch.properties.filter { InstallAttribution.touchEventKeys.contains($0.key) }
+        guard !Task.isCancelled, permitted() else {
+            if let breaker, let permit { await breaker.release(permit, retryableFailure: false) }
+            return .retry
+        }
+        let touch = analyticsConsent() == .granted ? touch : touch.attributionOnly()
         var event: [String: Any] = [
             "context": [String: Any](),
             "distinct_id": touch.distinctId ?? "",
             "event": touch.name,
-            "properties": AnalyticsClient.jsonObject(properties),
+            "properties": AnalyticsClient.jsonObject(touch.properties),
             "timestamp": touch.timestamp,
             "uuid": touch.id,
         ]
-        if collected, !touch.sessionId.isEmpty {
+        if !touch.sessionId.isEmpty {
             event["session_id"] = touch.sessionId
         }
         let body: [String: Any] = [
@@ -1295,12 +1403,12 @@ public actor AnalyticsClient {
             try await post(
                 body,
                 headers: [
-                    SdkHeaders.adAttributionConsentHeader: AdAttributionConsent.granted.rawValue
+                    SdkHeaders.adAttributionConsentHeader: revoking ? "denied" : "granted"
                 ])
             if let breaker, let permit {
                 await breaker.release(permit, retryableFailure: nil)
             }
-            return true
+            return .accepted
         } catch let failure as SendFailure {
             if let breaker, let permit {
                 await breaker.release(
@@ -1314,18 +1422,18 @@ public actor AnalyticsClient {
             guard !failure.retryable, failure.tag != nil, failure.statusCode != 401,
                 failure.statusCode != 403
             else {
-                return false
+                return .retry
             }
             diagnostics.emit(
                 .eviction, code: "INSTALL_ATTRIBUTION_ABANDONED", operation: "attribution.install",
                 httpStatus: failure.statusCode,
                 message: "Voidhash refused the touch read from this install's attribution")
-            return true
+            return .refused
         } catch {
             if let breaker, let permit {
                 await breaker.abandon(permit)
             }
-            return false
+            return .retry
         }
     }
 
@@ -1423,6 +1531,8 @@ public actor AnalyticsClient {
     /// The standardized `$`-properties were stamped at capture; this client's values only fill
     /// the keys a record queued by an earlier SDK version lacks.
     private func properties(of event: QueuedEvent) -> [String: Any] {
+        var event = event
+        if attributionConsent?.value != .granted { Self.removeCampaign(from: &event) }
         var merged = event.properties
         for (key, value) in standardProperties where merged[key] == nil && !event.sendsPropertiesAsIs {
             merged[key] = value

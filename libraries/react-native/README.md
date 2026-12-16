@@ -131,7 +131,11 @@ export const voidhash = createVoidhashClient("vh_pk_...", {
 | `analyticsWhilePending`    | `"drop"`                   | `"buffer"` holds events while consent is pending; see "Analytics consent".         |
 | `grantConsentOnIdentify`   | `false`                    | `identify()` grants a pending consent; see "Analytics consent".                    |
 | `automaticLifecycleEvents` | `true`                     | Automatic `$app_*` lifecycle and `$sign_out` events.                               |
-| `installAttribution`       | `true`                     | Credits new installs to the ad behind them; see "Install attribution".             |
+| `installAttribution`       | `true`                     | Credits new installs to the ad behind them.                                        |
+| `tcfConsent`               | `false`                    | Follow [IAB TCF v2 consent](#iab-tcf-v2-consent) from the app’s CMP.               |
+| `collectAdvertisingId`     | `false`                    | Allow the advertising ID with attribution consent and platform permission.         |
+| `automaticDeepLinks`       | `true`                     | Listen to React Native links alongside your router.                                |
+| `conversionValues`         | `true`                     | Allow iOS conversion updates when enabled for the project.                         |
 | `adAttributionConsent`     | follows `analyticsConsent` | `"pending"` or `"denied"` reads no install attribution; see "Install attribution". |
 | `metaAppId`                | none                       | Android: also asks Meta's apps about the install; see "Install attribution".       |
 | `screenTracking`           | `{ enabled: true }`        | Automatic `$screen` events; see "Screen tracking".                                 |
@@ -1117,9 +1121,10 @@ await voidhash.client.setAnalyticsConsent("granted"); // or "denied"
 voidhash.client.getAnalyticsConsent(); // "granted" | "denied" | "pending"
 ```
 
-While consent is `"denied"` or `"pending"` the SDK captures, stores and sends no analytics: custom
-events, screens, lifecycle and install events, and paywall impressions and interactions are dropped,
-and `ANALYTICS_CONSENT_DENIED` is reported once through `onDiagnostic`. Purchases, restores,
+While consent is `"denied"` or `"pending"`, the SDK drops custom events, screens, lifecycle
+events, and paywall impressions and interactions. Install measurement follows the separate
+attribution choice when set. The SDK reports `ANALYTICS_CONSENT_DENIED` once through
+`onDiagnostic` when it drops an event. Purchases, restores,
 entitlements, feature flags and paywalls work as usual. Consent covers what the SDK observes, not
 what the app says about the end user: `identify()` (including its email and name), person
 attributes and groups are sent whatever the consent, because feature flags and cohorts can target
@@ -1127,8 +1132,7 @@ them. An app that wants nothing sent before consent does not make those calls un
 creates the client with `enabled: false`. Requests made without consent tell Voidhash so, and it
 then keeps device and app facts, such as the platform and locale, off the person. Withdrawing consent discards every event still queued on the device,
 including a batch being sent, and the analytics session. Granting it resumes analytics from that
-moment; nothing dropped is replayed, and an install or update the SDK did not report yet is reported
-then.
+moment. It does not replay dropped events.
 
 `setAnalyticsConsent()` stores the choice on the device: on later launches it takes precedence over
 the `analyticsConsent` option, and `reset()` and `signOut()` keep it.
@@ -1150,18 +1154,38 @@ A consent granted this way is remembered across launches and lasts until the use
 ### Ad data sharing
 
 `client.setAdDataSharing(true)` records that the end user agreed to you sharing their purchases with ad platforms, as the
-person trait `$ad_data_sharing`. Unlike other person attributes, agreeing needs analytics consent: without it the agreement is left out.
+person trait `$ad_data_sharing`. Agreeing to ad sharing or personalization requires analytics consent.
 `client.setAdDataSharing(false)` takes it back: analytics consent neither blocks nor discards that. It is stored on the
 device and retried until Voidhash has written it, or for 48 hours while Voidhash has no such person, and
 it records no analytics. Setting the trait to `false` as a person attribute does the same. Declining
-analytics does not take it back by itself, so when someone rejects everything, call both `setAdDataSharing(false)` and `setAnalyticsConsent("denied")`, and `setAdAttributionConsent("denied")` when the app asks about that.
+analytics does not take it back by itself. When someone rejects everything, call
+`setAdDataSharing(false)`, `setAdPersonalization(false)` and `setAnalyticsConsent("denied")`.
+If the app asks about attribution separately, also call `setAdAttributionConsent("denied")`.
+
+### IAB TCF v2 consent
+
+Set `tcfConsent: true` to follow your consent management platform (CMP) in
+`UserDefaults.standard` on iOS and the app's default `SharedPreferences` on Android.
+This option is off by default. Voidhash is not a registered TCF vendor, so your CMP
+must cover Voidhash.
+
+When GDPR applies and the CMP has an answer, attribution and ad data sharing require consent
+to purposes 1 and 7. Personalization requires consent to purposes 1, 3 and 4. Legitimate
+interest never counts. Your app still sets analytics consent. The SDK remembers each CMP
+grant across restarts and sends it once for the current person when analytics consent is
+granted. Withdrawals go through immediately, even without analytics consent.
+
+If GDPR does not apply or the CMP has no answer, your settings stay in effect. Start with
+`adAttributionConsent` pending if you need to wait for an answer. A later manual choice
+stands until the corresponding CMP decision changes, even after a restart. A new anonymous
+visitor gets the CMP's sharing and personalization choices again.
 
 ### Install attribution
 
 On a new install the native SDKs work out which ad brought the end user and record it on the person as
 a touch, which a later `identify()` carries over from an anonymous person. iOS asks Apple Ads through
-AdServices. Android reads the Google Play install referrer and, with `metaAppId` set, first asks the
-Facebook, Instagram and Facebook Lite apps. No JavaScript is involved. It runs once per install, in the
+AdServices. Android reads the Google Play install referrer and, with `metaAppId` set, also asks the
+Facebook, Instagram and Facebook Lite apps. It runs once per install, in the
 background, and only with consent. An app that was installed before it contained Voidhash and then
 updated is not read; a reinstall counts as new.
 `INSTALL_ATTRIBUTION_DEFERRED` reports through `onDiagnostic` that a later launch asks again, up to 10
@@ -1181,14 +1205,112 @@ await voidhash.client.setAdAttributionConsent("granted"); // or "denied"
 voidhash.client.getAdAttributionConsent(); // "granted" | "denied" | "pending"
 ```
 
-While it is `"pending"` or `"denied"` neither Apple Ads, Google Play nor Meta's apps are asked; the SDK
-only records on the device that the install is new. A grant reads the install then, also after an
-`identify()`, on a later launch or after a denial. Withdrawing it cancels a read or a send in progress
-and deletes what was read and not sent yet; what Voidhash has already stays on the person until the
-person is erased. With analytics denied, a granted install's touch is sent alone, without events, a
-session or device details. The choice is stored on the device, wins over the option on later launches,
-and `signOut()` and `reset()` keep it. Whether reading this needs consent, and on what legal basis it
-is read, is the app's decision, not Voidhash's.
+A pending or denied decision stops attribution reads. Granting it later lets the SDK
+read the install. Withdrawing it discards unsent data and asks Voidhash to revoke an
+already reported install and remove its ad identifiers. The choice survives `reset()`
+and `signOut()`. With attribution granted and analytics denied, only the install,
+its updates and the credited touch are sent for measurement.
+
+### Read the install source
+
+After initialization, read the current answer or listen for changes. A server update can
+add names to the campaign and ad IDs.
+
+```ts
+const { client } = voidhash;
+const result = await client.getAttribution({ timeoutMs: 3000 });
+if (result.isOk() && result.value.status === "attributed") {
+  console.log(result.value.campaignName);
+}
+const stop = client.onAttribution((answer) => console.log(answer.status));
+// Call stop() when you leave the screen.
+```
+
+A timeout returns `pending`. Without attribution consent the answer is `unavailable`
+with reason `consent`. An `organic` answer means the SDK found no paid source.
+
+### Open links
+
+React Native forwards the launch URL and later URL events from `Linking`. Keep your
+Expo Router or React Navigation setup. If you already forward links yourself, set
+`automaticDeepLinks: false` and call `await client.handleDeepLink(url)` once per open.
+
+In Expo, these optional plugin settings add the tracking explanation, iOS associated
+domains and verified Android intent filters. Publish the Apple and Android association
+files on each host and rebuild the app.
+
+```json
+[
+  "@voidhash/react-native",
+  {
+    "trackingUsageDescription": "We use your device ID to measure which ads led to installs.",
+    "linkDomains": ["go.example.com"]
+  }
+]
+```
+
+The plugin adds the Android `AD_ID` permission only if you also set
+`collectAdvertisingId: true` in the plugin options.
+
+`client.onDeepLink(link => openRoute(link.path, link.data))` returns an unsubscribe
+function. The first listener also receives earlier routes, including a link tapped
+before installation. Use a route your app recognizes. Opening a route needs no
+analytics consent. Recording the open requires analytics consent, and reading campaign
+values or claiming a deferred link requires attribution consent.
+
+### Report ad earnings and set event properties
+
+With analytics consent, report each impression in millionths of the currency unit.
+Invalid revenue is ignored and reported to `onDiagnostic` as `ANALYTICS_EVENT_INVALID`.
+
+```ts
+await client.setEventProperties({ plan: "free" });
+await client.trackAdRevenue({
+  adNetwork: "example",
+  revenueMicros: 12500,
+  currency: "USD",
+  precision: "estimated",
+});
+await client.unsetEventProperty("plan");
+```
+
+Defaults persist across launches. A value on the event wins and names starting with
+`$` are ignored. Use `clearEventProperties()` or `reset()` to remove all defaults.
+
+### Register a push token
+
+After the person opts in to notifications, call `await client.registerPushToken(token, "expo")`
+or use `"fcm"` or `"apns"` (a hex token on iOS). Register again when the token changes.
+The SDK keeps it with the current user across identity changes. Call
+`await client.unregisterPushToken()` when the person opts out. These calls are independent
+of analytics and attribution consent.
+
+### Ask for tracking permission
+
+On iOS, set `NSUserTrackingUsageDescription` in Info.plist. Read the status without
+prompting. Ask when the person understands why you need permission.
+
+```ts
+const status = await client.getTrackingAuthorizationStatus();
+if (status.isOk() && status.value === "not_determined") {
+  const request = await client.requestTrackingAuthorization();
+  if (request.isErr()) console.warn(request.error.code);
+}
+```
+
+A missing description returns a `VoidhashError` with code
+`TRACKING_USAGE_DESCRIPTION_MISSING`.
+
+Advertising ID collection is off by default. Set `collectAdvertisingId: true` on the
+client only if you need it. It requires attribution consent plus ATT authorization on
+iOS or the Google advertising ID permission on Android. Use
+`setAdPersonalization(true)` only with agreement and analytics consent. You can always
+revoke it with `setAdPersonalization(false)`.
+
+With attribution consent and project conversion rules enabled, iOS updates conversion
+values automatically. To request a manual update, use
+`await client.updateConversionValue(10, "low", false)`. Set `conversionValues: false`
+to disable both. Android returns `not_applicable` for conversions and tracking requests.
 
 ### Sessions
 

@@ -12,14 +12,16 @@
  */
 @_expose(Cxx)
 public enum NativeClientEventType: Int32, CaseIterable, Sendable, CustomStringConvertible {
-  case `person` = 0
-  case `identity` = 1
-  case `flags` = 2
-  case `schema` = 3
-  case `consent` = 4
-  case `diagnostic` = 5
-  case `transaction` = 6
-  case `purchaseintent` = 7
+  case `attribution` = 0
+  case `deeplink` = 1
+  case `person` = 2
+  case `identity` = 3
+  case `flags` = 4
+  case `schema` = 5
+  case `consent` = 6
+  case `diagnostic` = 7
+  case `transaction` = 8
+  case `purchaseintent` = 9
 
   public static func fromRawValue(_ value: Int32) -> Self {
     return Self(rawValue: value)!
@@ -33,6 +35,10 @@ public extension NativeClientEventType {
    */
   init?(fromString string: String) {
     switch string {
+      case "attribution":
+        self = .attribution
+      case "deepLink":
+        self = .deeplink
       case "person":
         self = .person
       case "identity":
@@ -59,6 +65,10 @@ public extension NativeClientEventType {
    */
   var stringValue: String {
     switch self {
+      case .attribution:
+        return "attribution"
+      case .deeplink:
+        return "deepLink"
       case .person:
         return "person"
       case .identity:

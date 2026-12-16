@@ -1,0 +1,21 @@
+Manage app conversions sent to Meta, Google or TikTok.
+
+Usage:
+  voidhash ads destination <command> [flags]
+
+Commands:
+  list       Show delivery status and counts for the last seven days.
+  set        Create or replace a network's conversion destination for iOS or Android.
+  test       Send a synthetic install to an isolated Meta dataset. Meta may use it for targeting.
+  delete     Delete a destination and cancel pending deliveries.
+
+Flags:
+  -h, --help  Show help for this command
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Run 'voidhash ads destination <command> --help' for more about a command.

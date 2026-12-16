@@ -20,6 +20,10 @@ import com.voidhash.sdk.storage.sanitizeJsonObject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import okhttp3.Call
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
@@ -74,6 +78,64 @@ class VoidhashApiClient(
      */
     val transactionCircuitKey: String = "transactions:$host"
 
+    internal var targetingAttribution: (String) -> JSONObject? = { null }
+
+    /** Whether the end user agrees to attribution, told to the server with each purchase. */
+    internal var isAttributionGranted: () -> Boolean = { false }
+
+    internal suspend fun measurementConfig(id: String): JSONObject =
+        requestJson("GET", "/api/v1/sdk/measurement-config", id, null, circuit = "measurement:$host") {
+            if (it?.optJSONArray("disabledSources") == null || it.optJSONArray("linkHosts") == null) {
+                throw malformed(200, "Missing measurement configuration")
+            }
+            it
+        }
+
+    internal suspend fun attribution(id: String, installId: String): JSONObject =
+        requestJson("GET", "/api/v1/sdk/attribution?installId=$installId", id, null,
+            circuit = "measurement:$host", extraHeaders = mapOf("x-ad-attribution-consent" to "granted")) {
+            if (it == null || it.optString("status") !in setOf("pending", "attributed", "organic", "unavailable")) {
+                throw malformed(200, "Missing attribution status")
+            }
+            it
+        }
+
+    internal suspend fun link(
+        id: String,
+        installId: String,
+        token: String?,
+        url: String?,
+        consent: Boolean = true,
+    ): JSONObject? {
+        val payload = JSONObject().put("installId", installId).put("token", token).put("url", url)
+        val operation = if (token == null) "resolve" else "claim"
+        return requestJson("POST", "/api/v1/sdk/links/$operation", id, payload, circuit = "measurement:$host",
+            extraHeaders = if (consent) mapOf("x-ad-attribution-consent" to "granted") else emptyMap()) {
+            if (it == null || !it.has("link")) throw malformed(200, "Missing link answer")
+            it.optJSONObject("link")
+        }
+    }
+
+    internal suspend fun registerPush(
+        id: String, token: String, provider: String, previous: String?, installId: String? = null,
+    ): String {
+        val payload = JSONObject().put("platform", "android").put("provider", provider)
+            .put("platformToken", token).put("previousPushDeviceTokenId", previous)
+            .put("installId", installId)
+        return requestJson(
+            "POST", "/api/v1/sdk/push-devices/register", id, payload, circuit = "push:$host",
+            extraHeaders = if (installId != null) mapOf("x-ad-attribution-consent" to "granted") else emptyMap(),
+        ) {
+            it?.optStringOrNull("pushDeviceTokenId")?.takeIf(String::isNotBlank)
+                ?: throw malformed(200, "Missing push device id")
+        }
+    }
+
+    internal suspend fun unregisterPush(id: String, device: String) {
+        requestJson("POST", "/api/v1/sdk/push-devices/unregister", id, JSONObject().put("pushDeviceTokenId", device),
+            circuit = "push:$host", notFound = "Api/PushDeviceNotFoundError" to Unit, emptyBodyIsNull = true) { Unit }
+    }
+
     /** A preview uses a fresh anonymous id, never the app's signed-in person. */
     internal suspend fun preview(distinctId: String, payload: JSONObject): JSONObject {
         val path = if (payload.has("token")) "/api/v1/sdk/flow-previews/poll" else "/api/v1/sdk/flow-previews"
@@ -112,7 +174,7 @@ class VoidhashApiClient(
         reportsExposure: Boolean = false,
     ): JSONObject? {
         val path = "/api/v1/sdk/resolve-paywall"
-        val payload = JSONObject().put("locationSlug", locationSlug)
+        val payload = JSONObject().put("locationSlug", locationSlug).put("attribution", targetingAttribution(distinctId))
         // An app that reports no revision counts as revision 0.
         if (interfaceRevision > 0) payload.put("interfaceRevision", interfaceRevision)
         // Left out when false, as SDKs before it sent it: the backend's default.
@@ -203,6 +265,7 @@ class VoidhashApiClient(
     suspend fun evaluateFlags(distinctId: String, keys: List<String>): List<FeatureFlag> {
         val path = "/api/v1/sdk/evaluate-flags"
         val payload = JSONObject().apply {
+            put("attribution", targetingAttribution(distinctId))
             if (keys.isNotEmpty()) {
                 put("flagKeys", JSONArray(keys))
             }
@@ -262,6 +325,11 @@ class VoidhashApiClient(
             request.toJson(),
             circuit = transactionCircuitKey,
             emptyBodyIsNull = true,
+            extraHeaders = if (isAttributionGranted()) {
+                mapOf("x-ad-attribution-consent" to "granted")
+            } else {
+                emptyMap()
+            },
         ) { json ->
             when (json?.opt("accepted")) {
                 true -> TransactionSyncVerdict.ACCEPTED
@@ -311,7 +379,7 @@ class VoidhashApiClient(
         emptyBodyIsNull: Boolean = false,
         decode: (JSONObject?) -> T,
     ): T {
-        val operation = "api." + path.substringAfterLast('/')
+        val operation = "api." + path.substringBefore('?').substringAfterLast('/')
         val request = buildRequest(method, path, distinctId, payload, extraHeaders)
         val permit = gate?.acquire(circuit, authenticationProbe)
         var settled = false
@@ -319,8 +387,24 @@ class VoidhashApiClient(
             val response = try {
                 withContext(dispatcher) {
                     try {
-                        httpClient.newCall(request).execute().use { response ->
+                        val call = httpClient.newCall(request)
+                        fun execute() = call.execute().use { response ->
                             HttpResult(response.code, response.bodyTextWithinLimit(), response.header("Retry-After"))
+                        }
+                        if (circuit != "measurement:$host") execute() else coroutineScope {
+                            // A consent withdrawal also cancels a blocking claim or lookup.
+                            val cancellation = launch(Dispatchers.IO, start = CoroutineStart.UNDISPATCHED) {
+                                try {
+                                    awaitCancellation()
+                                } finally {
+                                    call.cancel()
+                                }
+                            }
+                            try {
+                                execute()
+                            } finally {
+                                cancellation.cancel()
+                            }
                         }
                     } catch (error: IOException) {
                         throw VoidhashNetworkException("Failed to reach ${request.url}", error)
@@ -359,14 +443,13 @@ class VoidhashApiClient(
             }
 
             val error = toApiException(response)
-            val tagged = error.tag != null
             if (notFound != null && response.status == 404 && error.tag == notFound.first) {
                 gate?.recordAuthenticatedResponse(permit)
                 settled = true
                 onSuccess()
                 return notFound.second
             }
-            when (classifyStatus(response.status, tagged)) {
+            when (classifyStatus(response.status, error.tag)) {
                 FailureClass.AUTH ->
                     gate?.recordAuthFailure(permit, response.status, operation, error.description)
                 FailureClass.TRANSIENT ->
@@ -405,6 +488,7 @@ class VoidhashApiClient(
         for ((name, value) in headers.build(distinctId) + extraHeaders) {
             builder.header(name, value)
         }
+        if (payload?.has("attribution") == true) builder.header("x-ad-attribution-consent", "granted")
         if (method == "GET") {
             builder.get()
         } else {
@@ -466,7 +550,7 @@ class VoidhashApiClient(
         val tag = parseApiErrorTag(response.body)
         val code = when {
             // Only the API's own answer is about the key; an edge's 401 or 403 is not.
-            (status == 401 || status == 403) && tag != null -> "AUTHENTICATION_FAILED"
+            classifyStatus(status, tag) == FailureClass.AUTH -> "AUTHENTICATION_FAILED"
             status == 429 -> "RATE_LIMIT_EXCEEDED"
             else -> "API_ERROR"
         }

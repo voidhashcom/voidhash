@@ -158,6 +158,30 @@ namespace margelo::nitro::voidhash::bridge::swift {
     };
   }
   
+  // pragma MARK: std::function<void(const NativeInstallAttribution& /* result */)>
+  Func_void_NativeInstallAttribution create_Func_void_NativeInstallAttribution(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = NitroVoidhash::Func_void_NativeInstallAttribution::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const NativeInstallAttribution& result) mutable -> void {
+      swiftClosure.call(result);
+    };
+  }
+  
+  // pragma MARK: std::function<void(const NativeDeepLink& /* result */)>
+  Func_void_NativeDeepLink create_Func_void_NativeDeepLink(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = NitroVoidhash::Func_void_NativeDeepLink::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const NativeDeepLink& result) mutable -> void {
+      swiftClosure.call(result);
+    };
+  }
+  
+  // pragma MARK: std::function<void(NativeTrackingAuthorizationStatus /* result */)>
+  Func_void_NativeTrackingAuthorizationStatus create_Func_void_NativeTrackingAuthorizationStatus(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = NitroVoidhash::Func_void_NativeTrackingAuthorizationStatus::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](NativeTrackingAuthorizationStatus result) mutable -> void {
+      swiftClosure.call(static_cast<int>(result));
+    };
+  }
+  
   // pragma MARK: std::function<std::shared_ptr<Promise<std::shared_ptr<Promise<std::string>>>>(const std::string& /* name */, const std::string& /* argsJson */)>
   Func_std__shared_ptr_Promise_std__shared_ptr_Promise_std__string_____std__string_std__string create_Func_std__shared_ptr_Promise_std__shared_ptr_Promise_std__string_____std__string_std__string(void* NON_NULL swiftClosureWrapper) noexcept {
     auto swiftClosure = NitroVoidhash::Func_std__shared_ptr_Promise_std__shared_ptr_Promise_std__string_____std__string_std__string::fromUnsafe(swiftClosureWrapper);

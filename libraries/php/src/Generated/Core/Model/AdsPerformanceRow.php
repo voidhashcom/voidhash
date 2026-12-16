@@ -13,6 +13,20 @@ class AdsPerformanceRow
         return array_key_exists($property, $this->initialized);
     }
     /**
+     * @var string|null
+     */
+    protected $adAccountId;
+    /**
+     * The connected ad platform.
+     *
+     * @var string
+     */
+    protected $platform;
+    /**
+     * @var string|null
+     */
+    protected $nativeId;
+    /**
      * The platform's id of the object.
      *
      * @var string
@@ -51,7 +65,7 @@ class AdsPerformanceRow
     /**
      * A link that opens it in the platform's own ads manager.
      *
-     * @var string
+     * @var string|null
      */
     protected $platformUrl;
     /**
@@ -78,6 +92,64 @@ class AdsPerformanceRow
      * @var list<AdsPerformanceRowBreakdownItem>|null
      */
     protected $breakdown;
+    /**
+     * @return string|null
+     */
+    public function getAdAccountId(): ?string
+    {
+        return $this->adAccountId;
+    }
+    /**
+     * @param string|null $adAccountId
+     *
+     * @return self
+     */
+    public function setAdAccountId(?string $adAccountId): self
+    {
+        $this->initialized['adAccountId'] = true;
+        $this->adAccountId = $adAccountId;
+        return $this;
+    }
+    /**
+     * The connected ad platform.
+     *
+     * @return string
+     */
+    public function getPlatform(): string
+    {
+        return $this->platform;
+    }
+    /**
+     * The connected ad platform.
+     *
+     * @param string $platform
+     *
+     * @return self
+     */
+    public function setPlatform(string $platform): self
+    {
+        $this->initialized['platform'] = true;
+        $this->platform = $platform;
+        return $this;
+    }
+    /**
+     * @return string|null
+     */
+    public function getNativeId(): ?string
+    {
+        return $this->nativeId;
+    }
+    /**
+     * @param string|null $nativeId
+     *
+     * @return self
+     */
+    public function setNativeId(?string $nativeId): self
+    {
+        $this->initialized['nativeId'] = true;
+        $this->nativeId = $nativeId;
+        return $this;
+    }
     /**
      * The platform's id of the object.
      *
@@ -213,20 +285,20 @@ class AdsPerformanceRow
     /**
      * A link that opens it in the platform's own ads manager.
      *
-     * @return string
+     * @return string|null
      */
-    public function getPlatformUrl(): string
+    public function getPlatformUrl(): ?string
     {
         return $this->platformUrl;
     }
     /**
      * A link that opens it in the platform's own ads manager.
      *
-     * @param string $platformUrl
+     * @param string|null $platformUrl
      *
      * @return self
      */
-    public function setPlatformUrl(string $platformUrl): self
+    public function setPlatformUrl(?string $platformUrl): self
     {
         $this->initialized['platformUrl'] = true;
         $this->platformUrl = $platformUrl;

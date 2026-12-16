@@ -25,6 +25,7 @@ public actor VoidhashClient {
     struct Dependencies: Sendable {
         var session: URLSession = NetworkPolicy.defaultSession
         var cacheAdapter: (any CacheAdapter)?
+        var tcfDefaults: @Sendable () -> UserDefaults = { .standard }
         /// Adapter over the pre-namespace key layout, migrated across on first run. Defaults to
         /// the same `UserDefaults` the SDK has always written to; `nil` skips the migration.
         var legacyCacheAdapter: (any CacheAdapter)? = UserDefaultsCacheAdapter(
@@ -116,8 +117,8 @@ public actor VoidhashClient {
         /// The dependencies of a client in a real app.
         static func live() -> Dependencies {
             var dependencies = Dependencies()
-            dependencies.adServicesToken = InstallAttribution.systemTokenFetch
-            dependencies.appWasUpdated = InstallAttribution.systemAppWasUpdated
+            dependencies.adServicesToken = InstallMeasurement.systemTokenFetch
+            dependencies.appWasUpdated = InstallMeasurement.systemAppWasUpdated
             dependencies.linkedFlowRenderer = { FlowRendererDiscovery.linkedRenderer() }
             dependencies.observesAppStoreEvents = true
             return dependencies
@@ -227,6 +228,13 @@ public actor VoidhashClient {
     /// analytics queue.
     private let analyticsConsentState: AnalyticsConsentState
     private let adAttributionConsentState: AdAttributionConsentState
+    private let tcfObservation: Task<Void, Never>?
+    private let measurement: Measurement
+    private let push: PushRegistration
+    private let conversions: ConversionValues
+    private let conversionEvents = SerialTaskQueue()
+    private var pushStart: Task<Void, Never>?
+    private var deviceRefresh: Task<Void, Never>?
     /// Whether `ANALYTICS_CONSENT_DENIED` was reported since consent was last granted.
     private let reportedConsentSkip = AtomicBool(false)
     /// Set when a launch without analytics consent skipped the install and update check, which
@@ -268,6 +276,7 @@ public actor VoidhashClient {
     /// session or queue state before then. Calls check ``loadIdentity()`` rather than awaiting
     /// it, since before the first unlock it waits for as long as the device stays locked.
     private let identityInitializationTask: Task<Void, Never>
+    private let launchWithdrawal: Task<Void, Never>
     /// Set once ``identityInitializationTask`` has loaded the persisted identity.
     private let stateLoaded: AtomicBool
     /// A write made while protected data was unavailable.
@@ -329,6 +338,9 @@ public actor VoidhashClient {
     private var manualScreenCounter = 0
 
     private let clock: any VoidhashClock
+    /// When Voidhash last changed the ad credited to this install, in epoch milliseconds; `0`
+    /// when it has not since the launch.
+    private var targetingChangedAt: Double = 0
     private let diagnostics: DiagnosticEmitter
     /// Delivers events to a host SDK, see ``VoidhashHostOptions/events``.
     private let hostEvents: HostEventSink
@@ -613,7 +625,73 @@ public actor VoidhashClient {
             clock: dependencies.clock,
             diagnostics: diagnostics)
         self.personWrites = personWrites
-        identityInitializationTask = Task { [identityStore, cacheManager] in
+        apiClient = VoidhashApiClient(baseUrl: options.baseUrl, session: dependencies.session)
+        let sdkName = dependencies.host?.sdkName ?? SdkHeaders.sdkName
+        let sdkVersion = dependencies.host?.sdkVersion ?? Voidhash.sdkVersion
+        headerFactory = SdkHeaderFactory(
+            publishableKey: publishableKey,
+            sdkName: sdkName,
+            sdkVersion: sdkVersion,
+            device: dependencies.device,
+            isDebugBuild: isDebugBuild,
+            identityStore: identityStore,
+            readOnly: readOnlyFlag,
+            analyticsConsent: analyticsConsentState
+        )
+        let sessionManager = AnalyticsSessionManager(
+            cacheManager: cacheManager, now: dependencies.analyticsNow)
+        self.sessionManager = sessionManager
+        analytics = AnalyticsClient(
+            publishableKey: publishableKey,
+            ingestUrl: options.ingestUrl ?? options.baseUrl,
+            session: dependencies.session,
+            distinctIdProvider: { [identityStore] in await identityStore.getDistinctId() },
+            groupsProvider: { [identityStore] in identityStore.groups },
+            sessionIdProvider: { await sessionManager.current() },
+            analyticsConsent: { analyticsConsentState.value },
+            standardProperties: AnalyticsClient.standardProperties(
+                device: dependencies.device,
+                sdkVersion: sdkVersion,
+                sdkName: sdkName),
+            now: dependencies.analyticsNow,
+            sleep: dependencies.analyticsSleep,
+            store: dependencies.analyticsStore
+                ?? VoidhashClient.defaultRecordStore(
+                    namespace: namespace, name: "analytics-queue", adapter: adapter,
+                    diagnostics: diagnostics),
+            gate: gate,
+            breaker: breaker,
+            diagnostics: diagnostics,
+            debug: options.debug,
+            warn: options.onWarning ?? VoidhashWarnings.standard
+        )
+        let installCache =
+            dependencies.cacheAdapter == nil
+            ? CacheManager(
+                adapter: InstallStorage(namespace: namespace, diagnostics: diagnostics),
+                now: dependencies.analyticsNow, diagnostics: diagnostics)
+            : cacheManager
+        let conversions = ConversionValues(
+            cache: installCache, clock: dependencies.clock,
+            allowed: {
+                options.installAttribution && options.conversionValues
+                    && adAttributionConsentState.value == .granted
+                    && !retirement.value && !embedded
+            })
+        self.conversions = conversions
+        let push = PushRegistration(
+            cache: installCache, api: apiClient, headers: headerFactory,
+            clock: dependencies.clock, gate: gate, consent: adAttributionConsentState,
+            measuresInstalls: options.installAttribution)
+        self.push = push
+        let measurement = Measurement(
+            cache: installCache, legacy: cacheManager, api: apiClient,
+            headers: headerFactory, analytics: analytics, sessions: sessionManager,
+            consent: adAttributionConsentState, clock: dependencies.clock, gate: gate,
+            collectAdvertisingId: options.collectAdvertisingId, conversions: conversions, push: push)
+        self.measurement = measurement
+        let needsWithdrawal = AtomicBool(false)
+        identityInitializationTask = Task { [identityStore, cacheManager, analytics] in
             guard options.enabled else { return }
             guard !embedded else {
                 stateLoaded.value = true
@@ -639,10 +717,10 @@ public actor VoidhashClient {
             }
             // Before anything below stores an identity: the one stored now is an earlier launch's.
             if let appWasUpdated {
-                await InstallAttribution.prepare(
+                await InstallMeasurement.prepare(
                     cacheManager: cacheManager,
                     hasStoredIdentity: await identityStore.getDistinctIdFromCache() != nil,
-                    appWasUpdated: appWasUpdated)
+                    appWasUpdated: appWasUpdated, now: dependencies.analyticsNow())
             }
             if let pinned = options.distinctId {
                 if let reason = IdentityStore.invalidDistinctIdReason(pinned) {
@@ -685,15 +763,37 @@ public actor VoidhashClient {
             {
                 adAttributionConsentState.adoptPersisted(consent)
             }
-            // What an earlier launch read before the consent went away is never sent.
-            if adAttributionConsentState.value != .granted {
-                await InstallAttribution.discardTouch(cacheManager: cacheManager)
+            // Before measurement and held events, just like a choice from an earlier launch.
+            if options.tcfConsent, let answer = TcfAnswer.read(dependencies.tcfDefaults()) {
+                let previous = await cacheManager.get(TcfAnswer.cacheKey, as: TcfAnswer.self)?.value
+                if previous?.sharing != answer.sharing {
+                    adAttributionConsentState.adoptPersisted(answer.sharing ? .granted : .denied)
+                    await cacheManager.set(
+                        AdAttributionConsentState.cacheKey, value: adAttributionConsentState.value.rawValue)
+                }
+                if answer != previous {
+                    let applied = await answer.enqueueChanges(
+                        since: previous, for: identityStore.getDistinctId(),
+                        analytics: analyticsConsentState, outbox: personWrites)
+                    if previous != applied { await cacheManager.set(TcfAnswer.cacheKey, value: applied) }
+                }
             }
+            needsWithdrawal.value =
+                adAttributionConsentState.value != .granted && appWasUpdated != nil
+            async let configured: Void = analytics.configureMeasurement(
+                cache: cacheManager, consent: adAttributionConsentState,
+                conversions: options.conversionValues && options.installAttribution
+                    && appWasUpdated != nil ? conversions : nil)
             _ = await identityStore.getDistinctId()
             await identityStore.loadGroups()
+            await configured
             stateLoaded.value = true
         }
-        apiClient = VoidhashApiClient(baseUrl: options.baseUrl, session: dependencies.session)
+        // Only measurement waits for a withdrawal left by a previous launch.
+        launchWithdrawal = Task { [identityInitializationTask] in
+            await identityInitializationTask.value
+            if needsWithdrawal.value { await measurement.withdraw() }
+        }
         engine =
             dependencies.engine
             ?? (developmentMode
@@ -721,45 +821,6 @@ public actor VoidhashClient {
                 Task { await client.publishSchema(schema) }
             }
         )
-        let sdkName = dependencies.host?.sdkName ?? SdkHeaders.sdkName
-        let sdkVersion = dependencies.host?.sdkVersion ?? Voidhash.sdkVersion
-        headerFactory = SdkHeaderFactory(
-            publishableKey: publishableKey,
-            sdkName: sdkName,
-            sdkVersion: sdkVersion,
-            device: dependencies.device,
-            isDebugBuild: isDebugBuild,
-            identityStore: identityStore,
-            readOnly: readOnlyFlag,
-            analyticsConsent: analyticsConsentState
-        )
-        let sessionManager = AnalyticsSessionManager(
-            cacheManager: cacheManager, now: dependencies.analyticsNow)
-        self.sessionManager = sessionManager
-        analytics = AnalyticsClient(
-            publishableKey: publishableKey,
-            ingestUrl: options.ingestUrl ?? options.baseUrl,
-            session: dependencies.session,
-            distinctIdProvider: { [identityStore] in await identityStore.getDistinctId() },
-            groupsProvider: { [identityStore] in identityStore.groups },
-            sessionIdProvider: { await sessionManager.current() },
-            analyticsConsent: { analyticsConsentState.value },
-            standardProperties: AnalyticsClient.standardProperties(
-                device: dependencies.device,
-                sdkVersion: sdkVersion,
-                sdkName: sdkName),
-            now: dependencies.analyticsNow,
-            sleep: dependencies.analyticsSleep,
-            store: dependencies.analyticsStore
-                ?? VoidhashClient.defaultRecordStore(
-                    namespace: namespace, name: "analytics-queue", adapter: adapter,
-                    diagnostics: diagnostics),
-            gate: gate,
-            breaker: breaker,
-            diagnostics: diagnostics,
-            debug: options.debug,
-            warn: options.onWarning ?? VoidhashWarnings.standard
-        )
         let apiClient = self.apiClient
         let acceptedReceipts = AcceptedReceiptLedger(
             store: dependencies.acceptedReceiptsStore
@@ -776,8 +837,13 @@ public actor VoidhashClient {
                     namespace: namespace, name: "transaction-outbox", adapter: adapter,
                     diagnostics: diagnostics),
             sync: { [headerFactory, clientBox] body, distinctId in
+                var headers = headerFactory.build(distinctId: distinctId)
+                // A stored refusal is unknown until the state loads.
+                if stateLoaded.value, adAttributionConsentState.value == .granted {
+                    headers[SdkHeaders.adAttributionConsentHeader] = "granted"
+                }
                 let accepted = try await apiClient.syncTransaction(
-                    headers: headerFactory.build(distinctId: distinctId), body: body
+                    headers: headers, body: body
                 ).accepted
                 if accepted {
                     await clientBox.get()?.noteReceiptAccepted(sentUnder: distinctId)
@@ -805,6 +871,29 @@ public actor VoidhashClient {
                 }
             }
         )
+        if persistsState && options.tcfConsent {
+            tcfObservation = Task { [identityInitializationTask] in
+                await identityInitializationTask.value
+                guard !Task.isCancelled, stateLoaded.value else { return }
+                let changes = NotificationCenter.default.notifications(
+                    named: UserDefaults.didChangeNotification)
+                // Read again after subscribing so no change in between is lost.
+                let defaults = dependencies.tcfDefaults()
+                var observed = TcfAnswer.read(defaults)
+                if let observed { await clientBox.get()?.refreshTcf(observed) }
+                await clientBox.get()?.kickPersonWriteDrain()
+                for await _ in changes {
+                    guard !Task.isCancelled else { break }
+                    // Defaults also posts for unrelated keys, including our own cache writes.
+                    let answer = TcfAnswer.read(defaults)
+                    guard answer != observed else { continue }
+                    observed = answer
+                    if let answer { await clientBox.get()?.refreshTcf(answer) }
+                }
+            }
+        } else {
+            tcfObservation = nil
+        }
         clientBox.set(self)
         #if os(iOS) && DEBUG
             if options.enabled, !dependencies.embedded, publishableKey.hasPrefix("vh_pk_test_") {
@@ -821,6 +910,10 @@ public actor VoidhashClient {
                 }
             }
         #endif
+    }
+
+    deinit {
+        tcfObservation?.cancel()
     }
 
     /// Kicks off initialization without waiting for it.
@@ -1061,6 +1154,23 @@ public actor VoidhashClient {
         switch outcome {
         case .purchased(let storeTransaction, let synced):
             rememberBoughtHere(storeTransaction.transactionId)
+            if !isDevelopmentMode, self.options.installAttribution, self.options.conversionValues,
+                dependencies.adServicesToken != nil, adAttributionConsent == .granted
+            {
+                conversionEvents.enqueue { [conversions] in
+                    let trial = storeTransaction.offer?.paymentMode == .freeTrial
+                    let currency = storeTransaction.chargedCurrency ?? product.price.currencyCode
+                    // StoreKit's transaction price already covers the full quantity.
+                    let price =
+                        storeTransaction.chargedPrice ?? product.price.amount
+                        * Decimal(storeTransaction.quantity)
+                    let scale = pow(10.0, Double(VoidhashPrice.minorUnits(of: currency)))
+                    let minor = (NSDecimalNumber(decimal: price).doubleValue * scale).rounded()
+                    await conversions.record(
+                        trial ? "$trial_started" : "$purchase",
+                        minor: trial ? 0 : minor, currency: currency)
+                }
+            }
             // A simulated purchase Voidhash has not recorded waits for the receipt timer, as
             // a receipt does.
             if isDevelopmentMode, !synced {
@@ -1896,7 +2006,11 @@ public actor VoidhashClient {
         }
         liftAuthPause()
         let switched = identityChanges.submit {
-            try await self.switchIdentity(externalUserId: externalUserId, email: email, name: name)
+            let result = try await self.switchIdentity(externalUserId: externalUserId, email: email, name: name)
+            if self.analyticsConsentState.isImplied {
+                await self.releaseTcfGrants()
+            }
+            return result
         }
         let identitySwitch = try await withTaskCancellationHandler {
             try await switched.value
@@ -2023,7 +2137,7 @@ public actor VoidhashClient {
             // anonymous id, which the identify then links to the person.
             reportedConsentSkip.value = false
             hostEvents.emit(.consent(.granted))
-            await settleAnalyticsConsent(.granted, previous: .pending)
+            await settleAnalyticsConsent(.granted, previous: .pending, implied: true)
         }
 
         let previousDistinctId = await identityStore.getDistinctId()
@@ -2333,7 +2447,9 @@ public actor VoidhashClient {
         }
         let requested = attributes
         let attributes = await settlingAdDataSharing(in: requested)
-        if attributes.isEmpty, requested[PersonWrite.adDataSharingTrait] == .bool(false) {
+        if attributes.isEmpty,
+            PersonWrite.adConsentTraits.contains(where: { requested[$0] == .bool(false) })
+        {
             guard await loadIdentity() else {
                 return PersonWriteResult(status: .deferred, person: nil)
             }
@@ -2374,9 +2490,10 @@ public actor VoidhashClient {
                     Self.personCacheKey(distinctId), as: SdkPerson.self)?.value)
         }
         var revocationInFlight = false
-        if attributes[PersonWrite.adDataSharingTrait] == .bool(true) {
-            revocationInFlight = await personWrites.cancelAdDataSharingRevocation(
-                for: distinctId)
+        for trait in PersonWrite.adConsentTraits where attributes[trait] == .bool(true) {
+            if await personWrites.cancelAdDataSharingRevocation(for: distinctId, trait: trait) {
+                revocationInFlight = true
+            }
         }
         let traits = replacingNonFiniteNumbers(in: attributes, operation: "person.traits")
         // On disk before the request goes out, so `deferred` always means queued. Traits for a
@@ -2483,38 +2600,48 @@ public actor VoidhashClient {
     private func settlingAdDataSharing(
         in attributes: [String: JSONValue]
     ) async -> [String: JSONValue] {
-        switch attributes[PersonWrite.adDataSharingTrait] {
-        case .bool(false):
-            await queueAdDataSharingRevocation()
-        case .some where analyticsConsentState.value != .granted:
-            break
-        default:
-            return attributes
+        var remaining = attributes
+        for trait in PersonWrite.adConsentTraits where attributes[trait] != nil {
+            let revoke = attributes[trait] == .bool(false)
+            if revoke || (options.tcfConsent && attributes[trait] == .bool(true)) {
+                await settleManualPreference(trait, revoke: revoke)
+            }
+            if revoke {
+                remaining[trait] = nil
+            } else if analyticsConsentState.value != .granted {
+                remaining[trait] = nil
+            }
         }
-        return attributes.filter { $0.key != PersonWrite.adDataSharingTrait }
+        return remaining
     }
 
-    /// Queues taking the current person's agreement to sharing with ad platforms back, on disk
-    /// before it returns, whatever the analytics consent: on a client that was replaced for the
-    /// next one over the same storage, and while storage is unreadable until it loads.
-    private func queueAdDataSharingRevocation() async {
+    /// A later manual choice settles only its own pending CMP write. Withdrawals remain
+    /// durable even when the client has been replaced or storage is still locked.
+    private func settleManualPreference(_ trait: String, revoke: Bool) async {
         switch await writeRoute() {
         case .direct:
             _ = try? await identityChanges.submit {
-                let distinctId = await self.identityStore.getDistinctId()
-                await self.personWrites.enqueueAdDataSharingRevocation(for: distinctId)
+                if self.options.tcfConsent,
+                    var answer = await self.cacheManager.get(TcfAnswer.cacheKey, as: TcfAnswer.self)?.value,
+                    answer.pending.remove(trait) != nil
+                {
+                    await self.cacheManager.set(TcfAnswer.cacheKey, value: answer)
+                }
+                if revoke {
+                    let distinctId = await self.identityStore.getDistinctId()
+                    await self.personWrites.enqueueAdDataSharingRevocation(
+                        for: distinctId, trait: trait)
+                }
             }.value
-            kickPersonWriteDrain()
+            if revoke { kickPersonWriteDrain() }
         case .forward(let successor):
-            await successor.queueAdDataSharingRevocation()
+            await successor.settleManualPreference(trait, revoke: revoke)
         case .retired:
-            guard stateLoaded.value else {
-                return
-            }
+            guard revoke, stateLoaded.value else { return }
             await personWrites.enqueueAdDataSharingRevocation(
-                for: await identityStore.getDistinctId())
+                for: await identityStore.getDistinctId(), trait: trait)
         case .held:
-            holdUntilStateLoads { client in await client.queueAdDataSharingRevocation() }
+            holdUntilStateLoads { client in await client.settleManualPreference(trait, revoke: revoke) }
         }
     }
 
@@ -2657,6 +2784,7 @@ public actor VoidhashClient {
                 await settleAnalyticsConsent(.pending, previous: .granted)
             }
         }
+        await analytics.clearEventProperties()
         let previousDistinctId = await identityStore.getDistinctIdFromCache()
         await cacheManager.delete(Self.identifiedProfileCacheKey)
         await changeIdentity(from: previousDistinctId ?? "") {
@@ -2670,6 +2798,14 @@ public actor VoidhashClient {
             await sessionManager.rotate()
         } else {
             await sessionManager.discard()
+        }
+        if options.tcfConsent {
+            if let answer = TcfAnswer.read(dependencies.tcfDefaults()) {
+                await applyTcf(answer, reset: true)
+            } else if var previous = await cacheManager.get(TcfAnswer.cacheKey, as: TcfAnswer.self)?.value {
+                previous.pending = Set(PersonWrite.adConsentTraits)
+                await cacheManager.set(TcfAnswer.cacheKey, value: previous)
+            }
         }
     }
 
@@ -3034,7 +3170,7 @@ public actor VoidhashClient {
     /// to now, since a crash from the time without consent stays unreported, as anything else
     /// skipped meanwhile does.
     private func settleAnalyticsConsent(
-        _ decision: AnalyticsConsent, previous: AnalyticsConsent
+        _ decision: AnalyticsConsent, previous: AnalyticsConsent, implied: Bool = false
     ) async {
         await cacheManager.set(
             AnalyticsConsentState.cacheKey, value: analyticsConsentState.value.rawValue)
@@ -3061,6 +3197,17 @@ public actor VoidhashClient {
                 VoidhashClient.lastReportedCrashCacheKey, value: dependencies.analyticsNow())
         }
         startInstallAttribution()
+        // An implied grant is already inside identityChanges. Release it after the switch.
+        if options.tcfConsent, previous != .granted, !implied {
+            _ = try? await identityChanges.submit { await self.releaseTcfGrants() }.value
+        }
+    }
+
+    private func releaseTcfGrants() async {
+        // The app may grant analytics before the defaults notification reaches the observer.
+        if options.tcfConsent, let answer = TcfAnswer.read(dependencies.tcfDefaults()) {
+            await applyTcf(answer, reset: false)
+        }
     }
 
     /// Records whether the end user agrees to Voidhash reading which ad brought this install, and
@@ -3071,13 +3218,12 @@ public actor VoidhashClient {
     /// Granting it attributes the install on this launch, however late: after an
     /// ``identify(externalUserId:email:name:)``, and after launches on which the consent was
     /// `pending` or `denied`. An install is read once. Taking the consent back cancels a read or a
-    /// send in progress and deletes what was read and not sent yet, so nothing more is read, stored
-    /// or sent. It does not delete a touch Voidhash already has from the person; erasing the person
-    /// does.
+    /// send in progress and deletes pending evidence and advertising identifiers. A previously
+    /// delivered installation receives one revocation by install id. A later grant cancels an
+    /// outstanding revocation and sends a full update.
     ///
-    /// It is independent of ``setAnalyticsConsent(_:)`` from the first call on: with analytics
-    /// denied, a granted install is still read, and only its touch is sent. It has no effect while
-    /// ``VoidhashOptions/installAttribution`` is off, apart from being persisted.
+    /// After this call the decision is independent of analytics consent. With analytics denied,
+    /// attribution consent permits only the install reports and campaign touches.
     public nonisolated func setAdAttributionConsent(_ consent: AdAttributionConsent) async {
         adAttributionConsentState.set(consent)
         await applyAdAttributionConsent(consent)
@@ -3090,6 +3236,23 @@ public actor VoidhashClient {
         return adAttributionConsentState.value
     }
 
+    private func refreshTcf(_ answer: TcfAnswer) async {
+        _ = try? await identityChanges.submit { await self.applyTcf(answer, reset: false) }.value
+    }
+
+    private func applyTcf(_ answer: TcfAnswer, reset: Bool) async {
+        let previous = await cacheManager.get(TcfAnswer.cacheKey, as: TcfAnswer.self)?.value
+        guard !isShutDown, reset || previous != answer else { return }
+        if previous?.sharing != answer.sharing {
+            await setAdAttributionConsent(answer.sharing ? .granted : .denied)
+        }
+        let applied = await answer.enqueueChanges(
+            since: reset ? nil : previous, for: identityStore.getDistinctId(),
+            analytics: analyticsConsentState, outbox: personWrites)
+        if previous != applied { await cacheManager.set(TcfAnswer.cacheKey, value: applied) }
+        kickPersonWriteDrain()
+    }
+
     private func applyAdAttributionConsent(_ consent: AdAttributionConsent) async {
         guard options.enabled else {
             return
@@ -3100,7 +3263,10 @@ public actor VoidhashClient {
         case .forward(let successor):
             await successor.setAdAttributionConsent(consent)
         case .retired:
-            return
+            // A refusal made during the shutdown still has to hold on the next launch, which then
+            // deletes a touch left behind.
+            guard consent != .granted, stateLoaded.value else { return }
+            await cacheManager.set(AdAttributionConsentState.cacheKey, value: consent.rawValue)
         case .held:
             holdUntilStateLoads { client in
                 await client.settleAdAttributionConsent(consent)
@@ -3123,7 +3289,9 @@ public actor VoidhashClient {
     private func stopInstallAttribution() async {
         installAttributionTask?.cancel()
         installAttributionTask = nil
-        await InstallAttribution.discardTouch(cacheManager: cacheManager)
+        await launchWithdrawal.value
+        await measurement.withdraw()
+        await analytics.discardLinkCampaigns()
     }
 
     /// Starts this launch's read of install attribution, off every launch path, once the client
@@ -3135,78 +3303,22 @@ public actor VoidhashClient {
         else {
             return
         }
-        let attribution = InstallAttribution(
-            cacheManager: cacheManager, fetchToken: fetchToken, session: dependencies.session,
-            clock: clock, diagnostics: diagnostics, now: dependencies.analyticsNow)
-        installAttributionTask = Task { [weak self, analytics, clock] in
-            guard let touch = await self?.touchToDeliver(attribution) else {
-                return
-            }
-            // Holds no client while it waits: one let go of without a shutdown ends this.
-            var attempts = 0
-            while await !analytics.sendTouch(touch) {
-                attempts += 1
-                await clock.sleep(
-                    milliseconds: NetworkPolicy.backoffMilliseconds(attempt: attempts))
-                guard !Task.isCancelled, self != nil else {
-                    return
-                }
-            }
-            guard !Task.isCancelled else {
-                return
-            }
-            await attribution.markDone()
+        let reader = InstallMeasurement(
+            fetchToken: fetchToken, session: dependencies.session,
+            clock: clock, diagnostics: diagnostics)
+        installAttributionTask = Task {
+            [weak self, measurement, dependencies, launchWithdrawal] in
+            await launchWithdrawal.value
+            guard !Task.isCancelled else { return }
+            await measurement.start(
+                reader: reader, answered: dependencies.installAttributionAnswered,
+                creditedAdChanged: { [weak self] in await self?.creditedAdChanged() })
         }
     }
 
-    /// The touch to send for the current identity, an anonymous one included, whose person a later
-    /// identify merges: one an earlier launch could not deliver, or the one Apple's answer carries,
-    /// stored as soon as it is read so an outage does not cost the install its attribution. `nil`
-    /// when there is none.
-    private func touchToDeliver(
-        _ attribution: InstallAttribution
-    ) async -> AnalyticsClient.QueuedEvent? {
-        if let touch = await attribution.undeliveredTouch() {
-            return Task.isCancelled ? nil : touch
-        }
-        guard !Task.isCancelled, await attribution.beginAttempt(),
-            let outcome = try? await attribution.read()
-        else {
-            return nil
-        }
-        await dependencies.installAttributionAnswered?()
-        guard !Task.isCancelled else {
-            return nil
-        }
-        switch outcome {
-        case .tryLater:
-            return nil
-        case .noTouch:
-            await attribution.markDone()
-            return nil
-        case .touch(let values):
-            let touch = await analytics.touchEvent(InstallAttribution.touchEventProperties(values))
-            guard !Task.isCancelled else {
-                return nil
-            }
-            await attribution.storeTouch(touch)
-            // A withdrawal deletes what it finds stored; one that looked before this was is made
-            // up for here.
-            guard !Task.isCancelled else {
-                if adAttributionConsentState.value != .granted {
-                    await InstallAttribution.discardTouch(cacheManager: cacheManager, id: touch.id)
-                }
-                return nil
-            }
-            return touch
-        }
-    }
-
-    /// Drops the queued events, a batch in flight, the analytics session and a queued agreement
-    /// to ad data sharing, which needs consent and does not come back with a later grant. Other
-    /// person writes stay queued: identity and traits are what the app says about the person,
-    /// which consent does not cover.
     private func discardCollectedAnalytics() async {
+        await measurement.discardAnalytics()
+        await analytics.clearEventProperties()
         await analytics.discardQueuedEvents()
         await personWrites.discardAdDataSharingAgreements()
         await sessionManager.discard()
@@ -3372,7 +3484,7 @@ public actor VoidhashClient {
         let cacheKey = VoidhashClient.flagsCacheKey(distinctId: distinctId, keys: keys)
         let exact = await cacheManager.get(cacheKey, as: [SdkFeatureFlagResult].self)
         var cached = exact.map {
-            Stale(value: $0.value, isStale: $0.isStale, isExpired: $0.isExpired)
+            Stale(value: $0.value, isStale: needsRefresh($0), isExpired: $0.isExpired)
         }
         // The full evaluation answers a subset too unless the subset is newer: the carried copy
         // of a visitor's subset must not outlive the user's own evaluation.
@@ -3384,7 +3496,7 @@ public actor VoidhashClient {
         {
             cached = Stale(
                 value: all.value.filter { keys.contains($0.key) },
-                isStale: all.isStale, isExpired: all.isExpired)
+                isStale: needsRefresh(all), isExpired: all.isExpired)
         }
 
         if let cached, !cached.isStale {
@@ -3444,9 +3556,12 @@ public actor VoidhashClient {
     ) async throws -> [SdkFeatureFlagResult] {
         let headers = headerFactory.build(distinctId: distinctId)
         let response: SdkFeatureFlagsResponse
+        let creditedAt = targetingChangedAt
         do {
+            let attribution = await measurement.targeting
             response = try await guarded("flags.evaluate") { [apiClient] in
-                try await apiClient.evaluateFlags(headers: headers, flagKeys: keys)
+                try await apiClient.evaluateFlags(
+                    headers: headers, flagKeys: keys, attribution: attribution)
             }
             refreshBackoff[.flags] = nil
         } catch {
@@ -3461,7 +3576,8 @@ public actor VoidhashClient {
         await cacheManager.set(
             cacheKey,
             value: response.flags,
-            staleTime: VoidhashClient.flagsCacheStaleTimeMilliseconds
+            staleTime: staleTime(
+                VoidhashClient.flagsCacheStaleTimeMilliseconds, creditedAt: creditedAt)
         )
         // The identity may have switched while the cache was written.
         guard mayPublish(for: distinctId) else {
@@ -3677,6 +3793,8 @@ public actor VoidhashClient {
         initializationTask?.cancel()
         // Ends a wait for protected data: the replacing client loads the persisted state.
         identityInitializationTask.cancel()
+        tcfObservation?.cancel()
+        await tcfObservation?.value
         scheduler.stop()
         grantRefreshes?.cancel()
         installAttributionTask?.cancel()
@@ -3701,6 +3819,12 @@ public actor VoidhashClient {
         await startupWrites?.value
         // Every loop, timer and queue the client owns stops here, before the replacement reads
         // the storage they share.
+        deviceRefresh?.cancel()
+        await launchWithdrawal.value
+        await measurement.shutdown()
+        await push.shutdown()
+        await pushStart?.value
+        await deviceRefresh?.value
         await installAttributionTask?.value
         await analytics.retire()
         await personWrites.retire()
@@ -4221,10 +4345,11 @@ public actor VoidhashClient {
         let cached: CachedPaywallState?
         if let unassigned {
             cached = CachedPaywallState(
-                value: nil, isStale: unassigned.isStale, isExpired: unassigned.isExpired)
+                value: nil, isStale: needsRefresh(unassigned), isExpired: unassigned.isExpired)
         } else if let assigned {
             cached = CachedPaywallState(
-                value: assigned.value, isStale: assigned.isStale, isExpired: assigned.isExpired)
+                value: assigned.value, isStale: needsRefresh(assigned),
+                isExpired: assigned.isExpired)
         } else {
             cached = nil
         }
@@ -4313,11 +4438,13 @@ public actor VoidhashClient {
         let resolved: SdkResolvedPaywall?
         let failureKey = VoidhashClient.paywallCacheKey(
             distinctId: distinctId, location: location, engine: engine, revision: revision)
+        let creditedAt = targetingChangedAt
         do {
+            let attribution = await measurement.targeting
             resolved = try await guarded("paywall.resolve") { [apiClient] in
                 try await apiClient.resolvePaywall(
                     headers: headers, locationSlug: location, engine: engine,
-                    interfaceRevision: revision, reportsExposure: true)
+                    interfaceRevision: revision, reportsExposure: true, attribution: attribution)
             }
             refreshBackoff[.paywall] = nil
             paywallFailures[failureKey] = nil
@@ -4354,7 +4481,8 @@ public actor VoidhashClient {
                 assignedKey,
                 value: resolved,
                 ttl: VoidhashClient.paywallCacheTtlMilliseconds,
-                staleTime: VoidhashClient.paywallCacheStaleTimeMilliseconds
+                staleTime: staleTime(
+                    VoidhashClient.paywallCacheStaleTimeMilliseconds, creditedAt: creditedAt)
             )
             await cacheManager.delete(unassignedKey)
         } else {
@@ -4362,7 +4490,8 @@ public actor VoidhashClient {
                 unassignedKey,
                 value: true,
                 ttl: VoidhashClient.paywallCacheTtlMilliseconds,
-                staleTime: VoidhashClient.emptyPaywallCacheStaleTimeMilliseconds
+                staleTime: staleTime(
+                    VoidhashClient.emptyPaywallCacheStaleTimeMilliseconds, creditedAt: creditedAt)
             )
             await cacheManager.delete(assignedKey)
         }
@@ -4490,7 +4619,8 @@ public actor VoidhashClient {
             return []
         }
         let response = try await apiClient.evaluateFlags(
-            headers: headers(for: distinctId), flagKeys: keys)
+            headers: headers(for: distinctId), flagKeys: keys,
+            attribution: await measurement.targeting)
         return response.flags
     }
 
@@ -4506,7 +4636,8 @@ public actor VoidhashClient {
         }
         return try await apiClient.resolvePaywall(
             headers: headers(for: distinctId), locationSlug: locationSlug,
-            engine: options.flowRenderer?.engineCapabilities, reportsExposure: false)
+            engine: options.flowRenderer?.engineCapabilities, reportsExposure: false,
+            attribution: await measurement.targeting)
     }
 
     /// Records a store transaction in the durable outbox and tries to sync it.
@@ -4700,10 +4831,10 @@ public actor VoidhashClient {
         // not reach, claimed for a send or on a store not yet readable, is not sent without
         // consent either. Returning settles a write that holds nothing else.
         var traits = write.traits
-        if analyticsConsentState.value != .granted,
-            let sharing = traits[PersonWrite.adDataSharingTrait], sharing != .bool(false)
-        {
-            traits[PersonWrite.adDataSharingTrait] = nil
+        if analyticsConsentState.value != .granted {
+            for trait in PersonWrite.adConsentTraits where traits[trait] != .bool(false) {
+                traits[trait] = nil
+            }
             guard !traits.isEmpty else {
                 return
             }
@@ -5065,6 +5196,7 @@ public actor VoidhashClient {
             observeConnectivity()
         }
         startInstallAttribution()
+        pushStart = Task { [push] in await push.sync() }
 
         let schema: RuntimeSchema
         if let currentSchema {
@@ -5361,6 +5493,13 @@ public actor VoidhashClient {
         // The lifecycle event is captured before any network work: a foreground refresh that
         // waits on a dead backend must not delay — or, on a kill, lose — `$app_became_active`.
         let transitionEvent = lifecycleTracker.transition(to: state)
+        if state == LifecycleTracker.active {
+            deviceRefresh?.cancel()
+            deviceRefresh = Task { [push, measurement] in
+                await push.sync()
+                await measurement.foreground()
+            }
+        }
         if options.automaticLifecycleEvents {
             // The first activation of a process launched in the background is its `$app_opened`,
             // reported in place of `$app_became_active`.
@@ -5519,6 +5658,23 @@ public actor VoidhashClient {
             return .held
         }
         return successor().map(WriteRoute.forward) ?? .retired
+    }
+
+    /// Replays a storage write against the live client after its persisted state is available.
+    private func writeWhenLoaded(
+        _ write: @escaping @Sendable (isolated VoidhashClient) async -> Void
+    ) async {
+        guard options.enabled else { return }
+        switch await writeRoute() {
+        case .direct:
+            await write(self)
+        case .forward(let successor):
+            await successor.writeWhenLoaded(write)
+        case .held:
+            holdUntilStateLoads { client in await client.writeWhenLoaded(write) }
+        case .retired:
+            return
+        }
     }
 
     /// The client that replaced this one over the same storage: the one that took it over, or
@@ -5986,6 +6142,10 @@ public actor VoidhashClient {
         identitySwitchesInFlight += 1
         await change()
         let current = await identityStore.getDistinctId()
+        if current != previousDistinctId {
+            await push.sync()
+            await measurement.identityChanged()
+        }
         if let known = intake.currentIdentity, current != known.distinctId {
             let identityChange = VoidhashIdentityChange(
                 distinctId: current, previousDistinctId: previousDistinctId,
@@ -6596,6 +6756,29 @@ public actor VoidhashClient {
         }
     }
 
+    /// Whether a cached flag evaluation or paywall answer has to be asked for again: it is stale,
+    /// or it predates the credited ad, which its rules may match.
+    private func needsRefresh<Value>(_ hit: CacheHit<Value>) -> Bool {
+        hit.isStale || hit.createdAt <= targetingChangedAt
+    }
+
+    /// How long an answer stays fresh: not at all when the ad credited at `creditedAt` changed
+    /// while it was asked for.
+    private func staleTime(_ milliseconds: Double, creditedAt: Double) -> Double {
+        creditedAt != targetingChangedAt ? 1 : milliseconds
+    }
+
+    /// Voidhash credited this install to another ad than the flags and paywalls on this device
+    /// were decided for, so they are decided again. Happens about once per install.
+    private func creditedAdChanged() async {
+        targetingChangedAt = clock.now()
+        guard dependencies.runBackgroundRefreshes, !isShutDown, await canReachNetwork() else {
+            return
+        }
+        _ = try? await refreshFlags(keys: nil)
+        await refreshStalePaywalls()
+    }
+
     private func isPaywallStale(_ location: String, revision: Int, distinctId: String) async
         -> Bool
     {
@@ -6605,14 +6788,14 @@ public actor VoidhashClient {
                 distinctId: distinctId, location: location, engine: engine, revision: revision),
             as: SdkResolvedPaywall.self)
         {
-            return assigned.isStale
+            return needsRefresh(assigned)
         }
         if let unassigned = await cacheManager.get(
             VoidhashClient.unassignedPaywallCacheKey(
                 distinctId: distinctId, location: location, engine: engine, revision: revision),
             as: Bool.self)
         {
-            return unassigned.isStale
+            return needsRefresh(unassigned)
         }
         return true
     }
@@ -6872,13 +7055,9 @@ public actor VoidhashClient {
             return
         }
         let traits = replacingNonFiniteNumbers(in: attributes, operation: "person.traits")
-        let agrees = attributes[PersonWrite.adDataSharingTrait] == .bool(true)
         _ = try? await identityChanges.submit {
             let distinctId = await self.identityStore.getDistinctId()
-            if agrees {
-                await self.personWrites.cancelAdDataSharingRevocation(for: distinctId)
-            }
-            await self.personWrites.enqueue(PersonWrite.traits(traits, for: distinctId))
+            await self.personWrites.enqueuePersonTraits(traits, for: distinctId)
         }.value
         kickPersonWriteDrain()
     }
@@ -7205,5 +7384,159 @@ extension VoidhashClient {
             Task { race.resume(continuation, with: await first()) }
             Task { race.resume(continuation, with: await second()) }
         }
+    }
+}
+
+extension VoidhashClient {
+    /// Returns the current answer, or pending after at most the given number of milliseconds.
+    public func getAttribution(timeoutMs: Int = 3000) async -> InstallAttribution {
+        guard options.enabled, !isShutDown, options.installAttribution, !dependencies.embedded
+        else {
+            return .init(status: .unavailable)
+        }
+        start()
+        let started = clock.monotonicNow()
+        if !stateLoaded.value {
+            let deadline = Task { await NetworkPolicy.sleep(milliseconds: Double(timeoutMs)) }
+            defer { deadline.cancel() }
+            let identity = Task<Bool, any Error> { await self.loadIdentity() }
+            guard case .success(true) = await firstOutcome(of: identity, before: deadline) else {
+                return .init(status: .pending)
+            }
+        }
+        guard adAttributionConsent == .granted else { return .denied }
+        startInstallAttribution()
+        let elapsed = max(0, clock.monotonicNow() - started)
+        return await measurement.result(timeoutMs: max(0, timeoutMs) - Int(elapsed))
+    }
+
+    /// Replays the latest answer and emits changes, including enrichment from Voidhash.
+    public nonisolated func attributionUpdates() -> AsyncStream<InstallAttribution> {
+        measurement.updates.stream()
+    }
+
+    /// Delivers links to every subscriber, replaying earlier opens once to the first listener.
+    public nonisolated func deepLinks() -> AsyncStream<DeepLink> {
+        measurement.links.stream()
+    }
+
+    /// Handles an incoming URL without taking over routing or throwing for malformed input.
+    @discardableResult
+    public func handleDeepLink(_ url: URL) async -> DeepLink {
+        guard options.enabled, await loadIdentity(), !dependencies.embedded else {
+            return DeepLink(
+                url: url, path: url.path, params: [:], isDeferred: false, linkId: nil, data: [:],
+                campaign: nil)
+        }
+        start()
+        startInstallAttribution()
+        await launchWithdrawal.value
+        return await measurement.open(
+            url, measure: options.installAttribution && dependencies.adServicesToken != nil)
+    }
+
+    /// Handles a universal link received by a scene or app delegate.
+    @discardableResult
+    @MainActor public func handleDeepLink(_ activity: NSUserActivity) async -> DeepLink? {
+        guard activity.activityType == NSUserActivityTypeBrowsingWeb, let url = activity.webpageURL
+        else { return nil }
+        return await handleDeepLink(url)
+    }
+
+    /// Current ATT decision. Reading it never prompts.
+    public nonisolated var trackingAuthorizationStatus: TrackingAuthorizationStatus { .current }
+
+    /// Reads the current ATT status without prompting.
+    public nonisolated func getTrackingAuthorizationStatus() -> TrackingAuthorizationStatus {
+        trackingAuthorizationStatus
+    }
+
+    /// Asks once when undetermined. Throws TRACKING_USAGE_DESCRIPTION_MISSING for an unconfigured app.
+    public func requestTrackingAuthorization() async throws -> TrackingAuthorizationStatus {
+        guard options.enabled, !isShutDown else { return .notDetermined }
+        guard FlowPermissions.canRequestTracking else {
+            throw VoidhashStoreError(
+                code: "TRACKING_USAGE_DESCRIPTION_MISSING",
+                message:
+                    "Add NSUserTrackingUsageDescription to Info.plist before requesting tracking.")
+        }
+        _ = await FlowPermissions.requestTracking(warn: warn)
+        await measurement.foreground()
+        return trackingAuthorizationStatus
+    }
+
+    /// Queues a conversion update, subject to project settings, consent and Apple's active window.
+    public func updateConversionValue(fine: Int, coarse: ConversionValue, lockWindow: Bool = false)
+        async
+    {
+        guard options.enabled, options.installAttribution, options.conversionValues,
+            dependencies.adServicesToken != nil, await loadIdentity(),
+            adAttributionConsent == .granted
+        else { return }
+        await launchWithdrawal.value
+        await measurement.ready()
+        await conversions.update(fine: fine, coarse: coarse, lockWindow: lockWindow)
+        await conversions.waitForDelivery()
+    }
+
+    /// Registers an APNs token encoded in hex, or an FCM or Expo token. Retries survive relaunch.
+    public func registerPushToken(_ token: String, provider: PushProvider = .apns) async {
+        guard !token.isEmpty, !dependencies.embedded else { return }
+        await writeWhenLoaded { client in
+            guard !client.dependencies.embedded else { return }
+            await client.push.set(token, provider: provider)
+        }
+    }
+
+    /// Stops pushes to the last registered device, retrying an offline unregister.
+    public func unregisterPushToken() async {
+        guard !dependencies.embedded else { return }
+        await writeWhenLoaded { client in
+            guard !client.dependencies.embedded else { return }
+            await client.push.set(nil)
+        }
+    }
+
+    /// Records a paid ad impression when analytics consent is granted. One without a network, a
+    /// known currency or an amount is ignored and reported as `ANALYTICS_EVENT_INVALID`.
+    public func trackAdRevenue(_ revenue: AdRevenue) async {
+        guard options.enabled, await loadIdentity(), analyticsConsent == .granted else { return }
+        guard !revenue.adNetwork.isEmpty, revenue.hasValidCurrency, revenue.revenueMicros >= 0,
+            Double(exactly: revenue.revenueMicros) != nil
+        else {
+            diagnostics.emit(
+                .eviction, code: "ANALYTICS_EVENT_INVALID", operation: "analytics.adRevenue",
+                message: "Ignored ad revenue without a network, an ISO 4217 currency or an amount")
+            return
+        }
+        await analytics.capture("$ad_revenue", properties: revenue.properties)
+        await analytics.persist()
+    }
+
+    /// Adds defaults to later events until cleared or reset. Reserved names beginning with $ are ignored.
+    public func setEventProperties(_ properties: [String: JSONValue]) async {
+        await writeWhenLoaded { client in
+            await client.analytics.setEventProperties(properties)
+        }
+    }
+
+    /// Removes one event default.
+    public func unsetEventProperty(_ name: String) async {
+        await writeWhenLoaded { client in
+            await client.analytics.unsetEventProperty(name)
+        }
+    }
+
+    /// Removes all persisted event defaults.
+    public func clearEventProperties() async {
+        await writeWhenLoaded { client in
+            await client.analytics.clearEventProperties()
+        }
+    }
+
+    /// Records the ad personalization decision. A revocation always goes through.
+    @discardableResult
+    public func setAdPersonalization(_ granted: Bool) async throws -> PersonWriteResult {
+        try await setPersonAttributesState([PersonWrite.adPersonalizationTrait: .bool(granted)])
     }
 }

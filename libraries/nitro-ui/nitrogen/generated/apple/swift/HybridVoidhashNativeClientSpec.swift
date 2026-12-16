@@ -56,6 +56,22 @@ public protocol HybridVoidhashNativeClientSpec_protocol: HybridVoidhashNativeCli
   func getAnalyticsConsent() throws -> NativeAnalyticsConsent
   func setAdAttributionConsent(consent: NativeAdAttributionConsent) throws -> any Promise<Bool>
   func getAdAttributionConsent() throws -> NativeAdAttributionConsent
+  func getAttribution(timeoutMs: Double) throws -> any Promise<NativeInstallAttribution>
+  func onAttribution(subscriptionId: Double) throws -> Void
+  func onDeepLink(subscriptionId: Double) throws -> Void
+  func removeMeasurementListener(subscriptionId: Double) throws -> Void
+  func claimInitialURL() throws -> Bool
+  func handleDeepLink(url: String) throws -> any Promise<NativeDeepLink>
+  func getTrackingAuthorizationStatus() throws -> any Promise<NativeTrackingAuthorizationStatus>
+  func requestTrackingAuthorization() throws -> any Promise<NativeTrackingAuthorizationStatus>
+  func setAdPersonalization(granted: Bool) throws -> any Promise<Void>
+  func registerPushToken(token: String, provider: String) throws -> any Promise<Void>
+  func unregisterPushToken() throws -> any Promise<Void>
+  func trackAdRevenue(revenue: NativeAdRevenue) throws -> any Promise<Void>
+  func setEventProperties(propertiesJson: String) throws -> any Promise<Void>
+  func unsetEventProperty(name: String) throws -> any Promise<Void>
+  func clearEventProperties() throws -> any Promise<Void>
+  func updateConversionValue(fine: Double, coarse: String, lockWindow: Bool) throws -> any Promise<String>
   func setReadOnly(readOnly: Bool) throws -> Void
   func isReadOnly() throws -> Bool
   func capture(eventName: String, propertiesJson: String) throws -> Void

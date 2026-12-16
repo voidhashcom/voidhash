@@ -326,6 +326,214 @@
     "fixedGranularity": "month"
   },
   {
+    "id": "ad_revenue_summary",
+    "section": "ad-revenue",
+    "filters": ["platform", "country", "app_version", "cohort"],
+    "needsEvents": ["$ad_revenue"],
+    "consentSensitive": true,
+    "group": "Ad revenue",
+    "title": "Earnings and impressions",
+    "description": "Revenue and averages exclude impressions with no amount or exchange rate.",
+    "shape": "stats",
+    "display": "stats",
+    "unit": "money",
+    "labels": {
+      "revenue": "Ad revenue",
+      "impressions": "Impressions",
+      "ecpm": "Revenue / 1,000 impressions",
+      "viewers": "Ad viewers",
+      "per_viewer": "Revenue per ad viewer",
+      "estimated_share": "Revenue not marked exact",
+      "unknown_amount": "Impressions with no amount",
+      "no_rate": "Impressions with no exchange rate"
+    },
+    "units": {
+      "impressions": "count",
+      "viewers": "count",
+      "estimated_share": "rate",
+      "unknown_amount": "count",
+      "no_rate": "count"
+    }
+  },
+  {
+    "id": "ad_revenue_trend",
+    "section": "ad-revenue",
+    "filters": ["platform", "country", "app_version", "cohort"],
+    "needsEvents": ["$ad_revenue"],
+    "consentSensitive": true,
+    "group": "Ad revenue",
+    "title": "Ad revenue",
+    "description": "What you earned from showing ads in your app each period.",
+    "shape": "series",
+    "display": "line",
+    "unit": "money",
+    "labels": {
+      "revenue": "Ad revenue"
+    }
+  },
+  {
+    "id": "store_and_ad_revenue",
+    "section": "ad-revenue",
+    "filters": ["country"],
+    "needsEvents": ["$ad_revenue"],
+    "consentSensitive": false,
+    "group": "Ad revenue",
+    "title": "Store and ad revenue",
+    "description": "Store proceeds include everyone’s purchases after commission, tax and refunds. Ad revenue includes only people who allowed analytics.",
+    "shape": "series",
+    "display": "diverging_bar",
+    "unit": "money",
+    "labels": {
+      "store": "Store proceeds",
+      "ads": "Ad revenue"
+    },
+    "headline": "parts"
+  },
+  {
+    "id": "ad_revenue_per_person",
+    "section": "ad-revenue",
+    "filters": ["platform", "country", "app_version", "cohort"],
+    "needsEvents": ["$ad_revenue"],
+    "consentSensitive": true,
+    "group": "Per person",
+    "title": "Ad revenue per person",
+    "description": "Ad revenue divided by viewers of ads with known amounts or by everyone active in the period.",
+    "shape": "series",
+    "display": "line",
+    "unit": "money",
+    "labels": {
+      "per_viewer": "Revenue per ad viewer",
+      "per_active": "Revenue per active person"
+    },
+    "headline": "latest"
+  },
+  {
+    "id": "ad_revenue_per_person_distribution",
+    "section": "ad-revenue",
+    "filters": ["platform", "country", "app_version", "cohort"],
+    "needsEvents": ["$ad_revenue"],
+    "consentSensitive": true,
+    "group": "Per person",
+    "title": "People by ad revenue",
+    "description": "The number of people in each ad revenue range.",
+    "shape": "histogram",
+    "display": "histogram",
+    "unit": "money"
+  },
+  {
+    "id": "ad_revenue_by_network",
+    "section": "ad-revenue",
+    "filters": ["platform", "country", "app_version", "cohort"],
+    "needsEvents": ["$ad_revenue"],
+    "consentSensitive": true,
+    "group": "Where it comes from",
+    "title": "Ad revenue by network",
+    "description": "“Other” combines earnings from networks outside the top results.",
+    "shape": "series",
+    "display": "stacked_bar",
+    "unit": "money"
+  },
+  {
+    "id": "ad_revenue_by_format",
+    "section": "ad-revenue",
+    "filters": ["platform", "country", "app_version", "cohort"],
+    "needsEvents": ["$ad_revenue"],
+    "consentSensitive": true,
+    "group": "Where it comes from",
+    "title": "Ad revenue by format",
+    "description": "Compare earnings from banners, rewarded ads and other formats.",
+    "shape": "series",
+    "display": "stacked_bar",
+    "unit": "money"
+  },
+  {
+    "id": "ad_revenue_by_unit",
+    "section": "ad-revenue",
+    "filters": ["platform", "country", "app_version", "cohort"],
+    "needsEvents": ["$ad_revenue"],
+    "consentSensitive": true,
+    "group": "Where it comes from",
+    "title": "Ad revenue by ad unit",
+    "description": "“Other” combines earnings from ad units outside the top results.",
+    "shape": "series",
+    "display": "stacked_bar",
+    "unit": "money"
+  },
+  {
+    "id": "ad_revenue_by_precision",
+    "section": "ad-revenue",
+    "filters": ["platform", "country", "app_version", "cohort"],
+    "needsEvents": ["$ad_revenue"],
+    "consentSensitive": true,
+    "group": "Where it comes from",
+    "title": "Ad revenue by precision",
+    "description": "How the network describes each amount, including estimates and prices you set.",
+    "shape": "series",
+    "display": "stacked_bar",
+    "unit": "money",
+    "labels": {
+      "exact": "Exact",
+      "estimated": "Estimated",
+      "publisher_defined": "Set by you",
+      "unknown": "Not stated"
+    }
+  },
+  {
+    "id": "ad_performance",
+    "section": "ad-revenue",
+    "filters": ["platform", "country", "app_version", "cohort"],
+    "needsEvents": ["$ad_revenue"],
+    "consentSensitive": true,
+    "group": "Where it comes from",
+    "title": "Ad performance",
+    "description": "Revenue per 1,000 impressions (eCPM) excludes impressions with no amount or exchange rate.",
+    "shape": "table",
+    "display": "table",
+    "unit": "money",
+    "dimensions": {
+      "network": "Network",
+      "unit": "Ad Unit",
+      "format": "Format",
+      "placement": "Placement",
+      "mediation": "Mediation Service"
+    },
+    "labels": {
+      "revenue": "Ad Revenue",
+      "impressions": "Impressions",
+      "ecpm": "eCPM",
+      "viewers": "Ad Viewers",
+      "unknown_amount": "Impressions with No Amount"
+    },
+    "units": {
+      "impressions": "count",
+      "viewers": "count",
+      "unknown_amount": "count"
+    }
+  },
+  {
+    "id": "ad_revenue_by_currency",
+    "section": "ad-revenue",
+    "filters": ["platform", "country", "app_version", "cohort"],
+    "needsEvents": ["$ad_revenue"],
+    "consentSensitive": true,
+    "group": "Currencies",
+    "title": "Ad revenue by currency",
+    "description": "Without an exchange rate, the original amount still appears here but doesn’t count toward revenue.",
+    "shape": "table",
+    "display": "table",
+    "unit": "money",
+    "labels": {
+      "reported": "Original Amount",
+      "revenue": "Converted Revenue",
+      "impressions": "Impressions",
+      "no_rate": "Impressions with No Exchange Rate"
+    },
+    "units": {
+      "impressions": "count",
+      "no_rate": "count"
+    }
+  },
+  {
     "id": "subscribers_by_plan",
     "section": "subscribers",
     "group": "Subscribers",

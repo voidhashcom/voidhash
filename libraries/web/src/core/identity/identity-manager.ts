@@ -11,7 +11,8 @@ import * as R from "effect/Record";
 import * as Result from "effect/Result";
 import * as Str from "effect/String";
 
-import type { VoidhashTraits } from "../../types";
+import { mapSequential } from "../sequential";
+import type { AnalyticsConsent, VoidhashTraits } from "../../types";
 import {
   AD_DATA_SHARING_REVOCATIONS_KEY,
   AnalyticsConsentState,
@@ -35,7 +36,6 @@ import {
 import { AuthGate } from "../networking/auth-gate";
 import { CircuitBreaker } from "../networking/circuit-breaker";
 import {
-  REQUEST_TIMEOUT_MS,
   backoffMs,
   breakerKey,
   countsTowardsBreaker,
@@ -119,7 +119,10 @@ const HANDED_OUT_ID_KEY = "identity:handed-out-id";
  * with ad platforms can no longer be reached any other way. Ids a sign-in retired
  * are not among them: they may be someone else's by now.
  */
-const GIVEN_UP_IDS_KEY = "identity:given-up-ids";
+const GIVEN_UP_IDS_KEYS = {
+  $ad_data_sharing: "identity:given-up-ids",
+  $ad_personalization: "identity:given-up-ids-personalization",
+};
 const MAX_GIVEN_UP_IDS = 5;
 const EVICTED_REVOCATION_MESSAGE =
   "An ad data sharing revocation was dropped: too many were waiting.";
@@ -198,7 +201,20 @@ const decodeOutboxEntry = (value: unknown): Option.Option<OutboxEntry> => {
  * way through ingest, so a revocation it has no person for is tried again for
  * {@link REVOCATION_LIFETIME_MS} from `queuedAt`, not before `retryAt`.
  */
+export type AdPreference = "$ad_data_sharing" | "$ad_personalization";
+
+/** What may be written about a person: ad preferences can only be withdrawn without consent. */
+export const permittedTraits = <T>(
+  consent: AnalyticsConsent,
+  traits: Readonly<Record<string, T>>,
+) =>
+  consent === "granted"
+    ? traits
+    : R.filter(traits, (value, key) => value === false || !(key in GIVEN_UP_IDS_KEYS));
+
 interface AdDataSharingRevocation {
+  /** Missing on revocations stored before personalization was supported. */
+  readonly trait?: AdPreference;
   readonly distinctId: string;
   readonly queuedAt: number;
   readonly retryAt: number;
@@ -207,6 +223,9 @@ interface AdDataSharingRevocation {
 const isAdDataSharingRevocation = (value: unknown): value is AdDataSharingRevocation =>
   isJsonObject(value) &&
   P.isString(value.distinctId) &&
+  (value.trait === undefined ||
+    value.trait === "$ad_data_sharing" ||
+    value.trait === "$ad_personalization") &&
   P.isNumber(value.queuedAt) &&
   P.isNumber(value.retryAt);
 
@@ -382,17 +401,15 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
 
   const newAnonymousId = () => `${ANONYMOUS_DISTINCT_ID_PREFIX}${platform.randomId()}`;
 
-  const readGivenUpIds = () =>
-    Effect.map(
-      cacheManager.get<unknown>(GIVEN_UP_IDS_KEY, { refresh: true }),
-      (hit): ReadonlyArray<string> =>
-        Option.getOrElse(
-          Option.filter(
-            Option.map(hit, ({ value }) => value),
-            isStringArray,
-          ),
-          () => [],
+  const readGivenUpIds = (key: string) =>
+    Effect.map(cacheManager.get<unknown>(key, { refresh: true }), (hit): ReadonlyArray<string> =>
+      Option.getOrElse(
+        Option.filter(
+          Option.map(hit, ({ value }) => value),
+          isStringArray,
         ),
+        () => [],
+      ),
     );
 
   /** Remembers that the app was given the current anonymous id; see {@link HANDED_OUT_ID_KEY}. */
@@ -418,14 +435,8 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
    * Entries that do not decode are dropped rather than retried forever.
    */
   const readOutbox = () =>
-    Effect.map(cacheManager.get<unknown>(OUTBOX_KEY, { refresh: true }), (hit) =>
-      Option.match(hit, {
-        onNone: (): ReadonlyArray<OutboxEntry> => [],
-        onSome: ({ value }) =>
-          P.isIterable(value)
-            ? Arr.getSomes(Arr.map(Arr.fromIterable(value), (entry) => decodeOutboxEntry(entry)))
-            : [],
-      }),
+    Effect.map(cacheManager.readStoredList(OUTBOX_KEY), (entries) =>
+      Arr.getSomes(entries.map(decodeOutboxEntry)),
     );
 
   /**
@@ -485,11 +496,27 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
         : cacheManager.set(OUTBOX_KEY, remaining);
     });
 
+  /** A refusal of analytics ends what was agreed to before it, also once analytics is allowed again. */
+  const dropQueuedGrants = () =>
+    Effect.flatMap(readOutbox(), (entries) =>
+      entries.length
+        ? cacheManager.set(
+            OUTBOX_KEY,
+            entries.map(({ traits, ...entry }) =>
+              traits ? { ...entry, traits: permittedTraits("denied", traits) } : entry,
+            ),
+          )
+        : Effect.void,
+    );
+
   const sendEntry = (entry: OutboxEntry) => {
     const profile = {
       ...(entry.email !== undefined && { email: entry.email }),
       ...(entry.name !== undefined && { name: entry.name }),
-      ...(entry.traits !== undefined && { traits: entry.traits }),
+      // Consent can be withdrawn after a write was queued.
+      ...(entry.traits !== undefined && {
+        traits: permittedTraits(consent.current(), entry.traits),
+      }),
     };
     const headers = buildHeaders(entry.alias);
     return entry.alias === entry.distinctId
@@ -505,15 +532,12 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
    * Queues a write of what the app says about the person `distinctId` names,
    * for while analytics consent is not granted: sent as its own request, as
    * analytics events are not, stored and retried like a link, and merged into a
-   * link or write already queued for that person. Agreeing to sharing with ad
-   * platforms needs consent, so `$ad_data_sharing` is left out unless it takes
-   * the agreement back. Does nothing when no attribute is left.
+   * link or write already queued for that person. Only a withdrawal can
+   * change either ad preference here. Does nothing when no attribute is left.
    */
   const queuePersonWrite = (distinctId: string, attributes: Readonly<Record<string, unknown>>) =>
     Effect.gen(function* queuePersonWrite() {
-      const profile = profileOf(
-        R.filter(attributes, (value, key) => key !== "$ad_data_sharing" || value === false),
-      );
+      const profile = profileOf(permittedTraits("pending", attributes));
       if (!hasProfile(profile)) return;
       yield* appendToOutbox(
         { alias: distinctId, distinctId, id: platform.randomId(), ...profile },
@@ -526,15 +550,8 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
   const readRevocations = () =>
     Effect.gen(function* readRevocations() {
       const now = yield* Clock.currentTimeMillis;
-      const hit = yield* cacheManager.get<unknown>(AD_DATA_SHARING_REVOCATIONS_KEY, {
-        refresh: true,
-      });
-      const stored = Option.match(hit, {
-        onNone: (): ReadonlyArray<AdDataSharingRevocation> => [],
-        onSome: ({ value }) =>
-          P.isIterable(value) ? Arr.filter(Arr.fromIterable(value), isAdDataSharingRevocation) : [],
-      });
-      return Arr.map(stored, (revocation) => clampRevocation(revocation, now));
+      const stored = yield* cacheManager.readStoredList(AD_DATA_SHARING_REVOCATIONS_KEY);
+      return stored.filter(isAdDataSharingRevocation).map((entry) => clampRevocation(entry, now));
     });
 
   const reportRevocationDropped = (message: string) =>
@@ -546,9 +563,16 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
       retryable: false,
     });
 
-  const removeRevocation = (distinctId: string) =>
+  const sameRevocation = (
+    entry: AdDataSharingRevocation,
+    other: Pick<AdDataSharingRevocation, "distinctId" | "trait">,
+  ) =>
+    entry.distinctId === other.distinctId &&
+    (entry.trait ?? "$ad_data_sharing") === (other.trait ?? "$ad_data_sharing");
+
+  const removeRevocation = (choice: Pick<AdDataSharingRevocation, "distinctId" | "trait">) =>
     Effect.flatMap(readRevocations(), (revocations) => {
-      const remaining = Arr.filter(revocations, (revoked) => revoked.distinctId !== distinctId);
+      const remaining = Arr.filter(revocations, (revoked) => !sameRevocation(revoked, choice));
       return Arr.isReadonlyArrayEmpty(remaining)
         ? cacheManager.delete(AD_DATA_SHARING_REVOCATIONS_KEY)
         : cacheManager.set(AD_DATA_SHARING_REVOCATIONS_KEY, remaining);
@@ -566,14 +590,14 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
         yield* reportRevocationDropped(
           "An ad data sharing revocation was dropped: Voidhash had no such person for 48 hours.",
         );
-        return yield* removeRevocation(revocation.distinctId);
+        return yield* removeRevocation(revocation);
       }
       const wait = Math.max(REVOCATION_MIN_WAIT_MS, now - revocation.queuedAt);
       const revocations = yield* readRevocations();
       yield* cacheManager.set(
         AD_DATA_SHARING_REVOCATIONS_KEY,
         Arr.map(revocations, (other) =>
-          other.distinctId === revocation.distinctId
+          sameRevocation(other, revocation)
             ? { ...other, retryAt: Math.min(now + wait, lastAttemptAt) }
             : other,
         ),
@@ -598,7 +622,7 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
         return "retry";
       }
 
-      const outcome = yield* Effect.result(request.pipe(Effect.timeout(REQUEST_TIMEOUT_MS)));
+      const outcome = yield* Effect.result(request);
       if (Result.isSuccess(outcome)) {
         if (authProbe) yield* authGate.completeProbe(true);
         yield* breaker.recordSuccess(apiBreakerKey);
@@ -698,23 +722,20 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
     Effect.gen(function* deliverDueRevocations() {
       const now = yield* Clock.currentTimeMillis;
       const due = Arr.filter(yield* readRevocations(), (revocation) => revocation.retryAt <= now);
-      yield* Effect.forEach(
-        due,
-        (revocation) =>
-          Effect.gen(function* deliverRevocation() {
-            const outcome = yield* attemptDelivery(
-              REVOCATION_OPERATION,
-              apiClient.sdk.syncPersonAttributes({
-                headers: buildHeaders(revocation.distinctId),
-                payload: { traits: { $ad_data_sharing: false } },
-              }),
-            );
-            if (outcome === "retry") return yield* scheduleRetry();
-            yield* outcome === "absent"
-              ? postponeRevocation(revocation)
-              : removeRevocation(revocation.distinctId);
-          }),
-        { concurrency: 1, discard: true },
+      yield* mapSequential(due, (revocation) =>
+        Effect.gen(function* deliverRevocation() {
+          const outcome = yield* attemptDelivery(
+            REVOCATION_OPERATION,
+            apiClient.sdk.syncPersonAttributes({
+              headers: buildHeaders(revocation.distinctId),
+              payload: { traits: { [revocation.trait ?? "$ad_data_sharing"]: false } },
+            }),
+          );
+          if (outcome === "retry") return yield* scheduleRetry();
+          yield* outcome === "absent"
+            ? postponeRevocation(revocation)
+            : removeRevocation(revocation);
+        }),
       );
       yield* wakeForNextRevocation();
     });
@@ -902,13 +923,16 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
       const previousDistinctId = currentDistinctId.value;
       const retired = retiredInCookie();
       const isRetired = namesRetired(retired, previousDistinctId);
-      const storedGivenUp = yield* readGivenUpIds();
-      // One the cookie names was linked to someone by a sign-in, whose sharing is
-      // not for whoever uses this device next to take back.
-      const givenUp = Arr.filter(storedGivenUp, (id) => !namesRetired(retired, id));
-      if (givenUp.length < storedGivenUp.length) {
-        yield* cacheManager.set(GIVEN_UP_IDS_KEY, givenUp);
-      }
+      // Each preference can be withdrawn independently. Forget retired
+      // ids for both, since a sign-in may have linked one to someone else.
+      const lists = yield* mapSequential(R.values(GIVEN_UP_IDS_KEYS), (key) =>
+        Effect.gen(function* () {
+          const stored = yield* readGivenUpIds(key);
+          const ids = stored.filter((id) => !namesRetired(retired, id));
+          if (ids.length < stored.length) yield* cacheManager.set(key, ids);
+          return { key, ids };
+        }),
+      );
       if (options?.retiredOnly && !isRetired) return Option.none<string>();
       const cookieId = Option.map(readSharedIdCookie(sharedIdCookie), (held) => held.anonymousId);
       const handedOut = yield* cacheManager.get<unknown>(HANDED_OUT_ID_KEY, { refresh: true });
@@ -930,12 +954,11 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
         yield* cacheManager.delete(LATEST_TOUCH_KEY);
         forgetHeldTouches(touchStateKey(config.publishableKey), heldTouches);
       } else {
-        if (givenUp.length >= MAX_GIVEN_UP_IDS) {
+        if (lists.some(({ ids }) => ids.length >= MAX_GIVEN_UP_IDS)) {
           yield* reportRevocationDropped(EVICTED_REVOCATION_MESSAGE);
         }
-        yield* cacheManager.set(
-          GIVEN_UP_IDS_KEY,
-          [...givenUp, previousDistinctId].slice(-MAX_GIVEN_UP_IDS),
+        yield* mapSequential(lists, ({ key, ids }) =>
+          cacheManager.set(key, [...ids, previousDistinctId].slice(-MAX_GIVEN_UP_IDS)),
         );
       }
       yield* cacheManager.set(DISTINCT_ID_KEY, sharedId);
@@ -997,34 +1020,27 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
       return currentDistinctId;
     });
 
-  const queueRevocation = (distinctId: string) =>
+  const queueRevocation = (distinctId: string, trait: AdPreference) =>
     Effect.gen(function* queueRevocation() {
       const revocations = yield* readRevocations();
       // One already queued keeps its age and its wait, whoever asks again.
-      if (Arr.some(revocations, (revocation) => revocation.distinctId === distinctId)) return;
+      if (revocations.some((revocation) => sameRevocation(revocation, { distinctId, trait })))
+        return;
       const now = yield* Clock.currentTimeMillis;
       // Past the limit, one Voidhash has answered it has no person for goes
       // first, then an anonymous one: a site calling this on every load makes a
       // new id per page without storage, which must not push out a signed-in
       // user who is waiting out an outage.
       const evicted =
-        Arr.length(revocations) < MAX_OUTBOX_ENTRIES
-          ? Option.none<AdDataSharingRevocation>()
-          : Option.firstSomeOf([
-              Arr.findFirst(revocations, hadNoPerson),
-              Arr.findFirst(revocations, (revocation) =>
-                isAnonymousDistinctId(revocation.distinctId),
-              ),
-              Arr.head(revocations),
-            ]);
-      if (Option.isSome(evicted)) yield* reportRevocationDropped(EVICTED_REVOCATION_MESSAGE);
+        revocations.length < MAX_OUTBOX_ENTRIES
+          ? undefined
+          : (revocations.find(hadNoPerson) ??
+            revocations.find((entry) => isAnonymousDistinctId(entry.distinctId)) ??
+            revocations[0]);
+      if (evicted) yield* reportRevocationDropped(EVICTED_REVOCATION_MESSAGE);
       yield* cacheManager.set(AD_DATA_SHARING_REVOCATIONS_KEY, [
-        ...Arr.filter(
-          revocations,
-          (revocation) =>
-            !Option.exists(evicted, (other) => other.distinctId === revocation.distinctId),
-        ),
-        { distinctId, queuedAt: now, retryAt: now },
+        ...revocations.filter((entry) => !evicted || !sameRevocation(evicted, entry)),
+        { distinctId, trait, queuedAt: now, retryAt: now },
       ]);
     });
 
@@ -1034,17 +1050,17 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
    * retried like a link, so analytics consent cannot block or discard it and a
    * failed request does not leave sharing on.
    */
-  const revokeAdDataSharing = () =>
+  const revokeAdDataSharing = (trait: AdPreference) =>
     Effect.gen(function* revokeAdDataSharing() {
       if (Option.isNone(currentDistinctId)) {
         return yield* Effect.die("Distinct id has not been initialized.");
       }
-      const givenUp = yield* readGivenUpIds();
-      yield* Effect.forEach([currentDistinctId.value, ...givenUp], queueRevocation, {
-        concurrency: 1,
-        discard: true,
-      });
-      if (Arr.isReadonlyArrayNonEmpty(givenUp)) yield* cacheManager.delete(GIVEN_UP_IDS_KEY);
+      const key = GIVEN_UP_IDS_KEYS[trait];
+      const givenUp = yield* readGivenUpIds(key);
+      yield* mapSequential([currentDistinctId.value, ...givenUp], (id) =>
+        queueRevocation(id, trait),
+      );
+      if (givenUp.length) yield* cacheManager.delete(key);
       yield* deliverInBackground();
     });
 
@@ -1052,10 +1068,10 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
    * Drops the current person's revocation still queued, as they agreed again:
    * delivered after their new agreement, it would take that back as well.
    */
-  const cancelAdDataSharingRevocation = () =>
+  const cancelAdDataSharingRevocation = (trait: AdPreference) =>
     Option.match(currentDistinctId, {
       onNone: () => Effect.void,
-      onSome: removeRevocation,
+      onSome: (distinctId) => removeRevocation({ distinctId, trait }),
     });
 
   const identify = (distinctId: string, traits?: VoidhashTraits) =>
@@ -1078,7 +1094,7 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
       // The next person on this device has nothing to do with what the last one held.
       yield* resetGroups();
       yield* cacheManager.delete(IDENTIFIED_PROFILE_KEY);
-      yield* cacheManager.delete(GIVEN_UP_IDS_KEY);
+      yield* mapSequential(R.values(GIVEN_UP_IDS_KEYS), (key) => cacheManager.delete(key));
       yield* cacheManager.delete(HANDED_OUT_ID_KEY);
       if (mayUseSharedId()) yield* shareId(nextAnonymousId, retiredInCookie());
       eventBus.emit("identity-changed", {
@@ -1148,7 +1164,7 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
   const sendAwaited = <A>(
     operation: string,
     request: Effect.Effect<A, SdkRequestError>,
-  ): Effect.Effect<A, SdkRequestError | Cause.TimeoutError> =>
+  ): Effect.Effect<A, SdkRequestError> =>
     Effect.gen(function* sendAwaited() {
       // While paused, a request may still be the one that tries the key again.
       const authProbe = authGate.isPaused() ? yield* authGate.probe() : false;
@@ -1169,7 +1185,7 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
       }
       // Admitted: the probe slot, if this took it, is freed however it ends.
       return yield* Effect.gen(function* attemptAwaited() {
-        const outcome = yield* Effect.exit(request.pipe(Effect.timeout(REQUEST_TIMEOUT_MS)));
+        const outcome = yield* Effect.exit(request);
         if (Exit.isSuccess(outcome)) {
           if (authProbe) yield* authGate.completeProbe(true);
           yield* breaker.recordSuccess(apiBreakerKey);
@@ -1233,6 +1249,7 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
   return {
     cancelAdDataSharingRevocation,
     deliverOutbox,
+    dropQueuedGrants,
     forgetSharedId,
     getDistinctId,
     getGroups,

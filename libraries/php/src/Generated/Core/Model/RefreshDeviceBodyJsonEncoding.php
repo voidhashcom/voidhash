@@ -13,6 +13,12 @@ class RefreshDeviceBodyJsonEncoding
         return array_key_exists($property, $this->initialized);
     }
     /**
+     * Installation UUID when ad attribution consent is granted. Unknown installs are ignored.
+     *
+     * @var string|null
+     */
+    protected $installId;
+    /**
      * The device-token id registration returned; it must belong to the calling person.
      *
      * @var string
@@ -24,6 +30,28 @@ class RefreshDeviceBodyJsonEncoding
      * @var string
      */
     protected $platformToken;
+    /**
+     * Installation UUID when ad attribution consent is granted. Unknown installs are ignored.
+     *
+     * @return string|null
+     */
+    public function getInstallId(): ?string
+    {
+        return $this->installId;
+    }
+    /**
+     * Installation UUID when ad attribution consent is granted. Unknown installs are ignored.
+     *
+     * @param string|null $installId
+     *
+     * @return self
+     */
+    public function setInstallId(?string $installId): self
+    {
+        $this->initialized['installId'] = true;
+        $this->installId = $installId;
+        return $this;
+    }
     /**
      * The device-token id registration returned; it must belong to the calling person.
      *

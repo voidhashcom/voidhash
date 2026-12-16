@@ -532,6 +532,162 @@ public final class HybridVoidhashNativeClientSpec_cxx {
     }
   }
 
+  public final func getAttribution(timeoutMs: Double, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.getAttribution(timeoutMs: timeoutMs)
+      __outResult.initializeMemory(as: margelo.nitro.voidhash.swift_bridge.Promise___NitroVoidhash__NativeInstallAttribution.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func onAttribution(subscriptionId: Double) -> bridge.Result_void {
+    do {
+      try __implementation.onAttribution(subscriptionId: subscriptionId)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func onDeepLink(subscriptionId: Double) -> bridge.Result_void {
+    do {
+      try __implementation.onDeepLink(subscriptionId: subscriptionId)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func removeMeasurementListener(subscriptionId: Double) -> bridge.Result_void {
+    do {
+      try __implementation.removeMeasurementListener(subscriptionId: subscriptionId)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func claimInitialURL() -> bridge.Result_bool {
+    do {
+      let value = try __implementation.claimInitialURL()
+      return bridge.Result_bool.withValue(value)
+    } catch {
+      return bridge.Result_bool.withError(error.toCpp())
+    }
+  }
+
+  public final func handleDeepLink(url: String, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.handleDeepLink(url: url)
+      __outResult.initializeMemory(as: margelo.nitro.voidhash.swift_bridge.Promise___NitroVoidhash__NativeDeepLink.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func getTrackingAuthorizationStatus(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.getTrackingAuthorizationStatus()
+      __outResult.initializeMemory(as: margelo.nitro.voidhash.swift_bridge.Promise___NitroVoidhash__NativeTrackingAuthorizationStatus.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func requestTrackingAuthorization(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.requestTrackingAuthorization()
+      __outResult.initializeMemory(as: margelo.nitro.voidhash.swift_bridge.Promise___NitroVoidhash__NativeTrackingAuthorizationStatus.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func setAdPersonalization(granted: Bool, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.setAdPersonalization(granted: granted)
+      __outResult.initializeMemory(as: margelo.nitro.voidhash.swift_bridge.Promise_void.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func registerPushToken(token: String, provider: String, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.registerPushToken(token: token, provider: provider)
+      __outResult.initializeMemory(as: margelo.nitro.voidhash.swift_bridge.Promise_void.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func unregisterPushToken(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.unregisterPushToken()
+      __outResult.initializeMemory(as: margelo.nitro.voidhash.swift_bridge.Promise_void.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func trackAdRevenue(revenue: NativeAdRevenue, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.trackAdRevenue(revenue: revenue)
+      __outResult.initializeMemory(as: margelo.nitro.voidhash.swift_bridge.Promise_void.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func setEventProperties(propertiesJson: String, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.setEventProperties(propertiesJson: propertiesJson)
+      __outResult.initializeMemory(as: margelo.nitro.voidhash.swift_bridge.Promise_void.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func unsetEventProperty(name: String, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.unsetEventProperty(name: name)
+      __outResult.initializeMemory(as: margelo.nitro.voidhash.swift_bridge.Promise_void.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func clearEventProperties(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.clearEventProperties()
+      __outResult.initializeMemory(as: margelo.nitro.voidhash.swift_bridge.Promise_void.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func updateConversionValue(fine: Double, coarse: String, lockWindow: Bool, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.updateConversionValue(fine: fine, coarse: coarse, lockWindow: lockWindow)
+      __outResult.initializeMemory(as: margelo.nitro.voidhash.swift_bridge.Promise_swift__String.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   public final func setReadOnly(readOnly: Bool) -> bridge.Result_void {
     do {
       try __implementation.setReadOnly(readOnly: readOnly)

@@ -32,41 +32,51 @@ namespace margelo::nitro::voidhash {
       static const auto clazz = javaClassStatic();
       switch (value) {
         case 0: {
+          static const auto field_ATTRIBUTION = clazz->getStaticField<JNativeClientEventType>("ATTRIBUTION");
+          static const auto instance_ATTRIBUTION = jni::make_global(clazz->getStaticFieldValue(field_ATTRIBUTION));
+          return instance_ATTRIBUTION;
+        }
+        case 1: {
+          static const auto field_DEEPLINK = clazz->getStaticField<JNativeClientEventType>("DEEPLINK");
+          static const auto instance_DEEPLINK = jni::make_global(clazz->getStaticFieldValue(field_DEEPLINK));
+          return instance_DEEPLINK;
+        }
+        case 2: {
           static const auto field_PERSON = clazz->getStaticField<JNativeClientEventType>("PERSON");
           static const auto instance_PERSON = jni::make_global(clazz->getStaticFieldValue(field_PERSON));
           return instance_PERSON;
         }
-        case 1: {
+        case 3: {
           static const auto field_IDENTITY = clazz->getStaticField<JNativeClientEventType>("IDENTITY");
           static const auto instance_IDENTITY = jni::make_global(clazz->getStaticFieldValue(field_IDENTITY));
           return instance_IDENTITY;
         }
-        case 2: {
+        case 4: {
           static const auto field_FLAGS = clazz->getStaticField<JNativeClientEventType>("FLAGS");
           static const auto instance_FLAGS = jni::make_global(clazz->getStaticFieldValue(field_FLAGS));
           return instance_FLAGS;
         }
-        case 3: {
+        case 5: {
           static const auto field_SCHEMA = clazz->getStaticField<JNativeClientEventType>("SCHEMA");
           static const auto instance_SCHEMA = jni::make_global(clazz->getStaticFieldValue(field_SCHEMA));
           return instance_SCHEMA;
         }
-        case 4: {
+        case 6: {
           static const auto field_CONSENT = clazz->getStaticField<JNativeClientEventType>("CONSENT");
           static const auto instance_CONSENT = jni::make_global(clazz->getStaticFieldValue(field_CONSENT));
           return instance_CONSENT;
         }
-        case 5: {
+        case 7: {
           static const auto field_DIAGNOSTIC = clazz->getStaticField<JNativeClientEventType>("DIAGNOSTIC");
           static const auto instance_DIAGNOSTIC = jni::make_global(clazz->getStaticFieldValue(field_DIAGNOSTIC));
           return instance_DIAGNOSTIC;
         }
-        case 6: {
+        case 8: {
           static const auto field_TRANSACTION = clazz->getStaticField<JNativeClientEventType>("TRANSACTION");
           static const auto instance_TRANSACTION = jni::make_global(clazz->getStaticFieldValue(field_TRANSACTION));
           return instance_TRANSACTION;
         }
-        case 7: {
+        case 9: {
           static const auto field_PURCHASEINTENT = clazz->getStaticField<JNativeClientEventType>("PURCHASEINTENT");
           static const auto instance_PURCHASEINTENT = jni::make_global(clazz->getStaticFieldValue(field_PURCHASEINTENT));
           return instance_PURCHASEINTENT;

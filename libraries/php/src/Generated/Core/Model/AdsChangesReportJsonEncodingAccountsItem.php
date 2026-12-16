@@ -25,7 +25,7 @@ class AdsChangesReportJsonEncodingAccountsItem
      */
     protected $name;
     /**
-     * The ad platform: `meta` (Facebook and Instagram ads), the only one today.
+     * The connected ad platform.
      *
      * @var string
      */
@@ -99,7 +99,7 @@ class AdsChangesReportJsonEncodingAccountsItem
         return $this;
     }
     /**
-     * The ad platform: `meta` (Facebook and Instagram ads), the only one today.
+     * The connected ad platform.
      *
      * @return string
      */
@@ -108,7 +108,7 @@ class AdsChangesReportJsonEncodingAccountsItem
         return $this->platform;
     }
     /**
-     * The ad platform: `meta` (Facebook and Instagram ads), the only one today.
+     * The connected ad platform.
      *
      * @param string $platform
      *

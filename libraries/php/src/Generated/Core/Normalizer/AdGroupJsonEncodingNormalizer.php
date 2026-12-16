@@ -43,6 +43,12 @@ class AdGroupJsonEncodingNormalizer implements DenormalizerInterface, Normalizer
         if (\array_key_exists('id', $data)) {
             $object->setId($data['id']);
         }
+        if (\array_key_exists('nativeId', $data) && $data['nativeId'] !== null) {
+            $object->setNativeId($data['nativeId']);
+        }
+        elseif (\array_key_exists('nativeId', $data) && $data['nativeId'] === null) {
+            $object->setNativeId(null);
+        }
         if (\array_key_exists('projectId', $data)) {
             $object->setProjectId($data['projectId']);
         }
@@ -86,8 +92,11 @@ class AdGroupJsonEncodingNormalizer implements DenormalizerInterface, Normalizer
         elseif (\array_key_exists('endsAt', $data) && $data['endsAt'] === null) {
             $object->setEndsAt(null);
         }
-        if (\array_key_exists('platformUrl', $data)) {
+        if (\array_key_exists('platformUrl', $data) && $data['platformUrl'] !== null) {
             $object->setPlatformUrl($data['platformUrl']);
+        }
+        elseif (\array_key_exists('platformUrl', $data) && $data['platformUrl'] === null) {
+            $object->setPlatformUrl(null);
         }
         if (\array_key_exists('createdAt', $data) && $data['createdAt'] !== null) {
             $object->setCreatedAt($data['createdAt']);
@@ -140,6 +149,9 @@ class AdGroupJsonEncodingNormalizer implements DenormalizerInterface, Normalizer
     {
         $dataArray = [];
         $dataArray['id'] = $data->getId();
+        if ($data->isInitialized('nativeId')) {
+            $dataArray['nativeId'] = $data->getNativeId();
+        }
         $dataArray['projectId'] = $data->getProjectId();
         $dataArray['adAccountId'] = $data->getAdAccountId();
         $dataArray['platform'] = $data->getPlatform();

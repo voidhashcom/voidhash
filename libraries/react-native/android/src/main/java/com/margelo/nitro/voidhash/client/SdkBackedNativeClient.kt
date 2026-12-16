@@ -12,6 +12,9 @@ import com.margelo.nitro.core.Promise
 import com.margelo.nitro.voidhash.client.LegacyStorageImporter
 import com.margelo.nitro.voidhash.client.toNative
 import com.margelo.nitro.voidhash.flows.VoidhashFlowsCore
+import com.voidhash.sdk.AdRevenue
+import com.voidhash.sdk.DeepLink
+import com.voidhash.sdk.InstallAttribution
 import com.voidhash.sdk.AdAttributionConsent
 import com.voidhash.sdk.AnalyticsConsent
 import com.voidhash.sdk.ClientEvent
@@ -61,6 +64,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
@@ -73,6 +77,8 @@ import java.util.concurrent.Executor
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
+import java.lang.ref.WeakReference
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
 /** Captures and screens kept before `start()`, attributed to the identity it loads. */
@@ -85,7 +91,7 @@ private const val PRE_LISTENER_DIAGNOSTIC_LIMIT = 100
  * The version of the bridge contract (`src/specs/VoidhashNativeClient.nitro.ts`) this module
  * implements: the facade's `NATIVE_CONTRACT_VERSION`, which starts no client of another.
  */
-internal const val NATIVE_CONTRACT_VERSION = 2
+internal const val NATIVE_CONTRACT_VERSION = 3
 
 /** A rejection the facade reads its code from: the message is always `"<CODE>: <detail>"`. */
 internal class NativeClientException(val code: String, detail: String, cause: Throwable? = null) :
@@ -137,8 +143,14 @@ abstract class SdkBackedNativeClient internal constructor(
     private val delivery: Executor,
     /** Where a call starts running; replaceable so a test decides when that is. */
     private val callDispatcher: CoroutineDispatcher,
+    /** A host that receives new intents directly can also see a launch before SDK initialization. */
+    private val observeIncomingLinks: (((String) -> Unit) -> (() -> Unit))? = null,
 ) : HybridVoidhashNativeClientSpec() {
     private companion object {
+        // The launch intent outlives a JavaScript reload. Keep no URL.
+        val initialURLClaimed = AtomicBoolean()
+        val previousBridge = AtomicReference<WeakReference<SdkBackedNativeClient>?>(null)
+
         /** Whether a `start()` of this process already adopted the `distinctId` option. */
         @Volatile
         var distinctIdAdopted = false
@@ -176,6 +188,9 @@ abstract class SdkBackedNativeClient internal constructor(
      * [lock].
      */
     private var productsLoads = 0
+
+    // Nitro can dispose a hybrid object while start() is waiting for the native SDK.
+    private var disposed = false
 
     @Volatile
     private var listener: ((NativeClientEvent) -> Unit)? = null
@@ -298,6 +313,8 @@ abstract class SdkBackedNativeClient internal constructor(
         // client a JavaScript reload left running can no longer write over it.
         withContext(Dispatchers.IO) {
             Voidhash.retireRunningClient()
+            // The Kotlin StateFlow never completes when another client takes over.
+            previousBridge.getAndSet(WeakReference(this@SdkBackedNativeClient))?.get()?.stopMeasurement()
             LegacyStorageImporter(context, configuration.publishableKey, configuration.baseUrl).import()
         }
         if (synchronized(lock) { run } != thisRun) throw notInitialized()
@@ -337,6 +354,9 @@ abstract class SdkBackedNativeClient internal constructor(
             },
             grantConsentOnIdentify = configuration.grantConsentOnIdentify,
             installAttribution = configuration.installAttribution,
+            collectAdvertisingId = configuration.collectAdvertisingId,
+            tcfConsent = configuration.tcfConsent,
+            automaticDeepLinks = configuration.automaticDeepLinks && observeIncomingLinks == null,
             metaAppId = configuration.metaAppId,
             adAttributionConsent = configuration.adAttributionConsent?.let(::adAttributionConsent),
         )
@@ -380,6 +400,22 @@ abstract class SdkBackedNativeClient internal constructor(
         }
         try {
             started.initialize()
+            if (configuration.automaticDeepLinks && observeIncomingLinks != null) {
+                synchronized(lock) {
+                    if (!disposed && client === started && !started.isClosed) {
+                        linkObserver = callScope.launch(Dispatchers.Main.immediate) {
+                            val stop = observeIncomingLinks { url ->
+                                launch(callDispatcher) { started.handleDeepLink(url) }
+                            }
+                            try {
+                                awaitCancellation()
+                            } finally {
+                                stop()
+                            }
+                        }
+                    }
+                }
+            }
         } finally {
             openCaptures(started)
         }
@@ -415,6 +451,7 @@ abstract class SdkBackedNativeClient internal constructor(
             run += 1
             awaitingUnlock?.completeExceptionally(notInitialized())
             val pending = calls
+            stopMeasurement()
             calls = SupervisorJob()
             callScope = CoroutineScope(calls + callDispatcher)
             Triple(stopping, pending, inFlight)
@@ -437,7 +474,10 @@ abstract class SdkBackedNativeClient internal constructor(
      */
     protected fun setListener(listener: (event: NativeClientEvent) -> Unit) {
         deliver {
-            this.listener = listener
+            synchronized(lock) {
+                if (disposed) return@deliver
+                this.listener = listener
+            }
             // What happened while nobody listened.
             while (pendingDiagnostics.isNotEmpty()) {
                 val diagnostic = pendingDiagnostics.removeFirst()
@@ -467,6 +507,7 @@ abstract class SdkBackedNativeClient internal constructor(
     }
 
     override fun removeEventListener() {
+        stopMeasurement()
         deliver { listener = null }
     }
 
@@ -779,6 +820,102 @@ abstract class SdkBackedNativeClient internal constructor(
             AdAttributionConsent.PENDING -> NativeAdAttributionConsent.PENDING
         }
 
+    // ---- Install measurement and links ----
+
+    private var linkObserver: Job? = null
+    private val measurementJobs = mutableMapOf<Double, Job>()
+
+    override fun getAttribution(timeoutMs: Double): Promise<NativeInstallAttribution> =
+        call { it.getAttribution(timeoutMs.toLong()).toNative() }
+
+    override fun claimInitialURL(): Boolean = initialURLClaimed.compareAndSet(false, true)
+
+    override fun handleDeepLink(url: String): Promise<NativeDeepLink> =
+        call { it.handleDeepLink(url).toNative() }
+
+    override fun onAttribution(subscriptionId: Double) = observe(subscriptionId) { running, send ->
+        running.attributionUpdates.collect {
+            send(event(NativeClientEventType.ATTRIBUTION, subscriptionId = subscriptionId, attribution = it.toNative()))
+        }
+    }
+
+    override fun onDeepLink(subscriptionId: Double) = observe(subscriptionId) { running, send ->
+        running.deepLinks.collect {
+            send(event(NativeClientEventType.DEEPLINK, subscriptionId = subscriptionId, deepLink = it.toNative()))
+        }
+    }
+
+    private fun observe(id: Double, collect: suspend (VoidhashClient, (NativeClientEvent) -> Unit) -> Unit) {
+        synchronized(lock) {
+            val running = client?.takeUnless { disposed || it.isClosed } ?: throw notInitialized()
+            measurementJobs.remove(id)?.cancel()
+            // Subscribe in call order: the first listener owns the deferred route.
+            measurementJobs[id] = callScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                val job = coroutineContext[Job]!!
+                collect(running) { update ->
+                    deliver { if (job.isActive && !running.isClosed) listener?.invoke(update) }
+                }
+            }
+        }
+    }
+
+    override fun removeMeasurementListener(subscriptionId: Double) {
+        synchronized(lock) { measurementJobs.remove(subscriptionId)?.cancel() }
+    }
+
+    private fun stopMeasurement() {
+        synchronized(lock) {
+            linkObserver?.cancel()
+            linkObserver = null
+            measurementJobs.values.forEach { it.cancel() }
+            measurementJobs.clear()
+        }
+    }
+
+    override fun dispose() {
+        synchronized(lock) {
+            disposed = true
+            listener = null
+            stopMeasurement()
+        }
+        super.dispose()
+    }
+
+    override fun getTrackingAuthorizationStatus(): Promise<NativeTrackingAuthorizationStatus> =
+        call { NativeTrackingAuthorizationStatus.NOT_APPLICABLE }
+
+    override fun requestTrackingAuthorization(): Promise<NativeTrackingAuthorizationStatus> =
+        call { NativeTrackingAuthorizationStatus.NOT_APPLICABLE }
+
+    override fun updateConversionValue(fine: Double, coarse: String, lockWindow: Boolean): Promise<String> =
+        call { "not_applicable" }
+
+    override fun setAdPersonalization(granted: Boolean): Promise<Unit> =
+        call(ordered = true) { it.setAdPersonalization(granted) }
+
+    override fun registerPushToken(token: String, provider: String): Promise<Unit> =
+        call(ordered = true) { it.registerPushToken(token, provider) }
+
+    override fun unregisterPushToken(): Promise<Unit> = call(ordered = true) { it.unregisterPushToken() }
+
+    override fun trackAdRevenue(revenue: NativeAdRevenue): Promise<Unit> = call { client ->
+        client.trackAdRevenue(
+            AdRevenue(
+                revenue.adNetwork, revenue.revenueMicros.toLong(), revenue.currency, revenue.mediation,
+                revenue.adUnitId, revenue.placement, revenue.format, revenue.impressionId,
+                revenue.precision ?: "unknown",
+            ),
+        )
+    }
+
+    override fun setEventProperties(propertiesJson: String): Promise<Unit> =
+        call(ordered = true) { it.setEventProperties(jsonMap(JSONObject(propertiesJson))) }
+
+    override fun unsetEventProperty(name: String): Promise<Unit> =
+        call(ordered = true) { it.unsetEventProperty(name) }
+
+    override fun clearEventProperties(): Promise<Unit> = call(ordered = true) { it.clearEventProperties() }
+
     override fun setReadOnly(readOnly: Boolean) {
         // The client is read under the lock the start publishes it under: either this call sees
         // it, or the start sees what this call stored.
@@ -1022,7 +1159,13 @@ abstract class SdkBackedNativeClient internal constructor(
         consent: NativeAnalyticsConsent? = null,
         diagnostic: NativeDiagnostic? = null,
         transaction: NativeTransactionUpdate? = null,
-    ) = NativeClientEvent(type, identity, person, flags, schemaJson, consent, diagnostic, transaction, null)
+        subscriptionId: Double? = null,
+        attribution: NativeInstallAttribution? = null,
+        deepLink: NativeDeepLink? = null,
+    ) = NativeClientEvent(
+        type, identity, person, flags, schemaJson, consent, diagnostic, transaction, null,
+        subscriptionId, attribution, deepLink,
+    )
 
     /**
      * Person attributes with flat values only; `INVALID_ARGUMENT` otherwise. The client itself
@@ -1089,6 +1232,22 @@ private fun nativeConsent(consent: AnalyticsConsent) = when (consent) {
     AnalyticsConsent.DENIED -> NativeAnalyticsConsent.DENIED
     AnalyticsConsent.PENDING -> NativeAnalyticsConsent.PENDING
 }
+
+private fun InstallAttribution.toNative() = NativeInstallAttribution(
+    when (status) {
+        "pending" -> NativeAttributionStatus.PENDING
+        "attributed" -> NativeAttributionStatus.ATTRIBUTED
+        "organic" -> NativeAttributionStatus.ORGANIC
+        else -> NativeAttributionStatus.UNAVAILABLE
+    },
+    reason, source, adNetwork, campaignId, campaignName, adsetId, adsetName, adId, adName,
+    kind, touchedAt, isReinstall, deepLinkPath, JSONObject(data).toString(),
+)
+
+private fun DeepLink.toNative() = NativeDeepLink(
+    url, path, params, isDeferred, linkId, JSONObject(data).toString(),
+    campaign?.let { NativeDeepLinkCampaign(it.adNetwork, it.campaignId, it.adsetId, it.adId) },
+)
 
 private fun adAttributionConsent(consent: NativeAdAttributionConsent) = when (consent) {
     NativeAdAttributionConsent.GRANTED -> AdAttributionConsent.GRANTED

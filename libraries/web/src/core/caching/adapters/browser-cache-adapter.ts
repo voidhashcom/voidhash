@@ -1,220 +1,108 @@
-import * as P from "effect/Predicate";
 import * as Effect from "effect/Effect";
-import * as Arr from "effect/Array";
 import * as Option from "effect/Option";
-import * as Result from "effect/Result";
 
 import type { CacheAdapter } from "../cache-adapter";
 
 /**
- * Dual-layer (memory + localStorage) browser cache adapter.
- * Writes go to both layers (write-through). Reads check memory first, fall back to localStorage.
- * Gracefully degrades when localStorage is unavailable. A key `mayPersist`
- * refuses is kept in memory only, until {@link CacheAdapter} `persistHeld`.
+ * Memory plus localStorage. All browser storage calls are synchronous and can
+ * throw, even after the initial probe. Keep them behind one guard and return
+ * the in-memory result when storage becomes unavailable.
  */
 export const makeBrowserCacheAdapter = (options?: {
   readonly mayPersist?: (key: string) => boolean;
 }): CacheAdapter["Service"] => {
   const mayPersist = options?.mayPersist ?? (() => true);
-  const memoryStore = new Map<string, string>();
-  // Keys held only in memory: their last write failed, or the device may not
-  // hold them yet. Memory stays authoritative for them: an empty backing store
-  // means "the write never landed", not "another tab removed the value", so a
-  // refreshing read must not discard the value.
-  const unpersistedKeys = new Set<string>();
-  const localStorage = detectLocalStorage();
+  const memory = new Map<string, string>();
+  // A refresh must not drop a value the device refused or may not hold yet.
+  const unpersisted = new Set<string>();
+  const storage = Option.liftThrowable(() => {
+    const store = window.localStorage;
+    const probe = "__voidhash_probe__";
+    store.setItem(probe, "1");
+    store.removeItem(probe);
+    return store;
+  })();
+  const access = <T>(use: (store: Storage) => T) =>
+    Option.flatMap(storage, Option.liftThrowable(use));
+  const read = (key: string) =>
+    Option.flatMap(
+      access((store) => store.getItem(key)),
+      Option.fromNullishOr,
+    );
+  const remove = (key: string) => access((store) => store.removeItem(key));
+  const write = (key: string, value: string) => {
+    const saved = Option.isSome(access((store) => store.setItem(key, value)));
+    if (saved) unpersisted.delete(key);
+    else unpersisted.add(key);
+    return saved;
+  };
 
   return {
-    get: (key: string, options?: { readonly refresh?: boolean }) =>
-      Effect.suspend(() => {
-        const memoryValue = Option.fromUndefinedOr(memoryStore.get(key));
-        if (Option.isSome(memoryValue) && !options?.refresh) {
-          return Effect.succeed(Option.some(memoryValue.value));
-        }
-
-        // While the device may not hold a key, an empty slot there says
-        // nothing about the value, so memory stays authoritative.
-        if (Option.isNone(localStorage) || unpersistedKeys.has(key) || !mayPersist(key)) {
-          return Effect.succeed(memoryValue);
-        }
-
-        return Effect.try({
-          try: () => localStorage.value.getItem(key),
-          catch: (error) => error,
-        }).pipe(
-          Effect.option,
-          Effect.map((persistedValue) => {
-            if (Option.isNone(persistedValue) || persistedValue.value === null) {
-              if (options?.refresh) {
-                memoryStore.delete(key);
-                return Option.none();
-              }
-              return memoryValue;
-            }
-
-            memoryStore.set(key, persistedValue.value);
-            return Option.some(persistedValue.value);
-          }),
-        );
+    get: (key, options) =>
+      Effect.sync(() => {
+        const saved = Option.fromUndefinedOr(memory.get(key));
+        if (
+          (Option.isSome(saved) && !options?.refresh) ||
+          Option.isNone(storage) ||
+          unpersisted.has(key) ||
+          !mayPersist(key)
+        )
+          return saved;
+        const value = read(key);
+        if (Option.isSome(value)) memory.set(key, value.value);
+        else if (options?.refresh) memory.delete(key);
+        else return saved;
+        return value;
       }),
-
-    set: (key: string, value: string) =>
-      Effect.suspend(() => {
-        memoryStore.set(key, value);
-
-        if (Option.isNone(localStorage)) {
-          return Effect.succeed(false);
-        }
-
-        if (!mayPersist(key)) {
-          unpersistedKeys.add(key);
-          Result.try({ try: () => localStorage.value.removeItem(key), catch: (error) => error });
-          return Effect.succeed(true);
-        }
-
-        return Effect.try({
-          try: () => {
-            localStorage.value.setItem(key, value);
-            return true;
-          },
-          catch: (error) => error,
-        }).pipe(
-          Effect.orElseSucceed(() => false),
-          Effect.map((persisted) => {
-            if (persisted) {
-              unpersistedKeys.delete(key);
-            } else {
-              unpersistedKeys.add(key);
-            }
-            return persisted;
-          }),
-        );
+    set: (key, value) =>
+      Effect.sync(() => {
+        memory.set(key, value);
+        if (Option.isNone(storage)) return false;
+        if (mayPersist(key)) return write(key, value);
+        unpersisted.add(key);
+        remove(key);
+        return true;
       }),
-
-    delete: (key: string) =>
-      Effect.suspend(() => {
-        memoryStore.delete(key);
-        unpersistedKeys.delete(key);
-
-        if (Option.isNone(localStorage)) {
-          return Effect.void;
-        }
-
-        // Graceful degradation
-        return Effect.catch(
-          Effect.try({
-            try: () => localStorage.value.removeItem(key),
-            catch: (error) => error,
-          }),
-          () => Effect.void,
-        );
+    delete: (key) =>
+      Effect.sync(() => {
+        memory.delete(key);
+        unpersisted.delete(key);
+        remove(key);
       }),
-
     keys: () =>
-      Effect.suspend(() => {
-        const keySet = new Set(memoryStore.keys());
-
-        if (Option.isNone(localStorage)) {
-          return Effect.succeed<ReadonlyArray<string>>(Array.from(keySet));
-        }
-
-        return Effect.try({
-          try: () => {
-            Arr.forEach(
-              Arr.getSomes(
-                Arr.map(Arr.range(0, localStorage.value.length - 1), (index) =>
-                  Option.fromNullishOr(localStorage.value.key(index)),
-                ),
-              ),
-              (key) => keySet.add(key),
-            );
-          },
-          catch: (error) => error,
-        }).pipe(
-          // Graceful degradation
-          Effect.catch(() => Effect.void),
-          Effect.map((): ReadonlyArray<string> => Array.from(keySet)),
-        );
-      }),
-
-    // Reads the backing store itself: after a refused write, the copy an
-    // earlier write left there still takes its space.
-    storedLength: (key: string) =>
       Effect.sync(() => {
-        if (Option.isNone(localStorage)) return 0;
-        const stored = Result.try({
-          try: () => localStorage.value.getItem(key),
-          catch: (error) => error,
-        });
-        return Option.match(Option.flatMap(Result.getSuccess(stored), Option.fromNullishOr), {
-          onNone: () => 0,
-          onSome: (value) => key.length + value.length,
-        });
-      }),
-
-    holdInMemory: (key: string) =>
-      Effect.sync(() => {
-        if (Option.isNone(localStorage)) return;
-        if (!memoryStore.has(key)) {
-          const stored = Result.try({
-            try: () => localStorage.value.getItem(key),
-            catch: (error) => error,
+        const keys = new Set(memory.keys());
+        access((store) => {
+          Array.from({ length: store.length }, (_, index) => store.key(index)).forEach((key) => {
+            if (key !== null) keys.add(key);
           });
-          Option.map(Option.flatMap(Result.getSuccess(stored), Option.fromNullishOr), (value) =>
-            memoryStore.set(key, value),
-          );
-        }
-        if (memoryStore.has(key)) unpersistedKeys.add(key);
-        Result.try({ try: () => localStorage.value.removeItem(key), catch: (error) => error });
+        });
+        return Array.from(keys);
       }),
-
-    persistHeld: (persistOptions: { readonly preferStored: boolean }) =>
+    storedLength: (key) =>
       Effect.sync(() => {
-        if (Option.isNone(localStorage)) return;
-        Arr.forEach(Array.from(unpersistedKeys), (key) => {
-          const value = memoryStore.get(key);
+        const value = read(key);
+        return Option.isSome(value) ? key.length + value.value.length : 0;
+      }),
+    holdInMemory: (key) =>
+      Effect.sync(() => {
+        if (Option.isNone(storage)) return;
+        if (!memory.has(key)) Option.map(read(key), (value) => memory.set(key, value));
+        if (memory.has(key)) unpersisted.add(key);
+        remove(key);
+      }),
+    persistHeld: ({ preferStored }) =>
+      Effect.sync(() => {
+        if (Option.isNone(storage)) return;
+        unpersisted.forEach((key) => {
+          const value = memory.get(key);
           if (value === undefined || !mayPersist(key)) return;
-          if (persistOptions.preferStored) {
-            const stored = Option.flatMap(
-              Result.getSuccess(
-                Result.try({ try: () => localStorage.value.getItem(key), catch: (error) => error }),
-              ),
-              Option.fromNullishOr,
-            );
-            if (Option.isSome(stored)) {
-              memoryStore.set(key, stored.value);
-              unpersistedKeys.delete(key);
-              return;
-            }
-          }
-          const written = Result.try({
-            try: () => localStorage.value.setItem(key, value),
-            catch: (error) => error,
-          });
-          if (Result.isSuccess(written)) unpersistedKeys.delete(key);
+          const stored = preferStored ? read(key) : Option.none();
+          if (Option.isSome(stored)) {
+            memory.set(key, stored.value);
+            unpersisted.delete(key);
+          } else write(key, value);
         });
       }),
   };
-};
-
-/**
- * Returns `localStorage` when it can be written. Reading the property itself
- * throws a `SecurityError` when the browser blocks storage for the site, so
- * the access happens inside the guard too.
- */
-const detectLocalStorage = (): Option.Option<Storage> => {
-  if (P.isUndefined(globalThis.window)) {
-    return Option.none();
-  }
-
-  return Result.try({
-    try: () => {
-      const storage = window.localStorage;
-      const probeKey = "__voidhash_probe__";
-      storage.setItem(probeKey, "1");
-      storage.removeItem(probeKey);
-      return Option.some(storage);
-    },
-    catch: (error) => error,
-  }).pipe(Result.getOrElse(() => Option.none()));
 };

@@ -86,27 +86,29 @@ enum FlowPermissions {
             request: { await requestNotifications(warn: warn) })
     }
 
-    private static func trackingStatus() -> FlowPermissionStatus {
+    static var canRequestTracking: Bool {
         #if os(iOS)
-            // Never touch ATT before checking the host's purpose string. A missing string
-            // can terminate the app, even if the request came from a published flow.
             guard !ExtensionSafeApplication.isAppExtension,
-                let reason = Bundle.main.object(forInfoDictionaryKey: "NSUserTrackingUsageDescription") as? String,
-                !reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            else { return .unavailable }
-            switch ATTrackingManager.trackingAuthorizationStatus {
-            case .authorized: return .granted
-            case .denied, .restricted: return .denied
-            case .notDetermined: return .notDetermined
-            @unknown default: return .unavailable
-            }
+                let reason = Bundle.main.object(
+                    forInfoDictionaryKey: "NSUserTrackingUsageDescription") as? String
+            else { return false }
+            return !reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         #else
-            return .unavailable
+            return false
         #endif
     }
 
+    private static func trackingStatus() -> FlowPermissionStatus {
+        guard canRequestTracking else { return .unavailable }
+        switch TrackingAuthorizationStatus.current {
+        case .authorized: return .granted
+        case .denied, .restricted: return .denied
+        case .notDetermined: return .notDetermined
+        }
+    }
+
     @MainActor
-    private static func requestTracking(warn: VoidhashWarningHandler) async -> FlowPermissionResult {
+    static func requestTracking(warn: VoidhashWarningHandler) async -> FlowPermissionResult {
         switch trackingStatus() {
         case .unavailable:
             warn("Tracking permission is unavailable. On iOS the app needs NSUserTrackingUsageDescription.")

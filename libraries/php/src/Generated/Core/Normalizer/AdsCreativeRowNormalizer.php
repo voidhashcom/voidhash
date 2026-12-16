@@ -155,8 +155,11 @@ class AdsCreativeRowNormalizer implements DenormalizerInterface, NormalizerInter
         elseif (\array_key_exists('fatigue', $data) && $data['fatigue'] === null) {
             $object->setFatigue(null);
         }
-        if (\array_key_exists('platformUrl', $data)) {
+        if (\array_key_exists('platformUrl', $data) && $data['platformUrl'] !== null) {
             $object->setPlatformUrl($data['platformUrl']);
+        }
+        elseif (\array_key_exists('platformUrl', $data) && $data['platformUrl'] === null) {
+            $object->setPlatformUrl(null);
         }
         return $object;
     }

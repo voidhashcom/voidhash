@@ -19,6 +19,12 @@ class AdCampaignJsonEncoding
      */
     protected $id;
     /**
+     * The native id when the object key also includes its parent.
+     *
+     * @var string|null
+     */
+    protected $nativeId;
+    /**
      * The project whose ad account it is synced from.
      *
      * @var string
@@ -31,7 +37,7 @@ class AdCampaignJsonEncoding
      */
     protected $adAccountId;
     /**
-     * The ad platform: `meta` (Facebook and Instagram ads), the only one today.
+     * The connected ad platform.
      *
      * @var string
      */
@@ -87,7 +93,7 @@ class AdCampaignJsonEncoding
     /**
      * A link that opens it in the platform's own ads manager.
      *
-     * @var string
+     * @var string|null
      */
     protected $platformUrl;
     /**
@@ -149,6 +155,28 @@ class AdCampaignJsonEncoding
         return $this;
     }
     /**
+     * The native id when the object key also includes its parent.
+     *
+     * @return string|null
+     */
+    public function getNativeId(): ?string
+    {
+        return $this->nativeId;
+    }
+    /**
+     * The native id when the object key also includes its parent.
+     *
+     * @param string|null $nativeId
+     *
+     * @return self
+     */
+    public function setNativeId(?string $nativeId): self
+    {
+        $this->initialized['nativeId'] = true;
+        $this->nativeId = $nativeId;
+        return $this;
+    }
+    /**
      * The project whose ad account it is synced from.
      *
      * @return string
@@ -193,7 +221,7 @@ class AdCampaignJsonEncoding
         return $this;
     }
     /**
-     * The ad platform: `meta` (Facebook and Instagram ads), the only one today.
+     * The connected ad platform.
      *
      * @return string
      */
@@ -202,7 +230,7 @@ class AdCampaignJsonEncoding
         return $this->platform;
     }
     /**
-     * The ad platform: `meta` (Facebook and Instagram ads), the only one today.
+     * The connected ad platform.
      *
      * @param string $platform
      *
@@ -393,20 +421,20 @@ class AdCampaignJsonEncoding
     /**
      * A link that opens it in the platform's own ads manager.
      *
-     * @return string
+     * @return string|null
      */
-    public function getPlatformUrl(): string
+    public function getPlatformUrl(): ?string
     {
         return $this->platformUrl;
     }
     /**
      * A link that opens it in the platform's own ads manager.
      *
-     * @param string $platformUrl
+     * @param string|null $platformUrl
      *
      * @return self
      */
-    public function setPlatformUrl(string $platformUrl): self
+    public function setPlatformUrl(?string $platformUrl): self
     {
         $this->initialized['platformUrl'] = true;
         $this->platformUrl = $platformUrl;

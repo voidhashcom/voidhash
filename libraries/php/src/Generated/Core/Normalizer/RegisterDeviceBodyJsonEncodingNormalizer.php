@@ -61,6 +61,12 @@ class RegisterDeviceBodyJsonEncodingNormalizer implements DenormalizerInterface,
         elseif (\array_key_exists('environment', $data) && $data['environment'] === null) {
             $object->setEnvironment(null);
         }
+        if (\array_key_exists('installId', $data) && $data['installId'] !== null) {
+            $object->setInstallId($data['installId']);
+        }
+        elseif (\array_key_exists('installId', $data) && $data['installId'] === null) {
+            $object->setInstallId(null);
+        }
         if (\array_key_exists('previousPushDeviceTokenId', $data) && $data['previousPushDeviceTokenId'] !== null) {
             $object->setPreviousPushDeviceTokenId($data['previousPushDeviceTokenId']);
         }
@@ -82,6 +88,9 @@ class RegisterDeviceBodyJsonEncodingNormalizer implements DenormalizerInterface,
         }
         if ($data->isInitialized('environment')) {
             $dataArray['environment'] = $data->getEnvironment();
+        }
+        if ($data->isInitialized('installId')) {
+            $dataArray['installId'] = $data->getInstallId();
         }
         if ($data->isInitialized('previousPushDeviceTokenId')) {
             $dataArray['previousPushDeviceTokenId'] = $data->getPreviousPushDeviceTokenId();

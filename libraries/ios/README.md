@@ -246,7 +246,11 @@ options.automaticLifecycleEvents = true  // $app_* and $sign_out events; see Ana
 options.analyticsConsent = .granted      // .denied or .pending collects no analytics; see Consent
 options.analyticsWhilePending = .drop    // .buffer holds events until the decision; see Consent
 options.grantConsentOnIdentify = false   // true: signing in grants a pending consent; see Consent
-options.installAttribution = true        // credit new installs to Apple Ads; see Install attribution
+options.installAttribution = true        // see Install attribution
+options.collectAdvertisingId = false    // IDFA also requires ATT authorization
+options.automaticDeepLinks = true       // forward URLs through the SwiftUI modifier
+options.conversionValues = true         // requires project enablement
+options.tcfConsent = false              // follow an IAB TCF v2 CMP
 options.adAttributionConsent = nil       // consent of its own for that; nil follows analyticsConsent
 options.featureFlags.maxWaitMilliseconds = 2000  // longest an uncached flag read waits
 options.featureFlags.defaults = ["new-onboarding": false]  // flags without an evaluated value
@@ -818,6 +822,18 @@ recover, write its queues through and flush them.
 installs no signal or exception handler. It subscribes once the client has started and the app is in
 the foreground, and only on iOS.
 
+Pass the token from your app delegate after APNs registration. Voidhash uses the app's signing
+profile to select sandbox or production. Registration follows the current identity across identify,
+reset and sign-out. Failed requests retry in the background and across launches.
+
+```swift
+let token = deviceToken.map { String(format: "%02x", $0) }.joined()
+await voidhash.registerPushToken(token, provider: .apns)
+```
+
+For Firebase or Expo, pass the token string with `.fcm` or `.expo`. Call
+`await voidhash.unregisterPushToken()` to stop deliveries to this device.
+
 Report a notification the end user opened from your own notification handling, since the SDK does
 not take over your notification delegate. It records `$push_opened` with its
 `push_notification_send_id`, and ignores a notification Voidhash did not send:
@@ -939,44 +955,120 @@ again drops a revocation still queued; when that revocation is on its way to Voi
 `setAdDataSharing(true)` returns `deferred` and the agreement is sent right after it. Declining
 analytics does not take it back by itself, so when someone rejects everything, call both `setAdDataSharing(false)` and `setAnalyticsConsent(.denied)`, and `setAdAttributionConsent(.denied)` when the app asks about that.
 
+### IAB TCF v2 consent
+
+Set `options.tcfConsent = true` to follow your consent management platform (CMP) in
+`UserDefaults.standard`. This option is off by default. Voidhash is not a registered
+TCF vendor, so your CMP must cover Voidhash.
+
+When GDPR applies and the CMP has an answer, attribution and ad data sharing require consent
+to purposes 1 and 7. Personalization requires consent to purposes 1, 3 and 4. Legitimate
+interest never counts. Your app still sets analytics consent. The SDK remembers each CMP
+grant across restarts and sends it once for the current person when analytics consent is
+granted. Withdrawals go through immediately, even without analytics consent.
+
+If GDPR does not apply or the CMP has no answer, your settings stay in effect. Start with
+`adAttributionConsent` pending if you need to wait for an answer. A later manual choice
+stands until the corresponding CMP decision changes, even after a restart. A new anonymous
+visitor gets the CMP's sharing and personalization choices again.
+
 ### Install attribution
 
-On a new install the SDK asks Apple, through AdServices, whether an Apple Ads campaign brought the
-end user, and records the answer on the person as a touch (`$initial_*` and `$latest_*` traits), which
-a later `identify` carries over from an anonymous person. It sends no advertising identifier and
-needs no App Tracking Transparency prompt.
+On a new install the SDK asks Apple Ads which campaign brought the end user. It also checks
+campaign links you forward. The read runs in the background. The SDK caches project measurement
+settings, skips disabled sources and gives the first settings request up to two seconds before
+using defaults. A temporary Apple failure leaves the read for a later launch, up to ten attempts.
+To disable install measurement, set `options.installAttribution = false`.
 
-It runs once per install, off the launch path, and only with consent. The answer is recorded only once
-it is definitive, then stored until Voidhash has it and sent in a request of its own.
-A `404` is asked again twice, five seconds apart. Then, as for a `5xx`, a network failure or a token
-Apple cannot provide yet, a later launch asks again, up to 10 launches, reported through `onDiagnostic`
-as `INSTALL_ATTRIBUTION_DEFERRED`. `INSTALL_ATTRIBUTION_ABANDONED` reports that it stopped asking. An
-app that was installed before it contained Voidhash and then updated is not read, nor is an app
-extension; a reinstall counts as new. Set `options.installAttribution = false` to turn it off.
-
-Analytics consent covers it until the app sets a consent of its own, with the `adAttributionConsent`
-option or at runtime:
+Attribution follows analytics consent until you set it separately. A runtime choice persists across
+launches, reset and sign-out, and takes precedence over the launch option.
 
 ```swift
-options.adAttributionConsent = .pending   // nothing is read until the end user answers
+// Before configuring the client
+options.adAttributionConsent = .pending
 
-await voidhash.setAdAttributionConsent(.granted)   // or .denied
-print(voidhash.adAttributionConsent)
+// When the user agrees
+await voidhash.setAdAttributionConsent(.granted)
+let answer = await voidhash.getAttribution(timeoutMs: 3000)
+for await update in voidhash.attributionUpdates() {
+    // The server can supply a campaign name or change the credited source.
+}
 ```
 
-While it is `pending` or `denied` no attribution token is fetched and Apple is not asked; the SDK only
-records on the device that the install is new. A grant reads the install then, also after an
-`identify`, on a later launch or after a denial. Withdrawing it cancels a read or a send in progress
-and deletes what was read and not sent yet; what Voidhash has already stays on the person until the
-person is erased. With analytics denied, a granted install's touch is sent alone, without events, a
-session or device details. The choice is stored on the device, takes precedence over the option on
-later launches, and `signOut()` and `reset()` keep it. Whether reading this needs consent, and on what
-legal basis it is read, is the app's decision, not Voidhash's.
+A timeout returns `.pending`. Without permission, the result is `.unavailable` with reason
+`"consent"`. With permission, clicks in the previous 30 days take priority over views in the
+previous day. The latest eligible touch wins. No eligible answer on iOS means `.unavailable`.
+The SDK records the winning campaign as initial and latest person traits and sends
+`$app_install` with a device-local installation ID excluded from backup. An existing install
+sends only `$app_install_update`. Updates also report changes in app version, evidence, identifiers
+or tracking permission, including changes in Settings on return to the foreground.
 
-The App Store has no referrer, so a link from your website cannot carry a campaign to it: connecting
-a web visit to the app takes a sign-in on both. Meta and TikTok app-install ads have no path to an
-individual install on iOS without App Tracking Transparency, so their app-install numbers stay the
-ones the platform reports.
+With analytics denied, only the install reports and campaign traits go out as measurement events.
+Each travels separately without session, group or custom event properties. Withdrawing
+attribution consent cancels reads, discards pending measurement and clears the local result and
+ad identifiers. If Voidhash already received the install, the SDK sends one withdrawal containing
+only the install ID and a revocation flag. It retries across launches. A new grant cancels a
+pending withdrawal and sends a full update for that install. To revoke ad personalization, call `try await voidhash.setAdPersonalization(false)`.
+As with `setAdDataSharing`, agreements require analytics consent and revocations retry independently.
+
+### Tracking permission and conversion values
+
+Apple Ads attribution needs no ATT prompt. With attribution consent the SDK reads IDFV and,
+when the Meta SDK is present, its anonymous app ID. IDFA additionally requires
+`options.collectAdvertisingId = true` and an authorized ATT status. The SDK does not link AdSupport
+by default. Add a nonempty `NSUserTrackingUsageDescription` in your app's Info.plist before asking.
+
+```swift
+if voidhash.trackingAuthorizationStatus == .notDetermined {
+    let status = try await voidhash.requestTrackingAuthorization()
+}
+```
+
+A missing purpose string throws `TRACKING_USAGE_DESCRIPTION_MISSING` without opening a prompt.
+Apple conversion updates require both attribution consent and project enablement. To disable them
+in your app, set `options.conversionValues = false`. Project rules match captured events and
+purchase outcomes, optionally with a minimum amount in currency minor units. The default steps
+are install, onboarding completion, trial and purchase. To request an update yourself, call
+`await voidhash.updateConversionValue(fine: 10, coarse: .low, lockWindow: false)`. Values only
+rise within each window. Fine values range from 0 to 63 and apply only in the first two days.
+The next windows run through day seven and day 35. A lock ends that window early.
+
+### Deep links
+
+Forward links from a scene delegate with `await voidhash.handleDeepLink(url)` or
+`await voidhash.handleDeepLink(userActivity)`. In SwiftUI, attach
+`.voidhashDeepLinks(voidhash)` to your root view. The modifier uses `onOpenURL` and leaves
+your router in place. Set `options.automaticDeepLinks = false` for manual forwarding only.
+The SDK ignores repeat opens of the same URL within two seconds.
+
+```swift
+for await link in voidhash.deepLinks() {
+    // Route using link.path, link.params and link.data.
+}
+```
+
+The first listener receives earlier opens once. With attribution consent, the first link of a
+new install's first session can provide custom product page evidence. Configure Associated Domains
+for your project's link hosts to resolve `/l/{code}` and claim `/o/{token}` universal links.
+After installing from the App Store, the user can tap **Open the app** on the original page to
+claim a deferred destination. The SDK sends only the short link's canonical route or the claim
+token. Analytics records the host and path without the query string, and includes campaign fields
+only with attribution consent.
+
+### Ad revenue and event defaults
+
+```swift
+await voidhash.setEventProperties(["plan": .string("free")])
+await voidhash.trackAdRevenue(AdRevenue(
+    adNetwork: "example", revenueMicros: 12500, currency: "USD",
+    adUnitId: "home", format: "banner", precision: .estimated))
+await voidhash.unsetEventProperty("plan")
+await voidhash.clearEventProperties()
+```
+
+These calls require analytics consent. Revenue is an integer in millionths of the ISO 4217
+currency unit. Event defaults survive relaunch and clear on reset. An event's own values win.
+Names beginning with `$` are reserved.
 
 ## Paywalls and flows
 
@@ -1243,19 +1335,23 @@ found; the flow's logic sees a failed restore with the reason `nothing-to-restor
 ## App Store privacy details
 
 `VoidhashCore` ships a privacy manifest (`PrivacyInfo.xcprivacy`), which Xcode includes in your
-app's privacy report. It declares no tracking, and gives the reasons for the required-reason APIs
-the SDK calls: `UserDefaults` (CA92.1), for the SDK's own state, the system boot time (35F9.1), to
-measure elapsed time for retries and timeouts, and file timestamps (C617.1), to tell a new install
-from an updated app. It lists the data the SDK sends to
-Voidhash, all linked to the user and none used for tracking:
+app's privacy report. The SDK uses `UserDefaults` (CA92.1) for local state, system boot time
+(35F9.1) for elapsed time, and file timestamps (C617.1) to distinguish new installs from updates.
+It declares no tracking, because the SDK does none by default. If your app turns on
+`collectAdvertisingId`, or sends its users' data to ad networks through Voidhash, decide whether
+that is tracking as Apple defines it, and declare it in your app's own manifest. Apple then needs at
+least one tracking domain, and iOS blocks requests to it without ATT authorization, so never name the
+host that serves purchases and entitlements.
 
-- User ID and device ID: the distinct id, anonymous or your own, for app functionality and
-  analytics.
-- Email address and name, when you pass them to `identify`, for app functionality.
-- Purchase history: the store transactions the SDK reports, for app functionality and analytics.
-- Product interaction: captured events, screens and lifecycle events, for analytics.
-- Advertising data: the Apple Ads campaign, ad group and ad behind the install, for analytics. See
-  [Install attribution](#install-attribution).
+The SDK can collect the following data linked to the user.
+
+- User and device identifiers include the distinct ID, install ID, push token, IDFV and optional
+  advertising identifiers described in [Install attribution](#install-attribution).
+- Email address and name are used for app functionality when passed to `identify`.
+- Purchase history and product interactions support purchases, analytics, campaign measurement
+  and personalization according to your configuration.
+- Advertising data includes campaign and click identifiers, Apple Ads evidence, ATT status and
+  ad impression revenue. Device details include model, OS version, locale, time zone and screen size.
 - Crash data: that the app crashed and in which version, for analytics. No crash logs are sent.
 - Coarse location: Voidhash derives an approximate, city-level location from the address of
   analytics requests, for analytics. No device location API is used.

@@ -1,6 +1,12 @@
 import type { ConfigPlugin } from "expo/config-plugins";
 /** Options of the Voidhash config plugin. */
 export interface VoidhashPluginOptions {
+  /** Explanation shown with Apple's tracking request. */
+  trackingUsageDescription?: string;
+  /** HTTPS hosts the app handles as universal links and verified Android App Links. */
+  linkDomains?: string[];
+  /** Declare Google's AD_ID permission. Collection also needs the client option and consent. */
+  collectAdvertisingId?: boolean;
   /** @deprecated Paywalls are included in every build. This option is ignored. */
   renderer?: boolean | "views";
   /**

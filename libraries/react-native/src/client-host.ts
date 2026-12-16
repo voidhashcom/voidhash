@@ -124,6 +124,11 @@ export interface VoidhashHost {
    * failing to load.
    */
   readonly createNativeClient: () => Option.Option<NativeClientPort>;
+  /** When supplied, this host owns incoming URLs instead of the native lifecycle. */
+  readonly listenForLinks?: (
+    open: (initial: boolean, url?: string) => void,
+    failed: () => void,
+  ) => () => void;
   /** The npm package the app installs, which a failure that needs a new native build names. */
   readonly packageName: string;
 }
@@ -204,6 +209,7 @@ export function createVoidhashClientOnHost(
     automaticLifecycleEvents: options.automaticLifecycleEvents ?? true,
     baseUrl,
     createNativeClient: host.createNativeClient,
+    listenForLinks: host.listenForLinks,
     debug,
     developmentMode: __DEV__ && dev,
     // A blank configured id counts as absent: the SDK keeps (or mints) the
@@ -219,6 +225,10 @@ export function createVoidhashClientOnHost(
     flowLoading: options.flowLoading === "none" ? "none" : "standard",
     ingestUrl,
     installAttribution: options.installAttribution ?? true,
+    automaticDeepLinks: options.automaticDeepLinks !== false,
+    collectAdvertisingId: options.collectAdvertisingId === true,
+    tcfConsent: options.tcfConsent === true,
+    conversionValues: options.conversionValues !== false,
     internalSchema: Option.fromUndefinedOr(options.unstable_internalSchema),
     metaAppId: Option.fromUndefinedOr(options.metaAppId),
     oneNativeClientPerProcess: host.platform === "android",

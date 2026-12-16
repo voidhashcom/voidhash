@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cli"
@@ -26,6 +28,9 @@ type secretPrompt struct {
 // to pipe it in.
 func readSecret(ctx context.Context, app *cli.App, fromStdin bool, ask secretPrompt) (string, error) {
 	if fromStdin {
+		if app.StdinTTY {
+			return "", cli.Usagef("Pipe the %s into standard input.", ask.What).WithHint("Run it as: " + ask.PipeUsage)
+		}
 		piped, err := io.ReadAll(app.Stdin)
 		if err != nil {
 			return "", cli.Failf("Could not read the %s from standard input: %v", ask.What, err)
@@ -49,4 +54,29 @@ func readSecret(ctx context.Context, app *cli.App, fromStdin bool, ask secretPro
 		}
 		fmt.Fprintln(app.Stderr, "Paste it, then press Enter.")
 	}
+}
+
+// inputFile reads a credential or configuration without putting its contents in diagnostics.
+func inputFile(app *cli.App, file, what string) (string, error) {
+	var data []byte
+	var err error
+	if file == "-" {
+		if app.StdinTTY {
+			return "", cli.Usagef("Pipe the %s into standard input or name a file.", what)
+		}
+		data, err = io.ReadAll(app.Stdin)
+	} else {
+		if !filepath.IsAbs(file) {
+			file = filepath.Join(app.Dir, file)
+		}
+		data, err = os.ReadFile(file)
+	}
+	if err != nil {
+		return "", cli.Usagef("Could not read the %s.", what).WithHint("Check the file path and permissions.")
+	}
+	value := strings.TrimSpace(string(data))
+	if value == "" {
+		return "", cli.Usagef("The %s is empty.", what)
+	}
+	return value, nil
 }

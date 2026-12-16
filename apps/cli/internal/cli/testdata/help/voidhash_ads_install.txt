@@ -1,0 +1,20 @@
+Inspect installs and the sources credited for them.
+
+Usage:
+  voidhash ads install <command> [flags]
+
+Commands:
+  list       List installs matching the filters.
+  view       Show one installation.
+  debug      Explain which sources earned or lost credit.
+
+Flags:
+  -h, --help  Show help for this command
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Run 'voidhash ads install <command> --help' for more about a command.

@@ -41,7 +41,7 @@ serde_json = "1"
 thiserror = "2"
 # Shares the one session lookup that resolves the client's project.
 tokio = { version = "1", default-features = false, features = ["sync"] }
-uuid = { version = "1", features = ["v4"] }
+uuid = { version = "1", features = ["v4", "serde"] }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

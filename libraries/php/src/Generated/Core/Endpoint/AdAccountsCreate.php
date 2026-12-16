@@ -6,7 +6,7 @@ class AdAccountsCreate extends \Voidhash\Generated\Core\Runtime\Client\BaseEndpo
 {
     protected $projectId;
     /**
-     * Connects a Meta ad account with a system user access token. The token must grant `ads_read` and reach the account; the account's name, currency and time zone come from Meta. The token is stored encrypted and never returned, and the first sync starts right away. Connecting an account that is connected already replaces its token and resumes a stopped sync; it answers 201 with the same account. Fails with `invalid_request` (`ad_account_rejected`) when Meta rejects the token or the account, and `message` says what to change. Needs `project:ads:manage`.
+     * Connects a Meta ad account with a system user token or an Apple Ads account with an API credential. Reconnecting replaces the encrypted credential and resumes syncing. Needs `project:ads:manage`.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param \Voidhash\Generated\Core\Model\ConnectAdAccountBodyJsonEncoding $requestBody
      */

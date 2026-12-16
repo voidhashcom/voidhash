@@ -2,11 +2,14 @@ package com.margelo.nitro.voidhash
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.ViewModelStore
 import com.margelo.nitroui.runtime.NitroActivity
 import com.margelo.nitroui.runtime.NitroActivityInitializer
 import java.lang.ref.WeakReference
+import java.util.WeakHashMap
 
 /**
  * Where the NitroUI client finds the application context and the activity it presents purchases
@@ -24,6 +27,30 @@ object VoidhashNitroUIModule : NitroActivityInitializer {
     /** The activities created and not yet destroyed, the one resumed last at the end. Guarded by [lock]. */
     private val activities = ArrayList<WeakReference<Activity>>()
 
+    // Main thread only. NitroActivity starts JavaScript after its first layout, often after
+    // onResume. Read that activity's intent on subscription, and new intents as they arrive.
+    private var openLink: ((String) -> Unit)? = null
+    // The store survives activity recreation and JavaScript reload. Keep no intent or URL.
+    private val observedLaunches = WeakHashMap<ViewModelStore, Boolean>()
+
+    internal fun observeLinks(open: (String) -> Unit): () -> Unit {
+        openLink = open
+        (currentActivity as? NitroActivity)?.let(::launchLink)
+        return { if (openLink === open) openLink = null }
+    }
+
+    private fun launchLink(activity: NitroActivity) {
+        if (openLink == null || observedLaunches.put(activity.viewModelStore, true) != null) return
+        activity.intent?.let(::incomingLink)
+    }
+
+    private fun incomingLink(intent: Intent) {
+        if (openLink == null || intent.action != Intent.ACTION_VIEW ||
+            intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        ) return
+        intent.dataString?.let { openLink?.invoke(it) }
+    }
+
     @Volatile
     internal var applicationContext: Context? = null
         private set
@@ -39,6 +66,8 @@ object VoidhashNitroUIModule : NitroActivityInitializer {
     override fun onCreate(activity: NitroActivity) {
         applicationContext = activity.applicationContext
         moveToFront(activity)
+        activity.addOnNewIntentListener(::incomingLink)
+        launchLink(activity)
         activity.lifecycle.addObserver(
             LifecycleEventObserver { _, event ->
                 when (event) {

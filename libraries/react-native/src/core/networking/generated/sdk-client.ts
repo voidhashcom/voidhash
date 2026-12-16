@@ -8,6 +8,497 @@ import * as Effect from "effect/Effect";
 /**
  * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
  */
+export type SdkGetMeasurementConfigParamsXDistinctIdEncoding = "percent";
+
+/**
+ * `true` when the app sent the request from the background, otherwise `false`.
+ */
+export type SdkGetMeasurementConfigParamsXIsBackgrounded = "true" | "false";
+
+/**
+ * `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+ */
+export type SdkGetMeasurementConfigParamsXIsDebugBuild = "true" | "false";
+
+/**
+ * `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+ */
+export type SdkGetMeasurementConfigParamsXObserverMode = "true" | "false";
+
+/**
+ * `native` in an app, `browser` in a web page.
+ */
+export type SdkGetMeasurementConfigParamsXPlatformFlavor = "native" | "browser";
+
+/**
+ * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+ */
+export type SdkGetMeasurementConfigParamsXSdk =
+  | "react-native"
+  | "nitro-ui"
+  | "web"
+  | "ios"
+  | "android";
+
+export interface SdkGetMeasurementConfigParams {
+  /**
+   * The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+   */
+  readonly "x-distinct-id": string;
+  /**
+   * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+   */
+  readonly "x-distinct-id-encoding"?: SdkGetMeasurementConfigParamsXDistinctIdEncoding | undefined;
+  /**
+   * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+   */
+  readonly "x-publishable-key": string;
+  /**
+   * The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+   */
+  readonly "x-client-bundle-id": string;
+  /**
+   * The end user's most preferred locale, such as `en-US`.
+   */
+  readonly "x-client-locale"?: string | undefined;
+  /**
+   * The app's version, such as `2.4.1`.
+   */
+  readonly "x-client-version"?: string | undefined;
+  /**
+   * `true` when the app sent the request from the background, otherwise `false`.
+   */
+  readonly "x-is-backgrounded": SdkGetMeasurementConfigParamsXIsBackgrounded;
+  /**
+   * `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+   */
+  readonly "x-is-debug-build": SdkGetMeasurementConfigParamsXIsDebugBuild;
+  /**
+   * A random id, new for every request, such as a lowercase UUID.
+   */
+  readonly "x-nonce"?: string | undefined;
+  /**
+   * `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+   */
+  readonly "x-observer-mode": SdkGetMeasurementConfigParamsXObserverMode;
+  /**
+   * The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+   */
+  readonly "x-platform": string;
+  /**
+   * The device's manufacturer, such as `Apple` or `Google`.
+   */
+  readonly "x-platform-brand"?: string | undefined;
+  /**
+   * The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+   */
+  readonly "x-platform-device"?: string | undefined;
+  /**
+   * `native` in an app, `browser` in a web page.
+   */
+  readonly "x-platform-flavor": SdkGetMeasurementConfigParamsXPlatformFlavor;
+  /**
+   * The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+   */
+  readonly "x-platform-flavor-version"?: string | undefined;
+  /**
+   * The operating system's version, such as `17.4`; in a browser, its user agent.
+   */
+  readonly "x-platform-version"?: string | undefined;
+  /**
+   * The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+   */
+  readonly "x-preferred-locales"?: string | undefined;
+  /**
+   * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+   */
+  readonly "x-sdk": SdkGetMeasurementConfigParamsXSdk;
+  /**
+   * The version of the SDK making the request, such as `1.4.0`.
+   */
+  readonly "x-sdk-version": string;
+  /**
+   * The app store storefront (country) the end user buys from, when the SDK knows it.
+   */
+  readonly "x-storefront"?: string | undefined;
+}
+
+/**
+ * Sources the SDK must skip, up to five. Empty by default.
+ */
+export type AttributionDisabledSources = ReadonlyArray<
+  | "play_install_referrer"
+  | "meta_install_referrer"
+  | "apple_ads"
+  | "custom_product_page"
+  | "deferred_link"
+>;
+
+/**
+ * Value for any window, low, medium or high.
+ */
+export type ConversionValueRuleCoarseValue = "low" | "medium" | "high";
+
+/**
+ * The conversion value to report when an event matches.
+ */
+export interface ConversionValueRule {
+  /**
+   * Event name, 1 to 255 characters.
+   */
+  readonly event: string;
+  /**
+   * Value from 0 to 63 for Apple's first measurement window.
+   */
+  readonly fineValue: number;
+  /**
+   * Value for any window, low, medium or high.
+   */
+  readonly coarseValue: ConversionValueRuleCoarseValue;
+  /**
+   * Whether to end the measurement window early.
+   */
+  readonly lockWindow: boolean;
+  /**
+   * Minimum revenue in currency minor units, or null for any event amount.
+   */
+  readonly minRevenueMinor: number | null;
+  /**
+   * ISO 4217 currency of the minimum, null when no minimum is set.
+   */
+  readonly currency: string | null;
+}
+
+/**
+ * Hosts on which the app can recognize its attribution links.
+ */
+export type AttributionLinkHosts = ReadonlyArray<string>;
+
+/**
+ * The project's current SDK measurement settings.
+ */
+export interface SdkMeasurementConfig {
+  readonly disabledSources: AttributionDisabledSources;
+  /**
+   * Apple conversion value settings.
+   */
+  readonly conversionValues: {
+    /**
+     * Whether iOS should update Apple's conversion values. Off by default.
+     */
+    readonly isEnabled: boolean;
+    /**
+     * Up to 100 conversion rules. Only increases take effect.
+     */
+    readonly rules: ReadonlyArray<ConversionValueRule>;
+  };
+  readonly linkHosts: AttributionLinkHosts;
+}
+
+/**
+ * The error's machine-readable code. Branch on it, never on the message.
+ */
+export type ApiSdkValidationErrorJsonEncodingTag = "Api/SdkValidationError";
+
+export interface ApiSdkValidationErrorJsonEncoding {
+  /**
+   * The error's machine-readable code. Branch on it, never on the message.
+   */
+  readonly _tag: ApiSdkValidationErrorJsonEncodingTag;
+  /**
+   * What went wrong, written for a developer reading logs. It can change, so do not parse it.
+   */
+  readonly message: string;
+}
+
+/**
+ * The error's machine-readable code. Branch on it, never on the message.
+ */
+export type ApiAuthenticationErrorJsonEncodingTag = "Api/AuthenticationError";
+
+export interface ApiAuthenticationErrorJsonEncoding {
+  /**
+   * The error's machine-readable code. Branch on it, never on the message.
+   */
+  readonly _tag: ApiAuthenticationErrorJsonEncodingTag;
+  /**
+   * Why the credential was refused: a code such as `invalid_api_key`, `expired_api_key` or `credential_not_accepted`, or the same text as `message`.
+   */
+  readonly cause: string;
+  /**
+   * What went wrong, written for a developer reading logs. It can change, so do not parse it.
+   */
+  readonly message: string;
+}
+
+/**
+ * The error's machine-readable code. Branch on it, never on the message.
+ */
+export type ApiNotAuthenticatedErrorJsonEncodingTag = "Api/NotAuthenticatedError";
+
+export interface ApiNotAuthenticatedErrorJsonEncoding {
+  /**
+   * The error's machine-readable code. Branch on it, never on the message.
+   */
+  readonly _tag: ApiNotAuthenticatedErrorJsonEncodingTag;
+  /**
+   * What went wrong, written for a developer reading logs. It can change, so do not parse it.
+   */
+  readonly message: string;
+}
+
+export type SdkGetMeasurementConfig401 =
+  | ApiAuthenticationErrorJsonEncoding
+  | ApiNotAuthenticatedErrorJsonEncoding;
+
+/**
+ * The error's machine-readable code. Branch on it, never on the message.
+ */
+export type ApiSdkRateLimitedErrorJsonEncodingTag = "Api/SdkRateLimitedError";
+
+export interface ApiSdkRateLimitedErrorJsonEncoding {
+  /**
+   * The error's machine-readable code. Branch on it, never on the message.
+   */
+  readonly _tag: ApiSdkRateLimitedErrorJsonEncodingTag;
+  /**
+   * What went wrong, written for a developer reading logs. It can change, so do not parse it.
+   */
+  readonly message: string;
+}
+
+/**
+ * The error's machine-readable code. Branch on it, never on the message.
+ */
+export type ApiSdkServiceErrorJsonEncodingTag = "Api/SdkServiceError";
+
+export interface ApiSdkServiceErrorJsonEncoding {
+  /**
+   * The error's machine-readable code. Branch on it, never on the message.
+   */
+  readonly _tag: ApiSdkServiceErrorJsonEncodingTag;
+  /**
+   * A short reason, usually `Internal server error`; the details are logged on our side. Retry with backoff.
+   */
+  readonly cause: string;
+}
+
+/**
+ * The error's machine-readable code. Branch on it, never on the message.
+ */
+export type ApiAuthServiceErrorJsonEncodingTag = "Api/AuthServiceError";
+
+export interface ApiAuthServiceErrorJsonEncoding {
+  /**
+   * The error's machine-readable code. Branch on it, never on the message.
+   */
+  readonly _tag: ApiAuthServiceErrorJsonEncodingTag;
+  /**
+   * Why the credential could not be checked.
+   */
+  readonly cause: string;
+  /**
+   * What went wrong, written for a developer reading logs. It can change, so do not parse it.
+   */
+  readonly message: string;
+}
+
+export type SdkGetMeasurementConfig500 =
+  | ApiSdkServiceErrorJsonEncoding
+  | ApiAuthServiceErrorJsonEncoding;
+
+/**
+ * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+ */
+export type SdkGetAttributionParamsXDistinctIdEncoding = "percent";
+
+/**
+ * `true` when the app sent the request from the background, otherwise `false`.
+ */
+export type SdkGetAttributionParamsXIsBackgrounded = "true" | "false";
+
+/**
+ * `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+ */
+export type SdkGetAttributionParamsXIsDebugBuild = "true" | "false";
+
+/**
+ * `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+ */
+export type SdkGetAttributionParamsXObserverMode = "true" | "false";
+
+/**
+ * `native` in an app, `browser` in a web page.
+ */
+export type SdkGetAttributionParamsXPlatformFlavor = "native" | "browser";
+
+/**
+ * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+ */
+export type SdkGetAttributionParamsXSdk = "react-native" | "nitro-ui" | "web" | "ios" | "android";
+
+export interface SdkGetAttributionParams {
+  /**
+   * The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+   */
+  readonly "x-distinct-id": string;
+  /**
+   * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+   */
+  readonly "x-distinct-id-encoding"?: SdkGetAttributionParamsXDistinctIdEncoding | undefined;
+  /**
+   * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+   */
+  readonly "x-publishable-key": string;
+  /**
+   * The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+   */
+  readonly "x-client-bundle-id": string;
+  /**
+   * The end user's most preferred locale, such as `en-US`.
+   */
+  readonly "x-client-locale"?: string | undefined;
+  /**
+   * The app's version, such as `2.4.1`.
+   */
+  readonly "x-client-version"?: string | undefined;
+  /**
+   * `true` when the app sent the request from the background, otherwise `false`.
+   */
+  readonly "x-is-backgrounded": SdkGetAttributionParamsXIsBackgrounded;
+  /**
+   * `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+   */
+  readonly "x-is-debug-build": SdkGetAttributionParamsXIsDebugBuild;
+  /**
+   * A random id, new for every request, such as a lowercase UUID.
+   */
+  readonly "x-nonce"?: string | undefined;
+  /**
+   * `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+   */
+  readonly "x-observer-mode": SdkGetAttributionParamsXObserverMode;
+  /**
+   * The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+   */
+  readonly "x-platform": string;
+  /**
+   * The device's manufacturer, such as `Apple` or `Google`.
+   */
+  readonly "x-platform-brand"?: string | undefined;
+  /**
+   * The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+   */
+  readonly "x-platform-device"?: string | undefined;
+  /**
+   * `native` in an app, `browser` in a web page.
+   */
+  readonly "x-platform-flavor": SdkGetAttributionParamsXPlatformFlavor;
+  /**
+   * The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+   */
+  readonly "x-platform-flavor-version"?: string | undefined;
+  /**
+   * The operating system's version, such as `17.4`; in a browser, its user agent.
+   */
+  readonly "x-platform-version"?: string | undefined;
+  /**
+   * The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+   */
+  readonly "x-preferred-locales"?: string | undefined;
+  /**
+   * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+   */
+  readonly "x-sdk": SdkGetAttributionParamsXSdk;
+  /**
+   * The version of the SDK making the request, such as `1.4.0`.
+   */
+  readonly "x-sdk-version": string;
+  /**
+   * The app store storefront (country) the end user buys from, when the SDK knows it.
+   */
+  readonly "x-storefront"?: string | undefined;
+  /**
+   * The UUID of this installation.
+   */
+  readonly installId: string;
+}
+
+/**
+ * The installation's attribution status.
+ */
+export type SdkInstallAttributionStatus = "pending" | "attributed" | "organic" | "unavailable";
+
+export type SdkInstallAttributionKindEnum = "click" | "view";
+
+export interface SdkInstallAttribution {
+  /**
+   * The installation's attribution status.
+   */
+  readonly status: SdkInstallAttributionStatus;
+  /**
+   * The credited source, or null.
+   */
+  readonly source: string | null;
+  /**
+   * The credited ad network, or null.
+   */
+  readonly adNetwork: string | null;
+  /**
+   * The campaign's platform id, or null.
+   */
+  readonly campaignId: string | null;
+  /**
+   * The ad set's platform id, or null.
+   */
+  readonly adsetId: string | null;
+  /**
+   * The ad's platform id, or null.
+   */
+  readonly adId: string | null;
+  /**
+   * The synced campaign name, or null.
+   */
+  readonly campaignName: string | null;
+  /**
+   * The synced ad set name, or null.
+   */
+  readonly adsetName: string | null;
+  /**
+   * The synced ad name, or null.
+   */
+  readonly adName: string | null;
+  /**
+   * The credited touch kind, or null.
+   */
+  readonly kind: SdkInstallAttributionKindEnum | null;
+  /**
+   * The credited touch in ISO 8601 format, or null.
+   */
+  readonly touchedAt: string | null;
+  /**
+   * Whether the store reports a redownload, null while pending.
+   */
+  readonly isReinstall: boolean | null;
+  /**
+   * The destination in the app, or null.
+   */
+  readonly deepLinkPath: string | null;
+  /**
+   * The claimed link's public data, empty without a link.
+   */
+  readonly data: Record<string, unknown>;
+}
+
+export type SdkGetAttribution401 =
+  | ApiAuthenticationErrorJsonEncoding
+  | ApiNotAuthenticatedErrorJsonEncoding;
+
+export type SdkGetAttribution500 = ApiSdkServiceErrorJsonEncoding | ApiAuthServiceErrorJsonEncoding;
+
+/**
+ * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+ */
 export type SdkGetPersonParamsXDistinctIdEncoding = "percent";
 
 /**
@@ -482,58 +973,6 @@ export interface SdkPersonJsonEncoding {
   };
 }
 
-/**
- * The error's machine-readable code. Branch on it, never on the message.
- */
-export type ApiSdkValidationErrorJsonEncodingTag = "Api/SdkValidationError";
-
-export interface ApiSdkValidationErrorJsonEncoding {
-  /**
-   * The error's machine-readable code. Branch on it, never on the message.
-   */
-  readonly _tag: ApiSdkValidationErrorJsonEncodingTag;
-  /**
-   * What went wrong, written for a developer reading logs. It can change, so do not parse it.
-   */
-  readonly message: string;
-}
-
-/**
- * The error's machine-readable code. Branch on it, never on the message.
- */
-export type ApiAuthenticationErrorJsonEncodingTag = "Api/AuthenticationError";
-
-export interface ApiAuthenticationErrorJsonEncoding {
-  /**
-   * The error's machine-readable code. Branch on it, never on the message.
-   */
-  readonly _tag: ApiAuthenticationErrorJsonEncodingTag;
-  /**
-   * Why the credential was refused: a code such as `invalid_api_key`, `expired_api_key` or `credential_not_accepted`, or the same text as `message`.
-   */
-  readonly cause: string;
-  /**
-   * What went wrong, written for a developer reading logs. It can change, so do not parse it.
-   */
-  readonly message: string;
-}
-
-/**
- * The error's machine-readable code. Branch on it, never on the message.
- */
-export type ApiNotAuthenticatedErrorJsonEncodingTag = "Api/NotAuthenticatedError";
-
-export interface ApiNotAuthenticatedErrorJsonEncoding {
-  /**
-   * The error's machine-readable code. Branch on it, never on the message.
-   */
-  readonly _tag: ApiNotAuthenticatedErrorJsonEncodingTag;
-  /**
-   * What went wrong, written for a developer reading logs. It can change, so do not parse it.
-   */
-  readonly message: string;
-}
-
 export type SdkGetPerson401 =
   | ApiAuthenticationErrorJsonEncoding
   | ApiNotAuthenticatedErrorJsonEncoding;
@@ -548,58 +987,6 @@ export interface ApiSdkPersonNotFoundErrorJsonEncoding {
    * The error's machine-readable code. Branch on it, never on the message.
    */
   readonly _tag: ApiSdkPersonNotFoundErrorJsonEncodingTag;
-  /**
-   * What went wrong, written for a developer reading logs. It can change, so do not parse it.
-   */
-  readonly message: string;
-}
-
-/**
- * The error's machine-readable code. Branch on it, never on the message.
- */
-export type ApiSdkRateLimitedErrorJsonEncodingTag = "Api/SdkRateLimitedError";
-
-export interface ApiSdkRateLimitedErrorJsonEncoding {
-  /**
-   * The error's machine-readable code. Branch on it, never on the message.
-   */
-  readonly _tag: ApiSdkRateLimitedErrorJsonEncodingTag;
-  /**
-   * What went wrong, written for a developer reading logs. It can change, so do not parse it.
-   */
-  readonly message: string;
-}
-
-/**
- * The error's machine-readable code. Branch on it, never on the message.
- */
-export type ApiSdkServiceErrorJsonEncodingTag = "Api/SdkServiceError";
-
-export interface ApiSdkServiceErrorJsonEncoding {
-  /**
-   * The error's machine-readable code. Branch on it, never on the message.
-   */
-  readonly _tag: ApiSdkServiceErrorJsonEncodingTag;
-  /**
-   * A short reason, usually `Internal server error`; the details are logged on our side. Retry with backoff.
-   */
-  readonly cause: string;
-}
-
-/**
- * The error's machine-readable code. Branch on it, never on the message.
- */
-export type ApiAuthServiceErrorJsonEncodingTag = "Api/AuthServiceError";
-
-export interface ApiAuthServiceErrorJsonEncoding {
-  /**
-   * The error's machine-readable code. Branch on it, never on the message.
-   */
-  readonly _tag: ApiAuthServiceErrorJsonEncodingTag;
-  /**
-   * Why the credential could not be checked.
-   */
-  readonly cause: string;
   /**
    * What went wrong, written for a developer reading logs. It can change, so do not parse it.
    */
@@ -1613,11 +2000,32 @@ export interface SdkEvaluateFeatureFlagsParams {
   readonly "x-storefront"?: string | undefined;
 }
 
+/**
+ * The installation's attribution status.
+ */
+export type SdkAttributionInputStatus = "pending" | "attributed" | "organic" | "unavailable";
+
+/**
+ * The device's attribution for targeting until the person's stored traits are available.
+ */
+export interface SdkAttributionInput {
+  /**
+   * The installation's attribution status.
+   */
+  readonly status: SdkAttributionInputStatus;
+  readonly source?: string | null | null | undefined;
+  readonly adNetwork?: string | null | null | undefined;
+  readonly campaignId?: string | null | null | undefined;
+  readonly adsetId?: string | null | null | undefined;
+  readonly adId?: string | null | null | undefined;
+}
+
 export interface EvaluateFeatureFlagsBodyJsonEncoding {
   /**
    * The keys of the flags to evaluate; absent or empty evaluates every flag of the project. Unknown keys are left out of the answer.
    */
   readonly flagKeys?: ReadonlyArray<string> | null | undefined;
+  readonly attribution?: SdkAttributionInput | null | undefined;
 }
 
 export interface SdkFeatureFlagResultJsonEncoding {
@@ -2184,6 +2592,7 @@ export interface SdkResolvePaywallBodyJsonEncoding {
    * Whether the SDK reports an A/B test exposure itself, by sending the answer's `showing.exposureToken` as the `exposureToken` property of the first event of each presentation of the answer (`$paywall_viewed`, `$paywall_load_failed` or `$paywall_load_cancelled`) and of `$paywall_handed_off` when it hands the answer to the app's own interface. When true no exposure is recorded on resolving, so a person is counted once a flow is presented or handed to the app, not when it is prefetched; when absent or false it is recorded on resolving and no token is answered.
    */
   readonly reportsExposure?: boolean | null | undefined;
+  readonly attribution?: SdkAttributionInput | null | undefined;
 }
 
 export type SdkResolvedPaywallJsonEncodingLocationInterfaceRevisionEnum =
@@ -2660,6 +3069,10 @@ export interface RegisterDeviceBodyJsonEncoding {
    */
   readonly environment?: RegisterDeviceBodyJsonEncodingEnvironmentEnum | null | undefined;
   /**
+   * Installation UUID when ad attribution consent is granted. Unknown installs are ignored.
+   */
+  readonly installId?: string | null | undefined;
+  /**
    * The device-token id an earlier install of the app registered, which is removed now that it is replaced.
    */
   readonly previousPushDeviceTokenId?: string | null | undefined;
@@ -2847,6 +3260,10 @@ export interface SdkRefreshDeviceParams {
 
 export interface RefreshDeviceBodyJsonEncoding {
   /**
+   * Installation UUID when ad attribution consent is granted. Unknown installs are ignored.
+   */
+  readonly installId?: string | null | undefined;
+  /**
    * The device-token id registration returned; it must belong to the calling person.
    */
   readonly pushDeviceTokenId: string;
@@ -2996,6 +3413,306 @@ export type SdkUnregisterDevice500 =
   | ApiPushDeviceServiceErrorJsonEncoding
   | ApiAuthServiceErrorJsonEncoding;
 
+/**
+ * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+ */
+export type SdkLinksResolveParamsXDistinctIdEncoding = "percent";
+
+/**
+ * `true` when the app sent the request from the background, otherwise `false`.
+ */
+export type SdkLinksResolveParamsXIsBackgrounded = "true" | "false";
+
+/**
+ * `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+ */
+export type SdkLinksResolveParamsXIsDebugBuild = "true" | "false";
+
+/**
+ * `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+ */
+export type SdkLinksResolveParamsXObserverMode = "true" | "false";
+
+/**
+ * `native` in an app, `browser` in a web page.
+ */
+export type SdkLinksResolveParamsXPlatformFlavor = "native" | "browser";
+
+/**
+ * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+ */
+export type SdkLinksResolveParamsXSdk = "react-native" | "nitro-ui" | "web" | "ios" | "android";
+
+export interface SdkLinksResolveParams {
+  /**
+   * The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+   */
+  readonly "x-distinct-id": string;
+  /**
+   * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+   */
+  readonly "x-distinct-id-encoding"?: SdkLinksResolveParamsXDistinctIdEncoding | undefined;
+  /**
+   * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+   */
+  readonly "x-publishable-key": string;
+  /**
+   * The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+   */
+  readonly "x-client-bundle-id": string;
+  /**
+   * The end user's most preferred locale, such as `en-US`.
+   */
+  readonly "x-client-locale"?: string | undefined;
+  /**
+   * The app's version, such as `2.4.1`.
+   */
+  readonly "x-client-version"?: string | undefined;
+  /**
+   * `true` when the app sent the request from the background, otherwise `false`.
+   */
+  readonly "x-is-backgrounded": SdkLinksResolveParamsXIsBackgrounded;
+  /**
+   * `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+   */
+  readonly "x-is-debug-build": SdkLinksResolveParamsXIsDebugBuild;
+  /**
+   * A random id, new for every request, such as a lowercase UUID.
+   */
+  readonly "x-nonce"?: string | undefined;
+  /**
+   * `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+   */
+  readonly "x-observer-mode": SdkLinksResolveParamsXObserverMode;
+  /**
+   * The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+   */
+  readonly "x-platform": string;
+  /**
+   * The device's manufacturer, such as `Apple` or `Google`.
+   */
+  readonly "x-platform-brand"?: string | undefined;
+  /**
+   * The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+   */
+  readonly "x-platform-device"?: string | undefined;
+  /**
+   * `native` in an app, `browser` in a web page.
+   */
+  readonly "x-platform-flavor": SdkLinksResolveParamsXPlatformFlavor;
+  /**
+   * The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+   */
+  readonly "x-platform-flavor-version"?: string | undefined;
+  /**
+   * The operating system's version, such as `17.4`; in a browser, its user agent.
+   */
+  readonly "x-platform-version"?: string | undefined;
+  /**
+   * The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+   */
+  readonly "x-preferred-locales"?: string | undefined;
+  /**
+   * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+   */
+  readonly "x-sdk": SdkLinksResolveParamsXSdk;
+  /**
+   * The version of the SDK making the request, such as `1.4.0`.
+   */
+  readonly "x-sdk-version": string;
+  /**
+   * The app store storefront (country) the end user buys from, when the SDK knows it.
+   */
+  readonly "x-storefront"?: string | undefined;
+  /**
+   * Only granted allows campaign data and deferred link claims.
+   */
+  readonly "x-ad-attribution-consent"?: string | undefined;
+}
+
+export interface SdkLinksResolveRequest {
+  /**
+   * The UUID of this installation.
+   */
+  readonly installId: string;
+  /**
+   * The short link, limited to its origin, path and campaign fields.
+   */
+  readonly url: string;
+}
+
+export interface SdkLinkResult {
+  /**
+   * The active link or null when unavailable.
+   */
+  readonly link: {
+    /**
+     * The attribution link id.
+     */
+    readonly id: string;
+    /**
+     * Path to open in the app, or null for its first screen.
+     */
+    readonly deepLinkPath: string | null;
+    /**
+     * Public data configured on the link.
+     */
+    readonly data: Record<string, unknown>;
+    /**
+     * Campaign parameters and click ids, empty without ad attribution consent.
+     */
+    readonly campaign: Record<string, unknown>;
+    /**
+     * The ad network, or null if unknown or consent is absent.
+     */
+    readonly adNetwork: string | null;
+    /**
+     * ISO 8601 click time, or null without consent.
+     */
+    readonly clickedAt: string | null;
+  } | null;
+}
+
+export type SdkLinksResolve401 =
+  | ApiAuthenticationErrorJsonEncoding
+  | ApiNotAuthenticatedErrorJsonEncoding;
+
+export type SdkLinksResolve500 = ApiSdkServiceErrorJsonEncoding | ApiAuthServiceErrorJsonEncoding;
+
+/**
+ * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+ */
+export type SdkLinksClaimParamsXDistinctIdEncoding = "percent";
+
+/**
+ * `true` when the app sent the request from the background, otherwise `false`.
+ */
+export type SdkLinksClaimParamsXIsBackgrounded = "true" | "false";
+
+/**
+ * `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+ */
+export type SdkLinksClaimParamsXIsDebugBuild = "true" | "false";
+
+/**
+ * `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+ */
+export type SdkLinksClaimParamsXObserverMode = "true" | "false";
+
+/**
+ * `native` in an app, `browser` in a web page.
+ */
+export type SdkLinksClaimParamsXPlatformFlavor = "native" | "browser";
+
+/**
+ * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+ */
+export type SdkLinksClaimParamsXSdk = "react-native" | "nitro-ui" | "web" | "ios" | "android";
+
+export interface SdkLinksClaimParams {
+  /**
+   * The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+   */
+  readonly "x-distinct-id": string;
+  /**
+   * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+   */
+  readonly "x-distinct-id-encoding"?: SdkLinksClaimParamsXDistinctIdEncoding | undefined;
+  /**
+   * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+   */
+  readonly "x-publishable-key": string;
+  /**
+   * The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+   */
+  readonly "x-client-bundle-id": string;
+  /**
+   * The end user's most preferred locale, such as `en-US`.
+   */
+  readonly "x-client-locale"?: string | undefined;
+  /**
+   * The app's version, such as `2.4.1`.
+   */
+  readonly "x-client-version"?: string | undefined;
+  /**
+   * `true` when the app sent the request from the background, otherwise `false`.
+   */
+  readonly "x-is-backgrounded": SdkLinksClaimParamsXIsBackgrounded;
+  /**
+   * `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+   */
+  readonly "x-is-debug-build": SdkLinksClaimParamsXIsDebugBuild;
+  /**
+   * A random id, new for every request, such as a lowercase UUID.
+   */
+  readonly "x-nonce"?: string | undefined;
+  /**
+   * `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+   */
+  readonly "x-observer-mode": SdkLinksClaimParamsXObserverMode;
+  /**
+   * The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+   */
+  readonly "x-platform": string;
+  /**
+   * The device's manufacturer, such as `Apple` or `Google`.
+   */
+  readonly "x-platform-brand"?: string | undefined;
+  /**
+   * The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+   */
+  readonly "x-platform-device"?: string | undefined;
+  /**
+   * `native` in an app, `browser` in a web page.
+   */
+  readonly "x-platform-flavor": SdkLinksClaimParamsXPlatformFlavor;
+  /**
+   * The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+   */
+  readonly "x-platform-flavor-version"?: string | undefined;
+  /**
+   * The operating system's version, such as `17.4`; in a browser, its user agent.
+   */
+  readonly "x-platform-version"?: string | undefined;
+  /**
+   * The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+   */
+  readonly "x-preferred-locales"?: string | undefined;
+  /**
+   * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+   */
+  readonly "x-sdk": SdkLinksClaimParamsXSdk;
+  /**
+   * The version of the SDK making the request, such as `1.4.0`.
+   */
+  readonly "x-sdk-version": string;
+  /**
+   * The app store storefront (country) the end user buys from, when the SDK knows it.
+   */
+  readonly "x-storefront"?: string | undefined;
+  /**
+   * Only granted allows campaign data and deferred link claims.
+   */
+  readonly "x-ad-attribution-consent"?: string | undefined;
+}
+
+export interface SdkLinksClaimRequest {
+  /**
+   * The UUID of this installation.
+   */
+  readonly installId: string;
+  /**
+   * The opaque token from vh_click or the open page.
+   */
+  readonly token: string;
+}
+
+export type SdkLinksClaim401 =
+  | ApiAuthenticationErrorJsonEncoding
+  | ApiNotAuthenticatedErrorJsonEncoding;
+
+export type SdkLinksClaim500 = ApiSdkServiceErrorJsonEncoding | ApiAuthServiceErrorJsonEncoding;
+
 export const make = (
   httpClient: HttpClient.HttpClient,
   options: {
@@ -3059,6 +3776,69 @@ export const make = (
   };
   return {
     httpClient,
+    sdkGetMeasurementConfig: (options) =>
+      HttpClientRequest.get(`/api/v1/sdk/measurement-config`).pipe(
+        HttpClientRequest.setHeaders({
+          "x-distinct-id": options?.["x-distinct-id"] ?? undefined,
+          "x-distinct-id-encoding": options?.["x-distinct-id-encoding"] ?? undefined,
+          "x-publishable-key": options?.["x-publishable-key"] ?? undefined,
+          "x-client-bundle-id": options?.["x-client-bundle-id"] ?? undefined,
+          "x-client-locale": options?.["x-client-locale"] ?? undefined,
+          "x-client-version": options?.["x-client-version"] ?? undefined,
+          "x-is-backgrounded": options?.["x-is-backgrounded"] ?? undefined,
+          "x-is-debug-build": options?.["x-is-debug-build"] ?? undefined,
+          "x-nonce": options?.["x-nonce"] ?? undefined,
+          "x-observer-mode": options?.["x-observer-mode"] ?? undefined,
+          "x-platform": options?.["x-platform"] ?? undefined,
+          "x-platform-brand": options?.["x-platform-brand"] ?? undefined,
+          "x-platform-device": options?.["x-platform-device"] ?? undefined,
+          "x-platform-flavor": options?.["x-platform-flavor"] ?? undefined,
+          "x-platform-flavor-version": options?.["x-platform-flavor-version"] ?? undefined,
+          "x-platform-version": options?.["x-platform-version"] ?? undefined,
+          "x-preferred-locales": options?.["x-preferred-locales"] ?? undefined,
+          "x-sdk": options?.["x-sdk"] ?? undefined,
+          "x-sdk-version": options?.["x-sdk-version"] ?? undefined,
+          "x-storefront": options?.["x-storefront"] ?? undefined,
+        }),
+        onRequest(["2xx"], {
+          "400": "ApiSdkValidationErrorJsonEncoding",
+          "401": "SdkGetMeasurementConfig401",
+          "429": "ApiSdkRateLimitedErrorJsonEncoding",
+          "500": "SdkGetMeasurementConfig500",
+        }),
+      ),
+    sdkGetAttribution: (options) =>
+      HttpClientRequest.get(`/api/v1/sdk/attribution`).pipe(
+        HttpClientRequest.setUrlParams({ installId: options?.["installId"] as any }),
+        HttpClientRequest.setHeaders({
+          "x-distinct-id": options?.["x-distinct-id"] ?? undefined,
+          "x-distinct-id-encoding": options?.["x-distinct-id-encoding"] ?? undefined,
+          "x-publishable-key": options?.["x-publishable-key"] ?? undefined,
+          "x-client-bundle-id": options?.["x-client-bundle-id"] ?? undefined,
+          "x-client-locale": options?.["x-client-locale"] ?? undefined,
+          "x-client-version": options?.["x-client-version"] ?? undefined,
+          "x-is-backgrounded": options?.["x-is-backgrounded"] ?? undefined,
+          "x-is-debug-build": options?.["x-is-debug-build"] ?? undefined,
+          "x-nonce": options?.["x-nonce"] ?? undefined,
+          "x-observer-mode": options?.["x-observer-mode"] ?? undefined,
+          "x-platform": options?.["x-platform"] ?? undefined,
+          "x-platform-brand": options?.["x-platform-brand"] ?? undefined,
+          "x-platform-device": options?.["x-platform-device"] ?? undefined,
+          "x-platform-flavor": options?.["x-platform-flavor"] ?? undefined,
+          "x-platform-flavor-version": options?.["x-platform-flavor-version"] ?? undefined,
+          "x-platform-version": options?.["x-platform-version"] ?? undefined,
+          "x-preferred-locales": options?.["x-preferred-locales"] ?? undefined,
+          "x-sdk": options?.["x-sdk"] ?? undefined,
+          "x-sdk-version": options?.["x-sdk-version"] ?? undefined,
+          "x-storefront": options?.["x-storefront"] ?? undefined,
+        }),
+        onRequest(["2xx"], {
+          "400": "ApiSdkValidationErrorJsonEncoding",
+          "401": "SdkGetAttribution401",
+          "429": "ApiSdkRateLimitedErrorJsonEncoding",
+          "500": "SdkGetAttribution500",
+        }),
+      ),
     sdkGetPerson: (options) =>
       HttpClientRequest.get(`/api/v1/sdk/person`).pipe(
         HttpClientRequest.setHeaders({
@@ -3523,11 +4303,109 @@ export const make = (
           "500": "SdkUnregisterDevice500",
         }),
       ),
+    sdkLinksResolve: (options) =>
+      HttpClientRequest.post(`/api/v1/sdk/links/resolve`).pipe(
+        HttpClientRequest.setHeaders({
+          "x-distinct-id": options.params?.["x-distinct-id"] ?? undefined,
+          "x-distinct-id-encoding": options.params?.["x-distinct-id-encoding"] ?? undefined,
+          "x-publishable-key": options.params?.["x-publishable-key"] ?? undefined,
+          "x-client-bundle-id": options.params?.["x-client-bundle-id"] ?? undefined,
+          "x-client-locale": options.params?.["x-client-locale"] ?? undefined,
+          "x-client-version": options.params?.["x-client-version"] ?? undefined,
+          "x-is-backgrounded": options.params?.["x-is-backgrounded"] ?? undefined,
+          "x-is-debug-build": options.params?.["x-is-debug-build"] ?? undefined,
+          "x-nonce": options.params?.["x-nonce"] ?? undefined,
+          "x-observer-mode": options.params?.["x-observer-mode"] ?? undefined,
+          "x-platform": options.params?.["x-platform"] ?? undefined,
+          "x-platform-brand": options.params?.["x-platform-brand"] ?? undefined,
+          "x-platform-device": options.params?.["x-platform-device"] ?? undefined,
+          "x-platform-flavor": options.params?.["x-platform-flavor"] ?? undefined,
+          "x-platform-flavor-version": options.params?.["x-platform-flavor-version"] ?? undefined,
+          "x-platform-version": options.params?.["x-platform-version"] ?? undefined,
+          "x-preferred-locales": options.params?.["x-preferred-locales"] ?? undefined,
+          "x-sdk": options.params?.["x-sdk"] ?? undefined,
+          "x-sdk-version": options.params?.["x-sdk-version"] ?? undefined,
+          "x-storefront": options.params?.["x-storefront"] ?? undefined,
+          "x-ad-attribution-consent": options.params?.["x-ad-attribution-consent"] ?? undefined,
+        }),
+        HttpClientRequest.bodyJsonUnsafe(options.payload),
+        onRequest(["2xx"], {
+          "400": "ApiSdkValidationErrorJsonEncoding",
+          "401": "SdkLinksResolve401",
+          "429": "ApiSdkRateLimitedErrorJsonEncoding",
+          "500": "SdkLinksResolve500",
+        }),
+      ),
+    sdkLinksClaim: (options) =>
+      HttpClientRequest.post(`/api/v1/sdk/links/claim`).pipe(
+        HttpClientRequest.setHeaders({
+          "x-distinct-id": options.params?.["x-distinct-id"] ?? undefined,
+          "x-distinct-id-encoding": options.params?.["x-distinct-id-encoding"] ?? undefined,
+          "x-publishable-key": options.params?.["x-publishable-key"] ?? undefined,
+          "x-client-bundle-id": options.params?.["x-client-bundle-id"] ?? undefined,
+          "x-client-locale": options.params?.["x-client-locale"] ?? undefined,
+          "x-client-version": options.params?.["x-client-version"] ?? undefined,
+          "x-is-backgrounded": options.params?.["x-is-backgrounded"] ?? undefined,
+          "x-is-debug-build": options.params?.["x-is-debug-build"] ?? undefined,
+          "x-nonce": options.params?.["x-nonce"] ?? undefined,
+          "x-observer-mode": options.params?.["x-observer-mode"] ?? undefined,
+          "x-platform": options.params?.["x-platform"] ?? undefined,
+          "x-platform-brand": options.params?.["x-platform-brand"] ?? undefined,
+          "x-platform-device": options.params?.["x-platform-device"] ?? undefined,
+          "x-platform-flavor": options.params?.["x-platform-flavor"] ?? undefined,
+          "x-platform-flavor-version": options.params?.["x-platform-flavor-version"] ?? undefined,
+          "x-platform-version": options.params?.["x-platform-version"] ?? undefined,
+          "x-preferred-locales": options.params?.["x-preferred-locales"] ?? undefined,
+          "x-sdk": options.params?.["x-sdk"] ?? undefined,
+          "x-sdk-version": options.params?.["x-sdk-version"] ?? undefined,
+          "x-storefront": options.params?.["x-storefront"] ?? undefined,
+          "x-ad-attribution-consent": options.params?.["x-ad-attribution-consent"] ?? undefined,
+        }),
+        HttpClientRequest.bodyJsonUnsafe(options.payload),
+        onRequest(["2xx"], {
+          "400": "ApiSdkValidationErrorJsonEncoding",
+          "401": "SdkLinksClaim401",
+          "429": "ApiSdkRateLimitedErrorJsonEncoding",
+          "500": "SdkLinksClaim500",
+        }),
+      ),
   };
 };
 
 export interface VoidhashSdkClient {
   readonly httpClient: HttpClient.HttpClient;
+  /**
+   * Reads the SDK's measurement configuration before asking install sources.
+   */
+  readonly sdkGetMeasurementConfig: (
+    options: SdkGetMeasurementConfigParams,
+  ) => Effect.Effect<
+    SdkMeasurementConfig,
+    | HttpClientError.HttpClientError
+    | VoidhashSdkClientError<"ApiSdkValidationErrorJsonEncoding", ApiSdkValidationErrorJsonEncoding>
+    | VoidhashSdkClientError<"SdkGetMeasurementConfig401", SdkGetMeasurementConfig401>
+    | VoidhashSdkClientError<
+        "ApiSdkRateLimitedErrorJsonEncoding",
+        ApiSdkRateLimitedErrorJsonEncoding
+      >
+    | VoidhashSdkClientError<"SdkGetMeasurementConfig500", SdkGetMeasurementConfig500>
+  >;
+  /**
+   * Reads the caller's installation. An unknown install or one belonging to anyone else is pending.
+   */
+  readonly sdkGetAttribution: (
+    options: SdkGetAttributionParams,
+  ) => Effect.Effect<
+    SdkInstallAttribution,
+    | HttpClientError.HttpClientError
+    | VoidhashSdkClientError<"ApiSdkValidationErrorJsonEncoding", ApiSdkValidationErrorJsonEncoding>
+    | VoidhashSdkClientError<"SdkGetAttribution401", SdkGetAttribution401>
+    | VoidhashSdkClientError<
+        "ApiSdkRateLimitedErrorJsonEncoding",
+        ApiSdkRateLimitedErrorJsonEncoding
+      >
+    | VoidhashSdkClientError<"SdkGetAttribution500", SdkGetAttribution500>
+  >;
   /**
    * Reads the person `x-distinct-id` names, with the perks they can use and their subscriptions and purchases. Fails with `Api/SdkPersonNotFoundError` when no person has the distinct id. The SDKs call the client API for you; prefer them.
    */
@@ -3819,6 +4697,40 @@ export interface VoidhashSdkClient {
         ApiSdkRateLimitedErrorJsonEncoding
       >
     | VoidhashSdkClientError<"SdkUnregisterDevice500", SdkUnregisterDevice500>
+  >;
+  /**
+   * Resolves a short link opened directly by the app.
+   */
+  readonly sdkLinksResolve: (options: {
+    readonly params: SdkLinksResolveParams;
+    readonly payload: SdkLinksResolveRequest;
+  }) => Effect.Effect<
+    SdkLinkResult,
+    | HttpClientError.HttpClientError
+    | VoidhashSdkClientError<"ApiSdkValidationErrorJsonEncoding", ApiSdkValidationErrorJsonEncoding>
+    | VoidhashSdkClientError<"SdkLinksResolve401", SdkLinksResolve401>
+    | VoidhashSdkClientError<
+        "ApiSdkRateLimitedErrorJsonEncoding",
+        ApiSdkRateLimitedErrorJsonEncoding
+      >
+    | VoidhashSdkClientError<"SdkLinksResolve500", SdkLinksResolve500>
+  >;
+  /**
+   * Claims a deferred link once with attribution consent. Only this installation can repeat the claim.
+   */
+  readonly sdkLinksClaim: (options: {
+    readonly params: SdkLinksClaimParams;
+    readonly payload: SdkLinksClaimRequest;
+  }) => Effect.Effect<
+    SdkLinkResult,
+    | HttpClientError.HttpClientError
+    | VoidhashSdkClientError<"ApiSdkValidationErrorJsonEncoding", ApiSdkValidationErrorJsonEncoding>
+    | VoidhashSdkClientError<"SdkLinksClaim401", SdkLinksClaim401>
+    | VoidhashSdkClientError<
+        "ApiSdkRateLimitedErrorJsonEncoding",
+        ApiSdkRateLimitedErrorJsonEncoding
+      >
+    | VoidhashSdkClientError<"SdkLinksClaim500", SdkLinksClaim500>
   >;
 }
 

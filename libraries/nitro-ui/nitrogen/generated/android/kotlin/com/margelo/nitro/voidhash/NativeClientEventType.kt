@@ -16,14 +16,16 @@ import com.facebook.proguard.annotations.DoNotStrip
 @DoNotStrip
 @Keep
 enum class NativeClientEventType(@DoNotStrip @Keep val value: Int) {
-  PERSON(0),
-  IDENTITY(1),
-  FLAGS(2),
-  SCHEMA(3),
-  CONSENT(4),
-  DIAGNOSTIC(5),
-  TRANSACTION(6),
-  PURCHASEINTENT(7);
+  ATTRIBUTION(0),
+  DEEPLINK(1),
+  PERSON(2),
+  IDENTITY(3),
+  FLAGS(4),
+  SCHEMA(5),
+  CONSENT(6),
+  DIAGNOSTIC(7),
+  TRANSACTION(8),
+  PURCHASEINTENT(9);
 
   /**
    * Get the String value this NativeClientEventType represents.
@@ -31,6 +33,8 @@ enum class NativeClientEventType(@DoNotStrip @Keep val value: Int) {
   val stringValue: String
     get() =
       when (this) {
+        ATTRIBUTION -> "attribution"
+        DEEPLINK -> "deepLink"
         PERSON -> "person"
         IDENTITY -> "identity"
         FLAGS -> "flags"
@@ -50,6 +54,8 @@ enum class NativeClientEventType(@DoNotStrip @Keep val value: Int) {
      */
     fun fromString(value: String): NativeClientEventType? =
       when (value) {
+        "attribution" -> ATTRIBUTION
+        "deepLink" -> DEEPLINK
         "person" -> PERSON
         "identity" -> IDENTITY
         "flags" -> FLAGS

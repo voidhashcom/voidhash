@@ -11,18 +11,23 @@ import com.android.billingclient.api.Purchase
 import com.voidhash.sdk.analytics.AdAttributionConsentStore
 import com.voidhash.sdk.analytics.AnalyticsClient
 import com.voidhash.sdk.analytics.AnalyticsConsentStore
-import com.voidhash.sdk.analytics.AnalyticsEvent
 import com.voidhash.sdk.analytics.AnalyticsSessionManager
 import com.voidhash.sdk.analytics.AutomaticEvents
-import com.voidhash.sdk.analytics.InstallAttribution
-import com.voidhash.sdk.analytics.InstallAttributionOutcome
+import com.voidhash.sdk.analytics.InstallAttribution as InstallStore
+import com.voidhash.sdk.analytics.MeasurementConfig
+import com.voidhash.sdk.analytics.MeasurementDelivery
+import com.voidhash.sdk.analytics.APP_INSTALL
+import com.voidhash.sdk.analytics.APP_INSTALL_UPDATE
+import com.voidhash.sdk.analytics.stringSet
+import com.voidhash.sdk.analytics.DEFERRED_LINK
+import com.voidhash.sdk.analytics.LinkTracker
+import com.voidhash.sdk.analytics.PushDevices
 import com.voidhash.sdk.analytics.PUSH_SEND_ID_DATA_KEY
 import com.voidhash.sdk.analytics.PUSH_SEND_ID_PROPERTY
 import com.voidhash.sdk.analytics.ProcessCrash
 import com.voidhash.sdk.analytics.ScreenSources
 import com.voidhash.sdk.analytics.ScreenTracker
 import com.voidhash.sdk.analytics.ScreenView
-import com.voidhash.sdk.analytics.touchEventProperties
 import com.voidhash.sdk.api.DevelopmentPurchaseRequest
 import com.voidhash.sdk.api.FeatureFlag
 import com.voidhash.sdk.api.PaywallAnswer
@@ -45,6 +50,7 @@ import com.voidhash.sdk.billing.VoidhashTransactionUpdate
 import com.voidhash.sdk.billing.mapBillingPurchaseToTransaction
 import com.voidhash.sdk.analytics.FlushStatus
 import com.voidhash.sdk.analytics.GROUP_IDENTIFY_EVENT
+import com.voidhash.sdk.cache.CacheHit
 import com.voidhash.sdk.cache.CacheManager
 import com.voidhash.sdk.cache.fnv1aHex
 import com.voidhash.sdk.diagnostics.DiagnosticEmitter
@@ -64,6 +70,9 @@ import com.voidhash.sdk.network.classifyFailure
 import com.voidhash.sdk.network.isAliasAlreadyIdentified
 import com.voidhash.sdk.network.isPersonNotFound
 import com.voidhash.sdk.api.TransactionSyncVerdict
+import com.voidhash.sdk.storage.sanitizeJsonObject
+import com.voidhash.sdk.transactions.AD_AGREEMENTS
+import com.voidhash.sdk.transactions.PERSONALIZATION_TRAIT
 import com.voidhash.sdk.transactions.AD_DATA_SHARING_TRAIT
 import com.voidhash.sdk.transactions.PersonWrite
 import com.voidhash.sdk.transactions.PersonWriteKind
@@ -96,6 +105,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -120,6 +130,8 @@ import java.util.concurrent.atomic.AtomicReference
 
 /** How many transaction updates wait for a slow collector before the oldest is dropped. */
 private const val TRANSACTION_UPDATE_BUFFER = 64
+private const val EVENT_DEFAULTS = "voidhash:analytics:event-defaults"
+private val NO_CONSENT = InstallAttribution("unavailable", reason = "consent")
 
 /** 2 days — the shared person-cache lifetime across the Voidhash SDKs. */
 private const val PERSON_CACHE_TTL_MS = 1000L * 60 * 60 * 24 * 2
@@ -471,6 +483,7 @@ class VoidhashClient internal constructor(
     private val consentStore: AnalyticsConsentStore = AnalyticsConsentStore(cacheManager, AnalyticsConsent.GRANTED),
     private val adAttributionConsentStore: AdAttributionConsentStore =
         AdAttributionConsentStore(cacheManager, configured = null, consentStore),
+    private val tcf: TcfConsent? = null,
     private val billing: BillingEnginePort,
     private val scope: CoroutineScope,
     private val activitySink: (Activity?) -> Unit,
@@ -515,7 +528,8 @@ class VoidhashClient internal constructor(
     /** What a wrapping host, such as the React Native module, adds; see [HostSettings]. */
     private val host: HostSettings = HostSettings(),
     /** Reads the store referrers once per install; `null` on a client that does not run. */
-    private val installAttribution: InstallAttribution? = null,
+    private val installAttribution: InstallStore? = null,
+    private val persistMeasurement: suspend () -> Unit = {},
     /**
      * Set on the inert client of a process started before the device was first unlocked: takes
      * what cannot be done before the SDK's storage is available.
@@ -693,6 +707,8 @@ class VoidhashClient internal constructor(
      * again once consent is granted. One that found no answer stays, and the next launch asks again.
      */
     private var installAttributionJob: Job? = null
+    private var attributionRefreshJob: Job? = null
+    private var revocationJob: Job? = null
 
     /** Whether `ANALYTICS_CONSENT_DENIED` was reported since consent was last granted. */
     private val consentDeniedReported = AtomicBoolean(false)
@@ -775,16 +791,79 @@ class VoidhashClient internal constructor(
     /** Whether paywalls are resolved at all: only a configured renderer can present them. */
     private val flowsEnabled: Boolean get() = flowCoordinator != null
 
+    /** When Voidhash last changed the ad credited to this install; `0` when it has not since the launch. */
+    @Volatile
+    private var targetingChangedAt = 0L
+
+    private val attributionState = MutableStateFlow(
+        InstallAttribution(if (installAttribution?.enabled == true) "pending" else "unavailable"),
+    )
+    private val measurementConfig = MeasurementConfig(cacheManager, apiClient, identityStore::getDistinctId, scope)
+    private val pushDevices by lazy {
+        // Registration can beat initialize and the background restore check.
+        val store = installAttribution
+        store?.prepare()
+        PushDevices(cacheManager, apiClient, identityStore::getDistinctId, scope, sdkClock, persistMeasurement) {
+            if (store?.enabled == true && adAttributionConsentStore.isGranted && !closed.get()) {
+                store.installId().takeIf { adAttributionConsentStore.isGranted && !closed.get() }
+            } else null
+        }
+    }
+    private val linkTracker = LinkTracker(
+        cacheManager, apiClient, identityStore::getDistinctId, installAttribution, measurementConfig,
+        analyticsClient, sdkClock, scope,
+        canAttribute = { !closed.get() && adAttributionConsentStore.isGranted },
+        canCapture = { !closed.get() && consentStore.isGranted },
+    )
+
+    private val storedDefaults = AtomicReference<Map<String, Any?>?>(null)
+    private var eventDefaults: Map<String, Any?>
+        get() {
+            storedDefaults.get()?.let { return it }
+            val saved = cacheManager.getObject(EVENT_DEFAULTS)?.value?.fields().orEmpty()
+            storedDefaults.compareAndSet(null, saved)
+            return storedDefaults.get().orEmpty()
+        }
+        set(value) { storedDefaults.set(value) }
+
+    private val tcfReady = tcf?.takeIf { enabled }?.let { CompletableDeferred<Unit>() }
+    private var appSetAttribution = false
+
     init {
+        if (enabled && tcf != null) {
+            scope.launch {
+                cacheManager.awaitWarm()
+                tcf.observe { answer, initial ->
+                    if (closed.get()) return@observe
+                    if (initial) {
+                        applyTcf(answer, initial = true)
+                        tcfReady?.complete(Unit)
+                    } else {
+                        identityMutex.withLock { applyTcf(answer) }
+                    }
+                }
+            }.invokeOnCompletion { tcfReady?.complete(Unit) }
+        }
         // Captures made while the cache loads wait in memory. Once it has loaded they go to the
         // queue, and so to disk, whether or not the host has initialized the client yet.
         if (enabled) {
+            analyticsClient.eventProperties = { if (cacheManager.isWarm) eventDefaults else emptyMap() }
             scope.launch {
                 runQuietly("load the stored state") {
                     cacheManager.awaitWarm()
+                    tcfReady?.await()
                     // Whatever the consent, or a later launch could not tell a fresh install any more.
                     installAttribution?.prepare()
-                    synchronized(pendingAnalyticsLock) { stopInstallAttributionWithoutConsent() }
+                    synchronized(pendingAnalyticsLock) {
+                        stopInstallAttributionWithoutConsent()
+                        if (!consentStore.isGranted) {
+                            discardEventDefaults()
+                            if (adAttributionConsentStore.isGranted) {
+                                installAttribution?.discardAnalytics()
+                                linkTracker.discardAnalytics()
+                            }
+                        }
+                    }
                     // The stored consent is known from here on. Without it, the session an earlier
                     // launch stored is dropped, and so are the captures held in the meantime.
                     if (!consentStore.isGranted) sessionManager.discard()
@@ -937,7 +1016,15 @@ class VoidhashClient internal constructor(
         // Whoever the person was, they are not the one this identity knows.
         personState.value = cacheManager.getObject(personCacheKey(distinctId))
             ?.let { decodeCachedPerson(distinctId, it.value)?.value }
+        synchronized(pendingAnalyticsLock) {
+            val store = installAttribution
+            if (store != null && adAttributionConsentStore.isGranted) {
+                if (store.discardOtherAnswer(distinctId)) attributionState.value = InstallAttribution("unavailable")
+                if (attributionRefreshJob != null) refreshAttribution(store)
+            }
+        }
         announce(ClientEvent.Identity(distinctId, previousDistinctId, identityGeneration))
+        pushDevices.reconcile()
     }
 
     /** Announces the person cached for [distinctId], when it is the identity in effect. */
@@ -1086,6 +1173,7 @@ class VoidhashClient internal constructor(
             // before the warm-up has adopted what an earlier release stored would mint a new
             // anonymous id and re-fire `$app_installed`.
             cacheManager.awaitWarm()
+            tcfReady?.await()
             // Shut down or replaced while its storage loaded: the identity and the release event
             // are for the next client to store, which may have read that storage already.
             if (closed.get()) return
@@ -1259,7 +1347,7 @@ class VoidhashClient internal constructor(
             val revision = knownRevision(location)
             val cacheKey = paywallCacheKey(distinctId, location, flowEngine(), revision)
             if (staleOnly) {
-                if (cacheManager.get(cacheKey)?.isStale == false) continue
+                if (!needsRefresh(cacheManager.get(cacheKey))) continue
                 if (gate?.isBlocked(apiClient.circuitKey) == true) return
             }
             val refreshed = refreshPaywallShared(cacheKey, distinctId, location, revision) != null
@@ -2471,6 +2559,7 @@ class VoidhashClient internal constructor(
         val requested = profile.traits
         awaitHeldCalls()
         awaitWarmWhileLive()
+        settleManualPreferences(requested)
         val distinctId = identityStore.getDistinctId()
         val revoked = queueingAdDataSharingRevocation(requested, distinctId)
         if (revoked.isEmpty() && requested.isNotEmpty() && email == null && name == null) {
@@ -2489,7 +2578,9 @@ class VoidhashClient internal constructor(
             }
             return PersonWriteResult(status, cachedPerson(distinctId))
         }
-        if (traits[AD_DATA_SHARING_TRAIT] == true) personWrites.cancelAdDataSharingRevocation(distinctId)
+        for (trait in AD_AGREEMENTS) {
+            if (traits[trait] == true) personWrites.cancelAdDataSharingRevocation(distinctId, trait)
+        }
         val write = PersonWrite(kind = PersonWriteKind.TRAITS, distinctId = distinctId, traits = traits, email = email, name = name)
 
         // Sent now, these traits could reach the backend before the identify that creates the
@@ -2572,20 +2663,30 @@ class VoidhashClient internal constructor(
         if (!enabled) return
         if (closed.get()) throw clientShutDown()
         val profile = ProfileAttributes(validatedTraits(attributes), email, name)
-        val email = profile.email
-        val name = profile.name
-        val requested = profile.traits
         awaitHeldCalls()
         awaitWarmWhileLive()
-        val distinctId = identityStore.getDistinctId()
+        settleManualPreferences(profile.traits)
+        enqueuePersonAttributes(profile.traits, identityStore.getDistinctId(), profile.email, profile.name)
+    }
+
+    private suspend fun enqueuePersonAttributes(
+        requested: Map<String, Any?>,
+        distinctId: String,
+        email: String? = null,
+        name: String? = null,
+    ) {
         val revoked = queueingAdDataSharingRevocation(requested, distinctId)
         if (revoked.isEmpty() && requested.isNotEmpty() && email == null && name == null) return
         val traits = consentedTraits(revoked)
         if (traits.isEmpty() && email == null && name == null) return
-        if (traits[AD_DATA_SHARING_TRAIT] == true) personWrites.cancelAdDataSharingRevocation(distinctId)
+        for (trait in AD_AGREEMENTS) {
+            if (traits[trait] == true) personWrites.cancelAdDataSharingRevocation(distinctId, trait)
+        }
         val write = PersonWrite(kind = PersonWriteKind.TRAITS, distinctId = distinctId, traits = traits, email = email, name = name)
         withContext(NonCancellable) { personWrites.enqueue(write) }
-        scope.launch { runQuietly("drain the person writes") { drainOutbox() } }
+        // Joins a drain in flight for the same reason as a revocation does: no timer runs while
+        // the app is backgrounded, so a write that drain missed would wait for the next foreground.
+        scope.launch { runQuietly("drain the person writes") { drainOutbox(joinRunning = true) } }
     }
 
     /**
@@ -2609,6 +2710,10 @@ class VoidhashClient internal constructor(
     suspend fun setAdDataSharing(granted: Boolean): PersonWriteResult =
         setPersonAttributesWithStatus(mapOf(AD_DATA_SHARING_TRAIT to granted))
 
+    /** Records `$ad_personalization` with the same consent and retry rules as [setAdDataSharing]. */
+    suspend fun setAdPersonalization(granted: Boolean): PersonWriteResult =
+        setPersonAttributesWithStatus(mapOf(PERSONALIZATION_TRAIT to granted))
+
     /**
      * Person attributes as the API takes them: the attributes `email` and `name` with a string
      * value are the person's profile fields, sent as the request's own `email` and `name`, and the
@@ -2628,10 +2733,8 @@ class VoidhashClient internal constructor(
      * ad data sharing. Every other trait is written whatever the consent.
      */
     private fun consentedTraits(traits: Map<String, Any?>): Map<String, Any?> =
-        if (AD_DATA_SHARING_TRAIT in traits && traits[AD_DATA_SHARING_TRAIT] != false && !consentStore.isGranted) {
-            traits - AD_DATA_SHARING_TRAIT
-        } else {
-            traits
+        if (consentStore.isGranted) traits else traits.filterNot { (name, value) ->
+            name in AD_AGREEMENTS && value != false
         }
 
     /**
@@ -2642,12 +2745,15 @@ class VoidhashClient internal constructor(
         traits: Map<String, Any?>,
         distinctId: String,
     ): Map<String, Any?> {
-        if (traits[AD_DATA_SHARING_TRAIT] != false) return traits
-        withContext(NonCancellable) { personWrites.enqueueAdDataSharingRevocation(distinctId) }
+        val revoked = AD_AGREEMENTS.filter { traits[it] == false }
+        if (revoked.isEmpty()) return traits
+        withContext(NonCancellable) {
+            for (trait in revoked) personWrites.enqueueAdDataSharingRevocation(distinctId, trait)
+        }
         // Joins a drain in flight, which took its snapshot before this: with the app backgrounded,
         // no timer would come back for it.
         scope.launch { runQuietly("drain the person writes") { drainOutbox(joinRunning = true) } }
-        return traits - AD_DATA_SHARING_TRAIT
+        return traits - revoked
     }
 
     /** [attributes] as traits: flat values only (`INVALID_ARGUMENT` otherwise), non-finite numbers as `null`. */
@@ -2741,6 +2847,7 @@ class VoidhashClient internal constructor(
             if (consentStore.isImplied) applyAnalyticsConsent(AnalyticsConsent.PENDING, implied = false)
             enableAnalyticsCapture()
             identityEpoch.incrementAndGet()
+            discardEventDefaults()
             identityStore.forgetDistinctId()
             invalidateIdentityState(previousDistinctId)
             reloadFlagState()
@@ -2749,6 +2856,7 @@ class VoidhashClient internal constructor(
             if (consentStore.isGranted) sessionManager.rotate() else sessionManager.discard()
             val distinctId = identityStore.getDistinctId()
             adoptIdentity(previousDistinctId, distinctId)
+            if (tcf != null) applyTcf(tcf.current(), reset = true)
             distinctId
         }
     }
@@ -2892,7 +3000,7 @@ class VoidhashClient internal constructor(
         val state = readThrough(
             key = cacheKey,
             cached = cachedFlags,
-            isStale = cached?.isStale != false,
+            isStale = needsRefresh(cached),
             isExpired = cached?.isExpired == true,
             coldWaitMs = featureFlagOptions.maxWaitMs.coerceAtLeast(0L),
         ) { refreshFlags(distinctId, keys) }
@@ -2938,13 +3046,14 @@ class VoidhashClient internal constructor(
      */
     private suspend fun refreshFlags(distinctId: String, keys: List<String>): List<FeatureFlag> {
         val epoch = identityEpoch.get()
+        val creditedAt = targetingChangedAt
         val flags = apiClient.evaluateFlags(distinctId, keys)
         identityMutex.withLock {
             if (!isCurrentIdentity(distinctId, epoch)) return@withLock
             cacheManager.set(
                 flagsCacheKey(distinctId, keys),
                 encodeFlags(flags),
-                staleTimeMs = FLAGS_CACHE_STALE_TIME_MS,
+                staleTimeMs = staleTime(FLAGS_CACHE_STALE_TIME_MS, creditedAt),
             )
             publishFlags(keys, flags)
             announce(ClientEvent.Flags(FlagsState(distinctId, identityGeneration, keys.ifEmpty { null }, flags, false)))
@@ -3029,6 +3138,9 @@ class VoidhashClient internal constructor(
         capturedAt: Long,
         reportDenied: Boolean = false,
     ): Boolean {
+        when (name.trim()) {
+            APP_INSTALL, APP_INSTALL_UPDATE -> return false
+        }
         if (!enabled) {
             if (untilUnlock != null) {
                 val copied = properties.toMap()
@@ -3492,15 +3604,28 @@ class VoidhashClient internal constructor(
             if (consent != AnalyticsConsent.GRANTED && previous == AnalyticsConsent.GRANTED) {
                 discardHeldCaptures()
                 analyticsCaptureReady = false
+                discardEventDefaults()
                 analyticsClient.discardQueued()
                 sessionManager.discard()
-                stopInstallAttributionWithoutConsent()
+                if (adAttributionConsentStore.isGranted) {
+                    installAttribution?.discardAnalytics()
+                    linkTracker.discardAnalytics()
+                } else stopInstallAttributionWithoutConsent()
             }
             previous
         }
         if (previous != consent) announce(ClientEvent.Consent(consent))
         if (consent == AnalyticsConsent.GRANTED) {
             consentDeniedReported.set(false)
+            if (previous != AnalyticsConsent.GRANTED && tcf != null) {
+                scope.launch {
+                    tcfReady?.await()
+                    identityMutex.withLock {
+                        // The app may grant analytics before the preference listener runs.
+                        if (!closed.get() && consentStore.isGranted) applyTcf(tcf.current())
+                    }
+                }
+            }
             // A crash from the time without consent stays unreported, as anything else skipped
             // meanwhile does.
             if (previous != AnalyticsConsent.GRANTED && automaticLifecycleEvents) {
@@ -3522,14 +3647,14 @@ class VoidhashClient internal constructor(
      * Granting it attributes the install on this launch, however late: after an [identify], and
      * after launches on which the consent was pending or denied. An install is read once. Taking
      * the consent back cancels a read or a send in progress and deletes what was read and not sent
-     * yet, so nothing more is read, stored or sent. It does not delete a touch Voidhash already
-     * has from the person; erasing the person does.
+     * yet. An install Voidhash accepted gets one update to revoke its identifiers and stop
+     * pending conversions. A later grant cancels an unsent revocation and sends a full update.
      *
      * The consent applies at once, is stored on the device and wins over
      * [VoidhashOptions.adAttributionConsent] on every later launch. [reset] and [signOut] keep it.
      * It is independent of [setAnalyticsConsent] from the first call on: with analytics denied, a
-     * granted install is still read, and only its touch is sent. It has no effect while
-     * [VoidhashOptions.installAttribution] is off, apart from being stored.
+     * grant still permits campaign touches, the install and its updates. With
+     * [VoidhashOptions.installAttribution] off, this choice still governs campaigns on opened links.
      *
      * A client replaced by a later `configure` hands the call to the client that replaced it.
      */
@@ -3551,88 +3676,374 @@ class VoidhashClient internal constructor(
             return
         }
         replacementClient()?.let { return it.setAdAttributionConsent(consent) }
-        if (closed.get()) return
+        if (closed.get()) {
+            // A refusal made after the shutdown still has to hold on the next launch.
+            if (enabled && consent != AdAttributionConsent.GRANTED) adAttributionConsentStore.set(consent)
+            return
+        }
         if (!enabled) {
             adAttributionConsentStore.set(consent)
             return
         }
         synchronized(pendingAnalyticsLock) {
-            adAttributionConsentStore.set(consent)
-            stopInstallAttributionWithoutConsent()
+            appSetAttribution = true
+            settleAdAttributionConsent(consent)
         }
+    }
+
+    private fun settleAdAttributionConsent(consent: AdAttributionConsent) {
+        adAttributionConsentStore.set(consent)
+        stopInstallAttributionWithoutConsent()
         startInstallAttribution()
     }
 
+    private suspend fun settleManualPreferences(traits: Map<String, Any?>) {
+        if (tcf == null || AD_AGREEMENTS.none { traits[it] is Boolean }) return
+        identityMutex.withLock {
+            val previous = cacheManager.getObject(TcfAnswer.CACHE_KEY)?.value ?: return
+            val settled = AD_AGREEMENTS.filter { traits[it] is Boolean && previous.has(it) }
+            if (settled.isEmpty()) return
+            for (trait in settled) previous.remove(trait)
+            cacheManager.set(TcfAnswer.CACHE_KEY, previous)
+        }
+    }
+
+    // Keep the CMP answer independent of app overrides. A trait key marks a choice
+    // still waiting for analytics consent or the first answer after a reset.
+    private suspend fun applyTcf(answer: TcfAnswer?, initial: Boolean = false, reset: Boolean = false) {
+        if (closed.get()) return
+        val previous = cacheManager.getObject(TcfAnswer.CACHE_KEY)?.value
+        if (answer == null) {
+            if (reset && previous != null) {
+                for (trait in AD_AGREEMENTS) previous.put(trait, true)
+                cacheManager.set(TcfAnswer.CACHE_KEY, previous)
+            }
+            return
+        }
+        val sharingChanged = previous?.opt("sharing") != answer.sharing
+        val personalizationChanged = previous?.opt("personalization") != answer.personalization
+        if (sharingChanged) synchronized(pendingAnalyticsLock) {
+            if (!closed.get() && (!initial || !appSetAttribution)) {
+                settleAdAttributionConsent(
+                    if (answer.sharing) AdAttributionConsent.GRANTED else AdAttributionConsent.DENIED,
+                )
+            }
+        }
+        val applied = JSONObject().put("sharing", answer.sharing).put("personalization", answer.personalization)
+        val traits = mutableMapOf<String, Boolean>()
+        fun choice(trait: String, changed: Boolean, granted: Boolean) {
+            if (!reset && !changed && previous?.has(trait) != true) return
+            if (granted && !consentStore.isGranted) applied.put(trait, true)
+            else traits[trait] = granted
+        }
+        choice(AD_DATA_SHARING_TRAIT, sharingChanged, answer.sharing)
+        choice(PERSONALIZATION_TRAIT, personalizationChanged, answer.personalization)
+        if (traits.isNotEmpty()) enqueuePersonAttributes(traits, identityStore.getDistinctId())
+        if (!closed.get() && (sharingChanged || personalizationChanged || reset || traits.isNotEmpty())) {
+            cacheManager.set(TcfAnswer.CACHE_KEY, applied)
+        }
+    }
+
+    /** The parts of an install's credit that flag and paywall rules can match. */
+    private fun InstallAttribution.targets() = listOf(status, adNetwork, campaignId, adsetId, adId, source)
+
     /**
-     * Starts this launch's read of the store referrers on the client's scope, which never holds up
-     * the caller and ends with the client. It waits for [initialize] and for ad attribution consent,
-     * and, like the launch's refresh, for an activity: a process started in the background has no
-     * user waiting on it.
+     * Whether a cached flag evaluation or paywall answer has to be asked for again: it is missing
+     * or stale, or it predates the credited ad, which its rules may match.
      */
-    private fun startInstallAttribution() {
-        val attribution = installAttribution?.takeIf { it.enabled } ?: return
+    private fun needsRefresh(hit: CacheHit<*>?): Boolean =
+        hit == null || hit.isStale || hit.createdAt <= targetingChangedAt
+
+    /** How long an answer stays fresh: not at all when the ad credited at [creditedAt] changed while it was asked for. */
+    private fun staleTime(staleTimeMs: Long, creditedAt: Long): Long =
+        if (creditedAt != targetingChangedAt) 1L else staleTimeMs
+
+    internal fun targetingAttribution(id: String): JSONObject? {
+        val result = attributionState.value
+        if (!adAttributionConsentStore.isGranted || id != identityStore.getDistinctId() ||
+            result.status !in setOf("attributed", "organic")) return null
+        fun String?.bounded(max: Int) = this?.takeIf { it.isNotBlank() && it.length <= max }
+        return JSONObject().put("status", result.status).put("adNetwork", result.adNetwork.bounded(32))
+            .put("campaignId", result.campaignId.bounded(64)).put("adsetId", result.adsetId.bounded(64))
+            .put("adId", result.adId.bounded(64)).put("source", result.source.bounded(64))
+    }
+
+    /** Current install credit and later changes, including names resolved by Voidhash. */
+    val attributionUpdates: Flow<InstallAttribution>
+        get() = takenOverBy?.attributionUpdates ?: attributionState.asStateFlow()
+
+    /** Waits at most [timeoutMs] for local credit. A timeout returns pending and leaves the read running. */
+    suspend fun getAttribution(timeoutMs: Long = 3_000): InstallAttribution {
+        takenOverBy?.let { return it.getAttribution(timeoutMs) }
+        if (cacheManager.isWarm && !adAttributionConsentStore.isGranted) return NO_CONSENT
+        if (!enabled || installAttribution?.enabled != true) return InstallAttribution("unavailable")
+        if (attributionState.value.status != "pending") return attributionState.value
+        return withTimeoutOrNull(timeoutMs.coerceAtLeast(0)) {
+            attributionState.first { it.status != "pending" }
+        } ?: attributionState.value
+    }
+
+    /** Android has no App Tracking Transparency prompt. */
+    fun getTrackingAuthorizationStatus(): String = "not_applicable"
+
+    /** Opened links, including a deferred route. The first collector receives links opened before it subscribed. */
+    val deepLinks: Flow<DeepLink> get() = takenOverBy?.deepLinks ?: linkTracker.links
+
+    /** Routes [url] without changing the app's intent. Resolves configured short links in the background. */
+    suspend fun handleDeepLink(url: String): DeepLink {
+        takenOverBy?.let { return it.handleDeepLink(url) }
+        if (!enabled || closed.get()) return DeepLink(url, "")
+        tcfReady?.await()
+        return withContext(Dispatchers.Default) { linkTracker.open(url) }
+    }
+
+    internal fun openedLink(url: String) {
+        if (enabled && !closed.get()) scope.launch { handleDeepLink(url) }
+    }
+
+    /** Queues the Android FCM or Expo token and keeps it registered for the current identity. */
+    suspend fun registerPushToken(token: String, provider: String = "fcm") {
+        takenOverBy?.let { return it.registerPushToken(token, provider) }
+        if (!enabled) return
+        if (token.isBlank() || provider !in setOf("fcm", "expo")) {
+            throw VoidhashException("INVALID_ARGUMENT", "Expected a non-empty fcm or expo token")
+        }
+        awaitWarmWhileLive()
+        pushDevices.set(token, provider)
+        persistMeasurement()
+    }
+
+    /** Stops push delivery for this registration, retrying after an outage or restart. */
+    suspend fun unregisterPushToken() {
+        takenOverBy?.let { return it.unregisterPushToken() }
+        if (!enabled) return
+        awaitWarmWhileLive()
+        pushDevices.set(null, null)
+        persistMeasurement()
+    }
+
+    /**
+     * Records what one ad impression earned, with analytics consent. Revenue without a network, a
+     * known currency, an amount or a known precision is ignored and reported as
+     * `ANALYTICS_EVENT_INVALID`.
+     */
+    fun trackAdRevenue(revenue: AdRevenue) {
+        takenOverBy?.let { return it.trackAdRevenue(revenue) }
+        if (!enabled || !consentStore.isGranted) return
+        val currency = revenue.currency.uppercase(Locale.ROOT)
+        if (revenue.adNetwork.isBlank() || revenue.revenueMicros < 0 ||
+            runCatching { java.util.Currency.getInstance(currency) }.isFailure ||
+            revenue.precision !in setOf("exact", "estimated", "publisher_defined", "unknown")) {
+            // Called from an ad SDK's callback, where a throw would take the app down.
+            diagnostics.emit(
+                VoidhashDiagnosticKind.EVICTION,
+                code = "ANALYTICS_EVENT_INVALID",
+                operation = "analytics.adRevenue",
+                message = "Ignored ad revenue without a network, an ISO 4217 currency, an amount or a known precision",
+            )
+            return
+        }
+        capture("\$ad_revenue", mapOf(
+            "\$ad_network" to revenue.adNetwork, "\$ad_mediation" to revenue.mediation,
+            "\$ad_unit_id" to revenue.adUnitId, "\$ad_placement" to revenue.placement,
+            "\$ad_format" to revenue.format, "\$ad_impression_id" to revenue.impressionId,
+            "\$ad_revenue_micros" to revenue.revenueMicros, "\$currency" to currency,
+            "\$ad_revenue_precision" to revenue.precision,
+        ).filterValues { it != null })
+    }
+
+    /** Merges defaults for future analytics events. Event values win. Names starting with $ are ignored. */
+    suspend fun setEventProperties(properties: Map<String, Any?>) {
+        takenOverBy?.let { return it.setEventProperties(properties) }
+        if (!enabled) return
+        awaitWarmWhileLive()
         synchronized(pendingAnalyticsLock) {
-            if (!initialized || closed.get() || !adAttributionConsentStore.isGranted || installAttributionJob != null) return
+            if (!consentStore.isGranted) return
+            val values = sanitizeJsonObject(eventDefaults + properties.filterKeys { !it.startsWith('$') })
+            eventDefaults = values.fields()
+            cacheManager.set(EVENT_DEFAULTS, values)
+        }
+        persistMeasurement()
+    }
+
+    /** Removes one default event property. */
+    suspend fun unsetEventProperty(name: String) {
+        takenOverBy?.let { return it.unsetEventProperty(name) }
+        if (!enabled) return
+        awaitWarmWhileLive()
+        synchronized(pendingAnalyticsLock) {
+            if (!consentStore.isGranted) return
+            eventDefaults = eventDefaults - name
+            cacheManager.set(EVENT_DEFAULTS, sanitizeJsonObject(eventDefaults))
+        }
+        persistMeasurement()
+    }
+
+    /** Removes all defaults, as reset and analytics withdrawal do. */
+    suspend fun clearEventProperties() {
+        takenOverBy?.let { return it.clearEventProperties() }
+        if (!enabled) return
+        awaitWarmWhileLive()
+        discardEventDefaults()
+        persistMeasurement()
+    }
+
+    private fun discardEventDefaults() = synchronized(pendingAnalyticsLock) {
+        eventDefaults = emptyMap()
+        cacheManager.delete(EVENT_DEFAULTS)
+    }
+
+    private fun startInstallAttribution() {
+        val attribution = installAttribution ?: return
+        synchronized(pendingAnalyticsLock) {
+            if (closed.get()) return
+            if (!adAttributionConsentStore.isGranted) {
+                if (initialized && revocationJob == null) stopInstallAttributionWithoutConsent()
+                return
+            }
+            if (installAttributionJob != null) return
+            revocationJob?.cancel()
+            revocationJob = null
+            attribution.cancelRevocation()
+            if (!initialized) return
+            if (!attribution.enabled) {
+                scope.launch { linkTracker.resumeTouches() }
+                return
+            }
+            if (attributionState.value == NO_CONSENT) attributionState.value = InstallAttribution("pending")
             installAttributionJob = scope.launch {
                 foreground.first { it }
                 try {
                     attributeInstall(attribution)
                 } catch (error: CancellationException) {
                     throw error
-                } catch (error: Throwable) {
-                    // Whatever went wrong used up this launch's attempt: the app must be able to tell.
-                    attribution.reportDeferred("Reading the store referrers failed: ${error.javaClass.simpleName}")
+                } catch (error: Exception) {
+                    attribution.reportDeferred("Install measurement failed: ${error.javaClass.simpleName}")
                 }
             }
         }
     }
 
-    /**
-     * Cancels this launch's read and deletes a touch not delivered yet, unless installs may be
-     * attributed. Hold [pendingAnalyticsLock], which a touch is stored under.
-     */
     private fun stopInstallAttributionWithoutConsent() {
         if (adAttributionConsentStore.isGranted) return
         installAttributionJob?.cancel()
         installAttributionJob = null
-        installAttribution?.discardTouch()
-    }
-
-    /**
-     * Reads the store referrers and sends the touch they carry for the current identity, an
-     * anonymous one included, whose person a later [identify] merges. The touch is stored as soon
-     * as it is read and the install is settled once Voidhash has it, so an outage or a killed
-     * process delays it to a later attempt or launch.
-     */
-    private suspend fun attributeInstall(attribution: InstallAttribution) {
-        val touch = attribution.undeliveredTouch() ?: readInstallTouch(attribution) ?: return
-        var attempts = 0
-        while (!analyticsClient.sendTouch(touch)) {
-            attempts += 1
-            sdkClock.sleep(backoffDelayMs(attempts))
-            foreground.first { it }
+        attributionRefreshJob?.cancel()
+        attributionRefreshJob = null
+        attributionState.value = NO_CONSENT
+        if (cacheManager.isWarm) pushDevices.forgetInstall()
+        linkTracker.withdraw()
+        val store = installAttribution ?: return
+        store.discardTouch()
+        if (!initialized || closed.get() || revocationJob != null) return
+        revocationJob = scope.launch {
+            store.prepare()
+            if (store.stageRevocation(analyticsClient)) sendInstallEvents(store, revoking = true)
         }
-        currentCoroutineContext().ensureActive()
-        attribution.markDone()
     }
 
-    /** The touch of an install not read yet, stored for delivery; `null` when there is none to send. */
-    private suspend fun readInstallTouch(attribution: InstallAttribution): AnalyticsEvent? {
-        if (!attribution.beginAttempt()) return null
-        val outcome = attribution.read()
-        // A blocking read cannot see its cancellation; one withdrawn meanwhile and granted again
-        // has a successor recording this touch.
-        currentCoroutineContext().ensureActive()
-        return when (outcome) {
-            InstallAttributionOutcome.TryLater -> null
-            InstallAttributionOutcome.NoTouch -> {
-                attribution.markDone()
-                null
+    private suspend fun attributeInstall(store: InstallStore) {
+        store.prepare()
+        val state = store.readState()
+        if (state == null) {
+            store.reportDeferred("The SDK's storage could not be read to tell a fresh install")
+            return
+        }
+        val context = currentCoroutineContext()
+        fun publishStoredResult() = synchronized(pendingAnalyticsLock) {
+            context.ensureActive()
+            if (adAttributionConsentStore.isGranted) {
+                store.readState()?.optJSONObject("result")?.let { attributionState.value = it.attributionResult() }
             }
-            // Under the lock the consent is withdrawn under, which deletes what is stored here.
-            is InstallAttributionOutcome.Touch -> synchronized(pendingAnalyticsLock) {
-                if (closed.get() || !adAttributionConsentStore.isGranted) return null
-                analyticsClient.touchEvent(touchEventProperties(outcome.values))?.also(attribution::storeTouch)
+        }
+        if (!state.has("install")) publishStoredResult()
+        linkTracker.resumeTouches()
+        val fresh = store.needsSources()
+        if (!fresh && !state.has("result")) synchronized(pendingAnalyticsLock) {
+            context.ensureActive()
+            attributionState.value = InstallAttribution("unavailable")
+        }
+        val disabled = measurementConfig.load().stringSet("disabledSources")
+        context.ensureActive()
+        val answers = if (fresh) store.sources(disabled) ?: return else null
+        val deferred = if (answers != null && DEFERRED_LINK !in disabled) {
+            linkTracker.claim(answers, store.installId())
+        } else null
+        val facts = store.deviceFacts(platform ?: return, disabled)
+        context.ensureActive()
+        if (!fresh) {
+            store.refreshPending(disabled, facts)
+            publishStoredResult()
+            sendInstallEvents(store)
+        }
+        store.stage(platform, host.sdkVersion, facts, answers, analyticsClient, deferred)
+        publishStoredResult()
+        store.readState()?.optJSONObject("deferred")?.let { linkTracker.deferred(it) }
+        sendInstallEvents(store)
+        synchronized(pendingAnalyticsLock) {
+            context.ensureActive()
+            refreshAttribution(store)
+        }
+    }
+
+    /** Once delivery finishes, identity changes only repeat the lookup, never the source reads. */
+    private fun refreshAttribution(store: InstallStore) {
+        attributionRefreshJob?.cancel()
+        attributionRefreshJob = scope.launch {
+            foreground.first { it }
+            val id = try {
+                store.installId()
+            } catch (_: java.io.IOException) {
+                store.reportDeferred("The install id could not be read")
+                return@launch
+            }
+            for (attempt in 0..3) {
+                ensureActive()
+                val person = identityStore.getDistinctId()
+                val answer = try {
+                    apiClient.attribution(person, id)
+                } catch (_: VoidhashException) {
+                    null
+                }
+                if (answer != null && answer.optString("status") != "pending") {
+                    val result = answer.attributionResult()
+                    val retargets = synchronized(pendingAnalyticsLock) {
+                        ensureActive()
+                        if (!adAttributionConsentStore.isGranted || person != identityStore.getDistinctId()) return@launch
+                        // What Voidhash already targeted this person by. Credit found only on this
+                        // device counts when it is organic: the ids of an ad may still be corrected.
+                        val known = attributionState.value
+                            .takeIf { it.status == "organic" || store.isServerAnswerFor(person) }
+                        store.storeServerAnswer(answer, person)
+                        attributionState.value = result
+                        pushDevices.installConfirmed()
+                        (known?.targets() != result.targets()).also { if (it) targetingChangedAt = clock() }
+                    }
+                    if (retargets) runQuietly("refresh what the credited ad targets") { preload(person, staleOnly = true) }
+                    return@launch
+                }
+                if (attempt < 3) {
+                    sdkClock.sleep(backoffDelayMs(attempt + 1))
+                    foreground.first { it }
+                }
+            }
+        }
+    }
+
+    private suspend fun sendInstallEvents(store: InstallStore, revoking: Boolean = false) {
+        var attempts = 0
+        while (true) {
+            val event = store.undelivered(revoking) ?: return
+            if (!revoking) store.markSending(event)
+            store.awaitStored()
+            val outcome = analyticsClient.sendTouch(event, revoking)
+            if (outcome != MeasurementDelivery.RETRY) {
+                currentCoroutineContext().ensureActive()
+                store.settle(event, revoking)
+                attempts = 0
+            } else {
+                sdkClock.sleep(backoffDelayMs(++attempts))
+                foreground.first { it }
             }
         }
     }
@@ -3945,6 +4356,7 @@ class VoidhashClient internal constructor(
      */
     private suspend fun awaitWarmWhileLive() {
         cacheManager.awaitWarm()
+        tcfReady?.await()
         if (closed.get()) throw clientShutDown()
     }
 
@@ -4057,7 +4469,7 @@ class VoidhashClient internal constructor(
         val state = readThrough(
             key = cacheKey,
             cached = cached?.second,
-            isStale = cached?.first?.isStale != false,
+            isStale = needsRefresh(cached?.first),
             isExpired = cached?.first?.isExpired == true,
         ) { refreshPaywall(distinctId, location, interfaceRevision) }
             .value
@@ -4122,7 +4534,7 @@ class VoidhashClient internal constructor(
             // Its own flight: one joining a refresh of the decoded answer would get another type.
             key = "$cacheKey#json",
             cached = cached?.second,
-            isStale = cached?.first?.isStale != false,
+            isStale = needsRefresh(cached?.first),
             isExpired = cached?.first?.isExpired == true,
         ) { PaywallJson(fetchPaywall(distinctId, location, revision)) }
         surfaceAuthenticationFailure(answeredWithNothing = read.value.value == null)
@@ -4177,6 +4589,7 @@ class VoidhashClient internal constructor(
         val epoch = identityEpoch.get()
         val engine = flowEngine()
         val failureKey = paywallCacheKey(distinctId, location, engine, revision)
+        val creditedAt = targetingChangedAt
         val raw = try {
             apiClient.resolvePaywallRaw(distinctId, location, engine, revision, reportsExposure = true)
         } catch (error: CancellationException) {
@@ -4194,7 +4607,10 @@ class VoidhashClient internal constructor(
                     paywallCacheKey(distinctId, location, engine, revision),
                     raw,
                     ttlMs = PAYWALL_CACHE_TTL_MS,
-                    staleTimeMs = if (raw == null) EMPTY_PAYWALL_CACHE_STALE_TIME_MS else PAYWALL_CACHE_STALE_TIME_MS,
+                    staleTimeMs = staleTime(
+                        if (raw == null) EMPTY_PAYWALL_CACHE_STALE_TIME_MS else PAYWALL_CACHE_STALE_TIME_MS,
+                        creditedAt,
+                    ),
                 )
             }
         }

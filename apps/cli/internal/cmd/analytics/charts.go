@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"math"
 	"net/http"
 	"slices"
 	"strings"
@@ -34,6 +35,7 @@ type chart struct {
 	Section        string            `json:"section"`
 	Title          string            `json:"title"`
 	Labels         map[string]string `json:"labels"`
+	Headline       string            `json:"headline"`
 	IsCurrentState bool              `json:"isCurrentState"`
 }
 
@@ -49,7 +51,7 @@ var catalog = sync.OnceValue(func() cli.List[chart] {
 	return list
 })
 
-var sections = []string{"overview", "revenue", "subscribers", "trials", "churn", "audience", "paywalls", "acquisition", "web", "app", "locations", "push", "health"}
+var sections = []string{"overview", "revenue", "ad-revenue", "subscribers", "trials", "churn", "audience", "paywalls", "acquisition", "web", "app", "locations", "push", "health"}
 
 // newCharts creates `voidhash analytics charts [--section]`.
 func newCharts(app *cli.App) *cobra.Command {
@@ -92,9 +94,9 @@ func newChart(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "chart",
 		Short: "Run one of the built-in charts.",
-		Long: `Run one of the built-in charts Studio shows: retention, paywalls, web traffic, installs, countries and more. 'voidhash analytics charts' lists them.
+		Long: `Run a built-in Studio chart. Use 'voidhash analytics charts' to list chart IDs.
 
-A time series reads as one number per line: the total of counts and money, the latest value of rates and stocks. Tables show their first 25 rows. --json has the whole result.`,
+Each series shows one number. Counts and earnings show totals. Rates, averages and metrics like MRR show the latest value. Tables show the first 25 rows. Use --json for the full result.`,
 		Example: `voidhash analytics chart mrr_trend --last 90d --by week
 voidhash analytics chart revenue_by_placement
 voidhash analytics chart top_pages --timezone Europe/Prague --json`,
@@ -202,6 +204,10 @@ func formatChartNumber(value *float64, unit, currency string) string {
 	case "money":
 		if currency == "" {
 			currency = "USD"
+		}
+		// An impression can earn less than a cent.
+		if math.Abs(number) < 10 && number != math.Trunc(number) {
+			return reports.FormatNumber(number/math.Pow10(cli.CurrencyDecimals(currency)), 6) + " " + currency
 		}
 		return reports.FormatMoney(number, currency)
 	case "rate":
@@ -325,7 +331,7 @@ func resultLines(of chart, raw json.RawMessage, currency string) []string {
 	var lines []string
 	switch result.Shape {
 	case "series":
-		adds := result.Unit == "count" || result.Unit == "money"
+		adds := of.Headline != "latest" && (result.Unit == "count" || result.Unit == "money")
 		for _, item := range result.Series {
 			var shown *float64
 			total := 0.0
@@ -337,7 +343,10 @@ func resultLines(of chart, raw json.RawMessage, currency string) []string {
 			}
 			suffix := ", latest"
 			if adds {
-				shown, suffix = &total, " in total"
+				suffix = " in total"
+				if shown != nil {
+					shown = &total
+				}
 			}
 			lines = append(lines, name(item.Key, item.Label)+": "+formatChartNumber(shown, result.Unit, currency)+suffix)
 		}
@@ -347,7 +356,11 @@ func resultLines(of chart, raw json.RawMessage, currency string) []string {
 		_ = json.Unmarshal(result.Rows, &rows)
 		_ = json.Unmarshal(result.Columns, &columns)
 		for _, row := range rows[:min(textRows, len(rows))] {
-			cells := []string{name(row.Key, row.Label)}
+			title := name(row.Key, nil)
+			if row.Label != nil && *row.Label != "" {
+				title = *row.Label
+			}
+			cells := []string{title}
 			for _, field := range reports.OrderedFields(row.Text) {
 				var text string
 				_ = json.Unmarshal(field.Value, &text)

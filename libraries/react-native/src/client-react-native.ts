@@ -1,4 +1,4 @@
-import { Platform } from "react-native";
+import { Linking, Platform } from "react-native";
 
 import type { VoidhashClientOptions } from "./client";
 import { createVoidhashClientOnHost } from "./client-host";
@@ -38,6 +38,14 @@ export function createVoidhashClient(
   return createVoidhashClientOnHost(
     {
       createNativeClient: createVoidhashNativeClient,
+      listenForLinks: (open, failed) => {
+        const subscription = Linking.addEventListener("url", ({ url }) => open(false, url));
+        // The current intent can change after a warm link. Claim even an empty launch on reload.
+        void Promise.resolve()
+          .then(() => Linking.getInitialURL())
+          .then((url) => open(true, url ?? undefined), failed);
+        return () => subscription.remove();
+      },
       packageName: "@voidhash/react-native",
       platform: Platform.OS,
     },

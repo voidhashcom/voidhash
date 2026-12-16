@@ -22,7 +22,7 @@ import (
 
 // excludedGroups are left out: the client API, which apps call as one of
 // their end users with a publishable key.
-var excludedGroups = []string{"sdk"}
+var excludedGroups = []string{"sdk", "sdk_links"}
 
 var methods = []struct{ key, name string }{
 	{"get", "GET"}, {"post", "POST"}, {"put", "PUT"}, {"patch", "PATCH"}, {"delete", "DELETE"},

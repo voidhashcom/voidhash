@@ -17,7 +17,8 @@ import com.voidhash.sdk.analytics.AnalyticsConsentStore
 import com.voidhash.sdk.analytics.AnalyticsSessionManager
 import com.voidhash.sdk.analytics.DeviceMetaProviderLookup
 import com.voidhash.sdk.analytics.DevicePlayReferrerConnection
-import com.voidhash.sdk.analytics.InstallAttribution
+import com.voidhash.sdk.analytics.InstallAttribution as InstallStore
+import com.voidhash.sdk.analytics.InstallDevice
 import com.voidhash.sdk.analytics.LifecycleTracker
 import com.voidhash.sdk.analytics.MetaProviderLookup
 import com.voidhash.sdk.analytics.PlayReferrerConnection
@@ -445,6 +446,7 @@ object Voidhash {
             gate = gate,
             diagnostics = diagnostics,
             onWarning = warn,
+            attributionGranted = { adAttributionConsent.isGranted },
             consentProvider = { analyticsConsent.current },
         )
 
@@ -457,6 +459,7 @@ object Voidhash {
             clientProvider = { clientRef.get() },
             screenTracking = options.screenTracking,
             lifecycleTracker = LifecycleTracker(appOpenedInProcess),
+            automaticDeepLinks = options.automaticDeepLinks,
         )
 
         // The background purchase check, in a process it started, asks this client to deliver
@@ -532,6 +535,9 @@ object Voidhash {
             sessionManager = sessionManager,
             consentStore = analyticsConsent,
             adAttributionConsentStore = adAttributionConsent,
+            tcf = if (active && options.tcfConsent) TcfConsent {
+                applicationContext.getSharedPreferences("${applicationContext.packageName}_preferences", Context.MODE_PRIVATE)
+            } else null,
             billing = billing,
             scope = scope,
             activitySink = currentActivity::set,
@@ -598,7 +604,11 @@ object Voidhash {
             // With the option off too: it only records whether this install is fresh, which a later
             // release that turns the option on could not tell any more.
             installAttribution = if (active) {
-                InstallAttribution(
+                val device = InstallDevice(applicationContext, namespace, options.collectAdvertisingId)
+                InstallStore(
+                    writer = writer,
+                    installId = device::installId,
+                    deviceFacts = device::facts,
                     enabled = options.installAttribution,
                     cacheManager = cacheManager,
                     hadIdentityBeforeThisLaunch = hadStoredIdentity::get,
@@ -613,11 +623,15 @@ object Voidhash {
             } else {
                 null
             },
+            persistMeasurement = { writer?.drain() },
             untilUnlock = untilUnlock,
             analyticsWhilePending = options.analyticsWhilePending,
             grantConsentOnIdentify = options.grantConsentOnIdentify,
         )
 
+        apiClient.targetingAttribution = client::targetingAttribution
+        // A stored refusal is unknown until the cache warms up.
+        apiClient.isAttributionGranted = { cacheManager.isWarm && adAttributionConsent.isGranted }
         clientRef.set(client)
         if (secondaryProcess) return client
         current = Registration(client, namespace)

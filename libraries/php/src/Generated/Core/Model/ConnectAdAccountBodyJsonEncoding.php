@@ -13,7 +13,7 @@ class ConnectAdAccountBodyJsonEncoding
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * The ad platform: `meta` (Facebook and Instagram ads), the only one today.
+     * The platform accepting an entered credential.
      *
      * @var string
      */
@@ -25,7 +25,7 @@ class ConnectAdAccountBodyJsonEncoding
      */
     protected $externalId;
     /**
-     * A system user access token with the `ads_read` permission on the account. Stored encrypted and never returned.
+     * A Meta system user token with ads_read or an Apple Ads API credential as JSON with clientId, teamId, keyId and privateKey. Stored encrypted and never returned.
      *
      * @var string
      */
@@ -37,7 +37,7 @@ class ConnectAdAccountBodyJsonEncoding
      */
     protected $backfillDays;
     /**
-     * The ad platform: `meta` (Facebook and Instagram ads), the only one today.
+     * The platform accepting an entered credential.
      *
      * @return string
      */
@@ -46,7 +46,7 @@ class ConnectAdAccountBodyJsonEncoding
         return $this->platform;
     }
     /**
-     * The ad platform: `meta` (Facebook and Instagram ads), the only one today.
+     * The platform accepting an entered credential.
      *
      * @param string $platform
      *
@@ -81,7 +81,7 @@ class ConnectAdAccountBodyJsonEncoding
         return $this;
     }
     /**
-     * A system user access token with the `ads_read` permission on the account. Stored encrypted and never returned.
+     * A Meta system user token with ads_read or an Apple Ads API credential as JSON with clientId, teamId, keyId and privateKey. Stored encrypted and never returned.
      *
      * @return string
      */
@@ -90,7 +90,7 @@ class ConnectAdAccountBodyJsonEncoding
         return $this->accessToken;
     }
     /**
-     * A system user access token with the `ads_read` permission on the account. Stored encrypted and never returned.
+     * A Meta system user token with ads_read or an Apple Ads API credential as JSON with clientId, teamId, keyId and privateKey. Stored encrypted and never returned.
      *
      * @param string $accessToken
      *

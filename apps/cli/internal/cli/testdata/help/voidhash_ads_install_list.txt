@@ -1,0 +1,30 @@
+List installs matching the filters.
+
+Usage:
+  voidhash ads install list [flags]
+
+Flags:
+      --app <app>                The app to act on: its id, slug, organization/slug or name
+                                 (default: this directory's app, then your default app)
+      --environment <production|test>
+                                 SDK key environment
+      --has-uninstall-estimate   Only installs with an estimated uninstall (use =false for those
+                                 without one)
+  -h, --help                     Show help for this command
+      --install-id <install-id>  Filter by the installation UUID
+      --json                     Print the API objects as JSON, for scripts
+      --network <network>        Filter by credited ad network
+      --person <person>          Only installs of this person: a distinct id, person id or email
+      --platform <ios|android>   App platform
+  -q, --quiet                    Print only ids, one per line
+      --status <organic|attributed|unavailable>
+                                 Attribution status
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash ads install list --platform ios --status attributed

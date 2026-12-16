@@ -588,6 +588,8 @@ public struct SdkPersonTraitsBody: Codable, Sendable, Equatable {
 
 /// Body of `POST /api/v1/sdk/evaluate-flags`.
 public struct SdkEvaluateFlagsBody: Codable, Sendable, Equatable {
+    /// On-device attribution while the server is still processing the install.
+    public var attribution: [String: JSONValue]?
     public let flagKeys: [String]?
 
     public init(flagKeys: [String]? = nil) {
@@ -630,6 +632,8 @@ public struct SdkFeatureFlagsResponse: Codable, Sendable, Equatable {
 
 /// Body of `POST /api/v1/sdk/resolve-paywall`.
 public struct SdkResolvePaywallBody: Codable, Sendable, Equatable {
+    /// On-device attribution while the server is still processing the install.
+    public var attribution: [String: JSONValue]?
     public let locationSlug: String
     /// The revision of the location's interface the app was built against; `nil`, which is
     /// left out of the body, for an app that reports none.

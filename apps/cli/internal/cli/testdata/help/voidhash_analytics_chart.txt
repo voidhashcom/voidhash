@@ -1,8 +1,7 @@
-Run one of the built-in charts Studio shows: retention, paywalls, web traffic, installs, countries
-and more. 'voidhash analytics charts' lists them.
+Run a built-in Studio chart. Use 'voidhash analytics charts' to list chart IDs.
 
-A time series reads as one number per line: the total of counts and money, the latest value of rates
-and stocks. Tables show their first 25 rows. --json has the whole result.
+Each series shows one number. Counts and earnings show totals. Rates, averages and metrics like MRR
+show the latest value. Tables show the first 25 rows. Use --json for the full result.
 
 Usage:
   voidhash analytics chart <chart> [flags]

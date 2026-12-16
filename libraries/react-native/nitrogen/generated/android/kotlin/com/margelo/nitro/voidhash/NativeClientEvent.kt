@@ -44,7 +44,16 @@ data class NativeClientEvent(
   val transaction: NativeTransactionUpdate?,
   @DoNotStrip
   @Keep
-  val purchaseIntent: NativePurchaseIntent?
+  val purchaseIntent: NativePurchaseIntent?,
+  @DoNotStrip
+  @Keep
+  val subscriptionId: Double?,
+  @DoNotStrip
+  @Keep
+  val attribution: NativeInstallAttribution?,
+  @DoNotStrip
+  @Keep
+  val deepLink: NativeDeepLink?
 ) {
   /* primary constructor */
 
@@ -60,6 +69,9 @@ data class NativeClientEvent(
       && Objects.deepEquals(this.diagnostic, other.diagnostic)
       && Objects.deepEquals(this.transaction, other.transaction)
       && Objects.deepEquals(this.purchaseIntent, other.purchaseIntent)
+      && Objects.deepEquals(this.subscriptionId, other.subscriptionId)
+      && Objects.deepEquals(this.attribution, other.attribution)
+      && Objects.deepEquals(this.deepLink, other.deepLink)
   }
 
   override fun hashCode(): Int {
@@ -72,7 +84,10 @@ data class NativeClientEvent(
       consent,
       diagnostic,
       transaction,
-      purchaseIntent
+      purchaseIntent,
+      subscriptionId,
+      attribution,
+      deepLink
     ).contentDeepHashCode()
   }
 
@@ -84,8 +99,8 @@ data class NativeClientEvent(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(type: NativeClientEventType, identity: NativeIdentityChange?, person: NativePersonState?, flags: NativeFeatureFlagsResult?, schemaJson: String?, consent: NativeAnalyticsConsent?, diagnostic: NativeDiagnostic?, transaction: NativeTransactionUpdate?, purchaseIntent: NativePurchaseIntent?): NativeClientEvent {
-      return NativeClientEvent(type, identity, person, flags, schemaJson, consent, diagnostic, transaction, purchaseIntent)
+    private fun fromCpp(type: NativeClientEventType, identity: NativeIdentityChange?, person: NativePersonState?, flags: NativeFeatureFlagsResult?, schemaJson: String?, consent: NativeAnalyticsConsent?, diagnostic: NativeDiagnostic?, transaction: NativeTransactionUpdate?, purchaseIntent: NativePurchaseIntent?, subscriptionId: Double?, attribution: NativeInstallAttribution?, deepLink: NativeDeepLink?): NativeClientEvent {
+      return NativeClientEvent(type, identity, person, flags, schemaJson, consent, diagnostic, transaction, purchaseIntent, subscriptionId, attribution, deepLink)
     }
   }
 }

@@ -31,6 +31,14 @@ unchanged.
 
 ## Codes passed through
 
+### Measurement
+
+- `TRACKING_USAGE_DESCRIPTION_MISSING` means `requestTrackingAuthorization()` needs a
+  nonempty `NSUserTrackingUsageDescription` in the iOS app's Info.plist. Rebuild the app
+  with the description before asking again.
+- Invalid ad revenue is dropped with an `ANALYTICS_EVENT_INVALID` diagnostic.
+  Event property names starting with `$` are ignored.
+
 ### Paywall Errors
 
 - `PAYWALL_UNAVAILABLE`: No paywall configuration has ever been cached for this location and the

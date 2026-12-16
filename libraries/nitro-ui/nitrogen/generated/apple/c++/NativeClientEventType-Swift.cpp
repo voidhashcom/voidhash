@@ -17,14 +17,16 @@ namespace margelo::nitro {
   ::NitroVoidhash::NativeClientEventType JSIConverter<::NitroVoidhash::NativeClientEventType>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     const auto string = value.asString(runtime).utf8(runtime);
     switch (hashString(string)) {
-      case hashString("person"): return ::NitroVoidhash::NativeClientEventType::fromRawValue(0);
-      case hashString("identity"): return ::NitroVoidhash::NativeClientEventType::fromRawValue(1);
-      case hashString("flags"): return ::NitroVoidhash::NativeClientEventType::fromRawValue(2);
-      case hashString("schema"): return ::NitroVoidhash::NativeClientEventType::fromRawValue(3);
-      case hashString("consent"): return ::NitroVoidhash::NativeClientEventType::fromRawValue(4);
-      case hashString("diagnostic"): return ::NitroVoidhash::NativeClientEventType::fromRawValue(5);
-      case hashString("transaction"): return ::NitroVoidhash::NativeClientEventType::fromRawValue(6);
-      case hashString("purchaseIntent"): return ::NitroVoidhash::NativeClientEventType::fromRawValue(7);
+      case hashString("attribution"): return ::NitroVoidhash::NativeClientEventType::fromRawValue(0);
+      case hashString("deepLink"): return ::NitroVoidhash::NativeClientEventType::fromRawValue(1);
+      case hashString("person"): return ::NitroVoidhash::NativeClientEventType::fromRawValue(2);
+      case hashString("identity"): return ::NitroVoidhash::NativeClientEventType::fromRawValue(3);
+      case hashString("flags"): return ::NitroVoidhash::NativeClientEventType::fromRawValue(4);
+      case hashString("schema"): return ::NitroVoidhash::NativeClientEventType::fromRawValue(5);
+      case hashString("consent"): return ::NitroVoidhash::NativeClientEventType::fromRawValue(6);
+      case hashString("diagnostic"): return ::NitroVoidhash::NativeClientEventType::fromRawValue(7);
+      case hashString("transaction"): return ::NitroVoidhash::NativeClientEventType::fromRawValue(8);
+      case hashString("purchaseIntent"): return ::NitroVoidhash::NativeClientEventType::fromRawValue(9);
       default: [[unlikely]]
         throw std::invalid_argument("Cannot convert \"" + string + "\" to enum NativeClientEventType - invalid value!");
     }
@@ -32,14 +34,16 @@ namespace margelo::nitro {
 
   jsi::Value JSIConverter<::NitroVoidhash::NativeClientEventType>::toJSI(jsi::Runtime& runtime, const ::NitroVoidhash::NativeClientEventType& value) {
     switch (value.getRawValue()) {
-      case 0: return createJSIString<"person">(runtime);
-      case 1: return createJSIString<"identity">(runtime);
-      case 2: return createJSIString<"flags">(runtime);
-      case 3: return createJSIString<"schema">(runtime);
-      case 4: return createJSIString<"consent">(runtime);
-      case 5: return createJSIString<"diagnostic">(runtime);
-      case 6: return createJSIString<"transaction">(runtime);
-      case 7: return createJSIString<"purchaseIntent">(runtime);
+      case 0: return createJSIString<"attribution">(runtime);
+      case 1: return createJSIString<"deepLink">(runtime);
+      case 2: return createJSIString<"person">(runtime);
+      case 3: return createJSIString<"identity">(runtime);
+      case 4: return createJSIString<"flags">(runtime);
+      case 5: return createJSIString<"schema">(runtime);
+      case 6: return createJSIString<"consent">(runtime);
+      case 7: return createJSIString<"diagnostic">(runtime);
+      case 8: return createJSIString<"transaction">(runtime);
+      case 9: return createJSIString<"purchaseIntent">(runtime);
       default: [[unlikely]]
         throw std::invalid_argument("Cannot convert NativeClientEventType to JS - invalid value: " + std::to_string(value.getRawValue()) + "!");
     }
@@ -49,6 +53,8 @@ namespace margelo::nitro {
     if (!value.isString()) return false;
     const auto string = value.getString(runtime).utf8(runtime);
     switch (hashString(string)) {
+      case hashString("attribution"): return true;
+      case hashString("deepLink"): return true;
       case hashString("person"): return true;
       case hashString("identity"): return true;
       case hashString("flags"): return true;

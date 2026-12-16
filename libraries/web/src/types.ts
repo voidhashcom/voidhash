@@ -145,7 +145,8 @@ export interface VoidhashFeatureFlagsOptions {
 /**
  * The end user's choice about usage analytics: whether the SDK may record what
  * they do. `denied` and `pending` behave the same: no events, page views,
- * sessions, or campaigns are recorded, stored, or sent, and agreeing to ad data
+ * sessions, or plain campaign tags are recorded or sent. Separately granted ad
+ * attribution permits an ad touch alone. Agreeing to ad data
  * sharing does nothing. What your app says about the person is not analytics,
  * and is sent either way, marked as made without analytics consent: `identify()`
  * links with their email, name, and traits, the attributes of
@@ -159,6 +160,32 @@ export interface VoidhashFeatureFlagsOptions {
  * memory for the answer as well.
  */
 export type AnalyticsConsent = "granted" | "denied" | "pending";
+
+/** Whether personal campaign parameters and Meta identifiers may be recorded. */
+export type AdAttributionConsent = AnalyticsConsent;
+
+// oxlint-disable-next-line effect/prefer-option-over-null -- the public attribution contract returns JSON null for missing values.
+type AttributionValue<T> = T | null;
+
+/** A campaign recorded by this browser, limited to fields the visitor allowed. */
+export interface WebAttributionTouch {
+  readonly status: "attributed" | "organic";
+  readonly source: "web";
+  readonly adNetwork: AttributionValue<string>;
+  readonly campaignId: AttributionValue<string>;
+  readonly campaignName: AttributionValue<string>;
+  readonly adsetId: AttributionValue<string>;
+  readonly adId: AttributionValue<string>;
+  readonly kind: "click";
+  readonly touchedAt: string;
+  readonly data: Readonly<Record<string, string>>;
+}
+
+/** The first and most recent visible touches. A missing touch is null. */
+export interface WebAttribution {
+  readonly first: AttributionValue<WebAttributionTouch>;
+  readonly current: AttributionValue<WebAttributionTouch>;
+}
 
 /**
  * Who keeps the end user's analytics consent.
@@ -303,6 +330,17 @@ export interface VoidhashClientOptions {
    * `analyticsConsentSource` is `app`.
    */
   readonly analyticsConsent?: AnalyticsConsent;
+  /**
+   * Consent for click ids, ad ids, Meta cookies, link tokens, utm_term and
+   * utm_content. A stored choice wins. With neither, follows analytics consent.
+   */
+  readonly adAttributionConsent?: AdAttributionConsent;
+  /**
+   * Follow IAB TCF v2 purpose consent for attribution and ad data sharing (1 and 7)
+   * and personalization (1, 3 and 4). Off by default. Your app still sets analytics
+   * consent. Voidhash is not a registered TCF vendor, so your CMP must cover it.
+   */
+  readonly tcfConsent?: boolean;
   /**
    * Who keeps the end user's analytics consent: the SDK, the default, or the
    * app, for a consent tool such as Cookiebot or OneTrust. See
@@ -466,9 +504,11 @@ export interface ResolvedVoidhashConfig {
     readonly sanitizeUrl?: VoidhashSanitizeUrl;
   };
   readonly analyticsConsent: AnalyticsConsent;
+  readonly adAttributionConsent?: AdAttributionConsent;
   readonly analyticsConsentSource: AnalyticsConsentSource;
   readonly analyticsWhilePending: AnalyticsWhilePending;
   readonly baseUrl: string;
+  readonly tcfConsent: boolean;
   readonly grantConsentOnIdentify: boolean;
   readonly featureFlags: {
     readonly defaults: Readonly<Record<string, boolean>>;

@@ -1,0 +1,35 @@
+Replace the event selection and retry recent refusals. Enabling starts delivery from now. Selecting
+paid Meta events replaces legacy delivery for new charges. Omit the token to keep it. Google uses a
+shared token.
+
+Usage:
+  voidhash ads destination set [key] [flags]
+
+Arguments:
+  key  meta, google or tiktok followed by _ios or _android, such as meta_ios
+
+Flags:
+      --app <app>                  The app to act on: its id, slug, organization/slug or name
+                                   (default: this directory's app, then your default app)
+      --app-id <app-id>            Bundle id, package name or TikTok iOS numeric App Store id
+      --clear-token                Remove the stored token while disabled
+      --disable                    Stop delivery
+      --enable                     Deliver selected events from now on
+      --event <event>              Repeat for install, trial_start, subscription_start, purchase or
+                                   renewal. Meta also accepts subscription_start=Purchase (can be
+                                   repeated)
+      --external-id <external-id>  Meta dataset, Google link or TikTok app source id
+  -h, --help                       Show help for this command
+      --json                       Print the API objects as JSON, for scripts
+  -q, --quiet                      Print only ids, one per line
+      --token-file <token-file>    Meta or TikTok access token file, or - for standard input
+  -y, --yes                        Make the change without asking for confirmation
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash ads destination set meta_ios --external-id 123 --app-id com.example.app --event install --enable --token-file - --yes < token.txt

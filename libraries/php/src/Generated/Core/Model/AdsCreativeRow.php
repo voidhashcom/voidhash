@@ -141,7 +141,7 @@ class AdsCreativeRow
     /**
      * A link that opens the creative in the platform's own ads manager.
      *
-     * @var string
+     * @var string|null
      */
     protected $platformUrl;
     /**
@@ -609,20 +609,20 @@ class AdsCreativeRow
     /**
      * A link that opens the creative in the platform's own ads manager.
      *
-     * @return string
+     * @return string|null
      */
-    public function getPlatformUrl(): string
+    public function getPlatformUrl(): ?string
     {
         return $this->platformUrl;
     }
     /**
      * A link that opens the creative in the platform's own ads manager.
      *
-     * @param string $platformUrl
+     * @param string|null $platformUrl
      *
      * @return self
      */
-    public function setPlatformUrl(string $platformUrl): self
+    public function setPlatformUrl(?string $platformUrl): self
     {
         $this->initialized['platformUrl'] = true;
         $this->platformUrl = $platformUrl;

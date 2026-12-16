@@ -95,6 +95,7 @@ export const createAnalyticsEvent = Effect.fnUntraced(function* createAnalyticsE
   context: Record<string, unknown>,
   properties?: Record<string, unknown>,
   options?: VoidhashTrackOptions,
+  includeDevice = true,
 ) {
   const timestamp =
     options?.timestamp ??
@@ -107,7 +108,7 @@ export const createAnalyticsEvent = Effect.fnUntraced(function* createAnalyticsE
     // Standardized properties describe the SDK and device, so they win a key conflict.
     properties: normalizeAnalyticsRecord({
       ...properties,
-      ...platform.buildStandardProperties(),
+      ...(includeDevice && platform.buildStandardProperties()),
     }),
     timestamp,
     session_id: options?.sessionId,

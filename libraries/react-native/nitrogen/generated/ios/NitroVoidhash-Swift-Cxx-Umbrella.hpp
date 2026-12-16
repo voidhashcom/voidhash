@@ -12,6 +12,8 @@
 namespace margelo::nitro::voidhash { class HybridVoidhashNativeClientSpec; }
 // Forward declaration of `NativeAdAttributionConsent` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeAdAttributionConsent; }
+// Forward declaration of `NativeAdRevenue` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeAdRevenue; }
 // Forward declaration of `NativeAnalyticsConsent` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeAnalyticsConsent; }
 // Forward declaration of `NativeAppStoreMessages` to properly resolve imports.
@@ -22,12 +24,18 @@ namespace margelo::nitro::voidhash { struct NativeAppStorePurchaseOptions; }
 namespace margelo::nitro::voidhash { enum class NativeAppStoreSubscriptionState; }
 // Forward declaration of `NativeAppStoreSubscriptionStatus` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeAppStoreSubscriptionStatus; }
+// Forward declaration of `NativeAttributionStatus` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativeAttributionStatus; }
 // Forward declaration of `NativeClientConfiguration` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeClientConfiguration; }
 // Forward declaration of `NativeClientEventType` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeClientEventType; }
 // Forward declaration of `NativeClientEvent` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeClientEvent; }
+// Forward declaration of `NativeDeepLinkCampaign` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeDeepLinkCampaign; }
+// Forward declaration of `NativeDeepLink` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeDeepLink; }
 // Forward declaration of `NativeDiagnosticKind` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeDiagnosticKind; }
 // Forward declaration of `NativeDiagnostic` to properly resolve imports.
@@ -62,6 +70,8 @@ namespace margelo::nitro::voidhash { struct NativeIdentityChange; }
 namespace margelo::nitro::voidhash { struct NativeInAppMessageResult; }
 // Forward declaration of `NativeInAppMessageStatus` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeInAppMessageStatus; }
+// Forward declaration of `NativeInstallAttribution` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeInstallAttribution; }
 // Forward declaration of `NativeOfferKind` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeOfferKind; }
 // Forward declaration of `NativeOfferSelection` to properly resolve imports.
@@ -116,6 +126,8 @@ namespace margelo::nitro::voidhash { struct NativeSubscriptionInfo; }
 namespace margelo::nitro::voidhash { enum class NativeSubscriptionReplacementMode; }
 // Forward declaration of `NativeSubscriptionReplacement` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeSubscriptionReplacement; }
+// Forward declaration of `NativeTrackingAuthorizationStatus` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativeTrackingAuthorizationStatus; }
 // Forward declaration of `NativeTransactionOfferKind` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeTransactionOfferKind; }
 // Forward declaration of `NativeTransactionOffer` to properly resolve imports.
@@ -130,14 +142,18 @@ namespace margelo::nitro::voidhash { enum class NativeWriteStatus; }
 // Include C++ defined types
 #include "HybridVoidhashNativeClientSpec.hpp"
 #include "NativeAdAttributionConsent.hpp"
+#include "NativeAdRevenue.hpp"
 #include "NativeAnalyticsConsent.hpp"
 #include "NativeAppStoreMessages.hpp"
 #include "NativeAppStorePurchaseOptions.hpp"
 #include "NativeAppStoreSubscriptionState.hpp"
 #include "NativeAppStoreSubscriptionStatus.hpp"
+#include "NativeAttributionStatus.hpp"
 #include "NativeClientConfiguration.hpp"
 #include "NativeClientEvent.hpp"
 #include "NativeClientEventType.hpp"
+#include "NativeDeepLink.hpp"
+#include "NativeDeepLinkCampaign.hpp"
 #include "NativeDiagnostic.hpp"
 #include "NativeDiagnosticKind.hpp"
 #include "NativeEnvironment.hpp"
@@ -155,6 +171,7 @@ namespace margelo::nitro::voidhash { enum class NativeWriteStatus; }
 #include "NativeIdentityChange.hpp"
 #include "NativeInAppMessageResult.hpp"
 #include "NativeInAppMessageStatus.hpp"
+#include "NativeInstallAttribution.hpp"
 #include "NativeOffer.hpp"
 #include "NativeOfferKind.hpp"
 #include "NativeOfferSelection.hpp"
@@ -182,6 +199,7 @@ namespace margelo::nitro::voidhash { enum class NativeWriteStatus; }
 #include "NativeSubscriptionInfo.hpp"
 #include "NativeSubscriptionReplacement.hpp"
 #include "NativeSubscriptionReplacementMode.hpp"
+#include "NativeTrackingAuthorizationStatus.hpp"
 #include "NativeTransaction.hpp"
 #include "NativeTransactionOffer.hpp"
 #include "NativeTransactionOfferKind.hpp"

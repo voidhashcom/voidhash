@@ -1,0 +1,24 @@
+Send a synthetic install to an isolated Meta dataset. Meta may use it for targeting.
+
+Usage:
+  voidhash ads destination test [id] [flags]
+
+Arguments:
+  id  Destination id from 'voidhash ads destination list'
+
+Flags:
+      --app <app>  The app to act on: its id, slug, organization/slug or name (default: this
+                   directory's app, then your default app)
+  -h, --help       Show help for this command
+      --idempotency-key <idempotency-key>
+                   Reuse this key to retry the same test
+      --json       Print the API objects as JSON, for scripts
+      --test-event-code <test-event-code>
+                   Meta test event code
+  -y, --yes        Make the change without asking for confirmation
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)

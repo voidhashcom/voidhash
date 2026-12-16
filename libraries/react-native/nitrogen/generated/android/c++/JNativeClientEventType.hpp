@@ -42,6 +42,12 @@ namespace margelo::nitro::voidhash {
     static jni::alias_ref<JNativeClientEventType> fromCpp(NativeClientEventType value) {
       static const auto clazz = javaClassStatic();
       switch (value) {
+        case NativeClientEventType::ATTRIBUTION:
+          static const auto fieldATTRIBUTION = clazz->getStaticField<JNativeClientEventType>("ATTRIBUTION");
+          return clazz->getStaticFieldValue(fieldATTRIBUTION);
+        case NativeClientEventType::DEEPLINK:
+          static const auto fieldDEEPLINK = clazz->getStaticField<JNativeClientEventType>("DEEPLINK");
+          return clazz->getStaticFieldValue(fieldDEEPLINK);
         case NativeClientEventType::PERSON:
           static const auto fieldPERSON = clazz->getStaticField<JNativeClientEventType>("PERSON");
           return clazz->getStaticFieldValue(fieldPERSON);

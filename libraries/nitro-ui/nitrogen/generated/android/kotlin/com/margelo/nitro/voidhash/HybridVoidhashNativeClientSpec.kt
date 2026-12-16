@@ -194,6 +194,70 @@ abstract class HybridVoidhashNativeClientSpec: HybridObject() {
 
   @DoNotStrip
   @Keep
+  abstract fun getAttribution(timeoutMs: Double): Promise<NativeInstallAttribution>
+
+  @DoNotStrip
+  @Keep
+  abstract fun onAttribution(subscriptionId: Double): Unit
+
+  @DoNotStrip
+  @Keep
+  abstract fun onDeepLink(subscriptionId: Double): Unit
+
+  @DoNotStrip
+  @Keep
+  abstract fun removeMeasurementListener(subscriptionId: Double): Unit
+
+  @DoNotStrip
+  @Keep
+  abstract fun claimInitialURL(): Boolean
+
+  @DoNotStrip
+  @Keep
+  abstract fun handleDeepLink(url: String): Promise<NativeDeepLink>
+
+  @DoNotStrip
+  @Keep
+  abstract fun getTrackingAuthorizationStatus(): Promise<NativeTrackingAuthorizationStatus>
+
+  @DoNotStrip
+  @Keep
+  abstract fun requestTrackingAuthorization(): Promise<NativeTrackingAuthorizationStatus>
+
+  @DoNotStrip
+  @Keep
+  abstract fun setAdPersonalization(granted: Boolean): Promise<Unit>
+
+  @DoNotStrip
+  @Keep
+  abstract fun registerPushToken(token: String, provider: String): Promise<Unit>
+
+  @DoNotStrip
+  @Keep
+  abstract fun unregisterPushToken(): Promise<Unit>
+
+  @DoNotStrip
+  @Keep
+  abstract fun trackAdRevenue(revenue: NativeAdRevenue): Promise<Unit>
+
+  @DoNotStrip
+  @Keep
+  abstract fun setEventProperties(propertiesJson: String): Promise<Unit>
+
+  @DoNotStrip
+  @Keep
+  abstract fun unsetEventProperty(name: String): Promise<Unit>
+
+  @DoNotStrip
+  @Keep
+  abstract fun clearEventProperties(): Promise<Unit>
+
+  @DoNotStrip
+  @Keep
+  abstract fun updateConversionValue(fine: Double, coarse: String, lockWindow: Boolean): Promise<String>
+
+  @DoNotStrip
+  @Keep
   abstract fun setReadOnly(readOnly: Boolean): Unit
 
   @DoNotStrip

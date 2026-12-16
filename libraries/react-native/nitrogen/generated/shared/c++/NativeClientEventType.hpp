@@ -29,14 +29,16 @@ namespace margelo::nitro::voidhash {
    * An enum which can be represented as a JavaScript union (NativeClientEventType).
    */
   enum class NativeClientEventType {
-    PERSON      SWIFT_NAME(person) = 0,
-    IDENTITY      SWIFT_NAME(identity) = 1,
-    FLAGS      SWIFT_NAME(flags) = 2,
-    SCHEMA      SWIFT_NAME(schema) = 3,
-    CONSENT      SWIFT_NAME(consent) = 4,
-    DIAGNOSTIC      SWIFT_NAME(diagnostic) = 5,
-    TRANSACTION      SWIFT_NAME(transaction) = 6,
-    PURCHASEINTENT      SWIFT_NAME(purchaseintent) = 7,
+    ATTRIBUTION      SWIFT_NAME(attribution) = 0,
+    DEEPLINK      SWIFT_NAME(deeplink) = 1,
+    PERSON      SWIFT_NAME(person) = 2,
+    IDENTITY      SWIFT_NAME(identity) = 3,
+    FLAGS      SWIFT_NAME(flags) = 4,
+    SCHEMA      SWIFT_NAME(schema) = 5,
+    CONSENT      SWIFT_NAME(consent) = 6,
+    DIAGNOSTIC      SWIFT_NAME(diagnostic) = 7,
+    TRANSACTION      SWIFT_NAME(transaction) = 8,
+    PURCHASEINTENT      SWIFT_NAME(purchaseintent) = 9,
   } CLOSED_ENUM;
 
 } // namespace margelo::nitro::voidhash
@@ -49,6 +51,8 @@ namespace margelo::nitro {
     static inline margelo::nitro::voidhash::NativeClientEventType fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
       std::string unionValue = JSIConverter<std::string>::fromJSI(runtime, arg);
       switch (hashString(unionValue.c_str(), unionValue.size())) {
+        case hashString("attribution"): return margelo::nitro::voidhash::NativeClientEventType::ATTRIBUTION;
+        case hashString("deepLink"): return margelo::nitro::voidhash::NativeClientEventType::DEEPLINK;
         case hashString("person"): return margelo::nitro::voidhash::NativeClientEventType::PERSON;
         case hashString("identity"): return margelo::nitro::voidhash::NativeClientEventType::IDENTITY;
         case hashString("flags"): return margelo::nitro::voidhash::NativeClientEventType::FLAGS;
@@ -63,6 +67,8 @@ namespace margelo::nitro {
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, margelo::nitro::voidhash::NativeClientEventType arg) {
       switch (arg) {
+        case margelo::nitro::voidhash::NativeClientEventType::ATTRIBUTION: return JSIConverter<std::string>::toJSI(runtime, "attribution");
+        case margelo::nitro::voidhash::NativeClientEventType::DEEPLINK: return JSIConverter<std::string>::toJSI(runtime, "deepLink");
         case margelo::nitro::voidhash::NativeClientEventType::PERSON: return JSIConverter<std::string>::toJSI(runtime, "person");
         case margelo::nitro::voidhash::NativeClientEventType::IDENTITY: return JSIConverter<std::string>::toJSI(runtime, "identity");
         case margelo::nitro::voidhash::NativeClientEventType::FLAGS: return JSIConverter<std::string>::toJSI(runtime, "flags");
@@ -82,6 +88,8 @@ namespace margelo::nitro {
       }
       std::string unionValue = JSIConverter<std::string>::fromJSI(runtime, value);
       switch (hashString(unionValue.c_str(), unionValue.size())) {
+        case hashString("attribution"):
+        case hashString("deepLink"):
         case hashString("person"):
         case hashString("identity"):
         case hashString("flags"):

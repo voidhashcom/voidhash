@@ -49,8 +49,7 @@ public enum NetworkPolicy {
         /// included, or a `2xx` body that could not be decoded. Keeps the data, backs off and
         /// counts against the host.
         case transient
-        /// A tagged `401`/`403`: the backend rejected the publishable key. Pauses outbound
-        /// traffic, keeps queues.
+        /// A tagged `401`/`403` about the publishable key. Pauses outbound traffic, keeps queues.
         case authentication
         /// Any other tagged Voidhash API error, which the server will give again for the same
         /// request.
@@ -68,6 +67,8 @@ public enum NetworkPolicy {
             return .transient
         }
         switch statusCode {
+        case 403 where tag == VoidhashApiError.actionForbiddenTag:
+            return .verdict
         case 401, 403:
             return .authentication
         case 408, 425, 429:

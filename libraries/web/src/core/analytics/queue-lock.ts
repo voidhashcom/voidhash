@@ -5,6 +5,7 @@ import * as Fiber from "effect/Fiber";
 import * as Option from "effect/Option";
 import * as P from "effect/Predicate";
 
+import { mapSequential } from "../sequential";
 import { CacheAdapter } from "../caching/cache-adapter";
 import { isJsonObject, parseJson } from "../json";
 
@@ -44,7 +45,7 @@ const loadStorageLeases = (name: string, now: number) =>
     const cache = yield* CacheAdapter;
     const prefix = `${name}:lease:`;
     const keys = yield* cache.keys();
-    const leases = yield* Effect.forEach(
+    const leases = yield* mapSequential(
       Arr.filter(keys, (key) => key.startsWith(prefix)),
       (key) =>
         Effect.gen(function* loadStorageLease() {
@@ -57,7 +58,6 @@ const loadStorageLeases = (name: string, now: number) =>
           }
           return lease;
         }),
-      { concurrency: 1 },
     );
 
     return Arr.getSomes(leases);

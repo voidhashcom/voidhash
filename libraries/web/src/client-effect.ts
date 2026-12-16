@@ -8,8 +8,8 @@ import * as Fiber from "effect/Fiber";
 import * as Option from "effect/Option";
 import * as P from "effect/Predicate";
 import * as Scope from "effect/Scope";
-import * as Str from "effect/String";
 
+import { mapSequential } from "./core/sequential";
 import { VoidhashConfigurationError } from "./errors";
 import type {
   AnalyticsConsent,
@@ -18,18 +18,21 @@ import type {
   VoidhashClientOptions,
   VoidhashEventContext,
   VoidhashGroupProperties,
-  VoidhashPerson,
   VoidhashPersonAttributes,
   VoidhashTrackOptions,
   VoidhashTraits,
 } from "./types";
 import {
-  AD_DATA_SHARING_REVOCATIONS_KEY,
-  ANALYTICS_CONSENT_KEY,
+  TCF_KEY,
+  PERSISTED_CONSENT_KEYS,
   isAnalyticsConsent,
   AnalyticsConsentState,
 } from "./core/analytics/analytics-consent";
 import {
+  type Touch,
+  allowedTouch,
+  readRecordedTouches,
+  FB_TRAITS_KEY,
   forgetHeldTouches,
   LATEST_TOUCH_KEY,
   parseTouch,
@@ -54,10 +57,12 @@ import {
   makeFeatureFlagService,
 } from "./core/feature-flags/feature-flag-service";
 import {
+  type AdPreference,
   GROUP_IDENTIFY_EVENT,
   IdentityManager,
   isAnonymousDistinctId,
   makeIdentityManager,
+  permittedTraits,
   recordDigest,
 } from "./core/identity/identity-manager";
 import { toPersonTraits } from "./core/identity/person-traits";
@@ -85,7 +90,7 @@ const assertPositiveInteger = (name: string, value: number) => {
  */
 const parseBaseUrl = (name: string, value: string) => {
   const url = Option.filter(
-    Option.liftThrowable(() => new URL(value.trim()))(),
+    Option.liftThrowable(() => new URL(value))(),
     (parsed) => parsed.protocol === "https:" || parsed.protocol === "http:",
   );
   if (Option.isNone(url)) {
@@ -100,27 +105,22 @@ const parseBaseUrl = (name: string, value: string) => {
  * A string option, trimmed. Blank, missing, and non-string values count as not
  * set; plain JavaScript callers can pass an unset environment variable.
  */
-const nonBlank = (value: unknown): Option.Option<string> =>
-  P.isString(value) ? Option.filter(Option.some(value.trim()), Str.isNonEmpty) : Option.none();
+const nonBlank = (value: unknown) => (P.isString(value) ? value.trim() || undefined : undefined);
 
 export const resolveVoidhashConfig = (options: VoidhashClientOptions): ResolvedVoidhashConfig => {
   // Without a key the client is inert; see `VoidhashClientOptions.publishableKey`.
-  const publishableKey = Option.getOrElse(nonBlank(options.publishableKey), () => "");
+  const publishableKey = nonBlank(options.publishableKey) ?? "";
   // A secret key grants full access to the project; a web page publishes it.
   if (publishableKey.startsWith(SECRET_KEY_PREFIX)) {
     throw new VoidhashConfigurationError(
       "publishableKey is a secret key. Use the project's vh_pk_ publishable key in the browser, and rotate the secret key.",
     );
   }
-  const baseUrl = Option.match(nonBlank(options.baseUrl), {
-    onNone: () => DEFAULT_BASE_URL,
-    onSome: (value) => parseBaseUrl("baseUrl", value),
-  });
+  const base = nonBlank(options.baseUrl);
+  const baseUrl = base ? parseBaseUrl("baseUrl", base) : DEFAULT_BASE_URL;
   // Ingest is served by the API origin, under `/i/v1`, unless overridden.
-  const analyticsBaseUrl = Option.match(nonBlank(options.analytics?.baseUrl), {
-    onNone: () => baseUrl,
-    onSome: (value) => parseBaseUrl("analytics.baseUrl", value),
-  });
+  const ingest = nonBlank(options.analytics?.baseUrl);
+  const analyticsBaseUrl = ingest ? parseBaseUrl("analytics.baseUrl", ingest) : baseUrl;
   const maxBatchSize = options.analytics?.maxBatchSize ?? 20;
   const maxBatchBytes = options.analytics?.maxBatchBytes ?? 262_144;
   const maxQueueSize = options.analytics?.maxQueueSize ?? 1_000;
@@ -167,6 +167,14 @@ export const resolveVoidhashConfig = (options: VoidhashClientOptions): ResolvedV
   assertPositiveInteger("analytics.maxQueueSize", maxQueueSize);
   assertPositiveInteger("analytics.flushIntervalMs", flushIntervalMs);
   assertPositiveInteger("featureFlags.ttlMs", ttlMs);
+  if (
+    options.adAttributionConsent !== undefined &&
+    !isAnalyticsConsent(options.adAttributionConsent)
+  ) {
+    throw new VoidhashConfigurationError(
+      'adAttributionConsent must be "granted", "denied", or "pending".',
+    );
+  }
   if (!isAnalyticsConsent(analyticsConsent)) {
     throw new VoidhashConfigurationError(
       'analyticsConsent must be "granted", "denied", or "pending".',
@@ -190,9 +198,11 @@ export const resolveVoidhashConfig = (options: VoidhashClientOptions): ResolvedV
       ...(sanitizeUrl !== undefined && { sanitizeUrl }),
     },
     analyticsConsent,
+    adAttributionConsent: options.adAttributionConsent,
     analyticsConsentSource,
     analyticsWhilePending,
     baseUrl,
+    tcfConsent: options.tcfConsent === true,
     grantConsentOnIdentify: options.grantConsentOnIdentify === true,
     crossSubdomainIdentity: options.crossSubdomainIdentity ?? false,
     featureFlags: {
@@ -204,7 +214,7 @@ export const resolveVoidhashConfig = (options: VoidhashClientOptions): ResolvedV
       refreshOnVisibility: options.featureFlags?.refreshOnVisibility ?? true,
       ttlMs,
     },
-    distinctId: Option.getOrUndefined(nonBlank(options.distinctId)),
+    distinctId: nonBlank(options.distinctId),
     ...(options.onDiagnostic ? { onDiagnostic: options.onDiagnostic } : {}),
     publishableKey,
     storeBeforeConsent: options.storeBeforeConsent ?? true,
@@ -254,8 +264,7 @@ const buildServices = (
         mayPersist: (storageKey) =>
           config.storeBeforeConsent ||
           analyticsConsent.choice() === "granted" ||
-          storageKey.endsWith(`:${ANALYTICS_CONSENT_KEY}`) ||
-          storageKey.endsWith(`:${AD_DATA_SHARING_REVOCATIONS_KEY}`),
+          PERSISTED_CONSENT_KEYS.some((key) => storageKey.endsWith(`:${key}`)),
       }),
     ),
     Context.add(SingleFlight, Effect.runSync(makeSingleFlight)),
@@ -355,11 +364,18 @@ export const identifyEffect = (distinctId: string, traits?: VoidhashTraits) =>
     const authGate = yield* AuthGate;
     // A new identity is a reason to try a paused key again.
     yield* authGate.resume();
-    if (config.grantConsentOnIdentify && consent.current() === "pending") {
+    if (traits) yield* applyTcf(undefined, false, traits);
+    const implied = config.grantConsentOnIdentify && consent.current() === "pending";
+    if (implied) {
       yield* analyticsService.applyConsent("granted", { implied: true, persist: true });
     }
     const previousDistinctId = identityManager.getDistinctId();
-    if (!(yield* identityManager.identify(distinctId, traits))) return false;
+    const changed = yield* identityManager.identify(
+      distinctId,
+      traits && permittedTraits(consent.current(), traits),
+    );
+    if (implied) yield* applyTcf();
+    if (!changed) return false;
     if (Option.contains(previousDistinctId, distinctId)) return true;
     const visitor = Option.filter(previousDistinctId, isAnonymousDistinctId);
     yield* Option.isSome(visitor)
@@ -367,9 +383,6 @@ export const identifyEffect = (distinctId: string, traits?: VoidhashTraits) =>
       : featureFlags.clearCachedFlags(Option.getOrUndefined(previousDistinctId));
     return true;
   });
-
-/** Last `$fbc`/`$fbp` written for a distinct id, so unchanged values are not sent again. */
-const FB_TRAITS_KEY = "analytics:fb-traits";
 
 /**
  * Records the current page: its campaign touch, if the URL carries one, and a
@@ -380,137 +393,136 @@ const FB_TRAITS_KEY = "analytics:fb-traits";
  * `$fbp` when they are available. The `$pageview` of the touch carries its
  * values as `$`-prefixed properties.
  *
- * While consent is pending, touches are held and nothing is sent: in
- * the identity manager for the page, and also in `sessionStorage` for the
- * browser session unless `storeBeforeConsent` is `false`. The first page
- * recorded after consent is granted sends them. Without consent nothing is held.
+ * When either choice is pending, hold the click in memory and, unless
+ * `storeBeforeConsent` is false, in sessionStorage. Record only the parts
+ * already permitted. A grant releases the rest on the next public page.
  *
  * Nothing is recorded or held while the app paused analytics, or on a page
  * `analytics.sanitizeUrl` keeps private: a touch would carry its address as
  * the landing path.
  */
-export const recordPageEffect = (options: { readonly pageView: boolean }) =>
+export const recordPageEffect = (options: {
+  readonly pageView: boolean;
+  readonly release?: boolean;
+}) =>
   Effect.gen(function* recordPage() {
     const analyticsService = yield* AnalyticsService;
     const cacheManager = yield* CacheManager;
     const config = yield* SdkConfiguration;
     const consent = yield* AnalyticsConsentState;
     const identityManager = yield* IdentityManager;
-
     const { heldTouches } = identityManager;
     const stateKey = touchStateKey(config.publishableKey);
     const current = consent.current();
-    if (current === "denied") {
+    const attribution = consent.attribution();
+    const analytics = current === "granted";
+    const ads = attribution === "granted";
+    const pending = current === "pending" || attribution === "pending";
+    if (current === "denied" && attribution === "denied") {
       heldTouches.state = {};
       writeTouchState(stateKey, {});
       return;
     }
-    if (consent.isPaused()) return;
-    const page = yield* analyticsService.readPage();
-    if (Option.isNone(page.url)) return;
-
-    // oxlint-disable-next-line effect/use-clock-service -- formats the time read from the Clock service.
-    const now = new Date(yield* Clock.currentTimeMillis);
     const state = { ...readTouchState(stateKey), ...heldTouches.state };
-    const touch = Option.filter(
-      parseTouch({
-        now,
-        referrer: Option.match(page.referrerUrl, { onNone: () => "", onSome: (url) => url.href }),
-        url: page.url.value,
-      }),
-      (parsed) => touchSignature(parsed) !== state.signature,
-    );
-    const signature = Option.getOrElse(Option.map(touch, touchSignature), () => state.signature);
-
-    const latest = Option.orElse(touch, () => Option.fromUndefinedOr(state.latest));
-    const pageViewProperties = Option.match(latest, {
-      onNone: () => ({}),
-      onSome: touchProperties,
-    });
-
-    if (current === "pending") {
-      if (Option.isSome(touch)) {
-        heldTouches.state = {
-          first: state.first ?? touch.value,
-          latest: touch.value,
-          signature,
-        };
-        if (config.storeBeforeConsent) writeTouchState(stateKey, heldTouches.state);
-      }
-      // Held for the answer, with the touches; nothing else is recorded yet.
-      if (options.pageView && config.analyticsWhilePending === "buffer") {
-        yield* analyticsService.enqueue("$pageview", pageViewProperties);
+    const keep = (touch?: Touch) =>
+      allowedTouch(touch, current !== "denied", attribution !== "denied");
+    const page = consent.isPaused() ? undefined : yield* analyticsService.readPage();
+    if (!page || Option.isNone(page.url)) {
+      // A private page can still receive a withdrawal.
+      if ((current === "denied" || attribution === "denied") && state.latest) {
+        heldTouches.state = { ...state, first: keep(state.first), latest: keep(state.latest) };
+        writeTouchState(stateKey, config.storeBeforeConsent ? heldTouches.state : {});
       }
       return;
     }
 
-    heldTouches.state = {};
-    const first = Option.orElse(Option.fromUndefinedOr(state.first), () => touch);
-    writeTouchState(stateKey, signature === undefined ? {} : { signature });
+    // oxlint-disable-next-line effect/use-clock-service -- formats the time read from the Clock service.
+    const now = new Date(yield* Clock.currentTimeMillis);
+    const seen = options.release
+      ? undefined
+      : Option.getOrUndefined(
+          parseTouch({
+            now,
+            referrer: Option.getOrUndefined(page.referrerUrl)?.href ?? "",
+            url: page.url.value,
+            analytics: current !== "denied",
+            ads: attribution !== "denied",
+          }),
+        );
+    const signature = seen ? touchSignature(seen) : state.signature;
+    const fresh = signature !== state.signature ? seen : undefined;
+    const firstHeld = keep(state.first) ?? fresh;
+    const latestHeld = fresh ?? keep(state.latest);
+    // When just one choice is pending, record the allowed part once. Keep
+    // the original click together so a later grant can complete that touch.
+    const released = `${analytics}/${ads}`;
+    const release = state.released !== released;
+    const latest = allowedTouch(release ? latestHeld : fresh, analytics, ads);
+    const first = allowedTouch(release ? firstHeld : fresh, analytics, ads);
+    heldTouches.state =
+      pending && latestHeld
+        ? { first: firstHeld, latest: latestHeld, signature, released }
+        : { signature };
+    writeTouchState(stateKey, pending && !config.storeBeforeConsent ? {} : heldTouches.state);
 
-    const distinctId = Option.getOrElse(identityManager.getDistinctId(), () => "");
-    const fbTraits = R.getSomes({
-      $fbc: resolveFbc({
-        clickedAt: Option.match(latest, {
-          onNone: () => now.getTime(),
-          // `touch_at` is the ISO-8601 time the SDK wrote; a corrupt one reads as now.
-          onSome: (value) => {
-            // oxlint-disable-next-line effect/use-clock-service -- parses a stored time.
-            const touchAt = Date.parse(value.touch_at ?? "");
-            return Number.isNaN(touchAt) ? now.getTime() : touchAt;
-          },
-        }),
-        cookie: readCookie("_fbc"),
-        fbclid: Option.flatMap(latest, (value) => Option.fromUndefinedOr(value.fbclid)),
-        now: now.getTime(),
-      }),
-      $fbp: readCookie("_fbp"),
-    });
-    const sentFbTraits = Option.filter(
-      Option.map(yield* cacheManager.get<unknown>(FB_TRAITS_KEY), (hit) => hit.value),
-      isStringRecord,
-    );
+    const distinctId = Option.getOrUndefined(identityManager.getDistinctId()) ?? "";
+    // oxlint-disable-next-line effect/use-clock-service -- parses the stored click time.
+    const clickedAt = Date.parse(latest?.touch_at ?? "");
+    const fbTraits =
+      analytics && ads
+        ? R.getSomes({
+            $fbc: resolveFbc({
+              clickedAt: Number.isNaN(clickedAt) ? now.getTime() : clickedAt,
+              cookie: readCookie("_fbc"),
+              fbclid: Option.fromUndefinedOr(latest?.fbclid),
+              now: now.getTime(),
+            }),
+            $fbp: readCookie("_fbp"),
+          })
+        : {};
+    const sent = R.isEmptyRecord(fbTraits)
+      ? undefined
+      : Option.getOrUndefined(yield* cacheManager.get<unknown>(FB_TRAITS_KEY))?.value;
     const changedFbTraits = R.filter(
       fbTraits,
       (value, key) =>
-        !Option.exists(
-          sentFbTraits,
-          (sent) => sent.distinctId === distinctId && sent[key] === value,
-        ),
+        !isStringRecord(sent) || sent.distinctId !== distinctId || sent[key] !== value,
     );
-
-    const $set = {
-      ...Option.match(latest, {
-        onNone: () => ({}),
-        onSome: (value) => touchTraits(value, "$latest_"),
-      }),
-      ...changedFbTraits,
-    };
-    const $setOnce = Option.match(first, {
-      onNone: () => ({}),
-      onSome: (value) => touchTraits(value, "$initial_"),
-    });
-    if (!R.isEmptyRecord($set) || !R.isEmptyRecord($setOnce)) {
-      const queued = yield* analyticsService.enqueue("$set", {
-        $process_person_profile: true,
-        $set,
-        $set_once: $setOnce,
-      });
-      // Meta's ids count as sent only once they are queued, not when the
-      // event was kept out, and a touch kept out has no campaign to pass on.
-      if (queued !== undefined && !R.isEmptyRecord(changedFbTraits)) {
-        yield* cacheManager.set(FB_TRAITS_KEY, { ...fbTraits, distinctId });
-      }
-      const referrer = Option.flatMap(latest, (value) =>
-        Option.fromUndefinedOr(value.store_referrer),
+    if (latest || first || !R.isEmptyRecord(changedFbTraits)) {
+      const queued = yield* analyticsService.enqueue(
+        "$set",
+        {
+          $process_person_profile: true,
+          $set: {
+            ...(latest && touchTraits(latest, "$latest_", analytics, ads)),
+            ...changedFbTraits,
+          },
+          $set_once: first ? touchTraits(first, "$initial_", analytics, ads) : {},
+        },
+        { attributionOnly: !analytics },
       );
-      if (queued !== undefined && Option.isSome(referrer)) {
-        yield* cacheManager.set(LATEST_TOUCH_KEY, referrer.value);
+      if (queued !== undefined) {
+        if (!R.isEmptyRecord(changedFbTraits))
+          yield* cacheManager.set(FB_TRAITS_KEY, { ...fbTraits, distinctId });
+        if (latest) {
+          const previous = yield* recordedTouchesEffect();
+          const initial = previous.first;
+          yield* cacheManager.set(LATEST_TOUCH_KEY, {
+            first: (initial && (!state.first || !release || initial.touch_at !== first?.touch_at)
+              ? initial
+              : (first ?? latest)
+            ).store_referrer,
+            current: latest.store_referrer,
+          });
+        }
       }
     }
-
-    if (options.pageView) {
-      yield* analyticsService.enqueue("$pageview", pageViewProperties);
+    if (
+      options.pageView &&
+      (analytics || (current === "pending" && config.analyticsWhilePending === "buffer"))
+    ) {
+      const view = analytics ? latest : latestHeld;
+      yield* analyticsService.enqueue("$pageview", view ? touchProperties(view) : {});
     }
   });
 
@@ -554,10 +566,7 @@ export const recordPageLeaveEffect = (
 
 /** See `AnalyticsService.settleProvisionalLeave`. */
 export const settleProvisionalLeaveEffect = (outcome: "send" | "drop") =>
-  Effect.gen(function* settleProvisionalLeave() {
-    const analyticsService = yield* AnalyticsService;
-    yield* analyticsService.settleProvisionalLeave(outcome);
-  });
+  Effect.flatMap(AnalyticsService, (service) => service.settleProvisionalLeave(outcome));
 
 /**
  * Queues the `$outbound_click` of a link to `targetOrigin`. A private page
@@ -573,17 +582,16 @@ export const recordOutboundClickEffect = (targetOrigin: string) =>
   });
 
 /**
- * The campaign values of the latest touch for a store link. Read from storage,
- * as another tab may have recorded a newer touch or removed it.
+ * Read the campaigns afresh in case another tab recorded or removed a touch.
  */
-export const latestTouchReferrerEffect = () =>
-  Effect.gen(function* latestTouchReferrer() {
-    const cacheManager = yield* CacheManager;
-    const cached = yield* cacheManager.get<unknown>(LATEST_TOUCH_KEY, { refresh: true });
-    return Option.filter(
-      Option.map(cached, (hit) => hit.value),
-      P.isString,
-    );
+export const recordedTouchesEffect = () =>
+  Effect.gen(function* recordedTouches() {
+    const cache = yield* CacheManager;
+    const consent = yield* AnalyticsConsentState;
+    const analytics = consent.current() === "granted";
+    const ads = consent.attribution() === "granted";
+    if (!analytics && !ads) return { first: undefined, current: undefined };
+    return yield* readRecordedTouches(cache, analytics, ads);
   });
 
 /**
@@ -620,6 +628,7 @@ export const resetEffect = () =>
     // takes on no campaign of the one before.
     yield* analyticsService.rotateSession();
     yield* cacheManager.delete(LATEST_TOUCH_KEY);
+    yield* analyticsService.setEventProperties();
     forgetHeldTouches(touchStateKey(config.publishableKey), identityManager.heldTouches);
     yield* featureFlags.clearCachedFlags(Option.getOrUndefined(previousDistinctId));
   });
@@ -640,10 +649,7 @@ export const signOutEffect = () =>
   });
 
 export const getSessionIdEffect = () =>
-  Effect.gen(function* getSessionId() {
-    const analyticsService = yield* AnalyticsService;
-    return yield* analyticsService.getSessionId();
-  });
+  Effect.flatMap(AnalyticsService, (service) => service.getSessionId());
 
 /**
  * Splits person attributes into the reserved `email`/`name` fields and the
@@ -659,13 +665,7 @@ const splitPersonAttributes = (attributes: VoidhashPersonAttributes) => {
 };
 
 /** Returns the traits record, or `undefined` when it carries no entries. */
-const nonEmptyTraits = (traits: VoidhashTraits) => {
-  if (Arr.isReadonlyArrayNonEmpty(R.keys(traits))) {
-    return traits;
-  }
-
-  return undefined;
-};
+const nonEmptyTraits = (traits: VoidhashTraits) => (R.isEmptyRecord(traits) ? undefined : traits);
 
 /**
  * Updates the current person's profile, whatever the analytics consent: the
@@ -676,12 +676,13 @@ const nonEmptyTraits = (traits: VoidhashTraits) => {
  * `IdentityManager.queuePersonWrite`. Nothing is written while the app paused
  * analytics.
  */
-export const setPersonAttributesEffect = (attributes: VoidhashPersonAttributes) =>
+export const setPersonAttributesEffect = (attributes: VoidhashPersonAttributes, manual = true) =>
   Effect.gen(function* setPersonAttributes() {
     const analyticsService = yield* AnalyticsService;
     const consent = yield* AnalyticsConsentState;
     const identityManager = yield* IdentityManager;
     const { email, name, traits } = splitPersonAttributes(attributes);
+    if (manual) yield* applyTcf(undefined, false, traits);
     const $set: Record<string, unknown> = toPersonTraits(traits);
     if (email !== undefined) {
       $set.email = email;
@@ -767,24 +768,20 @@ export const setGroupsEffect = (groups: Readonly<Record<string, GroupInput>>) =>
     const held = identityManager.getGroups();
     const sent = yield* identityManager.readGroupDigests();
     yield* identityManager.replaceGroups(R.map(groups, (group) => group.key));
-    const digests = yield* Effect.forEach(
-      R.toEntries(groups),
-      ([groupType, group]) => {
-        const lastSent = Option.fromUndefinedOr(sent[groupType]);
-        // A group held from before its digest was kept is described again only with properties.
-        const isUnchanged =
-          held[groupType] === group.key &&
-          Option.match(lastSent, {
-            onNone: () => group.properties === undefined,
-            onSome: (digest) => digest === groupDigest(group),
-          });
-        return Effect.map(
-          isUnchanged ? Effect.succeed(lastSent) : Effect.asSome(sendGroup(groupType, group)),
-          (digest) => Option.map(digest, (value): [string, string] => [groupType, value]),
-        );
-      },
-      { concurrency: 1 },
-    );
+    const digests = yield* mapSequential(R.toEntries(groups), ([groupType, group]) => {
+      const lastSent = Option.fromUndefinedOr(sent[groupType]);
+      // A group held from before its digest was kept is described again only with properties.
+      const isUnchanged =
+        held[groupType] === group.key &&
+        Option.match(lastSent, {
+          onNone: () => group.properties === undefined,
+          onSome: (digest) => digest === groupDigest(group),
+        });
+      return Effect.map(
+        isUnchanged ? Effect.succeed(lastSent) : Effect.asSome(sendGroup(groupType, group)),
+        (digest) => Option.map(digest, (value): [string, string] => [groupType, value]),
+      );
+    });
     yield* identityManager.storeGroupDigests(R.fromEntries(Arr.getSomes(digests)));
   });
 
@@ -812,40 +809,37 @@ export const getGroupsEffect = () =>
  * event is what carries it in order with an agreement still in the queue, under
  * consent. Agreeing needs consent. Anything but `true` takes it back.
  */
-export const setAdDataSharingEffect = (granted: boolean) =>
+export const setAdDataSharingEffect = (granted: boolean, trait: AdPreference, manual = true) =>
   Effect.gen(function* setAdDataSharing() {
     const analyticsService = yield* AnalyticsService;
     const identityManager = yield* IdentityManager;
+    const traits = { [trait]: granted === true };
+    if (manual) yield* applyTcf(undefined, false, traits);
     if (granted !== true) {
-      yield* identityManager.revokeAdDataSharing();
+      yield* identityManager.revokeAdDataSharing(trait);
     } else if (yield* analyticsService.permits("person.setAdDataSharing")) {
-      yield* identityManager.cancelAdDataSharingRevocation();
+      yield* identityManager.cancelAdDataSharingRevocation(trait);
     }
     if ((yield* AnalyticsConsentState).current() === "granted") {
-      yield* setPersonAttributesEffect({ $ad_data_sharing: granted === true });
+      yield* setPersonAttributesEffect(traits, false);
     }
   });
 
 /**
  * Synchronously persists person attributes to the server and returns the
- * resulting person snapshot, whatever the analytics consent. Agreeing to
- * sharing with ad platforms needs consent, so without it `$ad_data_sharing` is
- * left out unless it takes the agreement back. With nothing left to write, or
+ * resulting person snapshot. Without analytics consent, only withdrawals
+ * can change either ad preference. With nothing left to write, or
  * while the app paused analytics, the person is returned unchanged.
  */
-export const setPersonAttributesSyncEffect = (
-  attributes: VoidhashPersonAttributes,
-): Effect.Effect<VoidhashPerson, unknown, AnalyticsConsentState | IdentityManager> =>
+export const setPersonAttributesSyncEffect = (attributes: VoidhashPersonAttributes) =>
   Effect.gen(function* setPersonAttributesSync() {
     const identityManager = yield* IdentityManager;
     const consent = yield* AnalyticsConsentState;
     const { email, name, traits } = splitPersonAttributes(attributes);
-    const allowed =
-      consent.current() === "granted"
-        ? traits
-        : R.filter(traits, (value, key) => key !== "$ad_data_sharing" || value === false);
+    yield* applyTcf(undefined, false, traits);
+    const allowed = permittedTraits(consent.current(), traits);
     const written = { email, name, traits: nonEmptyTraits(allowed) };
-    if (consent.isPaused() || R.isEmptyRecord(R.filter(written, P.isNotUndefined))) {
+    if (consent.isPaused() || (email === undefined && name === undefined && !written.traits)) {
       return yield* identityManager.getPerson();
     }
     return yield* identityManager.setPersonAttributesSync(written);
@@ -866,8 +860,12 @@ export const trackEffect = (
     return Option.fromUndefinedOr(yield* analyticsService.enqueue(eventName, properties, options));
   });
 
+/** Update the defaults separately from the properties already queued on earlier events. */
+export const eventPropertiesEffect = (update?: Record<string, unknown> | string) =>
+  Effect.flatMap(AnalyticsService, (service) => service.setEventProperties(update));
+
 /** Records the end user's analytics consent and applies it immediately. */
-export const setAnalyticsConsentEffect = (consent: AnalyticsConsent) =>
+export const setAnalyticsConsentEffect = (consent: AnalyticsConsent, attribution = false) =>
   Effect.gen(function* setAnalyticsConsent() {
     if (!isAnalyticsConsent(consent)) {
       return yield* Effect.fail(
@@ -877,34 +875,66 @@ export const setAnalyticsConsentEffect = (consent: AnalyticsConsent) =>
       );
     }
     const analyticsService = yield* AnalyticsService;
-    yield* analyticsService.applyConsent(consent, { persist: true });
+    if (attribution) {
+      if (yield* analyticsService.applyAttribution(consent, true))
+        yield* recordPageEffect({ pageView: false, release: true });
+    } else yield* analyticsService.applyConsent(consent, { persist: true });
+  });
+
+/** "held" records a CMP grant analytics has yet to allow. A manual choice settles it
+ * without changing the last answer we compare the CMP to, even after a restart. */
+export const applyTcf = (
+  answer?: readonly [boolean, boolean],
+  reset = false,
+  manual?: VoidhashTraits,
+): Effect.Effect<void, unknown, SdkServices> =>
+  Effect.gen(function* () {
+    if (!(yield* SdkConfiguration).tcfConsent) return;
+    if (manual && !P.isBoolean(manual.$ad_data_sharing) && !P.isBoolean(manual.$ad_personalization))
+      return;
+    const cache = yield* CacheManager;
+    const [attribution, sharing, personal] = yield* cache.readStoredList(TCF_KEY);
+    if (reset && !answer) {
+      if (attribution !== undefined) yield* cache.set(TCF_KEY, [attribution]);
+      return;
+    }
+    if (answer && attribution !== answer[0])
+      yield* setAnalyticsConsentEffect(answer[0] ? "granted" : "denied", true);
+    const granted = (yield* AnalyticsConsentState).current() === "granted";
+    function* choice(
+      trait: AdPreference,
+      last: unknown,
+      value = last === "held" ? true : undefined,
+    ) {
+      if (manual) return last === "held" && P.isBoolean(manual[trait]) ? true : last;
+      if (value === undefined || (!reset && last === value)) return last;
+      if (value && !granted) return "held";
+      yield* setAdDataSharingEffect(value, trait, false);
+      return value;
+    }
+    const a = yield* choice("$ad_data_sharing", sharing, answer?.[0]);
+    const b = yield* choice("$ad_personalization", personal, answer?.[1]);
+    if (a !== sharing || b !== personal)
+      yield* cache.set(TCF_KEY, [answer?.[0] ?? attribution, a, b]);
   });
 
 /** Records what was held for the consent answer; see `AnalyticsService.replayBuffered`. */
 export const replayBufferedEffect = () =>
-  Effect.gen(function* replayBuffered() {
-    const analyticsService = yield* AnalyticsService;
-    yield* analyticsService.replayBuffered();
-  });
+  Effect.flatMap(AnalyticsService, (service) => service.replayBuffered());
 
 /** Applies a consent change that another tab stored. */
-export const syncAnalyticsConsentEffect = () =>
+export const syncAnalyticsConsentEffect = (adsOnly: boolean) =>
   Effect.gen(function* syncAnalyticsConsent() {
     const analyticsService = yield* AnalyticsService;
-    yield* analyticsService.syncConsentFromStorage();
+    if (yield* analyticsService.syncConsentFromStorage(adsOnly))
+      yield* recordPageEffect({ pageView: false, release: true });
   });
 
 export const getFeatureFlagsEffect = (keys?: ReadonlyArray<string>) =>
-  Effect.gen(function* getFeatureFlags() {
-    const featureFlags = yield* FeatureFlagService;
-    return yield* featureFlags.getFeatureFlags(keys);
-  });
+  Effect.flatMap(FeatureFlagService, (service) => service.getFeatureFlags(keys));
 
 export const refreshFeatureFlagsEffect = (keys?: ReadonlyArray<string>) =>
-  Effect.gen(function* refreshFeatureFlags() {
-    const featureFlags = yield* FeatureFlagService;
-    return yield* featureFlags.refreshFeatureFlags(keys);
-  });
+  Effect.flatMap(FeatureFlagService, (service) => service.refreshFeatureFlags(keys));
 
 /**
  * Prepares the transport for a fresh attempt after a foreground or
@@ -912,32 +942,20 @@ export const refreshFeatureFlagsEffect = (keys?: ReadonlyArray<string>) =>
  * pause that has held for at least a minute is lifted for one probe.
  */
 export const halfOpenCircuitsEffect = () =>
-  Effect.gen(function* halfOpenCircuits() {
-    const breaker = yield* CircuitBreaker;
-    yield* breaker.halfOpenAll();
-  });
+  Effect.flatMap(CircuitBreaker, (service) => service.halfOpenAll());
 
 export const refreshTrackedKeySetsEffect = () =>
-  Effect.gen(function* refreshTrackedKeySets() {
-    const featureFlags = yield* FeatureFlagService;
-    yield* featureFlags.refreshTrackedKeySets();
-  });
+  Effect.flatMap(FeatureFlagService, (service) => service.refreshTrackedKeySets());
 
 /**
  * Clears the retry backoff so a queue held back during an outage is sent as
  * soon as connectivity returns.
  */
 export const resetAnalyticsBackoffEffect = () =>
-  Effect.gen(function* resetAnalyticsBackoff() {
-    const analyticsService = yield* AnalyticsService;
-    yield* analyticsService.resetBackoff();
-  });
+  Effect.flatMap(AnalyticsService, (service) => service.resetBackoff());
 
 export const flushAnalyticsEffect = () =>
-  Effect.gen(function* flushAnalytics() {
-    const analyticsService = yield* AnalyticsService;
-    return yield* analyticsService.flush();
-  });
+  Effect.flatMap(AnalyticsService, (service) => service.flush());
 
 /**
  * How long `flushAnalytics()` and `destroy()` wait for delivery. Pages call
@@ -964,64 +982,40 @@ export const boundedFlushEffect = <E>(delivery: Effect.Effect<AnalyticsFlushStat
   });
 
 export const startAnalyticsEffect = () =>
-  Effect.gen(function* startAnalytics() {
-    const analyticsService = yield* AnalyticsService;
-    yield* analyticsService.start();
-  });
+  Effect.flatMap(AnalyticsService, (service) => service.start());
 
 export const stopAnalyticsEffect = () =>
-  Effect.gen(function* stopAnalytics() {
-    const analyticsService = yield* AnalyticsService;
-    yield* analyticsService.stop();
-  });
+  Effect.flatMap(AnalyticsService, (service) => service.stop());
 
 /** Another tab stored its analytics queue, which may shrink this tab's share. */
 export const otherQueueChangedEffect = () =>
-  Effect.gen(function* otherQueueChanged() {
-    const analyticsService = yield* AnalyticsService;
-    yield* analyticsService.otherQueueChanged();
-  });
+  Effect.flatMap(AnalyticsService, (service) => service.otherQueueChanged());
 
 /**
  * The page was hidden, which on a phone can be the last thing it sees before
  * the browser discards it: queued events not stored yet are stored now.
  */
 export const persistAnalyticsEffect = () =>
-  Effect.gen(function* persistAnalytics() {
-    const analyticsService = yield* AnalyticsService;
-    yield* analyticsService.persistPending();
-  });
+  Effect.flatMap(AnalyticsService, (service) => service.persistPending());
 
 /** The page is hidden for a navigation; see `AnalyticsService.leavePage`. */
 export const leavePageEffect = (options: { readonly isUnloading: boolean }) =>
-  Effect.gen(function* leavePage() {
-    const analyticsService = yield* AnalyticsService;
-    return yield* analyticsService.leavePage(options);
-  });
+  Effect.flatMap(AnalyticsService, (service) => service.leavePage(options));
 
 /**
  * Sends the identity writes still queued and resolves with how many remain,
  * which is more than zero when Voidhash cannot be reached.
  */
 export const flushIdentityEffect = () =>
-  Effect.gen(function* flushIdentity() {
-    const identityManager = yield* IdentityManager;
-    return yield* identityManager.deliverOutbox();
-  });
+  Effect.flatMap(IdentityManager, (service) => service.deliverOutbox());
 
 /** Retries queued identity writes now, after a connectivity or visibility change. */
 export const retryIdentityEffect = () =>
-  Effect.gen(function* retryIdentity() {
-    const identityManager = yield* IdentityManager;
-    yield* identityManager.retryNow();
-  });
+  Effect.flatMap(IdentityManager, (service) => service.retryNow());
 
 /** Stops background identity delivery; queued writes stay for the next page. */
 export const stopIdentityEffect = () =>
-  Effect.gen(function* stopIdentity() {
-    const identityManager = yield* IdentityManager;
-    yield* identityManager.stop();
-  });
+  Effect.flatMap(IdentityManager, (service) => service.stop());
 
 /**
  * Follows an identity switch another tab made. As in the tab that made it, an

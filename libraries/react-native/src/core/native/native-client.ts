@@ -27,6 +27,8 @@ import {
   type VoidhashErrorReason,
 } from "../../errors";
 import type {
+  NativeInstallAttribution,
+  NativeDeepLink,
   NativeAdAttributionConsent,
   NativeAnalyticsConsent,
   NativeClientConfiguration,
@@ -56,6 +58,13 @@ import {
   type RefundRequestStatus,
 } from "../entities/app-store";
 import type { GooglePlayInAppMessageResult } from "../entities/google-play";
+import type {
+  InstallAttribution,
+  DeepLink,
+  AdRevenue,
+  PushProvider,
+  ConversionValue,
+} from "../entities/measurement";
 import { decodePerson, type Person } from "../entities/person";
 import type { Product } from "../entities/product";
 import type { TransactionUpdate } from "../entities/transaction";
@@ -120,6 +129,8 @@ export interface NativeClientAdapterOptions {
   readonly atomRegistry: AtomRegistry.AtomRegistry;
   /** Receives every native diagnostic; the facade's `onDiagnostic` dispatch. */
   readonly onDiagnostic: (diagnostic: VoidhashDiagnostic) => void;
+  readonly onAttribution?: (id: number, value: InstallAttribution) => void;
+  readonly onDeepLink?: (id: number, value: DeepLink) => void;
   /**
    * Called when the native client switched to another identity, as soon as it
    * says so: the events it is handed from here on are recorded under it.
@@ -137,7 +148,7 @@ export interface NativeClientAdapterOptions {
  * The version of the contract in `VoidhashNativeClient.nitro.ts` this facade
  * speaks; the native client's `contractVersion()` must answer the same.
  */
-export const NATIVE_CONTRACT_VERSION = 2;
+export const NATIVE_CONTRACT_VERSION = 3;
 
 /**
  * The contract version `native` implements: 0 for a binary built before
@@ -308,6 +319,36 @@ const PURCHASE_FAILURE_REASONS: Readonly<Record<string, VoidhashErrorReason>> = 
 
 const decodeJson = Schema.decodeUnknownResult(Schema.fromJsonString(Schema.Unknown));
 const encodeJson = Schema.encodeUnknownResult(Schema.fromJsonString(Schema.Unknown));
+
+const measurementData = (json: string): Readonly<Record<string, unknown>> => {
+  const decoded = decodeJson(json);
+  return EffectResult.isSuccess(decoded) && P.isObject(decoded.success) ? decoded.success : {};
+};
+
+const toAttribution = ({
+  dataJson,
+  source,
+  kind,
+  reason,
+  ...fields
+}: NativeInstallAttribution): InstallAttribution => ({
+  ...fields,
+  data: measurementData(dataJson),
+  ...(source === "play_install_referrer" ||
+  source === "meta_install_referrer" ||
+  source === "apple_ads" ||
+  source === "custom_product_page" ||
+  source === "deferred_link"
+    ? { source }
+    : {}),
+  ...(kind === "click" || kind === "view" ? { kind } : {}),
+  ...(fields.status === "unavailable" && reason === "consent" ? { reason } : {}),
+});
+
+const toDeepLink = ({ dataJson, ...fields }: NativeDeepLink): DeepLink => ({
+  ...fields,
+  data: measurementData(dataJson),
+});
 
 const PaywallValue = Schema.declare(
   (value: unknown): value is ResolvedPaywall => value === null || P.isObject(value),
@@ -593,6 +634,14 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
   /** Routes one event; the event's `type` names the payload it carries. */
   const routeEvent = (event: NativeClientEvent) =>
     Match.value(event.type).pipe(
+      Match.when("attribution", () => {
+        if (event.subscriptionId !== undefined && event.attribution)
+          options.onAttribution?.(event.subscriptionId, toAttribution(event.attribution));
+      }),
+      Match.when("deepLink", () => {
+        if (event.subscriptionId !== undefined && event.deepLink)
+          options.onDeepLink?.(event.subscriptionId, toDeepLink(event.deepLink));
+      }),
       Match.when("identity", () =>
         Option.map(Option.fromUndefinedOr(event.identity), adoptIdentity),
       ),
@@ -772,15 +821,17 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
    * which is dropped and reported.
    */
   const encodeEvent = (
-    operation: "capture" | "screen",
+    operation: "capture" | "screen" | "setEventProperties",
     name: string,
     properties: Record<string, unknown>,
   ): Option.Option<string> => {
-    const json = EffectResult.flatMap(toJsonSafeProperties(properties), (copied) =>
-      Option.match(EffectResult.getSuccess(encodeJson(copied)), {
-        onNone: () => EffectResult.fail("cannot be encoded as JSON"),
-        onSome: (encoded) => EffectResult.succeed(encoded),
-      }),
+    const json = EffectResult.flatMap(
+      toJsonSafeProperties(properties, operation === "setEventProperties" ? "defaults" : "event"),
+      (copied) =>
+        Option.match(EffectResult.getSuccess(encodeJson(copied)), {
+          onNone: () => EffectResult.fail("cannot be encoded as JSON"),
+          onSome: (encoded) => EffectResult.succeed(encoded),
+        }),
     );
     if (EffectResult.isFailure(json)) {
       report({
@@ -1107,6 +1158,65 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
         trySync("getAnalyticsConsent", () => native.getAnalyticsConsent()),
         isAnalyticsConsent,
       ),
+    getAttribution: (ms: number) =>
+      call({ fallback: "FAILED_TO_GET_ATTRIBUTION" }, async () =>
+        toAttribution(await native.getAttribution(ms)),
+      ),
+    subscribe: (method: "onAttribution" | "onDeepLink", id: number) =>
+      trySync(method, () => native[method](id)),
+    unsubscribe: (id: number) =>
+      trySync("removeMeasurementListener", () => native.removeMeasurementListener(id)),
+    claimInitialURL: () =>
+      Option.getOrElse(
+        trySync("claimInitialURL", () => native.claimInitialURL()),
+        () => false,
+      ),
+    handleDeepLink: (url: string) =>
+      call({ fallback: "FAILED_TO_HANDLE_DEEP_LINK" }, async () =>
+        toDeepLink(await native.handleDeepLink(url)),
+      ),
+    getTrackingAuthorizationStatus: () =>
+      call({ fallback: "FAILED_TO_GET_TRACKING_AUTHORIZATION_STATUS" }, () =>
+        native.getTrackingAuthorizationStatus(),
+      ),
+    requestTrackingAuthorization: () =>
+      call(
+        {
+          fallback: "FAILED_TO_REQUEST_TRACKING_AUTHORIZATION",
+          passThrough: ["TRACKING_USAGE_DESCRIPTION_MISSING"],
+        },
+        () => native.requestTrackingAuthorization(),
+      ),
+    setAdPersonalization: (granted: boolean) =>
+      call(FAILURES.setPersonAttributes, () => native.setAdPersonalization(granted)),
+    registerPushToken: (token: string, provider: PushProvider) =>
+      call({ fallback: "FAILED_TO_REGISTER_PUSH_TOKEN", passThrough: ["INVALID_ARGUMENT"] }, () =>
+        native.registerPushToken(token, provider),
+      ),
+    unregisterPushToken: () =>
+      call({ fallback: "FAILED_TO_UNREGISTER_PUSH_TOKEN" }, () => native.unregisterPushToken()),
+    trackAdRevenue: (revenue: AdRevenue) =>
+      call({ fallback: "FAILED_TO_TRACK_AD_REVENUE" }, () => native.trackAdRevenue(revenue)),
+    setEventProperties: async (properties: Record<string, unknown>) => {
+      const encoded = encodeEvent("setEventProperties", "event defaults", properties);
+      if (Option.isNone(encoded)) return Result.ok(undefined);
+      return call({ fallback: "FAILED_TO_SET_EVENT_PROPERTIES" }, () =>
+        native.setEventProperties(encoded.value),
+      );
+    },
+    unsetEventProperty: (name: string) =>
+      call({ fallback: "FAILED_TO_SET_EVENT_PROPERTIES" }, () => native.unsetEventProperty(name)),
+    clearEventProperties: () =>
+      call({ fallback: "FAILED_TO_SET_EVENT_PROPERTIES" }, () => native.clearEventProperties()),
+    updateConversionValue: (fine: number, coarse: ConversionValue, lockWindow: boolean) =>
+      call(
+        { fallback: "FAILED_TO_UPDATE_CONVERSION_VALUE", passThrough: ["INVALID_ARGUMENT"] },
+        async () =>
+          (await native.updateConversionValue(fine, coarse, lockWindow)) === "not_applicable"
+            ? ("not_applicable" as const)
+            : ("submitted" as const),
+      ),
+
     /** Answers whether the consent was also stored for later launches. */
     setAdAttributionConsent: (consent: NativeAdAttributionConsent) =>
       call(FAILURES.setAdAttributionConsent, () => native.setAdAttributionConsent(consent)),

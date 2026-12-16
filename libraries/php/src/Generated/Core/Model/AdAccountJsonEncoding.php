@@ -25,7 +25,7 @@ class AdAccountJsonEncoding
      */
     protected $projectId;
     /**
-     * The ad platform: `meta` (Facebook and Instagram ads), the only one today.
+     * The connected ad platform.
      *
      * @var string
      */
@@ -159,7 +159,7 @@ class AdAccountJsonEncoding
         return $this;
     }
     /**
-     * The ad platform: `meta` (Facebook and Instagram ads), the only one today.
+     * The connected ad platform.
      *
      * @return string
      */
@@ -168,7 +168,7 @@ class AdAccountJsonEncoding
         return $this->platform;
     }
     /**
-     * The ad platform: `meta` (Facebook and Instagram ads), the only one today.
+     * The connected ad platform.
      *
      * @param string $platform
      *

@@ -111,6 +111,23 @@ result, err = client.EventCapture.GroupIdentify(context.Background(), voidhash.G
 })
 ```
 
+### Attribution
+
+Use `client.Attribution` to manage links, measurement settings and conversion destinations,
+connect ad accounts and read Apple postback and keyword reports. Inspecting installs requires
+both Ads and Persons read access in the same project.
+
+```go
+enabled := false
+settings, err := client.Attribution.UpdateSettings(ctx, voidhash.AttributionSettingsUpdate{
+    IsUninstallEstimateEnabled: &enabled,
+})
+```
+
+This turns off the daily uninstall check and leaves other settings unchanged. In a keyword
+report, a nil `Measured` means the outcome is unknown. A measured install count of zero is a
+known result.
+
 ### Acting for a person
 
 A tool that people sign in to, such as a command line, uses the device

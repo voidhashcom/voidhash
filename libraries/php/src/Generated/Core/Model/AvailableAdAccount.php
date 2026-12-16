@@ -37,7 +37,7 @@ class AvailableAdAccount
      */
     protected $timezone;
     /**
-     * `connected` when this project connected it already; `inactive` when the platform says it cannot deliver; else `has_spend` or `no_spend`, by whether it ever spent.
+     * `connected` when this project connected it already; `inactive` when the platform says it cannot deliver; else `has_spend` or `no_spend`, by whether it ever spent, or unknown when unavailable.
      *
      * @var string
      */
@@ -51,7 +51,7 @@ class AvailableAdAccount
     /**
      * What it spent to date, in minor units of its own `currency`.
      *
-     * @var int
+     * @var int|null
      */
     protected $amountSpent;
     /**
@@ -155,7 +155,7 @@ class AvailableAdAccount
         return $this;
     }
     /**
-     * `connected` when this project connected it already; `inactive` when the platform says it cannot deliver; else `has_spend` or `no_spend`, by whether it ever spent.
+     * `connected` when this project connected it already; `inactive` when the platform says it cannot deliver; else `has_spend` or `no_spend`, by whether it ever spent, or unknown when unavailable.
      *
      * @return string
      */
@@ -164,7 +164,7 @@ class AvailableAdAccount
         return $this->status;
     }
     /**
-     * `connected` when this project connected it already; `inactive` when the platform says it cannot deliver; else `has_spend` or `no_spend`, by whether it ever spent.
+     * `connected` when this project connected it already; `inactive` when the platform says it cannot deliver; else `has_spend` or `no_spend`, by whether it ever spent, or unknown when unavailable.
      *
      * @param string $status
      *
@@ -201,20 +201,20 @@ class AvailableAdAccount
     /**
      * What it spent to date, in minor units of its own `currency`.
      *
-     * @return int
+     * @return int|null
      */
-    public function getAmountSpent(): int
+    public function getAmountSpent(): ?int
     {
         return $this->amountSpent;
     }
     /**
      * What it spent to date, in minor units of its own `currency`.
      *
-     * @param int $amountSpent
+     * @param int|null $amountSpent
      *
      * @return self
      */
-    public function setAmountSpent(int $amountSpent): self
+    public function setAmountSpent(?int $amountSpent): self
     {
         $this->initialized['amountSpent'] = true;
         $this->amountSpent = $amountSpent;

@@ -1,0 +1,28 @@
+Report an Apple Ads or Google Ads account's keywords and their attributed outcomes.
+
+Usage:
+  voidhash ads report keywords [flags]
+
+Flags:
+      --account <account>  Apple Ads or Google Ads account name or id
+      --app <app>          The app to act on: its id, slug, organization/slug or name (default: this
+                           directory's app, then your default app)
+      --cursor <cursor>    Resume at the previous page's end cursor
+      --environment <production|test|sandbox>
+                           Purchase environment
+      --from <day>         First day to report on, YYYY-MM-DD (instead of --last)
+  -h, --help               Show help for this command
+      --json               Print the API objects as JSON, for scripts
+      --last <span>        The complete days before today to report on: a span such as 7d, 4w, 3m or
+                           1y (default: 30d)
+      --limit <limit>      Keywords per page (1 to 200)
+      --to <day>           Last day to report on, YYYY-MM-DD (default: today; with --from)
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash ads report keywords --account 123 --last 7d

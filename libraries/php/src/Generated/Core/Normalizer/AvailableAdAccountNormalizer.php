@@ -64,8 +64,11 @@ class AvailableAdAccountNormalizer implements DenormalizerInterface, NormalizerI
         elseif (\array_key_exists('inactiveReason', $data) && $data['inactiveReason'] === null) {
             $object->setInactiveReason(null);
         }
-        if (\array_key_exists('amountSpent', $data)) {
+        if (\array_key_exists('amountSpent', $data) && $data['amountSpent'] !== null) {
             $object->setAmountSpent($data['amountSpent']);
+        }
+        elseif (\array_key_exists('amountSpent', $data) && $data['amountSpent'] === null) {
+            $object->setAmountSpent(null);
         }
         if (\array_key_exists('isSuggested', $data)) {
             $object->setIsSuggested($data['isSuggested']);

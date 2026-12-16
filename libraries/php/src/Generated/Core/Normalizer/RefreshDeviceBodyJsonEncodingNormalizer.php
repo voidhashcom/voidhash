@@ -37,6 +37,12 @@ class RefreshDeviceBodyJsonEncodingNormalizer implements DenormalizerInterface, 
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
+        if (\array_key_exists('installId', $data) && $data['installId'] !== null) {
+            $object->setInstallId($data['installId']);
+        }
+        elseif (\array_key_exists('installId', $data) && $data['installId'] === null) {
+            $object->setInstallId(null);
+        }
         if (\array_key_exists('pushDeviceTokenId', $data)) {
             $object->setPushDeviceTokenId($data['pushDeviceTokenId']);
         }
@@ -48,6 +54,9 @@ class RefreshDeviceBodyJsonEncodingNormalizer implements DenormalizerInterface, 
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
     {
         $dataArray = [];
+        if ($data->isInitialized('installId')) {
+            $dataArray['installId'] = $data->getInstallId();
+        }
         $dataArray['pushDeviceTokenId'] = $data->getPushDeviceTokenId();
         $dataArray['platformToken'] = $data->getPlatformToken();
         return $dataArray;

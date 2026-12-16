@@ -14,6 +14,12 @@ import pkg from "../../package.json";
 
 /** Options of the Voidhash config plugin. */
 export interface VoidhashPluginOptions {
+  /** Explanation shown with Apple's tracking request. */
+  trackingUsageDescription?: string;
+  /** HTTPS hosts the app handles as universal links and verified Android App Links. */
+  linkDomains?: string[];
+  /** Declare Google's AD_ID permission. Collection also needs the client option and consent. */
+  collectAdvertisingId?: boolean;
   /** @deprecated Paywalls are included in every build. This option is ignored. */
   renderer?: boolean | "views";
   /**
@@ -172,6 +178,53 @@ const withVoidhashSettingsGradle: ConfigPlugin<ResolvedOptions> = (config, { nat
   });
 
 const withVoidhashReactNative: ConfigPlugin<VoidhashPluginOptions | void> = (config, options) => {
+  const description = options?.trackingUsageDescription?.trim();
+  if (description) {
+    config.ios ??= {};
+    config.ios.infoPlist ??= {};
+    config.ios.infoPlist.NSUserTrackingUsageDescription = description;
+  }
+  options?.linkDomains?.forEach((domain) => {
+    const host = domain.trim().toLowerCase();
+    if (!/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(host)) {
+      throw new TypeError("linkDomains requires a hostname such as go.example.com");
+    }
+    config.ios ??= {};
+    const domains = (config.ios.associatedDomains ??= []);
+    if (!domains.includes(`applinks:${host}`)) domains.push(`applinks:${host}`);
+    config.android ??= {};
+    const filters = (config.android.intentFilters ??= []);
+    if (
+      !filters.some(
+        (filter) =>
+          filter.action === "VIEW" &&
+          filter.autoVerify &&
+          [filter.data]
+            .flat()
+            .some(
+              (data) =>
+                data?.scheme === "https" &&
+                data.host === host &&
+                !data.path &&
+                !data.pathPrefix &&
+                !data.pathPattern,
+            ),
+      )
+    ) {
+      filters.push({
+        action: "VIEW",
+        autoVerify: true,
+        category: ["BROWSABLE", "DEFAULT"],
+        data: [{ scheme: "https", host }],
+      });
+    }
+  });
+  if (options?.collectAdvertisingId === true) {
+    config.android ??= {};
+    const permissions = (config.android.permissions ??= []);
+    const permission = "com.google.android.gms.permission.AD_ID";
+    if (!permissions.includes(permission)) permissions.push(permission);
+  }
   const resolved = { nativeSdkPath: options?.nativeSdk?.path };
   const native = withVoidhashSettingsGradle(withVoidhashPodfile(config, resolved), resolved);
   // Remove the flag written by older versions on the next prebuild.

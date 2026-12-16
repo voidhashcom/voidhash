@@ -103,6 +103,12 @@ public struct VoidhashOptions: Sendable {
     /// whatever the consent. To ask the end user first, leave it on and set
     /// ``adAttributionConsent``.
     public var installAttribution: Bool
+    /// Read IDFA only with attribution consent and ATT authorization.
+    public var collectAdvertisingId: Bool
+    /// Allow the SwiftUI deep link modifier to forward URLs to this client.
+    public var automaticDeepLinks: Bool
+    /// Allow Apple conversion updates when enabled for the project.
+    public var conversionValues: Bool
     /// The end user's consent to ``installAttribution`` at launch. A decision passed to
     /// ``VoidhashClient/setAdAttributionConsent(_:)`` is persisted and takes precedence over this
     /// option on later launches.
@@ -111,6 +117,10 @@ public struct VoidhashOptions: Sendable {
     /// `nil`, the default, attributes installs under the analytics consent until
     /// ``VoidhashClient/setAdAttributionConsent(_:)`` is called.
     public var adAttributionConsent: AdAttributionConsent?
+    /// Follow IAB TCF v2 purpose consent for attribution and ad data sharing (1 and 7)
+    /// and personalization (1, 3 and 4). Off by default. Your app still sets analytics
+    /// consent. Voidhash is not a registered TCF vendor, so your CMP must cover it.
+    public var tcfConsent: Bool
     /// What happens to the messages the App Store asks the app to show, such as a price increase
     /// to agree to or a billing issue. Defaults to holding them while a flow is on screen.
     public var appStoreMessages: VoidhashAppStoreMessagesHandling
@@ -142,7 +152,11 @@ public struct VoidhashOptions: Sendable {
         grantConsentOnIdentify: Bool = false,
         appStoreMessages: VoidhashAppStoreMessagesHandling = .deferWhileFlowPresented,
         purchaseIntents: VoidhashPurchaseIntentHandling = .purchaseWhenReady,
-        adAttributionConsent: AdAttributionConsent? = nil
+        adAttributionConsent: AdAttributionConsent? = nil,
+        collectAdvertisingId: Bool = false,
+        automaticDeepLinks: Bool = true,
+        conversionValues: Bool = true,
+        tcfConsent: Bool = false
     ) {
         self.baseUrl = baseUrl
         self.ingestUrl = ingestUrl
@@ -163,6 +177,10 @@ public struct VoidhashOptions: Sendable {
         self.flowPermissionHandlers = flowPermissionHandlers
         self.featureFlags = featureFlags
         self.installAttribution = installAttribution
+        self.collectAdvertisingId = collectAdvertisingId
+        self.automaticDeepLinks = automaticDeepLinks
+        self.conversionValues = conversionValues
+        self.tcfConsent = tcfConsent
         self.analyticsWhilePending = analyticsWhilePending
         self.grantConsentOnIdentify = grantConsentOnIdentify
         self.appStoreMessages = appStoreMessages

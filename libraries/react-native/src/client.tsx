@@ -32,6 +32,15 @@ import type {
   GooglePlayBillingFeature,
   GooglePlayInAppMessageResult,
 } from "./core/entities/google-play";
+import type {
+  InstallAttribution,
+  DeepLink,
+  AdRevenue,
+  PushProvider,
+  ConversionValue,
+  TrackingAuthorizationStatus,
+} from "./core/entities/measurement";
+import type { VoidhashHost } from "./client-host";
 import type { EntitlementGrant, Person } from "./core/entities/person";
 import type {
   Offer,
@@ -189,12 +198,11 @@ export interface FeatureFlagsOptions {
 export interface VoidhashClientOptions {
   /**
    * The end user's consent to usage analytics (default `"granted"`). While it
-   * is `"denied"` or `"pending"` the SDK captures, stores and sends no
-   * analytics: no custom events, screens, lifecycle or install events or
-   * paywall impressions. What the app says about the end user is not
-   * analytics: `identify()`, person attributes and groups are sent whatever
-   * the consent, and purchases, restores, entitlements, feature flags and
-   * paywalls work as usual.
+   * is `"denied"` or `"pending"`, the SDK sends no custom events, screens,
+   * lifecycle events or paywall impressions. Install measurement follows
+   * `adAttributionConsent` when set. Identity, groups and person attributes
+   * work independently, except for agreements to ad sharing and personalization.
+   * Purchases, restores, entitlements, feature flags and paywalls work as usual.
    * A consent set later with `client.setAnalyticsConsent()` is stored on the
    * device and takes precedence over this option on the next launch.
    */
@@ -248,10 +256,18 @@ export interface VoidhashClientOptions {
    * until `client.setAdAttributionConsent()` is called.
    */
   adAttributionConsent?: AdAttributionConsent;
+  /** Opt in to the advertising ID with attribution consent and, on iOS, ATT authorization. */
+  collectAdvertisingId?: boolean;
+  /** Follow IAB TCF v2 consent for attribution, ad data sharing and personalization. Defaults to false. */
+  tcfConsent?: boolean;
+  /** Observe incoming links where supported. Defaults to true. */
+  automaticDeepLinks?: boolean;
+  /** Allow project conversion rules and manual updates on iOS. Defaults to true. */
+  conversionValues?: boolean;
   /**
    * The app's Meta (Facebook) app id. On Android, `installAttribution` then also
    * asks the Facebook, Instagram and Facebook Lite apps on the device for the ad
-   * behind the install, which is preferred over the Play referrer. iOS ignores it.
+   * behind the install. iOS ignores it.
    */
   metaAppId?: string;
   /**
@@ -553,8 +569,8 @@ export type SetPersonAttributesResult =
     }
   | {
       /**
-       * Nothing was left to write: the only attribute was an agreement to ad
-       * data sharing, which waits for analytics consent.
+       * Only agreements to ad sharing or personalization were supplied
+       * and analytics consent was missing.
        */
       status: "skipped";
       person: null;
@@ -829,6 +845,10 @@ export interface VoidhashClientSetup {
   readonly grantConsentOnIdentify: boolean;
   readonly automaticLifecycleEvents: boolean;
   readonly installAttribution: boolean;
+  readonly automaticDeepLinks: boolean;
+  readonly collectAdvertisingId: boolean;
+  readonly tcfConsent: boolean;
+  readonly conversionValues: boolean;
   /** `None` attributes installs under the analytics consent. */
   readonly adAttributionConsent: Option.Option<AdAttributionConsent>;
   readonly metaAppId: Option.Option<string>;
@@ -848,6 +868,7 @@ export interface VoidhashClientSetup {
   readonly atomRegistry: AtomRegistry.AtomRegistry;
   /** A new native client for this facade, or `None` where the binary has none. */
   readonly createNativeClient: () => Option.Option<NativeClientPort>;
+  readonly listenForLinks?: VoidhashHost["listenForLinks"];
   /**
    * Whether the platform runs one native client per process (Android): starting
    * a client there stops the one running, whatever project it belongs to.
@@ -935,6 +956,10 @@ export interface GooglePlayActions {
   ) => Promise<Result<boolean, VoidhashError>>;
 }
 
+type MeasurementListener =
+  | { method: "onAttribution"; listener: (answer: InstallAttribution) => void }
+  | { method: "onDeepLink"; listener: (link: DeepLink) => void };
+
 /**
  * The Voidhash client: the public facade over the native Voidhash client.
  * Every method answers with a `Result` carrying a coded `VoidhashError`
@@ -1020,6 +1045,9 @@ export class VoidhashClient {
    * first, for the first listener the app adds.
    */
   private heldPurchaseIntents: Array<AppStorePurchaseIntent> = [];
+  private stopLinks?: () => void;
+  private nextSubscription = 0;
+  private measurementListeners?: Array<MeasurementListener & { id: number }>;
 
   /**
    * @internal Not part of the public API: create clients with
@@ -1083,6 +1111,16 @@ export class VoidhashClient {
           Option.map(this.identityChangeRunning, (change) => this.identityChangeSwitched(change));
         },
         onDiagnostic: this.emitDiagnostic,
+        onAttribution: (id, value) => {
+          if (!this._isInitialized) return;
+          const entry = this.measurementListeners?.find((entry) => entry.id === id);
+          if (entry?.method === "onAttribution") this.notify(entry.method, [entry.listener], value);
+        },
+        onDeepLink: (id, link) => {
+          if (!this._isInitialized) return;
+          const entry = this.measurementListeners?.find((entry) => entry.id === id);
+          if (entry?.method === "onDeepLink") this.notify(entry.method, [entry.listener], link);
+        },
         onPurchaseIntent: (intent) => this.receivePurchaseIntent(intent),
         onTransaction: (update) =>
           this.notify("addTransactionListener", this.transactionListeners, update),
@@ -1108,6 +1146,10 @@ export class VoidhashClient {
       flowRuntime: setup.flowRuntime,
       flowLoading: setup.flowLoading,
       installAttribution: setup.installAttribution,
+      automaticDeepLinks: setup.automaticDeepLinks && !setup.listenForLinks,
+      collectAdvertisingId: setup.collectAdvertisingId,
+      tcfConsent: setup.tcfConsent,
+      conversionValues: setup.conversionValues,
       flowRevisions: R.collect(setup.flowRevisions, (location, revision) => ({
         location,
         revision,
@@ -1400,8 +1442,41 @@ export class VoidhashClient {
         ),
       );
     }
-    const started = await native.value.start(this.configuration());
+    const starting = native.value.start(this.configuration());
+    if (this.setup.automaticDeepLinks && this.setup.listenForLinks) {
+      // Listen during startup, but never wait for the OS or a short link to finish resolving.
+      let active = true;
+      const failed = () => {
+        if (active)
+          this.emitDiagnostic({
+            code: "BACKGROUND_TASK_FAILED",
+            kind: "configuration",
+            operation: "automaticDeepLinks",
+            message: "Could not read an incoming link",
+            retryable: false,
+          });
+      };
+      const listen = this.setup.listenForLinks;
+      const attached = EffectResult.try(() =>
+        listen((initial, url) => {
+          void starting.then(async (result) => {
+            if (!active || result.isErr() || (initial && !native.value.claimInitialURL()) || !url)
+              return;
+            const link = await native.value.handleDeepLink(url);
+            if (link.isErr()) failed();
+          });
+        }, failed),
+      );
+      if (EffectResult.isFailure(attached)) failed();
+      this.stopLinks = () => {
+        active = false;
+        if (EffectResult.isSuccess(attached)) attached.success();
+      };
+    }
+    const started = await starting;
     if (started.isErr()) {
+      this.stopLinks?.();
+      this.stopLinks = undefined;
       this.releaseNamespace();
       return this.swallowed("init", started);
     }
@@ -1415,6 +1490,7 @@ export class VoidhashClient {
     );
     this.ended = false;
     this._isInitialized = true;
+    this.measurementListeners?.forEach(({ method, id }) => native.value.subscribe(method, id));
     // Hooks that loaded for the previous run (an `end()` dropped what it loaded) load again.
     this.atomRegistry.update(clientRunAtom, (runs) => runs + 1);
     return Result.ok(undefined);
@@ -1451,7 +1527,8 @@ export class VoidhashClient {
 
   /**
    * Ends the client: flushes for at most about two seconds, persists what is
-   * still queued and stops every observer, timer and listener. Whatever was
+   * still queued and stops native subscriptions and timers. Registered listeners
+   * resume on the next `init()`. Whatever was
    * not delivered goes out after the next `init()`. An `init()` still running
    * is waited for first. The client stops being initialized as soon as the
    * teardown begins: reads answer `VOIDHASH_CLIENT_NOT_INITIALIZED` from then
@@ -1465,6 +1542,8 @@ export class VoidhashClient {
     if (Option.isSome(pending) && pending.value.to === "ended") return pending.value.settled;
     return this.runTransition("ended", async () => {
       if (Option.isSome(pending)) await pending.value.settled;
+      this.stopLinks?.();
+      this.stopLinks = undefined;
       const started = this.started();
       if (started.isErr()) {
         this.releaseNamespace();
@@ -1529,7 +1608,8 @@ export class VoidhashClient {
    * `signOut()` keep it.
    *
    * `"denied"` and `"pending"` stop all analytics: events, screens, lifecycle
-   * and install events and paywall impressions are dropped, and every event
+   * events and paywall impressions are dropped. Install attribution follows
+   * the separate attribution decision when set. Every analytics event
    * still queued on the device is discarded together with the analytics
    * session. Purchases, restores, entitlements, `identify()`, person
    * attributes, groups, feature flags and paywalls are unaffected. `"granted"`
@@ -1602,12 +1682,12 @@ export class VoidhashClient {
    * `identify()`, and after launches on which the consent was pending or
    * denied. An install is read once. `"denied"` and `"pending"` ask nothing of
    * Apple Ads, Google Play or Meta's apps, cancel a read or a send in progress
-   * and delete what was read and not sent yet. They do not delete what
-   * Voidhash already has from the person; erasing the person does.
+   * and discard unsent attribution. If an install was already reported,
+   * Voidhash receives a withdrawal and removes its ad identifiers.
    *
    * It is independent of {@link setAnalyticsConsent} from the first call on:
-   * with analytics denied, a granted install is still read, and only its touch
-   * is sent. While `installAttribution` is `false` nothing is read, whatever
+   * with analytics denied, a granted install is still read and reported
+   * with its touch. While `installAttribution` is `false` nothing is read, whatever
    * the consent.
    *
    * Called before `init()` the consent is stored and applied when `init()`
@@ -1700,6 +1780,211 @@ export class VoidhashClient {
     return started.value.hasPerk(perkSlug, { forceFetch: options.forceFetch });
   }
 
+  /** Wait up to 3 seconds by default. A pending result can change after the timeout. */
+  async getAttribution({ timeoutMs = 3000 }: { timeoutMs?: number } = {}): Promise<
+    Result<InstallAttribution, VoidhashError>
+  > {
+    if (!this.setup.enabled) return Result.ok({ status: "unavailable", data: {} });
+    if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 0 || timeoutMs > 2147483647)
+      return Result.err(
+        new InvalidArgumentError("timeoutMs must be a non-negative 32-bit integer"),
+      );
+    const started = this.started();
+    if (started.isErr()) return Result.err(started.error);
+    return started.value.getAttribution(timeoutMs);
+  }
+
+  /** Listen for the current install answer and later changes. Returns an unsubscribe function. */
+  onAttribution(listener: (answer: InstallAttribution) => void): () => void {
+    return this.observeMeasurement({ method: "onAttribution", listener });
+  }
+
+  /** Listen for routes, including a deferred route replayed once to the first listener. */
+  onDeepLink(listener: (link: DeepLink) => void): () => void {
+    return this.observeMeasurement({ method: "onDeepLink", listener });
+  }
+
+  private observeMeasurement(entry: MeasurementListener) {
+    if (!this.setup.enabled) return () => {};
+    const id = ++this.nextSubscription;
+    this.measurementListeners ??= [];
+    this.measurementListeners.push({ id, ...entry });
+    const started = this.started();
+    if (started.isOk()) started.value.subscribe(entry.method, id);
+    return () => {
+      if (!this.measurementListeners) return;
+      const index = this.measurementListeners.findIndex((item) => item.id === id);
+      if (index < 0) return;
+      this.measurementListeners.splice(index, 1);
+      const current = this.started();
+      if (current.isOk()) current.value.unsubscribe(id);
+    };
+  }
+
+  /** Pass a URL to the SDK when the app handles links itself. This never navigates. */
+  async handleDeepLink(url: string): Promise<Result<DeepLink, VoidhashError>> {
+    if (!this.setup.enabled)
+      return Result.ok({ url, path: "", params: {}, data: {}, isDeferred: false });
+    const started = this.started();
+    if (started.isErr()) return Result.err(started.error);
+    return started.value.handleDeepLink(url);
+  }
+
+  /** Read the ATT decision without prompting. Android returns not_applicable. */
+  async getTrackingAuthorizationStatus(): Promise<
+    Result<TrackingAuthorizationStatus, VoidhashError>
+  > {
+    if (!this.setup.enabled || this.setup.platform !== "ios") return Result.ok("not_applicable");
+    const started = this.started();
+    if (started.isErr()) return Result.err(started.error);
+    return started.value.getTrackingAuthorizationStatus();
+  }
+
+  /** Ask Apple for tracking authorization. Requires NSUserTrackingUsageDescription on iOS. */
+  async requestTrackingAuthorization(): Promise<
+    Result<TrackingAuthorizationStatus, VoidhashError>
+  > {
+    if (!this.setup.enabled || this.setup.platform !== "ios") return Result.ok("not_applicable");
+    const started = this.started();
+    if (started.isErr()) return Result.err(started.error);
+    return started.value.requestTrackingAuthorization();
+  }
+
+  /** Record the person's choice about personalized ads. Revocation needs no analytics consent. */
+  async setAdPersonalization(granted: boolean): Promise<Result<void, VoidhashError>> {
+    if (!this.setup.enabled) return Result.ok(undefined);
+    const replacement = this.replacement();
+    if (Option.isSome(replacement)) return replacement.value.setAdPersonalization(granted);
+    return this.enqueueInIdentityOrder(async () => {
+      const started = this.started();
+      if (started.isErr()) return Result.err(started.error);
+      return started.value.setAdPersonalization(granted === true);
+    });
+  }
+
+  /** Register a push token for the current identity. Defaults to APNs on iOS and FCM on Android. */
+  async registerPushToken(
+    token: string,
+    provider: PushProvider = this.setup.platform === "ios" ? "apns" : "fcm",
+  ): Promise<Result<void, VoidhashError>> {
+    if (!this.setup.enabled) return Result.ok(undefined);
+    const replacement = this.replacement();
+    if (Option.isSome(replacement)) return replacement.value.registerPushToken(token, provider);
+    if (
+      !P.isString(token) ||
+      !token.trim() ||
+      !(
+        provider === "fcm" ||
+        provider === "expo" ||
+        (provider === "apns" && this.setup.platform === "ios")
+      )
+    )
+      return Result.err(
+        new InvalidArgumentError("Expected a non-empty token and a supported push provider"),
+      );
+    return this.enqueueInIdentityOrder(async () => {
+      const started = this.started();
+      if (started.isErr()) return Result.err(started.error);
+      return started.value.registerPushToken(token, provider);
+    });
+  }
+
+  /** Stop delivery to the registered device, including when the app is offline. */
+  async unregisterPushToken(): Promise<Result<void, VoidhashError>> {
+    if (!this.setup.enabled) return Result.ok(undefined);
+    const replacement = this.replacement();
+    if (Option.isSome(replacement)) return replacement.value.unregisterPushToken();
+    return this.enqueueInIdentityOrder(async () => {
+      const started = this.started();
+      if (started.isErr()) return Result.err(started.error);
+      return started.value.unregisterPushToken();
+    });
+  }
+
+  /** Report one impression with analytics consent. Invalid revenue is dropped with a diagnostic. */
+  async trackAdRevenue(revenue: AdRevenue): Promise<Result<void, VoidhashError>> {
+    if (!this.setup.enabled) return Result.ok(undefined);
+    // Validate before Nitro converts JS numbers to integers or reads optional strings.
+    const valid = EffectResult.try(
+      () =>
+        P.isString(revenue.adNetwork) &&
+        revenue.adNetwork.trim() !== "" &&
+        Number.isSafeInteger(revenue.revenueMicros) &&
+        revenue.revenueMicros >= 0 &&
+        P.isString(revenue.currency) &&
+        /^[a-z]{3}$/i.test(revenue.currency) &&
+        (revenue.precision === undefined ||
+          ["exact", "estimated", "publisher_defined", "unknown"].includes(revenue.precision)) &&
+        [
+          revenue.mediation,
+          revenue.adUnitId,
+          revenue.placement,
+          revenue.format,
+          revenue.impressionId,
+        ].every((v) => v === undefined || P.isString(v)),
+    );
+    if (EffectResult.isFailure(valid) || !valid.success) {
+      this.emitDiagnostic({
+        code: "ANALYTICS_EVENT_INVALID",
+        kind: "eviction",
+        operation: "trackAdRevenue",
+        message: "Ignored invalid ad revenue",
+        retryable: false,
+      });
+      return Result.ok(undefined);
+    }
+    const started = this.started();
+    if (started.isErr()) return Result.err(started.error);
+    return started.value.trackAdRevenue(revenue);
+  }
+
+  /** Merge defaults for later analytics events. Event values win and names starting with $ are ignored. */
+  async setEventProperties(
+    properties: Record<string, unknown>,
+  ): Promise<Result<void, VoidhashError>> {
+    if (!this.setup.enabled) return Result.ok(undefined);
+    const started = this.started();
+    if (started.isErr()) return Result.err(started.error);
+    return started.value.setEventProperties(properties);
+  }
+
+  /** Remove one default event property. */
+  async unsetEventProperty(name: string): Promise<Result<void, VoidhashError>> {
+    if (!this.setup.enabled || name.startsWith("$")) return Result.ok(undefined);
+    const started = this.started();
+    if (started.isErr()) return Result.err(started.error);
+    return started.value.unsetEventProperty(name);
+  }
+
+  /** Remove all event defaults. Reset also clears them. */
+  async clearEventProperties(): Promise<Result<void, VoidhashError>> {
+    if (!this.setup.enabled) return Result.ok(undefined);
+    const started = this.started();
+    if (started.isErr()) return Result.err(started.error);
+    return started.value.clearEventProperties();
+  }
+
+  /** Ask the iOS SDK to update Apple's conversion value when allowed. Android does nothing. */
+  async updateConversionValue(
+    fine: number,
+    coarse: ConversionValue,
+    lockWindow = false,
+  ): Promise<Result<"submitted" | "not_applicable", VoidhashError>> {
+    if (!this.setup.enabled || this.setup.platform !== "ios") return Result.ok("not_applicable");
+    if (
+      !Number.isInteger(fine) ||
+      fine < 0 ||
+      fine > 63 ||
+      !["low", "medium", "high"].includes(coarse)
+    )
+      return Result.err(
+        new InvalidArgumentError("Expected a fine value from 0 to 63 and low, medium or high"),
+      );
+    const started = this.started();
+    if (started.isErr()) return Result.err(started.error);
+    return started.value.updateConversionValue(fine, coarse, lockWindow);
+  }
+
   /**
    * Sets person attributes without waiting on the network. Reserved
    * `email`/`name` keys map to the dedicated server fields (strings); any
@@ -1707,9 +1992,9 @@ export class VoidhashClient {
    * boolean or `null`. Anything else is an `INVALID_ARGUMENT` error and
    * nothing is written. The update is stored on the device and sent right
    * away, then retried until the server applies it; `flush()` waits for it.
-   * Attributes are written whatever the analytics consent, except that the
-   * native SDK leaves `$ad_data_sharing` set to anything but `false` out until
-   * it is granted: see {@link setAdDataSharing}.
+   * Without analytics consent the SDK skips `$ad_data_sharing` and
+   * `$ad_personalization` unless the value is `false`. Other attributes
+   * are written regardless of consent.
    *
    * Like identity calls, it waits for initialization and runs in call order
    * with `identify()`, `reset()` and `signOut()`, so the attributes belong to
@@ -1762,8 +2047,8 @@ export class VoidhashClient {
    * snapshot, rather than an error. Values, ordering and observer mode follow
    * {@link setPersonAttributes}: attributes are written whatever the analytics
    * consent and whether or not the client is read-only. The result is
-   * `skipped` only when the one attribute was an agreement to ad data sharing
-   * made without analytics consent: see {@link setAdDataSharing}.
+   * `skipped` when only agreements to ad sharing or personalization were
+   * supplied without analytics consent.
    */
   async setPersonAttributesSync(
     attributes: PersonAttributes,

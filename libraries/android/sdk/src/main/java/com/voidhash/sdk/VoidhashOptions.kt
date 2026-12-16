@@ -96,12 +96,19 @@ fun isAnonymousDistinctId(distinctId: String): Boolean =
  *   consent. To ask the end user first, leave it on and set [adAttributionConsent].
  * @property metaAppId the app's Meta (Facebook) app id. When set, [installAttribution] also asks the
  *   Facebook, Instagram and Facebook Lite apps installed on the device for the ad behind the install,
- *   which is preferred over the Play referrer.
+ *   alongside the Play referrer.
  * @property adAttributionConsent the end user's consent to [installAttribution] on a device where
  *   the app has not called [VoidhashClient.setAdAttributionConsent] yet; once it has, the stored
  *   choice wins over this option on every later launch. Unless [AdAttributionConsent.GRANTED],
  *   nothing is asked of Google Play or Meta's apps. `null`, the default, attributes installs under
  *   the analytics consent until [VoidhashClient.setAdAttributionConsent] is called.
+ * @property collectAdvertisingId read the Google advertising ID only with attribution consent
+ *   and tracking allowed. The app must include play-services-ads-identifier and declare
+ *   com.google.android.gms.permission.AD_ID in its manifest. The SDK declares no such permission.
+ * @property tcfConsent follow IAB TCF v2 purpose consent for attribution and ad data sharing
+ *   (1 and 7) and personalization (1, 3 and 4). Off by default. Your app still sets analytics
+ *   consent. Voidhash is not a registered TCF vendor, so your CMP must cover it.
+ * @property automaticDeepLinks observe activity VIEW intents without changing them.
  */
 data class VoidhashOptions(
     val baseUrl: String = VOIDHASH_DEFAULT_BASE_URL,
@@ -127,6 +134,9 @@ data class VoidhashOptions(
     val analyticsWhilePending: PendingAnalytics = PendingAnalytics.DROP,
     val grantConsentOnIdentify: Boolean = false,
     val adAttributionConsent: AdAttributionConsent? = null,
+    val collectAdvertisingId: Boolean = false,
+    val automaticDeepLinks: Boolean = true,
+    val tcfConsent: Boolean = false,
 )
 
 /**

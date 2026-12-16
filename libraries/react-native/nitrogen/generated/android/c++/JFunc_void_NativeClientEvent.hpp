@@ -63,6 +63,15 @@
 #include "JNativePeriod.hpp"
 #include "NativePeriodUnit.hpp"
 #include "JNativePeriodUnit.hpp"
+#include "NativeInstallAttribution.hpp"
+#include "JNativeInstallAttribution.hpp"
+#include "NativeAttributionStatus.hpp"
+#include "JNativeAttributionStatus.hpp"
+#include "NativeDeepLink.hpp"
+#include "JNativeDeepLink.hpp"
+#include <unordered_map>
+#include "NativeDeepLinkCampaign.hpp"
+#include "JNativeDeepLinkCampaign.hpp"
 
 namespace margelo::nitro::voidhash {
 

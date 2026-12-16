@@ -4,8 +4,8 @@ import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as P from "effect/Predicate";
-import * as Result from "effect/Result";
 
+import { mapSequential } from "../sequential";
 import { Diagnostics } from "../diagnostics";
 import { DEFAULT_BASE_URL } from "../constants";
 import { isJsonObject, isStringArray, parseJson } from "../json";
@@ -112,7 +112,7 @@ export const makeCacheManager = Effect.fnUntraced(function* makeCacheManager() {
   // is read for the current origin and for the default one, which covers
   // upgrading and moving to a first-party proxy in the same deploy. Read-only:
   // a hit is migrated into the current namespace.
-  const previousNamespaces = Arr.dedupe([
+  const previousNamespaces = new Set([
     `vh:1:${digest(`${config.publishableKey}|${config.baseUrl}`)}`,
     `vh:1:${digest(`${config.publishableKey}|${DEFAULT_BASE_URL}`)}`,
     `@voidhash/web:${config.publishableKey}:${config.baseUrl}`,
@@ -178,26 +178,22 @@ export const makeCacheManager = Effect.fnUntraced(function* makeCacheManager() {
       }
 
       // The first namespace, in order, that still holds the key.
-      const previous = yield* Effect.reduce(
+      return yield* Effect.reduce(
         previousNamespaces,
-        () => Option.none<{ readonly storageKey: string; readonly value: string }>(),
-        (found, previousNamespace) => {
-          if (Option.isSome(found)) return Effect.succeed(found);
-          const previousStorageKey = `${previousNamespace}:${key}`;
-          return Effect.map(
-            cache.get(previousStorageKey, options),
-            Option.map((value) => ({ storageKey: previousStorageKey, value })),
-          );
-        },
+        () => Option.none<string>(),
+        (found, previousNamespace) =>
+          Effect.gen(function* () {
+            if (Option.isSome(found)) return found;
+            const previousKey = `${previousNamespace}:${key}`;
+            const previous = yield* cache.get(previousKey, options);
+            if (Option.isSome(previous)) {
+              yield* cache.set(storageKey, previous.value);
+              yield* cache.delete(previousKey);
+              yield* rememberKey(storageKey);
+            }
+            return previous;
+          }),
       );
-      if (Option.isNone(previous)) {
-        return Option.none<string>();
-      }
-
-      yield* cache.set(storageKey, previous.value.value);
-      yield* cache.delete(previous.value.storageKey);
-      yield* rememberKey(storageKey);
-      return Option.some(previous.value.value);
     });
 
   /**
@@ -288,10 +284,8 @@ export const makeCacheManager = Effect.fnUntraced(function* makeCacheManager() {
     Effect.gen(function* deleteValue() {
       const storageKey = buildStorageKey(key);
       yield* cache.delete(storageKey);
-      yield* Effect.forEach(
-        previousNamespaces,
-        (previousNamespace) => cache.delete(`${previousNamespace}:${key}`),
-        { concurrency: 1, discard: true },
+      yield* mapSequential(previousNamespaces, (previousNamespace) =>
+        cache.delete(`${previousNamespace}:${key}`),
       );
       memoryIndex.delete(storageKey);
       removedKeys.add(storageKey);
@@ -302,10 +296,7 @@ export const makeCacheManager = Effect.fnUntraced(function* makeCacheManager() {
     Effect.gen(function* clearPrefix() {
       const keys = yield* getCacheKeys();
       const matched = keys.filter((key) => key.startsWith(prefix));
-      yield* Effect.all(
-        matched.map((key) => deleteValue(key)),
-        { concurrency: 1 },
-      );
+      yield* mapSequential(matched, deleteValue);
     });
 
   const getCacheKeys = () =>
@@ -320,16 +311,15 @@ export const makeCacheManager = Effect.fnUntraced(function* makeCacheManager() {
       // Keys still in an earlier namespace count too, so an upgrade does not
       // orphan the queue segments other tabs left behind; reading one through
       // `get` migrates it.
-      return Arr.dedupe(
-        Arr.flatMap(Array.from(keys), (storageKey) =>
-          Arr.filterMap([namespace, ...previousNamespaces], (candidate) =>
-            storageKey.startsWith(`${candidate}:`) &&
-            storageKey !== `${candidate}:${CACHE_INDEX_SUFFIX}`
-              ? Result.succeed(storageKey.slice(candidate.length + 1))
-              : Result.failVoid,
-          ),
-        ),
-      );
+      const entries = new Set<string>();
+      const prefixes = [namespace, ...previousNamespaces].map((candidate) => candidate + ":");
+      keys.forEach((key) => {
+        prefixes.forEach((prefix) => {
+          if (key.startsWith(prefix) && key !== prefix + CACHE_INDEX_SUFFIX)
+            entries.add(key.slice(prefix.length));
+        });
+      });
+      return Array.from(entries);
     });
 
   /**
@@ -340,11 +330,10 @@ export const makeCacheManager = Effect.fnUntraced(function* makeCacheManager() {
   const holdInMemory = (isKept: (key: string) => boolean) =>
     Effect.gen(function* holdInMemory() {
       const keys = Arr.filter(yield* getCacheKeys(), (key) => !isKept(key));
-      yield* Effect.forEach(
+      yield* mapSequential(
         keys,
         // Read first, so an entry of an earlier namespace is moved into memory too.
         (key) => Effect.andThen(readRaw(key), cache.holdInMemory(buildStorageKey(key))),
-        { concurrency: 1, discard: true },
       );
       yield* cache.holdInMemory(persistentIndexKey);
     });
@@ -354,6 +343,12 @@ export const makeCacheManager = Effect.fnUntraced(function* makeCacheManager() {
     delete: deleteValue,
     get,
     getCacheKeys,
+    /** Re-read a list other tabs can change. Callers validate individual entries. */
+    readStoredList: (key: string) =>
+      Effect.map(get<unknown>(key, { refresh: true }), (hit): readonly unknown[] => {
+        const value = Option.getOrUndefined(hit)?.value;
+        return Array.isArray(value) ? value : [];
+      }),
     holdInMemory,
     set: setValue,
     /** How much of the device's storage the entry takes, in UTF-16 code units. */

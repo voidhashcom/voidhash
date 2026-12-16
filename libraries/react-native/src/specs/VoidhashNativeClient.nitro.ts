@@ -81,6 +81,63 @@ import type { HybridObject } from "react-native-nitro-modules";
 /** The end user's analytics consent, as `setAnalyticsConsent()` takes it. */
 export type NativeAnalyticsConsent = "granted" | "denied" | "pending";
 
+export type NativeAttributionStatus = "pending" | "attributed" | "organic" | "unavailable";
+
+/** The install answer. The server may add campaign names later. */
+export interface NativeInstallAttribution {
+  readonly status: NativeAttributionStatus;
+  readonly reason?: string;
+  readonly source?: string;
+  readonly adNetwork?: string;
+  readonly campaignId?: string;
+  readonly campaignName?: string;
+  readonly adsetId?: string;
+  readonly adsetName?: string;
+  readonly adId?: string;
+  readonly adName?: string;
+  readonly kind?: string;
+  readonly touchedAt?: string;
+  readonly isReinstall?: boolean;
+  readonly deepLinkPath?: string;
+  readonly dataJson: string;
+}
+
+export interface NativeDeepLinkCampaign {
+  readonly adNetwork?: string;
+  readonly campaignId?: string;
+  readonly adsetId?: string;
+  readonly adId?: string;
+}
+
+export interface NativeDeepLink {
+  readonly url: string;
+  readonly path: string;
+  readonly params: Record<string, string>;
+  readonly isDeferred: boolean;
+  readonly linkId?: string;
+  readonly dataJson: string;
+  readonly campaign?: NativeDeepLinkCampaign;
+}
+
+export interface NativeAdRevenue {
+  readonly adNetwork: string;
+  readonly revenueMicros: number;
+  readonly currency: string;
+  readonly mediation?: string;
+  readonly adUnitId?: string;
+  readonly placement?: string;
+  readonly format?: string;
+  readonly impressionId?: string;
+  readonly precision?: string;
+}
+
+export type NativeTrackingAuthorizationStatus =
+  | "authorized"
+  | "denied"
+  | "restricted"
+  | "not_determined"
+  | "not_applicable";
+
 /** The end user's ad attribution consent, as `setAdAttributionConsent()` takes it. */
 export type NativeAdAttributionConsent = "granted" | "denied" | "pending";
 
@@ -160,6 +217,8 @@ export type NativeFlowCapability = "links" | "notifications" | "tracking" | "att
 
 /** Which payload a {@link NativeClientEvent} carries. */
 export type NativeClientEventType =
+  | "attribution"
+  | "deepLink"
   | "person"
   | "identity"
   | "flags"
@@ -235,6 +294,10 @@ export interface NativeClientConfiguration {
   readonly automaticLifecycleEvents: boolean;
   /** Reads which ad brought this install, once per install; see the facade's option. */
   readonly installAttribution: boolean;
+  readonly collectAdvertisingId: boolean;
+  readonly tcfConsent: boolean;
+  readonly automaticDeepLinks: boolean;
+  readonly conversionValues: boolean;
   /**
    * The `adAttributionConsent` option: applies when no consent was chosen, in
    * this process or by an earlier `setAdAttributionConsent()` stored on the
@@ -727,6 +790,9 @@ export interface NativeClientEvent {
   readonly diagnostic?: NativeDiagnostic;
   readonly transaction?: NativeTransactionUpdate;
   readonly purchaseIntent?: NativePurchaseIntent;
+  readonly subscriptionId?: number;
+  readonly attribution?: NativeInstallAttribution;
+  readonly deepLink?: NativeDeepLink;
 }
 
 /**
@@ -1095,6 +1161,25 @@ export interface VoidhashNativeClient extends HybridObject<{
   setAdAttributionConsent(consent: NativeAdAttributionConsent): Promise<boolean>;
   /** The ad attribution consent in effect; throws `NOT_INITIALIZED` before `start()`. */
   getAdAttributionConsent(): NativeAdAttributionConsent;
+
+  getAttribution(timeoutMs: number): Promise<NativeInstallAttribution>;
+  /** Subscriptions emit events with this id until removed or shut down. */
+  onAttribution(subscriptionId: number): void;
+  onDeepLink(subscriptionId: number): void;
+  removeMeasurementListener(subscriptionId: number): void;
+  /** React Native can return the same launch URL again after a JavaScript reload. */
+  claimInitialURL(): boolean;
+  handleDeepLink(url: string): Promise<NativeDeepLink>;
+  getTrackingAuthorizationStatus(): Promise<NativeTrackingAuthorizationStatus>;
+  requestTrackingAuthorization(): Promise<NativeTrackingAuthorizationStatus>;
+  setAdPersonalization(granted: boolean): Promise<void>;
+  registerPushToken(token: string, provider: string): Promise<void>;
+  unregisterPushToken(): Promise<void>;
+  trackAdRevenue(revenue: NativeAdRevenue): Promise<void>;
+  setEventProperties(propertiesJson: string): Promise<void>;
+  unsetEventProperty(name: string): Promise<void>;
+  clearEventProperties(): Promise<void>;
+  updateConversionValue(fine: number, coarse: string, lockWindow: boolean): Promise<string>;
   /** Switches observer mode; a purchase already in flight keeps its mode. */
   setReadOnly(readOnly: boolean): void;
   isReadOnly(): boolean;

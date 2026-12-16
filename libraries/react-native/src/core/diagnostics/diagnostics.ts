@@ -42,6 +42,8 @@ export const DIAGNOSTIC_CODES = {
    * captured with properties that could not be copied into JSON.
    */
   ANALYTICS_EVENT_DROPPED: "ANALYTICS_EVENT_DROPPED",
+  /** Invalid impression revenue was ignored. */
+  ANALYTICS_EVENT_INVALID: "ANALYTICS_EVENT_INVALID",
   /**
    * Analytics work (an event, a screen, an opened notification) was skipped
    * because analytics consent is not granted. Reported once until consent is

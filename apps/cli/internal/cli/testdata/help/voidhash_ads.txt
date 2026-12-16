@@ -14,7 +14,7 @@ Aliases:
 
 Commands:
   accounts                 List the connected ad accounts and how their syncs are doing.
-  connect                  Connect a Meta ad account with a system user token.
+  connect                  Connect a Meta or Apple Ads account.
   disconnect               Disconnect an ad account and delete what was synced from it.
   campaigns                List the campaigns synced from your ad accounts, or show one.
   management               Whether Voidhash may create and change an ad account's ads, and what new
@@ -22,11 +22,16 @@ Commands:
   campaign                 Create and change campaigns.
   ad-group, ad-set, adset  Create and change ad groups (Meta's ad sets).
   ad                       Create ads from image files, and change ads.
-  report                   Ads reports: performance, creatives and cohorts.
+  report                   Ads reports: performance, creatives, cohorts, keywords and Apple
+                           postbacks.
   issues                   What needs attention in your ads.
   settings                 The app's ads settings.
   measurement              What Voidhash tells Meta: the Conversions API and the install referrer
                            key.
+  attribution              Configure how the SDK measures installs and handles links.
+  install                  Inspect installs and the sources credited for them.
+  link                     Manage short links to your app and its store listings.
+  destination              Manage app conversions sent to Meta, Google or TikTok.
 
 Flags:
   -h, --help  Show help for this command

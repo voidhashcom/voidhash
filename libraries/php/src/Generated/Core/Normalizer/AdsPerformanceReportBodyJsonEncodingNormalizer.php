@@ -37,6 +37,9 @@ class AdsPerformanceReportBodyJsonEncodingNormalizer implements DenormalizerInte
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
+        if (\array_key_exists('platform', $data)) {
+            $object->setPlatform($data['platform']);
+        }
         if (\array_key_exists('from', $data)) {
             $object->setFrom($data['from']);
         }
@@ -138,6 +141,9 @@ class AdsPerformanceReportBodyJsonEncodingNormalizer implements DenormalizerInte
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
     {
         $dataArray = [];
+        if ($data->isInitialized('platform') && null !== $data->getPlatform()) {
+            $dataArray['platform'] = $data->getPlatform();
+        }
         $dataArray['from'] = $data->getFrom();
         $dataArray['to'] = $data->getTo();
         if ($data->isInitialized('currency')) {

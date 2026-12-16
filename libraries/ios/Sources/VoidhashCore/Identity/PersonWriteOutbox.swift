@@ -43,6 +43,11 @@ public struct PersonWrite: Codable, Sendable, Equatable {
     /// The person trait that holds the agreement to sharing with ad platforms.
     public static let adDataSharingTrait = "$ad_data_sharing"
 
+    /// The person trait that holds consent to personalized advertising.
+    public static let adPersonalizationTrait = "$ad_personalization"
+    /// Agreements that need analytics consent and independent durable revocations.
+    public static let adConsentTraits = [adDataSharingTrait, adPersonalizationTrait]
+
     /// An identify linking `alias` onto `target`.
     public static func identify(
         alias: String, target: String, email: String? = nil, name: String? = nil
@@ -60,10 +65,12 @@ public struct PersonWrite: Codable, Sendable, Equatable {
     }
 
     /// Takes the agreement of the person `target` back, as first asked for at `queuedAt`.
-    static func adDataSharingRevocation(for target: String, queuedAt: Double) -> PersonWrite {
+    static func adDataSharingRevocation(
+        for target: String, queuedAt: Double, trait: String = adDataSharingTrait
+    ) -> PersonWrite {
         return PersonWrite(
             kind: .adDataSharingRevocation, target: target, alias: nil, email: nil, name: nil,
-            traits: [adDataSharingTrait: .bool(false)], attempts: 0, availableAt: queuedAt,
+            traits: [trait: .bool(false)], attempts: 0, availableAt: queuedAt,
             sequence: 0, queuedAt: queuedAt)
     }
 
@@ -79,6 +86,9 @@ public struct PersonWrite: Codable, Sendable, Equatable {
         case .traits:
             return "traits:\(target)"
         case .adDataSharingRevocation:
+            if traits[Self.adPersonalizationTrait] != nil {
+                return "ad-personalization-revocation:\(target)"
+            }
             return "ad-data-sharing-revocation:\(target)"
         }
     }
@@ -260,7 +270,9 @@ public actor PersonWriteOutbox {
     /// before returning. One already queued keeps its age and its wait.
     ///
     /// An agreement still queued for the person goes: sent after the revocation, it would undo it.
-    public func enqueueAdDataSharingRevocation(for target: String) async {
+    public func enqueueAdDataSharingRevocation(
+        for target: String, trait: String = PersonWrite.adDataSharingTrait
+    ) async {
         activeEnqueues += 1
         defer { finishEnqueue() }
         await loadIfNeeded()
@@ -268,12 +280,13 @@ public actor PersonWriteOutbox {
         let timestamp = clock.now()
         for index in records.indices.reversed()
         where records[index].kind == .traits && records[index].target == target {
-            records[index].traits[PersonWrite.adDataSharingTrait] = nil
+            records[index].traits[trait] = nil
             if records[index].traits.isEmpty {
                 records.remove(at: index)
             }
         }
-        var revocation = PersonWrite.adDataSharingRevocation(for: target, queuedAt: timestamp)
+        var revocation = PersonWrite.adDataSharingRevocation(
+            for: target, queuedAt: timestamp, trait: trait)
         let isQueued = records.contains { $0.key == revocation.key }
         if !isQueued {
             lastSequence += 1
@@ -299,10 +312,14 @@ public actor PersonWriteOutbox {
     ///   agreement then has to be queued for the drain, which delivers it once that send is
     ///   over: sent by its caller meanwhile, it could land first and be taken back.
     @discardableResult
-    public func cancelAdDataSharingRevocation(for target: String) async -> Bool {
+    public func cancelAdDataSharingRevocation(
+        for target: String, trait: String = PersonWrite.adDataSharingTrait
+    ) async -> Bool {
         await loadIfNeeded()
         let count = records.count
-        records.removeAll { $0.kind == .adDataSharingRevocation && $0.target == target }
+        records.removeAll {
+            $0.kind == .adDataSharingRevocation && $0.target == target && $0.traits[trait] != nil
+        }
         guard records.count != count else {
             return false
         }
@@ -423,13 +440,13 @@ public actor PersonWriteOutbox {
         await loadIfNeeded()
         var changed = false
         for index in records.indices.reversed() where records[index].kind == .traits {
-            guard let sharing = records[index].traits[PersonWrite.adDataSharingTrait],
-                sharing != .bool(false)
-            else {
-                continue
+            for trait in PersonWrite.adConsentTraits {
+                guard let sharing = records[index].traits[trait], sharing != .bool(false) else {
+                    continue
+                }
+                changed = true
+                records[index].traits[trait] = nil
             }
-            changed = true
-            records[index].traits[PersonWrite.adDataSharingTrait] = nil
             if records[index].traits.isEmpty {
                 records.remove(at: index)
             }

@@ -37,6 +37,21 @@ class AdsPerformanceRowNormalizer implements DenormalizerInterface, NormalizerIn
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
+        if (\array_key_exists('adAccountId', $data) && $data['adAccountId'] !== null) {
+            $object->setAdAccountId($data['adAccountId']);
+        }
+        elseif (\array_key_exists('adAccountId', $data) && $data['adAccountId'] === null) {
+            $object->setAdAccountId(null);
+        }
+        if (\array_key_exists('platform', $data)) {
+            $object->setPlatform($data['platform']);
+        }
+        if (\array_key_exists('nativeId', $data) && $data['nativeId'] !== null) {
+            $object->setNativeId($data['nativeId']);
+        }
+        elseif (\array_key_exists('nativeId', $data) && $data['nativeId'] === null) {
+            $object->setNativeId(null);
+        }
         if (\array_key_exists('id', $data)) {
             $object->setId($data['id']);
         }
@@ -58,8 +73,11 @@ class AdsPerformanceRowNormalizer implements DenormalizerInterface, NormalizerIn
         if (\array_key_exists('destination', $data)) {
             $object->setDestination($data['destination']);
         }
-        if (\array_key_exists('platformUrl', $data)) {
+        if (\array_key_exists('platformUrl', $data) && $data['platformUrl'] !== null) {
             $object->setPlatformUrl($data['platformUrl']);
+        }
+        elseif (\array_key_exists('platformUrl', $data) && $data['platformUrl'] === null) {
+            $object->setPlatformUrl(null);
         }
         if (\array_key_exists('reported', $data)) {
             $object->setReported($this->denormalizer->denormalize($data['reported'], \Voidhash\Generated\Core\Model\AdsReportedMetrics::class, 'json', $context));
@@ -85,6 +103,15 @@ class AdsPerformanceRowNormalizer implements DenormalizerInterface, NormalizerIn
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
     {
         $dataArray = [];
+        if ($data->isInitialized('adAccountId')) {
+            $dataArray['adAccountId'] = $data->getAdAccountId();
+        }
+        if ($data->isInitialized('platform') && null !== $data->getPlatform()) {
+            $dataArray['platform'] = $data->getPlatform();
+        }
+        if ($data->isInitialized('nativeId')) {
+            $dataArray['nativeId'] = $data->getNativeId();
+        }
         $dataArray['id'] = $data->getId();
         $dataArray['name'] = $data->getName();
         $dataArray['campaignId'] = $data->getCampaignId();

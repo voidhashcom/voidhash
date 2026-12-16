@@ -37,6 +37,8 @@ export const useAnalytics = () => {
         properties?: Record<string, unknown>,
         options?: { eventId?: string; sessionId?: string; timestamp?: string },
       ) => client.page(pageName, properties, options),
+      setAdAttributionConsent: (next: AnalyticsConsent) => client.setAdAttributionConsent(next),
+      setAdPersonalization: (granted: boolean) => client.setAdPersonalization(granted),
       setAdDataSharing: (granted: boolean) => client.setAdDataSharing(granted),
       setAnalyticsConsent: (next: AnalyticsConsent) => client.setAnalyticsConsent(next),
       /** Records a product event; returns at once and never throws. See `capture()` on the client. */

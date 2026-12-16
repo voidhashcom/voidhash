@@ -51,6 +51,14 @@ namespace margelo::nitro::voidhash { struct NativeInAppMessageResult; }
 namespace margelo::nitro::voidhash { enum class NativeAnalyticsConsent; }
 // Forward declaration of `NativeAdAttributionConsent` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeAdAttributionConsent; }
+// Forward declaration of `NativeInstallAttribution` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeInstallAttribution; }
+// Forward declaration of `NativeDeepLink` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeDeepLink; }
+// Forward declaration of `NativeTrackingAuthorizationStatus` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativeTrackingAuthorizationStatus; }
+// Forward declaration of `NativeAdRevenue` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeAdRevenue; }
 // Forward declaration of `NativeFlowPresentation` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 
@@ -79,6 +87,10 @@ namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 #include "NativeInAppMessageResult.hpp"
 #include "NativeAnalyticsConsent.hpp"
 #include "NativeAdAttributionConsent.hpp"
+#include "NativeInstallAttribution.hpp"
+#include "NativeDeepLink.hpp"
+#include "NativeTrackingAuthorizationStatus.hpp"
+#include "NativeAdRevenue.hpp"
 #include "NativeFlowPresentation.hpp"
 
 namespace margelo::nitro::voidhash {
@@ -152,6 +164,22 @@ namespace margelo::nitro::voidhash {
       virtual NativeAnalyticsConsent getAnalyticsConsent() = 0;
       virtual std::shared_ptr<Promise<bool>> setAdAttributionConsent(NativeAdAttributionConsent consent) = 0;
       virtual NativeAdAttributionConsent getAdAttributionConsent() = 0;
+      virtual std::shared_ptr<Promise<NativeInstallAttribution>> getAttribution(double timeoutMs) = 0;
+      virtual void onAttribution(double subscriptionId) = 0;
+      virtual void onDeepLink(double subscriptionId) = 0;
+      virtual void removeMeasurementListener(double subscriptionId) = 0;
+      virtual bool claimInitialURL() = 0;
+      virtual std::shared_ptr<Promise<NativeDeepLink>> handleDeepLink(const std::string& url) = 0;
+      virtual std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>> getTrackingAuthorizationStatus() = 0;
+      virtual std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>> requestTrackingAuthorization() = 0;
+      virtual std::shared_ptr<Promise<void>> setAdPersonalization(bool granted) = 0;
+      virtual std::shared_ptr<Promise<void>> registerPushToken(const std::string& token, const std::string& provider) = 0;
+      virtual std::shared_ptr<Promise<void>> unregisterPushToken() = 0;
+      virtual std::shared_ptr<Promise<void>> trackAdRevenue(const NativeAdRevenue& revenue) = 0;
+      virtual std::shared_ptr<Promise<void>> setEventProperties(const std::string& propertiesJson) = 0;
+      virtual std::shared_ptr<Promise<void>> unsetEventProperty(const std::string& name) = 0;
+      virtual std::shared_ptr<Promise<void>> clearEventProperties() = 0;
+      virtual std::shared_ptr<Promise<std::string>> updateConversionValue(double fine, const std::string& coarse, bool lockWindow) = 0;
       virtual void setReadOnly(bool readOnly) = 0;
       virtual bool isReadOnly() = 0;
       virtual void capture(const std::string& eventName, const std::string& propertiesJson) = 0;

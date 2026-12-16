@@ -54,8 +54,10 @@ final class UpdateBroadcaster<Value: Sendable>: @unchecked Sendable {
             guard !isFinished else {
                 return
             }
-            latest = value
-            hasLatest = true
+            if replaysLatest {
+                latest = value
+                hasLatest = true
+            }
             if continuations.isEmpty, unsubscribedLimit > 0 {
                 unsubscribed.append(value)
                 if unsubscribed.count > unsubscribedLimit {
@@ -65,6 +67,14 @@ final class UpdateBroadcaster<Value: Sendable>: @unchecked Sendable {
             for continuation in continuations.values {
                 continuation.yield(value)
             }
+        }
+    }
+
+    func forgetReplay() {
+        lock.withLock {
+            latest = nil
+            hasLatest = false
+            unsubscribed = []
         }
     }
 

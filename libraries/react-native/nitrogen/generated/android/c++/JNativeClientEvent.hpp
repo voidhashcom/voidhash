@@ -11,7 +11,10 @@
 #include "NativeClientEvent.hpp"
 
 #include "JNativeAnalyticsConsent.hpp"
+#include "JNativeAttributionStatus.hpp"
 #include "JNativeClientEventType.hpp"
+#include "JNativeDeepLink.hpp"
+#include "JNativeDeepLinkCampaign.hpp"
 #include "JNativeDiagnostic.hpp"
 #include "JNativeDiagnosticKind.hpp"
 #include "JNativeEnvironment.hpp"
@@ -19,6 +22,7 @@
 #include "JNativeFeatureFlagsResult.hpp"
 #include "JNativeFreshnessReason.hpp"
 #include "JNativeIdentityChange.hpp"
+#include "JNativeInstallAttribution.hpp"
 #include "JNativeOffer.hpp"
 #include "JNativeOfferKind.hpp"
 #include "JNativePaymentMode.hpp"
@@ -34,7 +38,10 @@
 #include "JNativeTransactionOfferKind.hpp"
 #include "JNativeTransactionUpdate.hpp"
 #include "NativeAnalyticsConsent.hpp"
+#include "NativeAttributionStatus.hpp"
 #include "NativeClientEventType.hpp"
+#include "NativeDeepLink.hpp"
+#include "NativeDeepLinkCampaign.hpp"
 #include "NativeDiagnostic.hpp"
 #include "NativeDiagnosticKind.hpp"
 #include "NativeEnvironment.hpp"
@@ -42,6 +49,7 @@
 #include "NativeFeatureFlagsResult.hpp"
 #include "NativeFreshnessReason.hpp"
 #include "NativeIdentityChange.hpp"
+#include "NativeInstallAttribution.hpp"
 #include "NativeOffer.hpp"
 #include "NativeOfferKind.hpp"
 #include "NativePaymentMode.hpp"
@@ -58,6 +66,7 @@
 #include "NativeTransactionUpdate.hpp"
 #include <optional>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace margelo::nitro::voidhash {
@@ -97,6 +106,12 @@ namespace margelo::nitro::voidhash {
       jni::local_ref<JNativeTransactionUpdate> transaction = this->getFieldValue(fieldTransaction);
       static const auto fieldPurchaseIntent = clazz->getField<JNativePurchaseIntent>("purchaseIntent");
       jni::local_ref<JNativePurchaseIntent> purchaseIntent = this->getFieldValue(fieldPurchaseIntent);
+      static const auto fieldSubscriptionId = clazz->getField<jni::JDouble>("subscriptionId");
+      jni::local_ref<jni::JDouble> subscriptionId = this->getFieldValue(fieldSubscriptionId);
+      static const auto fieldAttribution = clazz->getField<JNativeInstallAttribution>("attribution");
+      jni::local_ref<JNativeInstallAttribution> attribution = this->getFieldValue(fieldAttribution);
+      static const auto fieldDeepLink = clazz->getField<JNativeDeepLink>("deepLink");
+      jni::local_ref<JNativeDeepLink> deepLink = this->getFieldValue(fieldDeepLink);
       return NativeClientEvent(
         type->toCpp(),
         identity != nullptr ? std::make_optional(identity->toCpp()) : std::nullopt,
@@ -106,7 +121,10 @@ namespace margelo::nitro::voidhash {
         consent != nullptr ? std::make_optional(consent->toCpp()) : std::nullopt,
         diagnostic != nullptr ? std::make_optional(diagnostic->toCpp()) : std::nullopt,
         transaction != nullptr ? std::make_optional(transaction->toCpp()) : std::nullopt,
-        purchaseIntent != nullptr ? std::make_optional(purchaseIntent->toCpp()) : std::nullopt
+        purchaseIntent != nullptr ? std::make_optional(purchaseIntent->toCpp()) : std::nullopt,
+        subscriptionId != nullptr ? std::make_optional(subscriptionId->value()) : std::nullopt,
+        attribution != nullptr ? std::make_optional(attribution->toCpp()) : std::nullopt,
+        deepLink != nullptr ? std::make_optional(deepLink->toCpp()) : std::nullopt
       );
     }
 
@@ -116,7 +134,7 @@ namespace margelo::nitro::voidhash {
      */
     [[maybe_unused]]
     static jni::local_ref<JNativeClientEvent::javaobject> fromCpp(const NativeClientEvent& value) {
-      using JSignature = JNativeClientEvent(jni::alias_ref<JNativeClientEventType>, jni::alias_ref<JNativeIdentityChange>, jni::alias_ref<JNativePersonState>, jni::alias_ref<JNativeFeatureFlagsResult>, jni::alias_ref<jni::JString>, jni::alias_ref<JNativeAnalyticsConsent>, jni::alias_ref<JNativeDiagnostic>, jni::alias_ref<JNativeTransactionUpdate>, jni::alias_ref<JNativePurchaseIntent>);
+      using JSignature = JNativeClientEvent(jni::alias_ref<JNativeClientEventType>, jni::alias_ref<JNativeIdentityChange>, jni::alias_ref<JNativePersonState>, jni::alias_ref<JNativeFeatureFlagsResult>, jni::alias_ref<jni::JString>, jni::alias_ref<JNativeAnalyticsConsent>, jni::alias_ref<JNativeDiagnostic>, jni::alias_ref<JNativeTransactionUpdate>, jni::alias_ref<JNativePurchaseIntent>, jni::alias_ref<jni::JDouble>, jni::alias_ref<JNativeInstallAttribution>, jni::alias_ref<JNativeDeepLink>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
@@ -129,7 +147,10 @@ namespace margelo::nitro::voidhash {
         value.consent.has_value() ? JNativeAnalyticsConsent::fromCpp(value.consent.value()) : nullptr,
         value.diagnostic.has_value() ? JNativeDiagnostic::fromCpp(value.diagnostic.value()) : nullptr,
         value.transaction.has_value() ? JNativeTransactionUpdate::fromCpp(value.transaction.value()) : nullptr,
-        value.purchaseIntent.has_value() ? JNativePurchaseIntent::fromCpp(value.purchaseIntent.value()) : nullptr
+        value.purchaseIntent.has_value() ? JNativePurchaseIntent::fromCpp(value.purchaseIntent.value()) : nullptr,
+        value.subscriptionId.has_value() ? jni::JDouble::valueOf(value.subscriptionId.value()) : nullptr,
+        value.attribution.has_value() ? JNativeInstallAttribution::fromCpp(value.attribution.value()) : nullptr,
+        value.deepLink.has_value() ? JNativeDeepLink::fromCpp(value.deepLink.value()) : nullptr
       );
     }
   };

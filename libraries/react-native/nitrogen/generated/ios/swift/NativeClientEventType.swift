@@ -17,6 +17,10 @@ public extension NativeClientEventType {
    */
   init?(fromString string: String) {
     switch string {
+      case "attribution":
+        self = .attribution
+      case "deepLink":
+        self = .deeplink
       case "person":
         self = .person
       case "identity":
@@ -43,6 +47,10 @@ public extension NativeClientEventType {
    */
   var stringValue: String {
     switch self {
+      case .attribution:
+        return "attribution"
+      case .deeplink:
+        return "deepLink"
       case .person:
         return "person"
       case .identity:

@@ -14,6 +14,7 @@ import {
   VoidhashNotInitializedError,
 } from "./errors";
 import {
+  applyTcf,
   boundedFlushEffect,
   createSdkRuntime,
   flushAnalyticsEffect,
@@ -25,7 +26,8 @@ import {
   halfOpenCircuitsEffect,
   identifyEffect,
   initializeEffect,
-  latestTouchReferrerEffect,
+  eventPropertiesEffect,
+  recordedTouchesEffect,
   leavePageEffect,
   otherQueueChangedEffect,
   persistAnalyticsEffect,
@@ -59,11 +61,14 @@ import {
   type SdkServices,
 } from "./client-effect";
 import {
+  AD_ATTRIBUTION_CONSENT_KEY,
   ANALYTICS_CONSENT_KEY,
   type AnalyticsConsentState,
   makeAnalyticsConsentState,
 } from "./core/analytics/analytics-consent";
-import { encodeValue } from "./core/analytics/attribution";
+import { attributionOf, encodeValue, LINK_PARAMS } from "./core/analytics/attribution";
+import { EVENT_PROPERTIES_KEY } from "./core/analytics/analytics-service";
+import { observeTcf } from "./core/analytics/tcf";
 import { observeNavigation } from "./core/analytics/navigation";
 import { measurePageView, observeOutboundClicks } from "./core/analytics/page-engagement";
 import { EventBus } from "./core/event-bus";
@@ -79,6 +84,8 @@ import {
 } from "./core/identity/identity-manager";
 import type { MethodBeforeInitialize } from "./methods-before-initialize";
 import type {
+  AdAttributionConsent,
+  WebAttribution,
   AnalyticsConsent,
   AnalyticsFlushResult,
   AnalyticsFlushStatus,
@@ -184,82 +191,84 @@ const buildPageProperties = (pageName?: string, properties?: Record<string, unkn
 };
 
 export class VoidhashWebClient {
-  private readonly config: ResolvedVoidhashConfig;
-  private readonly eventBus: EventBus;
-  private readonly analyticsConsent: AnalyticsConsentState["Service"];
-  private readonly runtime: ReturnType<typeof createSdkRuntime>;
+  readonly #config: ResolvedVoidhashConfig;
+  readonly #eventBus: EventBus;
+  readonly #analyticsConsent: AnalyticsConsentState["Service"];
+  readonly #runtime: ReturnType<typeof createSdkRuntime>;
   /**
    * Set for a client without a publishable key. It never leaves the `idle`
    * state, which already answers the synchronous reads with nothing, and every
    * other method returns before it reaches the runtime, whose services are what
    * touch storage and the network.
    */
-  private readonly isInert: boolean;
-  private state: ClientState = "idle";
+  readonly #isInert: boolean;
+  #state: ClientState = "idle";
   // The last of the calls `inOrder` runs, settled or not, and how many have not settled.
-  private lastIdentityCall: Promise<unknown> = Promise.resolve();
-  private unsettledIdentityCalls = 0;
-  private initializePromise = Option.none<Promise<void>>();
+  #lastIdentityCall: Promise<unknown> = Promise.resolve();
+  #unsettledIdentityCalls = 0;
+  #initializePromise = Option.none<Promise<void>>();
   /**
    * Calls made before `initialize()` in a browser, waiting for it in the order
    * they were made, and how many such calls were made since the client last
    * started; see {@link MAX_CALLS_BEFORE_INITIALIZE}.
    */
-  private waitingForInitialize: Array<{
+  #waitingForInitialize: Array<{
     readonly proceed: () => void;
     readonly reject: (error: unknown) => void;
   }> = [];
-  private callsBeforeInitialize = 0;
+  #callsBeforeInitialize = 0;
   /**
    * Events `capture()`, `track()` or `page()` accepted that are not queued yet,
    * as they wait for `initialize()` or an identity call. `flushAnalytics()`
    * sends them too.
    */
-  private readonly eventsNotQueued = new Set<Promise<unknown>>();
+  readonly #eventsNotQueued = new Set<Promise<unknown>>();
   /**
    * What the events waiting for an identity call wait on, and how many still
    * do. An event made while any does waits on the same, so events are queued
    * in the order they were made.
    */
-  private eventGate: Promise<unknown> = Promise.resolve();
-  private eventsBehindGate = 0;
+  #eventGate: Promise<unknown> = Promise.resolve();
+  #eventsBehindGate = 0;
   /**
    * The starts that failed, and why the last one did. A call made before a
    * start that failed is rejected with its error, also one that was still
    * behind an identity call when the start failed; see `whenReady`.
    */
-  private failedStarts = 0;
-  private lastStartFailure: unknown = undefined;
+  #failedStarts = 0;
+  #lastStartFailure: unknown = undefined;
   /**
    * Set while `destroy()` waits for the events made before it that still wait
    * for an identity call: those, and the identity calls ahead of them, go on.
    */
-  private isDrainingEvents = false;
-  private destroyPromise = Option.none<Promise<void>>();
-  private listeners: Array<() => void> = [];
-  private inFlightFlush = Option.none<Promise<AnalyticsFlushStatus>>();
-  private lastRefreshAt = 0;
+  #isDrainingEvents = false;
+  #destroyPromise = Option.none<Promise<void>>();
+  #listeners: Array<() => void> = [];
+  #inFlightFlush = Option.none<Promise<AnalyticsFlushStatus>>();
+  #lastRefreshAt = 0;
   /**
    * Ends the page view on screen, and returns what records its `$pageleave`.
    * Set once page tracking starts.
    */
-  private closePageView: () => Effect.Effect<void, unknown, SdkServices> = () => Effect.void;
+  #closePageView: () => Effect.Effect<void, unknown, SdkServices> = () => Effect.void;
 
   // Service references for sync access (set during init)
-  private featureFlagService = Option.none<FeatureFlagService["Service"]>();
-  private identityManagerService = Option.none<IdentityManager["Service"]>();
+  #featureFlagService = Option.none<FeatureFlagService["Service"]>();
+  #identityManagerService = Option.none<IdentityManager["Service"]>();
+
+  #tcf?: readonly [boolean, boolean];
 
   constructor(options: VoidhashClientOptions) {
-    this.config = resolveVoidhashConfig(options);
-    this.isInert = this.config.publishableKey === "";
-    this.eventBus = new EventBus();
-    this.analyticsConsent = makeAnalyticsConsentState(this.config);
-    this.runtime = createSdkRuntime(this.config, this.eventBus, this.analyticsConsent);
+    this.#config = resolveVoidhashConfig(options);
+    this.#isInert = this.#config.publishableKey === "";
+    this.#eventBus = new EventBus();
+    this.#analyticsConsent = makeAnalyticsConsentState(this.#config);
+    this.#runtime = createSdkRuntime(this.#config, this.#eventBus, this.#analyticsConsent);
   }
 
   // Effect requires service type parameter
-  private runEffect<T>(effect: Effect.Effect<T, unknown, any>, errorCode: string): Promise<T> {
-    return this.runtime.runPromise(withErrorCode(effect, errorCode));
+  #runEffect<T>(effect: Effect.Effect<T, unknown, any>, errorCode: string): Promise<T> {
+    return this.#runtime.runPromise(withErrorCode(effect, errorCode));
   }
 
   /**
@@ -275,8 +284,8 @@ export class VoidhashWebClient {
    * resolves at once, anywhere.
    */
   initialize(): Promise<void> {
-    if (this.isInert) return Promise.resolve();
-    if (this.isDestroying()) {
+    if (this.#isInert) return Promise.resolve();
+    if (this.#isDestroying()) {
       return Promise.reject(new VoidhashDestroyedError());
     }
 
@@ -288,18 +297,18 @@ export class VoidhashWebClient {
       );
     }
 
-    if (this.state === "ready") {
-      return this.runtime.runPromise(Effect.void);
+    if (this.#state === "ready") {
+      return this.#runtime.runPromise(Effect.void);
     }
 
-    if (Option.isSome(this.initializePromise)) {
-      return this.initializePromise.value;
+    if (Option.isSome(this.#initializePromise)) {
+      return this.#initializePromise.value;
     }
 
-    this.state = "initializing";
-    const config = this.config;
+    this.#state = "initializing";
+    const config = this.#config;
 
-    const initializePromise = this.runtime
+    const initializePromise = this.#runtime
       .runPromise(
         Effect.gen({ self: this }, function* initializeClient() {
           const distinctId = yield* withErrorCode(
@@ -307,31 +316,52 @@ export class VoidhashWebClient {
             "FAILED_TO_INITIALIZE",
           );
 
-          // Grab service references for sync access
-          this.featureFlagService = Option.some(yield* FeatureFlagService);
-          this.identityManagerService = Option.some(yield* IdentityManager);
+          if (this.#config.tcfConsent && !this.#isDestroying()) {
+            let listening = false;
+            this.#listeners.push(
+              observeTcf((answer) => {
+                this.#tcf = answer;
+                if (answer && listening && !this.#isDestroying()) {
+                  void this.#inOrder(() => this.#runtime.runPromise(applyTcf(answer))).catch(
+                    (error) =>
+                      this.#eventBus.emit("error", {
+                        error,
+                        message: "Failed to apply consent.",
+                        source: "analytics",
+                      }),
+                  );
+                }
+              }),
+            );
+            listening = true;
+            // A synchronous answer must precede the first page and campaign read.
+            yield* applyTcf(this.#tcf);
+          }
 
-          // The ticker only runs while analytics consent is granted, and
-          // starts or stops as consent changes.
+          // Grab service references for sync access
+          this.#featureFlagService = Option.some(yield* FeatureFlagService);
+          this.#identityManagerService = Option.some(yield* IdentityManager);
+
+          // The ticker follows the consents that allow events to be sent.
           yield* withErrorCode(startAnalyticsEffect(), "FAILED_TO_START_ANALYTICS");
 
           // A client destroyed while it started, for example on the way to a
           // page the app keeps out of analytics, must not record the page it
           // is on now. Checked after the last step that can wait; `destroy()`
           // stops what started above.
-          if (this.isDestroying()) return;
+          if (this.#isDestroying()) return;
 
           // Handle scheduled flush events from the analytics service timer
-          this.eventBus.on("analytics-flush-needed", () => this.flushInBackground());
+          this.#eventBus.on("analytics-flush-needed", () => this.#flushInBackground());
 
-          this.attachBrowserListeners(config);
-          this.attachPageTracking(config);
+          this.#attachBrowserListeners(config);
+          this.#attachPageTracking(config);
 
           // Initialization resolves once local state is loaded; the prefetch
           // refreshes in the background so a slow or unreachable backend never
           // delays startup.
           if (config.featureFlags.prefetchOnInit) {
-            void this.runEffect(getFeatureFlagsEffect(), "FAILED_TO_PREFETCH_FLAGS").catch(
+            void this.#runEffect(getFeatureFlagsEffect(), "FAILED_TO_PREFETCH_FLAGS").catch(
               () => {},
             );
           }
@@ -340,25 +370,26 @@ export class VoidhashWebClient {
             onNone: () => Effect.die("Identity manager did not produce a distinct id."),
             onSome: Effect.succeed,
           });
-          this.eventBus.emit("initialized", { distinctId: initializedDistinctId });
-          this.state = "ready";
+          this.#eventBus.emit("initialized", { distinctId: initializedDistinctId });
+          this.#state = "ready";
         }),
       )
       .catch((error: unknown) => {
+        this.#detachBrowserListeners();
         // A failed start can be retried with another initialize().
-        if (this.state === "initializing") this.state = "idle";
-        this.failedStarts += 1;
-        this.lastStartFailure = error;
+        if (this.#state === "initializing") this.#state = "idle";
+        this.#failedStarts += 1;
+        this.#lastStartFailure = error;
         throw error;
       })
       .finally(() => {
-        this.initializePromise = Option.none();
+        this.#initializePromise = Option.none();
       });
-    this.initializePromise = Option.some(initializePromise);
+    this.#initializePromise = Option.some(initializePromise);
     // Attached now, before a call made from here on, so the calls that waited
     // run first, in the order they were made; a failed start rejects them.
-    this.callsBeforeInitialize = 0;
-    Arr.forEach(this.waitingForInitialize.splice(0), ({ proceed, reject }) => {
+    this.#callsBeforeInitialize = 0;
+    Arr.forEach(this.#waitingForInitialize.splice(0), ({ proceed, reject }) => {
       initializePromise.then(proceed, reject);
     });
 
@@ -374,21 +405,21 @@ export class VoidhashWebClient {
    * returns the same teardown; the client cannot be initialized afterwards.
    */
   destroy(): Promise<void> {
-    if (this.isInert) return Promise.resolve();
-    if (Option.isSome(this.destroyPromise)) {
-      return this.destroyPromise.value;
+    if (this.#isInert) return Promise.resolve();
+    if (Option.isSome(this.#destroyPromise)) {
+      return this.#destroyPromise.value;
     }
-    this.callsBeforeInitialize = 0;
-    Arr.forEach(this.waitingForInitialize.splice(0), ({ reject }) => {
+    this.#callsBeforeInitialize = 0;
+    Arr.forEach(this.#waitingForInitialize.splice(0), ({ reject }) => {
       reject(new VoidhashDestroyedError());
     });
     // Events the app made before this call may still wait for an `identify()`
     // or a `signOut()` it did not await. They are queued first, so the flush
     // below sends them; an identity call does not wait for the network, and
     // the wait is bounded all the same.
-    const accepted = this.state === "ready" ? [...this.eventsNotQueued] : [];
-    this.isDrainingEvents = Arr.isReadonlyArrayNonEmpty(accepted);
-    const drained = this.isDrainingEvents
+    const accepted = this.#state === "ready" ? [...this.#eventsNotQueued] : [];
+    this.#isDrainingEvents = Arr.isReadonlyArrayNonEmpty(accepted);
+    const drained = this.#isDrainingEvents
       ? new Promise<void>((resolve) => {
           const giveUp = setTimeout(resolve, EVENT_DRAIN_WAIT_MS);
           void Promise.allSettled(accepted).then(() => {
@@ -399,54 +430,54 @@ export class VoidhashWebClient {
       : Promise.resolve();
     const teardown = drained
       .then(() => {
-        this.isDrainingEvents = false;
-        return this.runTeardown();
+        this.#isDrainingEvents = false;
+        return this.#runTeardown();
       })
       .finally(() => {
-        this.state = "destroyed";
-        return this.runtime.dispose();
+        this.#state = "destroyed";
+        return this.#runtime.dispose();
       });
-    this.destroyPromise = Option.some(teardown);
+    this.#destroyPromise = Option.some(teardown);
     return teardown;
   }
 
   /** Stops what `initialize()` started, sending what it can; `destroy()` disposes of the runtime after. */
-  private runTeardown(): Promise<void> {
-    return this.runtime.runPromise(
+  #runTeardown(): Promise<void> {
+    return this.#runtime.runPromise(
       Effect.gen({ self: this }, function* destroyClient() {
         // A start that fails still has to be torn down, so its outcome is
         // only waited for.
-        if (this.state === "initializing" && Option.isSome(this.initializePromise)) {
-          const pending = this.initializePromise.value;
+        if (this.#state === "initializing" && Option.isSome(this.#initializePromise)) {
+          const pending = this.#initializePromise.value;
           yield* Effect.catch(
             fromPromise(() => pending),
             () => Effect.void,
           );
         }
 
-        this.detachBrowserListeners();
+        this.#detachBrowserListeners();
         // Every step is best effort, so one that fails cannot keep the
         // client from being released. Failures are dropped with `catch`, not
         // `Effect.ignore`, whose logging option adds about 2 KB gzipped to
         // every page that loads the SDK.
         // The page view ends here for this client, which sees no more of it.
         yield* Effect.catch(
-          fromPromise(() => this.runEffect(this.closePageView(), "FAILED_TO_RECORD_PAGE")),
+          fromPromise(() => this.#runEffect(this.#closePageView(), "FAILED_TO_RECORD_PAGE")),
           () => Effect.void,
         );
         yield* Effect.catch(
-          fromPromise(() => this.runEffect(stopIdentityEffect(), "FAILED_TO_STOP_IDENTITY")),
+          fromPromise(() => this.#runEffect(stopIdentityEffect(), "FAILED_TO_STOP_IDENTITY")),
           () => Effect.void,
         );
         // Bounded, as the page may be on its way elsewhere; the requests
         // still out are aborted with the runtime, and their events stay
         // queued for the next page.
         yield* Effect.catch(
-          boundedFlushEffect(fromPromise(() => this.flushAnalyticsInternal())),
+          boundedFlushEffect(fromPromise(() => this.#flushAnalyticsInternal())),
           () => Effect.void,
         );
         yield* Effect.catch(
-          fromPromise(() => this.runEffect(stopAnalyticsEffect(), "FAILED_TO_STOP_ANALYTICS")),
+          fromPromise(() => this.#runEffect(stopAnalyticsEffect(), "FAILED_TO_STOP_ANALYTICS")),
           () => Effect.void,
         );
       }),
@@ -466,10 +497,10 @@ export class VoidhashWebClient {
     const distinctId = this.peekDistinctId();
     if (
       distinctId !== undefined &&
-      this.config.crossSubdomainIdentity &&
-      Option.isSome(this.identityManagerService)
+      this.#config.crossSubdomainIdentity &&
+      Option.isSome(this.#identityManagerService)
     ) {
-      this.runtime.runSync(this.identityManagerService.value.markHandedOut());
+      this.#runtime.runSync(this.#identityManagerService.value.markHandedOut());
     }
     return distinctId;
   }
@@ -481,11 +512,11 @@ export class VoidhashWebClient {
    */
   // oxlint-disable-next-line effect/prefer-option-over-null -- the public API takes and returns plain values, so callers do not need Effect.
   peekDistinctId(): string | undefined {
-    if (this.state !== "ready") {
+    if (this.#state !== "ready") {
       return undefined;
     }
     return Option.getOrUndefined(
-      Option.flatMap(this.identityManagerService, (service) => service.getDistinctId()),
+      Option.flatMap(this.#identityManagerService, (service) => service.getDistinctId()),
     );
   }
 
@@ -497,20 +528,7 @@ export class VoidhashWebClient {
    * always the default.
    */
   isFeatureEnabled(key: FeatureFlagKey) {
-    if (this.isInert) return this.isFeatureEnabledByDefault(key);
-    if (this.state === "initializing" && !this.isDestroying()) {
-      return Option.match(this.featureFlagService, {
-        onNone: () => this.isFeatureEnabledByDefault(key),
-        onSome: (service) => service.isEnabled(key),
-      });
-    }
-    return this.runtime.runSync(
-      Effect.flatMap(this.ensureReady, () =>
-        Option.isSome(this.featureFlagService)
-          ? Effect.succeed(this.featureFlagService.value.isEnabled(key))
-          : Effect.die("Feature flag service is unavailable after initialization."),
-      ),
-    );
+    return this.#flagsForRead()?.isEnabled(key) ?? this.isFeatureEnabledByDefault(key);
   }
 
   /**
@@ -520,21 +538,8 @@ export class VoidhashWebClient {
    */
   // oxlint-disable-next-line effect/prefer-option-over-null -- the public API takes and returns plain values, so callers do not need Effect.
   getFeatureVariant(key: FeatureFlagKey): FeatureFlagEntry | undefined {
-    if (this.isInert) return undefined;
-    if (this.state === "initializing" && !this.isDestroying()) {
-      return Option.getOrUndefined(
-        Option.flatMap(this.featureFlagService, (service) => service.getVariant(key)),
-      );
-    }
-    return Option.getOrUndefined(
-      this.runtime.runSync(
-        Effect.flatMap(this.ensureReady, () =>
-          Option.isSome(this.featureFlagService)
-            ? Effect.succeed(this.featureFlagService.value.getVariant(key))
-            : Effect.die("Feature flag service is unavailable after initialization."),
-        ),
-      ),
-    );
+    const flags = this.#flagsForRead();
+    return flags && Option.getOrUndefined(flags.getVariant(key));
   }
 
   /**
@@ -548,8 +553,8 @@ export class VoidhashWebClient {
    */
   // oxlint-disable-next-line effect/prefer-option-over-null -- the public API takes and returns plain values, so callers do not need Effect.
   getVariantValue<K extends FeatureFlagKey>(key: K): FeatureFlagValue<K> | null {
-    if (this.state !== "ready" || this.isDestroying()) return null;
-    const entry = Option.flatMap(this.featureFlagService, (service) => service.getVariant(key));
+    if (this.#state !== "ready" || this.#isDestroying()) return null;
+    const entry = Option.flatMap(this.#featureFlagService, (service) => service.getVariant(key));
     return Option.getOrNull(
       Option.flatMap(entry, ({ enabled, payload }) =>
         enabled && P.isString(payload) ? Option.some<FeatureFlagValue<K>>(payload) : Option.none(),
@@ -558,16 +563,16 @@ export class VoidhashWebClient {
   }
 
   getFeatureFlags(keys?: ReadonlyArray<FeatureFlagKey>) {
-    if (this.isInert) return Promise.resolve(NO_FLAGS);
-    return this.whenReady(() =>
-      this.runEffect(getFeatureFlagsEffect(keys), "FAILED_TO_GET_FEATURE_FLAGS"),
+    if (this.#isInert) return Promise.resolve(NO_FLAGS);
+    return this.#whenReady(() =>
+      this.#runEffect(getFeatureFlagsEffect(keys), "FAILED_TO_GET_FEATURE_FLAGS"),
     );
   }
 
   refreshFeatureFlags(keys?: ReadonlyArray<FeatureFlagKey>) {
-    if (this.isInert) return Promise.resolve(NO_FLAGS);
-    return this.whenReady(() =>
-      this.runEffect(refreshFeatureFlagsEffect(keys), "FAILED_TO_REFRESH_FEATURE_FLAGS"),
+    if (this.#isInert) return Promise.resolve(NO_FLAGS);
+    return this.#whenReady(() =>
+      this.#runEffect(refreshFeatureFlagsEffect(keys), "FAILED_TO_REFRESH_FEATURE_FLAGS"),
     );
   }
 
@@ -585,23 +590,15 @@ export class VoidhashWebClient {
    * still `pending` is granted first.
    */
   identify(externalUserId: string, traits?: VoidhashTraits): Promise<void> {
-    if (this.isInert) return Promise.resolve();
+    if (this.#isInert) return Promise.resolve();
     const invalid = validateUserId(externalUserId);
     if (Option.isSome(invalid)) {
       return Promise.reject(invalid.value);
     }
-    return this.limitCallsBeforeInitialize("identify", (waiting) =>
-      this.inOrder(() =>
-        this.whenReady(
-          () =>
-            this.runEffect(identifyEffect(externalUserId, traits), "FAILED_TO_IDENTIFY").then(
-              (isApplied) => {
-                if (isApplied) this.refreshFlagsForNewIdentity();
-              },
-            ),
-          waiting,
-        ),
-      ),
+    return this.#changeIdentity(
+      "identify",
+      identifyEffect(externalUserId, traits),
+      "FAILED_TO_IDENTIFY",
     );
   }
 
@@ -614,18 +611,8 @@ export class VoidhashWebClient {
    * `signOut()` when a user signs out.
    */
   reset(): Promise<void> {
-    if (this.isInert) return Promise.resolve();
-    return this.limitCallsBeforeInitialize("reset", (waiting) =>
-      this.inOrder(() =>
-        this.whenReady(
-          () =>
-            this.runEffect(resetEffect(), "FAILED_TO_RESET").then(() =>
-              this.refreshFlagsForNewIdentity(),
-            ),
-          waiting,
-        ),
-      ),
-    );
+    if (this.#isInert) return Promise.resolve();
+    return this.#changeIdentity("reset", Effect.as(resetEffect(), true), "FAILED_TO_RESET");
   }
 
   /**
@@ -640,13 +627,25 @@ export class VoidhashWebClient {
    * so far were sent, which is waited for at most 2 seconds.
    */
   signOut(): Promise<void> {
-    if (this.isInert) return Promise.resolve();
-    return this.limitCallsBeforeInitialize("signOut", (waiting) =>
-      this.inOrder(() =>
-        this.whenReady(
+    if (this.#isInert) return Promise.resolve();
+    return this.#changeIdentity("signOut", signOutEffect(), "FAILED_TO_SIGN_OUT");
+  }
+
+  #changeIdentity(
+    method: MethodBeforeInitialize,
+    effect: Effect.Effect<boolean, unknown, SdkServices>,
+    code: string,
+  ) {
+    return this.#limitCallsBeforeInitialize(method, (waiting) =>
+      this.#inOrder(() =>
+        this.#whenReady(
           () =>
-            this.runEffect(signOutEffect(), "FAILED_TO_SIGN_OUT").then((isSignedOut) => {
-              if (isSignedOut) this.refreshFlagsForNewIdentity();
+            this.#runEffect(effect, code).then((changed) => {
+              if (changed) {
+                this.#refreshFlagsForNewIdentity();
+                if (method !== "identify" && this.#config.tcfConsent)
+                  return this.#runtime.runPromise(applyTcf(this.#tcf, true));
+              }
             }),
           waiting,
         ),
@@ -662,10 +661,10 @@ export class VoidhashWebClient {
    */
   // oxlint-disable-next-line effect/prefer-option-over-null -- the public API takes and returns plain values, so callers do not need Effect.
   getSessionId(): string | undefined {
-    if (this.state !== "ready") {
+    if (this.#state !== "ready") {
       return undefined;
     }
-    return Option.getOrUndefined(this.runtime.runSync(getSessionIdEffect()));
+    return Option.getOrUndefined(this.#runtime.runSync(getSessionIdEffect()));
   }
 
   /**
@@ -677,19 +676,16 @@ export class VoidhashWebClient {
    * The attributes are what your app says about the person, so they are written
    * whatever the consent: without it they are sent as a request of their own,
    * stored and retried like an `identify()` link, with nothing the SDK knows
-   * about the device. Only agreeing to ad data sharing needs consent: without
-   * it, an `$ad_data_sharing` other than `false` is left out. Withdrawing
+   * about the device. Without analytics consent, only `false` is accepted for
+   * `$ad_data_sharing` and `$ad_personalization`. Withdrawing
    * consent keeps the attributes still queued. Does nothing while
    * `pauseAnalytics()` is in effect.
    */
   setPersonAttributes(attributes: VoidhashPersonAttributes): Promise<void> {
-    if (this.isInert) return Promise.resolve();
-    return this.limitCallsBeforeInitialize("setPersonAttributes", (waiting) =>
-      this.whenReady(
-        () =>
-          this.runEffect(setPersonAttributesEffect(attributes), "FAILED_TO_SET_PERSON_ATTRIBUTES"),
-        waiting,
-      ),
+    return this.#orderedWrite(
+      "setPersonAttributes",
+      setPersonAttributesEffect(attributes),
+      "FAILED_TO_SET_PERSON_ATTRIBUTES",
     );
   }
 
@@ -710,17 +706,14 @@ export class VoidhashWebClient {
     groupKey: string | number,
     properties?: VoidhashGroupProperties,
   ): Promise<void> {
-    if (this.isInert) return Promise.resolve();
+    if (this.#isInert) return Promise.resolve();
     const key = String(groupKey);
     const invalid = invalidGroup(groupType, key);
     if (Option.isSome(invalid)) return Promise.reject(invalid.value);
-    return this.limitCallsBeforeInitialize("group", (waiting) =>
-      this.inOrder(() =>
-        this.whenReady(
-          () => this.runEffect(groupEffect(groupType, key, properties), "FAILED_TO_SET_GROUP"),
-          waiting,
-        ),
-      ),
+    return this.#orderedWrite(
+      "group",
+      groupEffect(groupType, key, properties),
+      "FAILED_TO_SET_GROUP",
     );
   }
 
@@ -740,7 +733,7 @@ export class VoidhashWebClient {
     // oxlint-disable-next-line effect/prefer-option-over-null -- the public API takes plain values, so a missing group can be passed as it is.
     groups: Readonly<Record<string, VoidhashGroup | string | number | null | undefined>>,
   ): Promise<void> {
-    if (this.isInert) return Promise.resolve();
+    if (this.#isInert) return Promise.resolve();
     const next = R.map(R.filter(groups, P.isNotNullish), (group) => {
       const { id, ...properties } = isJsonObject(group) ? group : { id: group };
       return {
@@ -752,27 +745,12 @@ export class VoidhashWebClient {
       invalidGroup(groupType, group.key),
     );
     if (Option.isSome(invalid)) return Promise.reject(invalid.value);
-    return this.limitCallsBeforeInitialize("setGroups", (waiting) =>
-      this.inOrder(() =>
-        this.whenReady(
-          () => this.runEffect(setGroupsEffect(next), "FAILED_TO_SET_GROUPS"),
-          waiting,
-        ),
-      ),
-    );
+    return this.#orderedWrite("setGroups", setGroupsEffect(next), "FAILED_TO_SET_GROUPS");
   }
 
   /** Takes the end user out of every group; later events carry no `$groups`. */
   resetGroups(): Promise<void> {
-    if (this.isInert) return Promise.resolve();
-    return this.limitCallsBeforeInitialize("resetGroups", (waiting) =>
-      this.inOrder(() =>
-        this.whenReady(
-          () => this.runEffect(resetGroupsEffect(), "FAILED_TO_RESET_GROUPS"),
-          waiting,
-        ),
-      ),
-    );
+    return this.#orderedWrite("resetGroups", resetGroupsEffect(), "FAILED_TO_RESET_GROUPS");
   }
 
   /**
@@ -780,8 +758,8 @@ export class VoidhashWebClient {
    * `initialize()` resolves and when they belong to none.
    */
   getGroups(): Readonly<Record<string, string>> {
-    if (this.state !== "ready") return {};
-    return { ...this.runtime.runSync(getGroupsEffect()) };
+    if (this.#state !== "ready") return {};
+    return { ...this.#runtime.runSync(getGroupsEffect()) };
   }
 
   /**
@@ -798,28 +776,60 @@ export class VoidhashWebClient {
    * analytics consent does not take this back by itself.
    */
   setAdDataSharing(granted: boolean): Promise<void> {
-    if (this.isInert) return Promise.resolve();
-    return this.limitCallsBeforeInitialize("setAdDataSharing", (waiting) =>
-      this.whenReady(
-        () => this.runEffect(setAdDataSharingEffect(granted), "FAILED_TO_SET_AD_DATA_SHARING"),
-        waiting,
-      ),
+    return this.#orderedWrite(
+      "setAdDataSharing",
+      setAdDataSharingEffect(granted, "$ad_data_sharing"),
+      "FAILED_TO_SET_AD_DATA_SHARING",
+    );
+  }
+
+  /** Records agreement to personalized ads. A withdrawal is retried even without analytics. */
+  setAdPersonalization(granted: boolean): Promise<void> {
+    return this.#orderedWrite(
+      "setAdPersonalization",
+      setAdDataSharingEffect(granted, "$ad_personalization"),
+    );
+  }
+
+  /** Adds defaults for later analytics events. Event values win and names starting with $ are ignored. */
+  setEventProperties(properties: Record<string, unknown>): Promise<void> {
+    return this.#orderedWrite("setEventProperties", eventPropertiesEffect(properties));
+  }
+
+  /** Removes one default without changing events already recorded. */
+  unsetEventProperty(name: string): Promise<void> {
+    return this.#orderedWrite("unsetEventProperty", eventPropertiesEffect(name));
+  }
+
+  /** Removes all event defaults. Reset and sign-out also clear them. */
+  clearEventProperties(): Promise<void> {
+    return this.#orderedWrite("clearEventProperties", eventPropertiesEffect());
+  }
+
+  #orderedWrite(
+    method: MethodBeforeInitialize,
+    effect: Effect.Effect<void, unknown, SdkServices>,
+    code = "FAILED_TO_UPDATE_PREFERENCES",
+  ): Promise<void> {
+    if (this.#isInert) return Promise.resolve();
+    return this.#limitCallsBeforeInitialize(method, (waiting) =>
+      this.#inOrder(() => this.#whenReady(() => this.#runEffect(effect, code), waiting)),
     );
   }
 
   /**
    * Synchronously persists the current person's attributes to the server and
    * returns the resulting person snapshot, whatever the analytics consent.
-   * Without consent, an `$ad_data_sharing` other than `false` is left out, and
+   * Without consent, only `false` is accepted for the two ad preferences, and
    * with nothing else to write the unchanged person is returned. Without a
    * publishable key there is no person: the snapshot's ids are empty.
    */
   setPersonAttributesSync(attributes: VoidhashPersonAttributes): Promise<VoidhashPerson> {
-    if (this.isInert) {
+    if (this.#isInert) {
       return Promise.resolve({ distinctId: "", email: null, name: null, personId: "" });
     }
-    return this.whenReady(() =>
-      this.runEffect(
+    return this.#whenReady(() =>
+      this.#runEffect(
         setPersonAttributesSyncEffect(attributes),
         "FAILED_TO_SET_PERSON_ATTRIBUTES_SYNC",
       ),
@@ -829,18 +839,41 @@ export class VoidhashWebClient {
   /**
    * A Google Play link to your app whose `referrer` carries the campaign of the
    * visitor's latest touch and when it happened, so the Android SDK can credit
-   * the install to it. It never holds an identity. Without analytics
-   * consent, without a touch, and before `initialize()` resolves, it is the
+   * the install to it. It never holds a user identity. Without a permitted
+   * touch, and before `initialize()` resolves, it is the
    * plain link. Build it when the visitor follows the link, to carry the latest
    * touch by then.
    */
   playStoreUrl(packageName: string): string {
     const url = `https://play.google.com/store/apps/details?id=${encodeValue(packageName)}`;
-    if (this.state !== "ready" || this.analyticsConsent.current() !== "granted") return url;
-    const referrer = encodeValue(
-      Option.getOrElse(this.runtime.runSync(latestTouchReferrerEffect()), () => ""),
-    );
+    const referrer = encodeValue(this.#recordedTouches().current?.store_referrer ?? "");
     return referrer === "" ? url : `${url}&referrer=${referrer}`;
+  }
+
+  /**
+   * Adds the current campaign to a Voidhash HTTPS short link, preserving unrelated parameters.
+   * Pass only your own links: the result carries the visitor's click ids to the link's host.
+   */
+  appLinkUrl(shortLink: string): string {
+    const link = Option.getOrUndefined(Option.liftThrowable(() => new URL(shortLink))());
+    if (!link || link.protocol !== "https:" || !/^\/l\/[^/]+\/?$/.test(link.pathname))
+      return shortLink;
+    const referrer = this.#recordedTouches().current?.store_referrer;
+    [...LINK_PARAMS, "touch_at"].forEach((key) => link.searchParams.delete(key));
+    new URLSearchParams(referrer).forEach((value, key) => link.searchParams.set(key, value));
+    return link.href;
+  }
+
+  /** Reads the first and most recent campaigns this browser holds under the current consents. */
+  getAttribution(): WebAttribution {
+    const { first, current } = this.#recordedTouches();
+    return { first: attributionOf(first), current: attributionOf(current) };
+  }
+
+  #recordedTouches() {
+    return this.#state === "ready"
+      ? this.#runtime.runSync(recordedTouchesEffect())
+      : { first: undefined, current: undefined };
   }
 
   /**
@@ -862,7 +895,7 @@ export class VoidhashWebClient {
     properties?: Record<string, unknown>,
     options?: VoidhashTrackOptions,
   ): void {
-    if (this.isInert) return;
+    if (this.#isInert) return;
     if (!P.isString(eventName) || !Str.isNonEmpty(eventName.trim())) {
       const diagnostic: VoidhashDiagnostic = {
         code: "ANALYTICS_EVENT_INVALID",
@@ -872,12 +905,12 @@ export class VoidhashWebClient {
         retryable: false,
       };
       // As every diagnostic: a handler that throws cannot break the caller.
-      Result.try({ catch: (error) => error, try: () => this.config.onDiagnostic?.(diagnostic) });
-      this.eventBus.emit("diagnostic", diagnostic);
+      Result.try({ catch: (error) => error, try: () => this.#config.onDiagnostic?.(diagnostic) });
+      this.#eventBus.emit("diagnostic", diagnostic);
       return;
     }
-    this.recordEvent("capture", eventName, properties, options).catch((error: unknown) => {
-      this.eventBus.emit("error", {
+    this.#recordEvent("capture", eventName, properties, options).catch((error: unknown) => {
+      this.#eventBus.emit("error", {
         error,
         message: `capture() could not record ${eventName}.`,
         source: "analytics",
@@ -896,13 +929,13 @@ export class VoidhashWebClient {
     properties?: Record<string, unknown>,
     options?: VoidhashTrackOptions,
   ): Promise<void> {
-    if (this.isInert) return Promise.resolve();
+    if (this.#isInert) return Promise.resolve();
     if (!P.isString(eventName) || !Str.isNonEmpty(eventName.trim())) {
       return Promise.reject(
         new VoidhashInvalidArgumentError("eventName must be a non-blank string."),
       );
     }
-    return this.recordEvent("track", eventName, properties, options);
+    return this.#recordEvent("track", eventName, properties, options);
   }
 
   /**
@@ -916,8 +949,8 @@ export class VoidhashWebClient {
     properties?: Record<string, unknown>,
     options?: VoidhashTrackOptions,
   ): Promise<void> {
-    if (this.isInert) return Promise.resolve();
-    return this.recordEvent(
+    if (this.#isInert) return Promise.resolve();
+    return this.#recordEvent(
       "page",
       "$pageview",
       buildPageProperties(pageName, properties),
@@ -929,8 +962,8 @@ export class VoidhashWebClient {
    * Records the end user's analytics consent and applies it immediately. The
    * choice is stored on this device, takes precedence over the
    * `analyticsConsent` option on later visits, survives `reset()`, and reaches
-   * other open tabs. Revoking consent discards every queued and in-flight
-   * event; granting it again does not replay anything. May be called before
+   * other open tabs. Revoking consent discards queued and in-flight analytics
+   * events; granting it again does not replay anything. May be called before
    * `initialize()`.
    *
    * With `analyticsConsentSource: "app"`, the choice still reaches other open
@@ -943,23 +976,44 @@ export class VoidhashWebClient {
    * alone; see `grantConsentOnIdentify`.
    */
   setAnalyticsConsent(consent: AnalyticsConsent): Promise<void> {
-    if (this.isInert) return Promise.resolve();
-    if (this.isDestroying()) {
+    return this.#setConsent(consent, false);
+  }
+
+  /** Stores an independent choice for personal ad attribution, including on later visits. */
+  setAdAttributionConsent(consent: AdAttributionConsent): Promise<void> {
+    return this.#setConsent(consent, true);
+  }
+
+  /** Returns the current ad attribution choice, falling back to analytics consent. */
+  getAdAttributionConsent(): AdAttributionConsent {
+    return this.#analyticsConsent.attribution();
+  }
+
+  #setConsent(consent: AnalyticsConsent, attribution: boolean): Promise<void> {
+    if (this.#isInert) return Promise.resolve();
+    if (this.#isDestroying()) {
       return Promise.reject(new VoidhashDestroyedError());
     }
     const apply = () => {
       const previousDistinctId = this.peekDistinctId();
-      return this.runEffect(
-        setAnalyticsConsentEffect(consent),
+      return this.#runEffect(
+        setAnalyticsConsentEffect(consent, attribution),
         "FAILED_TO_SET_ANALYTICS_CONSENT",
       ).then(() => {
         // A grant can move the device onto the anonymous id its subdomains share.
-        if (this.peekDistinctId() !== previousDistinctId) this.refreshFlagsForNewIdentity();
+        if (this.peekDistinctId() !== previousDistinctId) this.#refreshFlagsForNewIdentity();
+        if (
+          !attribution &&
+          consent === "granted" &&
+          this.#config.tcfConsent &&
+          this.peekDistinctId()
+        )
+          return this.#runtime.runPromise(applyTcf());
       });
     };
     // Before `initialize()` the identity calls made so far wait for it, and a
     // consent tool's answer must not: it applies at once, as it always did.
-    return this.state === "idle" ? apply() : this.inOrder(apply);
+    return this.#state === "idle" ? apply() : this.#inOrder(apply);
   }
 
   /**
@@ -973,7 +1027,7 @@ export class VoidhashWebClient {
    * just after the navigation. Works before `initialize()`.
    */
   pauseAnalytics(): void {
-    this.analyticsConsent.setPaused(true);
+    this.#analyticsConsent.setPaused(true);
   }
 
   /**
@@ -982,12 +1036,12 @@ export class VoidhashWebClient {
    * or call `page()`.
    */
   resumeAnalytics(): void {
-    this.analyticsConsent.setPaused(false);
+    this.#analyticsConsent.setPaused(false);
   }
 
   /** Whether `pauseAnalytics()` stopped recording. */
   isAnalyticsPaused(): boolean {
-    return this.analyticsConsent.isPaused();
+    return this.#analyticsConsent.isPaused();
   }
 
   /**
@@ -998,7 +1052,7 @@ export class VoidhashWebClient {
    * @internal
    */
   getConfiguredAnalyticsConsent(): AnalyticsConsent {
-    return this.config.analytics.enabled ? this.config.analyticsConsent : "denied";
+    return this.#config.analytics.enabled ? this.#config.analyticsConsent : "denied";
   }
 
   /**
@@ -1008,7 +1062,7 @@ export class VoidhashWebClient {
    * @internal
    */
   isFeatureEnabledByDefault(key: string): boolean {
-    return isEnabledByDefault(this.config.featureFlags.defaults, key);
+    return isEnabledByDefault(this.#config.featureFlags.defaults, key);
   }
 
   /**
@@ -1017,7 +1071,7 @@ export class VoidhashWebClient {
    * reflects the option, not yet a stored choice.
    */
   getAnalyticsConsent(): AnalyticsConsent {
-    return this.analyticsConsent.current();
+    return this.#analyticsConsent.current();
   }
 
   /**
@@ -1031,15 +1085,15 @@ export class VoidhashWebClient {
    * that is a programmer error rather than an outage.
    */
   flushAnalytics(): Promise<AnalyticsFlushStatus> {
-    if (this.isInert) return Promise.resolve({ flushed: 0, pending: 0 });
+    if (this.#isInert) return Promise.resolve({ flushed: 0, pending: 0 });
     // The steps report their own coded errors, so the bound adds none.
-    return this.whenReady(() =>
-      this.runtime.runPromise(
+    return this.#whenReady(() =>
+      this.#runtime.runPromise(
         boundedFlushEffect(
           fromPromise(() =>
-            Promise.allSettled(this.eventsNotQueued)
-              .then(() => this.runEffect(flushIdentityEffect(), "FAILED_TO_FLUSH_IDENTITY"))
-              .then(() => this.flushAnalyticsInternal()),
+            Promise.allSettled(this.#eventsNotQueued)
+              .then(() => this.#runEffect(flushIdentityEffect(), "FAILED_TO_FLUSH_IDENTITY"))
+              .then(() => this.#flushAnalyticsInternal()),
           ),
         ),
       ),
@@ -1051,35 +1105,37 @@ export class VoidhashWebClient {
    * to `on("diagnostic", handler)`.
    */
   onDiagnostic(handler: (diagnostic: VoidhashDiagnostic) => void) {
-    return this.eventBus.on("diagnostic", handler);
+    return this.#eventBus.on("diagnostic", handler);
   }
 
   on<TEvent extends VoidhashEventName>(
     eventName: TEvent,
     handler: (payload: VoidhashEventMap[TEvent]) => void,
   ) {
-    return this.eventBus.on(eventName, handler);
+    return this.#eventBus.on(eventName, handler);
   }
 
   off<TEvent extends VoidhashEventName>(
     eventName: TEvent,
     handler: (payload: VoidhashEventMap[TEvent]) => void,
   ) {
-    this.eventBus.off(eventName, handler);
+    this.#eventBus.off(eventName, handler);
   }
 
   /**
    * Evaluates the tracked flags again for the identity just switched to. In
    * the background: a slow network must not hold up identify or sign-out.
    */
-  private refreshFlagsForNewIdentity() {
-    void this.runEffect(refreshTrackedKeySetsEffect(), "FAILED_TO_REFRESH_FLAGS").catch((error) => {
-      this.eventBus.emit("error", {
-        error,
-        message: "Refreshing feature flags for the new identity failed.",
-        source: "feature-flags",
-      });
-    });
+  #refreshFlagsForNewIdentity() {
+    void this.#runEffect(refreshTrackedKeySetsEffect(), "FAILED_TO_REFRESH_FLAGS").catch(
+      (error) => {
+        this.#eventBus.emit("error", {
+          error,
+          message: "Refreshing feature flags for the new identity failed.",
+          source: "feature-flags",
+        });
+      },
+    );
   }
 
   /**
@@ -1088,13 +1144,13 @@ export class VoidhashWebClient {
    * await one before it makes the next. A call made while none is running
    * starts at once.
    */
-  private inOrder<T>(run: () => Promise<T>): Promise<T> {
-    const result = this.unsettledIdentityCalls === 0 ? run() : this.lastIdentityCall.then(run);
-    this.unsettledIdentityCalls += 1;
+  #inOrder<T>(run: () => Promise<T>): Promise<T> {
+    const result = this.#unsettledIdentityCalls === 0 ? run() : this.#lastIdentityCall.then(run);
+    this.#unsettledIdentityCalls += 1;
     const settle = () => {
-      this.unsettledIdentityCalls -= 1;
+      this.#unsettledIdentityCalls -= 1;
     };
-    this.lastIdentityCall = result.then(settle, settle);
+    this.#lastIdentityCall = result.then(settle, settle);
     return result;
   }
 
@@ -1104,7 +1160,7 @@ export class VoidhashWebClient {
    * It does not join those calls: an event never holds up a later
    * `identify()`. It keeps the time it was called at.
    */
-  private recordEvent(
+  #recordEvent(
     method: Extract<MethodBeforeInitialize, "capture" | "page" | "track">,
     eventName: string,
     properties?: Record<string, unknown>,
@@ -1115,34 +1171,36 @@ export class VoidhashWebClient {
       // oxlint-disable-next-line effect/use-clock-service -- the time of the app's call, outside any Effect.
       timestamp: options?.timestamp ?? new Date().toISOString(),
     };
-    const recorded = this.limitCallsBeforeInitialize(method, (waiting) => {
+    const recorded = this.#limitCallsBeforeInitialize(method, (waiting) => {
       const record = () =>
-        this.whenReady(
+        this.#whenReady(
           () =>
-            this.runEffect(
+            this.#runEffect(
               trackEffect(eventName, properties, timedOptions),
               "FAILED_TO_TRACK",
             ).then((queued) => {
               // A full batch goes out at once, without making the caller wait.
-              if (Option.exists(queued, (length) => length >= this.config.analytics.maxBatchSize)) {
-                this.flushInBackground();
+              if (
+                Option.exists(queued, (length) => length >= this.#config.analytics.maxBatchSize)
+              ) {
+                this.#flushInBackground();
               }
             }),
           waiting,
         );
-      if (this.unsettledIdentityCalls > 0) this.eventGate = this.lastIdentityCall;
-      else if (this.eventsBehindGate === 0) return record();
+      if (this.#unsettledIdentityCalls > 0) this.#eventGate = this.#lastIdentityCall;
+      else if (this.#eventsBehindGate === 0) return record();
       // Behind the identity calls made before it, or behind the events that
       // still wait for those: callbacks of one promise run in the order added.
-      this.eventsBehindGate += 1;
-      return this.eventGate.then(() => {
-        this.eventsBehindGate -= 1;
+      this.#eventsBehindGate += 1;
+      return this.#eventGate.then(() => {
+        this.#eventsBehindGate -= 1;
         return record();
       });
     });
-    this.eventsNotQueued.add(recorded);
+    this.#eventsNotQueued.add(recorded);
     const forget = () => {
-      this.eventsNotQueued.delete(recorded);
+      this.#eventsNotQueued.delete(recorded);
     };
     void recorded.then(forget, forget);
     return recorded;
@@ -1152,35 +1210,35 @@ export class VoidhashWebClient {
    * Counts a call made before `initialize()` in a browser, which waits for it,
    * and rejects it past {@link MAX_CALLS_BEFORE_INITIALIZE}.
    */
-  private limitCallsBeforeInitialize<T>(
+  #limitCallsBeforeInitialize<T>(
     method: MethodBeforeInitialize,
     call: (waiting: CallBeforeInitialize) => Promise<T>,
   ): Promise<T> {
     // Checked as the call is made: while `destroy()` waits for the events
     // made before it, a call made after it must not join them.
-    if (this.isDestroying()) return Promise.reject(new VoidhashDestroyedError());
-    if (this.state === "idle" && hasBrowser()) {
-      if (this.callsBeforeInitialize >= MAX_CALLS_BEFORE_INITIALIZE) {
+    if (this.#isDestroying()) return Promise.reject(new VoidhashDestroyedError());
+    if (this.#state === "idle" && hasBrowser()) {
+      if (this.#callsBeforeInitialize >= MAX_CALLS_BEFORE_INITIALIZE) {
         return Promise.reject(
           new VoidhashNotInitializedError(
             `${method}() was called before initialize(), with ${MAX_CALLS_BEFORE_INITIALIZE} calls already waiting for it.`,
           ),
         );
       }
-      this.callsBeforeInitialize += 1;
+      this.#callsBeforeInitialize += 1;
     }
-    return call({ failedStarts: this.failedStarts });
+    return call({ failedStarts: this.#failedStarts });
   }
 
   /** `true` from the moment `destroy()` is called, not only once it finished. */
-  private isDestroying() {
-    return this.state === "destroyed" || Option.isSome(this.destroyPromise);
+  #isDestroying() {
+    return this.#state === "destroyed" || Option.isSome(this.#destroyPromise);
   }
 
   /** Flushes without anyone waiting; a failure is reported as an `error` event. */
-  private flushInBackground() {
-    void this.flushAnalyticsInternal().catch((error) => {
-      this.eventBus.emit("error", {
+  #flushInBackground() {
+    void this.#flushAnalyticsInternal().catch((error) => {
+      this.#eventBus.emit("error", {
         error,
         message: "Background analytics flush failed.",
         source: "analytics",
@@ -1188,16 +1246,16 @@ export class VoidhashWebClient {
     });
   }
 
-  private flushAnalyticsInternal(): Promise<AnalyticsFlushStatus> {
-    if (Option.isSome(this.inFlightFlush)) return this.inFlightFlush.value;
+  #flushAnalyticsInternal(): Promise<AnalyticsFlushStatus> {
+    if (Option.isSome(this.#inFlightFlush)) return this.#inFlightFlush.value;
 
-    const inFlightFlush = this.runEffect(
+    const inFlightFlush = this.#runEffect(
       flushAnalyticsEffect(),
       "FAILED_TO_FLUSH_ANALYTICS",
     ).finally(() => {
-      this.inFlightFlush = Option.none();
+      this.#inFlightFlush = Option.none();
     });
-    this.inFlightFlush = Option.some(inFlightFlush);
+    this.#inFlightFlush = Option.some(inFlightFlush);
 
     return inFlightFlush;
   }
@@ -1213,47 +1271,43 @@ export class VoidhashWebClient {
    * The check happens before the runtime is touched so a call after `destroy`
    * reports the SDK error rather than a disposed-runtime failure.
    */
-  private whenReady<T>(run: () => Promise<T>, waiting?: CallBeforeInitialize): Promise<T> {
-    if (this.isDestroying() && !(this.isDrainingEvents && waiting !== undefined)) {
+  #whenReady<T>(run: () => Promise<T>, waiting?: CallBeforeInitialize): Promise<T> {
+    if (this.#isDestroying() && !(this.#isDrainingEvents && waiting !== undefined)) {
       return Promise.reject(new VoidhashDestroyedError());
     }
 
-    if (this.state === "initializing" && Option.isSome(this.initializePromise)) {
-      return this.initializePromise.value.then(() => this.whenReady(run, waiting));
+    if (this.#state === "initializing" && Option.isSome(this.#initializePromise)) {
+      return this.#initializePromise.value.then(() => this.#whenReady(run, waiting));
     }
 
-    if (this.state === "idle" && waiting !== undefined && hasBrowser()) {
-      if (this.failedStarts > waiting.failedStarts) return Promise.reject(this.lastStartFailure);
+    if (this.#state === "idle" && waiting !== undefined && hasBrowser()) {
+      if (this.#failedStarts > waiting.failedStarts) return Promise.reject(this.#lastStartFailure);
       return new Promise<T>((resolve, reject) => {
-        this.waitingForInitialize.push({
+        this.#waitingForInitialize.push({
           proceed: () => {
-            this.whenReady(run, waiting).then(resolve, reject);
+            this.#whenReady(run, waiting).then(resolve, reject);
           },
           reject,
         });
       });
     }
 
-    if (this.state !== "ready") {
+    if (this.#state !== "ready") {
       return Promise.reject(new VoidhashNotInitializedError());
     }
 
-    return this.runtime.runPromise(fromPromise(run));
+    return this.#runtime.runPromise(fromPromise(run));
   }
 
-  private get ensureReady(): Effect.Effect<void, VoidhashError> {
-    if (this.isDestroying()) {
-      return Effect.fail(new VoidhashDestroyedError());
-    }
-
-    if (this.state !== "ready") {
-      return Effect.fail(new VoidhashNotInitializedError());
-    }
-
-    return Effect.void;
+  // These two synchronous reads may use the app's defaults during startup.
+  #flagsForRead() {
+    if (this.#isInert) return;
+    if (this.#isDestroying()) throw new VoidhashDestroyedError();
+    if (this.#state === "idle") throw new VoidhashNotInitializedError();
+    return Option.getOrUndefined(this.#featureFlagService);
   }
 
-  private attachBrowserListeners(config: ReturnType<typeof resolveVoidhashConfig>) {
+  #attachBrowserListeners(config: ReturnType<typeof resolveVoidhashConfig>) {
     if (P.isUndefined(globalThis.window)) {
       return;
     }
@@ -1261,24 +1315,26 @@ export class VoidhashWebClient {
     const refreshFlags = () => {
       // oxlint-disable-next-line effect/use-clock-service -- plain debounce in a DOM event handler outside any Effect; the client wrapper has no Clock in scope here.
       const now = Date.now();
-      if (now - this.lastRefreshAt < REFRESH_DEBOUNCE_MS) {
+      if (now - this.#lastRefreshAt < REFRESH_DEBOUNCE_MS) {
         return;
       }
-      this.lastRefreshAt = now;
-      void this.runEffect(refreshTrackedKeySetsEffect(), "FAILED_TO_REFRESH_FLAGS").catch(() => {});
+      this.#lastRefreshAt = now;
+      void this.#runEffect(refreshTrackedKeySetsEffect(), "FAILED_TO_REFRESH_FLAGS").catch(
+        () => {},
+      );
     };
 
     const flushQueued = () => {
-      void this.runEffect(retryIdentityEffect(), "FAILED_TO_RETRY_IDENTITY").catch(() => {});
-      void this.runEffect(resetAnalyticsBackoffEffect(), "FAILED_TO_RESET_BACKOFF")
-        .then(() => this.flushAnalyticsInternal())
+      void this.#runEffect(retryIdentityEffect(), "FAILED_TO_RETRY_IDENTITY").catch(() => {});
+      void this.#runEffect(resetAnalyticsBackoffEffect(), "FAILED_TO_RESET_BACKOFF")
+        .then(() => this.#flushAnalyticsInternal())
         .catch(() => {});
     };
 
     // Connectivity restored: probe any open circuit, drain the queue, then
     // refresh configuration.
     const onlineHandler = () => {
-      void this.runEffect(halfOpenCircuitsEffect(), "FAILED_TO_RESET_CIRCUITS").catch(() => {});
+      void this.#runEffect(halfOpenCircuitsEffect(), "FAILED_TO_RESET_CIRCUITS").catch(() => {});
       flushQueued();
       if (config.featureFlags.refreshOnOnline) {
         refreshFlags();
@@ -1288,8 +1344,8 @@ export class VoidhashWebClient {
     // One effect, so the `$pageleave` is queued before the request that carries
     // the queue out of the closing page starts.
     const pageHideHandler = (event: PageTransitionEvent) => {
-      void this.runEffect(
-        Effect.andThen(this.closePageView(), leavePageEffect({ isUnloading: !event.persisted })),
+      void this.#runEffect(
+        Effect.andThen(this.#closePageView(), leavePageEffect({ isUnloading: !event.persisted })),
         "FAILED_TO_FLUSH",
       ).catch(() => {});
     };
@@ -1297,11 +1353,14 @@ export class VoidhashWebClient {
     // Another tab changed analytics consent; this one must follow it, so a
     // revoked consent stops capturing everywhere. A grant there can also bring
     // that tab's identity onto the device, which this tab then takes on.
-    const followConsent = () => {
-      void this.runEffect(syncAnalyticsConsentEffect(), "FAILED_TO_SYNC_ANALYTICS_CONSENT").then(
-        () => this.followIdentity(),
+    const followConsent = (adsOnly = false) => {
+      void this.#runEffect(
+        syncAnalyticsConsentEffect(adsOnly),
+        "FAILED_TO_SYNC_ANALYTICS_CONSENT",
+      ).then(
+        () => this.#followIdentity(),
         (error) => {
-          this.eventBus.emit("error", {
+          this.#eventBus.emit("error", {
             error,
             message: "Applying analytics consent from another tab failed.",
             source: "analytics",
@@ -1316,23 +1375,28 @@ export class VoidhashWebClient {
     // nothing, and must not take an earlier answer for it.
     const pageShowHandler = (event: PageTransitionEvent) => {
       const isWaitingForApp =
-        config.analyticsConsentSource === "app" && this.analyticsConsent.current() === "pending";
-      if (event.persisted && !isWaitingForApp) followConsent();
+        config.analyticsConsentSource === "app" && this.#analyticsConsent.current() === "pending";
+      if (event.persisted) followConsent(isWaitingForApp);
     };
 
     const storageHandler = (event: StorageEvent) => {
       if (event.key?.endsWith(`:${DISTINCT_ID_KEY}`)) {
-        void this.followIdentity();
+        void this.#followIdentity();
         return;
       }
       if (event.key?.endsWith(`:${GROUPS_KEY}`)) {
-        void this.runEffect(syncGroupsEffect(), "FAILED_TO_FOLLOW_GROUPS").catch(() => {});
+        void this.#runEffect(syncGroupsEffect(), "FAILED_TO_FOLLOW_GROUPS").catch(() => {});
         return;
       }
       if (event.key?.includes(":analytics:queue:")) {
-        void this.runEffect(otherQueueChangedEffect(), "FAILED_TO_FOLLOW_QUEUES").catch(() => {});
+        void this.#runEffect(otherQueueChangedEffect(), "FAILED_TO_FOLLOW_QUEUES").catch(() => {});
         return;
       }
+      if (
+        event.key?.endsWith(`:${AD_ATTRIBUTION_CONSENT_KEY}`) ||
+        event.key?.endsWith(`:${EVENT_PROPERTIES_KEY}`)
+      )
+        return followConsent(true);
       if (!event.key?.endsWith(`:${ANALYTICS_CONSENT_KEY}`)) {
         return;
       }
@@ -1342,7 +1406,7 @@ export class VoidhashWebClient {
     const visibilityHandler = () => {
       if (P.isUndefined(globalThis.document)) return;
       if (document.visibilityState === "hidden") {
-        void this.runEffect(persistAnalyticsEffect(), "FAILED_TO_PERSIST_ANALYTICS").catch(
+        void this.#runEffect(persistAnalyticsEffect(), "FAILED_TO_PERSIST_ANALYTICS").catch(
           () => {},
         );
         return;
@@ -1350,25 +1414,28 @@ export class VoidhashWebClient {
       if (document.visibilityState !== "visible") {
         return;
       }
-      void this.runEffect(halfOpenCircuitsEffect(), "FAILED_TO_RESET_CIRCUITS").catch(() => {});
+      void this.#runEffect(halfOpenCircuitsEffect(), "FAILED_TO_RESET_CIRCUITS").catch(() => {});
       flushQueued();
       if (config.featureFlags.refreshOnVisibility) {
         refreshFlags();
       }
     };
 
-    window.addEventListener("online", onlineHandler);
-    window.addEventListener("pagehide", pageHideHandler);
-    window.addEventListener("pageshow", pageShowHandler);
-    window.addEventListener("storage", storageHandler);
-    this.listeners.push(() => window.removeEventListener("online", onlineHandler));
-    this.listeners.push(() => window.removeEventListener("pagehide", pageHideHandler));
-    this.listeners.push(() => window.removeEventListener("pageshow", pageShowHandler));
-    this.listeners.push(() => window.removeEventListener("storage", storageHandler));
+    const listen = <K extends keyof WindowEventMap>(
+      name: K,
+      handler: (event: WindowEventMap[K]) => void,
+    ) => {
+      window.addEventListener(name, handler);
+      this.#listeners.push(() => window.removeEventListener(name, handler));
+    };
+    listen("online", onlineHandler);
+    listen("pagehide", pageHideHandler);
+    listen("pageshow", pageShowHandler);
+    listen("storage", storageHandler);
 
     if (!P.isUndefined(globalThis.document)) {
       document.addEventListener("visibilitychange", visibilityHandler);
-      this.listeners.push(() =>
+      this.#listeners.push(() =>
         document.removeEventListener("visibilitychange", visibilityHandler),
       );
     }
@@ -1379,13 +1446,13 @@ export class VoidhashWebClient {
    * consented under; this one must follow, so it does not keep recording under
    * a user who is gone.
    */
-  private followIdentity() {
-    return this.runEffect(syncIdentityEffect(), "FAILED_TO_SYNC_IDENTITY").then(
+  #followIdentity() {
+    return this.#runEffect(syncIdentityEffect(), "FAILED_TO_SYNC_IDENTITY").then(
       (changed) => {
-        if (changed) this.refreshFlagsForNewIdentity();
+        if (changed) this.#refreshFlagsForNewIdentity();
       },
       (error) => {
-        this.eventBus.emit("error", {
+        this.#eventBus.emit("error", {
           error,
           message: "Following an identity change from another tab failed.",
           source: "identity",
@@ -1410,13 +1477,13 @@ export class VoidhashWebClient {
    * then as provisional: stored, for the next page to send, but not sent, and
    * dropped when the visitor returns.
    */
-  private attachPageTracking(config: ReturnType<typeof resolveVoidhashConfig>) {
+  #attachPageTracking(config: ReturnType<typeof resolveVoidhashConfig>) {
     const { captureOutboundClicks, capturePageLeaves, capturePageViews } = config.analytics;
-    const isGranted = () => this.analyticsConsent.current() === "granted";
+    const isGranted = () => this.#analyticsConsent.current() === "granted";
 
     const runInBackground = (effect: Effect.Effect<unknown, unknown, SdkServices>) => {
-      void this.runEffect(effect, "FAILED_TO_RECORD_PAGE").catch((error) => {
-        this.eventBus.emit("error", {
+      void this.#runEffect(effect, "FAILED_TO_RECORD_PAGE").catch((error) => {
+        this.#eventBus.emit("error", {
           error,
           message: "Recording the page view failed.",
           source: "analytics",
@@ -1430,7 +1497,7 @@ export class VoidhashWebClient {
     // page again.
     let isPageRecorded = false;
     const isHeldForAnswer = () =>
-      config.analyticsWhilePending === "buffer" && this.analyticsConsent.current() === "pending";
+      config.analyticsWhilePending === "buffer" && this.#analyticsConsent.current() === "pending";
     // `before` runs in the same effect, so what it records goes first.
     const recordPage = (
       pageView: boolean,
@@ -1487,7 +1554,7 @@ export class VoidhashWebClient {
         ? settleProvisionalLeaveEffect("send")
         : recordPageLeaveEffect(context, engagement);
     };
-    this.closePageView = closePageView;
+    this.#closePageView = closePageView;
 
     let stopOutboundClicks = () => {};
     const followConsent = () => {
@@ -1498,10 +1565,10 @@ export class VoidhashWebClient {
           : () => {};
     };
     followConsent();
-    this.listeners.push(() => stopOutboundClicks());
+    this.#listeners.push(() => stopOutboundClicks());
 
-    this.listeners.push(
-      this.eventBus.on("analytics-consent-changed", ({ consent }) => {
+    this.#listeners.push(
+      this.#eventBus.on("analytics-consent-changed", ({ consent }) => {
         if (
           consent === "denied" ||
           (consent === "pending" && config.analyticsConsentSource === "sdk")
@@ -1522,7 +1589,7 @@ export class VoidhashWebClient {
         // the one this page, the touches it holds and the events held for the
         // answer must be recorded under.
         if (consent === "granted") {
-          void this.followIdentity().then(() =>
+          void this.#followIdentity().then(() =>
             recordPage(
               capturePageViews && !isPageRecorded,
               Effect.andThen(replayBufferedEffect(), openPageView()),
@@ -1533,7 +1600,7 @@ export class VoidhashWebClient {
     );
     // A navigation that only changes the query is recorded for its campaign
     // touch, not as another page view.
-    this.listeners.push(
+    this.#listeners.push(
       observeNavigation(({ pathChanged }) => {
         if (!pathChanged) {
           recordPage(false);
@@ -1546,8 +1613,8 @@ export class VoidhashWebClient {
     recordPage(capturePageViews, openPageView());
   }
 
-  private detachBrowserListeners() {
-    this.listeners.splice(0).forEach((cleanup) => cleanup());
+  #detachBrowserListeners() {
+    this.#listeners.splice(0).forEach((cleanup) => cleanup());
   }
 }
 

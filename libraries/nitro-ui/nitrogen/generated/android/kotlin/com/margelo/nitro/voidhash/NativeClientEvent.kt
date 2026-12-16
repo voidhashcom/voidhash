@@ -43,7 +43,16 @@ data class NativeClientEvent(
   val transaction: NativeTransactionUpdate?,
   @DoNotStrip
   @Keep
-  val purchaseIntent: NativePurchaseIntent?
+  val purchaseIntent: NativePurchaseIntent?,
+  @DoNotStrip
+  @Keep
+  val subscriptionId: Double?,
+  @DoNotStrip
+  @Keep
+  val attribution: NativeInstallAttribution?,
+  @DoNotStrip
+  @Keep
+  val deepLink: NativeDeepLink?
 ) {
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
@@ -57,6 +66,9 @@ data class NativeClientEvent(
       && (this.diagnostic == null && other.diagnostic == null || this.diagnostic != null && other.diagnostic != null && this.diagnostic == other.diagnostic)
       && (this.transaction == null && other.transaction == null || this.transaction != null && other.transaction != null && this.transaction == other.transaction)
       && (this.purchaseIntent == null && other.purchaseIntent == null || this.purchaseIntent != null && other.purchaseIntent != null && this.purchaseIntent == other.purchaseIntent)
+      && (this.subscriptionId == null && other.subscriptionId == null || this.subscriptionId != null && other.subscriptionId != null && this.subscriptionId.toBits() == other.subscriptionId.toBits())
+      && (this.attribution == null && other.attribution == null || this.attribution != null && other.attribution != null && this.attribution == other.attribution)
+      && (this.deepLink == null && other.deepLink == null || this.deepLink != null && other.deepLink != null && this.deepLink == other.deepLink)
   }
 
   override fun hashCode(): Int {
@@ -69,6 +81,9 @@ data class NativeClientEvent(
     result = 31 * result + (if (this.diagnostic != null) this.diagnostic.hashCode() else 0)
     result = 31 * result + (if (this.transaction != null) this.transaction.hashCode() else 0)
     result = 31 * result + (if (this.purchaseIntent != null) this.purchaseIntent.hashCode() else 0)
+    result = 31 * result + (if (this.subscriptionId != null) this.subscriptionId.hashCode() else 0)
+    result = 31 * result + (if (this.attribution != null) this.attribution.hashCode() else 0)
+    result = 31 * result + (if (this.deepLink != null) this.deepLink.hashCode() else 0)
     return result
   }
 
@@ -80,8 +95,8 @@ data class NativeClientEvent(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(type: NativeClientEventType, identity: NativeIdentityChange?, person: NativePersonState?, flags: NativeFeatureFlagsResult?, schemaJson: String?, consent: NativeAnalyticsConsent?, diagnostic: NativeDiagnostic?, transaction: NativeTransactionUpdate?, purchaseIntent: NativePurchaseIntent?): NativeClientEvent {
-      return NativeClientEvent(type, identity, person, flags, schemaJson, consent, diagnostic, transaction, purchaseIntent)
+    private fun fromCpp(type: NativeClientEventType, identity: NativeIdentityChange?, person: NativePersonState?, flags: NativeFeatureFlagsResult?, schemaJson: String?, consent: NativeAnalyticsConsent?, diagnostic: NativeDiagnostic?, transaction: NativeTransactionUpdate?, purchaseIntent: NativePurchaseIntent?, subscriptionId: Double?, attribution: NativeInstallAttribution?, deepLink: NativeDeepLink?): NativeClientEvent {
+      return NativeClientEvent(type, identity, person, flags, schemaJson, consent, diagnostic, transaction, purchaseIntent, subscriptionId, attribution, deepLink)
     }
   }
 }

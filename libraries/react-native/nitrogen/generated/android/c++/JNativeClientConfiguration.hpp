@@ -78,6 +78,14 @@ namespace margelo::nitro::voidhash {
       jboolean automaticLifecycleEvents = this->getFieldValue(fieldAutomaticLifecycleEvents);
       static const auto fieldInstallAttribution = clazz->getField<jboolean>("installAttribution");
       jboolean installAttribution = this->getFieldValue(fieldInstallAttribution);
+      static const auto fieldCollectAdvertisingId = clazz->getField<jboolean>("collectAdvertisingId");
+      jboolean collectAdvertisingId = this->getFieldValue(fieldCollectAdvertisingId);
+      static const auto fieldTcfConsent = clazz->getField<jboolean>("tcfConsent");
+      jboolean tcfConsent = this->getFieldValue(fieldTcfConsent);
+      static const auto fieldAutomaticDeepLinks = clazz->getField<jboolean>("automaticDeepLinks");
+      jboolean automaticDeepLinks = this->getFieldValue(fieldAutomaticDeepLinks);
+      static const auto fieldConversionValues = clazz->getField<jboolean>("conversionValues");
+      jboolean conversionValues = this->getFieldValue(fieldConversionValues);
       static const auto fieldAdAttributionConsent = clazz->getField<JNativeAdAttributionConsent>("adAttributionConsent");
       jni::local_ref<JNativeAdAttributionConsent> adAttributionConsent = this->getFieldValue(fieldAdAttributionConsent);
       static const auto fieldChosenAdAttributionConsent = clazz->getField<JNativeAdAttributionConsent>("chosenAdAttributionConsent");
@@ -122,6 +130,10 @@ namespace margelo::nitro::voidhash {
         static_cast<bool>(grantConsentOnIdentify),
         static_cast<bool>(automaticLifecycleEvents),
         static_cast<bool>(installAttribution),
+        static_cast<bool>(collectAdvertisingId),
+        static_cast<bool>(tcfConsent),
+        static_cast<bool>(automaticDeepLinks),
+        static_cast<bool>(conversionValues),
         adAttributionConsent != nullptr ? std::make_optional(adAttributionConsent->toCpp()) : std::nullopt,
         chosenAdAttributionConsent != nullptr ? std::make_optional(chosenAdAttributionConsent->toCpp()) : std::nullopt,
         metaAppId != nullptr ? std::make_optional(metaAppId->toStdString()) : std::nullopt,
@@ -180,7 +192,7 @@ namespace margelo::nitro::voidhash {
      */
     [[maybe_unused]]
     static jni::local_ref<JNativeClientConfiguration::javaobject> fromCpp(const NativeClientConfiguration& value) {
-      using JSignature = JNativeClientConfiguration(jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jboolean, jboolean, jni::alias_ref<jni::JString>, jboolean, jni::alias_ref<JNativeAnalyticsConsent>, jni::alias_ref<JNativeAnalyticsConsent>, jni::alias_ref<JNativePendingAnalytics>, jboolean, jboolean, jboolean, jni::alias_ref<JNativeAdAttributionConsent>, jni::alias_ref<JNativeAdAttributionConsent>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JArrayClass<jni::JString>>, jni::alias_ref<jni::JArrayClass<JNativeFlowRevision>>, jni::alias_ref<jni::JArrayClass<JNativeFlowCapability>>, jni::alias_ref<JNativeFlowRuntime>, jni::alias_ref<JNativeFlowLoading>, jboolean, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JMap<jni::JString, jni::JBoolean>>, jni::alias_ref<jni::JString>, jni::alias_ref<JNativeAppStoreMessages>, jni::alias_ref<JNativePurchaseIntents>, jni::alias_ref<jni::JString>);
+      using JSignature = JNativeClientConfiguration(jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jboolean, jboolean, jni::alias_ref<jni::JString>, jboolean, jni::alias_ref<JNativeAnalyticsConsent>, jni::alias_ref<JNativeAnalyticsConsent>, jni::alias_ref<JNativePendingAnalytics>, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jni::alias_ref<JNativeAdAttributionConsent>, jni::alias_ref<JNativeAdAttributionConsent>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JArrayClass<jni::JString>>, jni::alias_ref<jni::JArrayClass<JNativeFlowRevision>>, jni::alias_ref<jni::JArrayClass<JNativeFlowCapability>>, jni::alias_ref<JNativeFlowRuntime>, jni::alias_ref<JNativeFlowLoading>, jboolean, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JMap<jni::JString, jni::JBoolean>>, jni::alias_ref<jni::JString>, jni::alias_ref<JNativeAppStoreMessages>, jni::alias_ref<JNativePurchaseIntents>, jni::alias_ref<jni::JString>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
@@ -198,6 +210,10 @@ namespace margelo::nitro::voidhash {
         value.grantConsentOnIdentify,
         value.automaticLifecycleEvents,
         value.installAttribution,
+        value.collectAdvertisingId,
+        value.tcfConsent,
+        value.automaticDeepLinks,
+        value.conversionValues,
         value.adAttributionConsent.has_value() ? JNativeAdAttributionConsent::fromCpp(value.adAttributionConsent.value()) : nullptr,
         value.chosenAdAttributionConsent.has_value() ? JNativeAdAttributionConsent::fromCpp(value.chosenAdAttributionConsent.value()) : nullptr,
         value.metaAppId.has_value() ? jni::make_jstring(value.metaAppId.value()) : nullptr,

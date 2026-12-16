@@ -55,6 +55,9 @@ class SdkResolvePaywallBodyJsonEncodingNormalizer implements DenormalizerInterfa
         elseif (\array_key_exists('reportsExposure', $data) && $data['reportsExposure'] === null) {
             $object->setReportsExposure(null);
         }
+        if (\array_key_exists('attribution', $data)) {
+            $object->setAttribution($this->denormalizer->denormalize($data['attribution'], \Voidhash\Generated\Core\Model\SdkAttributionInput::class, 'json', $context));
+        }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
@@ -66,6 +69,9 @@ class SdkResolvePaywallBodyJsonEncodingNormalizer implements DenormalizerInterfa
         }
         if ($data->isInitialized('reportsExposure')) {
             $dataArray['reportsExposure'] = $data->getReportsExposure();
+        }
+        if ($data->isInitialized('attribution') && null !== $data->getAttribution()) {
+            $dataArray['attribution'] = $this->normalizer->normalize($data->getAttribution(), 'json', $context);
         }
         return $dataArray;
     }

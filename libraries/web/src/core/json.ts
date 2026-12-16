@@ -7,15 +7,13 @@
  */
 import * as Option from "effect/Option";
 import * as P from "effect/Predicate";
-import * as Result from "effect/Result";
 
 /** A JSON object: not `null` and not an array. */
 export const isJsonObject = (value: unknown): value is Readonly<Record<string, unknown>> =>
   P.isObject(value) && !Array.isArray(value);
 
 /** Parses JSON text; none when it is not JSON. */
-export const parseJson = (text: string): Option.Option<unknown> =>
-  Result.getSuccess(Result.try({ catch: () => undefined, try: (): unknown => JSON.parse(text) }));
+export const parseJson = Option.liftThrowable((text: string): unknown => JSON.parse(text));
 
 /** An object whose values are all strings. */
 export const isStringRecord = (value: unknown): value is Readonly<Record<string, string>> =>
