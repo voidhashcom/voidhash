@@ -1,5 +1,25 @@
 # @voidhash/nitro-ui
 
+## 0.7.0
+
+### Minor Changes
+
+- Ask for ad attribution on its own, apart from analytics. Set the new `adAttributionConsent` option to `pending` and pass the answer to `setAdAttributionConsent()`: until it is `granted`, the SDK asks nothing of Apple Ads, Google Play or Meta's apps. A yes credits the install whenever it comes, also after `identify()`, on a later launch or after an earlier no. A no stops a read in progress and deletes what was not sent yet. Apps that don't use the option keep crediting installs under analytics consent.
+
+  An app that was installed before it contained Voidhash, and got it with an update, is no longer taken for a new install. An install whose first launches had `installAttribution: false` is now credited once you turn it on.
+
+  React Native and NitroUI: make a new native build. A JavaScript update alone, delivered over the air to an older build, fails `init()` and asks for one.
+
+- Find out which ad brought an install with `getAttribution()` and `onAttribution()`. Open links with `handleDeepLink()` and `onDeepLink()`, including a link tapped before installation.
+
+  Feature flags and paywalls that target a campaign update as soon as the campaign is known, also on the first launch.
+
+  You can also register push tokens, report ad revenue, set defaults for future events and record consent for personalized ads. On iOS you can request tracking authorization and update conversion values. Advertising ID collection is off by default.
+
+  Set `tcfConsent: true` to follow your IAB TCF v2 consent management platform for ad attribution, sharing and personalization. Your app still sets analytics consent.
+
+  Rebuild the native app before using this version.
+
 ## 0.6.1
 
 No changes in this release.

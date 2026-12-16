@@ -17,7 +17,7 @@
     "typecheck": "tsrs --noEmit"
   },
   "dependencies": {
-    "@voidhash/node": "^0.6.0"
+    "@voidhash/node": "^0.7.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

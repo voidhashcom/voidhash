@@ -1,5 +1,12 @@
 # @voidhash/rust
 
+## 0.5.0
+
+### Minor Changes
+
+- Track earnings from ads shown in your app by network, format, ad unit and currency. Compare ad revenue with store proceeds.
+- Manage attribution links, SDK measurement settings and conversion destinations. Inspect installs, connect Apple Ads accounts and report on keywords and Apple postbacks. Ad reports distinguish unavailable results from measured zeroes.
+
 ## 0.4.0
 
 ### Minor Changes

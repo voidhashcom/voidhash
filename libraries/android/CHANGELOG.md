@@ -1,5 +1,34 @@
 # @voidhash/android
 
+## 0.7.0
+
+### Minor Changes
+
+- Ask for ad attribution on its own, apart from analytics. Set the new `adAttributionConsent` option to `pending` and pass the answer to `setAdAttributionConsent()`: until it is `granted`, the SDK asks nothing of Apple Ads, Google Play or Meta's apps. A yes credits the install whenever it comes, also after `identify()`, on a later launch or after an earlier no. A no stops a read in progress and deletes what was not sent yet. Apps that don't use the option keep crediting installs under analytics consent.
+
+  An app that was installed before it contained Voidhash, and got it with an update, is no longer taken for a new install. An install whose first launches had `installAttribution: false` is now credited once you turn it on.
+
+  React Native and NitroUI: make a new native build. A JavaScript update alone, delivered over the air to an older build, fails `init()` and asks for one.
+
+- Find out which ad brought an install, inside the app. `getAttribution()` and `attributionUpdates` return the network, campaign, ad set and ad. The SDK now reads Google Play's and Meta's referrers together and credits the latest click, or a recent view when there was no click. `setAdAttributionConsent(DENIED)` also withdraws an install Voidhash already has: its ad identifiers are deleted and it is no longer reported to ad networks.
+
+  Feature flags and paywalls that target a campaign update as soon as the campaign is known, also on the first launch.
+
+  Also new:
+
+  - `deepLinks` and `handleDeepLink()` for links that open the app, including the one a person tapped before they installed it.
+  - `registerPushToken()` and `unregisterPushToken()`, which keep the token with the current user.
+  - `trackAdRevenue()` for what ad impressions earn.
+  - `setEventProperties()`, `unsetEventProperty()` and `clearEventProperties()` for properties sent with every later event.
+  - `setAdPersonalization()` for the person's agreement to personalized ads.
+  - `collectAdvertisingId`, off by default, to use the Google advertising ID. The SDK does not declare the permission for it.
+
+- Enable `tcfConsent` to follow your IAB TCF v2 consent management platform for ad attribution, ad data sharing and ad personalization. It is off by default. Your app still sets analytics consent. Voidhash is not a registered TCF vendor, so your consent management platform must cover Voidhash.
+
+### Patch Changes
+
+- With ad attribution consent, push token registration includes the install ID so Voidhash can estimate uninstalls.
+
 ## 0.6.1
 
 ### Patch Changes

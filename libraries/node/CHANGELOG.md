@@ -1,5 +1,11 @@
 # @voidhash/node
 
+## 0.7.0
+
+### Minor Changes
+
+- Manage attribution links, SDK measurement settings and conversion destinations. Inspect installs, connect Apple Ads accounts and report on keywords and Apple postbacks. Ad reports distinguish unavailable results from measured zeroes.
+
 ## 0.6.0
 
 ### Minor Changes
