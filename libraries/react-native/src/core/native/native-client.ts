@@ -27,6 +27,7 @@ import {
   type VoidhashErrorReason,
 } from "../../errors";
 import type {
+  NativeAdAttributionConsent,
   NativeAnalyticsConsent,
   NativeClientConfiguration,
   NativeClientEvent,
@@ -87,7 +88,12 @@ import {
 } from "../reactivity/client-state";
 import type { FlowValues, PerkSlug } from "../schema/registry";
 import { decodeRuntimeSchema } from "../schema/decode";
-import { type AnalyticsConsent, isAnalyticsConsent } from "../sdk-configuration";
+import {
+  type AdAttributionConsent,
+  type AnalyticsConsent,
+  isAdAttributionConsent,
+  isAnalyticsConsent,
+} from "../sdk-configuration";
 import { readNativeError } from "../utils/native-error";
 import { type StorePurchaseResult, toProduct, toPurchaseResult, toTransaction } from "./billing";
 
@@ -131,7 +137,7 @@ export interface NativeClientAdapterOptions {
  * The version of the contract in `VoidhashNativeClient.nitro.ts` this facade
  * speaks; the native client's `contractVersion()` must answer the same.
  */
-export const NATIVE_CONTRACT_VERSION = 1;
+export const NATIVE_CONTRACT_VERSION = 2;
 
 /**
  * The contract version `native` implements: 0 for a binary built before
@@ -260,6 +266,7 @@ const FAILURES = {
   resetCache: { fallback: "FAILED_TO_RESET_PERSON_CACHE" },
   resetGroups: { fallback: "FAILED_TO_RESET_GROUPS" },
   restorePurchases: { fallback: "FAILED_TO_RESTORE_PURCHASES" },
+  setAdAttributionConsent: { fallback: "FAILED_TO_SET_AD_ATTRIBUTION_CONSENT" },
   setAnalyticsConsent: { fallback: "FAILED_TO_SET_ANALYTICS_CONSENT" },
   setPersonAttributes: {
     fallback: "FAILED_TO_SET_PERSON_ATTRIBUTES",
@@ -1099,6 +1106,15 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
       Option.filter(
         trySync("getAnalyticsConsent", () => native.getAnalyticsConsent()),
         isAnalyticsConsent,
+      ),
+    /** Answers whether the consent was also stored for later launches. */
+    setAdAttributionConsent: (consent: NativeAdAttributionConsent) =>
+      call(FAILURES.setAdAttributionConsent, () => native.setAdAttributionConsent(consent)),
+    /** The consent the native client has in effect; `None` when it could not say. */
+    getAdAttributionConsent: (): Option.Option<AdAttributionConsent> =>
+      Option.filter(
+        trySync("getAdAttributionConsent", () => native.getAdAttributionConsent()),
+        isAdAttributionConsent,
       ),
     /** Switches observer mode natively; a throw is reported, the facade's mode still switches. */
     setReadOnly: (readOnly: boolean) => {

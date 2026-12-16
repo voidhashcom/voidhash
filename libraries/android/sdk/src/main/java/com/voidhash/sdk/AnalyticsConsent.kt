@@ -4,9 +4,9 @@ package com.voidhash.sdk
  * Whether the end user agreed to usage analytics: to Voidhash recording what they do.
  *
  * Only [GRANTED] collects analytics. [DENIED] and [PENDING] behave the same: no events, screens or
- * lifecycle events are captured, queued, stored or sent, no install is attributed and an agreement
- * to ad data sharing is not written, unless [VoidhashOptions.analyticsWhilePending] holds the
- * events of a pending consent in memory.
+ * lifecycle events are captured, queued, stored or sent and an agreement to ad data sharing is not
+ * written, unless [VoidhashOptions.analyticsWhilePending] holds the events of a pending consent in
+ * memory. Nor is the install attributed, unless the app asks for [AdAttributionConsent] separately.
  *
  * What the app says about the end user is not analytics and works in every state:
  * [VoidhashClient.identify], person attributes and groups with their properties. So do purchases,

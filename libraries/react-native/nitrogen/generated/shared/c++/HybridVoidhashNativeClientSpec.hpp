@@ -49,6 +49,8 @@ namespace margelo::nitro::voidhash { struct NativeTransaction; }
 namespace margelo::nitro::voidhash { struct NativeInAppMessageResult; }
 // Forward declaration of `NativeAnalyticsConsent` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeAnalyticsConsent; }
+// Forward declaration of `NativeAdAttributionConsent` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativeAdAttributionConsent; }
 // Forward declaration of `NativeFlowPresentation` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 
@@ -76,6 +78,7 @@ namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 #include "NativeTransaction.hpp"
 #include "NativeInAppMessageResult.hpp"
 #include "NativeAnalyticsConsent.hpp"
+#include "NativeAdAttributionConsent.hpp"
 #include "NativeFlowPresentation.hpp"
 
 namespace margelo::nitro::voidhash {
@@ -147,6 +150,8 @@ namespace margelo::nitro::voidhash {
       virtual std::shared_ptr<Promise<bool>> googlePlayIsFeatureSupported(const std::string& feature) = 0;
       virtual std::shared_ptr<Promise<bool>> setAnalyticsConsent(NativeAnalyticsConsent consent) = 0;
       virtual NativeAnalyticsConsent getAnalyticsConsent() = 0;
+      virtual std::shared_ptr<Promise<bool>> setAdAttributionConsent(NativeAdAttributionConsent consent) = 0;
+      virtual NativeAdAttributionConsent getAdAttributionConsent() = 0;
       virtual void setReadOnly(bool readOnly) = 0;
       virtual bool isReadOnly() = 0;
       virtual void capture(const std::string& eventName, const std::string& propertiesJson) = 0;

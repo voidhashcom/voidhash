@@ -3,7 +3,8 @@ import Foundation
 /// Whether the end user agreed to usage analytics.
 ///
 /// Analytics consent covers what the SDK observes: events (custom, screen, lifecycle and paywall
-/// events), sessions and install attribution. What the app says about the end user is not
+/// events) and sessions, and install attribution in an app that does not ask for
+/// ``AdAttributionConsent`` separately. What the app says about the end user is not
 /// covered: purchases, restores, entitlements, identity, person traits, groups, feature flags
 /// and paywalls work the same whatever its value. Under `denied` and `pending` no event is
 /// collected, queued or sent until consent is `granted`; the two differ only when the SDK is

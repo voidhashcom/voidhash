@@ -247,6 +247,7 @@ options.analyticsConsent = .granted      // .denied or .pending collects no anal
 options.analyticsWhilePending = .drop    // .buffer holds events until the decision; see Consent
 options.grantConsentOnIdentify = false   // true: signing in grants a pending consent; see Consent
 options.installAttribution = true        // credit new installs to Apple Ads; see Install attribution
+options.adAttributionConsent = nil       // consent of its own for that; nil follows analyticsConsent
 options.featureFlags.maxWaitMilliseconds = 2000  // longest an uncached flag read waits
 options.featureFlags.defaults = ["new-onboarding": false]  // flags without an evaluated value
 options.featureFlags.onUpdate = { keys, flags in }  // an evaluation was cached; read flags again
@@ -882,7 +883,8 @@ print(voidhash.analyticsConsent)
 Consent covers what the SDK observes about the person, not what your app says about them. While
 consent is `denied` or `pending`, the SDK collects no analytics: custom events, screens, lifecycle
 events and paywall and flow events are dropped without being queued, written to disk or sent, no
-analytics session is kept, and installs are not attributed. Withdrawing consent also discards what
+analytics session is kept, and installs are not attributed unless the app asked about that
+[separately](#install-attribution). Withdrawing consent also discards what
 was collected and not sent yet, including a batch already on its way. Granting it collects from
 then on; nothing dropped meanwhile is sent later. A launch without consent leaves
 `$app_installed` and `$app_updated` to the first launch, or the moment, consent is granted; at
@@ -935,7 +937,7 @@ device and retried until Voidhash has written it, or for 48 hours while Voidhash
 it records no analytics. Setting the trait to `false` as a person attribute does the same. Agreeing
 again drops a revocation still queued; when that revocation is on its way to Voidhash at that moment,
 `setAdDataSharing(true)` returns `deferred` and the agreement is sent right after it. Declining
-analytics does not take it back by itself, so when someone rejects everything, call both `setAdDataSharing(false)` and `setAnalyticsConsent(.denied)`.
+analytics does not take it back by itself, so when someone rejects everything, call both `setAdDataSharing(false)` and `setAnalyticsConsent(.denied)`, and `setAdAttributionConsent(.denied)` when the app asks about that.
 
 ### Install attribution
 
@@ -944,13 +946,32 @@ end user, and records the answer on the person as a touch (`$initial_*` and `$la
 a later `identify` carries over from an anonymous person. It sends no advertising identifier and
 needs no App Tracking Transparency prompt.
 
-It runs once per install, off the launch path, and only while analytics consent is granted: a grant
-later runs it then, and a withdrawal cancels it. The answer is recorded only once it is definitive.
+It runs once per install, off the launch path, and only with consent. The answer is recorded only once
+it is definitive, then stored until Voidhash has it and sent in a request of its own.
 A `404` is asked again twice, five seconds apart. Then, as for a `5xx`, a network failure or a token
 Apple cannot provide yet, a later launch asks again, up to 10 launches, reported through `onDiagnostic`
 as `INSTALL_ATTRIBUTION_DEFERRED`. `INSTALL_ATTRIBUTION_ABANDONED` reports that it stopped asking. An
-install that already held an identity when this SDK version first ran is not read, nor is an app
-extension. Set `options.installAttribution = false` to turn it off.
+app that was installed before it contained Voidhash and then updated is not read, nor is an app
+extension; a reinstall counts as new. Set `options.installAttribution = false` to turn it off.
+
+Analytics consent covers it until the app sets a consent of its own, with the `adAttributionConsent`
+option or at runtime:
+
+```swift
+options.adAttributionConsent = .pending   // nothing is read until the end user answers
+
+await voidhash.setAdAttributionConsent(.granted)   // or .denied
+print(voidhash.adAttributionConsent)
+```
+
+While it is `pending` or `denied` no attribution token is fetched and Apple is not asked; the SDK only
+records on the device that the install is new. A grant reads the install then, also after an
+`identify`, on a later launch or after a denial. Withdrawing it cancels a read or a send in progress
+and deletes what was read and not sent yet; what Voidhash has already stays on the person until the
+person is erased. With analytics denied, a granted install's touch is sent alone, without events, a
+session or device details. The choice is stored on the device, takes precedence over the option on
+later launches, and `signOut()` and `reset()` keep it. Whether reading this needs consent, and on what
+legal basis it is read, is the app's decision, not Voidhash's.
 
 The App Store has no referrer, so a link from your website cannot carry a campaign to it: connecting
 a web visit to the app takes a sign-in on both. Meta and TikTok app-install ads have no path to an
@@ -1223,8 +1244,9 @@ found; the flow's logic sees a failed restore with the reason `nothing-to-restor
 
 `VoidhashCore` ships a privacy manifest (`PrivacyInfo.xcprivacy`), which Xcode includes in your
 app's privacy report. It declares no tracking, and gives the reasons for the required-reason APIs
-the SDK calls: `UserDefaults` (CA92.1), for the SDK's own state, and the system boot time
-(35F9.1), to measure elapsed time for retries and timeouts. It lists the data the SDK sends to
+the SDK calls: `UserDefaults` (CA92.1), for the SDK's own state, the system boot time (35F9.1), to
+measure elapsed time for retries and timeouts, and file timestamps (C617.1), to tell a new install
+from an updated app. It lists the data the SDK sends to
 Voidhash, all linked to the user and none used for tracking:
 
 - User ID and device ID: the distinct id, anonymous or your own, for app functionality and

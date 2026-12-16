@@ -52,6 +52,8 @@ namespace margelo::nitro::voidhash {
       prototype.registerHybridMethod("googlePlayIsFeatureSupported", &HybridVoidhashNativeClientSpec::googlePlayIsFeatureSupported);
       prototype.registerHybridMethod("setAnalyticsConsent", &HybridVoidhashNativeClientSpec::setAnalyticsConsent);
       prototype.registerHybridMethod("getAnalyticsConsent", &HybridVoidhashNativeClientSpec::getAnalyticsConsent);
+      prototype.registerHybridMethod("setAdAttributionConsent", &HybridVoidhashNativeClientSpec::setAdAttributionConsent);
+      prototype.registerHybridMethod("getAdAttributionConsent", &HybridVoidhashNativeClientSpec::getAdAttributionConsent);
       prototype.registerHybridMethod("setReadOnly", &HybridVoidhashNativeClientSpec::setReadOnly);
       prototype.registerHybridMethod("isReadOnly", &HybridVoidhashNativeClientSpec::isReadOnly);
       prototype.registerHybridMethod("capture", &HybridVoidhashNativeClientSpec::capture);

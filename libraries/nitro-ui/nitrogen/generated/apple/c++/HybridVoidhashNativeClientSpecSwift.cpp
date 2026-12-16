@@ -391,6 +391,26 @@ namespace margelo::nitro::voidhash {
     return std::move(__result.value());
   }
 
+  Promise<bool> HybridVoidhashNativeClientSpecSwift::setAdAttributionConsent(::NitroVoidhash::NativeAdAttributionConsent consent) {
+    auto __result = withCxxResult<Promise<bool>>([&](void* __outResult) {
+      return _swiftPart.setAdAttributionConsent(consent, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  ::NitroVoidhash::NativeAdAttributionConsent HybridVoidhashNativeClientSpecSwift::getAdAttributionConsent() {
+    auto __result = receiveSwiftResult<::NitroVoidhash::NativeAdAttributionConsent>([&](const void* __onResult) {
+      return _swiftPart.getAdAttributionConsent(__onResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   void HybridVoidhashNativeClientSpecSwift::setReadOnly(bool readOnly) {
     auto __result = _swiftPart.setReadOnly(readOnly);
     if (__result.hasError()) [[unlikely]] {
@@ -546,6 +566,8 @@ namespace margelo::nitro::voidhash {
       clazz.registerHybridMethod("googlePlayIsFeatureSupported", &HybridVoidhashNativeClientSpecSwift::googlePlayIsFeatureSupported);
       clazz.registerHybridMethod("setAnalyticsConsent", &HybridVoidhashNativeClientSpecSwift::setAnalyticsConsent);
       clazz.registerHybridMethod("getAnalyticsConsent", &HybridVoidhashNativeClientSpecSwift::getAnalyticsConsent);
+      clazz.registerHybridMethod("setAdAttributionConsent", &HybridVoidhashNativeClientSpecSwift::setAdAttributionConsent);
+      clazz.registerHybridMethod("getAdAttributionConsent", &HybridVoidhashNativeClientSpecSwift::getAdAttributionConsent);
       clazz.registerHybridMethod("setReadOnly", &HybridVoidhashNativeClientSpecSwift::setReadOnly);
       clazz.registerHybridMethod("isReadOnly", &HybridVoidhashNativeClientSpecSwift::isReadOnly);
       clazz.registerHybridMethod("capture", &HybridVoidhashNativeClientSpecSwift::capture);

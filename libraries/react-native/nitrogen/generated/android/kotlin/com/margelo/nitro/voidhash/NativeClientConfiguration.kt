@@ -59,6 +59,12 @@ data class NativeClientConfiguration(
   val installAttribution: Boolean,
   @DoNotStrip
   @Keep
+  val adAttributionConsent: NativeAdAttributionConsent?,
+  @DoNotStrip
+  @Keep
+  val chosenAdAttributionConsent: NativeAdAttributionConsent?,
+  @DoNotStrip
+  @Keep
   val metaAppId: String?,
   @DoNotStrip
   @Keep
@@ -115,6 +121,8 @@ data class NativeClientConfiguration(
       && Objects.deepEquals(this.grantConsentOnIdentify, other.grantConsentOnIdentify)
       && Objects.deepEquals(this.automaticLifecycleEvents, other.automaticLifecycleEvents)
       && Objects.deepEquals(this.installAttribution, other.installAttribution)
+      && Objects.deepEquals(this.adAttributionConsent, other.adAttributionConsent)
+      && Objects.deepEquals(this.chosenAdAttributionConsent, other.chosenAdAttributionConsent)
       && Objects.deepEquals(this.metaAppId, other.metaAppId)
       && Objects.deepEquals(this.preloadLocations, other.preloadLocations)
       && Objects.deepEquals(this.flowRevisions, other.flowRevisions)
@@ -145,6 +153,8 @@ data class NativeClientConfiguration(
       grantConsentOnIdentify,
       automaticLifecycleEvents,
       installAttribution,
+      adAttributionConsent,
+      chosenAdAttributionConsent,
       metaAppId,
       preloadLocations,
       flowRevisions,
@@ -169,8 +179,8 @@ data class NativeClientConfiguration(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(publishableKey: String, baseUrl: String, ingestUrl: String?, debug: Boolean, developmentMode: Boolean, distinctId: String?, readOnly: Boolean, analyticsConsent: NativeAnalyticsConsent, chosenAnalyticsConsent: NativeAnalyticsConsent?, analyticsWhilePending: NativePendingAnalytics, grantConsentOnIdentify: Boolean, automaticLifecycleEvents: Boolean, installAttribution: Boolean, metaAppId: String?, preloadLocations: Array<String>, flowRevisions: Array<NativeFlowRevision>, flowCapabilities: Array<NativeFlowCapability>, flowRuntime: NativeFlowRuntime, flowLoading: NativeFlowLoading, screenTrackingEnabled: Boolean, featureFlagMaxWaitMs: Double?, featureFlagDefaults: Map<String, Boolean>?, internalSchemaJson: String?, appStoreMessages: NativeAppStoreMessages, purchaseIntents: NativePurchaseIntents, sdkVersion: String): NativeClientConfiguration {
-      return NativeClientConfiguration(publishableKey, baseUrl, ingestUrl, debug, developmentMode, distinctId, readOnly, analyticsConsent, chosenAnalyticsConsent, analyticsWhilePending, grantConsentOnIdentify, automaticLifecycleEvents, installAttribution, metaAppId, preloadLocations, flowRevisions, flowCapabilities, flowRuntime, flowLoading, screenTrackingEnabled, featureFlagMaxWaitMs, featureFlagDefaults, internalSchemaJson, appStoreMessages, purchaseIntents, sdkVersion)
+    private fun fromCpp(publishableKey: String, baseUrl: String, ingestUrl: String?, debug: Boolean, developmentMode: Boolean, distinctId: String?, readOnly: Boolean, analyticsConsent: NativeAnalyticsConsent, chosenAnalyticsConsent: NativeAnalyticsConsent?, analyticsWhilePending: NativePendingAnalytics, grantConsentOnIdentify: Boolean, automaticLifecycleEvents: Boolean, installAttribution: Boolean, adAttributionConsent: NativeAdAttributionConsent?, chosenAdAttributionConsent: NativeAdAttributionConsent?, metaAppId: String?, preloadLocations: Array<String>, flowRevisions: Array<NativeFlowRevision>, flowCapabilities: Array<NativeFlowCapability>, flowRuntime: NativeFlowRuntime, flowLoading: NativeFlowLoading, screenTrackingEnabled: Boolean, featureFlagMaxWaitMs: Double?, featureFlagDefaults: Map<String, Boolean>?, internalSchemaJson: String?, appStoreMessages: NativeAppStoreMessages, purchaseIntents: NativePurchaseIntents, sdkVersion: String): NativeClientConfiguration {
+      return NativeClientConfiguration(publishableKey, baseUrl, ingestUrl, debug, developmentMode, distinctId, readOnly, analyticsConsent, chosenAnalyticsConsent, analyticsWhilePending, grantConsentOnIdentify, automaticLifecycleEvents, installAttribution, adAttributionConsent, chosenAdAttributionConsent, metaAppId, preloadLocations, flowRevisions, flowCapabilities, flowRuntime, flowLoading, screenTrackingEnabled, featureFlagMaxWaitMs, featureFlagDefaults, internalSchemaJson, appStoreMessages, purchaseIntents, sdkVersion)
     }
   }
 }

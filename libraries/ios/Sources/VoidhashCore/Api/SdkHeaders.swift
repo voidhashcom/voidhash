@@ -103,6 +103,9 @@ public enum SdkHeaders {
     public static let distinctIdEncodingHeader = "x-distinct-id-encoding"
     /// Header carrying the end user's ``AnalyticsConsent`` when it is not `granted`.
     public static let analyticsConsentHeader = "x-analytics-consent"
+    /// Header of the request that carries an install's touch: the ``AdAttributionConsent`` it is
+    /// sent under, which is what Voidhash keeps it for when analytics consent is not `granted`.
+    public static let adAttributionConsentHeader = "x-ad-attribution-consent"
 
     /// Value of `x-sdk` for this platform.
     public static let sdkName = "ios"

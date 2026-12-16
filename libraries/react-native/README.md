@@ -117,31 +117,32 @@ export const voidhash = createVoidhashClient("vh_pk_...", {
 });
 ```
 
-| Option                     | Default                    | Notes                                                                             |
-| -------------------------- | -------------------------- | --------------------------------------------------------------------------------- |
-| `scheme`                   | none                       | Deprecated. Accepted for compatibility; no longer needed.                         |
-| `distinctId`               | Persisted anonymous id     | Seeds the first `init()` only; usually omit and `identify()`. Blank is ignored.   |
-| `debug`                    | `false`                    | Verbose HTTP logging.                                                             |
-| `dev`                      | `false`                    | Fake-store purchases in debug builds; ignored in release builds.                  |
-| `enabled`                  | `true`                     | `false` ships the SDK fully inert. Fixed at construction.                         |
-| `readOnly`                 | `false`                    | Observer mode; see below. Mutable via `client.setReadOnly()`.                     |
-| `baseUrl`                  | `https://api.voidhash.com` | API origin; an absolute `http(s)` URL. Blank is ignored.                          |
-| `ingestUrl`                | Same origin as `baseUrl`   | Analytics origin override; an absolute `http(s)` URL. Blank is ignored.           |
-| `analyticsConsent`         | `"granted"`                | `"denied"` or `"pending"` turns analytics off; see "Analytics consent".           |
-| `analyticsWhilePending`    | `"drop"`                   | `"buffer"` holds events while consent is pending; see "Analytics consent".        |
-| `grantConsentOnIdentify`   | `false`                    | `identify()` grants a pending consent; see "Analytics consent".                   |
-| `automaticLifecycleEvents` | `true`                     | Automatic `$app_*` lifecycle and `$sign_out` events.                              |
-| `installAttribution`       | `true`                     | Credits new installs to the ad behind them; see "Install attribution".            |
-| `metaAppId`                | none                       | Android: also asks Meta's apps about the install; see "Install attribution".      |
-| `screenTracking`           | `{ enabled: true }`        | Automatic `$screen` events; see "Screen tracking".                                |
-| `flowCapabilities`         | All                        | Optional list that restricts the built-in actions. See [Paywalls](#paywalls).     |
-| `featureFlags`             | `{ maxWaitMs: 2000 }`      | How long a first flag read waits, and flag defaults; see "Feature flags".         |
-| `flowRuntime`              | `"linked"`                 | Experimental: `"module"` draws flows with the runtime each flow names; see below. |
-| `preloadLocations`         | `[]`                       | Locations whose flows download at launch; see "Paywalls".                         |
-| `flowRevisions`            | `{}`                       | Interface revision per location, from the generated declarations; see "Paywalls". |
-| `onDiagnostic`             | none                       | Reports failures the SDK recovered from; see below.                               |
-| `connectivity`             | none                       | No longer needed: reachability is observed natively. Accepted and ignored.        |
-| `unstable_swallowErrors`   | `false`                    | Deprecated; see below.                                                            |
+| Option                     | Default                    | Notes                                                                              |
+| -------------------------- | -------------------------- | ---------------------------------------------------------------------------------- |
+| `scheme`                   | none                       | Deprecated. Accepted for compatibility; no longer needed.                          |
+| `distinctId`               | Persisted anonymous id     | Seeds the first `init()` only; usually omit and `identify()`. Blank is ignored.    |
+| `debug`                    | `false`                    | Verbose HTTP logging.                                                              |
+| `dev`                      | `false`                    | Fake-store purchases in debug builds; ignored in release builds.                   |
+| `enabled`                  | `true`                     | `false` ships the SDK fully inert. Fixed at construction.                          |
+| `readOnly`                 | `false`                    | Observer mode; see below. Mutable via `client.setReadOnly()`.                      |
+| `baseUrl`                  | `https://api.voidhash.com` | API origin; an absolute `http(s)` URL. Blank is ignored.                           |
+| `ingestUrl`                | Same origin as `baseUrl`   | Analytics origin override; an absolute `http(s)` URL. Blank is ignored.            |
+| `analyticsConsent`         | `"granted"`                | `"denied"` or `"pending"` turns analytics off; see "Analytics consent".            |
+| `analyticsWhilePending`    | `"drop"`                   | `"buffer"` holds events while consent is pending; see "Analytics consent".         |
+| `grantConsentOnIdentify`   | `false`                    | `identify()` grants a pending consent; see "Analytics consent".                    |
+| `automaticLifecycleEvents` | `true`                     | Automatic `$app_*` lifecycle and `$sign_out` events.                               |
+| `installAttribution`       | `true`                     | Credits new installs to the ad behind them; see "Install attribution".             |
+| `adAttributionConsent`     | follows `analyticsConsent` | `"pending"` or `"denied"` reads no install attribution; see "Install attribution". |
+| `metaAppId`                | none                       | Android: also asks Meta's apps about the install; see "Install attribution".       |
+| `screenTracking`           | `{ enabled: true }`        | Automatic `$screen` events; see "Screen tracking".                                 |
+| `flowCapabilities`         | All                        | Optional list that restricts the built-in actions. See [Paywalls](#paywalls).      |
+| `featureFlags`             | `{ maxWaitMs: 2000 }`      | How long a first flag read waits, and flag defaults; see "Feature flags".          |
+| `flowRuntime`              | `"linked"`                 | Experimental: `"module"` draws flows with the runtime each flow names; see below.  |
+| `preloadLocations`         | `[]`                       | Locations whose flows download at launch; see "Paywalls".                          |
+| `flowRevisions`            | `{}`                       | Interface revision per location, from the generated declarations; see "Paywalls".  |
+| `onDiagnostic`             | none                       | Reports failures the SDK recovered from; see below.                                |
+| `connectivity`             | none                       | No longer needed: reachability is observed natively. Accepted and ignored.         |
+| `unstable_swallowErrors`   | `false`                    | Deprecated; see below.                                                             |
 
 ## Provider and initialization
 
@@ -1153,7 +1154,7 @@ person trait `$ad_data_sharing`. Unlike other person attributes, agreeing needs 
 `client.setAdDataSharing(false)` takes it back: analytics consent neither blocks nor discards that. It is stored on the
 device and retried until Voidhash has written it, or for 48 hours while Voidhash has no such person, and
 it records no analytics. Setting the trait to `false` as a person attribute does the same. Declining
-analytics does not take it back by itself, so when someone rejects everything, call both `setAdDataSharing(false)` and `setAnalyticsConsent("denied")`.
+analytics does not take it back by itself, so when someone rejects everything, call both `setAdDataSharing(false)` and `setAnalyticsConsent("denied")`, and `setAdAttributionConsent("denied")` when the app asks about that.
 
 ### Install attribution
 
@@ -1161,11 +1162,33 @@ On a new install the native SDKs work out which ad brought the end user and reco
 a touch, which a later `identify()` carries over from an anonymous person. iOS asks Apple Ads through
 AdServices. Android reads the Google Play install referrer and, with `metaAppId` set, first asks the
 Facebook, Instagram and Facebook Lite apps. No JavaScript is involved. It runs once per install, in the
-background, and only while analytics consent is granted: a grant later runs it then, and a withdrawal
-cancels it. An install that already held an identity when this SDK version first ran is not read.
+background, and only with consent. An app that was installed before it contained Voidhash and then
+updated is not read; a reinstall counts as new.
 `INSTALL_ATTRIBUTION_DEFERRED` reports through `onDiagnostic` that a later launch asks again, up to 10
 launches, and `INSTALL_ATTRIBUTION_ABANDONED` that it stopped. Pass `installAttribution: false` to turn
 it off.
+
+Analytics consent covers it until the app sets a consent of its own, with the `adAttributionConsent`
+option or at runtime:
+
+```ts
+const voidhash = createVoidhashClient("vh_pk_…", {
+  analyticsConsent: "granted",
+  adAttributionConsent: "pending", // nothing is read until the end user answers
+});
+
+await voidhash.client.setAdAttributionConsent("granted"); // or "denied"
+voidhash.client.getAdAttributionConsent(); // "granted" | "denied" | "pending"
+```
+
+While it is `"pending"` or `"denied"` neither Apple Ads, Google Play nor Meta's apps are asked; the SDK
+only records on the device that the install is new. A grant reads the install then, also after an
+`identify()`, on a later launch or after a denial. Withdrawing it cancels a read or a send in progress
+and deletes what was read and not sent yet; what Voidhash has already stays on the person until the
+person is erased. With analytics denied, a granted install's touch is sent alone, without events, a
+session or device details. The choice is stored on the device, wins over the option on later launches,
+and `signOut()` and `reset()` keep it. Whether reading this needs consent, and on what legal basis it
+is read, is the app's decision, not Voidhash's.
 
 ### Sessions
 

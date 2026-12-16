@@ -319,7 +319,7 @@ for every report about it.
 | `ANALYTICS_EVENT_DROPPED`              | `EVICTION`  | Events were evicted at the 1000-event cap, reported at most once a minute with the count since the last report and once more when delivery resumes or the client stops; or an event was refused by the ingest API. A refused batch is halved until only the refused event is dropped. |
 | `ANALYTICS_EVENT_INVALID`              | `EVICTION`  | An event was not queued: its name was blank, or it had no distinct id.                                                                                                                                                                                                                |
 | `ANALYTICS_CONSENT_DENIED`             | `CONSENT`   | A `capture`, `screen` or `trackPushOpened` call was not collected because analytics consent is not granted; events and screens the SDK records itself are skipped silently. Once until consent is granted again.                                                                      |
-| `INSTALL_ATTRIBUTION_DEFERRED`         | `TRANSPORT` | Google Play or a Meta app could not answer about the install's referrer yet, or the touch could not be stored. A later launch asks again, up to 10 launches.                                                                                                                          |
+| `INSTALL_ATTRIBUTION_DEFERRED`         | `TRANSPORT` | Google Play or a Meta app could not answer about the install's referrer yet. A later launch asks again, up to 10 launches.                                                                                                                                                            |
 | `INSTALL_ATTRIBUTION_ABANDONED`        | `TRANSPORT` | The SDK stopped asking about the install's referrer: the device has no Google Play, or 10 launches passed without an answer.                                                                                                                                                          |
 | `SCREEN_MAPPER_FAILED`                 | `EVICTION`  | `ScreenTrackingOptions.mapScreen` threw, so that screen was not captured. The exception does not reach the activity, fragment or navigation callback that reported the screen.                                                                                                        |
 | `SCHEMA_FETCH_FAILED`                  | `TRANSPORT` | The app's schema could not be fetched; the SDK keeps retrying.                                                                                                                                                                                                                        |
@@ -360,27 +360,28 @@ one that ran into it, report `WriteStatus.DEFERRED` instead of throwing.
 
 `VoidhashOptions`:
 
-| Option                   | Default                    | Meaning                                                                                               |
-| ------------------------ | -------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `baseUrl`                | `https://api.voidhash.com` | Voidhash API origin                                                                                   |
-| `ingestUrl`              | `baseUrl`                  | Analytics ingest origin                                                                               |
-| `debug`                  | `false`                    | Reports the build as a debug build and writes SDK warnings to logcat; off, nothing is logged          |
-| `distinctId`             | `null`                     | Pins the initial distinct id instead of generating an anonymous one; see [Identity](#identity)        |
-| `enabled`                | `true`                     | When false the client is inert; see [Disabled clients](#disabled-clients)                             |
-| `readOnly`               | `false`                    | Observer mode: syncs transactions but never finishes them with the store, and refuses purchases       |
-| `dev`                    | `false`                    | Requests development mode (debug builds only); see [Development mode](#development-mode)              |
-| `preloadLocations`       | `emptyList()`              | Locations whose flows are fetched and cached on the first launch                                      |
-| `flowRevisions`          | `emptyMap()`               | The interface revision the app was built against, per location; see [Flows](#flows)                   |
-| `flowRenderer`           | `null`                     | Overrides the built-in renderer for [flows](#flows)                                                   |
-| `flowCapabilities`       | All                        | Optional list that restricts [flow actions](#flows)                                                   |
-| `onDiagnostic`           | `null`                     | Receives reports about situations the SDK handled itself, on a background thread, in order            |
-| `runInSecondaryProcess`  | `false`                    | Runs the SDK in a process other than the main one; see [Configure](#configure)                        |
-| `analyticsConsent`       | `AnalyticsConsent.GRANTED` | Consent until the app calls `setAnalyticsConsent`; see [Analytics consent](#analytics-consent)        |
-| `analyticsWhilePending`  | `PendingAnalytics.DROP`    | `BUFFER` holds events in memory while consent is pending; see [Analytics consent](#analytics-consent) |
-| `grantConsentOnIdentify` | `false`                    | `identify` grants a pending consent; see [Analytics consent](#analytics-consent)                      |
-| `installAttribution`     | `true`                     | Credits new installs to the ad behind them; see [Install attribution](#install-attribution)           |
-| `metaAppId`              | `null`                     | Also asks Meta's apps about the install; see [Install attribution](#install-attribution)              |
-| `featureFlags`           | `FeatureFlagOptions()`     | `maxWaitMs` (2 s) bounds a flag read with nothing cached; `defaults` answer for unevaluated flags     |
+| Option                   | Default                    | Meaning                                                                                                             |
+| ------------------------ | -------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `baseUrl`                | `https://api.voidhash.com` | Voidhash API origin                                                                                                 |
+| `ingestUrl`              | `baseUrl`                  | Analytics ingest origin                                                                                             |
+| `debug`                  | `false`                    | Reports the build as a debug build and writes SDK warnings to logcat; off, nothing is logged                        |
+| `distinctId`             | `null`                     | Pins the initial distinct id instead of generating an anonymous one; see [Identity](#identity)                      |
+| `enabled`                | `true`                     | When false the client is inert; see [Disabled clients](#disabled-clients)                                           |
+| `readOnly`               | `false`                    | Observer mode: syncs transactions but never finishes them with the store, and refuses purchases                     |
+| `dev`                    | `false`                    | Requests development mode (debug builds only); see [Development mode](#development-mode)                            |
+| `preloadLocations`       | `emptyList()`              | Locations whose flows are fetched and cached on the first launch                                                    |
+| `flowRevisions`          | `emptyMap()`               | The interface revision the app was built against, per location; see [Flows](#flows)                                 |
+| `flowRenderer`           | `null`                     | Overrides the built-in renderer for [flows](#flows)                                                                 |
+| `flowCapabilities`       | All                        | Optional list that restricts [flow actions](#flows)                                                                 |
+| `onDiagnostic`           | `null`                     | Receives reports about situations the SDK handled itself, on a background thread, in order                          |
+| `runInSecondaryProcess`  | `false`                    | Runs the SDK in a process other than the main one; see [Configure](#configure)                                      |
+| `analyticsConsent`       | `AnalyticsConsent.GRANTED` | Consent until the app calls `setAnalyticsConsent`; see [Analytics consent](#analytics-consent)                      |
+| `analyticsWhilePending`  | `PendingAnalytics.DROP`    | `BUFFER` holds events in memory while consent is pending; see [Analytics consent](#analytics-consent)               |
+| `grantConsentOnIdentify` | `false`                    | `identify` grants a pending consent; see [Analytics consent](#analytics-consent)                                    |
+| `installAttribution`     | `true`                     | Credits new installs to the ad behind them; see [Install attribution](#install-attribution)                         |
+| `adAttributionConsent`   | `null`                     | Consent to `installAttribution`; `null` follows `analyticsConsent`; see [Install attribution](#install-attribution) |
+| `metaAppId`              | `null`                     | Also asks Meta's apps about the install; see [Install attribution](#install-attribution)                            |
+| `featureFlags`           | `FeatureFlagOptions()`     | `maxWaitMs` (2 s) bounds a flag read with nothing cached; `defaults` answer for unevaluated flags                   |
 
 ### Development mode
 
@@ -1109,7 +1110,7 @@ voidhash.setAnalyticsConsent(if (accepted) AnalyticsConsent.GRANTED else Analyti
 Consent answers one question: may Voidhash record what this person does? Only `GRANTED` collects
 usage analytics; `DENIED` and `PENDING` behave the same. Without consent `sessionId` is empty and the SDK captures no
 events, screens or lifecycle events, including flow events, stores no analytics session, reads no
-install attribution and does not write an agreement to ad data sharing. No event is queued, stored
+install attribution unless the app asked for that [separately](#install-attribution), and does not write an agreement to ad data sharing. No event is queued, stored
 on the device or sent, and `$app_installed` / `$app_updated` waits for a later grant. Requests to
 Voidhash carry `x-analytics-consent: denied` or `pending`.
 
@@ -1152,7 +1153,7 @@ is not written, and one still queued is dropped when consent is withdrawn.
 `setAdDataSharing(false)` takes it back: analytics consent neither blocks nor discards that. It is stored on the
 device and retried until Voidhash has written it, or for 48 hours while Voidhash has no such person, and
 it records no analytics. Setting the trait to `false` as a person attribute does the same. Declining
-analytics does not take it back by itself, so when someone rejects everything, call both `setAdDataSharing(false)` and `setAnalyticsConsent(AnalyticsConsent.DENIED)`.
+analytics does not take it back by itself, so when someone rejects everything, call both `setAdDataSharing(false)` and `setAnalyticsConsent(AnalyticsConsent.DENIED)`, and `setAdAttributionConsent(AdAttributionConsent.DENIED)` when the app asks about that.
 
 ### Install attribution
 
@@ -1170,13 +1171,32 @@ is preferred over Play's. The SDK's manifest declares the `<queries>` they need.
 referrer, from those apps or in a Play `utm_content`, is sent as `meta_referrer_data` and
 `meta_referrer_nonce` for the backend to decrypt. Add the decryption key to the app's Meta settings in Voidhash.
 
-It runs once per install, off the launch path, once an activity has started, and only while analytics
-consent is granted: a grant later runs it then, and a withdrawal cancels it. A device without Play is
+It runs once per install, off the launch path, once an activity has started, and only with consent. A device without Play is
 settled for good and reported as `INSTALL_ATTRIBUTION_ABANDONED`. A service that is unavailable or
-disconnects, a Meta app that fails while Play has no touch, and a touch that could not be written to
-disk are reported as `INSTALL_ATTRIBUTION_DEFERRED`, and a later launch asks again, up to 10 launches. An install that already held an identity when this SDK version first ran is not read. A
-reinstall counts as new, even where Android restored the SDK's storage from a backup. Pass
+disconnects and a Meta app that fails while Play has no touch are reported as
+`INSTALL_ATTRIBUTION_DEFERRED`, and a later launch asks again, up to 10 launches. A touch that was read
+is stored until Voidhash has it, and sent in a request of its own. An app that was installed before it
+contained Voidhash and then updated is not read. A reinstall counts as new, even where Android restored the SDK's storage from a backup. Pass
 `installAttribution = false` to turn it off.
+
+Analytics consent covers it until the app sets a consent of its own, with the `adAttributionConsent`
+option or at runtime:
+
+```kotlin
+// Nothing is read until the end user answers.
+VoidhashOptions(adAttributionConsent = AdAttributionConsent.PENDING)
+
+voidhash.setAdAttributionConsent(if (accepted) AdAttributionConsent.GRANTED else AdAttributionConsent.DENIED)
+```
+
+While it is `PENDING` or `DENIED` neither Google Play nor Meta's apps are asked; the SDK only records on
+the device that the install is new. A grant reads the install then, also after an `identify`, on a later
+launch or after a denial; Google Play keeps the referrer for 90 days. Withdrawing it cancels a read or a
+send in progress and deletes what was read and not sent yet; what Voidhash has already stays on the
+person until the person is erased. With analytics denied, a granted install's touch is sent alone,
+without events, a session or device details. The choice is stored on the device, wins over the option on
+every later launch, and `signOut()` and `reset()` keep it. Whether reading this needs consent, and on
+what legal basis it is read, is the app's decision, not Voidhash's.
 
 ### Screen tracking
 

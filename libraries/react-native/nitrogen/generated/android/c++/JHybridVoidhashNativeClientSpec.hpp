@@ -92,6 +92,8 @@ namespace margelo::nitro::voidhash {
     std::shared_ptr<Promise<bool>> googlePlayIsFeatureSupported(const std::string& feature) override;
     std::shared_ptr<Promise<bool>> setAnalyticsConsent(NativeAnalyticsConsent consent) override;
     NativeAnalyticsConsent getAnalyticsConsent() override;
+    std::shared_ptr<Promise<bool>> setAdAttributionConsent(NativeAdAttributionConsent consent) override;
+    NativeAdAttributionConsent getAdAttributionConsent() override;
     void setReadOnly(bool readOnly) override;
     bool isReadOnly() override;
     void capture(const std::string& eventName, const std::string& propertiesJson) override;

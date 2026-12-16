@@ -5,14 +5,19 @@ import VoidhashCore
     import AdServices
 #endif
 
-/// The once-per-install read of Apple Ads attribution: what is asked and what the answer means.
-/// ``VoidhashClient`` decides when it runs (consent, lifetime) and records the touch.
+/// The once-per-install read of Apple Ads attribution: what is asked, what the answer means, and the
+/// touch until Voidhash has it. ``VoidhashClient`` decides when it runs (consent, lifetime) and sends
+/// the touch.
 ///
-/// Only an install this SDK saw from its first launch is read. An install that already held an
-/// identity when the state below was first written predates this code, and Apple's answer would
-/// describe a tap from long ago, so it is marked done without asking. A fresh install is recorded
-/// as pending at once, whatever the consent, as nothing else could tell it from an old one by the
-/// time consent arrives on a later launch.
+/// Only an install this SDK saw from its first launch is read. Apple's answer about any other would
+/// describe a tap from long ago, so it is marked done without asking: an install that already held
+/// an identity when the state below was first written, and one whose app was updated since it was
+/// installed, which ran without Voidhash before. A fresh install is recorded as pending at once,
+/// whatever the consent and the option, as nothing else could tell it from an old one by the time
+/// consent arrives on a later launch.
+///
+/// The touch is kept here rather than in the analytics queue, which analytics consent empties: the
+/// two consents are given and withdrawn apart.
 struct InstallAttribution: Sendable {
     /// Cache key of the state. Kept apart from the `analytics:` keys: withdrawing consent does not
     /// make an install fresh again.
@@ -42,11 +47,14 @@ struct InstallAttribution: Sendable {
     struct State: Codable, Sendable, Equatable {
         enum Status: String, Codable, Sendable {
             case pending
+            /// Apple answered and the touch is stored here, not delivered yet.
+            case read
             case done
         }
 
         var status: Status
         var attempts: Int
+        var touch: AnalyticsClient.QueuedEvent?
     }
 
     /// How one attempt ended.
@@ -70,19 +78,79 @@ struct InstallAttribution: Sendable {
 
     /// Settles whether this install is ever read, on every launch, before the launch can store an
     /// identity.
-    static func prepare(cacheManager: CacheManager, hasStoredIdentity: Bool) async {
+    static func prepare(
+        cacheManager: CacheManager, hasStoredIdentity: Bool, appWasUpdated: () -> Bool
+    ) async {
         guard await cacheManager.get(cacheKey, as: State.self) == nil else {
             return
         }
+        let predatesAttribution = hasStoredIdentity || appWasUpdated()
         await cacheManager.set(
-            cacheKey, value: State(status: hasStoredIdentity ? .done : .pending, attempts: 0))
+            cacheKey, value: State(status: predatesAttribution ? .done : .pending, attempts: 0))
+    }
+
+    /// Whether the app was updated since it was installed: iOS gives each version a new bundle
+    /// directory and keeps the data container of the first. `false` where that cannot be told,
+    /// which is every platform whose apps are not installed this way.
+    static func systemAppWasUpdated() -> Bool {
+        #if os(iOS) && !targetEnvironment(macCatalyst)
+            func creationDate(_ url: URL?) -> Date? {
+                return url.flatMap { try? $0.resourceValues(forKeys: [.creationDateKey]) }?
+                    .creationDate
+            }
+            let documents = FileManager.default.urls(
+                for: .documentDirectory, in: .userDomainMask
+            ).first
+            guard let bundleCreated = creationDate(Bundle.main.bundleURL),
+                let dataCreated = creationDate(documents)
+            else {
+                return false
+            }
+            return wasUpdated(bundleCreated: bundleCreated, dataCreated: dataCreated)
+        #else
+            return false
+        #endif
+    }
+
+    /// An installation makes both directories, in no promised order; an update comes later.
+    static func wasUpdated(bundleCreated: Date, dataCreated: Date) -> Bool {
+        return bundleCreated.timeIntervalSince(dataCreated) > 10 * 60
+    }
+
+    /// Deletes a touch not delivered yet, or only the one with `id`. The install is read again
+    /// should consent be granted again.
+    static func discardTouch(cacheManager: CacheManager, id: String? = nil) async {
+        guard let state = await cacheManager.get(cacheKey, as: State.self)?.value,
+            state.status == .read, id == nil || state.touch?.id == id
+        else {
+            return
+        }
+        await cacheManager.set(
+            cacheKey, value: State(status: .pending, attempts: state.attempts))
+    }
+
+    /// The touch read on this launch or an earlier one that Voidhash does not have yet.
+    func undeliveredTouch() async -> AnalyticsClient.QueuedEvent? {
+        guard let state = await cacheManager.get(Self.cacheKey, as: State.self)?.value,
+            state.status == .read
+        else {
+            return nil
+        }
+        return state.touch
+    }
+
+    /// Keeps `touch` until it is delivered, so Apple is not asked again for it.
+    func storeTouch(_ touch: AnalyticsClient.QueuedEvent) async {
+        let attempts = await cacheManager.get(Self.cacheKey, as: State.self)?.value.attempts ?? 0
+        await cacheManager.set(
+            Self.cacheKey, value: State(status: .read, attempts: attempts, touch: touch))
     }
 
     /// Claims this launch's attempt; `false` when the install needs none. The attempt counts from
     /// here, so one interrupted by the app being killed counts too.
     func beginAttempt() async -> Bool {
         guard let state = await cacheManager.get(Self.cacheKey, as: State.self)?.value,
-            state.status == .pending
+            state.status != .done
         else {
             return false
         }
@@ -101,7 +169,7 @@ struct InstallAttribution: Sendable {
         return true
     }
 
-    /// The install is settled for good. Call once its touch, if any, is in the queue on disk.
+    /// The install is settled for good. Call once Voidhash has its touch, if any.
     func markDone() async {
         let attempts = await cacheManager.get(Self.cacheKey, as: State.self)?.value.attempts ?? 0
         await cacheManager.set(Self.cacheKey, value: State(status: .done, attempts: attempts))
@@ -230,6 +298,9 @@ struct InstallAttribution: Sendable {
         }
         return nil
     }
+
+    /// The properties of a ``touchEvent`` that are the touch, apart from what every event carries.
+    static let touchEventKeys: Set<String> = ["$process_person_profile", "$set", "$set_once"]
 
     /// The properties of a touch's ``touchEvent``: the web SDK's wire format, every key under both
     /// prefixes. A key the touch lacks is written as `null`, since person traits are folded key by

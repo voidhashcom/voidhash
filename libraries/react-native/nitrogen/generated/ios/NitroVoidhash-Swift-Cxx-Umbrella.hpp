@@ -10,6 +10,8 @@
 // Forward declarations of C++ defined types
 // Forward declaration of `HybridVoidhashNativeClientSpec` to properly resolve imports.
 namespace margelo::nitro::voidhash { class HybridVoidhashNativeClientSpec; }
+// Forward declaration of `NativeAdAttributionConsent` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativeAdAttributionConsent; }
 // Forward declaration of `NativeAnalyticsConsent` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeAnalyticsConsent; }
 // Forward declaration of `NativeAppStoreMessages` to properly resolve imports.
@@ -127,6 +129,7 @@ namespace margelo::nitro::voidhash { enum class NativeWriteStatus; }
 
 // Include C++ defined types
 #include "HybridVoidhashNativeClientSpec.hpp"
+#include "NativeAdAttributionConsent.hpp"
 #include "NativeAnalyticsConsent.hpp"
 #include "NativeAppStoreMessages.hpp"
 #include "NativeAppStorePurchaseOptions.hpp"

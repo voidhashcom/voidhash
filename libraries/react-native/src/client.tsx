@@ -88,8 +88,10 @@ import {
   type ScreenView,
 } from "./core/screens/screen-tracker";
 import {
+  type AdAttributionConsent,
   type AnalyticsConsent,
   type AnalyticsWhilePending,
+  isAdAttributionConsent,
   isAnalyticsConsent,
 } from "./core/sdk-configuration";
 import {
@@ -229,10 +231,23 @@ export interface VoidhashClientOptions {
    * Reads which ad brought this install and records it on the person as a
    * touch (default `true`): Apple Ads on iOS, the Google Play install referrer
    * and, with `metaAppId`, Meta's apps on Android. Runs once per install, in
-   * the background, only with analytics consent. An install that predates this
-   * option is not read.
+   * the background, only with consent. An app that was already installed
+   * before it contained Voidhash is not read. `false` never reads, whatever
+   * the consent; to ask the end user first, leave it on and set
+   * `adAttributionConsent`.
    */
   installAttribution?: boolean;
+  /**
+   * The end user's consent to `installAttribution`, apart from
+   * `analyticsConsent`. While it is `"denied"` or `"pending"`, nothing is
+   * asked of Apple Ads, Google Play or Meta's apps. A consent set later with
+   * `client.setAdAttributionConsent()` is stored on the device and takes
+   * precedence over this option on the next launch.
+   *
+   * Without this option, installs are attributed under the analytics consent
+   * until `client.setAdAttributionConsent()` is called.
+   */
+  adAttributionConsent?: AdAttributionConsent;
   /**
    * The app's Meta (Facebook) app id. On Android, `installAttribution` then also
    * asks the Facebook, Instagram and Facebook Lite apps on the device for the ad
@@ -814,6 +829,8 @@ export interface VoidhashClientSetup {
   readonly grantConsentOnIdentify: boolean;
   readonly automaticLifecycleEvents: boolean;
   readonly installAttribution: boolean;
+  /** `None` attributes installs under the analytics consent. */
+  readonly adAttributionConsent: Option.Option<AdAttributionConsent>;
   readonly metaAppId: Option.Option<string>;
   readonly flowCapabilities: ReadonlyArray<FlowCapability>;
   /** The validated `featureFlags.maxWaitMs`; `None` keeps the native client's default. */
@@ -944,6 +961,13 @@ export class VoidhashClient {
   /** A consent `setAnalyticsConsent()` chose before `init()`; it wins over the stored one. */
   private chosenAnalyticsConsent = Option.none<AnalyticsConsent>();
   private analyticsConsentDeniedReported = false;
+  /**
+   * The ad attribution consent the app chose or configured, which answers
+   * while no native client runs; `None` follows the analytics consent.
+   */
+  private adAttributionConsent: Option.Option<AdAttributionConsent>;
+  /** A consent `setAdAttributionConsent()` chose before `init()`; it wins over the stored one. */
+  private chosenAdAttributionConsent = Option.none<AdAttributionConsent>();
   private readOnly: boolean;
   private _isInitialized = false;
   /** Set by `end()` until the next `init()`. */
@@ -1010,6 +1034,7 @@ export class VoidhashClient {
     this.emitDiagnostic = makeDiagnosticEmitter(setup.onDiagnostic);
     this.initialDistinctId = setup.distinctId;
     this.analyticsConsent = setup.analyticsConsent;
+    this.adAttributionConsent = setup.adAttributionConsent;
     this.readOnly = setup.readOnly;
     const mapScreen = setup.screenTracking.mapScreen;
     this.screenTracker = createScreenTracker({
@@ -1104,6 +1129,14 @@ export class VoidhashClient {
       ...Option.match(this.chosenAnalyticsConsent, {
         onNone: () => ({}),
         onSome: (chosenAnalyticsConsent) => ({ chosenAnalyticsConsent }),
+      }),
+      ...Option.match(setup.adAttributionConsent, {
+        onNone: () => ({}),
+        onSome: (adAttributionConsent) => ({ adAttributionConsent }),
+      }),
+      ...Option.match(this.chosenAdAttributionConsent, {
+        onNone: () => ({}),
+        onSome: (chosenAdAttributionConsent) => ({ chosenAdAttributionConsent }),
       }),
       ...Option.match(setup.ingestUrl, {
         onNone: () => ({}),
@@ -1374,6 +1407,7 @@ export class VoidhashClient {
     }
     this.initialDistinctId = Option.none();
     this.chosenAnalyticsConsent = Option.none();
+    this.chosenAdAttributionConsent = Option.none();
     // A native client that cannot say leaves the consent this facade configured.
     this.analyticsConsent = Option.getOrElse(
       native.value.getAnalyticsConsent(),
@@ -1538,6 +1572,75 @@ export class VoidhashClient {
           new VoidhashError(
             "FAILED_TO_SET_ANALYTICS_CONSENT",
             "FAILED_TO_SET_ANALYTICS_CONSENT: the consent applies now but could not be stored on the device",
+          ),
+        );
+  }
+
+  /**
+   * The end user's ad attribution consent in effect: the last
+   * {@link setAdAttributionConsent} value, else (once `init()` has read it)
+   * the stored one, else the `adAttributionConsent` option. While the app has
+   * set none of them, it follows {@link getAnalyticsConsent}.
+   */
+  getAdAttributionConsent(): AdAttributionConsent {
+    const inEffect = this._isInitialized
+      ? Option.flatMap(this.native, (native) => native.getAdAttributionConsent())
+      : Option.none<AdAttributionConsent>();
+    return Option.getOrElse(
+      Option.orElse(inEffect, () => this.adAttributionConsent),
+      () => this.analyticsConsent,
+    );
+  }
+
+  /**
+   * Records whether the end user agrees to Voidhash reading which ad brought
+   * this install. Takes effect immediately and is stored on the device, where
+   * it takes precedence over the `adAttributionConsent` option on later
+   * launches; `reset()` and `signOut()` keep it.
+   *
+   * `"granted"` attributes the install on this launch, however late: after an
+   * `identify()`, and after launches on which the consent was pending or
+   * denied. An install is read once. `"denied"` and `"pending"` ask nothing of
+   * Apple Ads, Google Play or Meta's apps, cancel a read or a send in progress
+   * and delete what was read and not sent yet. They do not delete what
+   * Voidhash already has from the person; erasing the person does.
+   *
+   * It is independent of {@link setAnalyticsConsent} from the first call on:
+   * with analytics denied, a granted install is still read, and only its touch
+   * is sent. While `installAttribution` is `false` nothing is read, whatever
+   * the consent.
+   *
+   * Called before `init()` the consent is stored and applied when `init()`
+   * runs. An `Err` with `FAILED_TO_SET_AD_ATTRIBUTION_CONSENT` means the
+   * consent could not be stored; an invalid value is an `INVALID_ARGUMENT`
+   * error and changes nothing.
+   */
+  async setAdAttributionConsent(
+    consent: AdAttributionConsent,
+  ): Promise<Result<void, VoidhashError>> {
+    if (!isAdAttributionConsent(consent)) {
+      return Result.err(
+        new InvalidArgumentError(
+          `setAdAttributionConsent() needs "granted", "denied" or "pending", got ${String(consent)}`,
+        ),
+      );
+    }
+    this.adAttributionConsent = Option.some(consent);
+    if (!this.setup.enabled) return Result.ok(undefined);
+    if (Option.isSome(this.transition)) await this.transition.value.settled;
+    const started = this.started();
+    if (started.isErr()) {
+      this.chosenAdAttributionConsent = Option.some(consent);
+      return Result.ok(undefined);
+    }
+    const stored = await started.value.setAdAttributionConsent(consent);
+    if (stored.isErr()) return Result.err(stored.error);
+    return stored.value
+      ? Result.ok(undefined)
+      : Result.err(
+          new VoidhashError(
+            "FAILED_TO_SET_AD_ATTRIBUTION_CONSENT",
+            "FAILED_TO_SET_AD_ATTRIBUTION_CONSENT: the consent applies now but could not be stored on the device",
           ),
         );
   }
@@ -2627,4 +2730,4 @@ export class VoidhashClient {
 
 /** Convenience re-export to keep `ProductSlug` reachable from this module. */
 export type { ProductSlug };
-export type { AnalyticsConsent };
+export type { AdAttributionConsent, AnalyticsConsent };

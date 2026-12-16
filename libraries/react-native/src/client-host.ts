@@ -7,7 +7,7 @@ import { AtomRegistry } from "effect/reactivity";
 import { type FeatureFlagsOptions, VoidhashClient, type VoidhashClientOptions } from "./client";
 import { DIAGNOSTIC_CODES, makeDiagnosticEmitter } from "./core/diagnostics/diagnostics";
 import { InvalidArgumentError } from "./errors";
-import { isAnalyticsConsent } from "./core/sdk-configuration";
+import { isAdAttributionConsent, isAnalyticsConsent } from "./core/sdk-configuration";
 import type { NativeClientPort } from "./core/native/native-client";
 import { DEFAULT_FLOW_CAPABILITIES } from "./core/flows/flows";
 import { voidhashProviderFactory } from "./react/components/provider";
@@ -170,6 +170,18 @@ export function createVoidhashClientOnHost(
       retryable: false,
     });
   }
+  const adAttributionConsent = Option.fromUndefinedOr(options.adAttributionConsent);
+  if (Option.isSome(adAttributionConsent) && !isAdAttributionConsent(adAttributionConsent.value)) {
+    const message = `adAttributionConsent must be "granted", "denied" or "pending", got "${String(adAttributionConsent.value)}"`;
+    if (__DEV__) throw new InvalidArgumentError(message);
+    emitDiagnostic({
+      code: DIAGNOSTIC_CODES.INVALID_CONFIGURATION,
+      kind: "configuration",
+      message: `Ignored ${message}; "pending" is used`,
+      operation: "createVoidhashClient",
+      retryable: false,
+    });
+  }
   const featureFlags = resolveFeatureFlagOptions(options.featureFlags ?? {}, emitDiagnostic);
   if (options.unstable_nativeEngine === true && __DEV__ && !nativeEngineWarningShown) {
     nativeEngineWarningShown = true;
@@ -180,6 +192,10 @@ export function createVoidhashClientOnHost(
   }
 
   const client = new VoidhashClient({
+    // An app that passed a value separated this consent, so a wrong one reads nothing.
+    adAttributionConsent: Option.map(adAttributionConsent, (consent) =>
+      isAdAttributionConsent(consent) ? consent : "pending",
+    ),
     analyticsConsent: isAnalyticsConsent(analyticsConsent) ? analyticsConsent : "granted",
     analyticsWhilePending: options.analyticsWhilePending === "buffer" ? "buffer" : "drop",
     appStoreMessages:

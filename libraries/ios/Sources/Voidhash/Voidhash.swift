@@ -98,9 +98,19 @@ public struct VoidhashOptions: Sendable {
     /// How feature flag reads behave before, and while, Voidhash can answer them.
     public var featureFlags: FeatureFlagOptions
     /// Reads which Apple Ads campaign brought this install and records it on the person as a touch.
-    /// Runs once per install, in the background and only with analytics consent. An install that
-    /// predates this option is not read. Defaults to `true`.
+    /// Runs once per install, in the background and only with consent. An app that was already
+    /// installed before it contained Voidhash is not read. Defaults to `true`; `false` never reads,
+    /// whatever the consent. To ask the end user first, leave it on and set
+    /// ``adAttributionConsent``.
     public var installAttribution: Bool
+    /// The end user's consent to ``installAttribution`` at launch. A decision passed to
+    /// ``VoidhashClient/setAdAttributionConsent(_:)`` is persisted and takes precedence over this
+    /// option on later launches.
+    ///
+    /// Unless it is `granted`, no Apple Ads attribution token is fetched and Apple is not asked.
+    /// `nil`, the default, attributes installs under the analytics consent until
+    /// ``VoidhashClient/setAdAttributionConsent(_:)`` is called.
+    public var adAttributionConsent: AdAttributionConsent?
     /// What happens to the messages the App Store asks the app to show, such as a price increase
     /// to agree to or a billing issue. Defaults to holding them while a flow is on screen.
     public var appStoreMessages: VoidhashAppStoreMessagesHandling
@@ -131,7 +141,8 @@ public struct VoidhashOptions: Sendable {
         analyticsWhilePending: PendingAnalytics = .drop,
         grantConsentOnIdentify: Bool = false,
         appStoreMessages: VoidhashAppStoreMessagesHandling = .deferWhileFlowPresented,
-        purchaseIntents: VoidhashPurchaseIntentHandling = .purchaseWhenReady
+        purchaseIntents: VoidhashPurchaseIntentHandling = .purchaseWhenReady,
+        adAttributionConsent: AdAttributionConsent? = nil
     ) {
         self.baseUrl = baseUrl
         self.ingestUrl = ingestUrl
@@ -156,6 +167,7 @@ public struct VoidhashOptions: Sendable {
         self.grantConsentOnIdentify = grantConsentOnIdentify
         self.appStoreMessages = appStoreMessages
         self.purchaseIntents = purchaseIntents
+        self.adAttributionConsent = adAttributionConsent
     }
 }
 

@@ -16,6 +16,14 @@ extension HybridVoidhashNativeClient {
         return NativeAnalyticsConsent(fromString: consent.rawValue) ?? .pending
     }
 
+    static func consent(_ consent: NativeAdAttributionConsent) -> AdAttributionConsent {
+        return AdAttributionConsent(rawValue: consent.stringValue) ?? .pending
+    }
+
+    static func consent(_ consent: AdAttributionConsent) -> NativeAdAttributionConsent {
+        return NativeAdAttributionConsent(fromString: consent.rawValue) ?? .pending
+    }
+
     static func writeStatus(_ status: PersonWriteStatus) -> NativeWriteStatus {
         return NativeWriteStatus(fromString: status.rawValue) ?? .deferred
     }

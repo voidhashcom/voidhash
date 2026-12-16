@@ -32,6 +32,7 @@
 #include <NitroVoidhash/private/JNativeTransaction.hpp>
 #include <NitroVoidhash/private/JNativeInAppMessageResult.hpp>
 #include <NitroVoidhash/private/JNativeAnalyticsConsent.hpp>
+#include <NitroVoidhash/private/JNativeAdAttributionConsent.hpp>
 #include <NitroVoidhash/private/JNativeClientConfiguration.hpp>
 #include <NitroVoidhash/private/JCallback_void_NativeClientEvent.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
@@ -93,6 +94,8 @@ namespace margelo::nitro::voidhash {
       clazz.registerHybridMethod("googlePlayIsFeatureSupported", &JHybridVoidhashNativeClientSpec::googlePlayIsFeatureSupported);
       clazz.registerHybridMethod("setAnalyticsConsent", &JHybridVoidhashNativeClientSpec::setAnalyticsConsent);
       clazz.registerHybridMethod("getAnalyticsConsent", &JHybridVoidhashNativeClientSpec::getAnalyticsConsent);
+      clazz.registerHybridMethod("setAdAttributionConsent", &JHybridVoidhashNativeClientSpec::setAdAttributionConsent);
+      clazz.registerHybridMethod("getAdAttributionConsent", &JHybridVoidhashNativeClientSpec::getAdAttributionConsent);
       clazz.registerHybridMethod("setReadOnly", &JHybridVoidhashNativeClientSpec::setReadOnly);
       clazz.registerHybridMethod("isReadOnly", &JHybridVoidhashNativeClientSpec::isReadOnly);
       clazz.registerHybridMethod("capture", &JHybridVoidhashNativeClientSpec::capture);
@@ -331,6 +334,16 @@ namespace margelo::nitro::voidhash {
   }
   jni::local_ref<JNativeAnalyticsConsent> JHybridVoidhashNativeClientSpec::getAnalyticsConsent() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JNativeAnalyticsConsent>()>("getAnalyticsConsent");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>> JHybridVoidhashNativeClientSpec::setAdAttributionConsent(const jni::local_ref<JNativeAdAttributionConsent>& consent) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>>(jni::alias_ref<JNativeAdAttributionConsent> /* consent */)>("setAdAttributionConsent");
+    auto __result = __method(_javaPart, CxxPart::getClass(), consent);
+    return __result;
+  }
+  jni::local_ref<JNativeAdAttributionConsent> JHybridVoidhashNativeClientSpec::getAdAttributionConsent() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JNativeAdAttributionConsent>()>("getAdAttributionConsent");
     auto __result = __method(_javaPart, CxxPart::getClass());
     return __result;
   }

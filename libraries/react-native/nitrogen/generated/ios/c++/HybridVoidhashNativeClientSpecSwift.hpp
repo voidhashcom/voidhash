@@ -18,6 +18,8 @@ namespace margelo::nitro::voidhash { struct NativeClientConfiguration; }
 namespace margelo::nitro::voidhash { enum class NativeAnalyticsConsent; }
 // Forward declaration of `NativePendingAnalytics` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativePendingAnalytics; }
+// Forward declaration of `NativeAdAttributionConsent` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativeAdAttributionConsent; }
 // Forward declaration of `NativeFlowRevision` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeFlowRevision; }
 // Forward declaration of `NativeFlowCapability` to properly resolve imports.
@@ -132,6 +134,7 @@ namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 #include <optional>
 #include "NativeAnalyticsConsent.hpp"
 #include "NativePendingAnalytics.hpp"
+#include "NativeAdAttributionConsent.hpp"
 #include <vector>
 #include "NativeFlowRevision.hpp"
 #include "NativeFlowCapability.hpp"
@@ -533,6 +536,22 @@ namespace margelo::nitro::voidhash {
     }
     inline NativeAnalyticsConsent getAnalyticsConsent() override {
       auto __result = _swiftPart.getAnalyticsConsent();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<bool>> setAdAttributionConsent(NativeAdAttributionConsent consent) override {
+      auto __result = _swiftPart.setAdAttributionConsent(static_cast<int>(consent));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline NativeAdAttributionConsent getAdAttributionConsent() override {
+      auto __result = _swiftPart.getAdAttributionConsent();
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

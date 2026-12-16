@@ -58,6 +58,12 @@ data class NativeClientConfiguration(
   val installAttribution: Boolean,
   @DoNotStrip
   @Keep
+  val adAttributionConsent: NativeAdAttributionConsent?,
+  @DoNotStrip
+  @Keep
+  val chosenAdAttributionConsent: NativeAdAttributionConsent?,
+  @DoNotStrip
+  @Keep
   val metaAppId: String?,
   @DoNotStrip
   @Keep
@@ -112,6 +118,8 @@ data class NativeClientConfiguration(
       && this.grantConsentOnIdentify == other.grantConsentOnIdentify
       && this.automaticLifecycleEvents == other.automaticLifecycleEvents
       && this.installAttribution == other.installAttribution
+      && (this.adAttributionConsent == null && other.adAttributionConsent == null || this.adAttributionConsent != null && other.adAttributionConsent != null && this.adAttributionConsent == other.adAttributionConsent)
+      && (this.chosenAdAttributionConsent == null && other.chosenAdAttributionConsent == null || this.chosenAdAttributionConsent != null && other.chosenAdAttributionConsent != null && this.chosenAdAttributionConsent == other.chosenAdAttributionConsent)
       && (this.metaAppId == null && other.metaAppId == null || this.metaAppId != null && other.metaAppId != null && this.metaAppId == other.metaAppId)
       && this.preloadLocations.contentDeepEquals(other.preloadLocations)
       && this.flowRevisions.contentDeepEquals(other.flowRevisions)
@@ -141,6 +149,8 @@ data class NativeClientConfiguration(
     result = 31 * result + this.grantConsentOnIdentify.hashCode()
     result = 31 * result + this.automaticLifecycleEvents.hashCode()
     result = 31 * result + this.installAttribution.hashCode()
+    result = 31 * result + (if (this.adAttributionConsent != null) this.adAttributionConsent.hashCode() else 0)
+    result = 31 * result + (if (this.chosenAdAttributionConsent != null) this.chosenAdAttributionConsent.hashCode() else 0)
     result = 31 * result + (if (this.metaAppId != null) this.metaAppId.hashCode() else 0)
     result = 31 * result + this.preloadLocations.contentDeepHashCode()
     result = 31 * result + this.flowRevisions.contentDeepHashCode()
@@ -165,8 +175,8 @@ data class NativeClientConfiguration(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(publishableKey: String, baseUrl: String, ingestUrl: String?, debug: Boolean, developmentMode: Boolean, distinctId: String?, readOnly: Boolean, analyticsConsent: NativeAnalyticsConsent, chosenAnalyticsConsent: NativeAnalyticsConsent?, analyticsWhilePending: NativePendingAnalytics, grantConsentOnIdentify: Boolean, automaticLifecycleEvents: Boolean, installAttribution: Boolean, metaAppId: String?, preloadLocations: Array<String>, flowRevisions: Array<NativeFlowRevision>, flowCapabilities: Array<NativeFlowCapability>, flowRuntime: NativeFlowRuntime, flowLoading: NativeFlowLoading, screenTrackingEnabled: Boolean, featureFlagMaxWaitMs: Double?, featureFlagDefaults: Map<String, Boolean>?, internalSchemaJson: String?, appStoreMessages: NativeAppStoreMessages, purchaseIntents: NativePurchaseIntents, sdkVersion: String): NativeClientConfiguration {
-      return NativeClientConfiguration(publishableKey, baseUrl, ingestUrl, debug, developmentMode, distinctId, readOnly, analyticsConsent, chosenAnalyticsConsent, analyticsWhilePending, grantConsentOnIdentify, automaticLifecycleEvents, installAttribution, metaAppId, preloadLocations, flowRevisions, flowCapabilities, flowRuntime, flowLoading, screenTrackingEnabled, featureFlagMaxWaitMs, featureFlagDefaults, internalSchemaJson, appStoreMessages, purchaseIntents, sdkVersion)
+    private fun fromCpp(publishableKey: String, baseUrl: String, ingestUrl: String?, debug: Boolean, developmentMode: Boolean, distinctId: String?, readOnly: Boolean, analyticsConsent: NativeAnalyticsConsent, chosenAnalyticsConsent: NativeAnalyticsConsent?, analyticsWhilePending: NativePendingAnalytics, grantConsentOnIdentify: Boolean, automaticLifecycleEvents: Boolean, installAttribution: Boolean, adAttributionConsent: NativeAdAttributionConsent?, chosenAdAttributionConsent: NativeAdAttributionConsent?, metaAppId: String?, preloadLocations: Array<String>, flowRevisions: Array<NativeFlowRevision>, flowCapabilities: Array<NativeFlowCapability>, flowRuntime: NativeFlowRuntime, flowLoading: NativeFlowLoading, screenTrackingEnabled: Boolean, featureFlagMaxWaitMs: Double?, featureFlagDefaults: Map<String, Boolean>?, internalSchemaJson: String?, appStoreMessages: NativeAppStoreMessages, purchaseIntents: NativePurchaseIntents, sdkVersion: String): NativeClientConfiguration {
+      return NativeClientConfiguration(publishableKey, baseUrl, ingestUrl, debug, developmentMode, distinctId, readOnly, analyticsConsent, chosenAnalyticsConsent, analyticsWhilePending, grantConsentOnIdentify, automaticLifecycleEvents, installAttribution, adAttributionConsent, chosenAdAttributionConsent, metaAppId, preloadLocations, flowRevisions, flowCapabilities, flowRuntime, flowLoading, screenTrackingEnabled, featureFlagMaxWaitMs, featureFlagDefaults, internalSchemaJson, appStoreMessages, purchaseIntents, sdkVersion)
     }
   }
 }

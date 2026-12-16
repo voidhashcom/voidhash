@@ -265,6 +265,9 @@ internal fun metaReferrerTouch(row: MetaReferrerRow, nowMs: Long): Map<String, S
     }
 }
 
+/** The properties of a [TOUCH_EVENT] that are the touch, apart from what every event carries. */
+internal val TOUCH_EVENT_PROPERTIES = setOf("\$process_person_profile", "\$set", "\$set_once")
+
 /**
  * The properties of a touch's [TOUCH_EVENT]: the web SDK's wire format, every key under both
  * prefixes. A key the touch lacks is written as `null`, since person traits are folded key by key

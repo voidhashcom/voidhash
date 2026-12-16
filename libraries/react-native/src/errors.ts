@@ -54,6 +54,7 @@ export const VOIDHASH_ERROR_CODES = [
   "FAILED_TO_REPORT_TRANSACTION",
   "FAILED_TO_FLUSH_ANALYTICS",
   /** An analytics consent applies to this process but could not be stored on the device. */
+  "FAILED_TO_SET_AD_ATTRIBUTION_CONSENT",
   "FAILED_TO_SET_ANALYTICS_CONSENT",
   "FAILED_TO_PRESENT_CODE_REDEMPTION",
   "FAILED_TO_SHOW_MANAGE_SUBSCRIPTIONS",

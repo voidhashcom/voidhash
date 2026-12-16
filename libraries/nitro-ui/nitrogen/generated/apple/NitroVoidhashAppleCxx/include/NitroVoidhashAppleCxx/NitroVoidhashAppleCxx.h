@@ -93,6 +93,8 @@ namespace NitroVoidhash { class NativeInAppMessageStatus; }
 namespace NitroVoidhash { class NativeInAppMessageResult; }
 // Forward declaration of `NativeAnalyticsConsent` to properly resolve imports.
 namespace NitroVoidhash { class NativeAnalyticsConsent; }
+// Forward declaration of `NativeAdAttributionConsent` to properly resolve imports.
+namespace NitroVoidhash { class NativeAdAttributionConsent; }
 // Forward declaration of `NativePendingAnalytics` to properly resolve imports.
 namespace NitroVoidhash { class NativePendingAnalytics; }
 // Forward declaration of `NativeFlowRevision` to properly resolve imports.

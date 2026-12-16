@@ -71,6 +71,7 @@
 #include <NitroVoidhash/private/NativeInAppMessageStatus-Swift.hpp>
 #include <NitroVoidhash/private/NativeInAppMessageResult-Swift.hpp>
 #include <NitroVoidhash/private/NativeAnalyticsConsent-Swift.hpp>
+#include <NitroVoidhash/private/NativeAdAttributionConsent-Swift.hpp>
 #include <NitroVoidhash/private/NativePendingAnalytics-Swift.hpp>
 #include <NitroVoidhash/private/NativeFlowRevision-Swift.hpp>
 #include <NitroVoidhash/private/NativeFlowCapability-Swift.hpp>

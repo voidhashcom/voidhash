@@ -95,6 +95,8 @@ namespace margelo::nitro::voidhash {
     Promise<bool> googlePlayIsFeatureSupported(const swift::String& feature);
     Promise<bool> setAnalyticsConsent(::NitroVoidhash::NativeAnalyticsConsent consent);
     ::NitroVoidhash::NativeAnalyticsConsent getAnalyticsConsent();
+    Promise<bool> setAdAttributionConsent(::NitroVoidhash::NativeAdAttributionConsent consent);
+    ::NitroVoidhash::NativeAdAttributionConsent getAdAttributionConsent();
     void setReadOnly(bool readOnly);
     bool isReadOnly();
     void capture(const swift::String& eventName, const swift::String& propertiesJson);

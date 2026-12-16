@@ -16,6 +16,7 @@ target_sources(NitroVoidhash PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_Promise_std__string__std__string_std__string.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_NativeClientEvent.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridVoidhashNativeClientSpec.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JNativeAdAttributionConsent.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JNativeAnalyticsConsent.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JNativeAppStoreMessages.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JNativeAppStorePurchaseOptions.cpp"

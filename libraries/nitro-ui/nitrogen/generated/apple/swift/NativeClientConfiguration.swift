@@ -23,6 +23,8 @@ public struct NativeClientConfiguration: Equatable, Hashable, Sendable {
   public let grantConsentOnIdentify: Bool
   public let automaticLifecycleEvents: Bool
   public let installAttribution: Bool
+  public let adAttributionConsent: NativeAdAttributionConsent?
+  public let chosenAdAttributionConsent: NativeAdAttributionConsent?
   public let metaAppId: String?
   public let preloadLocations: [String]
   public let flowRevisions: [NativeFlowRevision]
@@ -37,7 +39,7 @@ public struct NativeClientConfiguration: Equatable, Hashable, Sendable {
   public let purchaseIntents: NativePurchaseIntents
   public let sdkVersion: String
 
-  public init(publishableKey: String, baseUrl: String, ingestUrl: String?, debug: Bool, developmentMode: Bool, distinctId: String?, readOnly: Bool, analyticsConsent: NativeAnalyticsConsent, chosenAnalyticsConsent: NativeAnalyticsConsent?, analyticsWhilePending: NativePendingAnalytics, grantConsentOnIdentify: Bool, automaticLifecycleEvents: Bool, installAttribution: Bool, metaAppId: String?, preloadLocations: [String], flowRevisions: [NativeFlowRevision], flowCapabilities: [NativeFlowCapability], flowRuntime: NativeFlowRuntime, flowLoading: NativeFlowLoading, screenTrackingEnabled: Bool, featureFlagMaxWaitMs: Double?, featureFlagDefaults: Dictionary<String, Bool>?, internalSchemaJson: String?, appStoreMessages: NativeAppStoreMessages, purchaseIntents: NativePurchaseIntents, sdkVersion: String) {
+  public init(publishableKey: String, baseUrl: String, ingestUrl: String?, debug: Bool, developmentMode: Bool, distinctId: String?, readOnly: Bool, analyticsConsent: NativeAnalyticsConsent, chosenAnalyticsConsent: NativeAnalyticsConsent?, analyticsWhilePending: NativePendingAnalytics, grantConsentOnIdentify: Bool, automaticLifecycleEvents: Bool, installAttribution: Bool, adAttributionConsent: NativeAdAttributionConsent?, chosenAdAttributionConsent: NativeAdAttributionConsent?, metaAppId: String?, preloadLocations: [String], flowRevisions: [NativeFlowRevision], flowCapabilities: [NativeFlowCapability], flowRuntime: NativeFlowRuntime, flowLoading: NativeFlowLoading, screenTrackingEnabled: Bool, featureFlagMaxWaitMs: Double?, featureFlagDefaults: Dictionary<String, Bool>?, internalSchemaJson: String?, appStoreMessages: NativeAppStoreMessages, purchaseIntents: NativePurchaseIntents, sdkVersion: String) {
     self.publishableKey = publishableKey
     self.baseUrl = baseUrl
     self.ingestUrl = ingestUrl
@@ -51,6 +53,8 @@ public struct NativeClientConfiguration: Equatable, Hashable, Sendable {
     self.grantConsentOnIdentify = grantConsentOnIdentify
     self.automaticLifecycleEvents = automaticLifecycleEvents
     self.installAttribution = installAttribution
+    self.adAttributionConsent = adAttributionConsent
+    self.chosenAdAttributionConsent = chosenAdAttributionConsent
     self.metaAppId = metaAppId
     self.preloadLocations = preloadLocations
     self.flowRevisions = flowRevisions
@@ -67,8 +71,8 @@ public struct NativeClientConfiguration: Equatable, Hashable, Sendable {
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ publishableKey: String, _ baseUrl: String, _ ingestUrl: String?, _ debug: Bool, _ developmentMode: Bool, _ distinctId: String?, _ readOnly: Bool, _ analyticsConsent: NativeAnalyticsConsent, _ chosenAnalyticsConsent: NativeAnalyticsConsent?, _ analyticsWhilePending: NativePendingAnalytics, _ grantConsentOnIdentify: Bool, _ automaticLifecycleEvents: Bool, _ installAttribution: Bool, _ metaAppId: String?, _ preloadLocations: [String], _ flowRevisions: [NativeFlowRevision], _ flowCapabilities: [NativeFlowCapability], _ flowRuntime: NativeFlowRuntime, _ flowLoading: NativeFlowLoading, _ screenTrackingEnabled: Bool, _ featureFlagMaxWaitMs: Double?, _ featureFlagDefaults: Record_swift__String_bool?, _ internalSchemaJson: String?, _ appStoreMessages: NativeAppStoreMessages, _ purchaseIntents: NativePurchaseIntents, _ sdkVersion: String) -> Self {
-    return Self(publishableKey: publishableKey, baseUrl: baseUrl, ingestUrl: ingestUrl, debug: debug, developmentMode: developmentMode, distinctId: distinctId, readOnly: readOnly, analyticsConsent: analyticsConsent, chosenAnalyticsConsent: chosenAnalyticsConsent, analyticsWhilePending: analyticsWhilePending, grantConsentOnIdentify: grantConsentOnIdentify, automaticLifecycleEvents: automaticLifecycleEvents, installAttribution: installAttribution, metaAppId: metaAppId, preloadLocations: preloadLocations, flowRevisions: flowRevisions, flowCapabilities: flowCapabilities, flowRuntime: flowRuntime, flowLoading: flowLoading, screenTrackingEnabled: screenTrackingEnabled, featureFlagMaxWaitMs: featureFlagMaxWaitMs, featureFlagDefaults: featureFlagDefaults.map { $0.dictionary }, internalSchemaJson: internalSchemaJson, appStoreMessages: appStoreMessages, purchaseIntents: purchaseIntents, sdkVersion: sdkVersion)
+  public static func init_cxx(_ publishableKey: String, _ baseUrl: String, _ ingestUrl: String?, _ debug: Bool, _ developmentMode: Bool, _ distinctId: String?, _ readOnly: Bool, _ analyticsConsent: NativeAnalyticsConsent, _ chosenAnalyticsConsent: NativeAnalyticsConsent?, _ analyticsWhilePending: NativePendingAnalytics, _ grantConsentOnIdentify: Bool, _ automaticLifecycleEvents: Bool, _ installAttribution: Bool, _ adAttributionConsent: NativeAdAttributionConsent?, _ chosenAdAttributionConsent: NativeAdAttributionConsent?, _ metaAppId: String?, _ preloadLocations: [String], _ flowRevisions: [NativeFlowRevision], _ flowCapabilities: [NativeFlowCapability], _ flowRuntime: NativeFlowRuntime, _ flowLoading: NativeFlowLoading, _ screenTrackingEnabled: Bool, _ featureFlagMaxWaitMs: Double?, _ featureFlagDefaults: Record_swift__String_bool?, _ internalSchemaJson: String?, _ appStoreMessages: NativeAppStoreMessages, _ purchaseIntents: NativePurchaseIntents, _ sdkVersion: String) -> Self {
+    return Self(publishableKey: publishableKey, baseUrl: baseUrl, ingestUrl: ingestUrl, debug: debug, developmentMode: developmentMode, distinctId: distinctId, readOnly: readOnly, analyticsConsent: analyticsConsent, chosenAnalyticsConsent: chosenAnalyticsConsent, analyticsWhilePending: analyticsWhilePending, grantConsentOnIdentify: grantConsentOnIdentify, automaticLifecycleEvents: automaticLifecycleEvents, installAttribution: installAttribution, adAttributionConsent: adAttributionConsent, chosenAdAttributionConsent: chosenAdAttributionConsent, metaAppId: metaAppId, preloadLocations: preloadLocations, flowRevisions: flowRevisions, flowCapabilities: flowCapabilities, flowRuntime: flowRuntime, flowLoading: flowLoading, screenTrackingEnabled: screenTrackingEnabled, featureFlagMaxWaitMs: featureFlagMaxWaitMs, featureFlagDefaults: featureFlagDefaults.map { $0.dictionary }, internalSchemaJson: internalSchemaJson, appStoreMessages: appStoreMessages, purchaseIntents: purchaseIntents, sdkVersion: sdkVersion)
   }
 
   @_spi(NitroCxx)
@@ -134,6 +138,16 @@ public struct NativeClientConfiguration: Equatable, Hashable, Sendable {
   @_spi(NitroCxx)
   public borrowing func getInstallAttribution_cxx() -> Bool {
     return self.installAttribution
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getAdAttributionConsent_cxx() -> NativeAdAttributionConsent? {
+    return self.adAttributionConsent
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getChosenAdAttributionConsent_cxx() -> NativeAdAttributionConsent? {
+    return self.chosenAdAttributionConsent
   }
 
   @_spi(NitroCxx)

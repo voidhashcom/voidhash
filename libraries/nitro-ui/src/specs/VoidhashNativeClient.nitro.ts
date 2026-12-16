@@ -86,6 +86,9 @@ export * from "#nitro/VoidhashNativeClient";
 /** The end user's analytics consent, as `setAnalyticsConsent()` takes it. */
 export type NativeAnalyticsConsent = "granted" | "denied" | "pending";
 
+/** The end user's ad attribution consent, as `setAdAttributionConsent()` takes it. */
+export type NativeAdAttributionConsent = "granted" | "denied" | "pending";
+
 /** What happens to events captured while analytics consent is `pending`. */
 export type NativePendingAnalytics = "drop" | "buffer";
 
@@ -237,6 +240,18 @@ export interface NativeClientConfiguration {
   readonly automaticLifecycleEvents: boolean;
   /** Reads which ad brought this install, once per install; see the facade's option. */
   readonly installAttribution: boolean;
+  /**
+   * The `adAttributionConsent` option: applies when no consent was chosen, in
+   * this process or by an earlier `setAdAttributionConsent()` stored on the
+   * device. Absent, installs are attributed under the analytics consent.
+   */
+  readonly adAttributionConsent?: NativeAdAttributionConsent;
+  /**
+   * A consent the app chose with `setAdAttributionConsent()` in this process
+   * before the client started. It wins over the stored one, is stored in its
+   * place, and is in effect before `start()` reads anything.
+   */
+  readonly chosenAdAttributionConsent?: NativeAdAttributionConsent;
   /** The Meta app id to ask Meta's apps about on Android; iOS ignores it. */
   readonly metaAppId?: string;
   /** Locations whose flows are downloaded at start. */
@@ -1077,6 +1092,15 @@ export declare class VoidhashNativeClient extends HybridObject {
    * `analyticsConsent` option.
    */
   getAnalyticsConsent(): NativeAnalyticsConsent;
+  /**
+   * Records ad attribution consent on a started client; it applies at once.
+   * Resolves whether it was also stored for later launches. Before `start()`
+   * it rejects `NOT_INITIALIZED`: the facade passes a consent chosen by then
+   * as `chosenAdAttributionConsent`.
+   */
+  setAdAttributionConsent(consent: NativeAdAttributionConsent): Promise<boolean>;
+  /** The ad attribution consent in effect; throws `NOT_INITIALIZED` before `start()`. */
+  getAdAttributionConsent(): NativeAdAttributionConsent;
   /** Switches observer mode; a purchase already in flight keeps its mode. */
   setReadOnly(readOnly: boolean): void;
   isReadOnly(): boolean;

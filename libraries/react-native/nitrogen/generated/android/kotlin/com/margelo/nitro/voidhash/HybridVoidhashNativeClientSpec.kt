@@ -189,6 +189,14 @@ abstract class HybridVoidhashNativeClientSpec: HybridObject() {
   
   @DoNotStrip
   @Keep
+  abstract fun setAdAttributionConsent(consent: NativeAdAttributionConsent): Promise<Boolean>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun getAdAttributionConsent(): NativeAdAttributionConsent
+  
+  @DoNotStrip
+  @Keep
   abstract fun setReadOnly(readOnly: Boolean): Unit
   
   @DoNotStrip

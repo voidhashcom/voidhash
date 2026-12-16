@@ -100,6 +100,9 @@ public actor VoidhashClient {
         /// Fetches the Apple Ads attribution token, blocking its thread. `nil` means the client
         /// never reads install attribution: nothing but ``live()`` reaches Apple on its own.
         var adServicesToken: (@Sendable () throws -> String)?
+        /// Whether the app was updated since it was installed. Asked once per install, on the
+        /// first launch that contains Voidhash.
+        var appWasUpdated: @Sendable () -> Bool = { false }
         /// Runs once Apple's answer is decoded, before it is recorded, so a test can withdraw
         /// consent at exactly that point.
         var installAttributionAnswered: (@Sendable () async -> Void)?
@@ -114,6 +117,7 @@ public actor VoidhashClient {
         static func live() -> Dependencies {
             var dependencies = Dependencies()
             dependencies.adServicesToken = InstallAttribution.systemTokenFetch
+            dependencies.appWasUpdated = InstallAttribution.systemAppWasUpdated
             dependencies.linkedFlowRenderer = { FlowRendererDiscovery.linkedRenderer() }
             dependencies.observesAppStoreEvents = true
             return dependencies
@@ -222,6 +226,7 @@ public actor VoidhashClient {
     /// The end user's analytics consent, read synchronously by the header builder and the
     /// analytics queue.
     private let analyticsConsentState: AnalyticsConsentState
+    private let adAttributionConsentState: AdAttributionConsentState
     /// Whether `ANALYTICS_CONSENT_DENIED` was reported since consent was last granted.
     private let reportedConsentSkip = AtomicBool(false)
     /// Set when a launch without analytics consent skipped the install and update check, which
@@ -497,6 +502,9 @@ public actor VoidhashClient {
         readOnlyFlag = AtomicBool(options.readOnly)
         let analyticsConsentState = AnalyticsConsentState(options.analyticsConsent)
         self.analyticsConsentState = analyticsConsentState
+        let adAttributionConsentState = AdAttributionConsentState(
+            options.adAttributionConsent, analytics: analyticsConsentState)
+        self.adAttributionConsentState = adAttributionConsentState
         // The app's own backend is trusted for flow downloads over https in every build,
         // whatever its address, as the flow URL policy says.
         FlowUrlPolicy.trustBackend(options.baseUrl)
@@ -593,8 +601,10 @@ public actor VoidhashClient {
         let prepareStorage = dependencies.host?.prepareStorage
         let appVersion = dependencies.device.appVersion
         let embedded = dependencies.embedded
-        let readsInstallAttribution =
-            options.installAttribution && dependencies.adServicesToken != nil
+        // With the option off too: a later release that turns it on, or a consent given then,
+        // could not tell a fresh install any more.
+        let appWasUpdated =
+            dependencies.adServicesToken == nil ? nil : dependencies.appWasUpdated
         let personWrites = PersonWriteOutbox(
             store: dependencies.personWritesStore
                 ?? VoidhashClient.defaultRecordStore(
@@ -628,10 +638,11 @@ public actor VoidhashClient {
                     diagnostics: diagnostics)
             }
             // Before anything below stores an identity: the one stored now is an earlier launch's.
-            if readsInstallAttribution {
+            if let appWasUpdated {
                 await InstallAttribution.prepare(
                     cacheManager: cacheManager,
-                    hasStoredIdentity: await identityStore.getDistinctIdFromCache() != nil)
+                    hasStoredIdentity: await identityStore.getDistinctIdFromCache() != nil,
+                    appWasUpdated: appWasUpdated)
             }
             if let pinned = options.distinctId {
                 if let reason = IdentityStore.invalidDistinctIdReason(pinned) {
@@ -667,6 +678,16 @@ public actor VoidhashClient {
                     consent,
                     implied: await cacheManager.get(
                         AnalyticsConsentState.impliedCacheKey, as: Bool.self)?.value == true)
+            }
+            if let stored = await cacheManager.get(
+                AdAttributionConsentState.cacheKey, as: String.self)?.value,
+                let consent = AdAttributionConsent(rawValue: stored)
+            {
+                adAttributionConsentState.adoptPersisted(consent)
+            }
+            // What an earlier launch read before the consent went away is never sent.
+            if adAttributionConsentState.value != .granted {
+                await InstallAttribution.discardTouch(cacheManager: cacheManager)
             }
             _ = await identityStore.getDistinctId()
             await identityStore.loadGroups()
@@ -3023,8 +3044,10 @@ public actor VoidhashClient {
             await cacheManager.delete(AnalyticsConsentState.impliedCacheKey)
         }
         guard decision == .granted else {
-            installAttributionTask?.cancel()
-            installAttributionTask = nil
+            // Unless the app separated it, ad attribution consent was withdrawn with this one.
+            if adAttributionConsentState.followsAnalytics {
+                await stopInstallAttribution()
+            }
             if decision == .denied {
                 discardPendingEvents()
             }
@@ -3040,57 +3063,143 @@ public actor VoidhashClient {
         startInstallAttribution()
     }
 
+    /// Records whether the end user agrees to Voidhash reading which ad brought this install, and
+    /// persists it so later launches start from it instead of
+    /// ``VoidhashOptions/adAttributionConsent``. ``reset()`` and ``signOut()`` keep it.
+    ///
+    /// Unless it is `granted`, no Apple Ads attribution token is fetched and Apple is not asked.
+    /// Granting it attributes the install on this launch, however late: after an
+    /// ``identify(externalUserId:email:name:)``, and after launches on which the consent was
+    /// `pending` or `denied`. An install is read once. Taking the consent back cancels a read or a
+    /// send in progress and deletes what was read and not sent yet, so nothing more is read, stored
+    /// or sent. It does not delete a touch Voidhash already has from the person; erasing the person
+    /// does.
+    ///
+    /// It is independent of ``setAnalyticsConsent(_:)`` from the first call on: with analytics
+    /// denied, a granted install is still read, and only its touch is sent. It has no effect while
+    /// ``VoidhashOptions/installAttribution`` is off, apart from being persisted.
+    public nonisolated func setAdAttributionConsent(_ consent: AdAttributionConsent) async {
+        adAttributionConsentState.set(consent)
+        await applyAdAttributionConsent(consent)
+    }
+
+    /// The end user's ad attribution consent in effect: the last ``setAdAttributionConsent(_:)``,
+    /// the decision persisted by an earlier launch, or ``VoidhashOptions/adAttributionConsent``.
+    /// While the app has set none of them, it follows ``analyticsConsent``.
+    public nonisolated var adAttributionConsent: AdAttributionConsent {
+        return adAttributionConsentState.value
+    }
+
+    private func applyAdAttributionConsent(_ consent: AdAttributionConsent) async {
+        guard options.enabled else {
+            return
+        }
+        switch await writeRoute() {
+        case .direct:
+            await settleAdAttributionConsent(consent)
+        case .forward(let successor):
+            await successor.setAdAttributionConsent(consent)
+        case .retired:
+            return
+        case .held:
+            holdUntilStateLoads { client in
+                await client.settleAdAttributionConsent(consent)
+            }
+        }
+    }
+
+    /// Records the consent in effect for later launches, then stops or starts the read. Anything
+    /// but a grant always stops it, even when consent was granted again before this ran.
+    private func settleAdAttributionConsent(_ decision: AdAttributionConsent) async {
+        await cacheManager.set(
+            AdAttributionConsentState.cacheKey, value: adAttributionConsentState.value.rawValue)
+        if decision != .granted {
+            await stopInstallAttribution()
+        }
+        startInstallAttribution()
+    }
+
+    /// Cancels this launch's read and deletes a touch not delivered yet.
+    private func stopInstallAttribution() async {
+        installAttributionTask?.cancel()
+        installAttributionTask = nil
+        await InstallAttribution.discardTouch(cacheManager: cacheManager)
+    }
+
     /// Starts this launch's read of install attribution, off every launch path, once the client
-    /// has started and with analytics consent.
+    /// has started and with ad attribution consent.
     private func startInstallAttribution() {
         guard options.installAttribution, let fetchToken = dependencies.adServicesToken,
             hasStarted, stateLoaded.value, !isShutDown, !dependencies.embedded,
-            analyticsConsentState.value == .granted, installAttributionTask == nil
+            adAttributionConsentState.value == .granted, installAttributionTask == nil
         else {
             return
         }
         let attribution = InstallAttribution(
             cacheManager: cacheManager, fetchToken: fetchToken, session: dependencies.session,
             clock: clock, diagnostics: diagnostics, now: dependencies.analyticsNow)
-        installAttributionTask = Task { [weak self] in
-            await self?.attributeInstall(attribution)
-        }
-    }
-
-    /// Reads install attribution and queues the touch it carries for the current identity, an
-    /// anonymous one included, whose person a later identify merges. The install is settled only
-    /// once that touch is on disk: a process killed before then, or a withdrawal of consent,
-    /// leaves it for the next attempt.
-    private func attributeInstall(_ attribution: InstallAttribution) async {
-        guard !Task.isCancelled, await attribution.beginAttempt(),
-            let outcome = try? await attribution.read()
-        else {
-            return
-        }
-        await dependencies.installAttributionAnswered?()
-        switch outcome {
-        case .tryLater:
-            return
-        case .noTouch:
-            break
-        case .touch(let touch):
+        installAttributionTask = Task { [weak self, analytics, clock] in
+            guard let touch = await self?.touchToDeliver(attribution) else {
+                return
+            }
+            // Holds no client while it waits: one let go of without a shutdown ends this.
+            var attempts = 0
+            while await !analytics.sendTouch(touch) {
+                attempts += 1
+                await clock.sleep(
+                    milliseconds: NetworkPolicy.backoffMilliseconds(attempt: attempts))
+                guard !Task.isCancelled, self != nil else {
+                    return
+                }
+            }
             guard !Task.isCancelled else {
                 return
             }
-            await analytics.capture(
-                InstallAttribution.touchEvent,
-                properties: InstallAttribution.touchEventProperties(touch),
-                capturedAt: dependencies.analyticsNow())
-            guard await analytics.persist() else {
-                attribution.reportDeferred("The touch could not be written to storage")
-                return
+            await attribution.markDone()
+        }
+    }
+
+    /// The touch to send for the current identity, an anonymous one included, whose person a later
+    /// identify merges: one an earlier launch could not deliver, or the one Apple's answer carries,
+    /// stored as soon as it is read so an outage does not cost the install its attribution. `nil`
+    /// when there is none.
+    private func touchToDeliver(
+        _ attribution: InstallAttribution
+    ) async -> AnalyticsClient.QueuedEvent? {
+        if let touch = await attribution.undeliveredTouch() {
+            return Task.isCancelled ? nil : touch
+        }
+        guard !Task.isCancelled, await attribution.beginAttempt(),
+            let outcome = try? await attribution.read()
+        else {
+            return nil
+        }
+        await dependencies.installAttributionAnswered?()
+        guard !Task.isCancelled else {
+            return nil
+        }
+        switch outcome {
+        case .tryLater:
+            return nil
+        case .noTouch:
+            await attribution.markDone()
+            return nil
+        case .touch(let values):
+            let touch = await analytics.touchEvent(InstallAttribution.touchEventProperties(values))
+            guard !Task.isCancelled else {
+                return nil
             }
+            await attribution.storeTouch(touch)
+            // A withdrawal deletes what it finds stored; one that looked before this was is made
+            // up for here.
+            guard !Task.isCancelled else {
+                if adAttributionConsentState.value != .granted {
+                    await InstallAttribution.discardTouch(cacheManager: cacheManager, id: touch.id)
+                }
+                return nil
+            }
+            return touch
         }
-        // A withdrawal meanwhile cancelled this, and dropped the touch from the queue.
-        guard !Task.isCancelled, analyticsConsentState.value == .granted else {
-            return
-        }
-        await attribution.markDone()
     }
 
     /// Drops the queued events, a batch in flight, the analytics session and a queued agreement

@@ -38,6 +38,7 @@
 #include <NitroVoidhash/private/JNativeTransaction.hpp>
 #include <NitroVoidhash/private/JNativeInAppMessageResult.hpp>
 #include <NitroVoidhash/private/JNativeAnalyticsConsent.hpp>
+#include <NitroVoidhash/private/JNativeAdAttributionConsent.hpp>
 #include <NitroVoidhash/private/JNativeClientConfiguration.hpp>
 #include <NitroVoidhash/private/JCallback_void_NativeClientEvent.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
@@ -138,6 +139,8 @@ namespace margelo::nitro::voidhash {
     jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>> googlePlayIsFeatureSupported(const jni::local_ref<jni::JString>& feature);
     jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>> setAnalyticsConsent(const jni::local_ref<JNativeAnalyticsConsent>& consent);
     jni::local_ref<JNativeAnalyticsConsent> getAnalyticsConsent();
+    jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>> setAdAttributionConsent(const jni::local_ref<JNativeAdAttributionConsent>& consent);
+    jni::local_ref<JNativeAdAttributionConsent> getAdAttributionConsent();
     void setReadOnly(jboolean readOnly);
     jboolean isReadOnly();
     void capture(const jni::local_ref<jni::JString>& eventName, const jni::local_ref<jni::JString>& propertiesJson);

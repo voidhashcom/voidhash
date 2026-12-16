@@ -86,6 +86,9 @@ struct NativeClientCoreConfiguration: Sendable, Equatable {
     var grantConsentOnIdentify: Bool = false
     var automaticLifecycleEvents: Bool
     var installAttribution: Bool
+    /// `nil` attributes installs under the analytics consent.
+    var adAttributionConsent: AdAttributionConsent? = nil
+    var chosenAdAttributionConsent: AdAttributionConsent? = nil
     var preloadLocations: [String]
     /// The interface revision the app was built against, by location slug.
     var flowRevisions: [String: Int]
@@ -315,7 +318,7 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
     static let maxCapturesBeforeStart = 100
     /// The version of the bridge contract (`src/specs/VoidhashNativeClient.nitro.ts`) this module
     /// implements: the facade's `NATIVE_CONTRACT_VERSION`, which starts no client of another.
-    static let contractVersion = 1
+    static let contractVersion = 2
 
     /// Whether some client of this process started already: the `distinctId` option applies to
     /// the first start of the process only.
@@ -497,7 +500,8 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
             analyticsWhilePending: configuration.analyticsWhilePending,
             grantConsentOnIdentify: configuration.grantConsentOnIdentify,
             appStoreMessages: configuration.appStoreMessages,
-            purchaseIntents: configuration.purchaseIntents)
+            purchaseIntents: configuration.purchaseIntents,
+            adAttributionConsent: configuration.adAttributionConsent)
         // Diagnostics reach the facade as events, which its `onDiagnostic` dispatches.
         options.onWarning = VoidhashWarnings.ignore
         let host = VoidhashHostOptions(
@@ -546,6 +550,9 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
         }
         if let chosen = configuration.chosenAnalyticsConsent {
             await client.setAnalyticsConsent(chosen)
+        }
+        if let chosen = configuration.chosenAdAttributionConsent {
+            await client.setAdAttributionConsent(chosen)
         }
         await client.hostStart()
         let stopped = lock.withLock { () -> Bool in
@@ -1090,6 +1097,17 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
         let configuration = lock.withLock { self.configuration }
         return configuration?.chosenAnalyticsConsent ?? configuration?.analyticsConsent
             ?? .granted
+    }
+
+    func setAdAttributionConsent(_ consent: AdAttributionConsent) async throws -> Bool {
+        return try await call { client in
+            await client.setAdAttributionConsent(consent)
+            return true
+        }
+    }
+
+    func getAdAttributionConsent() throws -> AdAttributionConsent {
+        return try started().adAttributionConsent
     }
 
     func setReadOnly(_ readOnly: Bool) {

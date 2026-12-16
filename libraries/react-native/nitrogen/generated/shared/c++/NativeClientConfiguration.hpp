@@ -32,6 +32,8 @@
 namespace margelo::nitro::voidhash { enum class NativeAnalyticsConsent; }
 // Forward declaration of `NativePendingAnalytics` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativePendingAnalytics; }
+// Forward declaration of `NativeAdAttributionConsent` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativeAdAttributionConsent; }
 // Forward declaration of `NativeFlowRevision` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeFlowRevision; }
 // Forward declaration of `NativeFlowCapability` to properly resolve imports.
@@ -49,6 +51,7 @@ namespace margelo::nitro::voidhash { enum class NativePurchaseIntents; }
 #include <optional>
 #include "NativeAnalyticsConsent.hpp"
 #include "NativePendingAnalytics.hpp"
+#include "NativeAdAttributionConsent.hpp"
 #include <vector>
 #include "NativeFlowRevision.hpp"
 #include "NativeFlowCapability.hpp"
@@ -78,6 +81,8 @@ namespace margelo::nitro::voidhash {
     bool grantConsentOnIdentify     SWIFT_PRIVATE;
     bool automaticLifecycleEvents     SWIFT_PRIVATE;
     bool installAttribution     SWIFT_PRIVATE;
+    std::optional<NativeAdAttributionConsent> adAttributionConsent     SWIFT_PRIVATE;
+    std::optional<NativeAdAttributionConsent> chosenAdAttributionConsent     SWIFT_PRIVATE;
     std::optional<std::string> metaAppId     SWIFT_PRIVATE;
     std::vector<std::string> preloadLocations     SWIFT_PRIVATE;
     std::vector<NativeFlowRevision> flowRevisions     SWIFT_PRIVATE;
@@ -94,7 +99,7 @@ namespace margelo::nitro::voidhash {
 
   public:
     NativeClientConfiguration() = default;
-    explicit NativeClientConfiguration(std::string publishableKey, std::string baseUrl, std::optional<std::string> ingestUrl, bool debug, bool developmentMode, std::optional<std::string> distinctId, bool readOnly, NativeAnalyticsConsent analyticsConsent, std::optional<NativeAnalyticsConsent> chosenAnalyticsConsent, NativePendingAnalytics analyticsWhilePending, bool grantConsentOnIdentify, bool automaticLifecycleEvents, bool installAttribution, std::optional<std::string> metaAppId, std::vector<std::string> preloadLocations, std::vector<NativeFlowRevision> flowRevisions, std::vector<NativeFlowCapability> flowCapabilities, NativeFlowRuntime flowRuntime, NativeFlowLoading flowLoading, bool screenTrackingEnabled, std::optional<double> featureFlagMaxWaitMs, std::optional<std::unordered_map<std::string, bool>> featureFlagDefaults, std::optional<std::string> internalSchemaJson, NativeAppStoreMessages appStoreMessages, NativePurchaseIntents purchaseIntents, std::string sdkVersion): publishableKey(publishableKey), baseUrl(baseUrl), ingestUrl(ingestUrl), debug(debug), developmentMode(developmentMode), distinctId(distinctId), readOnly(readOnly), analyticsConsent(analyticsConsent), chosenAnalyticsConsent(chosenAnalyticsConsent), analyticsWhilePending(analyticsWhilePending), grantConsentOnIdentify(grantConsentOnIdentify), automaticLifecycleEvents(automaticLifecycleEvents), installAttribution(installAttribution), metaAppId(metaAppId), preloadLocations(preloadLocations), flowRevisions(flowRevisions), flowCapabilities(flowCapabilities), flowRuntime(flowRuntime), flowLoading(flowLoading), screenTrackingEnabled(screenTrackingEnabled), featureFlagMaxWaitMs(featureFlagMaxWaitMs), featureFlagDefaults(featureFlagDefaults), internalSchemaJson(internalSchemaJson), appStoreMessages(appStoreMessages), purchaseIntents(purchaseIntents), sdkVersion(sdkVersion) {}
+    explicit NativeClientConfiguration(std::string publishableKey, std::string baseUrl, std::optional<std::string> ingestUrl, bool debug, bool developmentMode, std::optional<std::string> distinctId, bool readOnly, NativeAnalyticsConsent analyticsConsent, std::optional<NativeAnalyticsConsent> chosenAnalyticsConsent, NativePendingAnalytics analyticsWhilePending, bool grantConsentOnIdentify, bool automaticLifecycleEvents, bool installAttribution, std::optional<NativeAdAttributionConsent> adAttributionConsent, std::optional<NativeAdAttributionConsent> chosenAdAttributionConsent, std::optional<std::string> metaAppId, std::vector<std::string> preloadLocations, std::vector<NativeFlowRevision> flowRevisions, std::vector<NativeFlowCapability> flowCapabilities, NativeFlowRuntime flowRuntime, NativeFlowLoading flowLoading, bool screenTrackingEnabled, std::optional<double> featureFlagMaxWaitMs, std::optional<std::unordered_map<std::string, bool>> featureFlagDefaults, std::optional<std::string> internalSchemaJson, NativeAppStoreMessages appStoreMessages, NativePurchaseIntents purchaseIntents, std::string sdkVersion): publishableKey(publishableKey), baseUrl(baseUrl), ingestUrl(ingestUrl), debug(debug), developmentMode(developmentMode), distinctId(distinctId), readOnly(readOnly), analyticsConsent(analyticsConsent), chosenAnalyticsConsent(chosenAnalyticsConsent), analyticsWhilePending(analyticsWhilePending), grantConsentOnIdentify(grantConsentOnIdentify), automaticLifecycleEvents(automaticLifecycleEvents), installAttribution(installAttribution), adAttributionConsent(adAttributionConsent), chosenAdAttributionConsent(chosenAdAttributionConsent), metaAppId(metaAppId), preloadLocations(preloadLocations), flowRevisions(flowRevisions), flowCapabilities(flowCapabilities), flowRuntime(flowRuntime), flowLoading(flowLoading), screenTrackingEnabled(screenTrackingEnabled), featureFlagMaxWaitMs(featureFlagMaxWaitMs), featureFlagDefaults(featureFlagDefaults), internalSchemaJson(internalSchemaJson), appStoreMessages(appStoreMessages), purchaseIntents(purchaseIntents), sdkVersion(sdkVersion) {}
 
   public:
     friend bool operator==(const NativeClientConfiguration& lhs, const NativeClientConfiguration& rhs) = default;
@@ -123,6 +128,8 @@ namespace margelo::nitro {
         JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "grantConsentOnIdentify"))),
         JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "automaticLifecycleEvents"))),
         JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "installAttribution"))),
+        JSIConverter<std::optional<margelo::nitro::voidhash::NativeAdAttributionConsent>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "adAttributionConsent"))),
+        JSIConverter<std::optional<margelo::nitro::voidhash::NativeAdAttributionConsent>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "chosenAdAttributionConsent"))),
         JSIConverter<std::optional<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "metaAppId"))),
         JSIConverter<std::vector<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "preloadLocations"))),
         JSIConverter<std::vector<margelo::nitro::voidhash::NativeFlowRevision>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "flowRevisions"))),
@@ -153,6 +160,8 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "grantConsentOnIdentify"), JSIConverter<bool>::toJSI(runtime, arg.grantConsentOnIdentify));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "automaticLifecycleEvents"), JSIConverter<bool>::toJSI(runtime, arg.automaticLifecycleEvents));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "installAttribution"), JSIConverter<bool>::toJSI(runtime, arg.installAttribution));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "adAttributionConsent"), JSIConverter<std::optional<margelo::nitro::voidhash::NativeAdAttributionConsent>>::toJSI(runtime, arg.adAttributionConsent));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "chosenAdAttributionConsent"), JSIConverter<std::optional<margelo::nitro::voidhash::NativeAdAttributionConsent>>::toJSI(runtime, arg.chosenAdAttributionConsent));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "metaAppId"), JSIConverter<std::optional<std::string>>::toJSI(runtime, arg.metaAppId));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "preloadLocations"), JSIConverter<std::vector<std::string>>::toJSI(runtime, arg.preloadLocations));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "flowRevisions"), JSIConverter<std::vector<margelo::nitro::voidhash::NativeFlowRevision>>::toJSI(runtime, arg.flowRevisions));
@@ -189,6 +198,8 @@ namespace margelo::nitro {
       if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "grantConsentOnIdentify")))) return false;
       if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "automaticLifecycleEvents")))) return false;
       if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "installAttribution")))) return false;
+      if (!JSIConverter<std::optional<margelo::nitro::voidhash::NativeAdAttributionConsent>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "adAttributionConsent")))) return false;
+      if (!JSIConverter<std::optional<margelo::nitro::voidhash::NativeAdAttributionConsent>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "chosenAdAttributionConsent")))) return false;
       if (!JSIConverter<std::optional<std::string>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "metaAppId")))) return false;
       if (!JSIConverter<std::vector<std::string>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "preloadLocations")))) return false;
       if (!JSIConverter<std::vector<margelo::nitro::voidhash::NativeFlowRevision>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "flowRevisions")))) return false;

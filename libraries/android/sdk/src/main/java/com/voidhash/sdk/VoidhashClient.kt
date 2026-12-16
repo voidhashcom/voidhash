@@ -8,8 +8,10 @@ import android.os.Bundle
 import com.voidhash.core.billing.BillingInAppMessageResult
 import com.voidhash.core.billing.BillingProductType
 import com.android.billingclient.api.Purchase
+import com.voidhash.sdk.analytics.AdAttributionConsentStore
 import com.voidhash.sdk.analytics.AnalyticsClient
 import com.voidhash.sdk.analytics.AnalyticsConsentStore
+import com.voidhash.sdk.analytics.AnalyticsEvent
 import com.voidhash.sdk.analytics.AnalyticsSessionManager
 import com.voidhash.sdk.analytics.AutomaticEvents
 import com.voidhash.sdk.analytics.InstallAttribution
@@ -20,7 +22,6 @@ import com.voidhash.sdk.analytics.ProcessCrash
 import com.voidhash.sdk.analytics.ScreenSources
 import com.voidhash.sdk.analytics.ScreenTracker
 import com.voidhash.sdk.analytics.ScreenView
-import com.voidhash.sdk.analytics.TOUCH_EVENT
 import com.voidhash.sdk.analytics.touchEventProperties
 import com.voidhash.sdk.api.DevelopmentPurchaseRequest
 import com.voidhash.sdk.api.FeatureFlag
@@ -58,6 +59,7 @@ import com.voidhash.sdk.network.OutboundGate
 import com.voidhash.sdk.network.SdkClock
 import com.voidhash.sdk.network.SingleFlight
 import com.voidhash.sdk.network.SystemSdkClock
+import com.voidhash.sdk.network.backoffDelayMs
 import com.voidhash.sdk.network.classifyFailure
 import com.voidhash.sdk.network.isAliasAlreadyIdentified
 import com.voidhash.sdk.network.isPersonNotFound
@@ -467,6 +469,8 @@ class VoidhashClient internal constructor(
     private val sessionManager: AnalyticsSessionManager,
     /** The end user's analytics consent; shared with the analytics queue and the request headers. */
     private val consentStore: AnalyticsConsentStore = AnalyticsConsentStore(cacheManager, AnalyticsConsent.GRANTED),
+    private val adAttributionConsentStore: AdAttributionConsentStore =
+        AdAttributionConsentStore(cacheManager, configured = null, consentStore),
     private val billing: BillingEnginePort,
     private val scope: CoroutineScope,
     private val activitySink: (Activity?) -> Unit,
@@ -510,7 +514,7 @@ class VoidhashClient internal constructor(
     private val replacement: () -> VoidhashClient? = { null },
     /** What a wrapping host, such as the React Native module, adds; see [HostSettings]. */
     private val host: HostSettings = HostSettings(),
-    /** Reads the store referrers once per install; `null` when the app turned it off. */
+    /** Reads the store referrers once per install; `null` on a client that does not run. */
     private val installAttribution: InstallAttribution? = null,
     /**
      * Set on the inert client of a process started before the device was first unlocked: takes
@@ -685,8 +689,8 @@ class VoidhashClient internal constructor(
 
     /**
      * This launch's read of the store referrers, once it started; guarded by
-     * [pendingAnalyticsLock]. Withdrawing consent cancels and clears it, so it runs again once
-     * consent is granted. One that found no answer stays, and the next launch asks again.
+     * [pendingAnalyticsLock]. Withdrawing ad attribution consent cancels and clears it, so it runs
+     * again once consent is granted. One that found no answer stays, and the next launch asks again.
      */
     private var installAttributionJob: Job? = null
 
@@ -780,6 +784,7 @@ class VoidhashClient internal constructor(
                     cacheManager.awaitWarm()
                     // Whatever the consent, or a later launch could not tell a fresh install any more.
                     installAttribution?.prepare()
+                    synchronized(pendingAnalyticsLock) { stopInstallAttributionWithoutConsent() }
                     // The stored consent is known from here on. Without it, the session an earlier
                     // launch stored is dropped, and so are the captures held in the meantime.
                     if (!consentStore.isGranted) sessionManager.discard()
@@ -1008,6 +1013,15 @@ class VoidhashClient internal constructor(
      * SDK's storage has loaded, it answers with the option or the value set since.
      */
     val analyticsConsent: AnalyticsConsent get() = takenOverBy?.analyticsConsent ?: consentStore.current
+
+    /**
+     * The end user's ad attribution consent: the value last passed to [setAdAttributionConsent] on
+     * this device, or [VoidhashOptions.adAttributionConsent]. While the app has set neither, it
+     * follows [analyticsConsent]. Read before the SDK's storage has loaded, it answers with the
+     * option or the value set since.
+     */
+    val adAttributionConsent: AdAttributionConsent
+        get() = takenOverBy?.adAttributionConsent ?: adAttributionConsentStore.current
 
     /**
      * The analytics session id the next captured event will carry. Reading it
@@ -3480,8 +3494,7 @@ class VoidhashClient internal constructor(
                 analyticsCaptureReady = false
                 analyticsClient.discardQueued()
                 sessionManager.discard()
-                installAttributionJob?.cancel()
-                installAttributionJob = null
+                stopInstallAttributionWithoutConsent()
             }
             previous
         }
@@ -3503,15 +3516,63 @@ class VoidhashClient internal constructor(
     }
 
     /**
+     * Records whether the end user agrees to Voidhash reading which ad brought this install.
+     *
+     * Unless it is [AdAttributionConsent.GRANTED], neither Google Play nor Meta's apps are asked.
+     * Granting it attributes the install on this launch, however late: after an [identify], and
+     * after launches on which the consent was pending or denied. An install is read once. Taking
+     * the consent back cancels a read or a send in progress and deletes what was read and not sent
+     * yet, so nothing more is read, stored or sent. It does not delete a touch Voidhash already
+     * has from the person; erasing the person does.
+     *
+     * The consent applies at once, is stored on the device and wins over
+     * [VoidhashOptions.adAttributionConsent] on every later launch. [reset] and [signOut] keep it.
+     * It is independent of [setAnalyticsConsent] from the first call on: with analytics denied, a
+     * granted install is still read, and only its touch is sent. It has no effect while
+     * [VoidhashOptions.installAttribution] is off, apart from being stored.
+     *
+     * A client replaced by a later `configure` hands the call to the client that replaced it.
+     */
+    fun setAdAttributionConsent(consent: AdAttributionConsent) {
+        // Behind the calls held before the unlock, as in [setAnalyticsConsent].
+        inherited?.takeUnless { it.isDrained }?.let { pending ->
+            val admission = pending.admit(always = true) { it.setAdAttributionConsentInOrder(consent) }
+            if (admission is DeferredUntilUnlock.Admission.Held) return
+        }
+        setAdAttributionConsentInOrder(consent)
+    }
+
+    /** [setAdAttributionConsent] once it is this call's turn among those held before the unlock. */
+    internal fun setAdAttributionConsentInOrder(consent: AdAttributionConsent) {
+        if (untilUnlock != null) {
+            val admission = untilUnlock.admit(always = true) { it.setAdAttributionConsentInOrder(consent) }
+            if (admission is DeferredUntilUnlock.Admission.Live) return admission.client.setAdAttributionConsent(consent)
+            adAttributionConsentStore.set(consent)
+            return
+        }
+        replacementClient()?.let { return it.setAdAttributionConsent(consent) }
+        if (closed.get()) return
+        if (!enabled) {
+            adAttributionConsentStore.set(consent)
+            return
+        }
+        synchronized(pendingAnalyticsLock) {
+            adAttributionConsentStore.set(consent)
+            stopInstallAttributionWithoutConsent()
+        }
+        startInstallAttribution()
+    }
+
+    /**
      * Starts this launch's read of the store referrers on the client's scope, which never holds up
-     * the caller and ends with the client. It waits for [initialize] and for analytics consent,
+     * the caller and ends with the client. It waits for [initialize] and for ad attribution consent,
      * and, like the launch's refresh, for an activity: a process started in the background has no
      * user waiting on it.
      */
     private fun startInstallAttribution() {
-        val attribution = installAttribution ?: return
+        val attribution = installAttribution?.takeIf { it.enabled } ?: return
         synchronized(pendingAnalyticsLock) {
-            if (!initialized || closed.get() || !consentStore.isGranted || installAttributionJob != null) return
+            if (!initialized || closed.get() || !adAttributionConsentStore.isGranted || installAttributionJob != null) return
             installAttributionJob = scope.launch {
                 foreground.first { it }
                 try {
@@ -3527,43 +3588,53 @@ class VoidhashClient internal constructor(
     }
 
     /**
-     * Reads the store referrers and queues the touch they carry for the current identity, an
-     * anonymous one included, whose person a later [identify] merges. The install is settled only
-     * once that touch is on disk: a process killed before then, or a withdrawal of consent, leaves
-     * it for the next attempt.
+     * Cancels this launch's read and deletes a touch not delivered yet, unless installs may be
+     * attributed. Hold [pendingAnalyticsLock], which a touch is stored under.
+     */
+    private fun stopInstallAttributionWithoutConsent() {
+        if (adAttributionConsentStore.isGranted) return
+        installAttributionJob?.cancel()
+        installAttributionJob = null
+        installAttribution?.discardTouch()
+    }
+
+    /**
+     * Reads the store referrers and sends the touch they carry for the current identity, an
+     * anonymous one included, whose person a later [identify] merges. The touch is stored as soon
+     * as it is read and the install is settled once Voidhash has it, so an outage or a killed
+     * process delays it to a later attempt or launch.
      */
     private suspend fun attributeInstall(attribution: InstallAttribution) {
-        if (!attribution.beginAttempt()) return
-        when (val outcome = attribution.read()) {
-            InstallAttributionOutcome.TryLater -> return
-            InstallAttributionOutcome.NoTouch -> Unit
-            is InstallAttributionOutcome.Touch -> {
-                // A blocking read cannot see its cancellation; one withdrawn meanwhile and granted
-                // again has a successor recording this touch.
-                currentCoroutineContext().ensureActive()
-                // Queued under the lock [setAnalyticsConsent] withdraws consent under.
-                val queued = synchronized(pendingAnalyticsLock) {
-                    val allowed = !closed.get() && consentStore.isGranted
-                    if (allowed) {
-                        analyticsClient.capture(
-                            TOUCH_EVENT,
-                            touchEventProperties(outcome.values),
-                            scope,
-                            capturedAt = null,
-                            sendWhenFull = true,
-                        )
-                    }
-                    allowed
-                }
-                if (!queued) return
-                if (!analyticsClient.persistAndAwait()) {
-                    attribution.reportDeferred("The touch could not be written to storage")
-                    return
-                }
-            }
+        val touch = attribution.undeliveredTouch() ?: readInstallTouch(attribution) ?: return
+        var attempts = 0
+        while (!analyticsClient.sendTouch(touch)) {
+            attempts += 1
+            sdkClock.sleep(backoffDelayMs(attempts))
+            foreground.first { it }
         }
         currentCoroutineContext().ensureActive()
         attribution.markDone()
+    }
+
+    /** The touch of an install not read yet, stored for delivery; `null` when there is none to send. */
+    private suspend fun readInstallTouch(attribution: InstallAttribution): AnalyticsEvent? {
+        if (!attribution.beginAttempt()) return null
+        val outcome = attribution.read()
+        // A blocking read cannot see its cancellation; one withdrawn meanwhile and granted again
+        // has a successor recording this touch.
+        currentCoroutineContext().ensureActive()
+        return when (outcome) {
+            InstallAttributionOutcome.TryLater -> null
+            InstallAttributionOutcome.NoTouch -> {
+                attribution.markDone()
+                null
+            }
+            // Under the lock the consent is withdrawn under, which deletes what is stored here.
+            is InstallAttributionOutcome.Touch -> synchronized(pendingAnalyticsLock) {
+                if (closed.get() || !adAttributionConsentStore.isGranted) return null
+                analyticsClient.touchEvent(touchEventProperties(outcome.values))?.also(attribution::storeTouch)
+            }
+        }
     }
 
     /** Reports, once per period without consent, that analytics were not collected. */

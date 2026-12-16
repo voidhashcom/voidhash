@@ -31,9 +31,12 @@ import com.voidhash.sdk.storage.sanitizeJsonObject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
@@ -1238,6 +1241,93 @@ class AnalyticsClient(
         }
     }
 
+    /**
+     * The [TOUCH_EVENT] that writes the touch in [properties] onto the person in effect now, for
+     * [sendTouch]; `null` while there is no distinct id.
+     */
+    internal fun touchEvent(properties: Map<String, Any?>): AnalyticsEvent? {
+        val distinctId = distinctIdProvider()
+        if (distinctId.isBlank()) return null
+        val collected = consentProvider() == AnalyticsConsent.GRANTED
+        val now = clock.now()
+        return AnalyticsEvent(
+            uuid = uuidFactory(),
+            name = TOUCH_EVENT,
+            distinctId = distinctId,
+            sessionId = if (collected) sessionIdProvider() else "",
+            timestamp = now,
+            properties = if (collected) withGroups(properties, groupsProvider()) + resolvedStandardProperties else properties,
+            availableAt = now,
+        )
+    }
+
+    /**
+     * Sends [touch] as a batch of its own, outside the queue, which analytics consent empties, and
+     * returns whether the ingest API gave an answer that settles it. Cancelling the caller cancels
+     * the request.
+     *
+     * Without analytics consent the touch goes alone: no session, no groups and nothing about the
+     * device. The request names that consent as every other does, and beside it the one it is sent
+     * under, which is what the API keeps it for.
+     */
+    internal suspend fun sendTouch(touch: AnalyticsEvent): Boolean {
+        val sent = if (consentProvider() == AnalyticsConsent.GRANTED) {
+            touch
+        } else {
+            touch.copy(sessionId = "", properties = touch.properties.filterKeys { it in TOUCH_EVENT_PROPERTIES })
+        }
+        val request = batchRequest(buildBody(listOf(sent)).toString()).newBuilder()
+            .header("x-ad-attribution-consent", "granted")
+            .build()
+        val permit = gate?.tryAcquire(circuitKey)
+        if (gate != null && permit == null) return false
+        var settled = false
+        try {
+            val result = coroutineScope {
+                val call = httpClient.newCall(request)
+                // A blocking call does not see its coroutine being cancelled.
+                val cancellation = launch(start = CoroutineStart.UNDISPATCHED) {
+                    try {
+                        awaitCancellation()
+                    } finally {
+                        call.cancel()
+                    }
+                }
+                withContext(dispatcher) {
+                    call.execute().use { response ->
+                        HttpResult(response.code, response.bodyTextWithinLimit().orEmpty(), response.header("Retry-After"))
+                    }
+                }.also { cancellation.cancel() }
+            }
+            val outcome = outcomeOf(result, permit)
+            settled = true
+            return when (outcome) {
+                SendOutcome.Success -> true
+                is SendOutcome.Drop -> reportRefusedTouch(outcome.status)
+                is SendOutcome.Invalid -> outcome.tagged && reportRefusedTouch(outcome.status)
+                else -> false
+            }
+        } catch (error: IOException) {
+            currentCoroutineContext().ensureActive()
+            gate?.recordRetryableFailure(permit, "attribution.install")
+            settled = true
+            return false
+        } finally {
+            if (!settled) gate?.release(permit)
+        }
+    }
+
+    private fun reportRefusedTouch(status: Int?): Boolean {
+        diagnostics.emit(
+            VoidhashDiagnosticKind.EVICTION,
+            code = "INSTALL_ATTRIBUTION_ABANDONED",
+            operation = "attribution.install",
+            httpStatus = status,
+            message = "The ingest API refused the touch read from this install's referrers",
+        )
+        return true
+    }
+
     private suspend fun post(body: String, permit: CircuitPermit?): SendOutcome {
         val request = batchRequest(body)
 
@@ -1260,7 +1350,11 @@ class AnalyticsClient(
                 inFlightCall = null
             }
         }
+        return outcomeOf(result, permit)
+    }
 
+    /** What the ingest API's answer to one batch means, recorded against [permit]. */
+    private fun outcomeOf(result: HttpResult, permit: CircuitPermit?): SendOutcome {
         if (result.status == 202) {
             gate?.recordSuccess(permit, "analytics.flush")
             return SendOutcome.Success

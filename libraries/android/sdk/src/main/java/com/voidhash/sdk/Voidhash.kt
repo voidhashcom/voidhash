@@ -11,6 +11,7 @@ import com.google.android.gms.common.GoogleApiAvailability
 import com.voidhash.core.billing.BillingEngine
 import com.voidhash.core.billing.PlayFinishHooks
 import com.voidhash.core.billing.PlayFinishJob
+import com.voidhash.sdk.analytics.AdAttributionConsentStore
 import com.voidhash.sdk.analytics.AnalyticsClient
 import com.voidhash.sdk.analytics.AnalyticsConsentStore
 import com.voidhash.sdk.analytics.AnalyticsSessionManager
@@ -328,6 +329,8 @@ object Voidhash {
         )
         val identityStore = IdentityStore(cacheManager)
         val analyticsConsent = AnalyticsConsentStore(cacheManager, options.analyticsConsent)
+        val adAttributionConsent =
+            AdAttributionConsentStore(cacheManager, options.adAttributionConsent, analyticsConsent)
         options.distinctId?.let { distinctId ->
             if (!identityStore.pin(distinctId)) {
                 warn(
@@ -528,6 +531,7 @@ object Voidhash {
             analyticsClient = analyticsClient,
             sessionManager = sessionManager,
             consentStore = analyticsConsent,
+            adAttributionConsentStore = adAttributionConsent,
             billing = billing,
             scope = scope,
             activitySink = currentActivity::set,
@@ -591,11 +595,15 @@ object Voidhash {
             initiallyInForeground = active && platform.appInForeground(),
             replacement = { current?.takeIf { it.namespace == namespace }?.client },
             host = host,
-            installAttribution = if (active && options.installAttribution) {
+            // With the option off too: it only records whether this install is fresh, which a later
+            // release that turns the option on could not tell any more.
+            installAttribution = if (active) {
                 InstallAttribution(
+                    enabled = options.installAttribution,
                     cacheManager = cacheManager,
                     hadIdentityBeforeThisLaunch = hadStoredIdentity::get,
                     firstInstallTime = platformInfo.firstInstallTime,
+                    lastUpdateTime = platformInfo.lastUpdateTime,
                     metaAppId = options.metaAppId?.trim()?.takeIf { it.isNotEmpty() },
                     metaProviders = platform.metaProviderLookup(applicationContext),
                     playConnection = { platform.playReferrerConnection(applicationContext) },

@@ -54,6 +54,8 @@ public protocol HybridVoidhashNativeClientSpec_protocol: HybridVoidhashNativeCli
   func googlePlayIsFeatureSupported(feature: String) throws -> any Promise<Bool>
   func setAnalyticsConsent(consent: NativeAnalyticsConsent) throws -> any Promise<Bool>
   func getAnalyticsConsent() throws -> NativeAnalyticsConsent
+  func setAdAttributionConsent(consent: NativeAdAttributionConsent) throws -> any Promise<Bool>
+  func getAdAttributionConsent() throws -> NativeAdAttributionConsent
   func setReadOnly(readOnly: Bool) throws -> Void
   func isReadOnly() throws -> Bool
   func capture(eventName: String, propertiesJson: String) throws -> Void

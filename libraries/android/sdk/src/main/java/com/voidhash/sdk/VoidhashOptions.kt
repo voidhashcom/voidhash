@@ -90,12 +90,18 @@ fun isAnonymousDistinctId(distinctId: String): Boolean =
  *   decision stays. [AnalyticsConsent.DENIED] is never overridden. Off by default.
  * @property featureFlags how flag reads behave before an evaluation has arrived.
  * @property installAttribution reads which ad brought this install, once per install, in the
- *   background and only with analytics consent, and records it on the person as a touch: the Google
- *   Play install referrer, and Meta's apps when [metaAppId] is set. An install that predates this
- *   option is not read. On by default.
+ *   background and only with consent, and records it on the person as a touch: the Google Play
+ *   install referrer, and Meta's apps when [metaAppId] is set. An app that was already installed
+ *   before it contained Voidhash is not read. On by default; `false` never reads, whatever the
+ *   consent. To ask the end user first, leave it on and set [adAttributionConsent].
  * @property metaAppId the app's Meta (Facebook) app id. When set, [installAttribution] also asks the
  *   Facebook, Instagram and Facebook Lite apps installed on the device for the ad behind the install,
  *   which is preferred over the Play referrer.
+ * @property adAttributionConsent the end user's consent to [installAttribution] on a device where
+ *   the app has not called [VoidhashClient.setAdAttributionConsent] yet; once it has, the stored
+ *   choice wins over this option on every later launch. Unless [AdAttributionConsent.GRANTED],
+ *   nothing is asked of Google Play or Meta's apps. `null`, the default, attributes installs under
+ *   the analytics consent until [VoidhashClient.setAdAttributionConsent] is called.
  */
 data class VoidhashOptions(
     val baseUrl: String = VOIDHASH_DEFAULT_BASE_URL,
@@ -120,6 +126,7 @@ data class VoidhashOptions(
     val metaAppId: String? = null,
     val analyticsWhilePending: PendingAnalytics = PendingAnalytics.DROP,
     val grantConsentOnIdentify: Boolean = false,
+    val adAttributionConsent: AdAttributionConsent? = null,
 )
 
 /**

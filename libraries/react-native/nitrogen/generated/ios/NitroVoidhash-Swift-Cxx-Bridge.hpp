@@ -10,6 +10,8 @@
 // Forward declarations of C++ defined types
 // Forward declaration of `HybridVoidhashNativeClientSpec` to properly resolve imports.
 namespace margelo::nitro::voidhash { class HybridVoidhashNativeClientSpec; }
+// Forward declaration of `NativeAdAttributionConsent` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativeAdAttributionConsent; }
 // Forward declaration of `NativeAnalyticsConsent` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeAnalyticsConsent; }
 // Forward declaration of `NativeAppStorePurchaseOptions` to properly resolve imports.
@@ -109,6 +111,7 @@ namespace NitroVoidhash { class HybridVoidhashNativeClientSpec_cxx; }
 
 // Include C++ defined types
 #include "HybridVoidhashNativeClientSpec.hpp"
+#include "NativeAdAttributionConsent.hpp"
 #include "NativeAnalyticsConsent.hpp"
 #include "NativeAppStorePurchaseOptions.hpp"
 #include "NativeAppStoreSubscriptionState.hpp"
@@ -199,6 +202,21 @@ namespace margelo::nitro::voidhash::bridge::swift {
     return optional.has_value();
   }
   inline NativeAnalyticsConsent get_std__optional_NativeAnalyticsConsent_(const std::optional<NativeAnalyticsConsent>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::optional<NativeAdAttributionConsent>
+  /**
+   * Specialized version of `std::optional<NativeAdAttributionConsent>`.
+   */
+  using std__optional_NativeAdAttributionConsent_ = std::optional<NativeAdAttributionConsent>;
+  inline std::optional<NativeAdAttributionConsent> create_std__optional_NativeAdAttributionConsent_(const NativeAdAttributionConsent& value) noexcept {
+    return std::optional<NativeAdAttributionConsent>(value);
+  }
+  inline bool has_value_std__optional_NativeAdAttributionConsent_(const std::optional<NativeAdAttributionConsent>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline NativeAdAttributionConsent get_std__optional_NativeAdAttributionConsent_(const std::optional<NativeAdAttributionConsent>& optional) noexcept {
     return optional.value();
   }
   
@@ -1531,6 +1549,15 @@ namespace margelo::nitro::voidhash::bridge::swift {
   }
   inline Result_NativeAnalyticsConsent_ create_Result_NativeAnalyticsConsent_(const std::exception_ptr& error) noexcept {
     return Result<NativeAnalyticsConsent>::withError(error);
+  }
+  
+  // pragma MARK: Result<NativeAdAttributionConsent>
+  using Result_NativeAdAttributionConsent_ = Result<NativeAdAttributionConsent>;
+  inline Result_NativeAdAttributionConsent_ create_Result_NativeAdAttributionConsent_(NativeAdAttributionConsent value) noexcept {
+    return Result<NativeAdAttributionConsent>::withValue(std::move(value));
+  }
+  inline Result_NativeAdAttributionConsent_ create_Result_NativeAdAttributionConsent_(const std::exception_ptr& error) noexcept {
+    return Result<NativeAdAttributionConsent>::withError(error);
   }
   
   // pragma MARK: Result<bool>

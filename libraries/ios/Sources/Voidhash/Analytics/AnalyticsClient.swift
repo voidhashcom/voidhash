@@ -1231,9 +1231,107 @@ public actor AnalyticsClient {
         }
     }
 
+    /// The event that writes the touch in `properties` onto the person in effect now, for
+    /// ``sendTouch(_:)``.
+    func touchEvent(_ properties: [String: JSONValue]) async -> QueuedEvent {
+        var properties = properties
+        var sessionId = ""
+        if analyticsConsent() == .granted {
+            properties.merge(standardProperties) { _, standard in standard }
+            let groups = groupsProvider()
+            if !groups.isEmpty {
+                properties[AnalyticsClient.groupsProperty] = .object(
+                    groups.mapValues(JSONValue.string))
+            }
+            sessionId = await sessionIdProvider()
+        }
+        return QueuedEvent(
+            id: makeEventId(), name: InstallAttribution.touchEvent, properties: properties,
+            timestamp: AnalyticsClient.iso8601(now()), sessionId: sessionId,
+            distinctId: await distinctIdProvider(), attempts: 0, availableAt: 0, sequence: 0)
+    }
+
+    /// Sends `touch` as a batch of its own, outside the queue, which analytics consent empties.
+    ///
+    /// Without analytics consent the touch goes alone: no session, no groups and nothing about the
+    /// device. The request names that consent as every other does, and beside it the one it is
+    /// sent under, which is what Voidhash keeps it for.
+    ///
+    /// - Returns: Whether Voidhash gave an answer that settles it. `false` as well while the
+    ///   publishable key is rejected or the circuit is open, when nothing is sent.
+    func sendTouch(_ touch: QueuedEvent) async -> Bool {
+        guard gate.allowsOutbound() else {
+            return false
+        }
+        var permit: CircuitBreakerPermit?
+        if let breaker {
+            permit = await breaker.acquire(host: breakerHost)
+            guard permit != nil else {
+                return false
+            }
+        }
+        let collected = analyticsConsent() == .granted
+        let properties =
+            collected
+            ? touch.properties
+            : touch.properties.filter { InstallAttribution.touchEventKeys.contains($0.key) }
+        var event: [String: Any] = [
+            "context": [String: Any](),
+            "distinct_id": touch.distinctId ?? "",
+            "event": touch.name,
+            "properties": AnalyticsClient.jsonObject(properties),
+            "timestamp": touch.timestamp,
+            "uuid": touch.id,
+        ]
+        if collected, !touch.sessionId.isEmpty {
+            event["session_id"] = touch.sessionId
+        }
+        let body: [String: Any] = [
+            "events": [event],
+            "sent_at": AnalyticsClient.iso8601(now()),
+            "token": publishableKey,
+        ]
+        do {
+            try await post(
+                body,
+                headers: [
+                    SdkHeaders.adAttributionConsentHeader: AdAttributionConsent.granted.rawValue
+                ])
+            if let breaker, let permit {
+                await breaker.release(permit, retryableFailure: nil)
+            }
+            return true
+        } catch let failure as SendFailure {
+            if let breaker, let permit {
+                await breaker.release(
+                    permit,
+                    retryableFailure: failure.isDeviceOffline
+                        ? false
+                        : NetworkPolicy.countsTowardsCircuitBreaker(
+                            statusCode: failure.statusCode, tag: failure.tag))
+            }
+            // Only Voidhash's own refusal is a verdict on the touch, and a rejected key is none.
+            guard !failure.retryable, failure.tag != nil, failure.statusCode != 401,
+                failure.statusCode != 403
+            else {
+                return false
+            }
+            diagnostics.emit(
+                .eviction, code: "INSTALL_ATTRIBUTION_ABANDONED", operation: "attribution.install",
+                httpStatus: failure.statusCode,
+                message: "Voidhash refused the touch read from this install's attribution")
+            return true
+        } catch {
+            if let breaker, let permit {
+                await breaker.abandon(permit)
+            }
+            return false
+        }
+    }
+
     /// Posts `body` to the ingest batch endpoint, with the consent header while consent is not
     /// granted. Returns on `202`.
-    private func post(_ body: [String: Any]) async throws {
+    private func post(_ body: [String: Any], headers: [String: String] = [:]) async throws {
         // A batch that cannot be encoded is dropped rather than posted with an empty body.
         guard let httpBody = AnalyticsClient.encodedBody(body) else {
             throw SendFailure(
@@ -1248,6 +1346,9 @@ public actor AnalyticsClient {
         var request = URLRequest(url: AnalyticsClient.batchUrl(ingestUrl))
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "content-type")
+        for (name, value) in headers {
+            request.setValue(value, forHTTPHeaderField: name)
+        }
         // A batch taken off the queue just before consent was withdrawn says so, and the server
         // drops it.
         let consent = analyticsConsent()

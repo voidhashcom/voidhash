@@ -12,6 +12,7 @@ import com.margelo.nitro.core.Promise
 import com.margelo.nitro.voidhash.client.LegacyStorageImporter
 import com.margelo.nitro.voidhash.client.toNative
 import com.margelo.nitro.voidhash.flows.VoidhashFlowsCore
+import com.voidhash.sdk.AdAttributionConsent
 import com.voidhash.sdk.AnalyticsConsent
 import com.voidhash.sdk.ClientEvent
 import com.voidhash.sdk.FeatureFlagOptions
@@ -84,7 +85,7 @@ private const val PRE_LISTENER_DIAGNOSTIC_LIMIT = 100
  * The version of the bridge contract (`src/specs/VoidhashNativeClient.nitro.ts`) this module
  * implements: the facade's `NATIVE_CONTRACT_VERSION`, which starts no client of another.
  */
-internal const val NATIVE_CONTRACT_VERSION = 1
+internal const val NATIVE_CONTRACT_VERSION = 2
 
 /** A rejection the facade reads its code from: the message is always `"<CODE>: <detail>"`. */
 internal class NativeClientException(val code: String, detail: String, cause: Throwable? = null) :
@@ -337,6 +338,7 @@ abstract class SdkBackedNativeClient internal constructor(
             grantConsentOnIdentify = configuration.grantConsentOnIdentify,
             installAttribution = configuration.installAttribution,
             metaAppId = configuration.metaAppId,
+            adAttributionConsent = configuration.adAttributionConsent?.let(::adAttributionConsent),
         )
         val started = Voidhash.configure(
             context,
@@ -356,6 +358,7 @@ abstract class SdkBackedNativeClient internal constructor(
         // anything below captures. The client announces it as the consent `initialize` settles on.
         val chosen = synchronized(lock) { chosenConsent } ?: configuration.chosenAnalyticsConsent
         chosen?.let { started.setAnalyticsConsent(consent(it)) }
+        configuration.chosenAdAttributionConsent?.let { started.setAdAttributionConsent(adAttributionConsent(it)) }
         configuration.internalSchemaJson?.let { started.injectInternalSchemaJson(it) }
         val published = synchronized(lock) {
             (run == thisRun).also { current ->
@@ -764,6 +767,18 @@ abstract class SdkBackedNativeClient internal constructor(
         return configuration?.chosenAnalyticsConsent ?: configuration?.analyticsConsent ?: NativeAnalyticsConsent.GRANTED
     }
 
+    override fun setAdAttributionConsent(consent: NativeAdAttributionConsent): Promise<Boolean> = call { client ->
+        client.setAdAttributionConsent(adAttributionConsent(consent))
+        true
+    }
+
+    override fun getAdAttributionConsent(): NativeAdAttributionConsent =
+        when ((client?.takeUnless { it.isClosed } ?: throw notInitialized()).adAttributionConsent) {
+            AdAttributionConsent.GRANTED -> NativeAdAttributionConsent.GRANTED
+            AdAttributionConsent.DENIED -> NativeAdAttributionConsent.DENIED
+            AdAttributionConsent.PENDING -> NativeAdAttributionConsent.PENDING
+        }
+
     override fun setReadOnly(readOnly: Boolean) {
         // The client is read under the lock the start publishes it under: either this call sees
         // it, or the start sees what this call stored.
@@ -1073,6 +1088,12 @@ private fun nativeConsent(consent: AnalyticsConsent) = when (consent) {
     AnalyticsConsent.GRANTED -> NativeAnalyticsConsent.GRANTED
     AnalyticsConsent.DENIED -> NativeAnalyticsConsent.DENIED
     AnalyticsConsent.PENDING -> NativeAnalyticsConsent.PENDING
+}
+
+private fun adAttributionConsent(consent: NativeAdAttributionConsent) = when (consent) {
+    NativeAdAttributionConsent.GRANTED -> AdAttributionConsent.GRANTED
+    NativeAdAttributionConsent.DENIED -> AdAttributionConsent.DENIED
+    NativeAdAttributionConsent.PENDING -> AdAttributionConsent.PENDING
 }
 
 private fun replacementMode(mode: NativeSubscriptionReplacementMode) = when (mode) {

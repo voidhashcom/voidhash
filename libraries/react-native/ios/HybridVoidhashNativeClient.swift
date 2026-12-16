@@ -33,6 +33,9 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
                 grantConsentOnIdentify: configuration.grantConsentOnIdentify,
                 automaticLifecycleEvents: configuration.automaticLifecycleEvents,
                 installAttribution: configuration.installAttribution,
+                adAttributionConsent: configuration.adAttributionConsent.map(Self.consent),
+                chosenAdAttributionConsent: configuration.chosenAdAttributionConsent.map(
+                    Self.consent),
                 preloadLocations: configuration.preloadLocations,
                 flowRevisions: Dictionary(
                     configuration.flowRevisions.map { ($0.location, Int($0.revision)) },
@@ -322,6 +325,19 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
 
     func getAnalyticsConsent() throws -> NativeAnalyticsConsent {
         return Self.consent(core.getAnalyticsConsent())
+    }
+
+    func setAdAttributionConsent(consent: NativeAdAttributionConsent) throws -> Promise<Bool> {
+        let consent = Self.consent(consent)
+        return Self.promise { [core] in try await core.setAdAttributionConsent(consent) }
+    }
+
+    func getAdAttributionConsent() throws -> NativeAdAttributionConsent {
+        do {
+            return Self.consent(try core.getAdAttributionConsent())
+        } catch {
+            throw Self.bridged(error)
+        }
     }
 
     func setReadOnly(readOnly: Bool) throws {
