@@ -365,7 +365,7 @@ Modifiers chain on any view:
   `.on_event(|cx, name, payload| …)` on a `native` element.
 - Accessibility: `.label("…")`, `.role("header")`, `.hint("…")`,
   `.accessibility_value(…)`, `.accessibility_action("increment", "More",
-|cx| …)`, and on an input `.checked(on)` for a switch and `.selected(chosen)`
+  |cx| …)`, and on an input `.checked(on)` for a switch and `.selected(chosen)`
   for a segment or a chip.
 - Anything else: `.style("key", value)` sets a style key: an engine key
   (React Native names, longhand keys such as `paddingTop`) or a paywall
