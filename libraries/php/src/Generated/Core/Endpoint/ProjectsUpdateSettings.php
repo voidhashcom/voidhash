@@ -6,7 +6,7 @@ class ProjectsUpdateSettings extends \Voidhash\Generated\Core\Runtime\Client\Bas
 {
     protected $projectId;
     /**
-     * Changes the settings in the body; settings left out keep their values. Returns every setting. Paid access sharing and store sandbox changes apply to purchases and requests from then on; the ads key conversion applies to past report ranges too.
+     * Changes the settings in the body; settings left out keep their values. Returns every setting. Store sandbox changes apply to requests from then on, and paid access sharing changes to purchases from then on; turning sharing off in an environment also ends the access other users have through shares there. The ads key conversion applies to past report ranges too.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param \Voidhash\Generated\Core\Model\UpdateProjectSettingsBodyJsonEncoding $requestBody
      */
