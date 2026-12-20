@@ -768,6 +768,12 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\CreatePushNotificationConfigurationBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreatePushNotificationConfigurationBodyJsonEncodingNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\ProjectSetup::class => \Voidhash\Generated\Core\Normalizer\ProjectSetupNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SetupStep::class => \Voidhash\Generated\Core\Normalizer\SetupStepNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SetupRequest::class => \Voidhash\Generated\Core\Normalizer\SetupRequestNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\ProjectSettingsJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ProjectSettingsJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\ProjectSettingsJsonEncodingPaidAccessSharing::class => \Voidhash\Generated\Core\Normalizer\ProjectSettingsJsonEncodingPaidAccessSharingNormalizer::class,
@@ -2155,6 +2161,9 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\PushNotificationConfigurationJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\UpdatePushNotificationConfigurationBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\CreatePushNotificationConfigurationBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ProjectSetup::class => false,
+            \Voidhash\Generated\Core\Model\SetupStep::class => false,
+            \Voidhash\Generated\Core\Model\SetupRequest::class => false,
             \Voidhash\Generated\Core\Model\ProjectSettingsJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ProjectSettingsJsonEncodingPaidAccessSharing::class => false,
             \Voidhash\Generated\Core\Model\ProjectSettingsJsonEncodingStoreSandbox::class => false,

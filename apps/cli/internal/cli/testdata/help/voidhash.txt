@@ -19,6 +19,7 @@ Get started:
 
 Choose an app:
   status                   Show the app commands act on here, and what its setup still needs.
+  setup                    Check setup tasks, evidence and prerequisites for this app.
   link                     Make an app this directory's: commands run here and below act on it.
   unlink                   Remove the link 'voidhash link' made for this directory.
   switch                   Choose your default app, which commands act on outside linked

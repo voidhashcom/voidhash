@@ -51888,6 +51888,321 @@
         }
       }
     },
+    "/api/v1/projects/{projectId}/setup": {
+      "get": {
+        "tags": ["projects"],
+        "operationId": "projects.getSetup",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ProjectSetup",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectSetup"
+                },
+                "example": {
+                  "version": 1,
+                  "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                  "steps": []
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Checks each setup result for this app against its current records. Restricted results disclose no evidence."
+      }
+    },
+    "/api/v1/projects/{projectId}/setup-requests/start": {
+      "post": {
+        "tags": ["projects"],
+        "operationId": "projects.startSetupRequest",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ProjectSetup",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectSetup"
+                },
+                "example": {
+                  "version": 1,
+                  "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                  "steps": []
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_body": {
+                    "summary": "invalid_body",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_body",
+                        "message": "The request body is invalid: Missing key\n  at [\"stepId\"]"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Asks one team administrator for help with a current setup step. Only a person can request help.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetupRequest"
+              },
+              "example": {
+                "stepId": "play-connect",
+                "revision": "1",
+                "userId": "user_123"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
     "/api/v1/projects/{projectId}/push-notification-configurations": {
       "get": {
         "tags": ["push_notification_configurations"],
@@ -112826,6 +113141,133 @@
           }
         },
         "required": ["type"],
+        "additionalProperties": false
+      },
+      "ProjectSetup": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Version of the setup instructions."
+          },
+          "projectId": {
+            "type": "string",
+            "description": "App whose records were checked."
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SetupStep"
+            },
+            "description": "Visible results in task order."
+          }
+        },
+        "required": ["version", "projectId", "steps"],
+        "additionalProperties": false
+      },
+      "SetupStep": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable step identifier within the project."
+          },
+          "group": {
+            "type": "string",
+            "description": "Topic containing the quest."
+          },
+          "quest": {
+            "type": "string",
+            "description": "Stable quest identifier."
+          },
+          "title": {
+            "type": "string",
+            "description": "Quest name."
+          },
+          "name": {
+            "type": "string",
+            "description": "Result to verify."
+          },
+          "instruction": {
+            "type": "string",
+            "description": "How to obtain this result safely."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "available",
+              "complete",
+              "locked",
+              "waiting",
+              "attention",
+              "restricted",
+              "inconclusive"
+            ],
+            "description": "Current evidence or prerequisite state."
+          },
+          "isRequired": {
+            "type": "boolean",
+            "description": "Whether the app selected this platform for its introduction."
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Immediate missing requirements for new work."
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Redacted observations for this step, including prior results."
+          },
+          "revision": {
+            "type": "string",
+            "description": "Opaque reference for the observed target and its current version."
+          },
+          "confirmation": {
+            "description": "Specific judgment a person can make in Studio, if any.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "group",
+          "quest",
+          "title",
+          "name",
+          "instruction",
+          "state",
+          "isRequired",
+          "blockers",
+          "evidence",
+          "revision",
+          "confirmation"
+        ],
+        "additionalProperties": false
+      },
+      "SetupRequest": {
+        "type": "object",
+        "properties": {
+          "stepId": {
+            "type": "string",
+            "description": "Setup result that needs help."
+          },
+          "revision": {
+            "type": "string",
+            "description": "Current step revision from the app's setup."
+          },
+          "userId": {
+            "type": "string",
+            "description": "Team owner or administrator to ask."
+          }
+        },
+        "required": ["stepId", "revision", "userId"],
         "additionalProperties": false
       },
       "ProjectSettingsJsonEncoding": {

@@ -4391,6 +4391,39 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ProjectsUpdateSettings($projectId, $requestBody), $fetch);
     }
     /**
+     * Checks each setup result for this app against its current records. Restricted results disclose no evidence.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\ProjectsGetSetupBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\ProjectsGetSetupUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\ProjectsGetSetupForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\ProjectsGetSetupNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\ProjectsGetSetupInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ProjectSetup : \Psr\Http\Message\ResponseInterface)
+     */
+    public function projectsGetSetup(string $projectId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ProjectsGetSetup($projectId), $fetch);
+    }
+    /**
+     * Asks one team administrator for help with a current setup step. Only a person can request help.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param \Voidhash\Generated\Core\Model\SetupRequest $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\ProjectsStartSetupRequestBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\ProjectsStartSetupRequestUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\ProjectsStartSetupRequestForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\ProjectsStartSetupRequestNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\ProjectsStartSetupRequestInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ProjectSetup : \Psr\Http\Message\ResponseInterface)
+     */
+    public function projectsStartSetupRequest(string $projectId, \Voidhash\Generated\Core\Model\SetupRequest $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ProjectsStartSetupRequest($projectId, $requestBody), $fetch);
+    }
+    /**
      * Lists the project's push notification configurations, optionally only one `type`, without their credentials.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param array{

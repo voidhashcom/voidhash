@@ -80,7 +80,7 @@ voidhash product list --json`,
 			initcmd.New(app), integrate.New(app), auth.NewLogin(app), auth.NewLogout(app), auth.NewWhoami(app),
 		}},
 		{"project", "Choose an app", []*cobra.Command{
-			status.New(app), link.NewLink(app), link.NewUnlink(app), link.NewSwitch(app), open.New(app),
+			status.New(app), status.NewSetup(app), link.NewLink(app), link.NewUnlink(app), link.NewSwitch(app), open.New(app),
 		}},
 		{"persons", "Persons and access", []*cobra.Command{person.New(app)}},
 		{"catalog", "Catalog", []*cobra.Command{product.New(app), perk.New(app)}},

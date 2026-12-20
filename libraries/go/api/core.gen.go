@@ -25,8 +25,8 @@ const (
 
 // Defines values for AcquisitionCohortCellsMaturity.
 const (
-	Complete AcquisitionCohortCellsMaturity = "complete"
-	Maturing AcquisitionCohortCellsMaturity = "maturing"
+	AcquisitionCohortCellsMaturityComplete AcquisitionCohortCellsMaturity = "complete"
+	AcquisitionCohortCellsMaturityMaturing AcquisitionCohortCellsMaturity = "maturing"
 )
 
 // Defines values for AcquisitionCohortsReportBodyJsonEncodingEnvironment.
@@ -3680,6 +3680,17 @@ const (
 	P95     SeriesBasisStatistic = "p95"
 	P99     SeriesBasisStatistic = "p99"
 	Sum     SeriesBasisStatistic = "sum"
+)
+
+// Defines values for SetupStepState.
+const (
+	SetupStepStateAttention    SetupStepState = "attention"
+	SetupStepStateAvailable    SetupStepState = "available"
+	SetupStepStateComplete     SetupStepState = "complete"
+	SetupStepStateInconclusive SetupStepState = "inconclusive"
+	SetupStepStateLocked       SetupStepState = "locked"
+	SetupStepStateRestricted   SetupStepState = "restricted"
+	SetupStepStateWaiting      SetupStepState = "waiting"
 )
 
 // Defines values for StoreImportIdentifierOutcomeOutcome.
@@ -15391,6 +15402,18 @@ type ProjectSettingsJsonEncoding struct {
 	} `json:"storeSandbox"`
 }
 
+// ProjectSetup defines model for ProjectSetup.
+type ProjectSetup struct {
+	// ProjectId App whose records were checked.
+	ProjectId string `json:"projectId"`
+
+	// Steps Visible results in task order.
+	Steps []SetupStep `json:"steps"`
+
+	// Version Version of the setup instructions.
+	Version int `json:"version"`
+}
+
 // PublishedComponentBundleFile An image a component bundle ships, base64 encoded, with its media type.
 type PublishedComponentBundleFile struct {
 	// Base64 The image, base64 encoded.
@@ -17620,6 +17643,60 @@ type SetPaywallLocationShowingBodyJsonEncoding struct {
 	// PaywallId The paywall to show, `pw_...`; it must have a deployed build.
 	PaywallId string `json:"paywallId"`
 }
+
+// SetupRequest defines model for SetupRequest.
+type SetupRequest struct {
+	// Revision Current step revision from the app's setup.
+	Revision string `json:"revision"`
+
+	// StepId Setup result that needs help.
+	StepId string `json:"stepId"`
+
+	// UserId Team owner or administrator to ask.
+	UserId string `json:"userId"`
+}
+
+// SetupStep defines model for SetupStep.
+type SetupStep struct {
+	// Blockers Immediate missing requirements for new work.
+	Blockers []string `json:"blockers"`
+
+	// Confirmation Specific judgment a person can make in Studio, if any.
+	Confirmation *string `json:"confirmation"`
+
+	// Evidence Redacted observations for this step, including prior results.
+	Evidence []string `json:"evidence"`
+
+	// Group Topic containing the quest.
+	Group string `json:"group"`
+
+	// Id Stable step identifier within the project.
+	Id string `json:"id"`
+
+	// Instruction How to obtain this result safely.
+	Instruction string `json:"instruction"`
+
+	// IsRequired Whether the app selected this platform for its introduction.
+	IsRequired bool `json:"isRequired"`
+
+	// Name Result to verify.
+	Name string `json:"name"`
+
+	// Quest Stable quest identifier.
+	Quest string `json:"quest"`
+
+	// Revision Opaque reference for the observed target and its current version.
+	Revision string `json:"revision"`
+
+	// State Current evidence or prerequisite state.
+	State SetupStepState `json:"state"`
+
+	// Title Quest name.
+	Title string `json:"title"`
+}
+
+// SetupStepState Current evidence or prerequisite state.
+type SetupStepState string
 
 // StoreImportIdentifier A purchase to import: by one of its App Store transaction ids (`transactionId`) for an App Store import, or by its purchase token (`purchaseToken`) for a Google Play import.
 type StoreImportIdentifier struct {
@@ -22079,6 +22156,9 @@ type SandboxUpdateSettingsJSONRequestBody = UpdateSandboxSettingsBodyJsonEncodin
 
 // ProjectsUpdateSettingsJSONRequestBody defines body for ProjectsUpdateSettings for application/json ContentType.
 type ProjectsUpdateSettingsJSONRequestBody = UpdateProjectSettingsBodyJsonEncoding
+
+// ProjectsStartSetupRequestJSONRequestBody defines body for ProjectsStartSetupRequest for application/json ContentType.
+type ProjectsStartSetupRequestJSONRequestBody = SetupRequest
 
 // TrackingDomainsCreateJSONRequestBody defines body for TrackingDomainsCreate for application/json ContentType.
 type TrackingDomainsCreateJSONRequestBody = CreateTrackingDomainBodyJsonEncoding
@@ -28731,6 +28811,14 @@ type ClientInterface interface {
 	ProjectsUpdateSettingsWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	ProjectsUpdateSettings(ctx context.Context, projectId string, body ProjectsUpdateSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ProjectsGetSetup request
+	ProjectsGetSetup(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ProjectsStartSetupRequestWithBody request with any body
+	ProjectsStartSetupRequestWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	ProjectsStartSetupRequest(ctx context.Context, projectId string, body ProjectsStartSetupRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SubscriptionsList request
 	SubscriptionsList(ctx context.Context, projectId string, params *SubscriptionsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -35495,6 +35583,42 @@ func (c *Client) ProjectsUpdateSettingsWithBody(ctx context.Context, projectId s
 
 func (c *Client) ProjectsUpdateSettings(ctx context.Context, projectId string, body ProjectsUpdateSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewProjectsUpdateSettingsRequest(c.Server, projectId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ProjectsGetSetup(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewProjectsGetSetupRequest(c.Server, projectId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ProjectsStartSetupRequestWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewProjectsStartSetupRequestRequestWithBody(c.Server, projectId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ProjectsStartSetupRequest(ctx context.Context, projectId string, body ProjectsStartSetupRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewProjectsStartSetupRequestRequest(c.Server, projectId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -58795,6 +58919,87 @@ func NewProjectsUpdateSettingsRequestWithBody(server string, projectId string, c
 	return req, nil
 }
 
+// NewProjectsGetSetupRequest generates requests for ProjectsGetSetup
+func NewProjectsGetSetupRequest(server string, projectId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/setup", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewProjectsStartSetupRequestRequest calls the generic ProjectsStartSetupRequest builder with application/json body
+func NewProjectsStartSetupRequestRequest(server string, projectId string, body ProjectsStartSetupRequestJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewProjectsStartSetupRequestRequestWithBody(server, projectId, "application/json", bodyReader)
+}
+
+// NewProjectsStartSetupRequestRequestWithBody generates requests for ProjectsStartSetupRequest with any type of body
+func NewProjectsStartSetupRequestRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/setup-requests/start", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewSubscriptionsListRequest generates requests for SubscriptionsList
 func NewSubscriptionsListRequest(server string, projectId string, params *SubscriptionsListParams) (*http.Request, error) {
 	var err error
@@ -65761,6 +65966,14 @@ type ClientWithResponsesInterface interface {
 	ProjectsUpdateSettingsWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ProjectsUpdateSettingsResponse, error)
 
 	ProjectsUpdateSettingsWithResponse(ctx context.Context, projectId string, body ProjectsUpdateSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*ProjectsUpdateSettingsResponse, error)
+
+	// ProjectsGetSetupWithResponse request
+	ProjectsGetSetupWithResponse(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*ProjectsGetSetupResponse, error)
+
+	// ProjectsStartSetupRequestWithBodyWithResponse request with any body
+	ProjectsStartSetupRequestWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ProjectsStartSetupRequestResponse, error)
+
+	ProjectsStartSetupRequestWithResponse(ctx context.Context, projectId string, body ProjectsStartSetupRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*ProjectsStartSetupRequestResponse, error)
 
 	// SubscriptionsListWithResponse request
 	SubscriptionsListWithResponse(ctx context.Context, projectId string, params *SubscriptionsListParams, reqEditors ...RequestEditorFn) (*SubscriptionsListResponse, error)
@@ -77323,6 +77536,60 @@ func (r ProjectsUpdateSettingsResponse) StatusCode() int {
 	return 0
 }
 
+type ProjectsGetSetupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ProjectSetup
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r ProjectsGetSetupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ProjectsGetSetupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ProjectsStartSetupRequestResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ProjectSetup
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r ProjectsStartSetupRequestResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ProjectsStartSetupRequestResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type SubscriptionsListResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -83253,6 +83520,32 @@ func (c *ClientWithResponses) ProjectsUpdateSettingsWithResponse(ctx context.Con
 		return nil, err
 	}
 	return ParseProjectsUpdateSettingsResponse(rsp)
+}
+
+// ProjectsGetSetupWithResponse request returning *ProjectsGetSetupResponse
+func (c *ClientWithResponses) ProjectsGetSetupWithResponse(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*ProjectsGetSetupResponse, error) {
+	rsp, err := c.ProjectsGetSetup(ctx, projectId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseProjectsGetSetupResponse(rsp)
+}
+
+// ProjectsStartSetupRequestWithBodyWithResponse request with arbitrary body returning *ProjectsStartSetupRequestResponse
+func (c *ClientWithResponses) ProjectsStartSetupRequestWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ProjectsStartSetupRequestResponse, error) {
+	rsp, err := c.ProjectsStartSetupRequestWithBody(ctx, projectId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseProjectsStartSetupRequestResponse(rsp)
+}
+
+func (c *ClientWithResponses) ProjectsStartSetupRequestWithResponse(ctx context.Context, projectId string, body ProjectsStartSetupRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*ProjectsStartSetupRequestResponse, error) {
+	rsp, err := c.ProjectsStartSetupRequest(ctx, projectId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseProjectsStartSetupRequestResponse(rsp)
 }
 
 // SubscriptionsListWithResponse request returning *SubscriptionsListResponse
@@ -109752,6 +110045,128 @@ func ParseProjectsUpdateSettingsResponse(rsp *http.Response) (*ProjectsUpdateSet
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest ProjectSettingsJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseProjectsGetSetupResponse parses an HTTP response from a ProjectsGetSetupWithResponse call
+func ParseProjectsGetSetupResponse(rsp *http.Response) (*ProjectsGetSetupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ProjectsGetSetupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ProjectSetup
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseProjectsStartSetupRequestResponse parses an HTTP response from a ProjectsStartSetupRequestWithResponse call
+func ParseProjectsStartSetupRequestResponse(rsp *http.Response) (*ProjectsStartSetupRequestResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ProjectsStartSetupRequestResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ProjectSetup
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

@@ -244,6 +244,26 @@ func (r *run) awaitFirstRequest(ctx context.Context) error {
 			seen[map[string]string{"ios": "iOS", "android": "Android"}[app.Platform]] = app.LastEventAt
 		}
 		for source, at := range seen {
+			switch r.platform.ID {
+			case "react", "web", "nextjs":
+				if source != "the web" {
+					continue
+				}
+			case "android":
+				if source != "Android" {
+					continue
+				}
+			case "ios":
+				if source != "iOS" {
+					continue
+				}
+			case "expo", "react-native", "nitro-ui":
+				if source != "Android" && source != "iOS" {
+					continue
+				}
+			default:
+				continue
+			}
 			if received, err := time.Parse(time.RFC3339, at); err == nil && !received.Before(since.Add(-time.Second)) {
 				r.result.firstRequest, r.result.firstEvent = requestSeen, source
 				r.step("The app's first event arrived, from %s", source)
@@ -270,7 +290,7 @@ func (r *run) connectAgents(ctx context.Context) error {
 	if r.opts.yes || !r.app.IsInteractive() || r.resumed {
 		return nil
 	}
-	connect, err := r.app.Prompter().Confirm(ctx, "Connect your AI agents (Claude Code, Cursor, Codex, ...) to Voidhash too, so they can read and change the app as you?", true)
+	connect, err := r.app.Prompter().Confirm(ctx, "Connect your AI agents (Claude Code, Codex, ...) to Voidhash too, so they can read and change the app as you?", true)
 	if err != nil || !connect {
 		return err
 	}

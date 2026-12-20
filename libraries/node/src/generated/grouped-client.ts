@@ -3066,6 +3066,8 @@ export const groupCoreClient = <ProjectIdError>(
       Effect.flatMap(projectId, (resolvedProjectId) =>
         client.projectsGetSettings(resolvedProjectId),
       ),
+    getSetup: () =>
+      Effect.flatMap(projectId, (resolvedProjectId) => client.projectsGetSetup(resolvedProjectId)),
     list: (request: {
       params: {
         readonly organizationId: string;
@@ -3084,6 +3086,12 @@ export const groupCoreClient = <ProjectIdError>(
     setAvatar: (request: { payload: Parameters<VoidhashCoreClient["projectsSetAvatar"]>[1] }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
         client.projectsSetAvatar(resolvedProjectId, request.payload),
+      ),
+    startSetupRequest: (request: {
+      payload: Parameters<VoidhashCoreClient["projectsStartSetupRequest"]>[1];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.projectsStartSetupRequest(resolvedProjectId, request.payload),
       ),
     update: (request: { payload: Parameters<VoidhashCoreClient["projectsUpdate"]>[1] }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
