@@ -37,6 +37,9 @@ class CreatePushNotificationBodyJsonEncodingNormalizer implements DenormalizerIn
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
+        if (\array_key_exists('isTransactional', $data) && \is_int($data['isTransactional'])) {
+            $data['isTransactional'] = (bool) $data['isTransactional'];
+        }
         if (\array_key_exists('personIds', $data) && $data['personIds'] !== null) {
             $values = [];
             foreach ($data['personIds'] as $value) {
@@ -109,6 +112,18 @@ class CreatePushNotificationBodyJsonEncodingNormalizer implements DenormalizerIn
         elseif (\array_key_exists('collapseId', $data) && $data['collapseId'] === null) {
             $object->setCollapseId(null);
         }
+        if (\array_key_exists('topicId', $data) && $data['topicId'] !== null) {
+            $object->setTopicId($data['topicId']);
+        }
+        elseif (\array_key_exists('topicId', $data) && $data['topicId'] === null) {
+            $object->setTopicId(null);
+        }
+        if (\array_key_exists('isTransactional', $data) && $data['isTransactional'] !== null) {
+            $object->setIsTransactional($data['isTransactional']);
+        }
+        elseif (\array_key_exists('isTransactional', $data) && $data['isTransactional'] === null) {
+            $object->setIsTransactional(null);
+        }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
@@ -154,6 +169,12 @@ class CreatePushNotificationBodyJsonEncodingNormalizer implements DenormalizerIn
         }
         if ($data->isInitialized('collapseId')) {
             $dataArray['collapseId'] = $data->getCollapseId();
+        }
+        if ($data->isInitialized('topicId')) {
+            $dataArray['topicId'] = $data->getTopicId();
+        }
+        if ($data->isInitialized('isTransactional')) {
+            $dataArray['isTransactional'] = $data->getIsTransactional();
         }
         return $dataArray;
     }

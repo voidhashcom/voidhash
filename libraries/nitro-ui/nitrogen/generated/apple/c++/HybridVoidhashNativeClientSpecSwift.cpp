@@ -551,6 +551,26 @@ namespace margelo::nitro::voidhash {
     return std::move(__result.value());
   }
 
+  Promise<::NitroVoidhash::SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_> HybridVoidhashNativeClientSpecSwift::getTopics() {
+    auto __result = withCxxResult<Promise<::NitroVoidhash::SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_>>([&](void* __outResult) {
+      return _swiftPart.getTopics(__outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  Promise<void> HybridVoidhashNativeClientSpecSwift::setTopic(const swift::String& topicId, bool subscribed) {
+    auto __result = withCxxResult<Promise<void>>([&](void* __outResult) {
+      return _swiftPart.setTopic(topicId, subscribed, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   Promise<::NitroVoidhash::NativePushPermission> HybridVoidhashNativeClientSpecSwift::getPushPermission() {
     auto __result = withCxxResult<Promise<::NitroVoidhash::NativePushPermission>>([&](void* __outResult) {
       return _swiftPart.getPushPermission(__outResult);
@@ -844,6 +864,8 @@ namespace margelo::nitro::voidhash {
       clazz.registerHybridMethod("setAdPersonalization", &HybridVoidhashNativeClientSpecSwift::setAdPersonalization);
       clazz.registerHybridMethod("registerPushToken", &HybridVoidhashNativeClientSpecSwift::registerPushToken);
       clazz.registerHybridMethod("unregisterPushToken", &HybridVoidhashNativeClientSpecSwift::unregisterPushToken);
+      clazz.registerHybridMethod("getTopics", &HybridVoidhashNativeClientSpecSwift::getTopics);
+      clazz.registerHybridMethod("setTopic", &HybridVoidhashNativeClientSpecSwift::setTopic);
       clazz.registerHybridMethod("getPushPermission", &HybridVoidhashNativeClientSpecSwift::getPushPermission);
       clazz.registerHybridMethod("requestPushPermission", &HybridVoidhashNativeClientSpecSwift::requestPushPermission);
       clazz.registerHybridMethod("setPushEnabled", &HybridVoidhashNativeClientSpecSwift::setPushEnabled);

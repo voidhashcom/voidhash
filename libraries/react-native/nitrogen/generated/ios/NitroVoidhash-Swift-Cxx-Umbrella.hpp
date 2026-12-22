@@ -136,6 +136,8 @@ namespace margelo::nitro::voidhash { struct NativeSubscriptionInfo; }
 namespace margelo::nitro::voidhash { enum class NativeSubscriptionReplacementMode; }
 // Forward declaration of `NativeSubscriptionReplacement` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeSubscriptionReplacement; }
+// Forward declaration of `NativeTopic` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeTopic; }
 // Forward declaration of `NativeTrackingAuthorizationStatus` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeTrackingAuthorizationStatus; }
 // Forward declaration of `NativeTransactionOfferKind` to properly resolve imports.
@@ -214,6 +216,7 @@ namespace margelo::nitro::voidhash { enum class NativeWriteStatus; }
 #include "NativeSubscriptionInfo.hpp"
 #include "NativeSubscriptionReplacement.hpp"
 #include "NativeSubscriptionReplacementMode.hpp"
+#include "NativeTopic.hpp"
 #include "NativeTrackingAuthorizationStatus.hpp"
 #include "NativeTransaction.hpp"
 #include "NativeTransactionOffer.hpp"

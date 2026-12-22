@@ -269,6 +269,19 @@ regenerates while you work), and a value outside them can still arrive from Void
 fallback branch rather than treating the union as exhaustive. Without the file, keys and values
 are plain strings.
 
+## Push topics
+
+The web SDK doesn't receive push notifications, but people can choose here what your app sends to
+their phone. Topics are what a notification can be about, such as offers or reminders:
+
+```ts
+const topics = await voidhash.getTopics(); // id, name, description and isSubscribed
+await voidhash.setTopic(topics[0].id, false);
+```
+
+A choice made offline is stored in the browser and sent when Voidhash can be reached. In React,
+`useTopics()` returns the topics as `data` with a `setTopic` that changes them at once.
+
 ## Web purchases
 
 Your app and your payment provider run the checkout: your server chooses the price, creates the

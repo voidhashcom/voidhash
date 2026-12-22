@@ -40,6 +40,9 @@ class PushNotificationJsonEncodingNormalizer implements DenormalizerInterface, N
         if (\array_key_exists('isMessagePurged', $data) && \is_int($data['isMessagePurged'])) {
             $data['isMessagePurged'] = (bool) $data['isMessagePurged'];
         }
+        if (\array_key_exists('isTransactional', $data) && \is_int($data['isTransactional'])) {
+            $data['isTransactional'] = (bool) $data['isTransactional'];
+        }
         if (\array_key_exists('id', $data)) {
             $object->setId($data['id']);
         }
@@ -81,6 +84,33 @@ class PushNotificationJsonEncodingNormalizer implements DenormalizerInterface, N
         if (\array_key_exists('skippedCount', $data)) {
             $object->setSkippedCount($data['skippedCount']);
         }
+        if (\array_key_exists('heldCount', $data)) {
+            $object->setHeldCount($data['heldCount']);
+        }
+        if (\array_key_exists('heldUntil', $data) && $data['heldUntil'] !== null) {
+            $object->setHeldUntil($data['heldUntil']);
+        }
+        elseif (\array_key_exists('heldUntil', $data) && $data['heldUntil'] === null) {
+            $object->setHeldUntil(null);
+        }
+        if (\array_key_exists('cappedCount', $data)) {
+            $object->setCappedCount($data['cappedCount']);
+        }
+        if (\array_key_exists('unsubscribedCount', $data)) {
+            $object->setUnsubscribedCount($data['unsubscribedCount']);
+        }
+        if (\array_key_exists('droppedCount', $data)) {
+            $object->setDroppedCount($data['droppedCount']);
+        }
+        if (\array_key_exists('topicId', $data) && $data['topicId'] !== null) {
+            $object->setTopicId($data['topicId']);
+        }
+        elseif (\array_key_exists('topicId', $data) && $data['topicId'] === null) {
+            $object->setTopicId(null);
+        }
+        if (\array_key_exists('isTransactional', $data)) {
+            $object->setIsTransactional($data['isTransactional']);
+        }
         if (\array_key_exists('idempotencyKey', $data) && $data['idempotencyKey'] !== null) {
             $object->setIdempotencyKey($data['idempotencyKey']);
         }
@@ -120,6 +150,13 @@ class PushNotificationJsonEncodingNormalizer implements DenormalizerInterface, N
         $dataArray['succeededCount'] = $data->getSucceededCount();
         $dataArray['failedCount'] = $data->getFailedCount();
         $dataArray['skippedCount'] = $data->getSkippedCount();
+        $dataArray['heldCount'] = $data->getHeldCount();
+        $dataArray['heldUntil'] = $data->getHeldUntil();
+        $dataArray['cappedCount'] = $data->getCappedCount();
+        $dataArray['unsubscribedCount'] = $data->getUnsubscribedCount();
+        $dataArray['droppedCount'] = $data->getDroppedCount();
+        $dataArray['topicId'] = $data->getTopicId();
+        $dataArray['isTransactional'] = $data->getIsTransactional();
         $dataArray['idempotencyKey'] = $data->getIdempotencyKey();
         $dataArray['createdAt'] = $data->getCreatedAt();
         $dataArray['completedAt'] = $data->getCompletedAt();

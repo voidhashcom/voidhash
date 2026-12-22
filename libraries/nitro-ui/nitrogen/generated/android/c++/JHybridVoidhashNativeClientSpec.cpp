@@ -37,6 +37,7 @@
 #include <NitroVoidhash/private/JNativeDeepLink.hpp>
 #include <NitroVoidhash/private/JNativeLink.hpp>
 #include <NitroVoidhash/private/JNativeTrackingAuthorizationStatus.hpp>
+#include <NitroVoidhash/private/JNativeTopic.hpp>
 #include <NitroVoidhash/private/JNativePushPermission.hpp>
 #include <NitroVoidhash/private/JNativeClientConfiguration.hpp>
 #include <NitroVoidhash/private/JCallback_Promise_std__string__std__string.hpp>
@@ -120,6 +121,8 @@ namespace margelo::nitro::voidhash {
       clazz.registerHybridMethod("setAdPersonalization", &JHybridVoidhashNativeClientSpec::setAdPersonalization);
       clazz.registerHybridMethod("registerPushToken", &JHybridVoidhashNativeClientSpec::registerPushToken);
       clazz.registerHybridMethod("unregisterPushToken", &JHybridVoidhashNativeClientSpec::unregisterPushToken);
+      clazz.registerHybridMethod("getTopics", &JHybridVoidhashNativeClientSpec::getTopics);
+      clazz.registerHybridMethod("setTopic", &JHybridVoidhashNativeClientSpec::setTopic);
       clazz.registerHybridMethod("getPushPermission", &JHybridVoidhashNativeClientSpec::getPushPermission);
       clazz.registerHybridMethod("requestPushPermission", &JHybridVoidhashNativeClientSpec::requestPushPermission);
       clazz.registerHybridMethod("setPushEnabled", &JHybridVoidhashNativeClientSpec::setPushEnabled);
@@ -453,6 +456,16 @@ namespace margelo::nitro::voidhash {
   jni::local_ref<JTypedPromise<void>> JHybridVoidhashNativeClientSpec::unregisterPushToken() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>()>("unregisterPushToken");
     auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  jni::local_ref<JTypedPromise<jni::local_ref<jni::JArrayClass<JNativeTopic>>>> JHybridVoidhashNativeClientSpec::getTopics() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<jni::JArrayClass<JNativeTopic>>>>()>("getTopics");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  jni::local_ref<JTypedPromise<void>> JHybridVoidhashNativeClientSpec::setTopic(const jni::local_ref<jni::JString>& topicId, jboolean subscribed) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>(jni::alias_ref<jni::JString> /* topicId */, jboolean /* subscribed */)>("setTopic");
+    auto __result = __method(_javaPart, CxxPart::getClass(), topicId, subscribed);
     return __result;
   }
   jni::local_ref<JTypedPromise<jni::local_ref<JNativePushPermission>>> JHybridVoidhashNativeClientSpec::getPushPermission() {

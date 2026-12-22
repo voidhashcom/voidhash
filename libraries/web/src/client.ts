@@ -26,6 +26,7 @@ import {
   getGroupsEffect,
   getPersonConsentEffect,
   getSessionIdEffect,
+  getTopicsEffect,
   groupEffect,
   halfOpenCircuitsEffect,
   identifyEffect,
@@ -46,6 +47,7 @@ import {
   resetEffect,
   resetGroupsEffect,
   retryIdentityEffect,
+  retryTopicChoicesEffect,
   resolveVoidhashConfig,
   setPersonAttributesEffect,
   setAdDataSharingEffect,
@@ -53,6 +55,7 @@ import {
   setGroupsEffect,
   setPersonAttributesSyncEffect,
   setPersonConsentEffect,
+  setTopicEffect,
   settleProvisionalLeaveEffect,
   signOutEffect,
   startAnalyticsEffect,
@@ -102,6 +105,7 @@ import type {
   FeatureFlagKey,
   FeatureFlagsResult,
   FeatureFlagValue,
+  Topic,
   VoidhashClientOptions,
   VoidhashConsent,
   VoidhashCreateLinkOptions,
@@ -585,6 +589,40 @@ export class VoidhashWebClient {
     if (this.#isInert) return Promise.resolve(NO_FLAGS);
     return this.#whenReady(() =>
       this.#runEffect(refreshFeatureFlagsEffect(keys), "FAILED_TO_REFRESH_FEATURE_FLAGS"),
+    );
+  }
+
+  /**
+   * What your app's push notifications can be about, and which of it the
+   * current person gets. While Voidhash cannot be reached, it answers with the
+   * topics last read in this browser, and rejects only when there are none.
+   */
+  getTopics(): Promise<ReadonlyArray<Topic>> {
+    if (this.#isInert) return Promise.resolve([]);
+    return this.#whenReady(() => this.#runEffect(getTopicsEffect(), "FAILED_TO_GET_TOPICS"));
+  }
+
+  /**
+   * Subscribes the current person to a push topic, or unsubscribes them.
+   * Resolves once the choice is stored in the browser; it is delivered in the
+   * background, retried after an outage and on later visits. A choice Voidhash
+   * refuses, as for a topic that no longer exists, is dropped and reported as
+   * the `PUSH_TOPIC_CHOICE_REFUSED` diagnostic.
+   */
+  setTopic(topicId: string, subscribed: boolean): Promise<void> {
+    if (this.#isInert) return Promise.resolve();
+    if (!P.isString(topicId) || !Str.isNonEmpty(topicId.trim()) || !P.isBoolean(subscribed)) {
+      return Promise.reject(
+        new VoidhashInvalidArgumentError(
+          "setTopic needs a topic id and whether the person is subscribed.",
+        ),
+      );
+    }
+    // After the identity calls made before it, so it is the new person's choice.
+    return this.#inOrder(() =>
+      this.#whenReady(() =>
+        this.#runEffect(setTopicEffect(topicId, subscribed), "FAILED_TO_SET_TOPIC"),
+      ),
     );
   }
 
@@ -1465,6 +1503,7 @@ export class VoidhashWebClient {
 
     const flushQueued = () => {
       void this.#runEffect(retryIdentityEffect(), "FAILED_TO_RETRY_IDENTITY").catch(() => {});
+      void this.#runEffect(retryTopicChoicesEffect(), "FAILED_TO_RETRY_TOPICS").catch(() => {});
       void this.#runEffect(resetAnalyticsBackoffEffect(), "FAILED_TO_RESET_BACKOFF")
         .then(() => this.#flushAnalyticsInternal())
         .catch(() => {});

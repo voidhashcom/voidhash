@@ -46,6 +46,24 @@ class AcceptedPushNotificationJsonEncodingNormalizer implements DenormalizerInte
         if (\array_key_exists('deviceCount', $data)) {
             $object->setDeviceCount($data['deviceCount']);
         }
+        if (\array_key_exists('heldCount', $data)) {
+            $object->setHeldCount($data['heldCount']);
+        }
+        if (\array_key_exists('heldUntil', $data) && $data['heldUntil'] !== null) {
+            $object->setHeldUntil($data['heldUntil']);
+        }
+        elseif (\array_key_exists('heldUntil', $data) && $data['heldUntil'] === null) {
+            $object->setHeldUntil(null);
+        }
+        if (\array_key_exists('cappedCount', $data)) {
+            $object->setCappedCount($data['cappedCount']);
+        }
+        if (\array_key_exists('unsubscribedCount', $data)) {
+            $object->setUnsubscribedCount($data['unsubscribedCount']);
+        }
+        if (\array_key_exists('droppedCount', $data)) {
+            $object->setDroppedCount($data['droppedCount']);
+        }
         if (\array_key_exists('unresolvedDistinctIds', $data)) {
             $values = [];
             foreach ($data['unresolvedDistinctIds'] as $value) {
@@ -61,6 +79,11 @@ class AcceptedPushNotificationJsonEncodingNormalizer implements DenormalizerInte
         $dataArray['id'] = $data->getId();
         $dataArray['status'] = $data->getStatus();
         $dataArray['deviceCount'] = $data->getDeviceCount();
+        $dataArray['heldCount'] = $data->getHeldCount();
+        $dataArray['heldUntil'] = $data->getHeldUntil();
+        $dataArray['cappedCount'] = $data->getCappedCount();
+        $dataArray['unsubscribedCount'] = $data->getUnsubscribedCount();
+        $dataArray['droppedCount'] = $data->getDroppedCount();
         $values = [];
         foreach ($data->getUnresolvedDistinctIds() as $value) {
             $values[] = $value;

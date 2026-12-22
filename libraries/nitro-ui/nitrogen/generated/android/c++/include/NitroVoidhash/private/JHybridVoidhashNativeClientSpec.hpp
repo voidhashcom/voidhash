@@ -43,6 +43,7 @@
 #include <NitroVoidhash/private/JNativeDeepLink.hpp>
 #include <NitroVoidhash/private/JNativeLink.hpp>
 #include <NitroVoidhash/private/JNativeTrackingAuthorizationStatus.hpp>
+#include <NitroVoidhash/private/JNativeTopic.hpp>
 #include <NitroVoidhash/private/JNativePushPermission.hpp>
 #include <NitroVoidhash/private/JNativeClientConfiguration.hpp>
 #include <NitroVoidhash/private/JCallback_Promise_std__string__std__string.hpp>
@@ -165,6 +166,8 @@ namespace margelo::nitro::voidhash {
     jni::local_ref<JTypedPromise<void>> setAdPersonalization(jboolean granted);
     jni::local_ref<JTypedPromise<void>> registerPushToken(const jni::local_ref<jni::JString>& token, const jni::local_ref<jni::JString>& provider);
     jni::local_ref<JTypedPromise<void>> unregisterPushToken();
+    jni::local_ref<JTypedPromise<jni::local_ref<jni::JArrayClass<JNativeTopic>>>> getTopics();
+    jni::local_ref<JTypedPromise<void>> setTopic(const jni::local_ref<jni::JString>& topicId, jboolean subscribed);
     jni::local_ref<JTypedPromise<jni::local_ref<JNativePushPermission>>> getPushPermission();
     jni::local_ref<JTypedPromise<jni::local_ref<JNativePushPermission>>> requestPushPermission(jboolean openSettingsIfDenied, jboolean provisional);
     jni::local_ref<JTypedPromise<void>> setPushEnabled(jboolean enabled);

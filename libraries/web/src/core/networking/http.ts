@@ -13,7 +13,7 @@ import { parseJson } from "../json";
 import { REQUEST_TIMEOUT_MS } from "./network-policy";
 
 export interface HttpRequest {
-  readonly method: "GET" | "POST";
+  readonly method: "GET" | "POST" | "PUT";
   /** Absolute URL the path is appended to; a path prefix, as a proxy mounts, is kept. */
   readonly baseUrl: string;
   readonly path: string;

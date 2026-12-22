@@ -144,6 +144,8 @@ namespace margelo::nitro::voidhash { struct NativeCreateLinkOptions; }
 namespace margelo::nitro::voidhash { struct NativeLinkPreview; }
 // Forward declaration of `NativeTrackingAuthorizationStatus` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeTrackingAuthorizationStatus; }
+// Forward declaration of `NativeTopic` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeTopic; }
 // Forward declaration of `NativePushPermission` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativePushPermission; }
 // Forward declaration of `NativeAdRevenue` to properly resolve imports.
@@ -223,6 +225,7 @@ namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 #include "NativeCreateLinkOptions.hpp"
 #include "NativeLinkPreview.hpp"
 #include "NativeTrackingAuthorizationStatus.hpp"
+#include "NativeTopic.hpp"
 #include "NativePushPermission.hpp"
 #include "NativeAdRevenue.hpp"
 #include "NativeFlowPresentation.hpp"
@@ -697,6 +700,22 @@ namespace margelo::nitro::voidhash {
     }
     inline std::shared_ptr<Promise<void>> unregisterPushToken() override {
       auto __result = _swiftPart.unregisterPushToken();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<std::vector<NativeTopic>>> getTopics() override {
+      auto __result = _swiftPart.getTopics();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<void>> setTopic(const std::string& topicId, bool subscribed) override {
+      auto __result = _swiftPart.setTopic(topicId, std::forward<decltype(subscribed)>(subscribed));
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

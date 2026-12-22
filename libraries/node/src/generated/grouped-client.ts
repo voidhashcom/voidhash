@@ -3058,6 +3058,15 @@ export const groupCoreClient = <ProjectIdError>(
           limit: request.params["limit"],
         }),
       ),
+    listPushTopics: (request: {
+      params: { readonly personId: string; readonly cursor?: string; readonly limit?: number };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.personsListPushTopics(resolvedProjectId, request.params["personId"], {
+          cursor: request.params["cursor"],
+          limit: request.params["limit"],
+        }),
+      ),
     listSubscriptions: (request: {
       params: { readonly personId: string; readonly cursor?: string; readonly limit?: number };
     }) =>
@@ -3073,6 +3082,18 @@ export const groupCoreClient = <ProjectIdError>(
           resolvedProjectId,
           request.params["personId"],
           request.params["grantId"],
+        ),
+      ),
+    setPushTopic: (request: {
+      params: { readonly personId: string; readonly topicId: string };
+      payload: Parameters<VoidhashCoreClient["personsSetPushTopic"]>[3];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.personsSetPushTopic(
+          resolvedProjectId,
+          request.params["personId"],
+          request.params["topicId"],
+          request.payload,
         ),
       ),
     update: (request: {
@@ -3297,7 +3318,16 @@ export const groupCoreClient = <ProjectIdError>(
         readonly pushNotificationId: string;
         readonly cursor?: string;
         readonly limit?: number;
-        readonly status?: "pending" | "in_progress" | "succeeded" | "failed" | "exhausted";
+        readonly status?:
+          | "pending"
+          | "in_progress"
+          | "succeeded"
+          | "failed"
+          | "exhausted"
+          | "held"
+          | "capped"
+          | "unsubscribed"
+          | "dropped";
       };
     }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
@@ -3309,6 +3339,56 @@ export const groupCoreClient = <ProjectIdError>(
             limit: request.params["limit"],
             status: request.params["status"],
           },
+        ),
+      ),
+  },
+  pushNotificationSettings: {
+    get: () =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.pushNotificationSettingsGet(resolvedProjectId),
+      ),
+    update: (request: {
+      payload: Parameters<VoidhashCoreClient["pushNotificationSettingsUpdate"]>[1];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.pushNotificationSettingsUpdate(resolvedProjectId, request.payload),
+      ),
+  },
+  pushNotificationTopics: {
+    archive: (request: { params: { readonly topicId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.pushNotificationTopicsArchive(resolvedProjectId, request.params["topicId"]),
+      ),
+    create: (request: {
+      payload: Parameters<VoidhashCoreClient["pushNotificationTopicsCreate"]>[1];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.pushNotificationTopicsCreate(resolvedProjectId, request.payload),
+      ),
+    get: (request: { params: { readonly topicId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.pushNotificationTopicsGet(resolvedProjectId, request.params["topicId"]),
+      ),
+    list: (request?: { params?: { readonly cursor?: string; readonly limit?: number } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.pushNotificationTopicsList(resolvedProjectId, {
+          cursor: request?.params?.["cursor"],
+          limit: request?.params?.["limit"],
+        }),
+      ),
+    unarchive: (request: { params: { readonly topicId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.pushNotificationTopicsUnarchive(resolvedProjectId, request.params["topicId"]),
+      ),
+    update: (request: {
+      params: { readonly topicId: string };
+      payload: Parameters<VoidhashCoreClient["pushNotificationTopicsUpdate"]>[2];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.pushNotificationTopicsUpdate(
+          resolvedProjectId,
+          request.params["topicId"],
+          request.payload,
         ),
       ),
   },

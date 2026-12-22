@@ -980,6 +980,13 @@ abstract class SdkBackedNativeClient internal constructor(
 
     override fun unregisterPushToken(): Promise<Unit> = call(ordered = true) { it.unregisterPushToken() }
 
+    override fun getTopics(): Promise<Array<NativeTopic>> = call { client ->
+        client.getTopics().map { NativeTopic(it.id, it.name, it.description, it.isSubscribed) }.toTypedArray()
+    }
+
+    override fun setTopic(topicId: String, subscribed: Boolean): Promise<Unit> =
+        call(ordered = true) { it.setTopic(topicId, subscribed) }
+
     // ---- Push handling ----
 
     /** The notifications JavaScript was asked about and has not answered, by the id it answers with. */

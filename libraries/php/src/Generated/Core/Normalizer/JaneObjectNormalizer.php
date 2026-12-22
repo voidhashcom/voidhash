@@ -610,6 +610,14 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\AvatarImageBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\AvatarImageBodyJsonEncodingNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\ApiPushTopicNotFoundErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiPushTopicNotFoundErrorJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkPushTopicJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkPushTopicJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkSetPushTopicBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkSetPushTopicBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkPushTopicsResponseJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkPushTopicsResponseJsonEncodingNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\ApiPushDeviceNotFoundErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiPushDeviceNotFoundErrorJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\ApiPushDeviceServiceErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiPushDeviceServiceErrorJsonEncodingNormalizer::class,
@@ -784,6 +792,20 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\SchemaLocationJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SchemaLocationJsonEncodingNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\PushNotificationTopicJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\PushNotificationTopicJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\UpdatePushNotificationTopicBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\UpdatePushNotificationTopicBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\CreatePushNotificationTopicBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreatePushNotificationTopicBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\PushNotificationSettingsJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\PushNotificationSettingsJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\PushNotificationQuietHours::class => \Voidhash\Generated\Core\Normalizer\PushNotificationQuietHoursNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\PushNotificationLimit::class => \Voidhash\Generated\Core\Normalizer\PushNotificationLimitNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\UpdatePushNotificationSettingsBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\UpdatePushNotificationSettingsBodyJsonEncodingNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\PushNotificationConfigurationJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\PushNotificationConfigurationJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\UpdatePushNotificationConfigurationBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\UpdatePushNotificationConfigurationBodyJsonEncodingNormalizer::class,
@@ -849,6 +871,10 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         \Voidhash\Generated\Core\Model\PersonErasureJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\PersonErasureJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\CreatePersonErasureBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreatePersonErasureBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\PersonPushTopicJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\PersonPushTopicJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SetPersonPushTopicBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SetPersonPushTopicBodyJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\PersonGrantJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\PersonGrantJsonEncodingNormalizer::class,
         
@@ -1700,6 +1726,8 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPersonsPersonIdGrantsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdPersonsPersonIdGrantsGetResponse200Normalizer::class,
         
+        \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPersonsPersonIdPushTopicsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdPersonsPersonIdPushTopicsGetResponse200Normalizer::class,
+        
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPersonImportsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdPersonImportsGetResponse200Normalizer::class,
         
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPersonImportsImportIdRowsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdPersonImportsImportIdRowsGetResponse200Normalizer::class,
@@ -1713,6 +1741,8 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         \Voidhash\Generated\Core\Model\ApiV1OrganizationsOrganizationIdProjectsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1OrganizationsOrganizationIdProjectsGetResponse200Normalizer::class,
         
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPushNotificationConfigurationsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdPushNotificationConfigurationsGetResponse200Normalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPushNotificationTopicsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdPushNotificationTopicsGetResponse200Normalizer::class,
         
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdWebhooksGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdWebhooksGetResponse200Normalizer::class,
         
@@ -2132,6 +2162,10 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\CreateWebhookBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\MeJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\AvatarImageBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ApiPushTopicNotFoundErrorJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SdkPushTopicJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SdkSetPushTopicBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SdkPushTopicsResponseJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ApiPushDeviceNotFoundErrorJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ApiPushDeviceServiceErrorJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ApiActionForbiddenErrorJsonEncoding::class => false,
@@ -2219,6 +2253,13 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\SchemaNativeEventJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\SchemaNativePayloadFieldJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\SchemaLocationJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\PushNotificationTopicJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\UpdatePushNotificationTopicBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\CreatePushNotificationTopicBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\PushNotificationSettingsJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\PushNotificationQuietHours::class => false,
+            \Voidhash\Generated\Core\Model\PushNotificationLimit::class => false,
+            \Voidhash\Generated\Core\Model\UpdatePushNotificationSettingsBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\PushNotificationConfigurationJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\UpdatePushNotificationConfigurationBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\CreatePushNotificationConfigurationBodyJsonEncoding::class => false,
@@ -2252,6 +2293,8 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\CreatePersonImportBody::class => false,
             \Voidhash\Generated\Core\Model\PersonErasureJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\CreatePersonErasureBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\PersonPushTopicJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SetPersonPushTopicBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\PersonGrantJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\PersonGrantJsonEncodingGrantedBy::class => false,
             \Voidhash\Generated\Core\Model\PersonGrantActor::class => false,
@@ -2677,6 +2720,7 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPersonsPersonIdPurchasesGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPersonsPersonIdSubscriptionsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPersonsPersonIdGrantsGetResponse200::class => false,
+            \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPersonsPersonIdPushTopicsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPersonImportsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPersonImportsImportIdRowsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdProductsGetResponse200::class => false,
@@ -2684,6 +2728,7 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdProductsProductIdCreditsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1OrganizationsOrganizationIdProjectsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPushNotificationConfigurationsGetResponse200::class => false,
+            \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPushNotificationTopicsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdWebhooksGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdWebhooksWebhookIdDeliveriesGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAutomationsGetResponse200::class => false,

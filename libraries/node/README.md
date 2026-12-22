@@ -63,7 +63,8 @@ Namespaces follow the API's groups: `adAccounts`, `ads`, `analytics`,
 `ingestPolicy`, `me`, `notices`, `organizationMembers`, `organizations`,
 `paymentProviderHistoryImports`, `paymentProviderProducts`, `paymentProviders`,
 `paymentSources`, `paywallLocations`, `paywalls`, `perks`, `persons`, `products`,
-`projects`, `pushNotificationConfigurations`, `pushNotifications`, `sandbox`,
+`projects`, `pushNotificationConfigurations`, `pushNotifications`,
+`pushNotificationSettings`, `pushNotificationTopics`, `sandbox`,
 `schema`, `session`, `trackingDomains`, `webhooks`. Methods are named after the
 API's operations, such as `products.list`, `products.get` and `webhooks.rotate`.
 On top of them: `entitlements`, a convenience layer over `persons` and `perks`,

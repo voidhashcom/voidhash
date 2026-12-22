@@ -71,6 +71,7 @@ import type {
   PersonAttributes,
   ResolvedPaywall,
 } from "./core/facade-types";
+import type { Topic } from "./core/push-topics";
 import {
   type FlowCapability,
   flowError,
@@ -2078,6 +2079,43 @@ export class VoidhashClient {
       const started = this.started();
       if (started.isErr()) return Result.err(started.error);
       return started.value.unregisterPushToken();
+    });
+  }
+
+  /**
+   * What your app's push notifications can be about, and which of it the
+   * current person gets. While Voidhash cannot be reached it answers with the
+   * topics last read on this device, and fails only when there are none.
+   * Answers no topics while disabled.
+   */
+  async getTopics(): Promise<Result<ReadonlyArray<Topic>, VoidhashError>> {
+    if (!this.setup.enabled) return Result.ok([]);
+    const replacement = this.replacement();
+    if (Option.isSome(replacement)) return replacement.value.getTopics();
+    const started = this.started();
+    if (started.isErr()) return Result.err(started.error);
+    return started.value.getTopics();
+  }
+
+  /**
+   * Subscribes the current person to a push topic, or unsubscribes them. The
+   * choice is stored on the device and delivered in the background, also after
+   * an outage or a restart. One Voidhash refuses, as for a topic that no longer
+   * exists, is dropped and reported as the `PUSH_TOPIC_CHOICE_REFUSED`
+   * diagnostic.
+   */
+  async setTopic(topicId: string, subscribed: boolean): Promise<Result<void, VoidhashError>> {
+    if (!this.setup.enabled) return Result.ok(undefined);
+    const replacement = this.replacement();
+    if (Option.isSome(replacement)) return replacement.value.setTopic(topicId, subscribed);
+    if (!P.isString(topicId) || !topicId.trim() || !P.isBoolean(subscribed))
+      return Result.err(
+        new InvalidArgumentError("Expected a push topic's id and whether the person is subscribed"),
+      );
+    return this.enqueueInIdentityOrder(async () => {
+      const started = this.started();
+      if (started.isErr()) return Result.err(started.error);
+      return started.value.setTopic(topicId, subscribed);
     });
   }
 

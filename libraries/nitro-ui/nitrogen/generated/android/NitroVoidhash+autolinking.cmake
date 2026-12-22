@@ -81,6 +81,7 @@ target_sources(NitroVoidhash PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JNativeSubscriptionInfo.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JNativeSubscriptionReplacement.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JNativeSubscriptionReplacementMode.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JNativeTopic.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JNativeTrackingAuthorizationStatus.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JNativeTransaction.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JNativeTransactionOffer.cpp"

@@ -1359,6 +1359,28 @@ The SDK keeps it with the current user across identity changes. Call
 `await client.unregisterPushToken()` when the person opts out. These calls are independent
 of analytics and attribution consent.
 
+### Let people choose push topics
+
+Topics are what your app's push notifications can be about, such as offers or reminders. The
+`useTopics()` hook reads them for a notification settings screen and changes a choice:
+
+```tsx
+const { data: topics, setTopic } = voidhash.useTopics();
+
+return topics?.map((topic) => (
+  <Switch
+    key={topic.id}
+    accessibilityLabel={topic.name}
+    value={topic.isSubscribed}
+    onValueChange={(subscribed) => setTopic(topic.id, subscribed)}
+  />
+));
+```
+
+The choice belongs to the current user and is stored on the device first: one made offline shows at
+once and is sent when Voidhash can be reached, also after a restart. Outside React, use
+`client.getTopics()` and `client.setTopic(topicId, subscribed)`.
+
 ### Ask for tracking permission
 
 On iOS, set `NSUserTrackingUsageDescription` in Info.plist. Read the status without

@@ -445,6 +445,14 @@ export interface NativeFeatureFlagsResult {
   readonly isStale: boolean;
 }
 
+/** What some of the app's push notifications are about, as the current person has it. */
+export interface NativeTopic {
+  readonly id: string;
+  readonly name: string;
+  readonly description?: string;
+  readonly isSubscribed: boolean;
+}
+
 /** The store a product or transaction belongs to; `development` for development-mode purchases. */
 export type NativeStore = "appStore" | "googlePlay" | "development" | "unknown";
 
@@ -1248,6 +1256,13 @@ export interface VoidhashNativeClient extends HybridObject<{
   setAdPersonalization(granted: boolean): Promise<void>;
   registerPushToken(token: string, provider: string): Promise<void>;
   unregisterPushToken(): Promise<void>;
+  /** The push topics; the ones last read while Voidhash cannot be reached, rejecting without any. */
+  getTopics(): Promise<NativeTopic[]>;
+  /**
+   * Stores the current person's choice about a topic and delivers it in the background. A choice
+   * Voidhash refuses is dropped and reported as the `PUSH_TOPIC_CHOICE_REFUSED` diagnostic.
+   */
+  setTopic(topicId: string, subscribed: boolean): Promise<void>;
   getPushPermission(): Promise<NativePushPermission>;
   /** Asks the end user; `provisional` asks iOS for quiet delivery without a prompt. */
   requestPushPermission(

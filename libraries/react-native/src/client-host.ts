@@ -21,6 +21,7 @@ import { productsHookFactory } from "./react/hooks/use-products";
 import { purchaseHookFactory } from "./react/hooks/use-purchase";
 import { restorePurchasesHookFactory } from "./react/hooks/use-restore-purchases";
 import { subscriptionsHookFactory } from "./react/hooks/use-subscriptions";
+import { topicsHookFactory } from "./react/hooks/use-topics";
 
 let nativeEngineWarningShown = false;
 
@@ -281,6 +282,7 @@ export function createVoidhashClientOnHost(
     useSubscriptions: subscriptionsHookFactory(
       currentPersonHookFactory(client, context, "useSubscriptions"),
     ),
+    useTopics: topicsHookFactory(client, context),
     useVoidhash,
   };
 }

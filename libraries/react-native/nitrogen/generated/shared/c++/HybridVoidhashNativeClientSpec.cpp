@@ -69,6 +69,8 @@ namespace margelo::nitro::voidhash {
       prototype.registerHybridMethod("setAdPersonalization", &HybridVoidhashNativeClientSpec::setAdPersonalization);
       prototype.registerHybridMethod("registerPushToken", &HybridVoidhashNativeClientSpec::registerPushToken);
       prototype.registerHybridMethod("unregisterPushToken", &HybridVoidhashNativeClientSpec::unregisterPushToken);
+      prototype.registerHybridMethod("getTopics", &HybridVoidhashNativeClientSpec::getTopics);
+      prototype.registerHybridMethod("setTopic", &HybridVoidhashNativeClientSpec::setTopic);
       prototype.registerHybridMethod("getPushPermission", &HybridVoidhashNativeClientSpec::getPushPermission);
       prototype.registerHybridMethod("requestPushPermission", &HybridVoidhashNativeClientSpec::requestPushPermission);
       prototype.registerHybridMethod("setPushEnabled", &HybridVoidhashNativeClientSpec::setPushEnabled);

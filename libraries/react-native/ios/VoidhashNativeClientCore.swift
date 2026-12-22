@@ -1275,6 +1275,17 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
         try await call { await $0.unregisterPushToken() }
     }
 
+    func getTopics() async throws -> [Topic] {
+        try await call { try await $0.getTopics() }
+    }
+
+    func setTopic(_ topicId: String, subscribed: Bool) async throws {
+        guard !topicId.isEmpty else {
+            throw NativeClientError.invalidArgument("Expected a push topic's id")
+        }
+        try await call { await $0.setTopic(topicId, subscribed: subscribed) }
+    }
+
     // MARK: - Push notifications
 
     func getPushPermission() async throws -> PushPermission {

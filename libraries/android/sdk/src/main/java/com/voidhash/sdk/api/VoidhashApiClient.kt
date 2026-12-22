@@ -21,6 +21,8 @@ import com.voidhash.sdk.network.parseApiErrorTag
 import com.voidhash.sdk.network.parseRetryAfterMs
 import com.voidhash.sdk.flows.FlowEngineCapabilities
 import com.voidhash.sdk.linkOf
+import com.voidhash.sdk.push.Topic
+import com.voidhash.sdk.push.decodeTopics
 import com.voidhash.sdk.storage.sanitizeJsonObject
 import com.voidhash.sdk.transactions.AD_AGREEMENTS
 import kotlinx.coroutines.CoroutineDispatcher
@@ -37,6 +39,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
+import java.net.URLEncoder
 import java.util.Collections
 
 private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
@@ -153,6 +156,17 @@ class VoidhashApiClient(
         requestJson("POST", "/api/v1/sdk/push-devices/unregister", id, JSONObject().put("pushDeviceTokenId", device),
             circuit = "push:$host", notFound = "Api/PushDeviceNotFoundError" to Unit, emptyBodyIsNull = true,
             isTokenOptional = true) { Unit }
+    }
+
+    internal suspend fun listPushTopics(id: String): List<Topic> =
+        requestJson("GET", "/api/v1/sdk/push-topics", id, null, circuit = "push:$host") {
+            decodeTopics(it) ?: throw malformed(200, "Missing push topics")
+        }
+
+    internal suspend fun setPushTopic(id: String, topicId: String, isSubscribed: Boolean, chosenAt: String) {
+        val path = "/api/v1/sdk/push-topics/" + URLEncoder.encode(topicId, "UTF-8").replace("+", "%20")
+        val payload = JSONObject().put("isSubscribed", isSubscribed).put("chosenAt", chosenAt)
+        requestJson("PUT", path, id, payload, circuit = "push:$host") { Unit }
     }
 
     /** A preview uses a fresh anonymous id, never the app's signed-in person. */

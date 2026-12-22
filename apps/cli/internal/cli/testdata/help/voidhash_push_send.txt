@@ -1,5 +1,6 @@
 Send a push notification to every device the people named registered. Shows who it reaches and asks
-first; --yes skips that, --dry-run only shows.
+first; --yes skips that, --dry-run only shows. The app's limits, quiet hours and topics apply to
+each person, unless it is --transactional.
 
 Usage:
   voidhash push send [flags]
@@ -16,6 +17,10 @@ Flags:
       --title <title>     The notification's title
       --to <person>       A person to notify: their distinct id, email or id; repeat for each (can
                           be repeated)
+      --topic <topic>     What it is about: a topic's name or id; only people subscribed to it get
+                          it
+      --transactional     About something they did or must know, such as a receipt: it passes the
+                          app's limits, quiet hours and topics
   -y, --yes               Make the change without asking for confirmation
 
 Global flags:

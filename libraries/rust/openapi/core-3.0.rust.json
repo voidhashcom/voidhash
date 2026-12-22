@@ -30552,6 +30552,11 @@
                   "id": "push_send_r2t6y0u4i8o1p5a9s3d7f1g5",
                   "status": "pending",
                   "deviceCount": 2,
+                  "heldCount": 0,
+                  "heldUntil": null,
+                  "cappedCount": 0,
+                  "unsubscribedCount": 0,
+                  "droppedCount": 0,
                   "unresolvedDistinctIds": []
                 }
               }
@@ -30632,6 +30637,17 @@
                   "$ref": "#/components/schemas/ApiError"
                 },
                 "examples": {
+                  "push_topic_not_found": {
+                    "summary": "push_topic_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "push_topic_not_found",
+                        "message": "This app has no push topic push_topic_b5n9d3h7k1m5p9s3v7x1z5c9.",
+                        "param": "topicId"
+                      }
+                    }
+                  },
                   "project_not_found": {
                     "summary": "project_not_found",
                     "value": {
@@ -30692,7 +30708,7 @@
             }
           }
         },
-        "description": "Sends a push notification to the devices of the persons named by `personIds` and `distinctIds`, and answers 202 while the deliveries continue in the background; follow them with `GET .../push-notifications/{pushNotificationId}/deliveries`. Distinct ids that name no person are reported in `unresolvedDistinctIds`, not refused. Fails with `invalid_request` (`recipients_required`) without at least one person. Devices of a push service the project has not enabled are skipped. Fails with `conflict` (`push_notifications_not_configured`) when the project has no enabled push service. Repeating a send with the same `Idempotency-Key` header returns the first one instead of sending again. Fails with `permission_denied` (`push_notifications_not_enabled`) when push notifications are not enabled for the organization.",
+        "description": "Sends a push notification to the devices of the persons named by `personIds` and `distinctIds`, and answers 202 while the deliveries continue in the background; follow them with `GET .../push-notifications/{pushNotificationId}/deliveries`. Distinct ids that name no person are reported in `unresolvedDistinctIds`, not refused. Fails with `invalid_request` (`recipients_required`) without at least one person. Devices of a push service the project has not enabled are skipped. The project's topics, limits and quiet hours apply to each person first, unless `isTransactional` is `true`: the answer's `heldCount`, `cappedCount`, `unsubscribedCount` and `droppedCount` say from how many devices they keep it, and `status` is `held` or `not_sent` when nothing goes out now. Fails with `not_found` (`push_topic_not_found`) for a `topicId` the project does not have or has archived. Fails with `conflict` (`push_notifications_not_configured`) when the project has no enabled push service. Repeating a send with the same `Idempotency-Key` header returns the first one instead of sending again. Fails with `permission_denied` (`push_notifications_not_enabled`) when push notifications are not enabled for the organization.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -30803,6 +30819,13 @@
                       "succeededCount": 2,
                       "failedCount": 0,
                       "skippedCount": 0,
+                      "heldCount": 0,
+                      "heldUntil": null,
+                      "cappedCount": 0,
+                      "unsubscribedCount": 0,
+                      "droppedCount": 0,
+                      "topicId": null,
+                      "isTransactional": false,
                       "idempotencyKey": "trial-ending-2026-03-14-user_8231",
                       "createdAt": "2026-03-14T18:00:00.000Z",
                       "completedAt": "2026-03-14T18:00:03.000Z"
@@ -30929,7 +30952,7 @@
             }
           }
         },
-        "description": "Lists the project's push notifications, newest first, with how many deliveries succeeded, failed or were skipped. Fails with `invalid_request` (`invalid_cursor`) for a cursor this list did not return."
+        "description": "Lists the project's push notifications, newest first, with how many deliveries succeeded, failed, were skipped, are held or did not go out. Fails with `invalid_request` (`invalid_cursor`) for a cursor this list did not return."
       }
     },
     "/api/v1/projects/{projectId}/push-notifications/{pushNotificationId}/deliveries": {
@@ -31034,6 +31057,8 @@
                       "maxAttempts": 5,
                       "nextAttemptAt": null,
                       "completedAt": "2026-03-14T18:00:02.000Z",
+                      "heldUntil": null,
+                      "dropReason": null,
                       "lastError": null,
                       "providerMessageId": "8F2E6B1C-4D7A-4E09-9C35-1A2B3C4D5E6F",
                       "createdAt": "2026-03-14T18:00:00.000Z"
@@ -31047,6 +31072,8 @@
                       "maxAttempts": 5,
                       "nextAttemptAt": null,
                       "completedAt": "2026-03-14T18:00:03.000Z",
+                      "heldUntil": null,
+                      "dropReason": null,
                       "lastError": null,
                       "providerMessageId": "projects/acme-fitness/messages/0:1710439203%31bd1c9631bd1c96",
                       "createdAt": "2026-03-14T18:00:00.000Z"
@@ -48711,6 +48738,448 @@
         "description": "Revokes a grant, so the access it gave ends now. Purchases and subscriptions of the same perk keep giving it. Revoking a revoked grant answers it unchanged. A secret key revokes only its own environment's grants. Fails with `not_found` (`grant_not_found`) when the person has no such grant, and `not_found` (`person_not_found`) for an unknown or erased person."
       }
     },
+    "/api/v1/projects/{projectId}/persons/{personId}/push-topics": {
+      "get": {
+        "tags": ["persons"],
+        "operationId": "persons.listPushTopics",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "personId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The person's id, `person_...`. The id of a person merged into another names the person they were merged into."
+            },
+            "required": true,
+            "description": "The person's id, `person_...`. The id of a person merged into another names the person they were merged into.",
+            "example": "person_h7d2k9m4x1c6v8b3n5q0w2e7"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page."
+            },
+            "required": false,
+            "description": "Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "How many items to return, from 1 to 100. Defaults to 50."
+            },
+            "required": false,
+            "description": "How many items to return, from 1 to 100. Defaults to 50."
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PersonPushTopicJsonEncoding"
+                      },
+                      "description": "The items on this page, in list order."
+                    },
+                    "pageInfo": {
+                      "$ref": "#/components/schemas/PageInfo"
+                    }
+                  },
+                  "required": ["data", "pageInfo"],
+                  "additionalProperties": false,
+                  "description": "One page of the list."
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9",
+                      "name": "Tips and offers",
+                      "description": "Workout tips, and offers now and then.",
+                      "isSubscribed": false,
+                      "source": "sdk",
+                      "chosenAt": "2026-03-02T07:41:10.000Z"
+                    }
+                  ],
+                  "pageInfo": {
+                    "endCursor": null,
+                    "hasNextPage": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_query": {
+                    "summary": "invalid_query",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_query",
+                        "message": "The request query is invalid: Expected a finite number\n  at [\"limit\"]"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "person_not_found": {
+                    "summary": "person_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "person_not_found",
+                        "message": "This app has no person person_h7d2k9m4x1c6v8b3n5q0w2e7.",
+                        "param": "personId"
+                      }
+                    }
+                  },
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Lists the project's push topics that aren't archived, with whether the person gets each and where and when they chose. Fails with `not_found` (`person_not_found`) for an unknown or erased person."
+      }
+    },
+    "/api/v1/projects/{projectId}/persons/{personId}/push-topics/{topicId}": {
+      "put": {
+        "tags": ["persons"],
+        "operationId": "persons.setPushTopic",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "personId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The person's id, `person_...`. The id of a person merged into another names the person they were merged into."
+            },
+            "required": true,
+            "description": "The person's id, `person_...`. The id of a person merged into another names the person they were merged into.",
+            "example": "person_h7d2k9m4x1c6v8b3n5q0w2e7"
+          },
+          {
+            "name": "topicId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The topic's id, `push_topic_...`."
+            },
+            "required": true,
+            "description": "The topic's id, `push_topic_...`.",
+            "example": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PersonPushTopic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonPushTopicJsonEncoding"
+                },
+                "example": {
+                  "id": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9",
+                  "name": "Tips and offers",
+                  "description": "Workout tips, and offers now and then.",
+                  "isSubscribed": false,
+                  "source": "api",
+                  "chosenAt": "2026-03-14T18:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_body": {
+                    "summary": "invalid_body",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_body",
+                        "message": "The request body is invalid: Missing key\n  at [\"isSubscribed\"]"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "person_not_found": {
+                    "summary": "person_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "person_not_found",
+                        "message": "This app has no person person_h7d2k9m4x1c6v8b3n5q0w2e7.",
+                        "param": "personId"
+                      }
+                    }
+                  },
+                  "push_topic_not_found": {
+                    "summary": "push_topic_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "push_topic_not_found",
+                        "message": "This app has no push topic push_topic_b5n9d3h7k1m5p9s3v7x1z5c9.",
+                        "param": "topicId"
+                      }
+                    }
+                  },
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Subscribes the person to a push topic or unsubscribes them, as when they ask your support to. It replaces the choice they made in your app. Fails with `not_found` (`person_not_found`) for an unknown or erased person, and `not_found` (`push_topic_not_found`) when the project has no such topic or it is archived.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPersonPushTopicBodyJsonEncoding"
+              },
+              "example": {
+                "isSubscribed": false
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
     "/api/v1/projects/{projectId}/erasures": {
       "post": {
         "tags": ["persons"],
@@ -55710,6 +56179,1501 @@
         "description": "Deletes a push notification configuration; push notifications already sent keep their history. Fails with `not_found` (`push_notification_configuration_not_found`)."
       }
     },
+    "/api/v1/projects/{projectId}/push-notification-settings": {
+      "get": {
+        "tags": ["push_notification_settings"],
+        "operationId": "push_notification_settings.get",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PushNotificationSettings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushNotificationSettingsJsonEncoding"
+                },
+                "example": {
+                  "limits": [
+                    {
+                      "maxCount": 3,
+                      "periodHours": 168,
+                      "topicId": null
+                    },
+                    {
+                      "maxCount": 1,
+                      "periodHours": 24,
+                      "topicId": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9"
+                    }
+                  ],
+                  "quietHours": {
+                    "start": "22:00",
+                    "end": "08:00"
+                  },
+                  "timezone": "Europe/Prague",
+                  "unknownTimezone": "project_timezone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Reads the project's limits on push notifications and its quiet hours. A project that never set them has none."
+      },
+      "patch": {
+        "tags": ["push_notification_settings"],
+        "operationId": "push_notification_settings.update",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PushNotificationSettings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushNotificationSettingsJsonEncoding"
+                },
+                "example": {
+                  "limits": [
+                    {
+                      "maxCount": 3,
+                      "periodHours": 168,
+                      "topicId": null
+                    },
+                    {
+                      "maxCount": 1,
+                      "periodHours": 24,
+                      "topicId": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9"
+                    }
+                  ],
+                  "quietHours": {
+                    "start": "22:00",
+                    "end": "08:00"
+                  },
+                  "timezone": "Europe/Prague",
+                  "unknownTimezone": "project_timezone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_push_notification_settings": {
+                    "summary": "invalid_push_notification_settings",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_push_notification_settings",
+                        "message": "Quiet hours start and end at 24-hour times like 22:00.",
+                        "param": "quietHours"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Changes the project's limits on push notifications or its quiet hours. They apply to every push sent from now on, by the API and by automations, except transactional ones; limits also count the pushes people got before. Pushes already held keep the time they were given, and are checked against the new settings when it comes. Fails with `invalid_request` (`invalid_push_notification_settings`) for quiet hours that are not two different 24-hour times at most 20 hours apart, an unknown time zone, or a limit on a topic the project does not have.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePushNotificationSettingsBodyJsonEncoding"
+              },
+              "example": {
+                "limits": [
+                  {
+                    "maxCount": 3,
+                    "periodHours": 168,
+                    "topicId": null
+                  },
+                  {
+                    "maxCount": 1,
+                    "periodHours": 24,
+                    "topicId": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9"
+                  }
+                ],
+                "quietHours": {
+                  "start": "22:00",
+                  "end": "08:00"
+                },
+                "timezone": "Europe/Prague"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/push-notification-topics": {
+      "get": {
+        "tags": ["push_notification_topics"],
+        "operationId": "push_notification_topics.list",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page."
+            },
+            "required": false,
+            "description": "Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "How many items to return, from 1 to 100. Defaults to 50."
+            },
+            "required": false,
+            "description": "How many items to return, from 1 to 100. Defaults to 50."
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PushNotificationTopicJsonEncoding"
+                      },
+                      "description": "The items on this page, in list order."
+                    },
+                    "pageInfo": {
+                      "$ref": "#/components/schemas/PageInfo"
+                    }
+                  },
+                  "required": ["data", "pageInfo"],
+                  "additionalProperties": false,
+                  "description": "One page of the list."
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9",
+                      "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                      "name": "Tips and offers",
+                      "description": "Workout tips, and offers now and then.",
+                      "isSubscribedByDefault": true,
+                      "isArchived": false,
+                      "createdAt": "2026-02-05T09:00:00.000Z",
+                      "updatedAt": "2026-02-05T09:00:00.000Z"
+                    }
+                  ],
+                  "pageInfo": {
+                    "endCursor": null,
+                    "hasNextPage": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_cursor": {
+                    "summary": "invalid_cursor",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_cursor",
+                        "message": "This cursor does not continue the list. Start again without a cursor.",
+                        "param": "cursor"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Lists the project's push topics, archived ones included, in the order they were created. A project has at most 100 topics that aren't archived. Fails with `invalid_request` (`invalid_cursor`) for a cursor this list did not return."
+      },
+      "post": {
+        "tags": ["push_notification_topics"],
+        "operationId": "push_notification_topics.create",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "PushNotificationTopic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushNotificationTopicJsonEncoding"
+                },
+                "example": {
+                  "id": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9",
+                  "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                  "name": "Tips and offers",
+                  "description": "Workout tips, and offers now and then.",
+                  "isSubscribedByDefault": true,
+                  "isArchived": false,
+                  "createdAt": "2026-02-05T09:00:00.000Z",
+                  "updatedAt": "2026-02-05T09:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_push_topic": {
+                    "summary": "invalid_push_topic",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_push_topic",
+                        "message": "A topic needs a name.",
+                        "param": "name"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`conflict`: the current state forbids it, or it already exists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "too_many_push_topics": {
+                    "summary": "too_many_push_topics",
+                    "value": {
+                      "error": {
+                        "type": "conflict",
+                        "code": "too_many_push_topics",
+                        "message": "An app has at most 100 topics. Archive one first."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Creates a push topic. Apps offer it at once, and a push names it in `topicId`. Fails with `invalid_request` (`invalid_push_topic`) for a blank name, and `conflict` (`too_many_push_topics`) when the project has 100 topics that aren't archived.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePushNotificationTopicBodyJsonEncoding"
+              },
+              "example": {
+                "name": "Tips and offers",
+                "description": "Workout tips, and offers now and then."
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/push-notification-topics/{topicId}": {
+      "get": {
+        "tags": ["push_notification_topics"],
+        "operationId": "push_notification_topics.get",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "topicId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The topic's id, `push_topic_...`.",
+              "example": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9"
+            },
+            "required": true,
+            "description": "The topic's id, `push_topic_...`.",
+            "example": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PushNotificationTopic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushNotificationTopicJsonEncoding"
+                },
+                "example": {
+                  "id": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9",
+                  "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                  "name": "Tips and offers",
+                  "description": "Workout tips, and offers now and then.",
+                  "isSubscribedByDefault": true,
+                  "isArchived": false,
+                  "createdAt": "2026-02-05T09:00:00.000Z",
+                  "updatedAt": "2026-02-05T09:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "push_topic_not_found": {
+                    "summary": "push_topic_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "push_topic_not_found",
+                        "message": "This app has no push topic push_topic_b5n9d3h7k1m5p9s3v7x1z5c9.",
+                        "param": "topicId"
+                      }
+                    }
+                  },
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Reads one push topic. Fails with `not_found` (`push_topic_not_found`) when the project has no such topic."
+      },
+      "patch": {
+        "tags": ["push_notification_topics"],
+        "operationId": "push_notification_topics.update",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "topicId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The topic's id, `push_topic_...`.",
+              "example": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9"
+            },
+            "required": true,
+            "description": "The topic's id, `push_topic_...`.",
+            "example": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PushNotificationTopic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushNotificationTopicJsonEncoding"
+                },
+                "example": {
+                  "id": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9",
+                  "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                  "name": "Tips and offers",
+                  "description": "Workout tips, and offers now and then.",
+                  "isSubscribedByDefault": false,
+                  "isArchived": false,
+                  "createdAt": "2026-02-05T09:00:00.000Z",
+                  "updatedAt": "2026-03-14T18:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_push_topic": {
+                    "summary": "invalid_push_topic",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_push_topic",
+                        "message": "A topic needs a name.",
+                        "param": "name"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "push_topic_not_found": {
+                    "summary": "push_topic_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "push_topic_not_found",
+                        "message": "This app has no push topic push_topic_b5n9d3h7k1m5p9s3v7x1z5c9.",
+                        "param": "topicId"
+                      }
+                    }
+                  },
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Changes a push topic's name, description or default. Fails with `not_found` (`push_topic_not_found`) when the project has no such topic, and `invalid_request` (`invalid_push_topic`) for a blank name.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePushNotificationTopicBodyJsonEncoding"
+              },
+              "example": {
+                "isSubscribedByDefault": false
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/push-notification-topics/{topicId}/archive": {
+      "post": {
+        "tags": ["push_notification_topics"],
+        "operationId": "push_notification_topics.archive",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "topicId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The topic's id, `push_topic_...`.",
+              "example": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9"
+            },
+            "required": true,
+            "description": "The topic's id, `push_topic_...`.",
+            "example": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PushNotificationTopic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushNotificationTopicJsonEncoding"
+                },
+                "example": {
+                  "id": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9",
+                  "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                  "name": "Tips and offers",
+                  "description": "Workout tips, and offers now and then.",
+                  "isSubscribedByDefault": true,
+                  "isArchived": true,
+                  "createdAt": "2026-02-05T09:00:00.000Z",
+                  "updatedAt": "2026-03-14T18:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "push_topic_not_found": {
+                    "summary": "push_topic_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "push_topic_not_found",
+                        "message": "This app has no push topic push_topic_b5n9d3h7k1m5p9s3v7x1z5c9.",
+                        "param": "topicId"
+                      }
+                    }
+                  },
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Archives a push topic: apps no longer offer it, and nothing can be sent about it. People's choices are kept. Archiving an archived topic answers it unchanged. Fails with `not_found` (`push_topic_not_found`) when the project has no such topic."
+      }
+    },
+    "/api/v1/projects/{projectId}/push-notification-topics/{topicId}/unarchive": {
+      "post": {
+        "tags": ["push_notification_topics"],
+        "operationId": "push_notification_topics.unarchive",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "topicId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The topic's id, `push_topic_...`.",
+              "example": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9"
+            },
+            "required": true,
+            "description": "The topic's id, `push_topic_...`.",
+            "example": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PushNotificationTopic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushNotificationTopicJsonEncoding"
+                },
+                "example": {
+                  "id": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9",
+                  "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                  "name": "Tips and offers",
+                  "description": "Workout tips, and offers now and then.",
+                  "isSubscribedByDefault": true,
+                  "isArchived": false,
+                  "createdAt": "2026-02-05T09:00:00.000Z",
+                  "updatedAt": "2026-03-14T18:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "push_topic_not_found": {
+                    "summary": "push_topic_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "push_topic_not_found",
+                        "message": "This app has no push topic push_topic_b5n9d3h7k1m5p9s3v7x1z5c9.",
+                        "param": "topicId"
+                      }
+                    }
+                  },
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`conflict`: the current state forbids it, or it already exists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "too_many_push_topics": {
+                    "summary": "too_many_push_topics",
+                    "value": {
+                      "error": {
+                        "type": "conflict",
+                        "code": "too_many_push_topics",
+                        "message": "An app has at most 100 topics. Archive one first."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Brings an archived push topic back, with the choices people had made. Fails with `not_found` (`push_topic_not_found`) when the project has no such topic, and `conflict` (`too_many_push_topics`) when the project has 100 topics that aren't archived."
+      }
+    },
     "/api/v1/projects/{projectId}/schema": {
       "get": {
         "tags": ["schema"],
@@ -61778,6 +63742,638 @@
         }
       }
     },
+    "/api/v1/sdk/push-topics": {
+      "get": {
+        "tags": ["sdk"],
+        "operationId": "sdk.listPushTopics",
+        "parameters": [
+          {
+            "name": "x-distinct-id",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.",
+              "example": "user_8231"
+            },
+            "required": true,
+            "description": "The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.",
+            "example": "user_8231"
+          },
+          {
+            "name": "x-distinct-id-encoding",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["percent"],
+              "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
+            },
+            "required": false,
+            "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
+          },
+          {
+            "name": "x-identity-token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+            },
+            "required": false,
+            "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+          },
+          {
+            "name": "x-publishable-key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.",
+              "example": "vh_pk_..."
+            },
+            "required": true,
+            "description": "The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases."
+          },
+          {
+            "name": "x-client-bundle-id",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.",
+              "example": "com.example.app"
+            },
+            "required": true,
+            "description": "The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers."
+          },
+          {
+            "name": "x-client-locale",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The end user's most preferred locale, such as `en-US`."
+            },
+            "required": false,
+            "description": "The end user's most preferred locale, such as `en-US`."
+          },
+          {
+            "name": "x-client-version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The app's version, such as `2.4.1`."
+            },
+            "required": false,
+            "description": "The app's version, such as `2.4.1`."
+          },
+          {
+            "name": "x-is-backgrounded",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"],
+              "description": "`true` when the app sent the request from the background, otherwise `false`."
+            },
+            "required": true,
+            "description": "`true` when the app sent the request from the background, otherwise `false`."
+          },
+          {
+            "name": "x-is-debug-build",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"],
+              "description": "`true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases."
+            },
+            "required": true,
+            "description": "`true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases."
+          },
+          {
+            "name": "x-nonce",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "A random id, new for every request, such as a lowercase UUID."
+            },
+            "required": false,
+            "description": "A random id, new for every request, such as a lowercase UUID."
+          },
+          {
+            "name": "x-observer-mode",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"],
+              "description": "`true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`."
+            },
+            "required": true,
+            "description": "`true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`."
+          },
+          {
+            "name": "x-platform",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.",
+              "example": "ios"
+            },
+            "required": true,
+            "description": "The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up."
+          },
+          {
+            "name": "x-platform-brand",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The device's manufacturer, such as `Apple` or `Google`."
+            },
+            "required": false,
+            "description": "The device's manufacturer, such as `Apple` or `Google`."
+          },
+          {
+            "name": "x-platform-device",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`."
+            },
+            "required": false,
+            "description": "The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`."
+          },
+          {
+            "name": "x-platform-flavor",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["native", "browser"],
+              "description": "`native` in an app, `browser` in a web page."
+            },
+            "required": true,
+            "description": "`native` in an app, `browser` in a web page."
+          },
+          {
+            "name": "x-platform-flavor-version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out."
+            },
+            "required": false,
+            "description": "The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out."
+          },
+          {
+            "name": "x-platform-version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The operating system's version, such as `17.4`; in a browser, its user agent."
+            },
+            "required": false,
+            "description": "The operating system's version, such as `17.4`; in a browser, its user agent."
+          },
+          {
+            "name": "x-preferred-locales",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`."
+            },
+            "required": false,
+            "description": "The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`."
+          },
+          {
+            "name": "x-sdk",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["react-native", "nitro-ui", "web", "ios", "android"],
+              "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
+            },
+            "required": true,
+            "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
+          },
+          {
+            "name": "x-sdk-version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The version of the SDK making the request, such as `1.4.0`.",
+              "example": "0.0.1-alpha.1"
+            },
+            "required": true,
+            "description": "The version of the SDK making the request, such as `1.4.0`."
+          },
+          {
+            "name": "x-storefront",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The app store storefront (country) the end user buys from, when the SDK knows it."
+            },
+            "required": false,
+            "description": "The app store storefront (country) the end user buys from, when the SDK knows it."
+          }
+        ],
+        "security": [
+          {
+            "publishableKey": []
+          },
+          {
+            "secretKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SdkPushTopicsResponse",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SdkPushTopicsResponseJsonEncoding"
+                },
+                "example": {
+                  "topics": [
+                    {
+                      "id": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9",
+                      "name": "Tips and offers",
+                      "description": "Workout tips, and offers now and then.",
+                      "isSubscribed": true
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Api/SdkValidationError | Api/SdkIdentityTokenRequiredError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Api/AuthenticationError | Api/NotAuthenticatedError | Api/SdkIdentityTokenInvalidError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Api/SdkRateLimitedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Api/SdkServiceError | Api/AuthServiceError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Lists what the app's push notifications can be about, and which of it the person `x-distinct-id` names gets. Someone who never chose has each topic's default, and so has someone Voidhash doesn't know yet."
+      }
+    },
+    "/api/v1/sdk/push-topics/{topicId}": {
+      "put": {
+        "tags": ["sdk"],
+        "operationId": "sdk.setPushTopic",
+        "parameters": [
+          {
+            "name": "topicId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The topic's id, `push_topic_...`."
+            },
+            "required": true,
+            "description": "The topic's id, `push_topic_...`.",
+            "example": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9"
+          },
+          {
+            "name": "x-distinct-id",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.",
+              "example": "user_8231"
+            },
+            "required": true,
+            "description": "The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.",
+            "example": "user_8231"
+          },
+          {
+            "name": "x-distinct-id-encoding",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["percent"],
+              "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
+            },
+            "required": false,
+            "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
+          },
+          {
+            "name": "x-identity-token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+            },
+            "required": false,
+            "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+          },
+          {
+            "name": "x-publishable-key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.",
+              "example": "vh_pk_..."
+            },
+            "required": true,
+            "description": "The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases."
+          },
+          {
+            "name": "x-client-bundle-id",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.",
+              "example": "com.example.app"
+            },
+            "required": true,
+            "description": "The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers."
+          },
+          {
+            "name": "x-client-locale",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The end user's most preferred locale, such as `en-US`."
+            },
+            "required": false,
+            "description": "The end user's most preferred locale, such as `en-US`."
+          },
+          {
+            "name": "x-client-version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The app's version, such as `2.4.1`."
+            },
+            "required": false,
+            "description": "The app's version, such as `2.4.1`."
+          },
+          {
+            "name": "x-is-backgrounded",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"],
+              "description": "`true` when the app sent the request from the background, otherwise `false`."
+            },
+            "required": true,
+            "description": "`true` when the app sent the request from the background, otherwise `false`."
+          },
+          {
+            "name": "x-is-debug-build",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"],
+              "description": "`true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases."
+            },
+            "required": true,
+            "description": "`true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases."
+          },
+          {
+            "name": "x-nonce",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "A random id, new for every request, such as a lowercase UUID."
+            },
+            "required": false,
+            "description": "A random id, new for every request, such as a lowercase UUID."
+          },
+          {
+            "name": "x-observer-mode",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"],
+              "description": "`true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`."
+            },
+            "required": true,
+            "description": "`true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`."
+          },
+          {
+            "name": "x-platform",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.",
+              "example": "ios"
+            },
+            "required": true,
+            "description": "The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up."
+          },
+          {
+            "name": "x-platform-brand",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The device's manufacturer, such as `Apple` or `Google`."
+            },
+            "required": false,
+            "description": "The device's manufacturer, such as `Apple` or `Google`."
+          },
+          {
+            "name": "x-platform-device",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`."
+            },
+            "required": false,
+            "description": "The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`."
+          },
+          {
+            "name": "x-platform-flavor",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["native", "browser"],
+              "description": "`native` in an app, `browser` in a web page."
+            },
+            "required": true,
+            "description": "`native` in an app, `browser` in a web page."
+          },
+          {
+            "name": "x-platform-flavor-version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out."
+            },
+            "required": false,
+            "description": "The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out."
+          },
+          {
+            "name": "x-platform-version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The operating system's version, such as `17.4`; in a browser, its user agent."
+            },
+            "required": false,
+            "description": "The operating system's version, such as `17.4`; in a browser, its user agent."
+          },
+          {
+            "name": "x-preferred-locales",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`."
+            },
+            "required": false,
+            "description": "The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`."
+          },
+          {
+            "name": "x-sdk",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["react-native", "nitro-ui", "web", "ios", "android"],
+              "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
+            },
+            "required": true,
+            "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
+          },
+          {
+            "name": "x-sdk-version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The version of the SDK making the request, such as `1.4.0`.",
+              "example": "0.0.1-alpha.1"
+            },
+            "required": true,
+            "description": "The version of the SDK making the request, such as `1.4.0`."
+          },
+          {
+            "name": "x-storefront",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The app store storefront (country) the end user buys from, when the SDK knows it."
+            },
+            "required": false,
+            "description": "The app store storefront (country) the end user buys from, when the SDK knows it."
+          }
+        ],
+        "security": [
+          {
+            "publishableKey": []
+          },
+          {
+            "secretKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SdkPushTopic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SdkPushTopicJsonEncoding"
+                },
+                "example": {
+                  "id": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9",
+                  "name": "Tips and offers",
+                  "description": "Workout tips, and offers now and then.",
+                  "isSubscribed": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Api/SdkValidationError | Api/SdkIdentityTokenRequiredError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Api/AuthenticationError | Api/NotAuthenticatedError | Api/SdkIdentityTokenInvalidError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Api/PushTopicNotFoundError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Api/SdkRateLimitedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Api/SdkServiceError | Api/AuthServiceError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Subscribes the person `x-distinct-id` names to a push topic or unsubscribes them, creating an anonymous person when there is none, and returns the topic as they have it now. Repeating a choice is safe. The latest choice counts, by `chosenAt`, so one a device reports late does not undo a newer one. Fails with `Api/PushTopicNotFoundError` when the app has no such topic or it is archived.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SdkSetPushTopicBodyJsonEncoding"
+              },
+              "example": {
+                "isSubscribed": false
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
     "/api/v1/me": {
       "get": {
         "tags": ["me"],
@@ -65449,8 +68045,8 @@
                     {
                       "type": "send-push",
                       "label": "Send push notification",
-                      "sentence": "Send a push titled {title} saying {body} with {data}",
-                      "description": "Sends a push notification to every device of the person. Its title and message are text with values; its data are values the app receives with it, such as a screen to open. A title or a message is needed.",
+                      "sentence": "Send a push titled {title} saying {body} with {data} about {topicId}",
+                      "description": "Sends a push notification to every device of the person. Its title and message are text with values; its data are values the app receives with it, such as a screen to open. A title or a message is needed. With a topic, it goes only to people subscribed to it. The app's limits and quiet hours apply, and the run goes on without waiting for a held push. Transactional sends it past the topic, limits and quiet hours, for something the person did or must know, such as a receipt. Its status is `sent`, `held` (then heldUntil says when it goes out), `capped` when they had reached a limit, `unsubscribed`, `dropped` when it could not wait for quiet hours to end, or `no_devices`.",
                       "payload": [
                         {
                           "key": "title",
@@ -65478,6 +68074,24 @@
                           "slot": "name-values",
                           "hostSlot": null,
                           "takes": "a list of { \"name\": \"…\", \"value\": operand of type string | number | boolean }, each name once"
+                        },
+                        {
+                          "key": "topicId",
+                          "label": "Topic",
+                          "description": null,
+                          "isRequired": false,
+                          "slot": "host",
+                          "hostSlot": "push-topic",
+                          "takes": "the id of one of the app's push notification topics"
+                        },
+                        {
+                          "key": "isTransactional",
+                          "label": "Transactional",
+                          "description": null,
+                          "isRequired": false,
+                          "slot": "host",
+                          "hostSlot": "switch",
+                          "takes": "true or false"
                         }
                       ],
                       "exits": [
@@ -65486,7 +68100,20 @@
                           "label": "Then"
                         }
                       ],
-                      "results": [],
+                      "results": [
+                        {
+                          "key": "status",
+                          "label": "Status",
+                          "type": "string",
+                          "isLoopVariable": false
+                        },
+                        {
+                          "key": "heldUntil",
+                          "label": "Held until",
+                          "type": "string",
+                          "isLoopVariable": false
+                        }
+                      ],
                       "permission": "project:notifications:send"
                     }
                   ],
@@ -114223,6 +116850,78 @@
         "required": ["contentType", "imageBase64"],
         "additionalProperties": false
       },
+      "Api_PushTopicNotFoundErrorJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["Api/PushTopicNotFoundError"],
+            "description": "The error's machine-readable code. Branch on it, never on the message."
+          },
+          "message": {
+            "type": "string",
+            "description": "What went wrong, written for a developer reading logs. It can change, so do not parse it."
+          }
+        },
+        "required": ["_tag", "message"],
+        "additionalProperties": false
+      },
+      "SdkPushTopicJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The topic's id, `push_topic_...`.",
+            "example": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9"
+          },
+          "name": {
+            "type": "string",
+            "description": "The topic's name, as people see it in your app's settings.",
+            "example": "Tips and offers"
+          },
+          "description": {
+            "description": "What the topic's pushes are about, for people choosing; null without one.",
+            "nullable": true,
+            "type": "string"
+          },
+          "isSubscribed": {
+            "type": "boolean",
+            "description": "Whether the person gets the topic's pushes: their choice, or else the default."
+          }
+        },
+        "required": ["id", "name", "description", "isSubscribed"],
+        "additionalProperties": false
+      },
+      "SdkSetPushTopicBodyJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "isSubscribed": {
+            "type": "boolean",
+            "description": "Whether the person wants the topic's pushes."
+          },
+          "chosenAt": {
+            "description": "When the person chose, as an ISO 8601 timestamp, for a choice reported later than it was made; the latest choice counts. A time ahead of the server's is taken as now, the default.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": ["isSubscribed"],
+        "additionalProperties": false
+      },
+      "SdkPushTopicsResponseJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SdkPushTopicJsonEncoding"
+            },
+            "description": "The topics to offer, in the order they were created."
+          }
+        },
+        "required": ["topics"],
+        "additionalProperties": false
+      },
       "Api_PushDeviceNotFoundErrorJsonEncoding": {
         "type": "object",
         "properties": {
@@ -116905,6 +119604,221 @@
         "required": ["description", "interface", "name", "slug"],
         "additionalProperties": false
       },
+      "PushNotificationTopicJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The topic's id, `push_topic_...`.",
+            "example": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9"
+          },
+          "projectId": {
+            "type": "string",
+            "description": "The project the topic belongs to."
+          },
+          "name": {
+            "type": "string",
+            "description": "The topic's name, as people see it in your app's settings.",
+            "example": "Tips and offers"
+          },
+          "description": {
+            "description": "What the topic's pushes are about, for people choosing; null without one.",
+            "nullable": true,
+            "type": "string"
+          },
+          "isSubscribedByDefault": {
+            "type": "boolean",
+            "description": "Whether people who never chose get the topic's pushes."
+          },
+          "isArchived": {
+            "type": "boolean",
+            "description": "Whether the topic is archived: apps no longer offer it, and nothing can be sent about it."
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "name",
+          "description",
+          "isSubscribedByDefault",
+          "isArchived",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "UpdatePushNotificationTopicBodyJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "The new name, at most 100 characters.",
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "description": {
+            "description": "The new description, at most 500 characters; null removes it.",
+            "nullable": true,
+            "type": "string",
+            "maxLength": 500
+          },
+          "isSubscribedByDefault": {
+            "description": "Whether people who never chose get the topic's pushes. A change applies to all of them at once; people who chose keep their choice.",
+            "nullable": true,
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreatePushNotificationTopicBodyJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The topic's name, as people see it in your app's settings; at most 100 characters.",
+            "example": "Tips and offers"
+          },
+          "description": {
+            "description": "What the topic's pushes are about, for people choosing; at most 500 characters.",
+            "nullable": true,
+            "type": "string",
+            "maxLength": 500
+          },
+          "isSubscribedByDefault": {
+            "description": "Whether people who never chose get the topic's pushes. Defaults to `true`.",
+            "nullable": true,
+            "type": "boolean"
+          }
+        },
+        "required": ["name"],
+        "additionalProperties": false
+      },
+      "PushNotificationSettingsJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "limits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PushNotificationLimit"
+            },
+            "description": "The limits on how many pushes a person gets; a push must be within all of them."
+          },
+          "quietHours": {
+            "description": "The hours of the day no push goes out, by each person's own clock: their `$timezone` trait, or else the time zone their app last reported. A push sent meanwhile is held until they end. Null for none.",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PushNotificationQuietHours"
+              }
+            ]
+          },
+          "timezone": {
+            "type": "string",
+            "description": "The project's IANA time zone, used for people whose own is unknown. Defaults to `UTC`.",
+            "example": "Europe/Prague"
+          },
+          "unknownTimezone": {
+            "$ref": "#/components/schemas/PushNotificationUnknownTimezone"
+          }
+        },
+        "required": ["limits", "quietHours", "timezone", "unknownTimezone"],
+        "additionalProperties": false
+      },
+      "PushNotificationUnknownTimezone": {
+        "type": "string",
+        "enum": ["project_timezone", "send_anytime"],
+        "description": "What quiet hours do for someone whose time zone is unknown: `project_timezone` applies them by the project's `timezone`, `send_anytime` doesn't hold their pushes."
+      },
+      "PushNotificationQuietHours": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "description": "When they start, as a 24-hour time.",
+            "example": "22:00"
+          },
+          "end": {
+            "type": "string",
+            "description": "When they end, as a 24-hour time; the next morning when it is earlier than `start`. They last at most 20 hours.",
+            "example": "08:00"
+          }
+        },
+        "required": ["start", "end"],
+        "additionalProperties": false
+      },
+      "PushNotificationLimit": {
+        "type": "object",
+        "properties": {
+          "maxCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "How many pushes one person gets at most in the period, 1 to 100. A push to several of their devices counts once.",
+            "example": 3
+          },
+          "periodHours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 720,
+            "description": "The period in hours, 1 to 720 (30 days), counted back from each push rather than by calendar day.",
+            "example": 168
+          },
+          "topicId": {
+            "description": "The topic whose pushes it counts and limits; null for the project's pushes of every kind.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": ["maxCount", "periodHours", "topicId"],
+        "additionalProperties": false
+      },
+      "UpdatePushNotificationSettingsBodyJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "limits": {
+            "description": "The new limits, replacing all of them, at most 15; an empty list removes them.",
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PushNotificationLimit"
+            },
+            "maxItems": 15
+          },
+          "quietHours": {
+            "description": "The hours of the day no push goes out, by each person's own clock: their `$timezone` trait, or else the time zone their app last reported. A push sent meanwhile is held until they end. Null for none.",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PushNotificationQuietHours"
+              }
+            ]
+          },
+          "timezone": {
+            "description": "The project's IANA time zone, used for people whose own is unknown. Defaults to `UTC`.",
+            "nullable": true,
+            "type": "string",
+            "example": "Europe/Prague"
+          },
+          "unknownTimezone": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PushNotificationUnknownTimezone"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "PushNotificationConfigurationJsonEncoding": {
         "type": "object",
         "properties": {
@@ -117921,6 +120835,54 @@
             "minLength": 1
           }
         },
+        "additionalProperties": false
+      },
+      "PersonPushTopicJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The topic's id, `push_topic_...`.",
+            "example": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9"
+          },
+          "name": {
+            "type": "string",
+            "description": "The topic's name, as people see it in your app's settings.",
+            "example": "Tips and offers"
+          },
+          "description": {
+            "description": "What the topic's pushes are about, for people choosing; null without one.",
+            "nullable": true,
+            "type": "string"
+          },
+          "isSubscribed": {
+            "type": "boolean",
+            "description": "Whether the person gets the topic's pushes: their choice, or else the default."
+          },
+          "source": {
+            "description": "Where the person's choice was made: `sdk` in your app, `api` or `studio`; null for someone who never chose.",
+            "nullable": true,
+            "type": "string",
+            "enum": ["sdk", "api", "studio"]
+          },
+          "chosenAt": {
+            "description": "When the choice was made, as an ISO 8601 timestamp; null for someone who never chose.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": ["id", "name", "description", "isSubscribed", "source", "chosenAt"],
+        "additionalProperties": false
+      },
+      "SetPersonPushTopicBodyJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "isSubscribed": {
+            "type": "boolean",
+            "description": "Whether the person gets the topic's pushes."
+          }
+        },
+        "required": ["isSubscribed"],
         "additionalProperties": false
       },
       "PersonGrantJsonEncoding": {
@@ -120991,6 +123953,17 @@
             "nullable": true,
             "type": "string"
           },
+          "heldUntil": {
+            "description": "When a `held` delivery goes out, as an ISO 8601 timestamp; kept once it has. Null for one that was never held.",
+            "nullable": true,
+            "type": "string"
+          },
+          "dropReason": {
+            "description": "Why a `dropped` delivery did not go out: `expired` when its `ttlSeconds` end before the quiet hours do, `held_too_long` after a day, `signed_out` when the person signed out of the device, `person_deleted` when they were deleted or erased, or `message_erased` when its message was erased with another person. Null for the others.",
+            "nullable": true,
+            "type": "string",
+            "enum": ["expired", "held_too_long", "signed_out", "person_deleted", "message_erased"]
+          },
           "completedAt": {
             "description": "When the delivery settled, as an ISO 8601 timestamp; null while it can still be retried.",
             "nullable": true,
@@ -121020,6 +123993,8 @@
           "attemptCount",
           "maxAttempts",
           "nextAttemptAt",
+          "heldUntil",
+          "dropReason",
           "completedAt",
           "lastError",
           "providerMessageId",
@@ -121029,8 +124004,18 @@
       },
       "PushNotificationDeliveryStatus": {
         "type": "string",
-        "enum": ["pending", "in_progress", "succeeded", "failed", "exhausted"],
-        "description": "Where the delivery to one device stands: `pending` before its first attempt, `in_progress` during one, `succeeded` when the push service accepted it, `failed` (retried later unless the push service refused it for good, such as for an unregistered device), or `exhausted` when its retries ran out or the push service refused the message as too large. A `succeeded` delivery to a device registered with Expo becomes `failed` when Expo's receipt, read about 15 minutes after Expo accepted it and again at about an hour if Expo had none yet, reports an error; it is not sent again. A message too large is therefore `exhausted` when Expo refuses it at once, but `failed` when Expo's receipt reports it."
+        "enum": [
+          "pending",
+          "in_progress",
+          "succeeded",
+          "failed",
+          "exhausted",
+          "held",
+          "capped",
+          "unsubscribed",
+          "dropped"
+        ],
+        "description": "Where the delivery to one device stands: `pending` before its first attempt, `in_progress` during one, `succeeded` when the push service accepted it, `failed` (retried later unless the push service refused it for good, such as for an unregistered device), or `exhausted` when its retries ran out or the push service refused the message as too large. A delivery that did not go out is `held` until the person's quiet hours end (`heldUntil`), `capped` when the person had reached a limit, `unsubscribed` when they are not subscribed to the topic, or `dropped` when it was held and could not go out later (`dropReason`). A `succeeded` delivery to a device registered with Expo becomes `failed` when Expo's receipt, read about 15 minutes after Expo accepted it and again at about an hour if Expo had none yet, reports an error; it is not sent again. A message too large is therefore `exhausted` when Expo refuses it at once, but `failed` when Expo's receipt reports it."
       },
       "PushNotificationJsonEncoding": {
         "type": "object",
@@ -121094,6 +124079,44 @@
             "maximum": 9007199254740991,
             "description": "Devices left out because the project has not enabled their push service."
           },
+          "heldCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Devices it is held from until the person's quiet hours end."
+          },
+          "heldUntil": {
+            "description": "When the first of the held deliveries goes out, as an ISO 8601 timestamp; null when none is held.",
+            "nullable": true,
+            "type": "string"
+          },
+          "cappedCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Devices it did not go to because the person had reached a limit."
+          },
+          "unsubscribedCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Devices it did not go to because the person is not subscribed to its topic."
+          },
+          "droppedCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Devices it did not go to because it could not wait for quiet hours to end; each delivery's `dropReason` says why."
+          },
+          "topicId": {
+            "description": "The topic it is about; null for none.",
+            "nullable": true,
+            "type": "string"
+          },
+          "isTransactional": {
+            "type": "boolean",
+            "description": "Whether it was sent past the project's limits, quiet hours and topics."
+          },
           "idempotencyKey": {
             "description": "The `Idempotency-Key` header the send was made with; null without one.",
             "nullable": true,
@@ -121122,6 +124145,13 @@
           "succeededCount",
           "failedCount",
           "skippedCount",
+          "heldCount",
+          "heldUntil",
+          "cappedCount",
+          "unsubscribedCount",
+          "droppedCount",
+          "topicId",
+          "isTransactional",
           "idempotencyKey",
           "createdAt",
           "completedAt"
@@ -121136,9 +124166,11 @@
           "succeeded",
           "partial_failed",
           "failed",
-          "no_recipients"
+          "no_recipients",
+          "held",
+          "not_sent"
         ],
-        "description": "Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`."
+        "description": "Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device. `held` means the rest waits for people's quiet hours to end, and `not_sent` that limits, topics or a wait that took too long kept it from every device. Devices it was kept from don't count as failed. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`."
       },
       "AcceptedPushNotificationJsonEncoding": {
         "type": "object",
@@ -121157,6 +124189,35 @@
             "maximum": 9007199254740991,
             "description": "How many devices it goes to: the recipients' devices of an enabled push service, each counted once."
           },
+          "heldCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Devices it is held from until the person's quiet hours end."
+          },
+          "heldUntil": {
+            "description": "When the first of the held deliveries goes out, as an ISO 8601 timestamp; null when none is held.",
+            "nullable": true,
+            "type": "string"
+          },
+          "cappedCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Devices it did not go to because the person had reached a limit."
+          },
+          "unsubscribedCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Devices it did not go to because the person is not subscribed to its topic."
+          },
+          "droppedCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Devices it did not go to because it could not wait for quiet hours to end; each delivery's `dropReason` says why."
+          },
           "unresolvedDistinctIds": {
             "type": "array",
             "items": {
@@ -121165,7 +124226,17 @@
             "description": "The requested distinct ids that named no person; nothing was sent for them."
           }
         },
-        "required": ["id", "status", "deviceCount", "unresolvedDistinctIds"],
+        "required": [
+          "id",
+          "status",
+          "deviceCount",
+          "heldCount",
+          "heldUntil",
+          "cappedCount",
+          "unsubscribedCount",
+          "droppedCount",
+          "unresolvedDistinctIds"
+        ],
         "additionalProperties": false
       },
       "CreatePushNotificationBodyJsonEncoding": {
@@ -121240,6 +124311,17 @@
             "description": "Notifications with the same collapse id replace each other on a device.",
             "nullable": true,
             "type": "string"
+          },
+          "topicId": {
+            "description": "The topic it is about, `push_topic_...`. It goes only to people subscribed to the topic, and counts toward the topic's limits.",
+            "nullable": true,
+            "type": "string",
+            "example": "push_topic_b5n9d3h7k1m5p9s3v7x1z5c9"
+          },
+          "isTransactional": {
+            "description": "Whether it is about something the person did or must know, such as a receipt or a sign-in code. It then goes out at once whatever the project's limits, quiet hours and topics say, and counts toward no limit. Defaults to `false`.",
+            "nullable": true,
+            "type": "boolean"
           }
         },
         "required": ["title", "body"],
@@ -132440,6 +135522,12 @@
     },
     {
       "name": "push_notification_configurations"
+    },
+    {
+      "name": "push_notification_settings"
+    },
+    {
+      "name": "push_notification_topics"
     },
     {
       "name": "schema"

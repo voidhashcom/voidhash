@@ -98,6 +98,7 @@ import {
   schemaAtom,
   UNCONFIRMED_PERSON,
 } from "../reactivity/client-state";
+import { makeTopics, TOPIC_CHOICE_REFUSED, topicsAtom } from "../push-topics";
 import type { FlowValues, PerkSlug } from "../schema/registry";
 import { decodeRuntimeSchema } from "../schema/decode";
 import {
@@ -506,6 +507,22 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
     EffectResult.try(() => options.onDiagnostic(diagnostic));
   };
 
+  const topics = makeTopics({
+    atomRegistry,
+    identity: () =>
+      Option.map(MutableRef.get(currentIdentity), ({ generation }) => generation).pipe(
+        Option.getOrUndefined,
+      ),
+    read: () =>
+      call({ fallback: "FAILED_TO_GET_TOPICS", passThrough: ["AUTHENTICATION_FAILED"] }, () =>
+        native.getTopics(),
+      ),
+    write: (topicId, subscribed) =>
+      call({ fallback: "FAILED_TO_SET_TOPIC", passThrough: ["INVALID_ARGUMENT"] }, () =>
+        native.setTopic(topicId, subscribed),
+      ),
+  });
+
   const cancelScheduledReload = () => {
     Option.map(MutableRef.get(scheduledReload), clearTimeout);
     MutableRef.set(scheduledReload, Option.none());
@@ -629,6 +646,7 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
     options.onIdentitySwitched?.();
     Atom.batch(() => {
       atomRegistry.set(featureFlagsByKeyAtom, {});
+      atomRegistry.set(topicsAtom, Option.none());
       publishCurrentPerson(atomRegistry, Option.none(), UNCONFIRMED_PERSON);
       atomRegistry.update(identityEpochAtom, (switches) => switches + 1);
     });
@@ -707,9 +725,10 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
         ),
       ),
       Match.when("diagnostic", () =>
-        Option.map(Option.fromUndefinedOr(event.diagnostic), (diagnostic) =>
-          report(toDiagnostic(diagnostic)),
-        ),
+        Option.map(Option.fromUndefinedOr(event.diagnostic), (diagnostic) => {
+          report(toDiagnostic(diagnostic));
+          if (diagnostic.code === TOPIC_CHOICE_REFUSED) topics.refresh();
+        }),
       ),
       Match.when("transaction", () =>
         Option.map(Option.fromUndefinedOr(event.transaction), (update) => {
@@ -1258,6 +1277,8 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
       ),
     unregisterPushToken: () =>
       call({ fallback: "FAILED_TO_UNREGISTER_PUSH_TOKEN" }, () => native.unregisterPushToken()),
+    getTopics: topics.getTopics,
+    setTopic: topics.setTopic,
     getPushPermission: () =>
       call({ fallback: "FAILED_TO_GET_PUSH_PERMISSION" }, () => native.getPushPermission()),
     requestPushPermission: (openSettingsIfDenied: boolean, provisional: boolean) =>

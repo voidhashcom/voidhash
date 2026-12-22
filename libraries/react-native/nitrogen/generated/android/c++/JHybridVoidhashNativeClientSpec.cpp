@@ -87,6 +87,8 @@ namespace margelo::nitro::voidhash { struct NativeDeepLinkCampaign; }
 namespace margelo::nitro::voidhash { struct NativeLink; }
 // Forward declaration of `NativeTrackingAuthorizationStatus` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeTrackingAuthorizationStatus; }
+// Forward declaration of `NativeTopic` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeTopic; }
 // Forward declaration of `NativePushPermission` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativePushPermission; }
 // Forward declaration of `NativeClientConfiguration` to properly resolve imports.
@@ -233,6 +235,8 @@ namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 #include "JNativeLink.hpp"
 #include "NativeTrackingAuthorizationStatus.hpp"
 #include "JNativeTrackingAuthorizationStatus.hpp"
+#include "NativeTopic.hpp"
+#include "JNativeTopic.hpp"
 #include "NativePushPermission.hpp"
 #include "JNativePushPermission.hpp"
 #include "NativeClientConfiguration.hpp"
@@ -1110,6 +1114,46 @@ namespace margelo::nitro::voidhash {
   std::shared_ptr<Promise<void>> JHybridVoidhashNativeClientSpec::unregisterPushToken() {
     static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>()>("unregisterPushToken");
     auto __result = method(_javaPart);
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<std::vector<NativeTopic>>> JHybridVoidhashNativeClientSpec::getTopics() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>()>("getTopics");
+    auto __result = method(_javaPart);
+    return [&]() {
+      auto __promise = Promise<std::vector<NativeTopic>>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<jni::JArrayClass<JNativeTopic>>(__boxedResult);
+        __promise->resolve([&](auto&& __input) {
+          size_t __size = __input->size();
+          std::vector<NativeTopic> __vector;
+          __vector.reserve(__size);
+          for (size_t __i = 0; __i < __size; __i++) {
+            auto __element = __input->getElement(__i);
+            __vector.push_back(__element->toCpp());
+          }
+          return __vector;
+        }(__result));
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<void>> JHybridVoidhashNativeClientSpec::setTopic(const std::string& topicId, bool subscribed) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* topicId */, jboolean /* subscribed */)>("setTopic");
+    auto __result = method(_javaPart, jni::make_jstring(topicId), subscribed);
     return [&]() {
       auto __promise = Promise<void>::create();
       __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {

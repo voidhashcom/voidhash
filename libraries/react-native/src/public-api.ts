@@ -13,6 +13,7 @@ export type * from "./core/entities/google-play";
 export type * from "./core/entities/person";
 export type * from "./core/entities/links";
 export type * from "./core/entities/measurement";
+export type { Topic } from "./core/push-topics";
 export type {
   PushForegroundHandler,
   PushMessage,
@@ -66,3 +67,4 @@ export type {
 export type { UseRestorePurchasesOptions } from "./react/hooks/use-restore-purchases";
 export type { UseCurrentPersonResult } from "./react/hooks/use-person";
 export type { UseSubscriptionsResult } from "./react/hooks/use-subscriptions";
+export type { UseTopicsResult } from "./react/hooks/use-topics";

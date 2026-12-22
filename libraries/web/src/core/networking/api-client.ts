@@ -10,6 +10,7 @@ import type {
   EvaluateFeatureFlagsBody,
   SdkCreateLinkInput,
   SdkIdentifyBody,
+  SdkSetPushTopicBody,
   SdkSyncPersonAttributesBody,
 } from "@voidhash/generated-clients";
 import * as Context from "effect/Context";
@@ -18,7 +19,7 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as P from "effect/Predicate";
 
-import type { VoidhashPerson } from "../../types";
+import type { Topic, VoidhashPerson } from "../../types";
 import { ANALYTICS_CONSENT_HEADER, AnalyticsConsentState } from "../analytics/analytics-consent";
 import { SdkConfiguration } from "../sdk-configuration";
 import { IdentityTokens } from "../identity/identity-tokens";
@@ -127,6 +128,20 @@ const decodeFeatureFlags = (value: unknown) =>
     ? Option.all(value.flags.map(decodeFlag))
     : Option.none();
 
+const decodeTopic = (value: unknown): Option.Option<Topic> => {
+  if (!isJsonObject(value)) return Option.none();
+  const { description, id, isSubscribed, name } = value;
+  return P.isString(id) && P.isString(name) && P.isBoolean(isSubscribed)
+    ? Option.some({ ...(P.isString(description) && { description }), id, isSubscribed, name })
+    : Option.none();
+};
+
+/** The push topics listed under `topics`; one unreadable topic makes the whole list unreadable. */
+export const decodeTopics = (value: unknown): Option.Option<ReadonlyArray<Topic>> =>
+  isJsonObject(value) && Array.isArray(value.topics)
+    ? Option.all(value.topics.map(decodeTopic))
+    : Option.none();
+
 const decodeCreatedLink = (value: unknown) =>
   isJsonObject(value) && P.isString(value.id) && P.isString(value.url)
     ? Option.some({ id: value.id, url: value.url })
@@ -147,7 +162,7 @@ export const makeApiClient = Effect.fnUntraced(function* makeApiClient() {
     readonly body: Option.Option<unknown>;
     readonly decode: (json: unknown) => Option.Option<A>;
     readonly headers: WebSdkHeaders;
-    readonly method: "GET" | "POST";
+    readonly method: "GET" | "POST" | "PUT";
     readonly operation: string;
     readonly path: string;
     /** Whom the request acts for, when not the person `x-distinct-id` names. */
@@ -244,6 +259,30 @@ export const makeApiClient = Effect.fnUntraced(function* makeApiClient() {
           operation: "identity.identify",
           path: "/api/v1/sdk/identify",
           person: request.payload.distinctId,
+          decode: Option.some,
+        }),
+      ),
+    listPushTopics: (request: { readonly headers: WebSdkHeaders }) =>
+      send({
+        body: Option.none(),
+        headers: request.headers,
+        method: "GET",
+        operation: "pushTopics.list",
+        path: "/api/v1/sdk/push-topics",
+        decode: decodeTopics,
+      }),
+    setPushTopic: (request: {
+      readonly headers: WebSdkHeaders;
+      readonly payload: SdkSetPushTopicBody;
+      readonly topicId: string;
+    }) =>
+      Effect.asVoid(
+        send({
+          body: Option.some(request.payload),
+          headers: request.headers,
+          method: "PUT",
+          operation: "pushTopics.set",
+          path: `/api/v1/sdk/push-topics/${encodeURIComponent(request.topicId)}`,
           decode: Option.some,
         }),
       ),

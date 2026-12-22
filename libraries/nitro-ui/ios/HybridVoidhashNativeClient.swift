@@ -190,6 +190,18 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
         })
     }
 
+    func getTopics() throws -> any Promise<[NativeTopic]> {
+        return .async(nil, Self.bridging { [core] in
+            try await core.getTopics().map(Self.topic)
+        })
+    }
+
+    func setTopic(topicId: String, subscribed: Bool) throws -> any Promise<Void> {
+        return .async(nil, Self.bridging { [core] in
+            try await core.setTopic(topicId, subscribed: subscribed)
+        })
+    }
+
     func getPushPermission() throws -> any Promise<NativePushPermission> {
         return .async(nil, Self.bridging { [core] in
             Self.pushPermission(try await core.getPushPermission())

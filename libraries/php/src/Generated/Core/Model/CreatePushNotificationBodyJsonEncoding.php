@@ -79,6 +79,18 @@ class CreatePushNotificationBodyJsonEncoding
      */
     protected $collapseId;
     /**
+     * The topic it is about, `push_topic_...`. It goes only to people subscribed to the topic, and counts toward the topic's limits.
+     *
+     * @var string|null
+     */
+    protected $topicId;
+    /**
+     * Whether it is about something the person did or must know, such as a receipt or a sign-in code. It then goes out at once whatever the project's limits, quiet hours and topics say, and counts toward no limit. Defaults to `false`.
+     *
+     * @var bool|null
+     */
+    protected $isTransactional;
+    /**
      * Ids of persons to notify on every device they registered; at least one of `personIds` and `distinctIds` is required.
      *
      * @return list<string>|null
@@ -318,6 +330,50 @@ class CreatePushNotificationBodyJsonEncoding
     {
         $this->initialized['collapseId'] = true;
         $this->collapseId = $collapseId;
+        return $this;
+    }
+    /**
+     * The topic it is about, `push_topic_...`. It goes only to people subscribed to the topic, and counts toward the topic's limits.
+     *
+     * @return string|null
+     */
+    public function getTopicId(): ?string
+    {
+        return $this->topicId;
+    }
+    /**
+     * The topic it is about, `push_topic_...`. It goes only to people subscribed to the topic, and counts toward the topic's limits.
+     *
+     * @param string|null $topicId
+     *
+     * @return self
+     */
+    public function setTopicId(?string $topicId): self
+    {
+        $this->initialized['topicId'] = true;
+        $this->topicId = $topicId;
+        return $this;
+    }
+    /**
+     * Whether it is about something the person did or must know, such as a receipt or a sign-in code. It then goes out at once whatever the project's limits, quiet hours and topics say, and counts toward no limit. Defaults to `false`.
+     *
+     * @return bool|null
+     */
+    public function getIsTransactional(): ?bool
+    {
+        return $this->isTransactional;
+    }
+    /**
+     * Whether it is about something the person did or must know, such as a receipt or a sign-in code. It then goes out at once whatever the project's limits, quiet hours and topics say, and counts toward no limit. Defaults to `false`.
+     *
+     * @param bool|null $isTransactional
+     *
+     * @return self
+     */
+    public function setIsTransactional(?bool $isTransactional): self
+    {
+        $this->initialized['isTransactional'] = true;
+        $this->isTransactional = $isTransactional;
         return $this;
     }
 }

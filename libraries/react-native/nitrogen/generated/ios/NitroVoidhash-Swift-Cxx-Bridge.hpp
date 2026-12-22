@@ -110,6 +110,8 @@ namespace margelo::nitro::voidhash { struct NativeSubscriptionInfo; }
 namespace margelo::nitro::voidhash { enum class NativeSubscriptionReplacementMode; }
 // Forward declaration of `NativeSubscriptionReplacement` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeSubscriptionReplacement; }
+// Forward declaration of `NativeTopic` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeTopic; }
 // Forward declaration of `NativeTrackingAuthorizationStatus` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeTrackingAuthorizationStatus; }
 // Forward declaration of `NativeTransactionOfferKind` to properly resolve imports.
@@ -179,6 +181,7 @@ namespace NitroVoidhash { class HybridVoidhashNativeClientSpec_cxx; }
 #include "NativeSubscriptionInfo.hpp"
 #include "NativeSubscriptionReplacement.hpp"
 #include "NativeSubscriptionReplacementMode.hpp"
+#include "NativeTopic.hpp"
 #include "NativeTrackingAuthorizationStatus.hpp"
 #include "NativeTransaction.hpp"
 #include "NativeTransactionOffer.hpp"
@@ -1653,6 +1656,51 @@ namespace margelo::nitro::voidhash::bridge::swift {
     return Func_void_NativeTrackingAuthorizationStatus_Wrapper(std::move(value));
   }
   
+  // pragma MARK: std::vector<NativeTopic>
+  /**
+   * Specialized version of `std::vector<NativeTopic>`.
+   */
+  using std__vector_NativeTopic_ = std::vector<NativeTopic>;
+  inline std::vector<NativeTopic> create_std__vector_NativeTopic_(size_t size) noexcept {
+    std::vector<NativeTopic> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::shared_ptr<Promise<std::vector<NativeTopic>>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<std::vector<NativeTopic>>>`.
+   */
+  using std__shared_ptr_Promise_std__vector_NativeTopic___ = std::shared_ptr<Promise<std::vector<NativeTopic>>>;
+  inline std::shared_ptr<Promise<std::vector<NativeTopic>>> create_std__shared_ptr_Promise_std__vector_NativeTopic___() noexcept {
+    return Promise<std::vector<NativeTopic>>::create();
+  }
+  inline PromiseHolder<std::vector<NativeTopic>> wrap_std__shared_ptr_Promise_std__vector_NativeTopic___(std::shared_ptr<Promise<std::vector<NativeTopic>>> promise) noexcept {
+    return PromiseHolder<std::vector<NativeTopic>>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const std::vector<NativeTopic>& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const std::vector<NativeTopic>&)>`.
+   */
+  using Func_void_std__vector_NativeTopic_ = std::function<void(const std::vector<NativeTopic>& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const std::vector<NativeTopic>& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_std__vector_NativeTopic__Wrapper final {
+  public:
+    explicit Func_void_std__vector_NativeTopic__Wrapper(std::function<void(const std::vector<NativeTopic>& /* result */)>&& func): _function(std::make_unique<std::function<void(const std::vector<NativeTopic>& /* result */)>>(std::move(func))) {}
+    inline void call(std::vector<NativeTopic> result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const std::vector<NativeTopic>& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_std__vector_NativeTopic_ create_Func_void_std__vector_NativeTopic_(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_std__vector_NativeTopic__Wrapper wrap_Func_void_std__vector_NativeTopic_(Func_void_std__vector_NativeTopic_ value) noexcept {
+    return Func_void_std__vector_NativeTopic__Wrapper(std::move(value));
+  }
+  
   // pragma MARK: std::shared_ptr<Promise<NativePushPermission>>
   /**
    * Specialized version of `std::shared_ptr<Promise<NativePushPermission>>`.
@@ -1963,6 +2011,15 @@ namespace margelo::nitro::voidhash::bridge::swift {
   }
   inline Result_std__shared_ptr_Promise_NativeTrackingAuthorizationStatus___ create_Result_std__shared_ptr_Promise_NativeTrackingAuthorizationStatus___(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<std::vector<NativeTopic>>>>
+  using Result_std__shared_ptr_Promise_std__vector_NativeTopic____ = Result<std::shared_ptr<Promise<std::vector<NativeTopic>>>>;
+  inline Result_std__shared_ptr_Promise_std__vector_NativeTopic____ create_Result_std__shared_ptr_Promise_std__vector_NativeTopic____(const std::shared_ptr<Promise<std::vector<NativeTopic>>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<std::vector<NativeTopic>>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_std__vector_NativeTopic____ create_Result_std__shared_ptr_Promise_std__vector_NativeTopic____(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<std::vector<NativeTopic>>>>::withError(error);
   }
   
   // pragma MARK: Result<std::shared_ptr<Promise<NativePushPermission>>>

@@ -8,6 +8,7 @@ Commands:
   list        List the latest push notifications with how many devices each reached, failed or
               skipped.
   deliveries  Show how a push notification reached each device, and why deliveries failed.
+  topics      List what the app's push notifications can be about, for people to subscribe to.
   config      The push services the app sends through (APNs, FCM, Expo): list, set up, turn on or
               off, delete.
 

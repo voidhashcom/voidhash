@@ -61,6 +61,18 @@ class PushNotificationDeliveryJsonEncodingNormalizer implements DenormalizerInte
         elseif (\array_key_exists('nextAttemptAt', $data) && $data['nextAttemptAt'] === null) {
             $object->setNextAttemptAt(null);
         }
+        if (\array_key_exists('heldUntil', $data) && $data['heldUntil'] !== null) {
+            $object->setHeldUntil($data['heldUntil']);
+        }
+        elseif (\array_key_exists('heldUntil', $data) && $data['heldUntil'] === null) {
+            $object->setHeldUntil(null);
+        }
+        if (\array_key_exists('dropReason', $data) && $data['dropReason'] !== null) {
+            $object->setDropReason($data['dropReason']);
+        }
+        elseif (\array_key_exists('dropReason', $data) && $data['dropReason'] === null) {
+            $object->setDropReason(null);
+        }
         if (\array_key_exists('completedAt', $data) && $data['completedAt'] !== null) {
             $object->setCompletedAt($data['completedAt']);
         }
@@ -94,6 +106,8 @@ class PushNotificationDeliveryJsonEncodingNormalizer implements DenormalizerInte
         $dataArray['attemptCount'] = $data->getAttemptCount();
         $dataArray['maxAttempts'] = $data->getMaxAttempts();
         $dataArray['nextAttemptAt'] = $data->getNextAttemptAt();
+        $dataArray['heldUntil'] = $data->getHeldUntil();
+        $dataArray['dropReason'] = $data->getDropReason();
         $dataArray['completedAt'] = $data->getCompletedAt();
         $dataArray['lastError'] = $data->getLastError();
         $dataArray['providerMessageId'] = $data->getProviderMessageId();

@@ -2440,7 +2440,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\IngestPolicyUpsertCustomEvent($projectId, $eventName, $requestBody), $fetch);
     }
     /**
-     * Lists the project's push notifications, newest first, with how many deliveries succeeded, failed or were skipped. Fails with `invalid_request` (`invalid_cursor`) for a cursor this list did not return.
+     * Lists the project's push notifications, newest first, with how many deliveries succeeded, failed, were skipped, are held or did not go out. Fails with `invalid_request` (`invalid_cursor`) for a cursor this list did not return.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param array{
      *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
@@ -2460,7 +2460,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PushNotificationsList($projectId, $queryParameters), $fetch);
     }
     /**
-     * Sends a push notification to the devices of the persons named by `personIds` and `distinctIds`, and answers 202 while the deliveries continue in the background; follow them with `GET .../push-notifications/{pushNotificationId}/deliveries`. Distinct ids that name no person are reported in `unresolvedDistinctIds`, not refused. Fails with `invalid_request` (`recipients_required`) without at least one person. Devices of a push service the project has not enabled are skipped. Fails with `conflict` (`push_notifications_not_configured`) when the project has no enabled push service. Repeating a send with the same `Idempotency-Key` header returns the first one instead of sending again. Fails with `permission_denied` (`push_notifications_not_enabled`) when push notifications are not enabled for the organization.
+     * Sends a push notification to the devices of the persons named by `personIds` and `distinctIds`, and answers 202 while the deliveries continue in the background; follow them with `GET .../push-notifications/{pushNotificationId}/deliveries`. Distinct ids that name no person are reported in `unresolvedDistinctIds`, not refused. Fails with `invalid_request` (`recipients_required`) without at least one person. Devices of a push service the project has not enabled are skipped. The project's topics, limits and quiet hours apply to each person first, unless `isTransactional` is `true`: the answer's `heldCount`, `cappedCount`, `unsubscribedCount` and `droppedCount` say from how many devices they keep it, and `status` is `held` or `not_sent` when nothing goes out now. Fails with `not_found` (`push_topic_not_found`) for a `topicId` the project does not have or has archived. Fails with `conflict` (`push_notifications_not_configured`) when the project has no enabled push service. Repeating a send with the same `Idempotency-Key` header returns the first one instead of sending again. Fails with `permission_denied` (`push_notifications_not_enabled`) when push notifications are not enabled for the organization.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param \Voidhash\Generated\Core\Model\CreatePushNotificationBodyJsonEncoding $requestBody
      * @param array{
@@ -4070,6 +4070,46 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PersonsRevokeGrant($projectId, $personId, $grantId), $fetch);
     }
     /**
+     * Lists the project's push topics that aren't archived, with whether the person gets each and where and when they chose. Fails with `not_found` (`person_not_found`) for an unknown or erased person.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $personId The person's id, `person_...`. The id of a person merged into another names the person they were merged into.
+     * @param array{
+     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
+     * } $queryParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\PersonsListPushTopicsBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\PersonsListPushTopicsUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\PersonsListPushTopicsForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\PersonsListPushTopicsNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\PersonsListPushTopicsInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPersonsPersonIdPushTopicsGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     */
+    public function personsListPushTopics(string $projectId, string $personId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PersonsListPushTopics($projectId, $personId, $queryParameters), $fetch);
+    }
+    /**
+     * Subscribes the person to a push topic or unsubscribes them, as when they ask your support to. It replaces the choice they made in your app. Fails with `not_found` (`person_not_found`) for an unknown or erased person, and `not_found` (`push_topic_not_found`) when the project has no such topic or it is archived.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $personId The person's id, `person_...`. The id of a person merged into another names the person they were merged into.
+     * @param string $topicId The topic's id, `push_topic_...`.
+     * @param \Voidhash\Generated\Core\Model\SetPersonPushTopicBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\PersonsSetPushTopicBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\PersonsSetPushTopicUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\PersonsSetPushTopicForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\PersonsSetPushTopicNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\PersonsSetPushTopicInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PersonPushTopicJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function personsSetPushTopic(string $projectId, string $personId, string $topicId, \Voidhash\Generated\Core\Model\SetPersonPushTopicBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PersonsSetPushTopic($projectId, $personId, $topicId, $requestBody), $fetch);
+    }
+    /**
      * Permanently erases a person's personal data, and that of every person merged into them, in the background. This cannot be undone. Name the person by exactly one of `personId` or `distinctId`. Fails with `invalid_request` (`erasure_target_required`) with neither, and `invalid_request` (`erasure_target_ambiguous`) with both. Purchases and revenue stay recorded against the anonymized person. Always answers 202 with the erasure: a request naming nobody records an erasure that is `completed` at once with a null `personId`, and repeating a request returns the existing erasure, starting it again when it `failed`.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param \Voidhash\Generated\Core\Model\CreatePersonErasureBodyJsonEncoding $requestBody
@@ -4745,6 +4785,147 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PushNotificationConfigurationsUpdate($projectId, $configurationId, $requestBody), $fetch);
     }
     /**
+     * Reads the project's limits on push notifications and its quiet hours. A project that never set them has none.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationSettingsGetBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationSettingsGetUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationSettingsGetForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationSettingsGetNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationSettingsGetInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PushNotificationSettingsJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function pushNotificationSettingsGet(string $projectId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PushNotificationSettingsGet($projectId), $fetch);
+    }
+    /**
+     * Changes the project's limits on push notifications or its quiet hours. They apply to every push sent from now on, by the API and by automations, except transactional ones; limits also count the pushes people got before. Pushes already held keep the time they were given, and are checked against the new settings when it comes. Fails with `invalid_request` (`invalid_push_notification_settings`) for quiet hours that are not two different 24-hour times at most 20 hours apart, an unknown time zone, or a limit on a topic the project does not have.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param \Voidhash\Generated\Core\Model\UpdatePushNotificationSettingsBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationSettingsUpdateBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationSettingsUpdateUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationSettingsUpdateForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationSettingsUpdateNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationSettingsUpdateInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PushNotificationSettingsJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function pushNotificationSettingsUpdate(string $projectId, \Voidhash\Generated\Core\Model\UpdatePushNotificationSettingsBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PushNotificationSettingsUpdate($projectId, $requestBody), $fetch);
+    }
+    /**
+     * Lists the project's push topics, archived ones included, in the order they were created. A project has at most 100 topics that aren't archived. Fails with `invalid_request` (`invalid_cursor`) for a cursor this list did not return.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param array{
+     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
+     * } $queryParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsListBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsListUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsListForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsListNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsListInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPushNotificationTopicsGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     */
+    public function pushNotificationTopicsList(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PushNotificationTopicsList($projectId, $queryParameters), $fetch);
+    }
+    /**
+     * Creates a push topic. Apps offer it at once, and a push names it in `topicId`. Fails with `invalid_request` (`invalid_push_topic`) for a blank name, and `conflict` (`too_many_push_topics`) when the project has 100 topics that aren't archived.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param \Voidhash\Generated\Core\Model\CreatePushNotificationTopicBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsCreateBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsCreateUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsCreateForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsCreateNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsCreateConflictException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsCreateInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PushNotificationTopicJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function pushNotificationTopicsCreate(string $projectId, \Voidhash\Generated\Core\Model\CreatePushNotificationTopicBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PushNotificationTopicsCreate($projectId, $requestBody), $fetch);
+    }
+    /**
+     * Reads one push topic. Fails with `not_found` (`push_topic_not_found`) when the project has no such topic.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $topicId The topic's id, `push_topic_...`.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsGetBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsGetUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsGetForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsGetNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsGetInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PushNotificationTopicJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function pushNotificationTopicsGet(string $projectId, string $topicId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PushNotificationTopicsGet($projectId, $topicId), $fetch);
+    }
+    /**
+     * Changes a push topic's name, description or default. Fails with `not_found` (`push_topic_not_found`) when the project has no such topic, and `invalid_request` (`invalid_push_topic`) for a blank name.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $topicId The topic's id, `push_topic_...`.
+     * @param \Voidhash\Generated\Core\Model\UpdatePushNotificationTopicBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsUpdateBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsUpdateUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsUpdateForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsUpdateNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsUpdateInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PushNotificationTopicJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function pushNotificationTopicsUpdate(string $projectId, string $topicId, \Voidhash\Generated\Core\Model\UpdatePushNotificationTopicBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PushNotificationTopicsUpdate($projectId, $topicId, $requestBody), $fetch);
+    }
+    /**
+     * Archives a push topic: apps no longer offer it, and nothing can be sent about it. People's choices are kept. Archiving an archived topic answers it unchanged. Fails with `not_found` (`push_topic_not_found`) when the project has no such topic.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $topicId The topic's id, `push_topic_...`.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsArchiveBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsArchiveUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsArchiveForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsArchiveNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsArchiveInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PushNotificationTopicJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function pushNotificationTopicsArchive(string $projectId, string $topicId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PushNotificationTopicsArchive($projectId, $topicId), $fetch);
+    }
+    /**
+     * Brings an archived push topic back, with the choices people had made. Fails with `not_found` (`push_topic_not_found`) when the project has no such topic, and `conflict` (`too_many_push_topics`) when the project has 100 topics that aren't archived.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $topicId The topic's id, `push_topic_...`.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsUnarchiveBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsUnarchiveUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsUnarchiveForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsUnarchiveNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsUnarchiveConflictException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationTopicsUnarchiveInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PushNotificationTopicJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function pushNotificationTopicsUnarchive(string $projectId, string $topicId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PushNotificationTopicsUnarchive($projectId, $topicId), $fetch);
+    }
+    /**
      * Reads the project's products, perks, paywall locations, enabled providers and the natively rendered components of its deployed paywalls. The `ETag` is a `sha256:<hex>` hash of the response, which changes with anything in it, including what the version leaves out. Answers `304` without a body when `If-None-Match` names the current `ETag`.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param array{
@@ -5406,6 +5587,83 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
     public function sdkUnregisterDevice(\Voidhash\Generated\Core\Model\UnregisterDeviceBodyJsonEncoding $requestBody, array $headerParameters = [], string $fetch = self::FETCH_OBJECT)
     {
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SdkUnregisterDevice($requestBody, $headerParameters), $fetch);
+    }
+    /**
+     * Lists what the app's push notifications can be about, and which of it the person `x-distinct-id` names gets. Someone who never chose has each topic's default, and so has someone Voidhash doesn't know yet.
+     * @param array{
+     *    "x-distinct-id": string, //The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+     *    "x-distinct-id-encoding"?: string, //`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+     *    "x-identity-token"?: string, //The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+     *    "x-publishable-key": string, //The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+     *    "x-client-bundle-id": string, //The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+     *    "x-client-locale"?: string, //The end user's most preferred locale, such as `en-US`.
+     *    "x-client-version"?: string, //The app's version, such as `2.4.1`.
+     *    "x-is-backgrounded": string, //`true` when the app sent the request from the background, otherwise `false`.
+     *    "x-is-debug-build": string, //`true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+     *    "x-nonce"?: string, //A random id, new for every request, such as a lowercase UUID.
+     *    "x-observer-mode": string, //`true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+     *    "x-platform": string, //The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+     *    "x-platform-brand"?: string, //The device's manufacturer, such as `Apple` or `Google`.
+     *    "x-platform-device"?: string, //The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+     *    "x-platform-flavor": string, //`native` in an app, `browser` in a web page.
+     *    "x-platform-flavor-version"?: string, //The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+     *    "x-platform-version"?: string, //The operating system's version, such as `17.4`; in a browser, its user agent.
+     *    "x-preferred-locales"?: string, //The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+     *    "x-sdk": string, //The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+     *    "x-sdk-version": string, //The version of the SDK making the request, such as `1.4.0`.
+     *    "x-storefront"?: string, //The app store storefront (country) the end user buys from, when the SDK knows it.
+     * } $headerParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\SdkListPushTopicsBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\SdkListPushTopicsUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\SdkListPushTopicsTooManyRequestsException
+     * @throws \Voidhash\Generated\Core\Exception\SdkListPushTopicsInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\SdkPushTopicsResponseJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function sdkListPushTopics(array $headerParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SdkListPushTopics($headerParameters), $fetch);
+    }
+    /**
+     * Subscribes the person `x-distinct-id` names to a push topic or unsubscribes them, creating an anonymous person when there is none, and returns the topic as they have it now. Repeating a choice is safe. The latest choice counts, by `chosenAt`, so one a device reports late does not undo a newer one. Fails with `Api/PushTopicNotFoundError` when the app has no such topic or it is archived.
+     * @param string $topicId The topic's id, `push_topic_...`.
+     * @param \Voidhash\Generated\Core\Model\SdkSetPushTopicBodyJsonEncoding $requestBody
+     * @param array{
+     *    "x-distinct-id": string, //The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+     *    "x-distinct-id-encoding"?: string, //`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+     *    "x-identity-token"?: string, //The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+     *    "x-publishable-key": string, //The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+     *    "x-client-bundle-id": string, //The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+     *    "x-client-locale"?: string, //The end user's most preferred locale, such as `en-US`.
+     *    "x-client-version"?: string, //The app's version, such as `2.4.1`.
+     *    "x-is-backgrounded": string, //`true` when the app sent the request from the background, otherwise `false`.
+     *    "x-is-debug-build": string, //`true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+     *    "x-nonce"?: string, //A random id, new for every request, such as a lowercase UUID.
+     *    "x-observer-mode": string, //`true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+     *    "x-platform": string, //The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+     *    "x-platform-brand"?: string, //The device's manufacturer, such as `Apple` or `Google`.
+     *    "x-platform-device"?: string, //The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+     *    "x-platform-flavor": string, //`native` in an app, `browser` in a web page.
+     *    "x-platform-flavor-version"?: string, //The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+     *    "x-platform-version"?: string, //The operating system's version, such as `17.4`; in a browser, its user agent.
+     *    "x-preferred-locales"?: string, //The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+     *    "x-sdk": string, //The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+     *    "x-sdk-version": string, //The version of the SDK making the request, such as `1.4.0`.
+     *    "x-storefront"?: string, //The app store storefront (country) the end user buys from, when the SDK knows it.
+     * } $headerParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\SdkSetPushTopicBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\SdkSetPushTopicUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\SdkSetPushTopicNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\SdkSetPushTopicTooManyRequestsException
+     * @throws \Voidhash\Generated\Core\Exception\SdkSetPushTopicInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\SdkPushTopicJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function sdkSetPushTopic(string $topicId, \Voidhash\Generated\Core\Model\SdkSetPushTopicBodyJsonEncoding $requestBody, array $headerParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SdkSetPushTopic($topicId, $requestBody, $headerParameters), $fetch);
     }
     /**
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)

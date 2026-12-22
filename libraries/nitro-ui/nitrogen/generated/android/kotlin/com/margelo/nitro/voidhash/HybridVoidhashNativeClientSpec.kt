@@ -254,6 +254,14 @@ abstract class HybridVoidhashNativeClientSpec: HybridObject() {
 
   @DoNotStrip
   @Keep
+  abstract fun getTopics(): Promise<Array<NativeTopic>>
+
+  @DoNotStrip
+  @Keep
+  abstract fun setTopic(topicId: String, subscribed: Boolean): Promise<Unit>
+
+  @DoNotStrip
+  @Keep
   abstract fun getPushPermission(): Promise<NativePushPermission>
 
   @DoNotStrip

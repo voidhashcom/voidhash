@@ -78,6 +78,8 @@
 #include <NitroVoidhash/private/NativeDeepLink-Swift.hpp>
 #include <NitroVoidhash/private/NativeLink-Swift.hpp>
 #include <NitroVoidhash/private/NativeTrackingAuthorizationStatus-Swift.hpp>
+#include <NitroVoidhash/private/NativeTopic-Swift.hpp>
+#include <NitroVoidhash/private/SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_-Swift.hpp>
 #include <NitroVoidhash/private/NativePushPermission-Swift.hpp>
 #include <NitroVoidhash/private/NativePendingAnalytics-Swift.hpp>
 #include <NitroVoidhash/private/NativeFlowRevision-Swift.hpp>

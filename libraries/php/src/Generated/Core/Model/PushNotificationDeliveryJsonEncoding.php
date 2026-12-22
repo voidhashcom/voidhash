@@ -31,7 +31,7 @@ class PushNotificationDeliveryJsonEncoding
      */
     protected $provider;
     /**
-     * Where the delivery to one device stands: `pending` before its first attempt, `in_progress` during one, `succeeded` when the push service accepted it, `failed` (retried later unless the push service refused it for good, such as for an unregistered device), or `exhausted` when its retries ran out or the push service refused the message as too large. A `succeeded` delivery to a device registered with Expo becomes `failed` when Expo's receipt, read about 15 minutes after Expo accepted it and again at about an hour if Expo had none yet, reports an error; it is not sent again. A message too large is therefore `exhausted` when Expo refuses it at once, but `failed` when Expo's receipt reports it.
+     * Where the delivery to one device stands: `pending` before its first attempt, `in_progress` during one, `succeeded` when the push service accepted it, `failed` (retried later unless the push service refused it for good, such as for an unregistered device), or `exhausted` when its retries ran out or the push service refused the message as too large. A delivery that did not go out is `held` until the person's quiet hours end (`heldUntil`), `capped` when the person had reached a limit, `unsubscribed` when they are not subscribed to the topic, or `dropped` when it was held and could not go out later (`dropReason`). A `succeeded` delivery to a device registered with Expo becomes `failed` when Expo's receipt, read about 15 minutes after Expo accepted it and again at about an hour if Expo had none yet, reports an error; it is not sent again. A message too large is therefore `exhausted` when Expo refuses it at once, but `failed` when Expo's receipt reports it.
      *
      * @var string
      */
@@ -54,6 +54,18 @@ class PushNotificationDeliveryJsonEncoding
      * @var string|null
      */
     protected $nextAttemptAt;
+    /**
+     * When a `held` delivery goes out, as an ISO 8601 timestamp; kept once it has. Null for one that was never held.
+     *
+     * @var string|null
+     */
+    protected $heldUntil;
+    /**
+     * Why a `dropped` delivery did not go out: `expired` when its `ttlSeconds` end before the quiet hours do, `held_too_long` after a day, `signed_out` when the person signed out of the device, `person_deleted` when they were deleted or erased, or `message_erased` when its message was erased with another person. Null for the others.
+     *
+     * @var string|null
+     */
+    protected $dropReason;
     /**
      * When the delivery settled, as an ISO 8601 timestamp; null while it can still be retried.
      *
@@ -145,7 +157,7 @@ class PushNotificationDeliveryJsonEncoding
         return $this;
     }
     /**
-     * Where the delivery to one device stands: `pending` before its first attempt, `in_progress` during one, `succeeded` when the push service accepted it, `failed` (retried later unless the push service refused it for good, such as for an unregistered device), or `exhausted` when its retries ran out or the push service refused the message as too large. A `succeeded` delivery to a device registered with Expo becomes `failed` when Expo's receipt, read about 15 minutes after Expo accepted it and again at about an hour if Expo had none yet, reports an error; it is not sent again. A message too large is therefore `exhausted` when Expo refuses it at once, but `failed` when Expo's receipt reports it.
+     * Where the delivery to one device stands: `pending` before its first attempt, `in_progress` during one, `succeeded` when the push service accepted it, `failed` (retried later unless the push service refused it for good, such as for an unregistered device), or `exhausted` when its retries ran out or the push service refused the message as too large. A delivery that did not go out is `held` until the person's quiet hours end (`heldUntil`), `capped` when the person had reached a limit, `unsubscribed` when they are not subscribed to the topic, or `dropped` when it was held and could not go out later (`dropReason`). A `succeeded` delivery to a device registered with Expo becomes `failed` when Expo's receipt, read about 15 minutes after Expo accepted it and again at about an hour if Expo had none yet, reports an error; it is not sent again. A message too large is therefore `exhausted` when Expo refuses it at once, but `failed` when Expo's receipt reports it.
      *
      * @return string
      */
@@ -154,7 +166,7 @@ class PushNotificationDeliveryJsonEncoding
         return $this->status;
     }
     /**
-     * Where the delivery to one device stands: `pending` before its first attempt, `in_progress` during one, `succeeded` when the push service accepted it, `failed` (retried later unless the push service refused it for good, such as for an unregistered device), or `exhausted` when its retries ran out or the push service refused the message as too large. A `succeeded` delivery to a device registered with Expo becomes `failed` when Expo's receipt, read about 15 minutes after Expo accepted it and again at about an hour if Expo had none yet, reports an error; it is not sent again. A message too large is therefore `exhausted` when Expo refuses it at once, but `failed` when Expo's receipt reports it.
+     * Where the delivery to one device stands: `pending` before its first attempt, `in_progress` during one, `succeeded` when the push service accepted it, `failed` (retried later unless the push service refused it for good, such as for an unregistered device), or `exhausted` when its retries ran out or the push service refused the message as too large. A delivery that did not go out is `held` until the person's quiet hours end (`heldUntil`), `capped` when the person had reached a limit, `unsubscribed` when they are not subscribed to the topic, or `dropped` when it was held and could not go out later (`dropReason`). A `succeeded` delivery to a device registered with Expo becomes `failed` when Expo's receipt, read about 15 minutes after Expo accepted it and again at about an hour if Expo had none yet, reports an error; it is not sent again. A message too large is therefore `exhausted` when Expo refuses it at once, but `failed` when Expo's receipt reports it.
      *
      * @param string $status
      *
@@ -230,6 +242,50 @@ class PushNotificationDeliveryJsonEncoding
     {
         $this->initialized['nextAttemptAt'] = true;
         $this->nextAttemptAt = $nextAttemptAt;
+        return $this;
+    }
+    /**
+     * When a `held` delivery goes out, as an ISO 8601 timestamp; kept once it has. Null for one that was never held.
+     *
+     * @return string|null
+     */
+    public function getHeldUntil(): ?string
+    {
+        return $this->heldUntil;
+    }
+    /**
+     * When a `held` delivery goes out, as an ISO 8601 timestamp; kept once it has. Null for one that was never held.
+     *
+     * @param string|null $heldUntil
+     *
+     * @return self
+     */
+    public function setHeldUntil(?string $heldUntil): self
+    {
+        $this->initialized['heldUntil'] = true;
+        $this->heldUntil = $heldUntil;
+        return $this;
+    }
+    /**
+     * Why a `dropped` delivery did not go out: `expired` when its `ttlSeconds` end before the quiet hours do, `held_too_long` after a day, `signed_out` when the person signed out of the device, `person_deleted` when they were deleted or erased, or `message_erased` when its message was erased with another person. Null for the others.
+     *
+     * @return string|null
+     */
+    public function getDropReason(): ?string
+    {
+        return $this->dropReason;
+    }
+    /**
+     * Why a `dropped` delivery did not go out: `expired` when its `ttlSeconds` end before the quiet hours do, `held_too_long` after a day, `signed_out` when the person signed out of the device, `person_deleted` when they were deleted or erased, or `message_erased` when its message was erased with another person. Null for the others.
+     *
+     * @param string|null $dropReason
+     *
+     * @return self
+     */
+    public function setDropReason(?string $dropReason): self
+    {
+        $this->initialized['dropReason'] = true;
+        $this->dropReason = $dropReason;
         return $this;
     }
     /**

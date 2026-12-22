@@ -53,6 +53,12 @@ extension HybridVoidhashNativeClient {
             isStale: flags.isStale)
     }
 
+    static func topic(_ topic: Topic) -> NativeTopic {
+        return NativeTopic(
+            id: topic.id, name: topic.name, description: topic.description,
+            isSubscribed: topic.isSubscribed)
+    }
+
     static func flushStatus(_ status: FlushStatus) -> NativeFlushStatus {
         return NativeFlushStatus(
             flushed: Double(status.flushed), pending: Double(status.pending),

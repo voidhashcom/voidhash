@@ -1375,6 +1375,22 @@ voidhash.trackAdRevenue(
 One million micros equals one unit of the ISO 4217 currency. Precision can be `exact`, `estimated`,
 `publisher_defined` or `unknown`. Ad revenue and event defaults require analytics consent.
 
+### Push topics
+
+Topics are what your app's push notifications can be about, such as offers or reminders. Read them
+for a notification settings screen and change a choice from a coroutine:
+
+```kotlin
+val topics = voidhash.getTopics() // id, name, description and isSubscribed
+voidhash.setTopic(topics.first().id, subscribed = false)
+```
+
+The choice belongs to the current user and is stored on the device first: one made offline shows at
+once and is sent when Voidhash can be reached, also after a restart. `getTopics()` answers with the
+topics last read while offline and throws only when there are none.
+
+### Event defaults
+
 In a coroutine, call `voidhash.setEventProperties(mapOf("plan" to "basic"))` to merge defaults
 into later events. Event-specific values win. Names starting with `$` are reserved.
 `unsetEventProperty("plan")` removes one default and `clearEventProperties()` removes them all.

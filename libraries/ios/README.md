@@ -839,6 +839,18 @@ await voidhash.registerPushToken(token, provider: .apns)
 For Firebase or Expo, pass the token string with `.fcm` or `.expo`. Call
 `await voidhash.unregisterPushToken()` to stop deliveries to this device.
 
+Topics are what your app's push notifications can be about, such as offers or reminders. Read them
+for a notification settings screen, and change a choice:
+
+```swift
+let topics = try await voidhash.getTopics() // id, name, description and isSubscribed
+await voidhash.setTopic(topics[0].id, subscribed: false)
+```
+
+The choice belongs to the current user and is stored on the device first: one made offline shows at
+once and is sent when Voidhash can be reached, also after a relaunch. While offline, `getTopics()`
+answers with the topics last read and throws only when there are none.
+
 Pass what your `UNUserNotificationCenterDelegate` hears to the SDK, which ignores notifications
 Voidhash did not send:
 

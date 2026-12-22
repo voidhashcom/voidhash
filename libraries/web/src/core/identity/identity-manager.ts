@@ -1318,6 +1318,7 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
     });
 
   return {
+    buildHeaders,
     cancelAdDataSharingRevocation,
     createLink,
     deliverOutbox,
@@ -1340,6 +1341,7 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
     resetGroups,
     revokeAdDataSharing,
     retryNow,
+    sendAwaited,
     setGroup,
     setPersonAttributesSync,
     stop,

@@ -107,6 +107,10 @@ namespace NitroVoidhash { class NativeDeepLink; }
 namespace NitroVoidhash { class NativeLink; }
 // Forward declaration of `NativeTrackingAuthorizationStatus` to properly resolve imports.
 namespace NitroVoidhash { class NativeTrackingAuthorizationStatus; }
+// Forward declaration of `SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_` to properly resolve imports.
+namespace NitroVoidhash { class SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_; }
+// Forward declaration of `NativeTopic` to properly resolve imports.
+namespace NitroVoidhash { class NativeTopic; }
 // Forward declaration of `NativePushPermission` to properly resolve imports.
 namespace NitroVoidhash { class NativePushPermission; }
 // Forward declaration of `NativePendingAnalytics` to properly resolve imports.
@@ -298,6 +302,12 @@ namespace margelo::nitro::voidhash::swift_bridge {
   void listenRejected_Promise___NitroVoidhash__NativeTrackingAuthorizationStatus(const Promise___NitroVoidhash__NativeTrackingAuthorizationStatus& promise, std::function<void(const std::exception_ptr&)> listener);
   void resolve_Promise___NitroVoidhash__NativeTrackingAuthorizationStatus(const Promise___NitroVoidhash__NativeTrackingAuthorizationStatus& promise, const void* NON_NULL value);
   void listen_Promise___NitroVoidhash__NativeTrackingAuthorizationStatus(const Promise___NitroVoidhash__NativeTrackingAuthorizationStatus& promise, std::function<void(const void* NON_NULL)> listener);
+  using Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_ = Promise<::NitroVoidhash::SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_>;
+  Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_ create_Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_();
+  void reject_Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_(const Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_& promise, std::exception_ptr error);
+  void listenRejected_Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_(const Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_& promise, std::function<void(const std::exception_ptr&)> listener);
+  void resolve_Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_(const Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_& promise, const void* NON_NULL value);
+  void listen_Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_(const Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_& promise, std::function<void(const void* NON_NULL)> listener);
   using Promise___NitroVoidhash__NativePushPermission = Promise<::NitroVoidhash::NativePushPermission>;
   Promise___NitroVoidhash__NativePushPermission create_Promise___NitroVoidhash__NativePushPermission();
   void reject_Promise___NitroVoidhash__NativePushPermission(const Promise___NitroVoidhash__NativePushPermission& promise, std::exception_ptr error);

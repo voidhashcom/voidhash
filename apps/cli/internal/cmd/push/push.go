@@ -29,7 +29,7 @@ func New(app *cli.App) *cobra.Command {
 		Use:   "push",
 		Short: "Push notifications to your users' devices: send one, see how it went, set up push services.",
 	}
-	cmd.AddCommand(newSend(app), newList(app), newDeliveries(app), newConfig(app))
+	cmd.AddCommand(newSend(app), newList(app), newDeliveries(app), newTopics(app), newConfig(app))
 	return cmd
 }
 
@@ -40,6 +40,8 @@ var statusLabels = map[api.PushNotificationStatus]string{
 	api.PushNotificationStatusPartialFailed: "partly failed",
 	api.PushNotificationStatusFailed:        "failed",
 	api.PushNotificationStatusNoRecipients:  "no devices",
+	api.PushNotificationStatusHeld:          "held",
+	api.PushNotificationStatusNotSent:       "not sent",
 }
 
 // serviceShort and serviceLabels name a push service, falling back to what
@@ -81,7 +83,7 @@ func newSend(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "send",
 		Short: "Send a push notification to people's devices.",
-		Long:  "Send a push notification to every device the people named registered. Shows who it reaches and asks first; --yes skips that, --dry-run only shows.",
+		Long:  "Send a push notification to every device the people named registered. Shows who it reaches and asks first; --yes skips that, --dry-run only shows. The app's limits, quiet hours and topics apply to each person, unless it is --transactional.",
 		Example: `voidhash push send --to ada@example.com --title "Welcome back" --body "Your trial ends tomorrow"
 voidhash push send --to user-42 --to user-43 --title Hi --body Hello --data screen=offers --yes
 voidhash push send --to user-42 --title Hi --body Hello --dry-run`,
@@ -90,6 +92,8 @@ voidhash push send --to user-42 --title Hi --body Hello --dry-run`,
 	title := cmd.Flags().String("title", "", "The notification's title")
 	body := cmd.Flags().String("body", "", "The notification's `text`")
 	data := cli.AddStringsFlag(cmd, "data", "", "Data for your app, as `key=value`; repeat for each")
+	topicName := cmd.Flags().String("topic", "", "What it is about: a `topic`'s name or id; only people subscribed to it get it")
+	transactional := cmd.Flags().Bool("transactional", false, "About something they did or must know, such as a receipt: it passes the app's limits, quiet hours and topics")
 	project := cli.AddProjectFlag(cmd)
 	yes := cli.AddYesFlag(cmd)
 	dryRun := cli.AddDryRunFlag(cmd)
@@ -146,6 +150,18 @@ voidhash push send --to user-42 --title Hi --body Hello --dry-run`,
 		if len(services) == 0 {
 			return cli.Failf("%s has no push service turned on, so nothing can be sent.", target.Label()).WithHint(setHint)
 		}
+		topicID := ""
+		if *topicName != "" {
+			topics, err := listTopics(ctx, app, projectID)
+			if err != nil {
+				return err
+			}
+			about, err := cli.FindItem(topicKind, topics.Items, *topicName)
+			if err != nil {
+				return err
+			}
+			topicID = about.Id
+		}
 		messageTitle, err := app.RequireText(ctx, *title, cli.TextPrompt{What: "--title", Message: "Title", Usage: usage})
 		if err != nil {
 			return err
@@ -175,6 +191,12 @@ voidhash push send --to user-42 --title Hi --body Hello --dry-run`,
 		if len(payloadData) > 0 {
 			payload["data"] = payloadData
 		}
+		if topicID != "" {
+			payload["topicId"] = topicID
+		}
+		if *transactional {
+			payload["isTransactional"] = true
+		}
 		encoded, err := json.Marshal(payload)
 		if err != nil {
 			return err
@@ -187,6 +209,7 @@ voidhash push send --to user-42 --title Hi --body Hello --dry-run`,
 		if err != nil {
 			return cli.APIError(err, map[string]string{
 				"push_notifications_not_configured": setHint,
+				"push_topic_not_found":              "'voidhash push topics' shows the app's topics.",
 				"push_notifications_not_enabled":    "Push notifications are not enabled for this organization; contact Voidhash to turn them on.",
 			})
 		}
@@ -194,9 +217,19 @@ voidhash push send --to user-42 --title Hi --body Hello --dry-run`,
 		if devices == 0 {
 			return app.PrintItem(mode, sent, fmt.Sprintf("Sent %s, but none of their devices is registered for push, so it reaches nobody. Your app registers a device once its user allows notifications.", id))
 		}
+		kept := keptBack(app, sent.Value.HeldCount, sent.Value.CappedCount, sent.Value.UnsubscribedCount, sent.Value.DroppedCount, sent.Value.HeldUntil)
+		switch sent.Value.Status {
+		case api.PushNotificationStatusHeld:
+			return app.PrintItem(mode, sent, fmt.Sprintf("Not sent yet: %s. Follow it with 'voidhash push deliveries %s'.", kept, id))
+		case api.PushNotificationStatusNotSent:
+			return app.PrintItem(mode, sent, fmt.Sprintf("Not sent to any of their devices: %s (%s).", kept, id))
+		}
 		plural := "s"
 		if devices == 1 {
 			plural = ""
+		}
+		if kept != "" {
+			return app.PrintItem(mode, sent, fmt.Sprintf("Sending %s to part of their %d device%s: %s. Follow it with 'voidhash push deliveries %s'.", id, devices, plural, kept, id))
 		}
 		return app.PrintItem(mode, sent, fmt.Sprintf("Sending to %d device%s (%s). Follow it with 'voidhash push deliveries %s'.", devices, plural, id, id))
 	}
@@ -247,11 +280,12 @@ func newList(app *cli.App) *cobra.Command {
 			app.PrintIDs(notifications)
 			return nil
 		}
-		skipped := false
+		skipped, isAnyKeptBack := false, false
 		for _, one := range notifications.Items {
 			skipped = skipped || one.SkippedCount > 0
+			isAnyKeptBack = isAnyKeptBack || keptBack(app, one.HeldCount, one.CappedCount, one.UnsubscribedCount, one.DroppedCount, nil) != ""
 		}
-		cli.PrintTable(app, []cli.Column[notification]{
+		columns := []cli.Column[notification]{
 			{Header: "SENT", Cell: func(n notification) string { return app.FormatTimeAgo(n.CreatedAt) }},
 			{Header: "TITLE", Cell: titleOf},
 			{Header: "STATUS", Cell: func(n notification) string {
@@ -264,8 +298,17 @@ func newList(app *cli.App) *cobra.Command {
 			{Header: "DELIVERED", Cell: func(n notification) string { return strconv.Itoa(n.SucceededCount) }},
 			{Header: "FAILED", Cell: func(n notification) string { return strconv.Itoa(n.FailedCount) }},
 			{Header: "SKIPPED", Cell: func(n notification) string { return strconv.Itoa(n.SkippedCount) }},
-			{Header: "ID", Cell: func(n notification) string { return n.Id }},
-		}, notifications.Items, "No push notifications sent yet. Send one with 'voidhash push send'.")
+		}
+		if isAnyKeptBack {
+			columns = append(columns, cli.Column[notification]{Header: "KEPT BACK", Cell: func(n notification) string {
+				if kept := keptBack(app, n.HeldCount, n.CappedCount, n.UnsubscribedCount, n.DroppedCount, n.HeldUntil); kept != "" {
+					return kept
+				}
+				return "-"
+			}})
+		}
+		columns = append(columns, cli.Column[notification]{Header: "ID", Cell: func(n notification) string { return n.Id }})
+		cli.PrintTable(app, columns, notifications.Items, "No push notifications sent yet. Send one with 'voidhash push send'.")
 		if skipped {
 			app.Notef("Skipped devices use a push service the app has not turned on; 'voidhash push config list' shows them.")
 		}
@@ -355,12 +398,7 @@ func newDeliveries(app *cli.App) *cobra.Command {
 		cli.PrintTable(app, []cli.Column[delivery]{
 			{Header: "PERSON", Cell: func(d delivery) string { return d.PersonId }},
 			{Header: "SERVICE", Cell: func(d delivery) string { return serviceShort(d.Provider) }},
-			{Header: "STATUS", Cell: func(d delivery) string {
-				if d.Status == api.PushNotificationDeliveryStatusExhausted {
-					return "gave up"
-				}
-				return string(d.Status)
-			}},
+			{Header: "STATUS", Cell: func(d delivery) string { return deliveryStatus(app, d) }},
 			{Header: "ATTEMPTS", Cell: func(d delivery) string { return fmt.Sprintf("%d/%d", d.AttemptCount, d.MaxAttempts) }},
 			{Header: "ERROR", Cell: func(d delivery) string {
 				if d.LastError == nil {

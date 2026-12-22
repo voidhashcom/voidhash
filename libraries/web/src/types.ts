@@ -78,6 +78,15 @@ type ListedFlagValue<K extends string> = VoidhashRegister extends { flagValues: 
     : never
   : never;
 
+/** What some of your app's push notifications are about, as the current person has it. */
+export interface Topic {
+  readonly id: string;
+  readonly name: string;
+  readonly description?: string;
+  /** Whether the person gets the topic's push notifications: their choice, or else its default. */
+  readonly isSubscribed: boolean;
+}
+
 export interface FeatureFlagEntry {
   readonly enabled: boolean;
   readonly key: string;
@@ -564,6 +573,12 @@ export interface FeatureFlagsUpdatedEvent {
   readonly result: FeatureFlagsResult;
 }
 
+export interface PushTopicsUpdatedEvent {
+  /** The person the topics are of. */
+  readonly distinctId: string;
+  readonly topics: ReadonlyArray<Topic>;
+}
+
 export interface AnalyticsFlushedEvent extends AnalyticsFlushResult {}
 
 export interface AnalyticsPartialRejectionEvent extends AnalyticsFlushResult {}
@@ -588,6 +603,7 @@ export interface VoidhashEventMap {
   readonly "feature-flags-updated": FeatureFlagsUpdatedEvent;
   readonly "identity-changed": IdentityChangedEvent;
   readonly initialized: InitializedEvent;
+  readonly "push-topics-updated": PushTopicsUpdatedEvent;
 }
 
 export type VoidhashEventName = keyof VoidhashEventMap;

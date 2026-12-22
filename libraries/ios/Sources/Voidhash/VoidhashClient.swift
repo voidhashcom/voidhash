@@ -241,6 +241,7 @@ public actor VoidhashClient {
     private let measurement: Measurement
     private let pushRegistration: PushRegistration
     nonisolated let pushHandling: PushHandling
+    private let pushTopics: PushTopics
     private let conversions: ConversionValues
     private let conversionEvents = SerialTaskQueue()
     private var pushStart: Task<Void, Never>?
@@ -715,6 +716,9 @@ public actor VoidhashClient {
         pushHandling = PushHandling(
             device: dependencies.pushDevice, cache: installCache, clock: dependencies.clock,
             warn: warn)
+        self.pushTopics = PushTopics(
+            cache: cacheManager, api: apiClient, headers: headerFactory,
+            clock: dependencies.clock, gate: gate, diagnostics: diagnostics)
         let measurement = Measurement(
             cache: installCache, legacy: cacheManager, api: apiClient,
             headers: headerFactory, analytics: analytics, sessions: sessionManager,
@@ -4048,6 +4052,7 @@ public actor VoidhashClient {
         await launchWithdrawal.value
         await measurement.shutdown()
         await pushRegistration.shutdown()
+        await pushTopics.shutdown()
         await pushStart?.value
         await deviceRefresh?.value
         await installAttributionTask?.value
@@ -5423,7 +5428,10 @@ public actor VoidhashClient {
             observeConnectivity()
         }
         startInstallAttribution()
-        pushStart = Task { [pushRegistration] in await pushRegistration.refresh() }
+        pushStart = Task { [pushRegistration, pushTopics] in
+            await pushRegistration.refresh()
+            await pushTopics.sync()
+        }
 
         let schema: RuntimeSchema
         if let currentSchema {
@@ -5722,8 +5730,9 @@ public actor VoidhashClient {
         let transitionEvent = lifecycleTracker.transition(to: state)
         if state == LifecycleTracker.active {
             deviceRefresh?.cancel()
-            deviceRefresh = Task { [push = pushRegistration, measurement] in
+            deviceRefresh = Task { [push = pushRegistration, pushTopics, measurement] in
                 await push.refresh()
+                await pushTopics.sync()
                 await measurement.foreground()
             }
         }
@@ -6378,6 +6387,7 @@ public actor VoidhashClient {
                     || IdentityStore.isAnonymous(previousDistinctId)
                         && !IdentityStore.isAnonymous(current))
             await pushRegistration.sync()
+            await pushTopics.sync()
             await measurement.identityChanged()
         }
         if let known = intake.currentIdentity, current != known.distinctId {
@@ -6845,6 +6855,7 @@ public actor VoidhashClient {
         guard !isShutDown else {
             return
         }
+        await pushTopics.sync()
         await drainPendingWork(freshEvidence: true)
         guard await identityStore.getDistinctId() == person else {
             return
@@ -7790,6 +7801,31 @@ extension VoidhashClient {
         await writeWhenLoaded { client in
             guard !client.dependencies.embedded else { return }
             await client.pushRegistration.set(nil)
+        }
+    }
+
+    /// What your app's push notifications can be about, and which of it the current person gets.
+    ///
+    /// While Voidhash cannot be reached it answers with the topics last read on this device, and
+    /// throws only when there are none.
+    public func getTopics() async throws -> [Topic] {
+        guard options.enabled, !dependencies.embedded else { return [] }
+        guard await loadIdentity() else {
+            if let successor = successor() { return try await successor.getTopics() }
+            throw VoidhashClient.identityUnavailable
+        }
+        return try await pushTopics.list()
+    }
+
+    /// Subscribes the current person to a push topic, or unsubscribes them.
+    ///
+    /// Returns once the choice is stored on the device; it is delivered in the background, retried
+    /// after an outage or a relaunch. A choice Voidhash refuses, as for a topic that no longer
+    /// exists, is dropped and reported as the `PUSH_TOPIC_CHOICE_REFUSED` diagnostic.
+    public func setTopic(_ topicId: String, subscribed: Bool) async {
+        guard !topicId.isEmpty, !dependencies.embedded else { return }
+        await writeWhenLoaded { client in
+            await client.pushTopics.set(topicId, isSubscribed: subscribed)
         }
     }
 

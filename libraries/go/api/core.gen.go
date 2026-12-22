@@ -1805,6 +1805,11 @@ const (
 	ApiPushDeviceValidationError ApiPushDeviceValidationErrorJsonEncodingTag = "Api/PushDeviceValidationError"
 )
 
+// Defines values for ApiPushTopicNotFoundErrorJsonEncodingTag.
+const (
+	ApiPushTopicNotFoundError ApiPushTopicNotFoundErrorJsonEncodingTag = "Api/PushTopicNotFoundError"
+)
+
 // Defines values for ApiSchemaServiceErrorJsonEncodingTag.
 const (
 	ApiSchemaServiceError ApiSchemaServiceErrorJsonEncodingTag = "Api/SchemaServiceError"
@@ -3284,6 +3289,13 @@ const (
 	PersonPurchaseJsonEncodingEnvironmentTest       PersonPurchaseJsonEncodingEnvironment = "test"
 )
 
+// Defines values for PersonPushTopicJsonEncodingSource.
+const (
+	PersonPushTopicJsonEncodingSourceApi    PersonPushTopicJsonEncodingSource = "api"
+	PersonPushTopicJsonEncodingSourceSdk    PersonPushTopicJsonEncodingSource = "sdk"
+	PersonPushTopicJsonEncodingSourceStudio PersonPushTopicJsonEncodingSource = "studio"
+)
+
 // Defines values for PersonSubscriptionJsonEncodingEnvironment.
 const (
 	PersonSubscriptionJsonEncodingEnvironmentProduction PersonSubscriptionJsonEncodingEnvironment = "production"
@@ -3343,13 +3355,26 @@ const (
 	Yanked     PublishedComponentVersionStatus = "yanked"
 )
 
+// Defines values for PushNotificationDeliveryJsonEncodingDropReason.
+const (
+	PushNotificationDeliveryJsonEncodingDropReasonExpired       PushNotificationDeliveryJsonEncodingDropReason = "expired"
+	PushNotificationDeliveryJsonEncodingDropReasonHeldTooLong   PushNotificationDeliveryJsonEncodingDropReason = "held_too_long"
+	PushNotificationDeliveryJsonEncodingDropReasonMessageErased PushNotificationDeliveryJsonEncodingDropReason = "message_erased"
+	PushNotificationDeliveryJsonEncodingDropReasonPersonDeleted PushNotificationDeliveryJsonEncodingDropReason = "person_deleted"
+	PushNotificationDeliveryJsonEncodingDropReasonSignedOut     PushNotificationDeliveryJsonEncodingDropReason = "signed_out"
+)
+
 // Defines values for PushNotificationDeliveryStatus.
 const (
-	PushNotificationDeliveryStatusExhausted  PushNotificationDeliveryStatus = "exhausted"
-	PushNotificationDeliveryStatusFailed     PushNotificationDeliveryStatus = "failed"
-	PushNotificationDeliveryStatusInProgress PushNotificationDeliveryStatus = "in_progress"
-	PushNotificationDeliveryStatusPending    PushNotificationDeliveryStatus = "pending"
-	PushNotificationDeliveryStatusSucceeded  PushNotificationDeliveryStatus = "succeeded"
+	PushNotificationDeliveryStatusCapped       PushNotificationDeliveryStatus = "capped"
+	PushNotificationDeliveryStatusDropped      PushNotificationDeliveryStatus = "dropped"
+	PushNotificationDeliveryStatusExhausted    PushNotificationDeliveryStatus = "exhausted"
+	PushNotificationDeliveryStatusFailed       PushNotificationDeliveryStatus = "failed"
+	PushNotificationDeliveryStatusHeld         PushNotificationDeliveryStatus = "held"
+	PushNotificationDeliveryStatusInProgress   PushNotificationDeliveryStatus = "in_progress"
+	PushNotificationDeliveryStatusPending      PushNotificationDeliveryStatus = "pending"
+	PushNotificationDeliveryStatusSucceeded    PushNotificationDeliveryStatus = "succeeded"
+	PushNotificationDeliveryStatusUnsubscribed PushNotificationDeliveryStatus = "unsubscribed"
 )
 
 // Defines values for PushNotificationProviderType.
@@ -3362,11 +3387,19 @@ const (
 // Defines values for PushNotificationStatus.
 const (
 	PushNotificationStatusFailed        PushNotificationStatus = "failed"
+	PushNotificationStatusHeld          PushNotificationStatus = "held"
 	PushNotificationStatusInProgress    PushNotificationStatus = "in_progress"
 	PushNotificationStatusNoRecipients  PushNotificationStatus = "no_recipients"
+	PushNotificationStatusNotSent       PushNotificationStatus = "not_sent"
 	PushNotificationStatusPartialFailed PushNotificationStatus = "partial_failed"
 	PushNotificationStatusPending       PushNotificationStatus = "pending"
 	PushNotificationStatusSucceeded     PushNotificationStatus = "succeeded"
+)
+
+// Defines values for PushNotificationUnknownTimezone.
+const (
+	PushNotificationUnknownTimezoneProjectTimezone PushNotificationUnknownTimezone = "project_timezone"
+	PushNotificationUnknownTimezoneSendAnytime     PushNotificationUnknownTimezone = "send_anytime"
 )
 
 // Defines values for RateLimitedErrorJsonEncodingErrorType.
@@ -4752,6 +4785,82 @@ const (
 	SdkUnregisterDeviceParamsXSdkWeb         SdkUnregisterDeviceParamsXSdk = "web"
 )
 
+// Defines values for SdkListPushTopicsParamsXDistinctIdEncoding.
+const (
+	SdkListPushTopicsParamsXDistinctIdEncodingPercent SdkListPushTopicsParamsXDistinctIdEncoding = "percent"
+)
+
+// Defines values for SdkListPushTopicsParamsXIsBackgrounded.
+const (
+	SdkListPushTopicsParamsXIsBackgroundedFalse SdkListPushTopicsParamsXIsBackgrounded = "false"
+	SdkListPushTopicsParamsXIsBackgroundedTrue  SdkListPushTopicsParamsXIsBackgrounded = "true"
+)
+
+// Defines values for SdkListPushTopicsParamsXIsDebugBuild.
+const (
+	SdkListPushTopicsParamsXIsDebugBuildFalse SdkListPushTopicsParamsXIsDebugBuild = "false"
+	SdkListPushTopicsParamsXIsDebugBuildTrue  SdkListPushTopicsParamsXIsDebugBuild = "true"
+)
+
+// Defines values for SdkListPushTopicsParamsXObserverMode.
+const (
+	SdkListPushTopicsParamsXObserverModeFalse SdkListPushTopicsParamsXObserverMode = "false"
+	SdkListPushTopicsParamsXObserverModeTrue  SdkListPushTopicsParamsXObserverMode = "true"
+)
+
+// Defines values for SdkListPushTopicsParamsXPlatformFlavor.
+const (
+	SdkListPushTopicsParamsXPlatformFlavorBrowser SdkListPushTopicsParamsXPlatformFlavor = "browser"
+	SdkListPushTopicsParamsXPlatformFlavorNative  SdkListPushTopicsParamsXPlatformFlavor = "native"
+)
+
+// Defines values for SdkListPushTopicsParamsXSdk.
+const (
+	SdkListPushTopicsParamsXSdkAndroid     SdkListPushTopicsParamsXSdk = "android"
+	SdkListPushTopicsParamsXSdkIos         SdkListPushTopicsParamsXSdk = "ios"
+	SdkListPushTopicsParamsXSdkNitroUi     SdkListPushTopicsParamsXSdk = "nitro-ui"
+	SdkListPushTopicsParamsXSdkReactNative SdkListPushTopicsParamsXSdk = "react-native"
+	SdkListPushTopicsParamsXSdkWeb         SdkListPushTopicsParamsXSdk = "web"
+)
+
+// Defines values for SdkSetPushTopicParamsXDistinctIdEncoding.
+const (
+	SdkSetPushTopicParamsXDistinctIdEncodingPercent SdkSetPushTopicParamsXDistinctIdEncoding = "percent"
+)
+
+// Defines values for SdkSetPushTopicParamsXIsBackgrounded.
+const (
+	SdkSetPushTopicParamsXIsBackgroundedFalse SdkSetPushTopicParamsXIsBackgrounded = "false"
+	SdkSetPushTopicParamsXIsBackgroundedTrue  SdkSetPushTopicParamsXIsBackgrounded = "true"
+)
+
+// Defines values for SdkSetPushTopicParamsXIsDebugBuild.
+const (
+	SdkSetPushTopicParamsXIsDebugBuildFalse SdkSetPushTopicParamsXIsDebugBuild = "false"
+	SdkSetPushTopicParamsXIsDebugBuildTrue  SdkSetPushTopicParamsXIsDebugBuild = "true"
+)
+
+// Defines values for SdkSetPushTopicParamsXObserverMode.
+const (
+	SdkSetPushTopicParamsXObserverModeFalse SdkSetPushTopicParamsXObserverMode = "false"
+	SdkSetPushTopicParamsXObserverModeTrue  SdkSetPushTopicParamsXObserverMode = "true"
+)
+
+// Defines values for SdkSetPushTopicParamsXPlatformFlavor.
+const (
+	SdkSetPushTopicParamsXPlatformFlavorBrowser SdkSetPushTopicParamsXPlatformFlavor = "browser"
+	SdkSetPushTopicParamsXPlatformFlavorNative  SdkSetPushTopicParamsXPlatformFlavor = "native"
+)
+
+// Defines values for SdkSetPushTopicParamsXSdk.
+const (
+	SdkSetPushTopicParamsXSdkAndroid     SdkSetPushTopicParamsXSdk = "android"
+	SdkSetPushTopicParamsXSdkIos         SdkSetPushTopicParamsXSdk = "ios"
+	SdkSetPushTopicParamsXSdkNitroUi     SdkSetPushTopicParamsXSdk = "nitro-ui"
+	SdkSetPushTopicParamsXSdkReactNative SdkSetPushTopicParamsXSdk = "react-native"
+	SdkSetPushTopicParamsXSdkWeb         SdkSetPushTopicParamsXSdk = "web"
+)
+
 // Defines values for SdkResolvePaywallParamsXDistinctIdEncoding.
 const (
 	SdkResolvePaywallParamsXDistinctIdEncodingPercent SdkResolvePaywallParamsXDistinctIdEncoding = "percent"
@@ -4835,17 +4944,32 @@ const (
 
 // AcceptedPushNotificationJsonEncoding defines model for AcceptedPushNotificationJsonEncoding.
 type AcceptedPushNotificationJsonEncoding struct {
+	// CappedCount Devices it did not go to because the person had reached a limit.
+	CappedCount int `json:"cappedCount"`
+
 	// DeviceCount How many devices it goes to: the recipients' devices of an enabled push service, each counted once.
 	DeviceCount int `json:"deviceCount"`
+
+	// DroppedCount Devices it did not go to because it could not wait for quiet hours to end; each delivery's `dropReason` says why.
+	DroppedCount int `json:"droppedCount"`
+
+	// HeldCount Devices it is held from until the person's quiet hours end.
+	HeldCount int `json:"heldCount"`
+
+	// HeldUntil When the first of the held deliveries goes out, as an ISO 8601 timestamp; null when none is held.
+	HeldUntil *string `json:"heldUntil"`
 
 	// Id The push notification's id, `push_send_...`.
 	Id string `json:"id"`
 
-	// Status Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
+	// Status Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device. `held` means the rest waits for people's quiet hours to end, and `not_sent` that limits, topics or a wait that took too long kept it from every device. Devices it was kept from don't count as failed. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
 	Status PushNotificationStatus `json:"status"`
 
 	// UnresolvedDistinctIds The requested distinct ids that named no person; nothing was sent for them.
 	UnresolvedDistinctIds []string `json:"unresolvedDistinctIds"`
+
+	// UnsubscribedCount Devices it did not go to because the person is not subscribed to its topic.
+	UnsubscribedCount int `json:"unsubscribedCount"`
 }
 
 // AcquisitionCohort The people acquired in one week, and what they had done by each day after.
@@ -9847,6 +9971,18 @@ type ApiPushDeviceValidationErrorJsonEncoding struct {
 // ApiPushDeviceValidationErrorJsonEncodingTag The error's machine-readable code. Branch on it, never on the message.
 type ApiPushDeviceValidationErrorJsonEncodingTag string
 
+// ApiPushTopicNotFoundErrorJsonEncoding defines model for Api_PushTopicNotFoundErrorJsonEncoding.
+type ApiPushTopicNotFoundErrorJsonEncoding struct {
+	// UnderscoreTag The error's machine-readable code. Branch on it, never on the message.
+	UnderscoreTag ApiPushTopicNotFoundErrorJsonEncodingTag `json:"_tag"`
+
+	// Message What went wrong, written for a developer reading logs. It can change, so do not parse it.
+	Message string `json:"message"`
+}
+
+// ApiPushTopicNotFoundErrorJsonEncodingTag The error's machine-readable code. Branch on it, never on the message.
+type ApiPushTopicNotFoundErrorJsonEncodingTag string
+
 // ApiSchemaServiceErrorJsonEncoding defines model for Api_SchemaServiceErrorJsonEncoding.
 type ApiSchemaServiceErrorJsonEncoding struct {
 	// UnderscoreTag The error's machine-readable code. Branch on it, never on the message.
@@ -12076,6 +12212,9 @@ type CreatePushNotificationBodyJsonEncoding struct {
 	// DistinctIds Distinct ids of persons to notify; ones that name no person are reported in `unresolvedDistinctIds`, not refused.
 	DistinctIds *[]string `json:"distinctIds"`
 
+	// IsTransactional Whether it is about something the person did or must know, such as a receipt or a sign-in code. It then goes out at once whatever the project's limits, quiet hours and topics say, and counts toward no limit. Defaults to `false`.
+	IsTransactional *bool `json:"isTransactional"`
+
 	// PersonIds Ids of persons to notify on every device they registered; at least one of `personIds` and `distinctIds` is required.
 	PersonIds *[]string `json:"personIds"`
 
@@ -12088,6 +12227,9 @@ type CreatePushNotificationBodyJsonEncoding struct {
 	// Title The notification's title.
 	Title string `json:"title"`
 
+	// TopicId The topic it is about, `push_topic_...`. It goes only to people subscribed to the topic, and counts toward the topic's limits.
+	TopicId *string `json:"topicId"`
+
 	// TtlSeconds How many seconds the push service keeps trying to deliver it to a device registered with APNs or Expo. FCM uses the configuration's `androidTtl` instead.
 	TtlSeconds *int `json:"ttlSeconds"`
 }
@@ -12099,6 +12241,18 @@ type CreatePushNotificationBodyJsonEncodingPriority string
 type CreatePushNotificationConfigurationBodyJsonEncoding struct {
 	// Type The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service, `expo` for Expo's push service.
 	Type PushNotificationProviderType `json:"type"`
+}
+
+// CreatePushNotificationTopicBodyJsonEncoding defines model for CreatePushNotificationTopicBodyJsonEncoding.
+type CreatePushNotificationTopicBodyJsonEncoding struct {
+	// Description What the topic's pushes are about, for people choosing; at most 500 characters.
+	Description *string `json:"description"`
+
+	// IsSubscribedByDefault Whether people who never chose get the topic's pushes. Defaults to `true`.
+	IsSubscribedByDefault *bool `json:"isSubscribedByDefault"`
+
+	// Name The topic's name, as people see it in your app's settings; at most 100 characters.
+	Name string `json:"name"`
 }
 
 // CreateReportInsightBodyJsonEncoding defines model for CreateReportInsightBodyJsonEncoding.
@@ -15765,6 +15919,30 @@ type PersonPurchasePaymentSource struct {
 	Slug string `json:"slug"`
 }
 
+// PersonPushTopicJsonEncoding defines model for PersonPushTopicJsonEncoding.
+type PersonPushTopicJsonEncoding struct {
+	// ChosenAt When the choice was made, as an ISO 8601 timestamp; null for someone who never chose.
+	ChosenAt *string `json:"chosenAt"`
+
+	// Description What the topic's pushes are about, for people choosing; null without one.
+	Description *string `json:"description"`
+
+	// Id The topic's id, `push_topic_...`.
+	Id string `json:"id"`
+
+	// IsSubscribed Whether the person gets the topic's pushes: their choice, or else the default.
+	IsSubscribed bool `json:"isSubscribed"`
+
+	// Name The topic's name, as people see it in your app's settings.
+	Name string `json:"name"`
+
+	// Source Where the person's choice was made: `sdk` in your app, `api` or `studio`; null for someone who never chose.
+	Source *PersonPushTopicJsonEncodingSource `json:"source"`
+}
+
+// PersonPushTopicJsonEncodingSource Where the person's choice was made: `sdk` in your app, `api` or `studio`; null for someone who never chose.
+type PersonPushTopicJsonEncodingSource string
+
 // PersonSubscriptionJsonEncoding defines model for PersonSubscriptionJsonEncoding.
 type PersonSubscriptionJsonEncoding struct {
 	// Environment Where it was bought: `production`; `sandbox`, a store's own sandbox such as TestFlight or Google Play test purchases; or `test`, a simulated purchase of a debug build or a test mode such as Stripe's.
@@ -16233,6 +16411,12 @@ type PushNotificationDeliveryJsonEncoding struct {
 	// CreatedAt When the delivery was queued, as an ISO 8601 timestamp.
 	CreatedAt string `json:"createdAt"`
 
+	// DropReason Why a `dropped` delivery did not go out: `expired` when its `ttlSeconds` end before the quiet hours do, `held_too_long` after a day, `signed_out` when the person signed out of the device, `person_deleted` when they were deleted or erased, or `message_erased` when its message was erased with another person. Null for the others.
+	DropReason *PushNotificationDeliveryJsonEncodingDropReason `json:"dropReason"`
+
+	// HeldUntil When a `held` delivery goes out, as an ISO 8601 timestamp; kept once it has. Null for one that was never held.
+	HeldUntil *string `json:"heldUntil"`
+
 	// Id The delivery's id, `push_del_...`.
 	Id string `json:"id"`
 
@@ -16254,15 +16438,21 @@ type PushNotificationDeliveryJsonEncoding struct {
 	// ProviderMessageId The push service's id for the message; null until it is delivered.
 	ProviderMessageId *string `json:"providerMessageId"`
 
-	// Status Where the delivery to one device stands: `pending` before its first attempt, `in_progress` during one, `succeeded` when the push service accepted it, `failed` (retried later unless the push service refused it for good, such as for an unregistered device), or `exhausted` when its retries ran out or the push service refused the message as too large. A `succeeded` delivery to a device registered with Expo becomes `failed` when Expo's receipt, read about 15 minutes after Expo accepted it and again at about an hour if Expo had none yet, reports an error; it is not sent again. A message too large is therefore `exhausted` when Expo refuses it at once, but `failed` when Expo's receipt reports it.
+	// Status Where the delivery to one device stands: `pending` before its first attempt, `in_progress` during one, `succeeded` when the push service accepted it, `failed` (retried later unless the push service refused it for good, such as for an unregistered device), or `exhausted` when its retries ran out or the push service refused the message as too large. A delivery that did not go out is `held` until the person's quiet hours end (`heldUntil`), `capped` when the person had reached a limit, `unsubscribed` when they are not subscribed to the topic, or `dropped` when it was held and could not go out later (`dropReason`). A `succeeded` delivery to a device registered with Expo becomes `failed` when Expo's receipt, read about 15 minutes after Expo accepted it and again at about an hour if Expo had none yet, reports an error; it is not sent again. A message too large is therefore `exhausted` when Expo refuses it at once, but `failed` when Expo's receipt reports it.
 	Status PushNotificationDeliveryStatus `json:"status"`
 }
 
-// PushNotificationDeliveryStatus Where the delivery to one device stands: `pending` before its first attempt, `in_progress` during one, `succeeded` when the push service accepted it, `failed` (retried later unless the push service refused it for good, such as for an unregistered device), or `exhausted` when its retries ran out or the push service refused the message as too large. A `succeeded` delivery to a device registered with Expo becomes `failed` when Expo's receipt, read about 15 minutes after Expo accepted it and again at about an hour if Expo had none yet, reports an error; it is not sent again. A message too large is therefore `exhausted` when Expo refuses it at once, but `failed` when Expo's receipt reports it.
+// PushNotificationDeliveryJsonEncodingDropReason Why a `dropped` delivery did not go out: `expired` when its `ttlSeconds` end before the quiet hours do, `held_too_long` after a day, `signed_out` when the person signed out of the device, `person_deleted` when they were deleted or erased, or `message_erased` when its message was erased with another person. Null for the others.
+type PushNotificationDeliveryJsonEncodingDropReason string
+
+// PushNotificationDeliveryStatus Where the delivery to one device stands: `pending` before its first attempt, `in_progress` during one, `succeeded` when the push service accepted it, `failed` (retried later unless the push service refused it for good, such as for an unregistered device), or `exhausted` when its retries ran out or the push service refused the message as too large. A delivery that did not go out is `held` until the person's quiet hours end (`heldUntil`), `capped` when the person had reached a limit, `unsubscribed` when they are not subscribed to the topic, or `dropped` when it was held and could not go out later (`dropReason`). A `succeeded` delivery to a device registered with Expo becomes `failed` when Expo's receipt, read about 15 minutes after Expo accepted it and again at about an hour if Expo had none yet, reports an error; it is not sent again. A message too large is therefore `exhausted` when Expo refuses it at once, but `failed` when Expo's receipt reports it.
 type PushNotificationDeliveryStatus string
 
 // PushNotificationJsonEncoding defines model for PushNotificationJsonEncoding.
 type PushNotificationJsonEncoding struct {
+	// CappedCount Devices it did not go to because the person had reached a limit.
+	CappedCount int `json:"cappedCount"`
+
 	// CompletedAt When every delivery settled, as an ISO 8601 timestamp; null while deliveries continue. When an Expo receipt later fails a delivery, it moves to that time.
 	CompletedAt *string `json:"completedAt"`
 
@@ -16272,8 +16462,17 @@ type PushNotificationJsonEncoding struct {
 	// DeviceCount How many devices it goes to: the recipients' devices of an enabled push service, each counted once.
 	DeviceCount int `json:"deviceCount"`
 
+	// DroppedCount Devices it did not go to because it could not wait for quiet hours to end; each delivery's `dropReason` says why.
+	DroppedCount int `json:"droppedCount"`
+
 	// FailedCount Devices it could not be delivered to, after any retries, including Expo deliveries whose receipt reported an error.
 	FailedCount int `json:"failedCount"`
+
+	// HeldCount Devices it is held from until the person's quiet hours end.
+	HeldCount int `json:"heldCount"`
+
+	// HeldUntil When the first of the held deliveries goes out, as an ISO 8601 timestamp; null when none is held.
+	HeldUntil *string `json:"heldUntil"`
 
 	// Id The push notification's id, `push_send_...`.
 	Id string `json:"id"`
@@ -16283,6 +16482,9 @@ type PushNotificationJsonEncoding struct {
 
 	// IsMessagePurged Whether the message was erased, as it is when a person it was sent to is erased.
 	IsMessagePurged bool `json:"isMessagePurged"`
+
+	// IsTransactional Whether it was sent past the project's limits, quiet hours and topics.
+	IsTransactional bool `json:"isTransactional"`
 
 	// Message What was sent: `title`, `body` and the optional fields of the send; `{}` once `isMessagePurged` is `true`.
 	Message map[string]interface{} `json:"message"`
@@ -16296,21 +16498,88 @@ type PushNotificationJsonEncoding struct {
 	// SkippedCount Devices left out because the project has not enabled their push service.
 	SkippedCount int `json:"skippedCount"`
 
-	// Status Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
+	// Status Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device. `held` means the rest waits for people's quiet hours to end, and `not_sent` that limits, topics or a wait that took too long kept it from every device. Devices it was kept from don't count as failed. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
 	Status PushNotificationStatus `json:"status"`
 
 	// SucceededCount Devices it was delivered to: the push service accepted it. For a device registered with Expo, Expo's receipt, read about 15 minutes later and again at about an hour, can still turn a delivery to `failed`, so this count can go down and `failedCount` up after `completedAt`.
 	SucceededCount int `json:"succeededCount"`
 
+	// TopicId The topic it is about; null for none.
+	TopicId *string `json:"topicId"`
+
 	// UnresolvedDistinctIds The requested distinct ids that named no person; nothing was sent for them.
 	UnresolvedDistinctIds []string `json:"unresolvedDistinctIds"`
+
+	// UnsubscribedCount Devices it did not go to because the person is not subscribed to its topic.
+	UnsubscribedCount int `json:"unsubscribedCount"`
+}
+
+// PushNotificationLimit defines model for PushNotificationLimit.
+type PushNotificationLimit struct {
+	// MaxCount How many pushes one person gets at most in the period, 1 to 100. A push to several of their devices counts once.
+	MaxCount int `json:"maxCount"`
+
+	// PeriodHours The period in hours, 1 to 720 (30 days), counted back from each push rather than by calendar day.
+	PeriodHours int `json:"periodHours"`
+
+	// TopicId The topic whose pushes it counts and limits; null for the project's pushes of every kind.
+	TopicId *string `json:"topicId"`
 }
 
 // PushNotificationProviderType The push service: `fcm` for Firebase Cloud Messaging, `apns` for the Apple Push Notification service, `expo` for Expo's push service.
 type PushNotificationProviderType string
 
-// PushNotificationStatus Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
+// PushNotificationQuietHours defines model for PushNotificationQuietHours.
+type PushNotificationQuietHours struct {
+	// End When they end, as a 24-hour time; the next morning when it is earlier than `start`. They last at most 20 hours.
+	End string `json:"end"`
+
+	// Start When they start, as a 24-hour time.
+	Start string `json:"start"`
+}
+
+// PushNotificationSettingsJsonEncoding defines model for PushNotificationSettingsJsonEncoding.
+type PushNotificationSettingsJsonEncoding struct {
+	// Limits The limits on how many pushes a person gets; a push must be within all of them.
+	Limits     []PushNotificationLimit    `json:"limits"`
+	QuietHours PushNotificationQuietHours `json:"quietHours"`
+
+	// Timezone The project's IANA time zone, used for people whose own is unknown. Defaults to `UTC`.
+	Timezone string `json:"timezone"`
+
+	// UnknownTimezone What quiet hours do for someone whose time zone is unknown: `project_timezone` applies them by the project's `timezone`, `send_anytime` doesn't hold their pushes.
+	UnknownTimezone PushNotificationUnknownTimezone `json:"unknownTimezone"`
+}
+
+// PushNotificationStatus Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device. `held` means the rest waits for people's quiet hours to end, and `not_sent` that limits, topics or a wait that took too long kept it from every device. Devices it was kept from don't count as failed. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
 type PushNotificationStatus string
+
+// PushNotificationTopicJsonEncoding defines model for PushNotificationTopicJsonEncoding.
+type PushNotificationTopicJsonEncoding struct {
+	CreatedAt string `json:"createdAt"`
+
+	// Description What the topic's pushes are about, for people choosing; null without one.
+	Description *string `json:"description"`
+
+	// Id The topic's id, `push_topic_...`.
+	Id string `json:"id"`
+
+	// IsArchived Whether the topic is archived: apps no longer offer it, and nothing can be sent about it.
+	IsArchived bool `json:"isArchived"`
+
+	// IsSubscribedByDefault Whether people who never chose get the topic's pushes.
+	IsSubscribedByDefault bool `json:"isSubscribedByDefault"`
+
+	// Name The topic's name, as people see it in your app's settings.
+	Name string `json:"name"`
+
+	// ProjectId The project the topic belongs to.
+	ProjectId string `json:"projectId"`
+	UpdatedAt string `json:"updatedAt"`
+}
+
+// PushNotificationUnknownTimezone What quiet hours do for someone whose time zone is unknown: `project_timezone` applies them by the project's `timezone`, `send_anytime` doesn't hold their pushes.
+type PushNotificationUnknownTimezone string
 
 // PutFeatureFlagEnvironmentBodyJsonEncoding defines model for PutFeatureFlagEnvironmentBodyJsonEncoding.
 type PutFeatureFlagEnvironmentBodyJsonEncoding struct {
@@ -17517,6 +17786,27 @@ type SdkPurchasePaywallContext struct {
 	Source *string `json:"source"`
 }
 
+// SdkPushTopicJsonEncoding defines model for SdkPushTopicJsonEncoding.
+type SdkPushTopicJsonEncoding struct {
+	// Description What the topic's pushes are about, for people choosing; null without one.
+	Description *string `json:"description"`
+
+	// Id The topic's id, `push_topic_...`.
+	Id string `json:"id"`
+
+	// IsSubscribed Whether the person gets the topic's pushes: their choice, or else the default.
+	IsSubscribed bool `json:"isSubscribed"`
+
+	// Name The topic's name, as people see it in your app's settings.
+	Name string `json:"name"`
+}
+
+// SdkPushTopicsResponseJsonEncoding defines model for SdkPushTopicsResponseJsonEncoding.
+type SdkPushTopicsResponseJsonEncoding struct {
+	// Topics The topics to offer, in the order they were created.
+	Topics []SdkPushTopicJsonEncoding `json:"topics"`
+}
+
 // SdkResolvePaywallBodyJsonEncoding defines model for SdkResolvePaywallBodyJsonEncoding.
 type SdkResolvePaywallBodyJsonEncoding struct {
 	// Attribution The device's attribution for targeting until the person's stored traits are available.
@@ -17826,6 +18116,15 @@ type SdkSchemaProductJsonEncodingDuration string
 
 // SdkSchemaProductJsonEncodingType What kind of product it is: a `subscription`, a `one-time` purchase bought once, or a `one-time-consumable` bought again and again.
 type SdkSchemaProductJsonEncodingType string
+
+// SdkSetPushTopicBodyJsonEncoding defines model for SdkSetPushTopicBodyJsonEncoding.
+type SdkSetPushTopicBodyJsonEncoding struct {
+	// ChosenAt When the person chose, as an ISO 8601 timestamp, for a choice reported later than it was made; the latest choice counts. A time ahead of the server's is taken as now, the default.
+	ChosenAt *string `json:"chosenAt"`
+
+	// IsSubscribed Whether the person wants the topic's pushes.
+	IsSubscribed bool `json:"isSubscribed"`
+}
 
 // SdkStartFlowPreviewBody defines model for SdkStartFlowPreviewBody.
 type SdkStartFlowPreviewBody struct {
@@ -18190,6 +18489,12 @@ type SetPaywallLocationInterfaceBody struct {
 type SetPaywallLocationShowingBodyJsonEncoding struct {
 	// PaywallId The paywall to show, `pw_...`; it must have a deployed build.
 	PaywallId string `json:"paywallId"`
+}
+
+// SetPersonPushTopicBodyJsonEncoding defines model for SetPersonPushTopicBodyJsonEncoding.
+type SetPersonPushTopicBodyJsonEncoding struct {
+	// IsSubscribed Whether the person gets the topic's pushes.
+	IsSubscribed bool `json:"isSubscribed"`
 }
 
 // SetupRequest defines model for SetupRequest.
@@ -18988,6 +19293,31 @@ type UpdatePushNotificationConfigurationBodyJsonEncoding struct {
 	IsEnabled *bool `json:"isEnabled"`
 
 	// Name The new display name.
+	Name *string `json:"name"`
+}
+
+// UpdatePushNotificationSettingsBodyJsonEncoding defines model for UpdatePushNotificationSettingsBodyJsonEncoding.
+type UpdatePushNotificationSettingsBodyJsonEncoding struct {
+	// Limits The new limits, replacing all of them, at most 15; an empty list removes them.
+	Limits     *[]PushNotificationLimit    `json:"limits"`
+	QuietHours *PushNotificationQuietHours `json:"quietHours,omitempty"`
+
+	// Timezone The project's IANA time zone, used for people whose own is unknown. Defaults to `UTC`.
+	Timezone *string `json:"timezone"`
+
+	// UnknownTimezone What quiet hours do for someone whose time zone is unknown: `project_timezone` applies them by the project's `timezone`, `send_anytime` doesn't hold their pushes.
+	UnknownTimezone *PushNotificationUnknownTimezone `json:"unknownTimezone,omitempty"`
+}
+
+// UpdatePushNotificationTopicBodyJsonEncoding defines model for UpdatePushNotificationTopicBodyJsonEncoding.
+type UpdatePushNotificationTopicBodyJsonEncoding struct {
+	// Description The new description, at most 500 characters; null removes it.
+	Description *string `json:"description"`
+
+	// IsSubscribedByDefault Whether people who never chose get the topic's pushes. A change applies to all of them at once; people who chose keep their choice.
+	IsSubscribedByDefault *bool `json:"isSubscribedByDefault"`
+
+	// Name The new name, at most 100 characters.
 	Name *string `json:"name"`
 }
 
@@ -20664,6 +20994,15 @@ type PersonsListPurchasesParams struct {
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
+// PersonsListPushTopicsParams defines parameters for PersonsListPushTopics.
+type PersonsListPushTopicsParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
 // PersonsListSubscriptionsParams defines parameters for PersonsListSubscriptions.
 type PersonsListSubscriptionsParams struct {
 	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
@@ -20716,6 +21055,15 @@ type PushNotificationConfigurationsListParams struct {
 
 	// Type Only configurations for this push service: `fcm`, `apns` or `expo`.
 	Type *PushNotificationProviderType `form:"type,omitempty" json:"type,omitempty"`
+}
+
+// PushNotificationTopicsListParams defines parameters for PushNotificationTopicsList.
+type PushNotificationTopicsListParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
 // PushNotificationsListParams defines parameters for PushNotificationsList.
@@ -22211,6 +22559,174 @@ type SdkUnregisterDeviceParamsXPlatformFlavor string
 // SdkUnregisterDeviceParamsXSdk defines parameters for SdkUnregisterDevice.
 type SdkUnregisterDeviceParamsXSdk string
 
+// SdkListPushTopicsParams defines parameters for SdkListPushTopics.
+type SdkListPushTopicsParams struct {
+	// XDistinctId The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+	XDistinctId string `json:"x-distinct-id"`
+
+	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+	XDistinctIdEncoding *SdkListPushTopicsParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
+
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
+
+	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+	XPublishableKey string `json:"x-publishable-key"`
+
+	// XClientBundleId The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+	XClientBundleId string `json:"x-client-bundle-id"`
+
+	// XClientLocale The end user's most preferred locale, such as `en-US`.
+	XClientLocale *string `json:"x-client-locale,omitempty"`
+
+	// XClientVersion The app's version, such as `2.4.1`.
+	XClientVersion *string `json:"x-client-version,omitempty"`
+
+	// XIsBackgrounded `true` when the app sent the request from the background, otherwise `false`.
+	XIsBackgrounded SdkListPushTopicsParamsXIsBackgrounded `json:"x-is-backgrounded"`
+
+	// XIsDebugBuild `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+	XIsDebugBuild SdkListPushTopicsParamsXIsDebugBuild `json:"x-is-debug-build"`
+
+	// XNonce A random id, new for every request, such as a lowercase UUID.
+	XNonce *string `json:"x-nonce,omitempty"`
+
+	// XObserverMode `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+	XObserverMode SdkListPushTopicsParamsXObserverMode `json:"x-observer-mode"`
+
+	// XPlatform The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+	XPlatform string `json:"x-platform"`
+
+	// XPlatformBrand The device's manufacturer, such as `Apple` or `Google`.
+	XPlatformBrand *string `json:"x-platform-brand,omitempty"`
+
+	// XPlatformDevice The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+	XPlatformDevice *string `json:"x-platform-device,omitempty"`
+
+	// XPlatformFlavor `native` in an app, `browser` in a web page.
+	XPlatformFlavor SdkListPushTopicsParamsXPlatformFlavor `json:"x-platform-flavor"`
+
+	// XPlatformFlavorVersion The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+	XPlatformFlavorVersion *string `json:"x-platform-flavor-version,omitempty"`
+
+	// XPlatformVersion The operating system's version, such as `17.4`; in a browser, its user agent.
+	XPlatformVersion *string `json:"x-platform-version,omitempty"`
+
+	// XPreferredLocales The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+	XPreferredLocales *string `json:"x-preferred-locales,omitempty"`
+
+	// XSdk The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+	XSdk SdkListPushTopicsParamsXSdk `json:"x-sdk"`
+
+	// XSdkVersion The version of the SDK making the request, such as `1.4.0`.
+	XSdkVersion string `json:"x-sdk-version"`
+
+	// XStorefront The app store storefront (country) the end user buys from, when the SDK knows it.
+	XStorefront *string `json:"x-storefront,omitempty"`
+}
+
+// SdkListPushTopicsParamsXDistinctIdEncoding defines parameters for SdkListPushTopics.
+type SdkListPushTopicsParamsXDistinctIdEncoding string
+
+// SdkListPushTopicsParamsXIsBackgrounded defines parameters for SdkListPushTopics.
+type SdkListPushTopicsParamsXIsBackgrounded string
+
+// SdkListPushTopicsParamsXIsDebugBuild defines parameters for SdkListPushTopics.
+type SdkListPushTopicsParamsXIsDebugBuild string
+
+// SdkListPushTopicsParamsXObserverMode defines parameters for SdkListPushTopics.
+type SdkListPushTopicsParamsXObserverMode string
+
+// SdkListPushTopicsParamsXPlatformFlavor defines parameters for SdkListPushTopics.
+type SdkListPushTopicsParamsXPlatformFlavor string
+
+// SdkListPushTopicsParamsXSdk defines parameters for SdkListPushTopics.
+type SdkListPushTopicsParamsXSdk string
+
+// SdkSetPushTopicParams defines parameters for SdkSetPushTopic.
+type SdkSetPushTopicParams struct {
+	// XDistinctId The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+	XDistinctId string `json:"x-distinct-id"`
+
+	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+	XDistinctIdEncoding *SdkSetPushTopicParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
+
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
+
+	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+	XPublishableKey string `json:"x-publishable-key"`
+
+	// XClientBundleId The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+	XClientBundleId string `json:"x-client-bundle-id"`
+
+	// XClientLocale The end user's most preferred locale, such as `en-US`.
+	XClientLocale *string `json:"x-client-locale,omitempty"`
+
+	// XClientVersion The app's version, such as `2.4.1`.
+	XClientVersion *string `json:"x-client-version,omitempty"`
+
+	// XIsBackgrounded `true` when the app sent the request from the background, otherwise `false`.
+	XIsBackgrounded SdkSetPushTopicParamsXIsBackgrounded `json:"x-is-backgrounded"`
+
+	// XIsDebugBuild `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+	XIsDebugBuild SdkSetPushTopicParamsXIsDebugBuild `json:"x-is-debug-build"`
+
+	// XNonce A random id, new for every request, such as a lowercase UUID.
+	XNonce *string `json:"x-nonce,omitempty"`
+
+	// XObserverMode `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+	XObserverMode SdkSetPushTopicParamsXObserverMode `json:"x-observer-mode"`
+
+	// XPlatform The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+	XPlatform string `json:"x-platform"`
+
+	// XPlatformBrand The device's manufacturer, such as `Apple` or `Google`.
+	XPlatformBrand *string `json:"x-platform-brand,omitempty"`
+
+	// XPlatformDevice The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+	XPlatformDevice *string `json:"x-platform-device,omitempty"`
+
+	// XPlatformFlavor `native` in an app, `browser` in a web page.
+	XPlatformFlavor SdkSetPushTopicParamsXPlatformFlavor `json:"x-platform-flavor"`
+
+	// XPlatformFlavorVersion The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+	XPlatformFlavorVersion *string `json:"x-platform-flavor-version,omitempty"`
+
+	// XPlatformVersion The operating system's version, such as `17.4`; in a browser, its user agent.
+	XPlatformVersion *string `json:"x-platform-version,omitempty"`
+
+	// XPreferredLocales The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+	XPreferredLocales *string `json:"x-preferred-locales,omitempty"`
+
+	// XSdk The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+	XSdk SdkSetPushTopicParamsXSdk `json:"x-sdk"`
+
+	// XSdkVersion The version of the SDK making the request, such as `1.4.0`.
+	XSdkVersion string `json:"x-sdk-version"`
+
+	// XStorefront The app store storefront (country) the end user buys from, when the SDK knows it.
+	XStorefront *string `json:"x-storefront,omitempty"`
+}
+
+// SdkSetPushTopicParamsXDistinctIdEncoding defines parameters for SdkSetPushTopic.
+type SdkSetPushTopicParamsXDistinctIdEncoding string
+
+// SdkSetPushTopicParamsXIsBackgrounded defines parameters for SdkSetPushTopic.
+type SdkSetPushTopicParamsXIsBackgrounded string
+
+// SdkSetPushTopicParamsXIsDebugBuild defines parameters for SdkSetPushTopic.
+type SdkSetPushTopicParamsXIsDebugBuild string
+
+// SdkSetPushTopicParamsXObserverMode defines parameters for SdkSetPushTopic.
+type SdkSetPushTopicParamsXObserverMode string
+
+// SdkSetPushTopicParamsXPlatformFlavor defines parameters for SdkSetPushTopic.
+type SdkSetPushTopicParamsXPlatformFlavor string
+
+// SdkSetPushTopicParamsXSdk defines parameters for SdkSetPushTopic.
+type SdkSetPushTopicParamsXSdk string
+
 // SdkResolvePaywallParams defines parameters for SdkResolvePaywall.
 type SdkResolvePaywallParams struct {
 	// XDistinctId The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
@@ -22894,6 +23410,9 @@ type PersonsUpdateJSONRequestBody = UpdatePersonBodyJsonEncoding
 // PersonsCreateGrantJSONRequestBody defines body for PersonsCreateGrant for application/json ContentType.
 type PersonsCreateGrantJSONRequestBody = CreatePersonGrantBodyJsonEncoding
 
+// PersonsSetPushTopicJSONRequestBody defines body for PersonsSetPushTopic for application/json ContentType.
+type PersonsSetPushTopicJSONRequestBody = SetPersonPushTopicBodyJsonEncoding
+
 // ProductsCreateJSONRequestBody defines body for ProductsCreate for application/json ContentType.
 type ProductsCreateJSONRequestBody = CreateProductBodyJsonEncoding
 
@@ -22908,6 +23427,15 @@ type PushNotificationConfigurationsCreateJSONRequestBody = CreatePushNotificatio
 
 // PushNotificationConfigurationsUpdateJSONRequestBody defines body for PushNotificationConfigurationsUpdate for application/json ContentType.
 type PushNotificationConfigurationsUpdateJSONRequestBody = UpdatePushNotificationConfigurationBodyJsonEncoding
+
+// PushNotificationSettingsUpdateJSONRequestBody defines body for PushNotificationSettingsUpdate for application/json ContentType.
+type PushNotificationSettingsUpdateJSONRequestBody = UpdatePushNotificationSettingsBodyJsonEncoding
+
+// PushNotificationTopicsCreateJSONRequestBody defines body for PushNotificationTopicsCreate for application/json ContentType.
+type PushNotificationTopicsCreateJSONRequestBody = CreatePushNotificationTopicBodyJsonEncoding
+
+// PushNotificationTopicsUpdateJSONRequestBody defines body for PushNotificationTopicsUpdate for application/json ContentType.
+type PushNotificationTopicsUpdateJSONRequestBody = UpdatePushNotificationTopicBodyJsonEncoding
 
 // PushNotificationsCreateJSONRequestBody defines body for PushNotificationsCreate for application/json ContentType.
 type PushNotificationsCreateJSONRequestBody = CreatePushNotificationBodyJsonEncoding
@@ -22995,6 +23523,9 @@ type SdkRegisterDeviceJSONRequestBody = RegisterDeviceBodyJsonEncoding
 
 // SdkUnregisterDeviceJSONRequestBody defines body for SdkUnregisterDevice for application/json ContentType.
 type SdkUnregisterDeviceJSONRequestBody = UnregisterDeviceBodyJsonEncoding
+
+// SdkSetPushTopicJSONRequestBody defines body for SdkSetPushTopic for application/json ContentType.
+type SdkSetPushTopicJSONRequestBody = SdkSetPushTopicBodyJsonEncoding
 
 // SdkResolvePaywallJSONRequestBody defines body for SdkResolvePaywall for application/json ContentType.
 type SdkResolvePaywallJSONRequestBody = SdkResolvePaywallBodyJsonEncoding
@@ -29481,6 +30012,14 @@ type ClientInterface interface {
 	// PersonsListPurchases request
 	PersonsListPurchases(ctx context.Context, projectId string, personId string, params *PersonsListPurchasesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// PersonsListPushTopics request
+	PersonsListPushTopics(ctx context.Context, projectId string, personId string, params *PersonsListPushTopicsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PersonsSetPushTopicWithBody request with any body
+	PersonsSetPushTopicWithBody(ctx context.Context, projectId string, personId string, topicId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	PersonsSetPushTopic(ctx context.Context, projectId string, personId string, topicId string, body PersonsSetPushTopicJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// PersonsListSubscriptions request
 	PersonsListSubscriptions(ctx context.Context, projectId string, personId string, params *PersonsListSubscriptionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -29541,6 +30080,36 @@ type ClientInterface interface {
 	PushNotificationConfigurationsUpdateWithBody(ctx context.Context, projectId string, configurationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	PushNotificationConfigurationsUpdate(ctx context.Context, projectId string, configurationId string, body PushNotificationConfigurationsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PushNotificationSettingsGet request
+	PushNotificationSettingsGet(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PushNotificationSettingsUpdateWithBody request with any body
+	PushNotificationSettingsUpdateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	PushNotificationSettingsUpdate(ctx context.Context, projectId string, body PushNotificationSettingsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PushNotificationTopicsList request
+	PushNotificationTopicsList(ctx context.Context, projectId string, params *PushNotificationTopicsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PushNotificationTopicsCreateWithBody request with any body
+	PushNotificationTopicsCreateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	PushNotificationTopicsCreate(ctx context.Context, projectId string, body PushNotificationTopicsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PushNotificationTopicsGet request
+	PushNotificationTopicsGet(ctx context.Context, projectId string, topicId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PushNotificationTopicsUpdateWithBody request with any body
+	PushNotificationTopicsUpdateWithBody(ctx context.Context, projectId string, topicId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	PushNotificationTopicsUpdate(ctx context.Context, projectId string, topicId string, body PushNotificationTopicsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PushNotificationTopicsArchive request
+	PushNotificationTopicsArchive(ctx context.Context, projectId string, topicId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PushNotificationTopicsUnarchive request
+	PushNotificationTopicsUnarchive(ctx context.Context, projectId string, topicId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PushNotificationsList request
 	PushNotificationsList(ctx context.Context, projectId string, params *PushNotificationsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -29794,6 +30363,14 @@ type ClientInterface interface {
 	SdkUnregisterDeviceWithBody(ctx context.Context, params *SdkUnregisterDeviceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	SdkUnregisterDevice(ctx context.Context, params *SdkUnregisterDeviceParams, body SdkUnregisterDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SdkListPushTopics request
+	SdkListPushTopics(ctx context.Context, params *SdkListPushTopicsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SdkSetPushTopicWithBody request with any body
+	SdkSetPushTopicWithBody(ctx context.Context, topicId string, params *SdkSetPushTopicParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	SdkSetPushTopic(ctx context.Context, topicId string, params *SdkSetPushTopicParams, body SdkSetPushTopicJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SdkResolvePaywallWithBody request with any body
 	SdkResolvePaywallWithBody(ctx context.Context, params *SdkResolvePaywallParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -35899,6 +36476,42 @@ func (c *Client) PersonsListPurchases(ctx context.Context, projectId string, per
 	return c.Client.Do(req)
 }
 
+func (c *Client) PersonsListPushTopics(ctx context.Context, projectId string, personId string, params *PersonsListPushTopicsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPersonsListPushTopicsRequest(c.Server, projectId, personId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PersonsSetPushTopicWithBody(ctx context.Context, projectId string, personId string, topicId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPersonsSetPushTopicRequestWithBody(c.Server, projectId, personId, topicId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PersonsSetPushTopic(ctx context.Context, projectId string, personId string, topicId string, body PersonsSetPushTopicJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPersonsSetPushTopicRequest(c.Server, projectId, personId, topicId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) PersonsListSubscriptions(ctx context.Context, projectId string, personId string, params *PersonsListSubscriptionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPersonsListSubscriptionsRequest(c.Server, projectId, personId, params)
 	if err != nil {
@@ -36153,6 +36766,138 @@ func (c *Client) PushNotificationConfigurationsUpdateWithBody(ctx context.Contex
 
 func (c *Client) PushNotificationConfigurationsUpdate(ctx context.Context, projectId string, configurationId string, body PushNotificationConfigurationsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPushNotificationConfigurationsUpdateRequest(c.Server, projectId, configurationId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PushNotificationSettingsGet(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPushNotificationSettingsGetRequest(c.Server, projectId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PushNotificationSettingsUpdateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPushNotificationSettingsUpdateRequestWithBody(c.Server, projectId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PushNotificationSettingsUpdate(ctx context.Context, projectId string, body PushNotificationSettingsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPushNotificationSettingsUpdateRequest(c.Server, projectId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PushNotificationTopicsList(ctx context.Context, projectId string, params *PushNotificationTopicsListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPushNotificationTopicsListRequest(c.Server, projectId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PushNotificationTopicsCreateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPushNotificationTopicsCreateRequestWithBody(c.Server, projectId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PushNotificationTopicsCreate(ctx context.Context, projectId string, body PushNotificationTopicsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPushNotificationTopicsCreateRequest(c.Server, projectId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PushNotificationTopicsGet(ctx context.Context, projectId string, topicId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPushNotificationTopicsGetRequest(c.Server, projectId, topicId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PushNotificationTopicsUpdateWithBody(ctx context.Context, projectId string, topicId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPushNotificationTopicsUpdateRequestWithBody(c.Server, projectId, topicId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PushNotificationTopicsUpdate(ctx context.Context, projectId string, topicId string, body PushNotificationTopicsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPushNotificationTopicsUpdateRequest(c.Server, projectId, topicId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PushNotificationTopicsArchive(ctx context.Context, projectId string, topicId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPushNotificationTopicsArchiveRequest(c.Server, projectId, topicId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PushNotificationTopicsUnarchive(ctx context.Context, projectId string, topicId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPushNotificationTopicsUnarchiveRequest(c.Server, projectId, topicId)
 	if err != nil {
 		return nil, err
 	}
@@ -37281,6 +38026,42 @@ func (c *Client) SdkUnregisterDeviceWithBody(ctx context.Context, params *SdkUnr
 
 func (c *Client) SdkUnregisterDevice(ctx context.Context, params *SdkUnregisterDeviceParams, body SdkUnregisterDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSdkUnregisterDeviceRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SdkListPushTopics(ctx context.Context, params *SdkListPushTopicsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSdkListPushTopicsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SdkSetPushTopicWithBody(ctx context.Context, topicId string, params *SdkSetPushTopicParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSdkSetPushTopicRequestWithBody(c.Server, topicId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SdkSetPushTopic(ctx context.Context, topicId string, params *SdkSetPushTopicParams, body SdkSetPushTopicJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSdkSetPushTopicRequest(c.Server, topicId, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -58244,6 +59025,146 @@ func NewPersonsListPurchasesRequest(server string, projectId string, personId st
 	return req, nil
 }
 
+// NewPersonsListPushTopicsRequest generates requests for PersonsListPushTopics
+func NewPersonsListPushTopicsRequest(server string, projectId string, personId string, params *PersonsListPushTopicsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "personId", runtime.ParamLocationPath, personId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/persons/%s/push-topics", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPersonsSetPushTopicRequest calls the generic PersonsSetPushTopic builder with application/json body
+func NewPersonsSetPushTopicRequest(server string, projectId string, personId string, topicId string, body PersonsSetPushTopicJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPersonsSetPushTopicRequestWithBody(server, projectId, personId, topicId, "application/json", bodyReader)
+}
+
+// NewPersonsSetPushTopicRequestWithBody generates requests for PersonsSetPushTopic with any type of body
+func NewPersonsSetPushTopicRequestWithBody(server string, projectId string, personId string, topicId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "personId", runtime.ParamLocationPath, personId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "topicId", runtime.ParamLocationPath, topicId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/persons/%s/push-topics/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PUT", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewPersonsListSubscriptionsRequest generates requests for PersonsListSubscriptions
 func NewPersonsListSubscriptionsRequest(server string, projectId string, personId string, params *PersonsListSubscriptionsParams) (*http.Request, error) {
 	var err error
@@ -59240,6 +60161,383 @@ func NewPushNotificationConfigurationsUpdateRequestWithBody(server string, proje
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPushNotificationSettingsGetRequest generates requests for PushNotificationSettingsGet
+func NewPushNotificationSettingsGetRequest(server string, projectId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/push-notification-settings", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPushNotificationSettingsUpdateRequest calls the generic PushNotificationSettingsUpdate builder with application/json body
+func NewPushNotificationSettingsUpdateRequest(server string, projectId string, body PushNotificationSettingsUpdateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPushNotificationSettingsUpdateRequestWithBody(server, projectId, "application/json", bodyReader)
+}
+
+// NewPushNotificationSettingsUpdateRequestWithBody generates requests for PushNotificationSettingsUpdate with any type of body
+func NewPushNotificationSettingsUpdateRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/push-notification-settings", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPushNotificationTopicsListRequest generates requests for PushNotificationTopicsList
+func NewPushNotificationTopicsListRequest(server string, projectId string, params *PushNotificationTopicsListParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/push-notification-topics", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPushNotificationTopicsCreateRequest calls the generic PushNotificationTopicsCreate builder with application/json body
+func NewPushNotificationTopicsCreateRequest(server string, projectId string, body PushNotificationTopicsCreateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPushNotificationTopicsCreateRequestWithBody(server, projectId, "application/json", bodyReader)
+}
+
+// NewPushNotificationTopicsCreateRequestWithBody generates requests for PushNotificationTopicsCreate with any type of body
+func NewPushNotificationTopicsCreateRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/push-notification-topics", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPushNotificationTopicsGetRequest generates requests for PushNotificationTopicsGet
+func NewPushNotificationTopicsGetRequest(server string, projectId string, topicId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "topicId", runtime.ParamLocationPath, topicId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/push-notification-topics/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPushNotificationTopicsUpdateRequest calls the generic PushNotificationTopicsUpdate builder with application/json body
+func NewPushNotificationTopicsUpdateRequest(server string, projectId string, topicId string, body PushNotificationTopicsUpdateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPushNotificationTopicsUpdateRequestWithBody(server, projectId, topicId, "application/json", bodyReader)
+}
+
+// NewPushNotificationTopicsUpdateRequestWithBody generates requests for PushNotificationTopicsUpdate with any type of body
+func NewPushNotificationTopicsUpdateRequestWithBody(server string, projectId string, topicId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "topicId", runtime.ParamLocationPath, topicId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/push-notification-topics/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPushNotificationTopicsArchiveRequest generates requests for PushNotificationTopicsArchive
+func NewPushNotificationTopicsArchiveRequest(server string, projectId string, topicId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "topicId", runtime.ParamLocationPath, topicId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/push-notification-topics/%s/archive", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPushNotificationTopicsUnarchiveRequest generates requests for PushNotificationTopicsUnarchive
+func NewPushNotificationTopicsUnarchiveRequest(server string, projectId string, topicId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "topicId", runtime.ParamLocationPath, topicId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/push-notification-topics/%s/unarchive", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -65925,6 +67223,510 @@ func NewSdkUnregisterDeviceRequestWithBody(server string, params *SdkUnregisterD
 	return req, nil
 }
 
+// NewSdkListPushTopicsRequest generates requests for SdkListPushTopics
+func NewSdkListPushTopicsRequest(server string, params *SdkListPushTopicsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/sdk/push-topics")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithLocation("simple", false, "x-distinct-id", runtime.ParamLocationHeader, params.XDistinctId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-distinct-id", headerParam0)
+
+		if params.XDistinctIdEncoding != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithLocation("simple", false, "x-distinct-id-encoding", runtime.ParamLocationHeader, *params.XDistinctIdEncoding)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-distinct-id-encoding", headerParam1)
+		}
+
+		if params.XIdentityToken != nil {
+			var headerParam2 string
+
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
+		}
+
+		var headerParam3 string
+
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
+
+		if params.XClientLocale != nil {
+			var headerParam5 string
+
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-client-locale", headerParam5)
+		}
+
+		if params.XClientVersion != nil {
+			var headerParam6 string
+
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-client-version", headerParam6)
+		}
+
+		var headerParam7 string
+
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
+
+		if params.XNonce != nil {
+			var headerParam9 string
+
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-nonce", headerParam9)
+		}
+
+		var headerParam10 string
+
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
+
+		if params.XPlatformBrand != nil {
+			var headerParam12 string
+
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-brand", headerParam12)
+		}
+
+		if params.XPlatformDevice != nil {
+			var headerParam13 string
+
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-device", headerParam13)
+		}
+
+		var headerParam14 string
+
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform-flavor", headerParam14)
+
+		if params.XPlatformFlavorVersion != nil {
+			var headerParam15 string
+
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-flavor-version", headerParam15)
+		}
+
+		if params.XPlatformVersion != nil {
+			var headerParam16 string
+
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-version", headerParam16)
+		}
+
+		if params.XPreferredLocales != nil {
+			var headerParam17 string
+
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-preferred-locales", headerParam17)
+		}
+
+		var headerParam18 string
+
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
+
+		if params.XStorefront != nil {
+			var headerParam20 string
+
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-storefront", headerParam20)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewSdkSetPushTopicRequest calls the generic SdkSetPushTopic builder with application/json body
+func NewSdkSetPushTopicRequest(server string, topicId string, params *SdkSetPushTopicParams, body SdkSetPushTopicJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSdkSetPushTopicRequestWithBody(server, topicId, params, "application/json", bodyReader)
+}
+
+// NewSdkSetPushTopicRequestWithBody generates requests for SdkSetPushTopic with any type of body
+func NewSdkSetPushTopicRequestWithBody(server string, topicId string, params *SdkSetPushTopicParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "topicId", runtime.ParamLocationPath, topicId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/sdk/push-topics/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PUT", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithLocation("simple", false, "x-distinct-id", runtime.ParamLocationHeader, params.XDistinctId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-distinct-id", headerParam0)
+
+		if params.XDistinctIdEncoding != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithLocation("simple", false, "x-distinct-id-encoding", runtime.ParamLocationHeader, *params.XDistinctIdEncoding)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-distinct-id-encoding", headerParam1)
+		}
+
+		if params.XIdentityToken != nil {
+			var headerParam2 string
+
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
+		}
+
+		var headerParam3 string
+
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
+
+		if params.XClientLocale != nil {
+			var headerParam5 string
+
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-client-locale", headerParam5)
+		}
+
+		if params.XClientVersion != nil {
+			var headerParam6 string
+
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-client-version", headerParam6)
+		}
+
+		var headerParam7 string
+
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
+
+		if params.XNonce != nil {
+			var headerParam9 string
+
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-nonce", headerParam9)
+		}
+
+		var headerParam10 string
+
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
+
+		if params.XPlatformBrand != nil {
+			var headerParam12 string
+
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-brand", headerParam12)
+		}
+
+		if params.XPlatformDevice != nil {
+			var headerParam13 string
+
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-device", headerParam13)
+		}
+
+		var headerParam14 string
+
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform-flavor", headerParam14)
+
+		if params.XPlatformFlavorVersion != nil {
+			var headerParam15 string
+
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-flavor-version", headerParam15)
+		}
+
+		if params.XPlatformVersion != nil {
+			var headerParam16 string
+
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-version", headerParam16)
+		}
+
+		if params.XPreferredLocales != nil {
+			var headerParam17 string
+
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-preferred-locales", headerParam17)
+		}
+
+		var headerParam18 string
+
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
+
+		if params.XStorefront != nil {
+			var headerParam20 string
+
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-storefront", headerParam20)
+		}
+
+	}
+
+	return req, nil
+}
+
 // NewSdkResolvePaywallRequest calls the generic SdkResolvePaywall builder with application/json body
 func NewSdkResolvePaywallRequest(server string, params *SdkResolvePaywallParams, body SdkResolvePaywallJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -68210,6 +70012,14 @@ type ClientWithResponsesInterface interface {
 	// PersonsListPurchasesWithResponse request
 	PersonsListPurchasesWithResponse(ctx context.Context, projectId string, personId string, params *PersonsListPurchasesParams, reqEditors ...RequestEditorFn) (*PersonsListPurchasesResponse, error)
 
+	// PersonsListPushTopicsWithResponse request
+	PersonsListPushTopicsWithResponse(ctx context.Context, projectId string, personId string, params *PersonsListPushTopicsParams, reqEditors ...RequestEditorFn) (*PersonsListPushTopicsResponse, error)
+
+	// PersonsSetPushTopicWithBodyWithResponse request with any body
+	PersonsSetPushTopicWithBodyWithResponse(ctx context.Context, projectId string, personId string, topicId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PersonsSetPushTopicResponse, error)
+
+	PersonsSetPushTopicWithResponse(ctx context.Context, projectId string, personId string, topicId string, body PersonsSetPushTopicJSONRequestBody, reqEditors ...RequestEditorFn) (*PersonsSetPushTopicResponse, error)
+
 	// PersonsListSubscriptionsWithResponse request
 	PersonsListSubscriptionsWithResponse(ctx context.Context, projectId string, personId string, params *PersonsListSubscriptionsParams, reqEditors ...RequestEditorFn) (*PersonsListSubscriptionsResponse, error)
 
@@ -68270,6 +70080,36 @@ type ClientWithResponsesInterface interface {
 	PushNotificationConfigurationsUpdateWithBodyWithResponse(ctx context.Context, projectId string, configurationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PushNotificationConfigurationsUpdateResponse, error)
 
 	PushNotificationConfigurationsUpdateWithResponse(ctx context.Context, projectId string, configurationId string, body PushNotificationConfigurationsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*PushNotificationConfigurationsUpdateResponse, error)
+
+	// PushNotificationSettingsGetWithResponse request
+	PushNotificationSettingsGetWithResponse(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*PushNotificationSettingsGetResponse, error)
+
+	// PushNotificationSettingsUpdateWithBodyWithResponse request with any body
+	PushNotificationSettingsUpdateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PushNotificationSettingsUpdateResponse, error)
+
+	PushNotificationSettingsUpdateWithResponse(ctx context.Context, projectId string, body PushNotificationSettingsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*PushNotificationSettingsUpdateResponse, error)
+
+	// PushNotificationTopicsListWithResponse request
+	PushNotificationTopicsListWithResponse(ctx context.Context, projectId string, params *PushNotificationTopicsListParams, reqEditors ...RequestEditorFn) (*PushNotificationTopicsListResponse, error)
+
+	// PushNotificationTopicsCreateWithBodyWithResponse request with any body
+	PushNotificationTopicsCreateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PushNotificationTopicsCreateResponse, error)
+
+	PushNotificationTopicsCreateWithResponse(ctx context.Context, projectId string, body PushNotificationTopicsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*PushNotificationTopicsCreateResponse, error)
+
+	// PushNotificationTopicsGetWithResponse request
+	PushNotificationTopicsGetWithResponse(ctx context.Context, projectId string, topicId string, reqEditors ...RequestEditorFn) (*PushNotificationTopicsGetResponse, error)
+
+	// PushNotificationTopicsUpdateWithBodyWithResponse request with any body
+	PushNotificationTopicsUpdateWithBodyWithResponse(ctx context.Context, projectId string, topicId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PushNotificationTopicsUpdateResponse, error)
+
+	PushNotificationTopicsUpdateWithResponse(ctx context.Context, projectId string, topicId string, body PushNotificationTopicsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*PushNotificationTopicsUpdateResponse, error)
+
+	// PushNotificationTopicsArchiveWithResponse request
+	PushNotificationTopicsArchiveWithResponse(ctx context.Context, projectId string, topicId string, reqEditors ...RequestEditorFn) (*PushNotificationTopicsArchiveResponse, error)
+
+	// PushNotificationTopicsUnarchiveWithResponse request
+	PushNotificationTopicsUnarchiveWithResponse(ctx context.Context, projectId string, topicId string, reqEditors ...RequestEditorFn) (*PushNotificationTopicsUnarchiveResponse, error)
 
 	// PushNotificationsListWithResponse request
 	PushNotificationsListWithResponse(ctx context.Context, projectId string, params *PushNotificationsListParams, reqEditors ...RequestEditorFn) (*PushNotificationsListResponse, error)
@@ -68523,6 +70363,14 @@ type ClientWithResponsesInterface interface {
 	SdkUnregisterDeviceWithBodyWithResponse(ctx context.Context, params *SdkUnregisterDeviceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkUnregisterDeviceResponse, error)
 
 	SdkUnregisterDeviceWithResponse(ctx context.Context, params *SdkUnregisterDeviceParams, body SdkUnregisterDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkUnregisterDeviceResponse, error)
+
+	// SdkListPushTopicsWithResponse request
+	SdkListPushTopicsWithResponse(ctx context.Context, params *SdkListPushTopicsParams, reqEditors ...RequestEditorFn) (*SdkListPushTopicsResponse, error)
+
+	// SdkSetPushTopicWithBodyWithResponse request with any body
+	SdkSetPushTopicWithBodyWithResponse(ctx context.Context, topicId string, params *SdkSetPushTopicParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkSetPushTopicResponse, error)
+
+	SdkSetPushTopicWithResponse(ctx context.Context, topicId string, params *SdkSetPushTopicParams, body SdkSetPushTopicJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkSetPushTopicResponse, error)
 
 	// SdkResolvePaywallWithBodyWithResponse request with any body
 	SdkResolvePaywallWithBodyWithResponse(ctx context.Context, params *SdkResolvePaywallParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkResolvePaywallResponse, error)
@@ -79040,6 +80888,66 @@ func (r PersonsListPurchasesResponse) StatusCode() int {
 	return 0
 }
 
+type PersonsListPushTopicsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []PersonPushTopicJsonEncoding `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r PersonsListPushTopicsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PersonsListPushTopicsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type PersonsSetPushTopicResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *PersonPushTopicJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r PersonsSetPushTopicResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PersonsSetPushTopicResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type PersonsListSubscriptionsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -79525,6 +81433,230 @@ func (r PushNotificationConfigurationsUpdateResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r PushNotificationConfigurationsUpdateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type PushNotificationSettingsGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *PushNotificationSettingsJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r PushNotificationSettingsGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PushNotificationSettingsGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type PushNotificationSettingsUpdateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *PushNotificationSettingsJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r PushNotificationSettingsUpdateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PushNotificationSettingsUpdateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type PushNotificationTopicsListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []PushNotificationTopicJsonEncoding `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r PushNotificationTopicsListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PushNotificationTopicsListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type PushNotificationTopicsCreateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *PushNotificationTopicJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r PushNotificationTopicsCreateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PushNotificationTopicsCreateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type PushNotificationTopicsGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *PushNotificationTopicJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r PushNotificationTopicsGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PushNotificationTopicsGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type PushNotificationTopicsUpdateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *PushNotificationTopicJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r PushNotificationTopicsUpdateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PushNotificationTopicsUpdateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type PushNotificationTopicsArchiveResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *PushNotificationTopicJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r PushNotificationTopicsArchiveResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PushNotificationTopicsArchiveResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type PushNotificationTopicsUnarchiveResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *PushNotificationTopicJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r PushNotificationTopicsUnarchiveResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PushNotificationTopicsUnarchiveResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -81442,6 +83574,71 @@ func (r SdkUnregisterDeviceResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r SdkUnregisterDeviceResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type SdkListPushTopicsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *SdkPushTopicsResponseJsonEncoding
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
+		union json.RawMessage
+	}
+	JSON429 *ApiSdkRateLimitedErrorJsonEncoding
+	JSON500 *struct {
+		union json.RawMessage
+	}
+}
+
+// Status returns HTTPResponse.Status
+func (r SdkListPushTopicsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SdkListPushTopicsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type SdkSetPushTopicResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *SdkPushTopicJsonEncoding
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
+		union json.RawMessage
+	}
+	JSON404 *ApiPushTopicNotFoundErrorJsonEncoding
+	JSON429 *ApiSdkRateLimitedErrorJsonEncoding
+	JSON500 *struct {
+		union json.RawMessage
+	}
+}
+
+// Status returns HTTPResponse.Status
+func (r SdkSetPushTopicResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SdkSetPushTopicResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -86015,6 +88212,32 @@ func (c *ClientWithResponses) PersonsListPurchasesWithResponse(ctx context.Conte
 	return ParsePersonsListPurchasesResponse(rsp)
 }
 
+// PersonsListPushTopicsWithResponse request returning *PersonsListPushTopicsResponse
+func (c *ClientWithResponses) PersonsListPushTopicsWithResponse(ctx context.Context, projectId string, personId string, params *PersonsListPushTopicsParams, reqEditors ...RequestEditorFn) (*PersonsListPushTopicsResponse, error) {
+	rsp, err := c.PersonsListPushTopics(ctx, projectId, personId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePersonsListPushTopicsResponse(rsp)
+}
+
+// PersonsSetPushTopicWithBodyWithResponse request with arbitrary body returning *PersonsSetPushTopicResponse
+func (c *ClientWithResponses) PersonsSetPushTopicWithBodyWithResponse(ctx context.Context, projectId string, personId string, topicId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PersonsSetPushTopicResponse, error) {
+	rsp, err := c.PersonsSetPushTopicWithBody(ctx, projectId, personId, topicId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePersonsSetPushTopicResponse(rsp)
+}
+
+func (c *ClientWithResponses) PersonsSetPushTopicWithResponse(ctx context.Context, projectId string, personId string, topicId string, body PersonsSetPushTopicJSONRequestBody, reqEditors ...RequestEditorFn) (*PersonsSetPushTopicResponse, error) {
+	rsp, err := c.PersonsSetPushTopic(ctx, projectId, personId, topicId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePersonsSetPushTopicResponse(rsp)
+}
+
 // PersonsListSubscriptionsWithResponse request returning *PersonsListSubscriptionsResponse
 func (c *ClientWithResponses) PersonsListSubscriptionsWithResponse(ctx context.Context, projectId string, personId string, params *PersonsListSubscriptionsParams, reqEditors ...RequestEditorFn) (*PersonsListSubscriptionsResponse, error) {
 	rsp, err := c.PersonsListSubscriptions(ctx, projectId, personId, params, reqEditors...)
@@ -86206,6 +88429,102 @@ func (c *ClientWithResponses) PushNotificationConfigurationsUpdateWithResponse(c
 		return nil, err
 	}
 	return ParsePushNotificationConfigurationsUpdateResponse(rsp)
+}
+
+// PushNotificationSettingsGetWithResponse request returning *PushNotificationSettingsGetResponse
+func (c *ClientWithResponses) PushNotificationSettingsGetWithResponse(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*PushNotificationSettingsGetResponse, error) {
+	rsp, err := c.PushNotificationSettingsGet(ctx, projectId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePushNotificationSettingsGetResponse(rsp)
+}
+
+// PushNotificationSettingsUpdateWithBodyWithResponse request with arbitrary body returning *PushNotificationSettingsUpdateResponse
+func (c *ClientWithResponses) PushNotificationSettingsUpdateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PushNotificationSettingsUpdateResponse, error) {
+	rsp, err := c.PushNotificationSettingsUpdateWithBody(ctx, projectId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePushNotificationSettingsUpdateResponse(rsp)
+}
+
+func (c *ClientWithResponses) PushNotificationSettingsUpdateWithResponse(ctx context.Context, projectId string, body PushNotificationSettingsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*PushNotificationSettingsUpdateResponse, error) {
+	rsp, err := c.PushNotificationSettingsUpdate(ctx, projectId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePushNotificationSettingsUpdateResponse(rsp)
+}
+
+// PushNotificationTopicsListWithResponse request returning *PushNotificationTopicsListResponse
+func (c *ClientWithResponses) PushNotificationTopicsListWithResponse(ctx context.Context, projectId string, params *PushNotificationTopicsListParams, reqEditors ...RequestEditorFn) (*PushNotificationTopicsListResponse, error) {
+	rsp, err := c.PushNotificationTopicsList(ctx, projectId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePushNotificationTopicsListResponse(rsp)
+}
+
+// PushNotificationTopicsCreateWithBodyWithResponse request with arbitrary body returning *PushNotificationTopicsCreateResponse
+func (c *ClientWithResponses) PushNotificationTopicsCreateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PushNotificationTopicsCreateResponse, error) {
+	rsp, err := c.PushNotificationTopicsCreateWithBody(ctx, projectId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePushNotificationTopicsCreateResponse(rsp)
+}
+
+func (c *ClientWithResponses) PushNotificationTopicsCreateWithResponse(ctx context.Context, projectId string, body PushNotificationTopicsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*PushNotificationTopicsCreateResponse, error) {
+	rsp, err := c.PushNotificationTopicsCreate(ctx, projectId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePushNotificationTopicsCreateResponse(rsp)
+}
+
+// PushNotificationTopicsGetWithResponse request returning *PushNotificationTopicsGetResponse
+func (c *ClientWithResponses) PushNotificationTopicsGetWithResponse(ctx context.Context, projectId string, topicId string, reqEditors ...RequestEditorFn) (*PushNotificationTopicsGetResponse, error) {
+	rsp, err := c.PushNotificationTopicsGet(ctx, projectId, topicId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePushNotificationTopicsGetResponse(rsp)
+}
+
+// PushNotificationTopicsUpdateWithBodyWithResponse request with arbitrary body returning *PushNotificationTopicsUpdateResponse
+func (c *ClientWithResponses) PushNotificationTopicsUpdateWithBodyWithResponse(ctx context.Context, projectId string, topicId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PushNotificationTopicsUpdateResponse, error) {
+	rsp, err := c.PushNotificationTopicsUpdateWithBody(ctx, projectId, topicId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePushNotificationTopicsUpdateResponse(rsp)
+}
+
+func (c *ClientWithResponses) PushNotificationTopicsUpdateWithResponse(ctx context.Context, projectId string, topicId string, body PushNotificationTopicsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*PushNotificationTopicsUpdateResponse, error) {
+	rsp, err := c.PushNotificationTopicsUpdate(ctx, projectId, topicId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePushNotificationTopicsUpdateResponse(rsp)
+}
+
+// PushNotificationTopicsArchiveWithResponse request returning *PushNotificationTopicsArchiveResponse
+func (c *ClientWithResponses) PushNotificationTopicsArchiveWithResponse(ctx context.Context, projectId string, topicId string, reqEditors ...RequestEditorFn) (*PushNotificationTopicsArchiveResponse, error) {
+	rsp, err := c.PushNotificationTopicsArchive(ctx, projectId, topicId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePushNotificationTopicsArchiveResponse(rsp)
+}
+
+// PushNotificationTopicsUnarchiveWithResponse request returning *PushNotificationTopicsUnarchiveResponse
+func (c *ClientWithResponses) PushNotificationTopicsUnarchiveWithResponse(ctx context.Context, projectId string, topicId string, reqEditors ...RequestEditorFn) (*PushNotificationTopicsUnarchiveResponse, error) {
+	rsp, err := c.PushNotificationTopicsUnarchive(ctx, projectId, topicId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePushNotificationTopicsUnarchiveResponse(rsp)
 }
 
 // PushNotificationsListWithResponse request returning *PushNotificationsListResponse
@@ -87023,6 +89342,32 @@ func (c *ClientWithResponses) SdkUnregisterDeviceWithResponse(ctx context.Contex
 		return nil, err
 	}
 	return ParseSdkUnregisterDeviceResponse(rsp)
+}
+
+// SdkListPushTopicsWithResponse request returning *SdkListPushTopicsResponse
+func (c *ClientWithResponses) SdkListPushTopicsWithResponse(ctx context.Context, params *SdkListPushTopicsParams, reqEditors ...RequestEditorFn) (*SdkListPushTopicsResponse, error) {
+	rsp, err := c.SdkListPushTopics(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSdkListPushTopicsResponse(rsp)
+}
+
+// SdkSetPushTopicWithBodyWithResponse request with arbitrary body returning *SdkSetPushTopicResponse
+func (c *ClientWithResponses) SdkSetPushTopicWithBodyWithResponse(ctx context.Context, topicId string, params *SdkSetPushTopicParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkSetPushTopicResponse, error) {
+	rsp, err := c.SdkSetPushTopicWithBody(ctx, topicId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSdkSetPushTopicResponse(rsp)
+}
+
+func (c *ClientWithResponses) SdkSetPushTopicWithResponse(ctx context.Context, topicId string, params *SdkSetPushTopicParams, body SdkSetPushTopicJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkSetPushTopicResponse, error) {
+	rsp, err := c.SdkSetPushTopic(ctx, topicId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSdkSetPushTopicResponse(rsp)
 }
 
 // SdkResolvePaywallWithBodyWithResponse request with arbitrary body returning *SdkResolvePaywallResponse
@@ -111050,6 +113395,134 @@ func ParsePersonsListPurchasesResponse(rsp *http.Response) (*PersonsListPurchase
 	return response, nil
 }
 
+// ParsePersonsListPushTopicsResponse parses an HTTP response from a PersonsListPushTopicsWithResponse call
+func ParsePersonsListPushTopicsResponse(rsp *http.Response) (*PersonsListPushTopicsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PersonsListPushTopicsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []PersonPushTopicJsonEncoding `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePersonsSetPushTopicResponse parses an HTTP response from a PersonsSetPushTopicWithResponse call
+func ParsePersonsSetPushTopicResponse(rsp *http.Response) (*PersonsSetPushTopicResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PersonsSetPushTopicResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PersonPushTopicJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParsePersonsListSubscriptionsResponse parses an HTTP response from a PersonsListSubscriptionsWithResponse call
 func ParsePersonsListSubscriptionsResponse(rsp *http.Response) (*PersonsListSubscriptionsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -112079,6 +114552,514 @@ func ParsePushNotificationConfigurationsUpdateResponse(rsp *http.Response) (*Pus
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest PushNotificationConfigurationJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePushNotificationSettingsGetResponse parses an HTTP response from a PushNotificationSettingsGetWithResponse call
+func ParsePushNotificationSettingsGetResponse(rsp *http.Response) (*PushNotificationSettingsGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PushNotificationSettingsGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PushNotificationSettingsJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePushNotificationSettingsUpdateResponse parses an HTTP response from a PushNotificationSettingsUpdateWithResponse call
+func ParsePushNotificationSettingsUpdateResponse(rsp *http.Response) (*PushNotificationSettingsUpdateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PushNotificationSettingsUpdateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PushNotificationSettingsJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePushNotificationTopicsListResponse parses an HTTP response from a PushNotificationTopicsListWithResponse call
+func ParsePushNotificationTopicsListResponse(rsp *http.Response) (*PushNotificationTopicsListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PushNotificationTopicsListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []PushNotificationTopicJsonEncoding `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePushNotificationTopicsCreateResponse parses an HTTP response from a PushNotificationTopicsCreateWithResponse call
+func ParsePushNotificationTopicsCreateResponse(rsp *http.Response) (*PushNotificationTopicsCreateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PushNotificationTopicsCreateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest PushNotificationTopicJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePushNotificationTopicsGetResponse parses an HTTP response from a PushNotificationTopicsGetWithResponse call
+func ParsePushNotificationTopicsGetResponse(rsp *http.Response) (*PushNotificationTopicsGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PushNotificationTopicsGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PushNotificationTopicJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePushNotificationTopicsUpdateResponse parses an HTTP response from a PushNotificationTopicsUpdateWithResponse call
+func ParsePushNotificationTopicsUpdateResponse(rsp *http.Response) (*PushNotificationTopicsUpdateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PushNotificationTopicsUpdateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PushNotificationTopicJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePushNotificationTopicsArchiveResponse parses an HTTP response from a PushNotificationTopicsArchiveWithResponse call
+func ParsePushNotificationTopicsArchiveResponse(rsp *http.Response) (*PushNotificationTopicsArchiveResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PushNotificationTopicsArchiveResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PushNotificationTopicJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePushNotificationTopicsUnarchiveResponse parses an HTTP response from a PushNotificationTopicsUnarchiveWithResponse call
+func ParsePushNotificationTopicsUnarchiveResponse(rsp *http.Response) (*PushNotificationTopicsUnarchiveResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PushNotificationTopicsUnarchiveResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PushNotificationTopicJsonEncoding
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -116328,6 +119309,133 @@ func ParseSdkUnregisterDeviceResponse(rsp *http.Response) (*SdkUnregisterDeviceR
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest ApiPushDeviceNotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ApiSdkRateLimitedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSdkListPushTopicsResponse parses an HTTP response from a SdkListPushTopicsWithResponse call
+func ParseSdkListPushTopicsResponse(rsp *http.Response) (*SdkListPushTopicsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SdkListPushTopicsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SdkPushTopicsResponseJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ApiSdkRateLimitedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSdkSetPushTopicResponse parses an HTTP response from a SdkSetPushTopicWithResponse call
+func ParseSdkSetPushTopicResponse(rsp *http.Response) (*SdkSetPushTopicResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SdkSetPushTopicResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SdkPushTopicJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ApiPushTopicNotFoundErrorJsonEncoding
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

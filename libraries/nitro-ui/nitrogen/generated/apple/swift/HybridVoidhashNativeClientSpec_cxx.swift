@@ -679,6 +679,26 @@ public final class HybridVoidhashNativeClientSpec_cxx {
     }
   }
 
+  public final func getTopics(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.getTopics()
+      __outResult.initializeMemory(as: margelo.nitro.voidhash.swift_bridge.Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func setTopic(topicId: String, subscribed: Bool, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.setTopic(topicId: topicId, subscribed: subscribed)
+      __outResult.initializeMemory(as: margelo.nitro.voidhash.swift_bridge.Promise_void.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   public final func getPushPermission(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.getPushPermission()

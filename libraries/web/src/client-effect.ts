@@ -91,6 +91,7 @@ import { CircuitBreaker, makeCircuitBreaker } from "./core/networking/circuit-br
 import { HttpTransport, makeHttpTransport } from "./core/networking/http";
 import { isVoidhashError } from "./core/networking/network-policy";
 import { SingleFlight, makeSingleFlight } from "./core/networking/single-flight";
+import { PushTopicService, makePushTopicService } from "./core/push-topics/push-topic-service";
 import { PlatformProvider, browserPlatformProvider } from "./core/platform/platform-provider";
 import { DEFAULT_BASE_URL } from "./core/constants";
 import { SdkConfiguration } from "./core/sdk-configuration";
@@ -268,6 +269,7 @@ export type SdkServices =
   | IdentityManager
   | IdentityTokens
   | PlatformProvider
+  | PushTopicService
   | SdkConfiguration
   | SingleFlight;
 
@@ -318,7 +320,12 @@ const buildServices = (
     FeatureFlagService,
     build(makeFeatureFlagService(), Context.add(identity, Scope.Scope, scope)),
   );
-  return Context.add(flags, AnalyticsService, build(makeAnalyticsService(), flags));
+  const pushTopics = Context.add(
+    flags,
+    PushTopicService,
+    build(makePushTopicService(), Context.add(flags, Scope.Scope, scope)),
+  );
+  return Context.add(pushTopics, AnalyticsService, build(makeAnalyticsService(), pushTopics));
 };
 
 /**
@@ -370,7 +377,10 @@ export const initializeEffect = (initialDistinctId?: string) =>
     // Before identity, so the first identify request already carries the
     // stored consent.
     yield* analyticsService.restoreConsent();
-    return yield* identityManager.initialize(initialDistinctId);
+    const distinctId = yield* identityManager.initialize(initialDistinctId);
+    // Choices an earlier page could not deliver.
+    yield* retryTopicChoicesEffect();
+    return distinctId;
   });
 
 /**
@@ -410,6 +420,8 @@ export const identifyEffect = (distinctId: string, traits?: VoidhashTraits) =>
     if (implied) yield* applyTcf();
     if (!changed) return false;
     if (Option.contains(previousDistinctId, distinctId)) return true;
+    // Someone who is back: their choices may have waited for an identity token.
+    yield* retryTopicChoicesEffect();
     const visitor = Option.filter(previousDistinctId, isAnonymousDistinctId);
     yield* Option.isSome(visitor)
       ? featureFlags.carryOverFlags(visitor.value, distinctId)
@@ -1149,6 +1161,17 @@ export const leavePageEffect = (options: { readonly isUnloading: boolean }) =>
  */
 export const flushIdentityEffect = () =>
   Effect.flatMap(IdentityManager, (service) => service.deliverOutbox());
+
+/** The app's push topics as the current person has them. */
+export const getTopicsEffect = () =>
+  Effect.flatMap(PushTopicService, (service) => service.getTopics());
+
+export const setTopicEffect = (topicId: string, isSubscribed: boolean) =>
+  Effect.flatMap(PushTopicService, (service) => service.setTopic(topicId, isSubscribed));
+
+/** Delivers the stored topic choices now, without waiting for the network. */
+export const retryTopicChoicesEffect = () =>
+  Effect.flatMap(PushTopicService, (service) => service.retryNow());
 
 /** Retries queued identity writes now, after a connectivity or visibility change. */
 export const retryIdentityEffect = () =>

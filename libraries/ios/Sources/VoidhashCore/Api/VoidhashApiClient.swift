@@ -214,6 +214,23 @@ public final class VoidhashApiClient: Sendable {
         ).body
     }
 
+    /// `PUT /api/v1/sdk/push-topics/{topicId}` — subscribes the calling person to a push topic, or
+    /// unsubscribes them, as they chose at `chosenAt`, an ISO 8601 timestamp.
+    @_spi(VoidhashFlows)
+    public func setPushTopic(
+        _ topicId: String, headers: [String: String], isSubscribed: Bool, chosenAt: String
+    ) async throws {
+        struct Body: Encodable {
+            let isSubscribed: Bool
+            let chosenAt: String
+        }
+        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-_"))
+        let id = topicId.addingPercentEncoding(withAllowedCharacters: allowed) ?? topicId
+        _ = try await send(
+            method: "PUT", path: "/api/v1/sdk/push-topics/" + id, headers: headers,
+            body: Body(isSubscribed: isSubscribed, chosenAt: chosenAt))
+    }
+
     /// ``deviceRequest(_:headers:body:)`` with a body whose values are not all text.
     @_spi(VoidhashFlows)
     public func deviceRequest(

@@ -44,6 +44,7 @@ export class EventBus {
     "identity-changed": [],
     "identity-token-arrived": [],
     initialized: [],
+    "push-topics-updated": [],
   };
 
   /**

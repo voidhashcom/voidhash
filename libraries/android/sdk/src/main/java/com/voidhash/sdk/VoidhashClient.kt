@@ -94,6 +94,8 @@ import com.voidhash.sdk.platform.PlatformInfo
 import com.voidhash.sdk.push.PushChoice
 import com.voidhash.sdk.push.PushDevice
 import com.voidhash.sdk.push.PushOpens
+import com.voidhash.sdk.push.PushTopics
+import com.voidhash.sdk.push.Topic
 import com.voidhash.sdk.push.VoidhashPush
 import com.voidhash.sdk.schema.RuntimeSchema
 import com.voidhash.sdk.schema.SchemaManager
@@ -815,6 +817,8 @@ class VoidhashClient internal constructor(
             } else null
         }
     }
+    private val pushTopics =
+        PushTopics(cacheManager, apiClient, identityStore::getDistinctId, scope, sdkClock, diagnostics, persistMeasurement)
     private val pushChoice = PushChoice(cacheManager) { pushDevices.reconcile() }
     private val pushOpens = PushOpens(cacheManager, scope) { reportPushOpened(it) }
     private val pushHandling = VoidhashPush(
@@ -1048,6 +1052,7 @@ class VoidhashClient internal constructor(
         }
         announce(ClientEvent.Identity(distinctId, previousDistinctId, identityGeneration))
         pushDevices.reconcile()
+        pushTopics.deliver()
     }
 
     /** Announces the person cached for [distinctId], when it is the identity in effect. */
@@ -1548,6 +1553,7 @@ class VoidhashClient internal constructor(
         personWrites.endBackoff(distinctId)
         outbox.endBackoff(distinctId)
         analyticsClient.endBackoff(distinctId)
+        pushTopics.deliver()
         scope.launch {
             runQuietly("deliver what waited for an identity token") { deliverQueued() }
             if (distinctId == identityStore.getDistinctId()) {
@@ -4028,6 +4034,32 @@ class VoidhashClient internal constructor(
         awaitWarmWhileLive()
         pushDevices.set(null, null)
         persistMeasurement()
+    }
+
+    /**
+     * What your app's push notifications can be about, and which of it the current person gets.
+     * While Voidhash cannot be reached it answers with the topics last read on this device, and
+     * throws only when there are none.
+     */
+    suspend fun getTopics(): List<Topic> {
+        takenOverBy?.let { return it.getTopics() }
+        if (!enabled) return emptyList()
+        awaitWarmWhileLive()
+        return pushTopics.list()
+    }
+
+    /**
+     * Subscribes the current person to a push topic, or unsubscribes them. Returns once the choice
+     * is stored on the device; it is delivered in the background, retried after an outage or a
+     * restart. A choice Voidhash refuses, as for a topic that no longer exists, is dropped and
+     * reported as the `PUSH_TOPIC_CHOICE_REFUSED` diagnostic.
+     */
+    suspend fun setTopic(topicId: String, subscribed: Boolean) {
+        takenOverBy?.let { return it.setTopic(topicId, subscribed) }
+        if (!enabled) return
+        if (topicId.isBlank()) throw VoidhashException("INVALID_ARGUMENT", "Expected a push topic's id")
+        awaitWarmWhileLive()
+        pushTopics.set(topicId, subscribed)
     }
 
     /**

@@ -1206,6 +1206,50 @@ open class HybridVoidhashNativeClientSpec_cxx {
   }
   
   @inline(__always)
+  public final func getTopics() -> bridge.Result_std__shared_ptr_Promise_std__vector_NativeTopic____ {
+    do {
+      let __result = try self.__implementation.getTopics()
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_std__vector_NativeTopic___ in
+        let __promise = bridge.create_std__shared_ptr_Promise_std__vector_NativeTopic___()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_std__vector_NativeTopic___(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve({ () -> bridge.std__vector_NativeTopic_ in
+              var __vector = bridge.create_std__vector_NativeTopic_(__result.count)
+              for __item in __result {
+                __vector.push_back(__item)
+              }
+              return __vector
+            }()) })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_std__vector_NativeTopic____(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_std__vector_NativeTopic____(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func setTopic(topicId: std.string, subscribed: Bool) -> bridge.Result_std__shared_ptr_Promise_void___ {
+    do {
+      let __result = try self.__implementation.setTopic(topicId: String(topicId), subscribed: subscribed)
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_void__ in
+        let __promise = bridge.create_std__shared_ptr_Promise_void__()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_void__(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve() })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_void___(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_void___(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
   public final func getPushPermission() -> bridge.Result_std__shared_ptr_Promise_NativePushPermission___ {
     do {
       let __result = try self.__implementation.getPushPermission()

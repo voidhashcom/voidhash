@@ -1,0 +1,21 @@
+List what the app's push notifications can be about, for people to subscribe to.
+
+Usage:
+  voidhash push topics [flags]
+
+Flags:
+      --app <app>  The app to act on: its id, slug, organization/slug or name (default: this
+                   directory's app, then your default app)
+  -h, --help       Show help for this command
+      --json       Print the API objects as JSON, for scripts
+  -q, --quiet      Print only ids, one per line
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash push topics
+  voidhash push send --to user-42 --topic "Tips and offers" --title Hi --body Hello

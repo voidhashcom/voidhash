@@ -3618,6 +3618,315 @@ export type SdkUnregisterDevice500 =
 /**
  * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
  */
+export type SdkListPushTopicsParamsXDistinctIdEncoding = "percent";
+
+/**
+ * `true` when the app sent the request from the background, otherwise `false`.
+ */
+export type SdkListPushTopicsParamsXIsBackgrounded = "true" | "false";
+
+/**
+ * `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+ */
+export type SdkListPushTopicsParamsXIsDebugBuild = "true" | "false";
+
+/**
+ * `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+ */
+export type SdkListPushTopicsParamsXObserverMode = "true" | "false";
+
+/**
+ * `native` in an app, `browser` in a web page.
+ */
+export type SdkListPushTopicsParamsXPlatformFlavor = "native" | "browser";
+
+/**
+ * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+ */
+export type SdkListPushTopicsParamsXSdk = "react-native" | "nitro-ui" | "web" | "ios" | "android";
+
+export interface SdkListPushTopicsParams {
+  /**
+   * The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+   */
+  readonly "x-distinct-id": string;
+  /**
+   * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+   */
+  readonly "x-distinct-id-encoding"?: SdkListPushTopicsParamsXDistinctIdEncoding | undefined;
+  /**
+   * The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+   */
+  readonly "x-identity-token"?: string | undefined;
+  /**
+   * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+   */
+  readonly "x-publishable-key": string;
+  /**
+   * The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+   */
+  readonly "x-client-bundle-id": string;
+  /**
+   * The end user's most preferred locale, such as `en-US`.
+   */
+  readonly "x-client-locale"?: string | undefined;
+  /**
+   * The app's version, such as `2.4.1`.
+   */
+  readonly "x-client-version"?: string | undefined;
+  /**
+   * `true` when the app sent the request from the background, otherwise `false`.
+   */
+  readonly "x-is-backgrounded": SdkListPushTopicsParamsXIsBackgrounded;
+  /**
+   * `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+   */
+  readonly "x-is-debug-build": SdkListPushTopicsParamsXIsDebugBuild;
+  /**
+   * A random id, new for every request, such as a lowercase UUID.
+   */
+  readonly "x-nonce"?: string | undefined;
+  /**
+   * `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+   */
+  readonly "x-observer-mode": SdkListPushTopicsParamsXObserverMode;
+  /**
+   * The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+   */
+  readonly "x-platform": string;
+  /**
+   * The device's manufacturer, such as `Apple` or `Google`.
+   */
+  readonly "x-platform-brand"?: string | undefined;
+  /**
+   * The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+   */
+  readonly "x-platform-device"?: string | undefined;
+  /**
+   * `native` in an app, `browser` in a web page.
+   */
+  readonly "x-platform-flavor": SdkListPushTopicsParamsXPlatformFlavor;
+  /**
+   * The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+   */
+  readonly "x-platform-flavor-version"?: string | undefined;
+  /**
+   * The operating system's version, such as `17.4`; in a browser, its user agent.
+   */
+  readonly "x-platform-version"?: string | undefined;
+  /**
+   * The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+   */
+  readonly "x-preferred-locales"?: string | undefined;
+  /**
+   * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+   */
+  readonly "x-sdk": SdkListPushTopicsParamsXSdk;
+  /**
+   * The version of the SDK making the request, such as `1.4.0`.
+   */
+  readonly "x-sdk-version": string;
+  /**
+   * The app store storefront (country) the end user buys from, when the SDK knows it.
+   */
+  readonly "x-storefront"?: string | undefined;
+}
+
+export interface SdkPushTopicJsonEncoding {
+  /**
+   * The topic's id, `push_topic_...`.
+   */
+  readonly id: string;
+  /**
+   * The topic's name, as people see it in your app's settings.
+   */
+  readonly name: string;
+  /**
+   * What the topic's pushes are about, for people choosing; null without one.
+   */
+  readonly description: string | null;
+  /**
+   * Whether the person gets the topic's pushes: their choice, or else the default.
+   */
+  readonly isSubscribed: boolean;
+}
+
+export interface SdkPushTopicsResponseJsonEncoding {
+  /**
+   * The topics to offer, in the order they were created.
+   */
+  readonly topics: ReadonlyArray<SdkPushTopicJsonEncoding>;
+}
+
+export type SdkListPushTopics400 =
+  | ApiSdkValidationErrorJsonEncoding
+  | ApiSdkIdentityTokenRequiredErrorJsonEncoding;
+
+export type SdkListPushTopics401 =
+  | ApiAuthenticationErrorJsonEncoding
+  | ApiNotAuthenticatedErrorJsonEncoding
+  | ApiSdkIdentityTokenInvalidErrorJsonEncoding;
+
+export type SdkListPushTopics500 = ApiSdkServiceErrorJsonEncoding | ApiAuthServiceErrorJsonEncoding;
+
+/**
+ * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+ */
+export type SdkSetPushTopicParamsXDistinctIdEncoding = "percent";
+
+/**
+ * `true` when the app sent the request from the background, otherwise `false`.
+ */
+export type SdkSetPushTopicParamsXIsBackgrounded = "true" | "false";
+
+/**
+ * `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+ */
+export type SdkSetPushTopicParamsXIsDebugBuild = "true" | "false";
+
+/**
+ * `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+ */
+export type SdkSetPushTopicParamsXObserverMode = "true" | "false";
+
+/**
+ * `native` in an app, `browser` in a web page.
+ */
+export type SdkSetPushTopicParamsXPlatformFlavor = "native" | "browser";
+
+/**
+ * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+ */
+export type SdkSetPushTopicParamsXSdk = "react-native" | "nitro-ui" | "web" | "ios" | "android";
+
+export interface SdkSetPushTopicParams {
+  /**
+   * The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+   */
+  readonly "x-distinct-id": string;
+  /**
+   * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+   */
+  readonly "x-distinct-id-encoding"?: SdkSetPushTopicParamsXDistinctIdEncoding | undefined;
+  /**
+   * The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+   */
+  readonly "x-identity-token"?: string | undefined;
+  /**
+   * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+   */
+  readonly "x-publishable-key": string;
+  /**
+   * The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+   */
+  readonly "x-client-bundle-id": string;
+  /**
+   * The end user's most preferred locale, such as `en-US`.
+   */
+  readonly "x-client-locale"?: string | undefined;
+  /**
+   * The app's version, such as `2.4.1`.
+   */
+  readonly "x-client-version"?: string | undefined;
+  /**
+   * `true` when the app sent the request from the background, otherwise `false`.
+   */
+  readonly "x-is-backgrounded": SdkSetPushTopicParamsXIsBackgrounded;
+  /**
+   * `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+   */
+  readonly "x-is-debug-build": SdkSetPushTopicParamsXIsDebugBuild;
+  /**
+   * A random id, new for every request, such as a lowercase UUID.
+   */
+  readonly "x-nonce"?: string | undefined;
+  /**
+   * `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+   */
+  readonly "x-observer-mode": SdkSetPushTopicParamsXObserverMode;
+  /**
+   * The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+   */
+  readonly "x-platform": string;
+  /**
+   * The device's manufacturer, such as `Apple` or `Google`.
+   */
+  readonly "x-platform-brand"?: string | undefined;
+  /**
+   * The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+   */
+  readonly "x-platform-device"?: string | undefined;
+  /**
+   * `native` in an app, `browser` in a web page.
+   */
+  readonly "x-platform-flavor": SdkSetPushTopicParamsXPlatformFlavor;
+  /**
+   * The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+   */
+  readonly "x-platform-flavor-version"?: string | undefined;
+  /**
+   * The operating system's version, such as `17.4`; in a browser, its user agent.
+   */
+  readonly "x-platform-version"?: string | undefined;
+  /**
+   * The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+   */
+  readonly "x-preferred-locales"?: string | undefined;
+  /**
+   * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+   */
+  readonly "x-sdk": SdkSetPushTopicParamsXSdk;
+  /**
+   * The version of the SDK making the request, such as `1.4.0`.
+   */
+  readonly "x-sdk-version": string;
+  /**
+   * The app store storefront (country) the end user buys from, when the SDK knows it.
+   */
+  readonly "x-storefront"?: string | undefined;
+}
+
+export interface SdkSetPushTopicBodyJsonEncoding {
+  /**
+   * Whether the person wants the topic's pushes.
+   */
+  readonly isSubscribed: boolean;
+  /**
+   * When the person chose, as an ISO 8601 timestamp, for a choice reported later than it was made; the latest choice counts. A time ahead of the server's is taken as now, the default.
+   */
+  readonly chosenAt?: string | null | undefined;
+}
+
+export type SdkSetPushTopic400 =
+  | ApiSdkValidationErrorJsonEncoding
+  | ApiSdkIdentityTokenRequiredErrorJsonEncoding;
+
+export type SdkSetPushTopic401 =
+  | ApiAuthenticationErrorJsonEncoding
+  | ApiNotAuthenticatedErrorJsonEncoding
+  | ApiSdkIdentityTokenInvalidErrorJsonEncoding;
+
+/**
+ * The error's machine-readable code. Branch on it, never on the message.
+ */
+export type ApiPushTopicNotFoundErrorJsonEncodingTag = "Api/PushTopicNotFoundError";
+
+export interface ApiPushTopicNotFoundErrorJsonEncoding {
+  /**
+   * The error's machine-readable code. Branch on it, never on the message.
+   */
+  readonly _tag: ApiPushTopicNotFoundErrorJsonEncodingTag;
+  /**
+   * What went wrong, written for a developer reading logs. It can change, so do not parse it.
+   */
+  readonly message: string;
+}
+
+export type SdkSetPushTopic500 = ApiSdkServiceErrorJsonEncoding | ApiAuthServiceErrorJsonEncoding;
+
+/**
+ * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+ */
 export type SdkLinksResolveParamsXDistinctIdEncoding = "percent";
 
 /**
@@ -4737,6 +5046,72 @@ export const make = (
           "500": "SdkUnregisterDevice500",
         }),
       ),
+    sdkListPushTopics: (options) =>
+      HttpClientRequest.get(`/api/v1/sdk/push-topics`).pipe(
+        HttpClientRequest.setHeaders({
+          "x-distinct-id": options?.["x-distinct-id"] ?? undefined,
+          "x-distinct-id-encoding": options?.["x-distinct-id-encoding"] ?? undefined,
+          "x-identity-token": options?.["x-identity-token"] ?? undefined,
+          "x-publishable-key": options?.["x-publishable-key"] ?? undefined,
+          "x-client-bundle-id": options?.["x-client-bundle-id"] ?? undefined,
+          "x-client-locale": options?.["x-client-locale"] ?? undefined,
+          "x-client-version": options?.["x-client-version"] ?? undefined,
+          "x-is-backgrounded": options?.["x-is-backgrounded"] ?? undefined,
+          "x-is-debug-build": options?.["x-is-debug-build"] ?? undefined,
+          "x-nonce": options?.["x-nonce"] ?? undefined,
+          "x-observer-mode": options?.["x-observer-mode"] ?? undefined,
+          "x-platform": options?.["x-platform"] ?? undefined,
+          "x-platform-brand": options?.["x-platform-brand"] ?? undefined,
+          "x-platform-device": options?.["x-platform-device"] ?? undefined,
+          "x-platform-flavor": options?.["x-platform-flavor"] ?? undefined,
+          "x-platform-flavor-version": options?.["x-platform-flavor-version"] ?? undefined,
+          "x-platform-version": options?.["x-platform-version"] ?? undefined,
+          "x-preferred-locales": options?.["x-preferred-locales"] ?? undefined,
+          "x-sdk": options?.["x-sdk"] ?? undefined,
+          "x-sdk-version": options?.["x-sdk-version"] ?? undefined,
+          "x-storefront": options?.["x-storefront"] ?? undefined,
+        }),
+        onRequest(["2xx"], {
+          "400": "SdkListPushTopics400",
+          "401": "SdkListPushTopics401",
+          "429": "ApiSdkRateLimitedErrorJsonEncoding",
+          "500": "SdkListPushTopics500",
+        }),
+      ),
+    sdkSetPushTopic: (topicId, options) =>
+      HttpClientRequest.put(`/api/v1/sdk/push-topics/${topicId}`).pipe(
+        HttpClientRequest.setHeaders({
+          "x-distinct-id": options.params?.["x-distinct-id"] ?? undefined,
+          "x-distinct-id-encoding": options.params?.["x-distinct-id-encoding"] ?? undefined,
+          "x-identity-token": options.params?.["x-identity-token"] ?? undefined,
+          "x-publishable-key": options.params?.["x-publishable-key"] ?? undefined,
+          "x-client-bundle-id": options.params?.["x-client-bundle-id"] ?? undefined,
+          "x-client-locale": options.params?.["x-client-locale"] ?? undefined,
+          "x-client-version": options.params?.["x-client-version"] ?? undefined,
+          "x-is-backgrounded": options.params?.["x-is-backgrounded"] ?? undefined,
+          "x-is-debug-build": options.params?.["x-is-debug-build"] ?? undefined,
+          "x-nonce": options.params?.["x-nonce"] ?? undefined,
+          "x-observer-mode": options.params?.["x-observer-mode"] ?? undefined,
+          "x-platform": options.params?.["x-platform"] ?? undefined,
+          "x-platform-brand": options.params?.["x-platform-brand"] ?? undefined,
+          "x-platform-device": options.params?.["x-platform-device"] ?? undefined,
+          "x-platform-flavor": options.params?.["x-platform-flavor"] ?? undefined,
+          "x-platform-flavor-version": options.params?.["x-platform-flavor-version"] ?? undefined,
+          "x-platform-version": options.params?.["x-platform-version"] ?? undefined,
+          "x-preferred-locales": options.params?.["x-preferred-locales"] ?? undefined,
+          "x-sdk": options.params?.["x-sdk"] ?? undefined,
+          "x-sdk-version": options.params?.["x-sdk-version"] ?? undefined,
+          "x-storefront": options.params?.["x-storefront"] ?? undefined,
+        }),
+        HttpClientRequest.bodyJsonUnsafe(options.payload),
+        onRequest(["2xx"], {
+          "400": "SdkSetPushTopic400",
+          "401": "SdkSetPushTopic401",
+          "404": "ApiPushTopicNotFoundErrorJsonEncoding",
+          "429": "ApiSdkRateLimitedErrorJsonEncoding",
+          "500": "SdkSetPushTopic500",
+        }),
+      ),
     sdkLinksResolve: (options) =>
       HttpClientRequest.post(`/api/v1/sdk/links/resolve`).pipe(
         HttpClientRequest.setHeaders({
@@ -5167,6 +5542,46 @@ export interface VoidhashSdkClient {
         ApiSdkRateLimitedErrorJsonEncoding
       >
     | VoidhashSdkClientError<"SdkUnregisterDevice500", SdkUnregisterDevice500>
+  >;
+  /**
+   * Lists what the app's push notifications can be about, and which of it the person `x-distinct-id` names gets. Someone who never chose has each topic's default, and so has someone Voidhash doesn't know yet.
+   */
+  readonly sdkListPushTopics: (
+    options: SdkListPushTopicsParams,
+  ) => Effect.Effect<
+    SdkPushTopicsResponseJsonEncoding,
+    | HttpClientError.HttpClientError
+    | VoidhashSdkClientError<"SdkListPushTopics400", SdkListPushTopics400>
+    | VoidhashSdkClientError<"SdkListPushTopics401", SdkListPushTopics401>
+    | VoidhashSdkClientError<
+        "ApiSdkRateLimitedErrorJsonEncoding",
+        ApiSdkRateLimitedErrorJsonEncoding
+      >
+    | VoidhashSdkClientError<"SdkListPushTopics500", SdkListPushTopics500>
+  >;
+  /**
+   * Subscribes the person `x-distinct-id` names to a push topic or unsubscribes them, creating an anonymous person when there is none, and returns the topic as they have it now. Repeating a choice is safe. The latest choice counts, by `chosenAt`, so one a device reports late does not undo a newer one. Fails with `Api/PushTopicNotFoundError` when the app has no such topic or it is archived.
+   */
+  readonly sdkSetPushTopic: (
+    topicId: string,
+    options: {
+      readonly params: SdkSetPushTopicParams;
+      readonly payload: SdkSetPushTopicBodyJsonEncoding;
+    },
+  ) => Effect.Effect<
+    SdkPushTopicJsonEncoding,
+    | HttpClientError.HttpClientError
+    | VoidhashSdkClientError<"SdkSetPushTopic400", SdkSetPushTopic400>
+    | VoidhashSdkClientError<"SdkSetPushTopic401", SdkSetPushTopic401>
+    | VoidhashSdkClientError<
+        "ApiPushTopicNotFoundErrorJsonEncoding",
+        ApiPushTopicNotFoundErrorJsonEncoding
+      >
+    | VoidhashSdkClientError<
+        "ApiSdkRateLimitedErrorJsonEncoding",
+        ApiSdkRateLimitedErrorJsonEncoding
+      >
+    | VoidhashSdkClientError<"SdkSetPushTopic500", SdkSetPushTopic500>
   >;
   /**
    * Resolves a short link opened directly by the app.
