@@ -164,6 +164,24 @@ export type AnalyticsConsent = "granted" | "denied" | "pending";
 /** Whether personal campaign parameters and Meta identifiers may be recorded. */
 export type AdAttributionConsent = AnalyticsConsent;
 
+/**
+ * Everything the end user can be asked for, as `setConsent()` takes it and `getConsent()` returns
+ * it. `pending` means they gave no answer, and nothing is recorded or shared.
+ */
+export interface VoidhashConsent {
+  /** Usage analytics. Kept on the device, whoever is signed in. */
+  readonly analytics: AnalyticsConsent;
+  /** Which ad brought the visitor. Kept on the device; follows `analytics` until it is answered. */
+  readonly adAttribution: AdAttributionConsent;
+  /**
+   * Sharing the person's purchases with ad platforms. Belongs to the person, and granting it needs
+   * `analytics`.
+   */
+  readonly adDataSharing: AnalyticsConsent;
+  /** Personalized ads. Belongs to the person, and granting it needs `analytics`. */
+  readonly adPersonalization: AnalyticsConsent;
+}
+
 // oxlint-disable-next-line effect/prefer-option-over-null -- the public attribution contract returns JSON null for missing values.
 type AttributionValue<T> = T | null;
 

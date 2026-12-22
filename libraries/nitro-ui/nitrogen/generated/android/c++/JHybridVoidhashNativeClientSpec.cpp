@@ -103,6 +103,8 @@ namespace margelo::nitro::voidhash {
       clazz.registerHybridMethod("getAnalyticsConsent", &JHybridVoidhashNativeClientSpec::getAnalyticsConsent);
       clazz.registerHybridMethod("setAdAttributionConsent", &JHybridVoidhashNativeClientSpec::setAdAttributionConsent);
       clazz.registerHybridMethod("getAdAttributionConsent", &JHybridVoidhashNativeClientSpec::getAdAttributionConsent);
+      clazz.registerHybridMethod("setConsent", &JHybridVoidhashNativeClientSpec::setConsent);
+      clazz.registerHybridMethod("getConsent", &JHybridVoidhashNativeClientSpec::getConsent);
       clazz.registerHybridMethod("getAttribution", &JHybridVoidhashNativeClientSpec::getAttribution);
       clazz.registerHybridMethod("onAttribution", &JHybridVoidhashNativeClientSpec::onAttribution);
       clazz.registerHybridMethod("onDeepLink", &JHybridVoidhashNativeClientSpec::onDeepLink);
@@ -371,6 +373,16 @@ namespace margelo::nitro::voidhash {
   }
   jni::local_ref<JNativeAdAttributionConsent> JHybridVoidhashNativeClientSpec::getAdAttributionConsent() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JNativeAdAttributionConsent>()>("getAdAttributionConsent");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  jni::local_ref<JTypedPromise<jni::local_ref<jni::JArrayClass<jni::JString>>>> JHybridVoidhashNativeClientSpec::setConsent(const jni::local_ref<jni::JMap<jni::JString, jni::JString>>& choices) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<jni::JArrayClass<jni::JString>>>>(jni::alias_ref<jni::JMap<jni::JString, jni::JString>> /* choices */)>("setConsent");
+    auto __result = __method(_javaPart, CxxPart::getClass(), choices);
+    return __result;
+  }
+  jni::local_ref<jni::JMap<jni::JString, jni::JString>> JHybridVoidhashNativeClientSpec::getConsent() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<jni::JMap<jni::JString, jni::JString>>()>("getConsent");
     auto __result = __method(_javaPart, CxxPart::getClass());
     return __result;
   }

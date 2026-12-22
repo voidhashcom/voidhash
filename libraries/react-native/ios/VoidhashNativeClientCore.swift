@@ -331,7 +331,7 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
     static let maxCapturesBeforeStart = 100
     /// The version of the bridge contract (`src/specs/VoidhashNativeClient.nitro.ts`) this module
     /// implements: the facade's `NATIVE_CONTRACT_VERSION`, which starts no client of another.
-    static let contractVersion = 3
+    static let contractVersion = 4
 
     /// Whether some client of this process started already: the `distinctId` option applies to
     /// the first start of the process only.
@@ -1153,6 +1153,41 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
 
     func getAdAttributionConsent() throws -> AdAttributionConsent {
         return try started().adAttributionConsent
+    }
+
+    /// Records the choices named and returns the names of those that could not be recorded.
+    func setConsent(_ choices: [String: String]) async throws -> [String] {
+        var requested = ConsentChoices()
+        for (name, value) in choices {
+            guard let consent = Consent(rawValue: value) else {
+                throw NativeClientError.invalidArgument("\"\(value)\" is not an answer to \(name)")
+            }
+            switch name {
+            case "analytics": requested.analytics = consent
+            case "adAttribution": requested.adAttribution = consent
+            case "adDataSharing": requested.adDataSharing = consent
+            case "adPersonalization": requested.adPersonalization = consent
+            default: throw NativeClientError.invalidArgument("Unknown consent choice: \(name)")
+            }
+        }
+        return try await call { [requested] client -> [String] in
+            do {
+                try await client.setConsent(requested)
+                return []
+            } catch let error as VoidhashConsentError {
+                return error.choices
+            }
+        }
+    }
+
+    func getConsent() throws -> [String: String] {
+        let consent = try started().consent
+        return [
+            "analytics": consent.analytics.rawValue,
+            "adAttribution": consent.adAttribution.rawValue,
+            "adDataSharing": consent.adDataSharing.rawValue,
+            "adPersonalization": consent.adPersonalization.rawValue,
+        ]
     }
 
     // MARK: - Install measurement and links

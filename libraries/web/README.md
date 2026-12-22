@@ -39,9 +39,10 @@ imported in code rendered on a server.
 
 You don't need to wait for the client to start before using it. In a browser, `capture()`,
 `page()`, `identify()`, `signOut()`, `reset()`, `setPersonAttributes()`, `setAdDataSharing()`,
-`setAdPersonalization()`, `setEventProperties()`, `unsetEventProperty()`, `clearEventProperties()`,
+`setAdPersonalization()`, `setConsent()`, `setEventProperties()`, `unsetEventProperty()`, `clearEventProperties()`,
 `group()`, `setGroups()` and `resetGroups()` called before `initialize()` wait for it, then run in
-the order they were called. Events keep the time they were captured at. Up to 1000 calls wait;
+the order they were called; the `analytics` and `adAttribution` choices of `setConsent()` apply at
+once. Events keep the time they were captured at. Up to 1000 calls wait;
 past that they are refused with `VoidhashNotInitializedError` until the client starts. If
 `initialize()` fails, the calls waiting for it fail with its error, and `destroy()` before it makes
 them fail with `VoidhashDestroyedError`. On a server, where the client cannot start, these calls
@@ -392,6 +393,39 @@ writes to Voidhash directly and needs its answer rejects when it cannot be reach
   or for events already backing off. Events a regular flush is sending at that moment are left out.
   A page restored from the back-forward cache holds marked events until the answer arrives.
 
+## Consent
+
+Record every answer of your consent banner with one call. It changes only the choices it names.
+
+```ts
+// Accept all
+await voidhash.setConsent({
+  analytics: "granted",
+  adAttribution: "granted",
+  adDataSharing: "granted",
+  adPersonalization: "granted",
+});
+
+// Reject all
+await voidhash.setConsent({
+  analytics: "denied",
+  adAttribution: "denied",
+  adDataSharing: "denied",
+  adPersonalization: "denied",
+});
+
+voidhash.getConsent(); // every choice: "granted", "denied" or "pending"
+```
+
+`analytics` and `adAttribution` belong to the browser and stay through sign-in and sign-out. The
+other two belong to the person: they go with a visitor into the user they sign in as, and read
+`pending` for another user, after `signOut()` or `reset()`, once the browser's storage is cleared,
+and for an answer given on another device. Voidhash keeps the person's stored answers in each case.
+In React, `useAnalytics()` returns `setConsent` with the analytics `consent` and `enabled`.
+
+`setAnalyticsConsent()`, `setAdAttributionConsent()`, `setAdDataSharing()` and
+`setAdPersonalization()` are older alternatives that record one choice each and keep working.
+
 ## Analytics consent
 
 Usage analytics can be turned off for an end user, for example when they decline consent. Identity
@@ -404,8 +438,7 @@ const voidhash = createVoidhashClient({
   storeBeforeConsent: false, // keep state off the device until consent is granted
 });
 
-await voidhash.setAnalyticsConsent("granted");
-voidhash.getAnalyticsConsent(); // "granted"
+await voidhash.setConsent({ analytics: "granted" });
 voidhash.on("analytics-consent-changed", ({ consent }) => {});
 ```
 
@@ -441,21 +474,20 @@ voidhash.on("analytics-consent-changed", ({ consent }) => {});
   `identify()` grants a consent that is still `pending`, so what was held is recorded for the
   visitor the user is then linked to. It never changes `denied`. The grant is remembered as implied,
   also on later pages: `signOut()` sends what was recorded, waiting at most 2 seconds, and returns
-  consent to `pending`, and so does `reset()`. Any `setAnalyticsConsent()` call makes the
+  consent to `pending`, and so does `reset()`. Any `analytics` answer makes the
   choice the end user's own, which signing out then leaves alone.
 - With a consent tool such as Cookiebot or OneTrust, set `analyticsConsentSource: "app"`: every page
   starts from the `analyticsConsent` option (`pending` by default) whatever an earlier visit stored,
   and `pending` waits for the tool's answer without discarding what earlier pages queued. Pass each
-  answer the tool reports to `setAnalyticsConsent()`.
+  answer the tool reports to `setConsent()`.
 - `analytics: { enabled: false }` behaves like `denied` without storing a choice.
 
 ## Ad attribution consent
 
 By default ad attribution follows analytics consent. To ask separately, start with
 `adAttributionConsent: "pending"` (or `data-ad-attribution-consent="pending"` on the script tag).
-Pass the visitor's answer to `await voidhash.setAdAttributionConsent("granted")` or
-`await voidhash.setAdAttributionConsent("denied")`. A saved answer takes precedence over the
-option on later visits and survives `reset()`. Read it with `voidhash.getAdAttributionConsent()`.
+Pass the visitor's answer as `adAttribution` to `setConsent()`. A saved answer takes precedence
+over the option on later visits and survives `reset()`.
 
 - Analytics consent covers `utm_source`, `utm_medium`, `utm_campaign` and `utm_id`.
 - Ad attribution consent covers all click ids, ad campaign, ad set and ad ids, `utm_term`,
@@ -487,22 +519,12 @@ visitor gets the CMP's sharing and personalization choices again.
 
 ### Sharing and personalization
 
-`setAdDataSharing(granted)` records agreement to sharing purchases with ad platforms
-(`$ad_data_sharing`). `setAdPersonalization(granted)` records agreement to personalized ads
-(`$ad_personalization`). Each is independent. A `true` needs analytics consent. The SDK stores and
-retries a `false` even without analytics consent, including for anonymous ids this browser gave up
-for a shared one. It retries for up to 48 hours if Voidhash has no such person.
-
-If the visitor declines everything, withdraw each permission.
-
-```ts
-await voidhash.setAdAttributionConsent("denied");
-await voidhash.setAnalyticsConsent("denied");
-await voidhash.setAdDataSharing(false);
-await voidhash.setAdPersonalization(false);
-```
-
-In React, `useAnalytics()` exposes all four setters along with analytics `consent` and `enabled`.
+`adDataSharing` records agreement to sharing purchases with ad platforms (`$ad_data_sharing`), and
+`adPersonalization` agreement to personalized ads (`$ad_personalization`). Each is independent.
+Granting one needs analytics consent, given before or in the same call; without it, `setConsent()`
+records the rest and rejects with a `VoidhashConsentError` that lists it in `choices`. The SDK
+stores and retries a refusal even without analytics consent, including for anonymous ids this
+browser gave up for a shared one. It retries for up to 48 hours if Voidhash has no such person.
 
 What the SDK stores in the browser, and how to wire a consent tool: see
 <https://voidhash.com/docs/sdks/web/privacy>.
@@ -557,6 +579,6 @@ the event bus as `diagnostic`, and exceptions thrown by the handler are swallowe
 
 ## Bundle size
 
-The minified download, including the parts of `effect` the SDK uses, is about 48 kB gzipped
-for `@voidhash/web`, 50 kB with the React provider and hooks, or 49 kB for the script tag.
+The minified download, including the parts of `effect` the SDK uses, is about 49 kB gzipped
+for `@voidhash/web`, 51 kB with the React provider and hooks, or 50 kB for the script tag.
 An app that already uses `effect` can share that code.

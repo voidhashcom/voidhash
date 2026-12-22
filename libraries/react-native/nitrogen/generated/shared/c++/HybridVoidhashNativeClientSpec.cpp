@@ -55,6 +55,8 @@ namespace margelo::nitro::voidhash {
       prototype.registerHybridMethod("getAnalyticsConsent", &HybridVoidhashNativeClientSpec::getAnalyticsConsent);
       prototype.registerHybridMethod("setAdAttributionConsent", &HybridVoidhashNativeClientSpec::setAdAttributionConsent);
       prototype.registerHybridMethod("getAdAttributionConsent", &HybridVoidhashNativeClientSpec::getAdAttributionConsent);
+      prototype.registerHybridMethod("setConsent", &HybridVoidhashNativeClientSpec::setConsent);
+      prototype.registerHybridMethod("getConsent", &HybridVoidhashNativeClientSpec::getConsent);
       prototype.registerHybridMethod("getAttribution", &HybridVoidhashNativeClientSpec::getAttribution);
       prototype.registerHybridMethod("onAttribution", &HybridVoidhashNativeClientSpec::onAttribution);
       prototype.registerHybridMethod("onDeepLink", &HybridVoidhashNativeClientSpec::onDeepLink);

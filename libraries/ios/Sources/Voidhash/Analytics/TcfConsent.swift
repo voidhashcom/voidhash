@@ -28,7 +28,7 @@ struct TcfAnswer: Codable, Equatable, Sendable {
     /// The same durable writes as queuePersonAttributes, already ordered with identity changes.
     func enqueueChanges(
         since previous: Self?, for distinctId: String, analytics: AnalyticsConsentState,
-        outbox: PersonWriteOutbox
+        outbox: PersonWriteOutbox, adConsent: AdConsentState
     ) async -> Self {
         var applied = self
         var traits: [String: JSONValue] = [:]
@@ -43,6 +43,7 @@ struct TcfAnswer: Codable, Equatable, Sendable {
         for trait in PersonWrite.adConsentTraits where traits[trait] != nil {
             if traits[trait] == .bool(false) {
                 await outbox.enqueueAdDataSharingRevocation(for: distinctId, trait: trait)
+                await adConsent.record([trait: .bool(false)], for: distinctId)
                 traits[trait] = nil
             } else if analytics.value != .granted {
                 applied.pending.insert(trait)
@@ -51,6 +52,7 @@ struct TcfAnswer: Codable, Equatable, Sendable {
         }
         if !traits.isEmpty {
             await outbox.enqueuePersonTraits(traits, for: distinctId)
+            await adConsent.record(traits, for: distinctId)
         }
         return applied
     }

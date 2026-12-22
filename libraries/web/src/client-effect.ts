@@ -16,6 +16,7 @@ import type {
   AnalyticsFlushStatus,
   ResolvedVoidhashConfig,
   VoidhashClientOptions,
+  VoidhashConsent,
   VoidhashEventContext,
   VoidhashGroupProperties,
   VoidhashPersonAttributes,
@@ -23,6 +24,9 @@ import type {
   VoidhashTraits,
 } from "./types";
 import {
+  AD_ATTRIBUTION_CONSENT_KEY,
+  AD_DATA_SHARING_REVOCATIONS_KEY,
+  ANALYTICS_CONSENT_KEY,
   TCF_KEY,
   PERSISTED_CONSENT_KEYS,
   isAnalyticsConsent,
@@ -50,6 +54,7 @@ import { AnalyticsService, makeAnalyticsService } from "./core/analytics/analyti
 import { CacheAdapter } from "./core/caching/cache-adapter";
 import { CacheManager, makeCacheManager } from "./core/caching/cache-manager";
 import { makeBrowserCacheAdapter } from "./core/caching/adapters/browser-cache-adapter";
+import { type DeviceConsent, PERSON_CHOICES, type PersonChoice } from "./core/consent";
 import { Diagnostics, makeDiagnostics } from "./core/diagnostics";
 import { type EventBus, EventBusProvider } from "./core/event-bus";
 import {
@@ -58,6 +63,7 @@ import {
 } from "./core/feature-flags/feature-flag-service";
 import { isAnonymousDistinctId } from "./core/identity/anonymous-id";
 import {
+  AD_CONSENT_KEY,
   type AdPreference,
   GROUP_IDENTIFY_EVENT,
   IdentityManager,
@@ -706,6 +712,7 @@ export const setPersonAttributesEffect = (attributes: VoidhashPersonAttributes, 
       $set.name = name;
     }
     if (consent.isPaused()) return;
+    yield* identityManager.recordAdConsent(permittedTraits(consent.current(), $set));
     const distinctId = identityManager.getDistinctId();
     if (consent.current() !== "granted" && Option.isSome(distinctId)) {
       return yield* identityManager.queuePersonWrite(distinctId.value, $set);
@@ -822,7 +829,8 @@ export const getGroupsEffect = () =>
  * Records whether the end user agreed to sharing with ad platforms. Taking it
  * back is queued apart from analytics, which consent can block or discard; the
  * event is what carries it in order with an agreement still in the queue, under
- * consent. Agreeing needs consent. Anything but `true` takes it back.
+ * consent. Agreeing needs consent. Anything but `true` takes it back. Resolves with whether
+ * the answer was recorded.
  */
 export const setAdDataSharingEffect = (granted: boolean, trait: AdPreference, manual = true) =>
   Effect.gen(function* setAdDataSharing() {
@@ -830,14 +838,83 @@ export const setAdDataSharingEffect = (granted: boolean, trait: AdPreference, ma
     const identityManager = yield* IdentityManager;
     const traits = { [trait]: granted === true };
     if (manual) yield* applyTcf(undefined, false, traits);
+    const isRecorded =
+      granted !== true || (yield* analyticsService.permits("person.setAdDataSharing"));
     if (granted !== true) {
       yield* identityManager.revokeAdDataSharing(trait);
-    } else if (yield* analyticsService.permits("person.setAdDataSharing")) {
+    } else if (isRecorded) {
       yield* identityManager.cancelAdDataSharingRevocation(trait);
     }
     if ((yield* AnalyticsConsentState).current() === "granted") {
       yield* setPersonAttributesEffect(traits, false);
     }
+    return isRecorded;
+  });
+
+/** The person's choices `setConsent()` was given. */
+export type PersonConsent = Partial<Pick<VoidhashConsent, PersonChoice>>;
+
+/** The current person's choices as this device knows them. */
+export const getPersonConsentEffect = () =>
+  Effect.gen(function* getPersonConsent() {
+    const { getAdConsent } = yield* IdentityManager;
+    return {
+      adDataSharing: yield* getAdConsent(PERSON_CHOICES.adDataSharing),
+      adPersonalization: yield* getAdConsent(PERSON_CHOICES.adPersonalization),
+    };
+  });
+
+/**
+ * Applies the device's choices in order, and resolves with those the browser refused to store,
+ * which hold for this page only.
+ */
+export const setDeviceConsentEffect = (steps: ReadonlyArray<DeviceConsent>) =>
+  Effect.gen(function* setDeviceConsent() {
+    const cacheManager = yield* CacheManager;
+    yield* mapSequential(steps, ({ choice, consent }) =>
+      setAnalyticsConsentEffect(consent, choice === "adAttribution"),
+    );
+    return steps
+      .map(({ choice }) => choice)
+      .filter(
+        (choice) =>
+          !cacheManager.isStored(
+            choice === "analytics" ? ANALYTICS_CONSENT_KEY : AD_ATTRIBUTION_CONSENT_KEY,
+          ),
+      );
+  });
+
+/**
+ * Applies the person's choices as `setAdDataSharing()` and `setAdPersonalization()` do, and
+ * resolves with those not recorded.
+ *
+ * Voidhash is not told of `pending`: a person who never answered must stay one it has no answer
+ * from. Only an agreement this device knows of is taken back, as a refusal is.
+ */
+export const setPersonConsentEffect = (choices: PersonConsent) =>
+  Effect.gen(function* setPersonConsent() {
+    const cacheManager = yield* CacheManager;
+    const { getAdConsent, recordAdConsent } = yield* IdentityManager;
+    const results = yield* mapSequential(
+      R.keys(PERSON_CHOICES).filter((choice) => choices[choice] !== undefined),
+      (choice) =>
+        Effect.gen(function* setPersonChoice() {
+          const trait = PERSON_CHOICES[choice];
+          const isPending = choices[choice] === "pending";
+          const wasGranted = (yield* getAdConsent(trait)) === "granted";
+          const isRecorded =
+            isPending && !wasGranted
+              ? yield* Effect.as(applyTcf(undefined, false, { [trait]: false }), true)
+              : yield* setAdDataSharingEffect(choices[choice] === "granted", trait);
+          if (isPending) yield* recordAdConsent({ [trait]: undefined });
+          const isStored =
+            cacheManager.isStored(AD_CONSENT_KEY) &&
+            (choices[choice] === "granted" ||
+              cacheManager.isStored(AD_DATA_SHARING_REVOCATIONS_KEY));
+          return { choice, isRecorded: isRecorded && isStored };
+        }),
+    );
+    return results.filter(({ isRecorded }) => !isRecorded).map(({ choice }) => choice);
   });
 
 /**
@@ -857,7 +934,9 @@ export const setPersonAttributesSyncEffect = (attributes: VoidhashPersonAttribut
     if (consent.isPaused() || (email === undefined && name === undefined && !written.traits)) {
       return yield* identityManager.getPerson();
     }
-    return yield* identityManager.setPersonAttributesSync(written);
+    const person = yield* identityManager.setPersonAttributesSync(written);
+    yield* identityManager.recordAdConsent(allowed);
+    return person;
   });
 
 /**

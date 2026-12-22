@@ -165,6 +165,8 @@ namespace margelo::nitro::voidhash {
       virtual NativeAnalyticsConsent getAnalyticsConsent() = 0;
       virtual std::shared_ptr<Promise<bool>> setAdAttributionConsent(NativeAdAttributionConsent consent) = 0;
       virtual NativeAdAttributionConsent getAdAttributionConsent() = 0;
+      virtual std::shared_ptr<Promise<std::vector<std::string>>> setConsent(const std::unordered_map<std::string, std::string>& choices) = 0;
+      virtual std::unordered_map<std::string, std::string> getConsent() = 0;
       virtual std::shared_ptr<Promise<NativeInstallAttribution>> getAttribution(double timeoutMs) = 0;
       virtual void onAttribution(double subscriptionId) = 0;
       virtual void onDeepLink(double subscriptionId) = 0;

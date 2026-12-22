@@ -228,6 +228,7 @@ public actor VoidhashClient {
     /// analytics queue.
     private let analyticsConsentState: AnalyticsConsentState
     private let adAttributionConsentState: AdAttributionConsentState
+    private let adConsentState: AdConsentState
     private let tcfObservation: Task<Void, Never>?
     private let measurement: Measurement
     private let push: PushRegistration
@@ -575,6 +576,8 @@ public actor VoidhashClient {
         cacheManager = CacheManager(
             adapter: adapter, now: dependencies.analyticsNow, diagnostics: diagnostics)
         identityStore = IdentityStore(cacheManager: cacheManager)
+        let adConsentState = AdConsentState(cache: cacheManager)
+        self.adConsentState = adConsentState
         let stateLoaded = AtomicBool(false)
         self.stateLoaded = stateLoaded
         let retirement = AtomicBool(false)
@@ -739,6 +742,7 @@ public actor VoidhashClient {
                     hasStoredIdentity: await identityStore.getDistinctIdFromCache() != nil,
                     appWasUpdated: appWasUpdated, now: dependencies.analyticsNow())
             }
+            var linkedAlias: String?
             if let pinned = options.distinctId {
                 if let reason = IdentityStore.invalidDistinctIdReason(pinned) {
                     // Every request made as it would be refused, receipts included.
@@ -752,6 +756,7 @@ public actor VoidhashClient {
                     if let stored = await identityStore.getDistinctIdFromCache(),
                         stored != pinned, IdentityStore.isAnonymous(stored)
                     {
+                        linkedAlias = stored
                         await personWrites.enqueue(.identify(alias: stored, target: pinned))
                         await VoidhashClient.carryAnonymousSnapshot(
                             from: stored, to: pinned, in: cacheManager)
@@ -780,6 +785,8 @@ public actor VoidhashClient {
             {
                 adAttributionConsentState.adoptPersisted(consent)
             }
+            await adConsentState.load(
+                for: await identityStore.getDistinctId(), linkedFrom: linkedAlias)
             // Before measurement and held events, just like a choice from an earlier launch.
             if options.tcfConsent, let answer = TcfAnswer.read(dependencies.tcfDefaults()) {
                 let previous = await cacheManager.get(TcfAnswer.cacheKey, as: TcfAnswer.self)?.value
@@ -791,7 +798,8 @@ public actor VoidhashClient {
                 if answer != previous {
                     let applied = await answer.enqueueChanges(
                         since: previous, for: identityStore.getDistinctId(),
-                        analytics: analyticsConsentState, outbox: personWrites)
+                        analytics: analyticsConsentState, outbox: personWrites,
+                        adConsent: adConsentState)
                     if previous != applied { await cacheManager.set(TcfAnswer.cacheKey, value: applied) }
                 }
             }
@@ -2155,7 +2163,7 @@ public actor VoidhashClient {
             // anonymous id, which the identify then links to the person.
             reportedConsentSkip.value = false
             hostEvents.emit(.consent(.granted))
-            await settleAnalyticsConsent(.granted, previous: .pending, implied: true)
+            await settleAnalyticsConsent(.granted, previous: .pending, inIdentityChange: true)
         }
 
         let previousDistinctId = await identityStore.getDistinctId()
@@ -2377,7 +2385,10 @@ public actor VoidhashClient {
             await forgetIdentifiedProfile(of: request.queued)
             if currentDistinctId == target {
                 if previousDistinctId != target {
-                    await changeIdentity(from: target) {
+                    await changeIdentity(
+                        from: target,
+                        linkIsUndone: IdentityStore.isAnonymous(previousDistinctId)
+                    ) {
                         await identityStore.identify(distinctId: previousDistinctId)
                     }
                 }
@@ -2529,6 +2540,7 @@ public actor VoidhashClient {
         } else {
             claimed = await personWrites.enqueueClaimingIfFirst(write)
         }
+        await adConsentState.record(attributes, for: distinctId)
         guard let claimed else {
             kickPersonWriteDrain()
             return PersonWriteResult(
@@ -2651,6 +2663,7 @@ public actor VoidhashClient {
                     let distinctId = await self.identityStore.getDistinctId()
                     await self.personWrites.enqueueAdDataSharingRevocation(
                         for: distinctId, trait: trait)
+                    await self.adConsentState.record([trait: .bool(false)], for: distinctId)
                 }
             }.value
             if revoke { kickPersonWriteDrain() }
@@ -2658,8 +2671,9 @@ public actor VoidhashClient {
             await successor.settleManualPreference(trait, revoke: revoke)
         case .retired:
             guard revoke, stateLoaded.value else { return }
-            await personWrites.enqueueAdDataSharingRevocation(
-                for: await identityStore.getDistinctId(), trait: trait)
+            let distinctId = await identityStore.getDistinctId()
+            await personWrites.enqueueAdDataSharingRevocation(for: distinctId, trait: trait)
+            await adConsentState.record([trait: .bool(false)], for: distinctId)
         case .held:
             holdUntilStateLoads { client in await client.settleManualPreference(trait, revoke: revoke) }
         }
@@ -2680,6 +2694,8 @@ public actor VoidhashClient {
     /// someone rejects everything, call this next to ``setAnalyticsConsent(_:)``.
     ///
     /// ``setPersonAttributesState(_:)`` treats `$ad_data_sharing` the same way.
+    ///
+    /// ``setConsent(_:)`` records this choice too, together with the others.
     @discardableResult
     public func setAdDataSharing(_ granted: Bool) async throws -> PersonWriteResult {
         return try await setPersonAttributesState([PersonWrite.adDataSharingTrait: .bool(granted)])
@@ -3141,9 +3157,18 @@ public actor VoidhashClient {
     /// restores, entitlements, ``identify(externalUserId:email:name:)``, person traits, groups and
     /// their properties, feature flags, paywalls and taking the agreement to ad data sharing back
     /// through ``setAdDataSharing(_:)`` work the same whatever the consent.
+    ///
+    /// ``setConsent(_:)`` records this choice too, together with the others.
     public nonisolated func setAnalyticsConsent(_ consent: AnalyticsConsent) async {
-        // Flipped before the client is reached: captures and requests already queued on the
-        // actor see the new value.
+        let previous = switchAnalyticsConsent(to: consent)
+        await applyAnalyticsConsent(consent, previous: previous)
+    }
+
+    /// Puts `consent` in effect and returns the one it replaces. Called before the client is
+    /// reached: captures and requests already queued on the actor see the new value.
+    private nonisolated func switchAnalyticsConsent(to consent: AnalyticsConsent)
+        -> AnalyticsConsent
+    {
         let previous = analyticsConsentState.value
         analyticsConsentState.set(consent)
         if consent == .granted {
@@ -3152,7 +3177,7 @@ public actor VoidhashClient {
         if previous != consent {
             hostEvents.emit(.consent(consent))
         }
-        await applyAnalyticsConsent(consent, previous: previous)
+        return previous
     }
 
     /// The end user's analytics consent in effect: the last ``setAnalyticsConsent(_:)``, the
@@ -3190,7 +3215,7 @@ public actor VoidhashClient {
     /// to now, since a crash from the time without consent stays unreported, as anything else
     /// skipped meanwhile does.
     private func settleAnalyticsConsent(
-        _ decision: AnalyticsConsent, previous: AnalyticsConsent, implied: Bool = false
+        _ decision: AnalyticsConsent, previous: AnalyticsConsent, inIdentityChange: Bool = false
     ) async {
         await cacheManager.set(
             AnalyticsConsentState.cacheKey, value: analyticsConsentState.value.rawValue)
@@ -3217,8 +3242,8 @@ public actor VoidhashClient {
                 VoidhashClient.lastReportedCrashCacheKey, value: dependencies.analyticsNow())
         }
         startInstallAttribution()
-        // An implied grant is already inside identityChanges. Release it after the switch.
-        if options.tcfConsent, previous != .granted, !implied {
+        // Already inside identityChanges, the caller releases them: after an identify's switch.
+        if options.tcfConsent, previous != .granted, !inIdentityChange {
             _ = try? await identityChanges.submit { await self.releaseTcfGrants() }.value
         }
     }
@@ -3228,6 +3253,158 @@ public actor VoidhashClient {
         if options.tcfConsent, let answer = TcfAnswer.read(dependencies.tcfDefaults()) {
             await applyTcf(answer, reset: false)
         }
+    }
+
+    /// Records the end user's answers, all at once or one by one: only the choices it names change.
+    ///
+    /// Analytics and ad attribution belong to the device: they take effect as soon as this is
+    /// called, and stay when someone signs in or out. Ad data sharing and ad personalization
+    /// belong to the person: they apply in order with identity changes, and go with a visitor into
+    /// the user they sign in as. This never waits for the network.
+    ///
+    /// The order inside one call does not matter. Granting ad data sharing or ad personalization
+    /// needs analytics consent, given before or in the same call. A refusal is always recorded,
+    /// and sent and retried until Voidhash has it. `pending` means no answer: an agreement given on
+    /// this device earlier is taken back, and otherwise Voidhash is told nothing.
+    ///
+    /// With ``VoidhashOptions/tcfConsent``, the last answer wins, from the consent platform or from
+    /// here.
+    ///
+    /// - Throws: ``VoidhashConsentError`` naming the choices that could not be recorded; the
+    ///   others were. A call held until the device's first unlock throws nothing.
+    public nonisolated func setConsent(_ choices: ConsentChoices) async throws {
+        // Both before anything is awaited, so of two calls the later one's answers hold.
+        if let consent = choices.adAttribution {
+            adAttributionConsentState.set(consent.adAttribution)
+        }
+        let previous =
+            choices.analytics.map { switchAnalyticsConsent(to: $0.analytics) }
+            ?? analyticsConsentState.value
+        try await applyConsent(
+            choices, previous: previous,
+            wasAllowed: stateLoaded.value && analyticsConsentState.value == .granted)
+    }
+
+    /// Every choice in effect on this device now. The analytics and ad attribution choices are the
+    /// device's, as ``analyticsConsent`` and ``adAttributionConsent`` read them: they stay when
+    /// someone signs in or out. The other two are what the current person answered on this device,
+    /// and `pending` when it does not know: before the persisted state has loaded, for another user
+    /// who signed in, after ``signOut()`` or ``reset()``, after a reinstall, and for an answer given
+    /// on another device.
+    public nonisolated var consent: ConsentState {
+        return ConsentState(
+            analytics: Consent(analyticsConsent),
+            adAttribution: Consent(adAttributionConsent),
+            adDataSharing: adConsentState.value(PersonWrite.adDataSharingTrait),
+            adPersonalization: adConsentState.value(PersonWrite.adPersonalizationTrait))
+    }
+
+    /// Records what ``setConsent(_:)`` put in effect.
+    ///
+    /// - Parameter wasAllowed: Whether analytics consent allowed an agreement when the call was
+    ///   made: one that a later withdrawal stops is no failure of it.
+    private func applyConsent(
+        _ choices: ConsentChoices, previous: AnalyticsConsent, wasAllowed: Bool
+    ) async throws {
+        guard options.enabled, choices != ConsentChoices() else {
+            return
+        }
+        switch await writeRoute() {
+        case .direct:
+            break
+        case .forward(let successor):
+            return try await successor.setConsent(choices)
+        case .retired:
+            // The refusals still have to hold on the next launch.
+            if let consent = choices.adAttribution {
+                await applyAdAttributionConsent(consent.adAttribution)
+            }
+            for choice in choices.ofPerson where choice.answer == .denied {
+                await settleManualPreference(choice.trait, revoke: true)
+            }
+            var lost = choices.ofPerson.filter { $0.answer != .denied }.map { $0.name }
+            if choices.adAttribution != nil, choices.adAttribution != .denied {
+                lost.insert("adAttribution", at: 0)
+            }
+            if choices.analytics != nil {
+                lost.insert("analytics", at: 0)
+            }
+            if !lost.isEmpty {
+                throw VoidhashConsentError(choices: lost)
+            }
+            return
+        case .held:
+            holdUntilStateLoads { client in
+                try? await client.applyConsent(choices, previous: previous, wasAllowed: wasAllowed)
+            }
+            return
+        }
+        let refused = try await identityChanges.submit {
+            await self.settleConsent(choices, previous: previous, wasAllowed: wasAllowed)
+        }.value
+        kickPersonWriteDrain()
+        if !refused.isEmpty {
+            throw VoidhashConsentError(choices: refused)
+        }
+    }
+
+    /// ``applyConsent(_:previous:wasAllowed:)`` in its turn among the identity changes. Returns the
+    /// names of the choices analytics consent refused.
+    private func settleConsent(
+        _ choices: ConsentChoices, previous: AnalyticsConsent, wasAllowed: Bool
+    ) async -> [String] {
+        // First, so that the consent platform's agreements waiting for analytics are not released
+        // where the person now answered otherwise.
+        if options.tcfConsent,
+            var answer = await cacheManager.get(TcfAnswer.cacheKey, as: TcfAnswer.self)?.value
+        {
+            let pending = answer.pending.subtracting(choices.ofPerson.map { $0.trait })
+            if pending != answer.pending {
+                answer.pending = pending
+                await cacheManager.set(TcfAnswer.cacheKey, value: answer)
+            }
+        }
+        if let consent = choices.analytics {
+            await settleAnalyticsConsent(
+                consent.analytics, previous: previous, inIdentityChange: true)
+            if analyticsConsentState.value == .granted, previous != .granted {
+                let adAttribution = adAttributionConsentState.value
+                await releaseTcfGrants()
+                // An answer of the platform read only now is older than the one given here.
+                if choices.adAttribution != nil {
+                    adAttributionConsentState.set(adAttribution)
+                }
+            }
+        }
+        if let consent = choices.adAttribution {
+            await settleAdAttributionConsent(consent.adAttribution)
+        }
+        let distinctId = await identityStore.getDistinctId()
+        var refused: [String] = []
+        for choice in choices.ofPerson {
+            switch choice.answer {
+            case .granted:
+                guard analyticsConsentState.value == .granted else {
+                    if !wasAllowed {
+                        refused.append(choice.name)
+                    }
+                    continue
+                }
+                let agreement: [String: JSONValue] = [choice.trait: .bool(true)]
+                await personWrites.enqueuePersonTraits(agreement, for: distinctId)
+                await adConsentState.record(agreement, for: distinctId)
+            case .denied, .pending:
+                // Voidhash is not told of `pending`: a person who never answered must stay one it
+                // has no answer from. Only an agreement known here is taken back, as a refusal is.
+                if choice.answer == .denied || adConsentState.value(choice.trait) == .granted {
+                    await personWrites.enqueueAdDataSharingRevocation(
+                        for: distinctId, trait: choice.trait)
+                }
+                await adConsentState.record(
+                    [choice.trait: choice.answer == .denied ? .bool(false) : .null], for: distinctId)
+            }
+        }
+        return refused
     }
 
     /// Records whether the end user agrees to Voidhash reading which ad brought this install, and
@@ -3244,6 +3421,8 @@ public actor VoidhashClient {
     ///
     /// After this call the decision is independent of analytics consent. With analytics denied,
     /// attribution consent permits only the install reports and campaign touches.
+    ///
+    /// ``setConsent(_:)`` records this choice too, together with the others.
     public nonisolated func setAdAttributionConsent(_ consent: AdAttributionConsent) async {
         adAttributionConsentState.set(consent)
         await applyAdAttributionConsent(consent)
@@ -3268,7 +3447,7 @@ public actor VoidhashClient {
         }
         let applied = await answer.enqueueChanges(
             since: reset ? nil : previous, for: identityStore.getDistinctId(),
-            analytics: analyticsConsentState, outbox: personWrites)
+            analytics: analyticsConsentState, outbox: personWrites, adConsent: adConsentState)
         if previous != applied { await cacheManager.set(TcfAnswer.cacheKey, value: applied) }
         kickPersonWriteDrain()
     }
@@ -6158,13 +6337,20 @@ public actor VoidhashClient {
     /// loaded, which then carries the latest one.
     ///
     /// Identity changes run one at a time, on ``identityChanges``.
-    private func changeIdentity(from previousDistinctId: String, _ change: () async -> Void)
-        async
-    {
+    private func changeIdentity(
+        from previousDistinctId: String, linkIsUndone: Bool = false, _ change: () async -> Void
+    ) async {
         identitySwitchesInFlight += 1
         await change()
         let current = await identityStore.getDistinctId()
         if current != previousDistinctId {
+            // A visitor's answers go into the user they sign in as, with the link. So do they back
+            // when the link is refused. Another user's stay theirs.
+            await adConsentState.follow(
+                to: current,
+                isSamePerson: linkIsUndone
+                    || IdentityStore.isAnonymous(previousDistinctId)
+                        && !IdentityStore.isAnonymous(current))
             await push.sync()
             await measurement.identityChanged()
         }
@@ -7095,6 +7281,7 @@ public actor VoidhashClient {
         _ = try? await identityChanges.submit {
             let distinctId = await self.identityStore.getDistinctId()
             await self.personWrites.enqueuePersonTraits(traits, for: distinctId)
+            await self.adConsentState.record(traits, for: distinctId)
         }.value
         kickPersonWriteDrain()
     }
@@ -7572,6 +7759,8 @@ extension VoidhashClient {
     }
 
     /// Records the ad personalization decision. A revocation always goes through.
+    ///
+    /// ``setConsent(_:)`` records this choice too, together with the others.
     @discardableResult
     public func setAdPersonalization(_ granted: Bool) async throws -> PersonWriteResult {
         try await setPersonAttributesState([PersonWrite.adPersonalizationTrait: .bool(granted)])

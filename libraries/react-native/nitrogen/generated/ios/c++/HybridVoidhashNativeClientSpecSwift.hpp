@@ -582,6 +582,22 @@ namespace margelo::nitro::voidhash {
       auto __value = std::move(__result.value());
       return __value;
     }
+    inline std::shared_ptr<Promise<std::vector<std::string>>> setConsent(const std::unordered_map<std::string, std::string>& choices) override {
+      auto __result = _swiftPart.setConsent(choices);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::unordered_map<std::string, std::string> getConsent() override {
+      auto __result = _swiftPart.getConsent();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
     inline std::shared_ptr<Promise<NativeInstallAttribution>> getAttribution(double timeoutMs) override {
       auto __result = _swiftPart.getAttribution(std::forward<decltype(timeoutMs)>(timeoutMs));
       if (__result.hasError()) [[unlikely]] {

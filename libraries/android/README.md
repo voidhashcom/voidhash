@@ -115,7 +115,7 @@ the device was unlocked for the first time. The app's storage is not available t
 `configure` returns reads and writes nothing and makes no requests until the unlock, and what an
 earlier launch stored and queued stays as it was. Until then:
 
-- Captures and screens, `identify`, person attributes, `reset`, `setAnalyticsConsent` and
+- Captures and screens, `identify`, person attributes, `reset`, `setConsent`, `setAnalyticsConsent` and
   `initialize()` are held in memory, in the order you made them. The newest 100 captures and
   screens are kept, each with the time it was made; dropping older ones is reported once as
   `ANALYTICS_EVENT_DROPPED`. Up to 100 `identify` and person attribute calls are kept, which report
@@ -375,7 +375,7 @@ one that ran into it, report `WriteStatus.DEFERRED` instead of throwing.
 | `flowCapabilities`       | All                        | Optional list that restricts [flow actions](#flows)                                                                 |
 | `onDiagnostic`           | `null`                     | Receives reports about situations the SDK handled itself, on a background thread, in order                          |
 | `runInSecondaryProcess`  | `false`                    | Runs the SDK in a process other than the main one; see [Configure](#configure)                                      |
-| `analyticsConsent`       | `AnalyticsConsent.GRANTED` | Consent until the app calls `setAnalyticsConsent`; see [Analytics consent](#analytics-consent)                      |
+| `analyticsConsent`       | `AnalyticsConsent.GRANTED` | Consent until the app records an answer; see [Consent](#consent)                                                    |
 | `analyticsWhilePending`  | `PendingAnalytics.DROP`    | `BUFFER` holds events in memory while consent is pending; see [Analytics consent](#analytics-consent)               |
 | `grantConsentOnIdentify` | `false`                    | `identify` grants a pending consent; see [Analytics consent](#analytics-consent)                                    |
 | `installAttribution`     | `true`                     | Credits new installs to the ad behind them; see [Install attribution](#install-attribution)                         |
@@ -1105,6 +1105,42 @@ retried, and `setGroups` sends a description that did not reach Voidhash again o
 Before the first unlock after a reboot these
 calls are held, in order with the identity calls around them, and `groups` is empty.
 
+### Consent
+
+Record every answer of your consent dialog with one call. It changes only the choices it names.
+
+```kotlin
+// Accept all
+voidhash.setConsent(
+    ConsentChoices(
+        analytics = Consent.GRANTED,
+        adAttribution = Consent.GRANTED,
+        adDataSharing = Consent.GRANTED,
+        adPersonalization = Consent.GRANTED,
+    ),
+)
+
+// Reject all
+voidhash.setConsent(
+    ConsentChoices(
+        analytics = Consent.DENIED,
+        adAttribution = Consent.DENIED,
+        adDataSharing = Consent.DENIED,
+        adPersonalization = Consent.DENIED,
+    ),
+)
+
+voidhash.consent // every choice: GRANTED, DENIED or PENDING
+```
+
+`analytics` and `adAttribution` belong to the device and stay through sign-in and sign-out. The other
+two belong to the person: they go with a visitor into the user they sign in as, and read `PENDING`
+for another user, after `signOut()` or `reset()`, after a reinstall without a restored backup, and for
+an answer given on another device. Voidhash keeps the person's stored answers in each case.
+
+`setAnalyticsConsent`, `setAdAttributionConsent`, `setAdDataSharing` and `setAdPersonalization` are
+older alternatives that record one choice each and keep working.
+
 ### Analytics consent
 
 ```kotlin
@@ -1112,7 +1148,7 @@ calls are held, in order with the identity calls around them, and `groups` is em
 val voidhash = Voidhash.configure(context, "pk_live_…", VoidhashOptions(analyticsConsent = AnalyticsConsent.PENDING))
 
 // Once they have.
-voidhash.setAnalyticsConsent(if (accepted) AnalyticsConsent.GRANTED else AnalyticsConsent.DENIED)
+voidhash.setConsent(ConsentChoices(analytics = if (accepted) Consent.GRANTED else Consent.DENIED))
 ```
 
 Consent answers one question: may Voidhash record what this person does? Only `GRANTED` collects
@@ -1127,11 +1163,11 @@ person attributes, and groups with their properties are sent in every state, sin
 cohorts target on them. Purchases, restores, receipts, entitlements, feature flags and flows work
 as before too.
 
-`setAnalyticsConsent` takes effect before it returns and stores the choice on the device, where it
+The answer takes effect before `setConsent` suspends and is stored the choice on the device, where it
 wins over the `analyticsConsent` option on every later launch; `signOut()` and `reset()` keep it.
 Withdrawing consent deletes the events still queued, cancels a batch in
 flight and drops the analytics session. Granting it collects from then on; nothing from the time
-without consent is sent. `analyticsConsent` reads the current value.
+without consent is sent. `consent.analytics` reads the current value.
 
 By default events captured while consent is `PENDING` are dropped. With
 `VoidhashOptions(analyticsWhilePending = PendingAnalytics.BUFFER)` they are held in memory instead,
@@ -1147,7 +1183,7 @@ With `VoidhashOptions(grantConsentOnIdentify = true)` signing in counts as agree
 made while consent is `PENDING` grants it, so buffered events are recorded for the anonymous id the
 identify then links to the user. `DENIED` is never overridden. A consent granted this way is
 remembered across launches and lasts until the user signs out: `signOut()` and `reset()` send
-what is queued, waiting at most two seconds, and return the consent to `PENDING`. Calling `setAnalyticsConsent` makes the decision the app's own, which `signOut()` and
+what is queued, waiting at most two seconds, and return the consent to `PENDING`. Recording an `analytics` answer makes the decision the app's own, which `signOut()` and
 `reset()` keep.
 
 Store purchase reporting is unaffected. Metrics built from analytics events, such as paywall impressions
@@ -1155,15 +1191,15 @@ and conversion rates, only include users who granted consent.
 
 ### Ad data sharing
 
-`setAdDataSharing(true)` records that the end user agreed to you sharing their purchases with ad platforms, as the
-person trait `$ad_data_sharing`. Unlike other person attributes it needs analytics consent: without it the agreement
-is not written, and one still queued is dropped when consent is withdrawn.
-`setAdDataSharing(false)` takes it back: analytics consent neither blocks nor discards that. It is stored on the
+Granting `adDataSharing` records that the end user agreed to you sharing their purchases with ad platforms, as the
+person trait `$ad_data_sharing`. Unlike other person attributes it needs analytics consent, given before or in the same
+call: without it `setConsent` records the rest and throws a `VoidhashConsentException` that lists it in `choices`. One
+still queued is dropped when analytics consent is withdrawn. Denying it takes it back: analytics consent neither blocks nor discards that. It is stored on the
 device and retried until Voidhash has written it, or for 48 hours while Voidhash has no such person, and
 it records no analytics. Setting the trait to `false` as a person attribute does the same. Declining
-analytics does not take it back by itself, so when someone rejects everything, call both `setAdDataSharing(false)` and `setAnalyticsConsent(AnalyticsConsent.DENIED)`, and `setAdAttributionConsent(AdAttributionConsent.DENIED)` when the app asks about that.
+analytics does not take it back by itself, so when someone rejects everything, deny every choice.
 
-Use `setAdPersonalization(granted)` to record the separate `$ad_personalization` preference.
+`adPersonalization` records the separate `$ad_personalization` preference.
 The same consent and retry rules apply. Revoking either preference leaves the other one alone.
 
 ### IAB TCF v2 consent
@@ -1197,9 +1233,7 @@ val options = VoidhashOptions(adAttributionConsent = AdAttributionConsent.PENDIN
 val voidhash = Voidhash.configure(context, "pk_live_…", options)
 
 // When the end user decides
-voidhash.setAdAttributionConsent(
-    if (accepted) AdAttributionConsent.GRANTED else AdAttributionConsent.DENIED
-)
+voidhash.setConsent(ConsentChoices(adAttribution = if (accepted) Consent.GRANTED else Consent.DENIED))
 ```
 
 Pending and denied consent prevent source reads. Granting consent later still works after sign-in

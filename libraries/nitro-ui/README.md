@@ -116,11 +116,34 @@ See [Track screens](https://voidhash.com/docs/sdks/nitro-ui#track-screens).
 
 ## Measure installs and events
 
-Set `adAttributionConsent: "pending"` while you ask about attribution, then call
-`await voidhash.client.setAdAttributionConsent("granted")` or pass `"denied"`.
-Without a separate choice, attribution follows analytics consent. Withdrawing
-attribution removes unsent data and revokes an already reported install.
-Use `analyticsConsent` and `setAnalyticsConsent()` for analytics events.
+### Consent
+
+Set `analyticsConsent: "pending"` and `adAttributionConsent: "pending"` while you ask.
+Record every answer of your consent dialog with one call. It changes only the choices it names.
+
+```ts
+// Accept all
+await voidhash.client.setConsent({
+  analytics: "granted",
+  adAttribution: "granted",
+  adDataSharing: "granted",
+  adPersonalization: "granted",
+});
+
+// Reject all
+await voidhash.client.setConsent({
+  analytics: "denied",
+  adAttribution: "denied",
+  adDataSharing: "denied",
+  adPersonalization: "denied",
+});
+
+voidhash.client.getConsent(); // every choice: "granted", "denied" or "pending"
+```
+
+Without a choice of its own, attribution follows analytics consent. Withdrawing attribution removes
+unsent data and revokes an already reported install. See
+[Ask for consent](https://voidhash.com/docs/sdks/react-native/analytics#ask-for-consent).
 
 ### IAB TCF v2 consent
 
@@ -225,8 +248,8 @@ A missing description returns a `VoidhashError` with code
 Advertising ID collection is off by default. Set `collectAdvertisingId: true` on the
 client only if you need it. It requires attribution consent plus ATT authorization on
 iOS or the Google advertising ID permission on Android. Use
-`setAdPersonalization(true)` only with agreement and analytics consent. You can always
-revoke it with `setAdPersonalization(false)`.
+`setConsent({ adPersonalization: "granted" })` only with agreement and analytics consent. You can
+always revoke it with `"denied"`.
 
 With attribution consent and project conversion rules enabled, iOS updates conversion
 values automatically. To request a manual update, use

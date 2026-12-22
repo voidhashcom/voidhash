@@ -541,6 +541,28 @@ public final class HybridVoidhashNativeClientSpec_cxx {
     }
   }
 
+  public final func setConsent(choices: Record_swift__String_swift__String, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.setConsent(choices: choices.dictionary)
+      __outResult.initializeMemory(as: margelo.nitro.voidhash.swift_bridge.Promise_swift__Array_swift__String_.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func getConsent(__onResult: UnsafeRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.getConsent()
+      withUnsafePointer(to: Record_swift__String_swift__String(value)) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   public final func getAttribution(timeoutMs: Double, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.getAttribution(timeoutMs: timeoutMs)

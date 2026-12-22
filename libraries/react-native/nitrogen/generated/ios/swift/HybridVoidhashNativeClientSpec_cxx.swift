@@ -958,6 +958,57 @@ open class HybridVoidhashNativeClientSpec_cxx {
   }
   
   @inline(__always)
+  public final func setConsent(choices: bridge.std__unordered_map_std__string__std__string_) -> bridge.Result_std__shared_ptr_Promise_std__vector_std__string____ {
+    do {
+      let __result = try self.__implementation.setConsent(choices: { () -> Dictionary<String, String> in
+        var __dictionary = Dictionary<String, String>(minimumCapacity: choices.size())
+        let __keys = bridge.get_std__unordered_map_std__string__std__string__keys(choices)
+        for __key in __keys {
+          let __value = bridge.get_std__unordered_map_std__string__std__string__value(choices, __key)
+          __dictionary[String(__key)] = String(__value)
+        }
+        return __dictionary
+      }())
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_std__vector_std__string___ in
+        let __promise = bridge.create_std__shared_ptr_Promise_std__vector_std__string___()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_std__vector_std__string___(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve({ () -> bridge.std__vector_std__string_ in
+              var __vector = bridge.create_std__vector_std__string_(__result.count)
+              for __item in __result {
+                __vector.push_back(std.string(__item))
+              }
+              return __vector
+            }()) })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_std__vector_std__string____(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_std__vector_std__string____(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func getConsent() -> bridge.Result_std__unordered_map_std__string__std__string__ {
+    do {
+      let __result = try self.__implementation.getConsent()
+      let __resultCpp = { () -> bridge.std__unordered_map_std__string__std__string_ in
+        var __map = bridge.create_std__unordered_map_std__string__std__string_(__result.count)
+        for (__k, __v) in __result {
+          bridge.emplace_std__unordered_map_std__string__std__string_(&__map, std.string(__k), std.string(__v))
+        }
+        return __map
+      }()
+      return bridge.create_Result_std__unordered_map_std__string__std__string__(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__unordered_map_std__string__std__string__(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
   public final func getAttribution(timeoutMs: Double) -> bridge.Result_std__shared_ptr_Promise_NativeInstallAttribution___ {
     do {
       let __result = try self.__implementation.getAttribution(timeoutMs: timeoutMs)

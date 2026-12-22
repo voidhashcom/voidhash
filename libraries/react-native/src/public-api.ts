@@ -28,9 +28,11 @@ export type {
   VoidhashDiagnosticHandler,
   VoidhashDiagnosticKind,
 } from "./core/diagnostics/diagnostics";
+export type { ConsentChoices } from "./core/consent";
 export * from "./core/schema";
 export {
   VOIDHASH_ERROR_CODES,
+  ConsentNotStoredError,
   VoidhashError,
   type VoidhashErrorCode,
   type VoidhashErrorReason,

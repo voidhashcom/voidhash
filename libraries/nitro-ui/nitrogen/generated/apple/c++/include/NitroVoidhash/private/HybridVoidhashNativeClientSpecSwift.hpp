@@ -98,6 +98,8 @@ namespace margelo::nitro::voidhash {
     ::NitroVoidhash::NativeAnalyticsConsent getAnalyticsConsent();
     Promise<bool> setAdAttributionConsent(::NitroVoidhash::NativeAdAttributionConsent consent);
     ::NitroVoidhash::NativeAdAttributionConsent getAdAttributionConsent();
+    Promise<swift::Array<swift::String>> setConsent(const ::NitroVoidhash::Record_swift__String_swift__String& choices);
+    ::NitroVoidhash::Record_swift__String_swift__String getConsent();
     Promise<::NitroVoidhash::NativeInstallAttribution> getAttribution(double timeoutMs);
     void onAttribution(double subscriptionId);
     void onDeepLink(double subscriptionId);

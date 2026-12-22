@@ -8,6 +8,7 @@ import * as Result from "effect/Result";
 import * as Str from "effect/String";
 
 import {
+  VoidhashConsentError,
   VoidhashDestroyedError,
   VoidhashError,
   VoidhashInvalidArgumentError,
@@ -21,6 +22,7 @@ import {
   getFeatureFlagsEffect,
   flushIdentityEffect,
   getGroupsEffect,
+  getPersonConsentEffect,
   getSessionIdEffect,
   groupEffect,
   halfOpenCircuitsEffect,
@@ -45,9 +47,10 @@ import {
   resolveVoidhashConfig,
   setPersonAttributesEffect,
   setAdDataSharingEffect,
-  setAnalyticsConsentEffect,
+  setDeviceConsentEffect,
   setGroupsEffect,
   setPersonAttributesSyncEffect,
+  setPersonConsentEffect,
   settleProvisionalLeaveEffect,
   signOutEffect,
   startAnalyticsEffect,
@@ -71,6 +74,12 @@ import { EVENT_PROPERTIES_KEY } from "./core/analytics/analytics-service";
 import { observeTcf } from "./core/analytics/tcf";
 import { observeNavigation } from "./core/analytics/navigation";
 import { measurePageView, observeOutboundClicks } from "./core/analytics/page-engagement";
+import {
+  type DeviceConsent,
+  inOrderOfEffect,
+  invalidConsent,
+  isPersonChoice,
+} from "./core/consent";
 import { EventBus } from "./core/event-bus";
 import { isJsonObject } from "./core/json";
 import { FeatureFlagService, isEnabledByDefault } from "./core/feature-flags/feature-flag-service";
@@ -92,6 +101,7 @@ import type {
   FeatureFlagsResult,
   FeatureFlagValue,
   VoidhashClientOptions,
+  VoidhashConsent,
   VoidhashEventMap,
   VoidhashEventName,
   VoidhashGroup,
@@ -772,20 +782,26 @@ export class VoidhashWebClient {
    * person, and it records no analytics. When someone rejects
    * everything, call it next to `setAnalyticsConsent("denied")`. Withdrawing
    * analytics consent does not take this back by itself.
+   *
+   * {@link setConsent} records this choice too, together with the others.
    */
   setAdDataSharing(granted: boolean): Promise<void> {
     return this.#orderedWrite(
       "setAdDataSharing",
-      setAdDataSharingEffect(granted, "$ad_data_sharing"),
+      Effect.asVoid(setAdDataSharingEffect(granted, "$ad_data_sharing")),
       "FAILED_TO_SET_AD_DATA_SHARING",
     );
   }
 
-  /** Records agreement to personalized ads. A withdrawal is retried even without analytics. */
+  /**
+   * Records agreement to personalized ads. A withdrawal is retried even without analytics.
+   *
+   * {@link setConsent} records this choice too, together with the others.
+   */
   setAdPersonalization(granted: boolean): Promise<void> {
     return this.#orderedWrite(
       "setAdPersonalization",
-      setAdDataSharingEffect(granted, "$ad_personalization"),
+      Effect.asVoid(setAdDataSharingEffect(granted, "$ad_personalization")),
     );
   }
 
@@ -957,6 +973,95 @@ export class VoidhashWebClient {
   }
 
   /**
+   * Records the end user's answers, all at once or one by one: only the choices it names change.
+   *
+   * `analytics` and `adAttribution` belong to the device. They apply at once, also before
+   * `initialize()`, and stay when someone signs in or out. `adDataSharing` and `adPersonalization`
+   * belong to the person: they wait for `initialize()` and the identity calls made before, and go
+   * with a visitor into the user they sign in as. Before `initialize()`, the call resolves without
+   * waiting for these two; one that could not be recorded is then reported as an `error` event.
+   *
+   * The order inside one call does not matter. Granting `adDataSharing` or `adPersonalization`
+   * needs analytics consent, given before or in the same call. Refusals are always recorded, and
+   * retried until Voidhash has them. `pending` means no answer: an agreement given here earlier is
+   * taken back, and otherwise Voidhash is told nothing.
+   *
+   * With `tcfConsent`, the last answer wins, from the consent platform or from here.
+   *
+   * Rejects with a {@link VoidhashConsentError} naming the choices that could not be recorded; the
+   * others were. Rejects with a {@link VoidhashInvalidArgumentError}, changing nothing, for a
+   * value or a name it does not know.
+   */
+  setConsent(choices: Partial<VoidhashConsent>): Promise<void> {
+    if (this.#isInert) return Promise.resolve();
+    const invalid = invalidConsent(choices);
+    if (Option.isSome(invalid)) return Promise.reject(invalid.value);
+    if (this.#isDestroying()) return Promise.reject(new VoidhashDestroyedError());
+    // Copied: the person's choices are read later, when the caller may have changed its object.
+    const requested = { ...choices };
+    const personChoices = Object.keys(requested)
+      .filter(isPersonChoice)
+      .filter((choice) => requested[choice] !== undefined);
+    const isForPerson = Arr.isReadonlyArrayNonEmpty(personChoices);
+    const steps = inOrderOfEffect(requested);
+    const applyToPerson = () =>
+      this.#runEffect(setPersonConsentEffect(requested), "FAILED_TO_SET_CONSENT");
+    const rejectFor = (failed: ReadonlyArray<keyof VoidhashConsent>, cause?: unknown) => {
+      if (Arr.isReadonlyArrayNonEmpty(failed)) throw new VoidhashConsentError(failed, { cause });
+    };
+
+    if (this.#state !== "idle") {
+      return this.#inOrder(async () => {
+        const failed = await this.#applyDeviceConsent(steps);
+        if (isForPerson) {
+          await this.#whenReady(applyToPerson).then(
+            (failedForPerson) => failed.push(...failedForPerson),
+            (error) => rejectFor([...failed, ...personChoices], error),
+          );
+        }
+        // After the person's choices, which settle what the consent platform left waiting.
+        await this.#releaseTcfAnswers(steps);
+        rejectFor(failed);
+      });
+    }
+    const onDevice = this.#applyDeviceConsent(steps);
+    if (isForPerson) {
+      this.#limitCallsBeforeInitialize("setConsent", (waiting) =>
+        this.#inOrder(() => this.#whenReady(applyToPerson, waiting)),
+      )
+        .then(
+          (failed) => rejectFor(failed),
+          (error) => rejectFor(personChoices, error),
+        )
+        .catch((error: unknown) => {
+          this.#eventBus.emit("error", {
+            error,
+            message: "setConsent() could not record every choice made before initialize().",
+            source: "client",
+          });
+        });
+    }
+    return onDevice.then((failed) => rejectFor(failed));
+  }
+
+  /**
+   * Every choice in effect on this device now. `analytics` and `adAttribution` are the device's:
+   * they stay when someone signs in or out. `adDataSharing` and `adPersonalization` are what the
+   * current person answered on this device, and `pending` when it does not know: before
+   * `initialize()` resolves, for another user who signed in, after `signOut()` or `reset()`, once
+   * the browser's storage was cleared, and for an answer given on another device.
+   */
+  getConsent(): VoidhashConsent {
+    return {
+      analytics: this.getAnalyticsConsent(),
+      adAttribution: this.getAdAttributionConsent(),
+      ...(this.#state === "ready"
+        ? this.#runtime.runSync(getPersonConsentEffect())
+        : { adDataSharing: "pending", adPersonalization: "pending" }),
+    };
+  }
+
+  /**
    * Records the end user's analytics consent and applies it immediately. The
    * choice is stored on this device, takes precedence over the
    * `analyticsConsent` option on later visits, survives `reset()`, and reaches
@@ -972,14 +1077,20 @@ export class VoidhashWebClient {
    * while consent was `pending`, and `denied` discards them. Any call makes
    * the choice the end user's own, which `signOut()` and `reset()` then leave
    * alone; see `grantConsentOnIdentify`.
+   *
+   * {@link setConsent} records this choice too, together with the others.
    */
   setAnalyticsConsent(consent: AnalyticsConsent): Promise<void> {
-    return this.#setConsent(consent, false);
+    return this.#setDeviceConsent({ choice: "analytics", consent });
   }
 
-  /** Stores an independent choice for personal ad attribution, including on later visits. */
+  /**
+   * Stores an independent choice for personal ad attribution, including on later visits.
+   *
+   * {@link setConsent} records this choice too, together with the others.
+   */
   setAdAttributionConsent(consent: AdAttributionConsent): Promise<void> {
-    return this.#setConsent(consent, true);
+    return this.#setDeviceConsent({ choice: "adAttribution", consent });
   }
 
   /** Returns the current ad attribution choice, falling back to analytics consent. */
@@ -987,28 +1098,35 @@ export class VoidhashWebClient {
     return this.#analyticsConsent.attribution();
   }
 
-  #setConsent(consent: AnalyticsConsent, attribution: boolean): Promise<void> {
+  /** Applies the device's choices, and resolves with those the browser refused to store. */
+  #applyDeviceConsent(steps: ReadonlyArray<DeviceConsent>): Promise<Array<keyof VoidhashConsent>> {
+    const previousDistinctId = this.peekDistinctId();
+    return this.#runEffect(setDeviceConsentEffect(steps), "FAILED_TO_SET_ANALYTICS_CONSENT").then(
+      (notStored) => {
+        // A grant can move the device onto the anonymous id its subdomains share.
+        if (this.peekDistinctId() !== previousDistinctId) this.#refreshFlagsForNewIdentity();
+        return notStored;
+      },
+    );
+  }
+
+  /** Sends the agreements of the consent platform that waited for analytics, once it is granted. */
+  async #releaseTcfAnswers(steps: ReadonlyArray<DeviceConsent>) {
+    if (
+      steps.some(({ choice, consent }) => choice === "analytics" && consent === "granted") &&
+      this.#config.tcfConsent &&
+      this.peekDistinctId()
+    )
+      await this.#runtime.runPromise(applyTcf());
+  }
+
+  #setDeviceConsent(step: DeviceConsent): Promise<void> {
     if (this.#isInert) return Promise.resolve();
     if (this.#isDestroying()) {
       return Promise.reject(new VoidhashDestroyedError());
     }
-    const apply = () => {
-      const previousDistinctId = this.peekDistinctId();
-      return this.#runEffect(
-        setAnalyticsConsentEffect(consent, attribution),
-        "FAILED_TO_SET_ANALYTICS_CONSENT",
-      ).then(() => {
-        // A grant can move the device onto the anonymous id its subdomains share.
-        if (this.peekDistinctId() !== previousDistinctId) this.#refreshFlagsForNewIdentity();
-        if (
-          !attribution &&
-          consent === "granted" &&
-          this.#config.tcfConsent &&
-          this.peekDistinctId()
-        )
-          return this.#runtime.runPromise(applyTcf());
-      });
-    };
+    const apply = () =>
+      this.#applyDeviceConsent([step]).then(() => this.#releaseTcfAnswers([step]));
     // Before `initialize()` the identity calls made so far wait for it, and a
     // consent tool's answer must not: it applies at once, as it always did.
     return this.#state === "idle" ? apply() : this.#inOrder(apply);

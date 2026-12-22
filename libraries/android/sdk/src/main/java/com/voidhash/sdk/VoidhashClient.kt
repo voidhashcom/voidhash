@@ -9,6 +9,7 @@ import com.voidhash.core.billing.BillingInAppMessageResult
 import com.voidhash.core.billing.BillingProductType
 import com.android.billingclient.api.Purchase
 import com.voidhash.sdk.analytics.AdAttributionConsentStore
+import com.voidhash.sdk.analytics.AdConsentStore
 import com.voidhash.sdk.analytics.AnalyticsClient
 import com.voidhash.sdk.analytics.AnalyticsConsentStore
 import com.voidhash.sdk.analytics.AnalyticsSessionManager
@@ -550,6 +551,7 @@ class VoidhashClient internal constructor(
     /** Where the bundled flows are read, off the caller's thread. */
     private val ioDispatcher: kotlinx.coroutines.CoroutineDispatcher = kotlinx.coroutines.Dispatchers.IO,
 ) {
+    private val adConsentStore = AdConsentStore(cacheManager)
     private val readOnlyFlag = AtomicBoolean(readOnly)
     private val schemaRef = AtomicReference<RuntimeSchema?>(null)
     private val billingReady = AtomicBoolean(false)
@@ -1013,6 +1015,12 @@ class VoidhashClient internal constructor(
      * is read or announced for it. Call where the identity changed, with [identityMutex] held.
      */
     private fun adoptIdentity(previousDistinctId: String, distinctId: String) {
+        // A visitor's answers go into the user they sign in as, with the link. Another user's stay theirs.
+        adConsentStore.follow(
+            previousDistinctId,
+            distinctId,
+            isSamePerson = isAnonymousDistinctId(previousDistinctId) && !isAnonymousDistinctId(distinctId),
+        )
         identityGeneration = identityGenerations.incrementAndGet()
         // Whoever the person was, they are not the one this identity knows.
         personState.value = cacheManager.getObject(personCacheKey(distinctId))
@@ -1110,6 +1118,25 @@ class VoidhashClient internal constructor(
      */
     val adAttributionConsent: AdAttributionConsent
         get() = takenOverBy?.adAttributionConsent ?: adAttributionConsentStore.current
+
+    /**
+     * Every choice in effect on this device now, without waiting. The analytics and ad attribution
+     * choices are the device's, as [analyticsConsent] and [adAttributionConsent] read them: they
+     * stay when someone signs in or out. The other two are what the current person answered on this
+     * device, and [Consent.PENDING] when it does not know: before the SDK's storage has loaded, for
+     * another user who signed in, after [signOut] or [reset], after a reinstall without a restored
+     * backup, and for an answer given on another device.
+     */
+    val consent: ConsentState
+        get() = takenOverBy?.consent ?: run {
+            val distinctId = identityStore.pinnedDistinctId ?: identityStore.storedDistinctId()
+            ConsentState(
+                analytics = Consent.valueOf(analyticsConsent.name),
+                adAttribution = Consent.valueOf(adAttributionConsent.name),
+                adDataSharing = adConsentStore.current(distinctId, AD_DATA_SHARING_TRAIT),
+                adPersonalization = adConsentStore.current(distinctId, PERSONALIZATION_TRAIT),
+            )
+        }
 
     /**
      * The analytics session id the next captured event will carry. Reading it
@@ -2364,6 +2391,10 @@ class VoidhashClient internal constructor(
                         if (switch.carriedSnapshot) cacheManager.delete(personCacheKey(externalUserId))
                         if (switch.carriedFlagKeys.isNotEmpty()) forgetCarriedFlags(externalUserId)
                         reloadFlagState()
+                        // Not linked after all: a visitor keeps the answers they gave.
+                        if (isAnonymousDistinctId(previousDistinctId)) {
+                            adConsentStore.follow(externalUserId, previousDistinctId, isSamePerson = true)
+                        }
                         if (previousDistinctId != externalUserId) adoptIdentity(externalUserId, previousDistinctId)
                     } else if (currentDistinctId != previousDistinctId) {
                         invalidateIdentityState(previousDistinctId)
@@ -2513,6 +2544,7 @@ class VoidhashClient internal constructor(
             }
             carryAnonymousSnapshot(stored, pinned)
             carryAnonymousFlags(stored, pinned)
+            adConsentStore.follow(stored, pinned, isSamePerson = true)
             invalidateIdentityState(stored)
         }
         identityStore.setDistinctId(pinned)
@@ -2605,6 +2637,7 @@ class VoidhashClient internal constructor(
         for (trait in AD_AGREEMENTS) {
             if (traits[trait] == true) personWrites.cancelAdDataSharingRevocation(distinctId, trait)
         }
+        adConsentStore.record(distinctId, traits.filterKeys { it in AD_AGREEMENTS })
         val write = PersonWrite(kind = PersonWriteKind.TRAITS, distinctId = distinctId, traits = traits, email = email, name = name)
 
         // Sent now, these traits could reach the backend before the identify that creates the
@@ -2704,8 +2737,9 @@ class VoidhashClient internal constructor(
         val traits = consentedTraits(revoked)
         if (traits.isEmpty() && email == null && name == null) return
         for (trait in AD_AGREEMENTS) {
-            if (traits[trait] == true) personWrites.cancelAdDataSharingRevocation(distinctId, trait)
+            if (traits[trait] == true) personWrites.cancelAdDataSharingRevocation(distinctId, trait, isQueued = true)
         }
+        adConsentStore.record(distinctId, traits.filterKeys { it in AD_AGREEMENTS })
         val write = PersonWrite(kind = PersonWriteKind.TRAITS, distinctId = distinctId, traits = traits, email = email, name = name)
         withContext(NonCancellable) { personWrites.enqueue(write) }
         // Joins a drain in flight for the same reason as a revocation does: no timer runs while
@@ -2730,11 +2764,17 @@ class VoidhashClient internal constructor(
      * someone rejects everything, call this next to [setAnalyticsConsent].
      *
      * [setPersonAttributesWithStatus] treats `$ad_data_sharing` the same way.
+     *
+     * [setConsent] records this choice too, together with the others.
      */
     suspend fun setAdDataSharing(granted: Boolean): PersonWriteResult =
         setPersonAttributesWithStatus(mapOf(AD_DATA_SHARING_TRAIT to granted))
 
-    /** Records `$ad_personalization` with the same consent and retry rules as [setAdDataSharing]. */
+    /**
+     * Records `$ad_personalization` with the same consent and retry rules as [setAdDataSharing].
+     *
+     * [setConsent] records this choice too, together with the others.
+     */
     suspend fun setAdPersonalization(granted: Boolean): PersonWriteResult =
         setPersonAttributesWithStatus(mapOf(PERSONALIZATION_TRAIT to granted))
 
@@ -2774,6 +2814,7 @@ class VoidhashClient internal constructor(
         withContext(NonCancellable) {
             for (trait in revoked) personWrites.enqueueAdDataSharingRevocation(distinctId, trait)
         }
+        adConsentStore.record(distinctId, revoked.associateWith { false })
         // Joins a drain in flight, which took its snapshot before this: with the app backgrounded,
         // no timer would come back for it.
         scope.launch { runQuietly("drain the person writes") { drainOutbox(joinRunning = true) } }
@@ -3582,6 +3623,8 @@ class VoidhashClient internal constructor(
      * to ad data sharing back through [setAdDataSharing] are unaffected.
      *
      * A client replaced by a later `configure` hands the call to the client that replaced it.
+     *
+     * [setConsent] records this choice too, together with the others.
      */
     fun setAnalyticsConsent(consent: AnalyticsConsent) {
         // Made directly on the client that took over while the calls held before the unlock are
@@ -3665,6 +3708,80 @@ class VoidhashClient internal constructor(
     }
 
     /**
+     * Records the end user's answers, all at once or one by one: only the choices it names change.
+     *
+     * Analytics and ad attribution belong to the device: they apply before this suspends, and stay
+     * when someone signs in or out. Ad data sharing and ad personalization belong to the person:
+     * they apply in the order of the identity calls around this one, and go with a visitor into
+     * the user they sign in as. It never waits for the network.
+     *
+     * The order inside one call does not matter. Granting ad data sharing or ad personalization
+     * needs analytics consent, given before or in the same call. A refusal is always recorded, and
+     * sent and retried until Voidhash has it. [Consent.PENDING] means no answer: an agreement given
+     * on this device earlier is taken back, and otherwise Voidhash is told nothing.
+     *
+     * With [VoidhashOptions.tcfConsent], the last answer wins, from the consent platform or from here.
+     *
+     * A client replaced by a later `configure` hands the call to the client that replaced it.
+     *
+     * @throws VoidhashConsentException naming the choices that could not be recorded; the others were.
+     */
+    suspend fun setConsent(choices: ConsentChoices) {
+        replacementClient()?.let { return it.setConsent(choices) }
+        val analytics = choices.analytics?.let { AnalyticsConsent.valueOf(it.name) }
+        val adAttribution = choices.adAttribution?.let { AdAttributionConsent.valueOf(it.name) }
+        // Ad attribution follows analytics until it is answered: analytics granted before a refusal
+        // of ad attribution would read the install's ad first.
+        val isBothGranted =
+            analytics == AnalyticsConsent.GRANTED && adAttribution == AdAttributionConsent.GRANTED
+        if (isBothGranted) setAnalyticsConsent(AnalyticsConsent.GRANTED)
+        adAttribution?.let(::setAdAttributionConsent)
+        if (!isBothGranted) analytics?.let(::setAnalyticsConsent)
+        if (choices != ConsentChoices()) setPersonConsent(choices, cacheManager.isWarm && consentStore.isGranted)
+    }
+
+    /**
+     * The person's part of [setConsent]. [wasAllowed] is whether analytics consent allowed an
+     * agreement when the call was made: one that a later withdrawal stops is no failure of it.
+     */
+    private suspend fun setPersonConsent(choices: ConsentChoices, wasAllowed: Boolean) {
+        val answers = buildMap {
+            choices.adDataSharing?.let { put(AD_DATA_SHARING_TRAIT, it) }
+            choices.adPersonalization?.let { put(PERSONALIZATION_TRAIT, it) }
+        }
+        if (untilUnlock != null) {
+            if (answers.isEmpty()) return
+            val admission = untilUnlock.admit(always = true) { it.setPersonConsent(choices, wasAllowed) }
+            if (admission is DeferredUntilUnlock.Admission.Live) admission.client.setPersonConsent(choices, wasAllowed)
+            return
+        }
+        if (!enabled) return
+        if (closed.get()) throw clientShutDown()
+        if (answers.isEmpty()) return
+        awaitHeldCalls()
+        val refused = identityMutex.withLock {
+            awaitWarmWhileLive()
+            adoptPinnedDistinctId()
+            dropHeldTcfAnswers(answers.keys)
+            val distinctId = identityStore.getDistinctId()
+            val pending = answers.filterValues { it == Consent.PENDING }.keys
+            // Voidhash is not told of `PENDING`: a person who never answered must stay one it has
+            // no answer from. Only an agreement known here is taken back, as a refusal is.
+            val written = answers.filterKeys {
+                it !in pending || adConsentStore.current(distinctId, it) == Consent.GRANTED
+            }
+            val isAllowed = consentStore.isGranted
+            enqueuePersonAttributes(written.mapValues { it.value == Consent.GRANTED }, distinctId)
+            adConsentStore.record(distinctId, pending.associateWith { null })
+            if (isAllowed || wasAllowed) emptyList() else buildList {
+                if (choices.adDataSharing == Consent.GRANTED) add("adDataSharing")
+                if (choices.adPersonalization == Consent.GRANTED) add("adPersonalization")
+            }
+        }
+        if (refused.isNotEmpty()) throw VoidhashConsentException(refused)
+    }
+
+    /**
      * Records whether the end user agrees to Voidhash reading which ad brought this install.
      *
      * Unless it is [AdAttributionConsent.GRANTED], neither Google Play nor Meta's apps are asked.
@@ -3681,6 +3798,8 @@ class VoidhashClient internal constructor(
      * [VoidhashOptions.installAttribution] off, this choice still governs campaigns on opened links.
      *
      * A client replaced by a later `configure` hands the call to the client that replaced it.
+     *
+     * [setConsent] records this choice too, together with the others.
      */
     fun setAdAttributionConsent(consent: AdAttributionConsent) {
         // Behind the calls held before the unlock, as in [setAnalyticsConsent].
@@ -3723,13 +3842,17 @@ class VoidhashClient internal constructor(
 
     private suspend fun settleManualPreferences(traits: Map<String, Any?>) {
         if (tcf == null || AD_AGREEMENTS.none { traits[it] is Boolean }) return
-        identityMutex.withLock {
-            val previous = cacheManager.getObject(TcfAnswer.CACHE_KEY)?.value ?: return
-            val settled = AD_AGREEMENTS.filter { traits[it] is Boolean && previous.has(it) }
-            if (settled.isEmpty()) return
-            for (trait in settled) previous.remove(trait)
-            cacheManager.set(TcfAnswer.CACHE_KEY, previous)
-        }
+        identityMutex.withLock { dropHeldTcfAnswers(AD_AGREEMENTS.filter { traits[it] is Boolean }) }
+    }
+
+    /** Forgets that the platform's answers to [traits] wait. Call with [identityMutex] held. */
+    private fun dropHeldTcfAnswers(traits: Collection<String>) {
+        if (tcf == null) return
+        val previous = cacheManager.getObject(TcfAnswer.CACHE_KEY)?.value ?: return
+        val settled = traits.filter(previous::has)
+        if (settled.isEmpty()) return
+        for (trait in settled) previous.remove(trait)
+        cacheManager.set(TcfAnswer.CACHE_KEY, previous)
     }
 
     // Keep the CMP answer independent of app overrides. A trait key marks a choice

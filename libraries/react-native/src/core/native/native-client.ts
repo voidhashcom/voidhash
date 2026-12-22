@@ -151,7 +151,7 @@ export interface NativeClientAdapterOptions {
  * The version of the contract in `VoidhashNativeClient.nitro.ts` this facade
  * speaks; the native client's `contractVersion()` must answer the same.
  */
-export const NATIVE_CONTRACT_VERSION = 3;
+export const NATIVE_CONTRACT_VERSION = 4;
 
 /**
  * The contract version `native` implements: 0 for a binary built before
@@ -282,6 +282,7 @@ const FAILURES = {
   restorePurchases: { fallback: "FAILED_TO_RESTORE_PURCHASES" },
   setAdAttributionConsent: { fallback: "FAILED_TO_SET_AD_ATTRIBUTION_CONSENT" },
   setAnalyticsConsent: { fallback: "FAILED_TO_SET_ANALYTICS_CONSENT" },
+  setConsent: { fallback: "FAILED_TO_SET_CONSENT", passThrough: ["INVALID_ARGUMENT"] },
   setPersonAttributes: {
     fallback: "FAILED_TO_SET_PERSON_ATTRIBUTES",
     passThrough: ["INVALID_ARGUMENT"],
@@ -1242,6 +1243,15 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
       Option.filter(
         trySync("getAdAttributionConsent", () => native.getAdAttributionConsent()),
         isAdAttributionConsent,
+      ),
+    /** Answers the names of the choices the native client could not record. */
+    setConsent: (choices: Record<string, string>) =>
+      call(FAILURES.setConsent, () => native.setConsent(choices)),
+    /** The native client's answer for each choice; `{}` when it could not say. */
+    getConsent: (): Record<string, string> =>
+      Option.getOrElse(
+        trySync("getConsent", () => native.getConsent()),
+        () => ({}),
       ),
     /** Switches observer mode natively; a throw is reported, the facade's mode still switches. */
     setReadOnly: (readOnly: boolean) => {

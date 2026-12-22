@@ -95,6 +95,8 @@ namespace margelo::nitro::voidhash {
     NativeAnalyticsConsent getAnalyticsConsent() override;
     std::shared_ptr<Promise<bool>> setAdAttributionConsent(NativeAdAttributionConsent consent) override;
     NativeAdAttributionConsent getAdAttributionConsent() override;
+    std::shared_ptr<Promise<std::vector<std::string>>> setConsent(const std::unordered_map<std::string, std::string>& choices) override;
+    std::unordered_map<std::string, std::string> getConsent() override;
     std::shared_ptr<Promise<NativeInstallAttribution>> getAttribution(double timeoutMs) override;
     void onAttribution(double subscriptionId) override;
     void onDeepLink(double subscriptionId) override;

@@ -57,6 +57,8 @@ public protocol HybridVoidhashNativeClientSpec_protocol: HybridVoidhashNativeCli
   func getAnalyticsConsent() throws -> NativeAnalyticsConsent
   func setAdAttributionConsent(consent: NativeAdAttributionConsent) throws -> any Promise<Bool>
   func getAdAttributionConsent() throws -> NativeAdAttributionConsent
+  func setConsent(choices: Dictionary<String, String>) throws -> any Promise<[String]>
+  func getConsent() throws -> Dictionary<String, String>
   func getAttribution(timeoutMs: Double) throws -> any Promise<NativeInstallAttribution>
   func onAttribution(subscriptionId: Double) throws -> Void
   func onDeepLink(subscriptionId: Double) throws -> Void

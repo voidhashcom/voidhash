@@ -1119,14 +1119,42 @@ nothing. An entry with an invalid type or id is left out, and an object without 
 `INVALID_ARGUMENT` error. It runs in call order with the other
 identity calls and resolves to a `Result`.
 
-### Analytics consent
+### Consent
 
-Pass `analyticsConsent: "pending"` (or `"denied"`) until the user has made a choice, then record it:
+Record every answer of your consent dialog with one call. It changes only the choices it names.
 
 ```ts
-await voidhash.client.setAnalyticsConsent("granted"); // or "denied"
-voidhash.client.getAnalyticsConsent(); // "granted" | "denied" | "pending"
+// Accept all
+await voidhash.client.setConsent({
+  analytics: "granted",
+  adAttribution: "granted",
+  adDataSharing: "granted",
+  adPersonalization: "granted",
+});
+
+// Reject all
+await voidhash.client.setConsent({
+  analytics: "denied",
+  adAttribution: "denied",
+  adDataSharing: "denied",
+  adPersonalization: "denied",
+});
+
+voidhash.client.getConsent(); // every choice: "granted", "denied" or "pending"
 ```
+
+`analytics` and `adAttribution` belong to the device and stay through sign-in and sign-out. The other
+two belong to the person: they go with a visitor into the user they sign in as, and read `"pending"`
+for another user, after `signOut()` or `reset()`, after a reinstall, and for an answer given on
+another device. Voidhash keeps the person's stored answers in each case.
+
+`setAnalyticsConsent()`, `setAdAttributionConsent()`, `setAdDataSharing()` and `setAdPersonalization()` are
+older alternatives that record one choice each and keep working.
+
+### Analytics consent
+
+Pass `analyticsConsent: "pending"` (or `"denied"`) until the user has made a choice, then record it
+with `setConsent({ analytics: "granted" })` or `"denied"`.
 
 While consent is `"denied"` or `"pending"`, the SDK drops custom events, screens, lifecycle
 events, and paywall impressions and interactions. Install measurement follows the separate
@@ -1141,7 +1169,7 @@ then keeps device and app facts, such as the platform and locale, off the person
 including a batch being sent, and the analytics session. Granting it resumes analytics from that
 moment. It does not replay dropped events.
 
-`setAnalyticsConsent()` stores the choice on the device: on later launches it takes precedence over
+The choice is stored on the device: on later launches it takes precedence over
 the `analyticsConsent` option, and `reset()` and `signOut()` keep it.
 
 By default events captured while consent is `"pending"` are dropped. With
@@ -1155,19 +1183,18 @@ With `grantConsentOnIdentify: true` signing in counts as agreement, for apps who
 their terms: an `identify()` made while consent is `"pending"` grants it, so held events are
 recorded for the anonymous id the identify then links to the user. `"denied"` is never overridden.
 A consent granted this way is remembered across launches and lasts until the user signs out:
-`signOut()` and `reset()` send what was recorded and return the consent to `"pending"`. Calling
-`setAnalyticsConsent()` makes the decision the app's own, which `signOut()` and `reset()` keep.
+`signOut()` and `reset()` send what was recorded and return the consent to `"pending"`. Recording
+an `analytics` answer makes the decision the app's own, which `signOut()` and `reset()` keep.
 
 ### Ad data sharing
 
-`client.setAdDataSharing(true)` records that the end user agreed to you sharing their purchases with ad platforms, as the
-person trait `$ad_data_sharing`. Agreeing to ad sharing or personalization requires analytics consent.
-`client.setAdDataSharing(false)` takes it back: analytics consent neither blocks nor discards that. It is stored on the
+Granting `adDataSharing` records that the end user agreed to you sharing their purchases with ad platforms, as the
+person trait `$ad_data_sharing`. Agreeing to ad sharing or personalization requires analytics
+consent, given before or in the same call: without it `setConsent()` records the rest and returns a `CONSENT_NOT_STORED`
+error that names it. Denying it takes it back: analytics consent neither blocks nor discards that. It is stored on the
 device and retried until Voidhash has written it, or for 48 hours while Voidhash has no such person, and
 it records no analytics. Setting the trait to `false` as a person attribute does the same. Declining
-analytics does not take it back by itself. When someone rejects everything, call
-`setAdDataSharing(false)`, `setAdPersonalization(false)` and `setAnalyticsConsent("denied")`.
-If the app asks about attribution separately, also call `setAdAttributionConsent("denied")`.
+analytics does not take it back by itself, so when someone rejects everything, deny every choice.
 
 ### IAB TCF v2 consent
 
@@ -1208,8 +1235,7 @@ const voidhash = createVoidhashClient("vh_pk_…", {
   adAttributionConsent: "pending", // nothing is read until the end user answers
 });
 
-await voidhash.client.setAdAttributionConsent("granted"); // or "denied"
-voidhash.client.getAdAttributionConsent(); // "granted" | "denied" | "pending"
+await voidhash.client.setConsent({ adAttribution: "granted" }); // or "denied"
 ```
 
 A pending or denied decision stops attribution reads. Granting it later lets the SDK
@@ -1311,8 +1337,8 @@ A missing description returns a `VoidhashError` with code
 Advertising ID collection is off by default. Set `collectAdvertisingId: true` on the
 client only if you need it. It requires attribution consent plus ATT authorization on
 iOS or the Google advertising ID permission on Android. Use
-`setAdPersonalization(true)` only with agreement and analytics consent. You can always
-revoke it with `setAdPersonalization(false)`.
+`setConsent({ adPersonalization: "granted" })` only with agreement and analytics consent. You can
+always revoke it with `"denied"`.
 
 With attribution consent and project conversion rules enabled, iOS updates conversion
 values automatically. To request a manual update, use

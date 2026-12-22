@@ -385,17 +385,23 @@ class PersonWriteOutbox(
 
     /**
      * Drops the revocation queued for the person [distinctId], who agreed again; it would otherwise
-     * take the new agreement back. Waits for a drain in flight, which may be sending it, so the
-     * agreement lands after it.
+     * take the new agreement back. Waits for a drain in flight, which may be sending it, so an
+     * agreement sent directly lands after it.
+     *
+     * [isQueued] is for an agreement that is queued itself, which only a later pass of the drain
+     * sends. It need not wait, and must not where the drain may be waiting for its caller.
      */
-    internal suspend fun cancelAdDataSharingRevocation(distinctId: String, trait: String = AD_DATA_SHARING_TRAIT) {
+    internal suspend fun cancelAdDataSharingRevocation(
+        distinctId: String,
+        trait: String = AD_DATA_SHARING_TRAIT,
+        isQueued: Boolean = false,
+    ) {
         restored.await()
         fun isRevocation(write: PersonWrite) =
             write.kind == PersonWriteKind.AD_DATA_SHARING_REVOCATION && write.distinctId == distinctId && trait in write.traits
         if (synchronized(records) { records.none(::isRevocation) }) return
-        drainMutex.withLock {
-            if (synchronized(records) { records.removeAll(::isRevocation) }) persist()
-        }
+        val remove = { if (synchronized(records) { records.removeAll(::isRevocation) }) persist() }
+        if (isQueued) remove() else drainMutex.withLock { remove() }
     }
 
     /** The revision the latest enqueue stamped. */

@@ -63,6 +63,12 @@ export const VOIDHASH_ERROR_CODES = [
   "FAILED_TO_TRACK_AD_REVENUE",
   "FAILED_TO_SET_EVENT_PROPERTIES",
   "FAILED_TO_UPDATE_CONVERSION_VALUE",
+  /**
+   * `setConsent()` could not record some of the choices, which its message and
+   * `ConsentNotStoredError.choices` name; the others were recorded.
+   */
+  "CONSENT_NOT_STORED",
+  "FAILED_TO_SET_CONSENT",
   /** An analytics consent applies to this process but could not be stored on the device. */
   "FAILED_TO_SET_AD_ATTRIBUTION_CONSENT",
   "FAILED_TO_SET_ANALYTICS_CONSENT",
@@ -113,6 +119,21 @@ export class VoidhashError extends Error {
     this.name = "VoidhashError";
     this.code = code;
     if (options?.reason !== undefined) this.reason = options.reason;
+  }
+}
+
+/**
+ * `setConsent()` could not record the choices named in `choices`: ad data
+ * sharing or ad personalization was granted without analytics consent. Every
+ * other choice was recorded.
+ */
+export class ConsentNotStoredError extends VoidhashError {
+  readonly choices: ReadonlyArray<string>;
+
+  constructor(choices: ReadonlyArray<string>) {
+    super("CONSENT_NOT_STORED", `CONSENT_NOT_STORED: not recorded: ${choices.join(", ")}`);
+    this.name = "ConsentNotStoredError";
+    this.choices = choices;
   }
 }
 

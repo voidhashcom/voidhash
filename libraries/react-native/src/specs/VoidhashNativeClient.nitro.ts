@@ -1176,6 +1176,15 @@ export interface VoidhashNativeClient extends HybridObject<{
   setAdAttributionConsent(consent: NativeAdAttributionConsent): Promise<boolean>;
   /** The ad attribution consent in effect; throws `NOT_INITIALIZED` before `start()`. */
   getAdAttributionConsent(): NativeAdAttributionConsent;
+  /**
+   * Records the choices named, `granted`, `denied` or `pending` each, on a
+   * started client; rejects `NOT_INITIALIZED` before `start()`. Resolves the
+   * names of those it could not record. Choices are keyed by name, so that one
+   * more needs no change here.
+   */
+  setConsent(choices: Record<string, string>): Promise<string[]>;
+  /** Every choice in effect, by name; throws `NOT_INITIALIZED` before `start()`. */
+  getConsent(): Record<string, string>;
 
   getAttribution(timeoutMs: number): Promise<NativeInstallAttribution>;
   /** Subscriptions emit events with this id until removed or shut down. */

@@ -101,6 +101,7 @@ import {
   type ScreenTracker,
   type ScreenView,
 } from "./core/screens/screen-tracker";
+import { type ConsentChoices, invalidConsent, splitConsent } from "./core/consent";
 import {
   type AdAttributionConsent,
   type AnalyticsConsent,
@@ -109,6 +110,7 @@ import {
   isAnalyticsConsent,
 } from "./core/sdk-configuration";
 import {
+  ConsentNotStoredError,
   InvalidArgumentError,
   NotInitializedError,
   PurchaseInProgressError,
@@ -1615,6 +1617,104 @@ export class VoidhashClient {
   }
 
   /**
+   * Records the end user's answers, all at once or one by one: only the
+   * choices it names change.
+   *
+   * `analytics` and `adAttribution` belong to the device. They take effect at
+   * once, also before `init()`, and stay when someone signs in or out.
+   * `adDataSharing` and `adPersonalization` belong to the person: they wait for
+   * initialization, run in call order with identity changes, and go with a
+   * visitor into the user they sign in as.
+   *
+   * The order inside one call does not matter. Granting `adDataSharing` or
+   * `adPersonalization` needs analytics consent, given before or in the same
+   * call. A refusal is always recorded, and sent and retried until Voidhash has
+   * it. `"pending"` means no answer: an agreement given on this device earlier
+   * is taken back, and otherwise Voidhash is told nothing.
+   *
+   * With `tcfConsent`, the last answer wins, from the consent platform or from
+   * here.
+   *
+   * An `Err` with `CONSENT_NOT_STORED` names the choices that could not be
+   * recorded; the others were. A value or a name it does not know is an
+   * `INVALID_ARGUMENT` error and changes nothing.
+   */
+  async setConsent(choices: ConsentChoices): Promise<Result<void, VoidhashError>> {
+    const invalid = invalidConsent(choices);
+    if (Option.isSome(invalid)) return Result.err(invalid.value);
+    const replacement = this.setup.enabled ? this.replacement() : Option.none();
+    if (Option.isSome(replacement)) return replacement.value.setConsent(choices);
+    const { device, person } = splitConsent(choices);
+    if (choices.analytics !== undefined) {
+      this.analyticsConsent = choices.analytics;
+      if (choices.analytics === "granted") this.analyticsConsentDeniedReported = false;
+    }
+    if (choices.adAttribution !== undefined) {
+      this.adAttributionConsent = Option.some(choices.adAttribution);
+    }
+    if (!this.setup.enabled) return Result.ok(undefined);
+    const wasAllowed = this.analyticsConsent === "granted";
+
+    const onDevice = this.setDeviceConsent(choices, device);
+    if (R.isEmptyRecord(person)) return onDevice;
+    const ofPerson = await this.enqueueInIdentityOrder(async () => {
+      await onDevice;
+      const started = this.started();
+      if (started.isErr()) return Result.err(started.error);
+      return started.value.setConsent(person);
+    });
+    const stored = await onDevice;
+    if (stored.isErr()) return stored;
+    if (ofPerson.isErr()) return Result.err(ofPerson.error);
+    // An agreement that a later withdrawal of analytics stopped is no failure of this call.
+    const isWithdrawnSince = wasAllowed && this.getAnalyticsConsent() !== "granted";
+    return Arr.isReadonlyArrayEmpty(ofPerson.value) || isWithdrawnSince
+      ? Result.ok(undefined)
+      : Result.err(new ConsentNotStoredError(ofPerson.value));
+  }
+
+  /** Applies the choices that belong to the device, as {@link setAnalyticsConsent} does before and after the start. */
+  private async setDeviceConsent(
+    { adAttribution, analytics }: ConsentChoices,
+    device: Record<string, string>,
+  ): Promise<Result<void, VoidhashError>> {
+    if (R.isEmptyRecord(device)) return Result.ok(undefined);
+    if (Option.isSome(this.transition)) await this.transition.value.settled;
+    const started = this.started();
+    if (started.isOk()) return (await started.value.setConsent(device)).map(() => undefined);
+    if (adAttribution !== undefined) this.chosenAdAttributionConsent = Option.some(adAttribution);
+    if (analytics !== undefined) {
+      this.chosenAnalyticsConsent = Option.some(analytics);
+      await Option.match(this.native, {
+        onNone: () => Promise.resolve(),
+        onSome: (native) => native.setAnalyticsConsent(analytics),
+      });
+    }
+    return Result.ok(undefined);
+  }
+
+  /**
+   * Every choice in effect on this device now. `analytics` and `adAttribution`
+   * are the device's: they stay when someone signs in or out. `adDataSharing`
+   * and `adPersonalization` are what the current person answered on this
+   * device, and `"pending"` when it does not know: before `init()` resolves,
+   * for another user who signed in, after `signOut()` or `reset()`, after a
+   * reinstall, and for an answer given on another device.
+   */
+  getConsent(): Required<ConsentChoices> {
+    const inEffect: Record<string, string> = this._isInitialized
+      ? Option.match(this.native, { onNone: () => ({}), onSome: (native) => native.getConsent() })
+      : {};
+    const ofPerson = (consent: unknown) => (isAnalyticsConsent(consent) ? consent : "pending");
+    return {
+      adAttribution: this.getAdAttributionConsent(),
+      adDataSharing: ofPerson(inEffect["adDataSharing"]),
+      adPersonalization: ofPerson(inEffect["adPersonalization"]),
+      analytics: this.getAnalyticsConsent(),
+    };
+  }
+
+  /**
    * The end user's analytics consent in effect: the last
    * {@link setAnalyticsConsent} value, else (once `init()` has read it) the
    * stored one, else the `analyticsConsent` option.
@@ -1641,6 +1741,8 @@ export class VoidhashClient {
    * `init()` runs. An `Err` with `FAILED_TO_SET_ANALYTICS_CONSENT` means the
    * consent applies to this process but could not be stored; an invalid value
    * is an `INVALID_ARGUMENT` error and changes nothing.
+   *
+   * {@link setConsent} records this choice too, together with the others.
    */
   async setAnalyticsConsent(consent: AnalyticsConsent): Promise<Result<void, VoidhashError>> {
     if (!isAnalyticsConsent(consent)) {
@@ -1716,6 +1818,8 @@ export class VoidhashClient {
    * runs. An `Err` with `FAILED_TO_SET_AD_ATTRIBUTION_CONSENT` means the
    * consent could not be stored; an invalid value is an `INVALID_ARGUMENT`
    * error and changes nothing.
+   *
+   * {@link setConsent} records this choice too, together with the others.
    */
   async setAdAttributionConsent(
     consent: AdAttributionConsent,
@@ -1872,7 +1976,11 @@ export class VoidhashClient {
     return started.value.requestTrackingAuthorization();
   }
 
-  /** Record the person's choice about personalized ads. Revocation needs no analytics consent. */
+  /**
+   * Record the person's choice about personalized ads. Revocation needs no analytics consent.
+   *
+   * {@link setConsent} records this choice too, together with the others.
+   */
   async setAdPersonalization(granted: boolean): Promise<Result<void, VoidhashError>> {
     if (!this.setup.enabled) return Result.ok(undefined);
     const replacement = this.replacement();
@@ -2056,6 +2164,8 @@ export class VoidhashClient {
    *
    * Waits for initialization and runs in call order with identity changes, as
    * {@link setPersonAttributes} does.
+   *
+   * {@link setConsent} records this choice too, together with the others.
    */
   async setAdDataSharing(granted: boolean): Promise<Result<void, VoidhashError>> {
     return this.setPersonAttributes({ $ad_data_sharing: granted === true });

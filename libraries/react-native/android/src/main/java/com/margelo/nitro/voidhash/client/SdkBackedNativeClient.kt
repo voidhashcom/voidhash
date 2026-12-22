@@ -18,6 +18,8 @@ import com.voidhash.sdk.InstallAttribution
 import com.voidhash.sdk.AdAttributionConsent
 import com.voidhash.sdk.AnalyticsConsent
 import com.voidhash.sdk.ClientEvent
+import com.voidhash.sdk.Consent
+import com.voidhash.sdk.ConsentChoices
 import com.voidhash.sdk.FeatureFlagOptions
 import com.voidhash.sdk.FlowCapability
 import com.voidhash.sdk.FlowException
@@ -34,6 +36,7 @@ import com.voidhash.sdk.PlatformServices
 import com.voidhash.sdk.ScreenTrackingOptions
 import com.voidhash.sdk.Voidhash
 import com.voidhash.sdk.VoidhashClient
+import com.voidhash.sdk.VoidhashConsentException
 import com.voidhash.sdk.VoidhashException
 import com.voidhash.sdk.VoidhashGroup
 import com.voidhash.sdk.VoidhashOptions
@@ -92,7 +95,10 @@ private const val PRE_LISTENER_DIAGNOSTIC_LIMIT = 100
  * The version of the bridge contract (`src/specs/VoidhashNativeClient.nitro.ts`) this module
  * implements: the facade's `NATIVE_CONTRACT_VERSION`, which starts no client of another.
  */
-internal const val NATIVE_CONTRACT_VERSION = 3
+internal const val NATIVE_CONTRACT_VERSION = 4
+
+/** The choices `setConsent` takes, by the names the facade gives them. */
+private val CONSENT_CHOICES = setOf("analytics", "adAttribution", "adDataSharing", "adPersonalization")
 
 /** A rejection the facade reads its code from: the message is always `"<CODE>: <detail>"`. */
 internal class NativeClientException(val code: String, detail: String, cause: Throwable? = null) :
@@ -850,6 +856,38 @@ abstract class SdkBackedNativeClient internal constructor(
             AdAttributionConsent.DENIED -> NativeAdAttributionConsent.DENIED
             AdAttributionConsent.PENDING -> NativeAdAttributionConsent.PENDING
         }
+
+    override fun setConsent(choices: Map<String, String>): Promise<Array<String>> = call { client ->
+        val unknown = choices.keys - CONSENT_CHOICES
+        if (unknown.isNotEmpty()) throw NativeClientException("INVALID_ARGUMENT", "Unknown consent choices: $unknown")
+        fun answer(name: String) = choices[name]?.let { value ->
+            Consent.entries.firstOrNull { it.name.lowercase() == value }
+                ?: throw NativeClientException("INVALID_ARGUMENT", "\"$value\" is not an answer to $name")
+        }
+        try {
+            client.setConsent(
+                ConsentChoices(
+                    analytics = answer("analytics"),
+                    adAttribution = answer("adAttribution"),
+                    adDataSharing = answer("adDataSharing"),
+                    adPersonalization = answer("adPersonalization"),
+                ),
+            )
+            emptyArray()
+        } catch (error: VoidhashConsentException) {
+            error.choices.toTypedArray()
+        }
+    }
+
+    override fun getConsent(): Map<String, String> {
+        val consent = (client?.takeUnless { it.isClosed } ?: throw notInitialized()).consent
+        return mapOf(
+            "analytics" to consent.analytics,
+            "adAttribution" to consent.adAttribution,
+            "adDataSharing" to consent.adDataSharing,
+            "adPersonalization" to consent.adPersonalization,
+        ).mapValues { it.value.name.lowercase() }
+    }
 
     // ---- Install measurement and links ----
 

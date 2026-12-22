@@ -1,11 +1,11 @@
 import React from "react";
 
-import type { AnalyticsConsent } from "../../types";
+import type { AnalyticsConsent, VoidhashConsent } from "../../types";
 import { useVoidhash } from "./use-voidhash";
 
 /**
  * Analytics helpers bound to the client. `consent` and `enabled` follow
- * `setAnalyticsConsent`, including changes made in another tab.
+ * `setConsent`, including changes made in another tab.
  * `pauseAnalytics` and `resumeAnalytics` stop and restart recording without
  * changing consent.
  */
@@ -37,6 +37,8 @@ export const useAnalytics = () => {
         properties?: Record<string, unknown>,
         options?: { eventId?: string; sessionId?: string; timestamp?: string },
       ) => client.page(pageName, properties, options),
+      /** Records every answer it names; see `setConsent()` on the client. */
+      setConsent: (choices: Partial<VoidhashConsent>) => client.setConsent(choices),
       setAdAttributionConsent: (next: AnalyticsConsent) => client.setAdAttributionConsent(next),
       setAdPersonalization: (granted: boolean) => client.setAdPersonalization(granted),
       setAdDataSharing: (granted: boolean) => client.setAdDataSharing(granted),

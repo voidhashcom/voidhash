@@ -258,6 +258,12 @@ namespace margelo::nitro::voidhash::swift_bridge {
   void listenRejected_Promise___NitroVoidhash__NativeInAppMessageResult(const Promise___NitroVoidhash__NativeInAppMessageResult& promise, std::function<void(const std::exception_ptr&)> listener);
   void resolve_Promise___NitroVoidhash__NativeInAppMessageResult(const Promise___NitroVoidhash__NativeInAppMessageResult& promise, const void* NON_NULL value);
   void listen_Promise___NitroVoidhash__NativeInAppMessageResult(const Promise___NitroVoidhash__NativeInAppMessageResult& promise, std::function<void(const void* NON_NULL)> listener);
+  using Promise_swift__Array_swift__String_ = Promise<swift::Array<swift::String>>;
+  Promise_swift__Array_swift__String_ create_Promise_swift__Array_swift__String_();
+  void reject_Promise_swift__Array_swift__String_(const Promise_swift__Array_swift__String_& promise, std::exception_ptr error);
+  void listenRejected_Promise_swift__Array_swift__String_(const Promise_swift__Array_swift__String_& promise, std::function<void(const std::exception_ptr&)> listener);
+  void resolve_Promise_swift__Array_swift__String_(const Promise_swift__Array_swift__String_& promise, const void* NON_NULL value);
+  void listen_Promise_swift__Array_swift__String_(const Promise_swift__Array_swift__String_& promise, std::function<void(const void* NON_NULL)> listener);
   using Promise___NitroVoidhash__NativeInstallAttribution = Promise<::NitroVoidhash::NativeInstallAttribution>;
   Promise___NitroVoidhash__NativeInstallAttribution create_Promise___NitroVoidhash__NativeInstallAttribution();
   void reject_Promise___NitroVoidhash__NativeInstallAttribution(const Promise___NitroVoidhash__NativeInstallAttribution& promise, std::exception_ptr error);

@@ -148,6 +148,8 @@ namespace margelo::nitro::voidhash {
     jni::local_ref<JNativeAnalyticsConsent> getAnalyticsConsent();
     jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>> setAdAttributionConsent(const jni::local_ref<JNativeAdAttributionConsent>& consent);
     jni::local_ref<JNativeAdAttributionConsent> getAdAttributionConsent();
+    jni::local_ref<JTypedPromise<jni::local_ref<jni::JArrayClass<jni::JString>>>> setConsent(const jni::local_ref<jni::JMap<jni::JString, jni::JString>>& choices);
+    jni::local_ref<jni::JMap<jni::JString, jni::JString>> getConsent();
     jni::local_ref<JTypedPromise<jni::local_ref<JNativeInstallAttribution>>> getAttribution(jdouble timeoutMs);
     void onAttribution(jdouble subscriptionId);
     void onDeepLink(jdouble subscriptionId);

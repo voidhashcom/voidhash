@@ -455,6 +455,18 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
         }
     }
 
+    func setConsent(choices: Dictionary<String, String>) throws -> Promise<[String]> {
+        return Self.promise { [core] in try await core.setConsent(choices) }
+    }
+
+    func getConsent() throws -> Dictionary<String, String> {
+        do {
+            return try core.getConsent()
+        } catch {
+            throw Self.bridged(error)
+        }
+    }
+
     func setReadOnly(readOnly: Bool) throws {
         core.setReadOnly(readOnly)
     }

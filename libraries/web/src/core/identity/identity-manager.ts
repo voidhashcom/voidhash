@@ -125,6 +125,11 @@ const GIVEN_UP_IDS_KEYS = {
   $ad_data_sharing: "identity:given-up-ids",
   $ad_personalization: "identity:given-up-ids-personalization",
 };
+/**
+ * What this device knows of the current person's answers about ad platforms, with the distinct id
+ * they are for. Kept with the identity, so `storeBeforeConsent: false` holds it in memory too.
+ */
+export const AD_CONSENT_KEY = "identity:ad-consent";
 const MAX_GIVEN_UP_IDS = 5;
 const EVICTED_REVOCATION_MESSAGE =
   "An ad data sharing revocation was dropped: too many were waiting.";
@@ -870,9 +875,18 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
         onNone: () => cacheManager.delete(IDENTIFIED_PROFILE_KEY),
         onSome: (value) => cacheManager.set(IDENTIFIED_PROFILE_KEY, value),
       });
-      if (previousDistinctId === distinctId) return true;
+      if (previousDistinctId === distinctId) {
+        yield* recordAdConsent(traits ?? {});
+        return true;
+      }
+      // The visitor's answers go into the user with the link. Another user's stay theirs.
+      const adConsent = isFromVisitor ? yield* readAdConsent() : {};
       yield* cacheManager.set(DISTINCT_ID_KEY, distinctId);
       currentDistinctId = Option.some(distinctId);
+      yield* R.isEmptyRecord(adConsent)
+        ? cacheManager.delete(AD_CONSENT_KEY)
+        : cacheManager.set(AD_CONSENT_KEY, { ...adConsent, distinctId });
+      yield* recordAdConsent(traits ?? {});
       // The id the cookie holds now leads to this user's subscriptions and
       // perks, so it must not stay readable on every subdomain. A pending answer
       // of the app counts here: the cookie stands until the answer comes.
@@ -1018,6 +1032,43 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
       return currentDistinctId;
     });
 
+  /** The stored answers when they are the current person's; `{}` when this device knows none. */
+  const readAdConsent = () =>
+    Effect.map(
+      cacheManager.get<unknown>(AD_CONSENT_KEY, { refresh: true }),
+      (stored): Readonly<Record<string, unknown>> => {
+        const value = Option.getOrUndefined(stored)?.value;
+        return isJsonObject(value) && Option.contains(currentDistinctId, value.distinctId)
+          ? value
+          : {};
+      },
+    );
+
+  /** The current person's answer as given on this device, `pending` when it knows none. */
+  const getAdConsent = (trait: AdPreference) =>
+    Effect.map(readAdConsent(), (stored): AnalyticsConsent =>
+      stored[trait] === "granted" || stored[trait] === "denied" ? stored[trait] : "pending",
+    );
+
+  /**
+   * Remembers the answers among `traits`, which were written for the current person. A grant stays
+   * until it is taken back, also when analytics consent is withdrawn: what Voidhash received still
+   * stands, and calling it anything else would hide that sharing is on.
+   */
+  const recordAdConsent = (traits: Readonly<Record<string, unknown>>) =>
+    Effect.gen(function* recordAdConsent() {
+      const answers = R.map(
+        R.filter(traits, (_, key) => Object.keys(GIVEN_UP_IDS_KEYS).includes(key)),
+        (value) => (value === true ? "granted" : value === false ? "denied" : "pending"),
+      );
+      if (R.isEmptyRecord(answers) || Option.isNone(currentDistinctId)) return;
+      yield* cacheManager.set(AD_CONSENT_KEY, {
+        ...(yield* readAdConsent()),
+        ...answers,
+        distinctId: currentDistinctId.value,
+      });
+    });
+
   const queueRevocation = (distinctId: string, trait: AdPreference) =>
     Effect.gen(function* queueRevocation() {
       const revocations = yield* readRevocations();
@@ -1059,6 +1110,7 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
         queueRevocation(id, trait),
       );
       if (givenUp.length) yield* cacheManager.delete(key);
+      yield* recordAdConsent({ [trait]: false });
       yield* deliverInBackground();
     });
 
@@ -1093,6 +1145,7 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
       // The next person on this device has nothing to do with what the last one held.
       yield* resetGroups();
       yield* cacheManager.delete(IDENTIFIED_PROFILE_KEY);
+      yield* cacheManager.delete(AD_CONSENT_KEY);
       yield* mapSequential(R.values(GIVEN_UP_IDS_KEYS), (key) => cacheManager.delete(key));
       yield* cacheManager.delete(HANDED_OUT_ID_KEY);
       if (mayUseSharedId()) yield* shareId(nextAnonymousId, retiredInCookie());
@@ -1254,6 +1307,7 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
     deliverOutbox,
     dropQueuedGrants,
     forgetSharedId,
+    getAdConsent,
     getDistinctId,
     getGroups,
     getPerson,
@@ -1263,6 +1317,7 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
     markHandedOut,
     queuePersonWrite,
     readGroupDigests,
+    recordAdConsent,
     reconcileSharedId,
     replaceGroups,
     reset,

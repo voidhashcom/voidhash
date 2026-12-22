@@ -206,6 +206,14 @@ abstract class HybridVoidhashNativeClientSpec: HybridObject() {
   
   @DoNotStrip
   @Keep
+  abstract fun setConsent(choices: Map<String, String>): Promise<Array<String>>
+  
+  @DoNotStrip
+  @Keep
+  abstract fun getConsent(): Map<String, String>
+  
+  @DoNotStrip
+  @Keep
   abstract fun getAttribution(timeoutMs: Double): Promise<NativeInstallAttribution>
   
   @DoNotStrip

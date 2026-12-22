@@ -422,6 +422,26 @@ namespace margelo::nitro::voidhash {
     return std::move(__result.value());
   }
 
+  Promise<swift::Array<swift::String>> HybridVoidhashNativeClientSpecSwift::setConsent(const ::NitroVoidhash::Record_swift__String_swift__String& choices) {
+    auto __result = withCxxResult<Promise<swift::Array<swift::String>>>([&](void* __outResult) {
+      return _swiftPart.setConsent(choices, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  ::NitroVoidhash::Record_swift__String_swift__String HybridVoidhashNativeClientSpecSwift::getConsent() {
+    auto __result = receiveSwiftResult<::NitroVoidhash::Record_swift__String_swift__String>([&](const void* __onResult) {
+      return _swiftPart.getConsent(__onResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   Promise<::NitroVoidhash::NativeInstallAttribution> HybridVoidhashNativeClientSpecSwift::getAttribution(double timeoutMs) {
     auto __result = withCxxResult<Promise<::NitroVoidhash::NativeInstallAttribution>>([&](void* __outResult) {
       return _swiftPart.getAttribution(timeoutMs, __outResult);
@@ -729,6 +749,8 @@ namespace margelo::nitro::voidhash {
       clazz.registerHybridMethod("getAnalyticsConsent", &HybridVoidhashNativeClientSpecSwift::getAnalyticsConsent);
       clazz.registerHybridMethod("setAdAttributionConsent", &HybridVoidhashNativeClientSpecSwift::setAdAttributionConsent);
       clazz.registerHybridMethod("getAdAttributionConsent", &HybridVoidhashNativeClientSpecSwift::getAdAttributionConsent);
+      clazz.registerHybridMethod("setConsent", &HybridVoidhashNativeClientSpecSwift::setConsent);
+      clazz.registerHybridMethod("getConsent", &HybridVoidhashNativeClientSpecSwift::getConsent);
       clazz.registerHybridMethod("getAttribution", &HybridVoidhashNativeClientSpecSwift::getAttribution);
       clazz.registerHybridMethod("onAttribution", &HybridVoidhashNativeClientSpecSwift::onAttribution);
       clazz.registerHybridMethod("onDeepLink", &HybridVoidhashNativeClientSpecSwift::onDeepLink);

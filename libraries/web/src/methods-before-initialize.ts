@@ -3,7 +3,8 @@ import type { VoidhashWebClient } from "./client";
 /**
  * The client methods an app may call before `initialize()`. In a browser they
  * wait for it and then run in the order they were called; on a server, where
- * the client cannot start, they reject. Both consent setters apply at once,
+ * the client cannot start, they reject. `setAnalyticsConsent()`,
+ * `setAdAttributionConsent()` and those two choices in `setConsent()` apply at once,
  * also before `initialize()`. The script-tag loader queues the same calls
  * before the SDK file arrives.
  */
@@ -16,6 +17,7 @@ export const METHODS_BEFORE_INITIALIZE = [
   "resetGroups",
   "setAdDataSharing",
   "setAdPersonalization",
+  "setConsent",
   "setEventProperties",
   "unsetEventProperty",
   "clearEventProperties",

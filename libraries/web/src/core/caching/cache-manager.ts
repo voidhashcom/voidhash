@@ -350,6 +350,8 @@ export const makeCacheManager = Effect.fnUntraced(function* makeCacheManager() {
         return Array.isArray(value) ? value : [];
       }),
     holdInMemory,
+    /** Whether the device took the last write of the entry, rather than the page's memory alone. */
+    isStored: (key: string) => !failingKeys.has(key),
     set: setValue,
     /** How much of the device's storage the entry takes, in UTF-16 code units. */
     storedLength: (key: string) => cache.storedLength(buildStorageKey(key)),

@@ -894,14 +894,33 @@ its own `$groups` wins for its type.
 
 ### Consent
 
-When the user declines usage analytics, or has not decided yet, tell the SDK:
+Record every answer of your consent dialog with one call. It changes only the choices it names.
 
 ```swift
-await voidhash.setAnalyticsConsent(.denied)   // or .pending, or .granted
-print(voidhash.analyticsConsent)
+// Accept all
+try await voidhash.setConsent(ConsentChoices(
+    analytics: .granted, adAttribution: .granted,
+    adDataSharing: .granted, adPersonalization: .granted
+))
+
+// Reject all
+try await voidhash.setConsent(ConsentChoices(
+    analytics: .denied, adAttribution: .denied,
+    adDataSharing: .denied, adPersonalization: .denied
+))
+
+print(voidhash.consent)   // every choice: .granted, .denied or .pending
 ```
 
-Consent covers what the SDK observes about the person, not what your app says about them. While
+`analytics` and `adAttribution` belong to the device and stay through sign-in and sign-out. The other
+two belong to the person: they go with a visitor into the user they sign in as, and read `.pending`
+for another user, after `signOut()` or `reset()`, after a reinstall, and for an answer given on
+another device. Voidhash keeps the person's stored answers in each case.
+
+`setAnalyticsConsent`, `setAdAttributionConsent`, `setAdDataSharing` and `setAdPersonalization` are
+older alternatives that record one choice each and keep working.
+
+Analytics consent covers what the SDK observes about the person, not what your app says about them. While
 consent is `denied` or `pending`, the SDK collects no analytics: custom events, screens, lifecycle
 events and paywall and flow events are dropped without being queued, written to disk or sent, no
 analytics session is kept, and installs are not attributed unless the app asked about that
@@ -924,7 +943,7 @@ unaffected, while impression-based metrics, such as paywall conversion, count on
 granted consent.
 
 `options.analyticsConsent` sets the consent at launch and defaults to `.granted`. A decision passed
-to `setAnalyticsConsent` is stored on the device and takes precedence over the option on later
+to `setConsent` is stored on the device and takes precedence over the option on later
 launches; `reset()` and `signOut()` keep it. Skipped analytics are reported once per period without
 consent through `onDiagnostic`, as `ANALYTICS_CONSENT_DENIED` with the `consent` kind.
 
@@ -944,21 +963,22 @@ events are recorded under the anonymous id the identify then links to the person
 never overridden. Such a grant lasts as long as the sign-in: `signOut()` and `reset()` record
 `$sign_out`, send the queued events (waiting at most 2 s, as `flush()` does) and return consent to
 `pending`, which drops whatever was not sent. The grant is stored as
-implied, so this also holds after a relaunch. Any `setAnalyticsConsent` call replaces it with the
+implied, so this also holds after a relaunch. Any `analytics` answer replaces it with the
 end user's own decision, which sign-out keeps.
 
 ### Ad data sharing
 
-`setAdDataSharing(true)` records that the end user agreed to you sharing their purchases with ad platforms, as the
-person trait `$ad_data_sharing`. Unlike other person attributes it needs analytics consent: without it the
-agreement is left out of the write, and the other attributes in the same call are still sent. Withdrawing
-consent also takes an agreement that is still queued out of the queue, and granting it again does not bring it back.
-`setAdDataSharing(false)` takes it back: analytics consent neither blocks nor discards that. It is stored on the
+Granting `adDataSharing` records that the end user agreed to you sharing their purchases with ad platforms, as the
+person trait `$ad_data_sharing`. Unlike other person attributes it needs analytics consent, given before or in the same
+call: without it `setConsent` records the rest and throws a `VoidhashConsentError` that lists it in `choices`. Withdrawing
+analytics consent also takes an agreement that is still queued out of the queue, and granting it again does not bring it back.
+Denying it takes it back: analytics consent neither blocks nor discards that. It is stored on the
 device and retried until Voidhash has written it, or for 48 hours while Voidhash has no such person, and
 it records no analytics. Setting the trait to `false` as a person attribute does the same. Agreeing
 again drops a revocation still queued; when that revocation is on its way to Voidhash at that moment,
-`setAdDataSharing(true)` returns `deferred` and the agreement is sent right after it. Declining
-analytics does not take it back by itself, so when someone rejects everything, call both `setAdDataSharing(false)` and `setAnalyticsConsent(.denied)`, and `setAdAttributionConsent(.denied)` when the app asks about that.
+the agreement is sent right after it. Declining analytics does not take it back by itself, so when
+someone rejects everything, deny every choice. `adPersonalization` (`$ad_personalization`) follows
+the same rules.
 
 ### IAB TCF v2 consent
 
@@ -993,7 +1013,7 @@ launches, reset and sign-out, and takes precedence over the launch option.
 options.adAttributionConsent = .pending
 
 // When the user agrees
-await voidhash.setAdAttributionConsent(.granted)
+try await voidhash.setConsent(ConsentChoices(adAttribution: .granted))
 let answer = await voidhash.getAttribution(timeoutMs: 3000)
 for await update in voidhash.attributionUpdates() {
     // The server can supply a campaign name or change the credited source.
@@ -1013,8 +1033,7 @@ Each travels separately without session, group or custom event properties. Withd
 attribution consent cancels reads, discards pending measurement and clears the local result and
 ad identifiers. If Voidhash already received the install, the SDK sends one withdrawal containing
 only the install ID and a revocation flag. It retries across launches. A new grant cancels a
-pending withdrawal and sends a full update for that install. To revoke ad personalization, call `try await voidhash.setAdPersonalization(false)`.
-As with `setAdDataSharing`, agreements require analytics consent and revocations retry independently.
+pending withdrawal and sends a full update for that install.
 
 ### Tracking permission and conversion values
 

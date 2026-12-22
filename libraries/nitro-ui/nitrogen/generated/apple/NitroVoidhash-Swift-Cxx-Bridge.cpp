@@ -327,6 +327,24 @@ namespace margelo::nitro::voidhash::swift_bridge {
     });
   }
 
+  Promise_swift__Array_swift__String_ create_Promise_swift__Array_swift__String_() { return Promise_swift__Array_swift__String_::pending(); }
+
+  void reject_Promise_swift__Array_swift__String_(const Promise_swift__Array_swift__String_& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise_swift__Array_swift__String_(const Promise_swift__Array_swift__String_& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise_swift__Array_swift__String_(const Promise_swift__Array_swift__String_& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModules::copySwiftValue<swift::Array<swift::String>>(value));
+  }
+
+  void listen_Promise_swift__Array_swift__String_(const Promise_swift__Array_swift__String_& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const swift::Array<swift::String>& value) {
+      NitroModules::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
+    });
+  }
+
   Promise___NitroVoidhash__NativeInstallAttribution create_Promise___NitroVoidhash__NativeInstallAttribution() { return Promise___NitroVoidhash__NativeInstallAttribution::pending(); }
 
   void reject_Promise___NitroVoidhash__NativeInstallAttribution(const Promise___NitroVoidhash__NativeInstallAttribution& promise, std::exception_ptr error) { promise.reject(std::move(error)); }

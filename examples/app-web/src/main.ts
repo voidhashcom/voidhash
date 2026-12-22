@@ -66,7 +66,8 @@ const showConsentBanner = (consent: AnalyticsConsent) => {
 voidhash.on("analytics-consent-changed", ({ consent }) => showConsentBanner(consent));
 document.querySelectorAll<HTMLButtonElement>("[data-consent]").forEach((button) => {
   button.addEventListener("click", () => {
-    void voidhash.setAnalyticsConsent(button.dataset.consent === "granted" ? "granted" : "denied");
+    const answer = button.dataset.consent === "granted" ? "granted" : "denied";
+    void voidhash.setConsent({ analytics: answer });
   });
 });
 

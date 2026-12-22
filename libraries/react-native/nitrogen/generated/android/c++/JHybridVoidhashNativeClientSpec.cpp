@@ -917,6 +917,49 @@ namespace margelo::nitro::voidhash {
     auto __result = method(_javaPart);
     return __result->toCpp();
   }
+  std::shared_ptr<Promise<std::vector<std::string>>> JHybridVoidhashNativeClientSpec::setConsent(const std::unordered_map<std::string, std::string>& choices) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JMap<jni::JString, jni::JString>> /* choices */)>("setConsent");
+    auto __result = method(_javaPart, [&]() -> jni::local_ref<jni::JMap<jni::JString, jni::JString>> {
+      auto __map = jni::JHashMap<jni::JString, jni::JString>::create(choices.size());
+      for (const auto& __entry : choices) {
+        __map->put(jni::make_jstring(__entry.first), jni::make_jstring(__entry.second));
+      }
+      return __map;
+    }());
+    return [&]() {
+      auto __promise = Promise<std::vector<std::string>>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<jni::JArrayClass<jni::JString>>(__boxedResult);
+        __promise->resolve([&](auto&& __input) {
+          size_t __size = __input->size();
+          std::vector<std::string> __vector;
+          __vector.reserve(__size);
+          for (size_t __i = 0; __i < __size; __i++) {
+            auto __element = __input->getElement(__i);
+            __vector.push_back(__element->toStdString());
+          }
+          return __vector;
+        }(__result));
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::unordered_map<std::string, std::string> JHybridVoidhashNativeClientSpec::getConsent() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<jni::JMap<jni::JString, jni::JString>>()>("getConsent");
+    auto __result = method(_javaPart);
+    return [&]() {
+      std::unordered_map<std::string, std::string> __map;
+      __map.reserve(__result->size());
+      for (const auto& __entry : *__result) {
+        __map.emplace(__entry.first->toStdString(), __entry.second->toStdString());
+      }
+      return __map;
+    }();
+  }
   std::shared_ptr<Promise<NativeInstallAttribution>> JHybridVoidhashNativeClientSpec::getAttribution(double timeoutMs) {
     static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(double /* timeoutMs */)>("getAttribution");
     auto __result = method(_javaPart, timeoutMs);
