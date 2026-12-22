@@ -1810,6 +1810,29 @@ const (
 	ApiSchemaServiceError ApiSchemaServiceErrorJsonEncodingTag = "Api/SchemaServiceError"
 )
 
+// Defines values for ApiSdkIdentityTokenInvalidErrorJsonEncodingTag.
+const (
+	ApiSdkIdentityTokenInvalidErrorJsonEncodingTagApiSdkIdentityTokenInvalidError ApiSdkIdentityTokenInvalidErrorJsonEncodingTag = "Api/SdkIdentityTokenInvalidError"
+)
+
+// Defines values for ApiSdkIdentityTokenInvalidErrorJsonEncodingReason.
+const (
+	ApiSdkIdentityTokenInvalidErrorJsonEncodingReasonExpired              ApiSdkIdentityTokenInvalidErrorJsonEncodingReason = "expired"
+	ApiSdkIdentityTokenInvalidErrorJsonEncodingReasonInvalidSignature     ApiSdkIdentityTokenInvalidErrorJsonEncodingReason = "invalid_signature"
+	ApiSdkIdentityTokenInvalidErrorJsonEncodingReasonLifetimeTooLong      ApiSdkIdentityTokenInvalidErrorJsonEncodingReason = "lifetime_too_long"
+	ApiSdkIdentityTokenInvalidErrorJsonEncodingReasonMalformed            ApiSdkIdentityTokenInvalidErrorJsonEncodingReason = "malformed"
+	ApiSdkIdentityTokenInvalidErrorJsonEncodingReasonNotYetValid          ApiSdkIdentityTokenInvalidErrorJsonEncodingReason = "not_yet_valid"
+	ApiSdkIdentityTokenInvalidErrorJsonEncodingReasonUnknownKey           ApiSdkIdentityTokenInvalidErrorJsonEncodingReason = "unknown_key"
+	ApiSdkIdentityTokenInvalidErrorJsonEncodingReasonUnsupportedAlgorithm ApiSdkIdentityTokenInvalidErrorJsonEncodingReason = "unsupported_algorithm"
+	ApiSdkIdentityTokenInvalidErrorJsonEncodingReasonWrongPerson          ApiSdkIdentityTokenInvalidErrorJsonEncodingReason = "wrong_person"
+	ApiSdkIdentityTokenInvalidErrorJsonEncodingReasonWrongProject         ApiSdkIdentityTokenInvalidErrorJsonEncodingReason = "wrong_project"
+)
+
+// Defines values for ApiSdkIdentityTokenRequiredErrorJsonEncodingTag.
+const (
+	ApiSdkIdentityTokenRequiredError ApiSdkIdentityTokenRequiredErrorJsonEncodingTag = "Api/SdkIdentityTokenRequiredError"
+)
+
 // Defines values for ApiSdkPersonAlreadyIdentifiedErrorJsonEncodingTag.
 const (
 	ApiSdkPersonAlreadyIdentifiedError ApiSdkPersonAlreadyIdentifiedErrorJsonEncodingTag = "Api/SdkPersonAlreadyIdentifiedError"
@@ -2600,6 +2623,26 @@ const (
 	FlowInterfaceActionFieldTypeList    FlowInterfaceActionFieldType = "list"
 	FlowInterfaceActionFieldTypeNumber  FlowInterfaceActionFieldType = "number"
 	FlowInterfaceActionFieldTypeString  FlowInterfaceActionFieldType = "string"
+)
+
+// Defines values for IdentityVerificationClientStatsJsonEncodingLastInvalidReason.
+const (
+	IdentityVerificationClientStatsJsonEncodingLastInvalidReasonExpired              IdentityVerificationClientStatsJsonEncodingLastInvalidReason = "expired"
+	IdentityVerificationClientStatsJsonEncodingLastInvalidReasonInvalidSignature     IdentityVerificationClientStatsJsonEncodingLastInvalidReason = "invalid_signature"
+	IdentityVerificationClientStatsJsonEncodingLastInvalidReasonLifetimeTooLong      IdentityVerificationClientStatsJsonEncodingLastInvalidReason = "lifetime_too_long"
+	IdentityVerificationClientStatsJsonEncodingLastInvalidReasonMalformed            IdentityVerificationClientStatsJsonEncodingLastInvalidReason = "malformed"
+	IdentityVerificationClientStatsJsonEncodingLastInvalidReasonNotYetValid          IdentityVerificationClientStatsJsonEncodingLastInvalidReason = "not_yet_valid"
+	IdentityVerificationClientStatsJsonEncodingLastInvalidReasonUnknownKey           IdentityVerificationClientStatsJsonEncodingLastInvalidReason = "unknown_key"
+	IdentityVerificationClientStatsJsonEncodingLastInvalidReasonUnsupportedAlgorithm IdentityVerificationClientStatsJsonEncodingLastInvalidReason = "unsupported_algorithm"
+	IdentityVerificationClientStatsJsonEncodingLastInvalidReasonWrongPerson          IdentityVerificationClientStatsJsonEncodingLastInvalidReason = "wrong_person"
+	IdentityVerificationClientStatsJsonEncodingLastInvalidReasonWrongProject         IdentityVerificationClientStatsJsonEncodingLastInvalidReason = "wrong_project"
+)
+
+// Defines values for IdentityVerificationJsonEncodingMode.
+const (
+	IdentityVerificationJsonEncodingModeEnforce IdentityVerificationJsonEncodingMode = "enforce"
+	IdentityVerificationJsonEncodingModeOff     IdentityVerificationJsonEncodingMode = "off"
+	IdentityVerificationJsonEncodingModeReport  IdentityVerificationJsonEncodingMode = "report"
 )
 
 // Defines values for InboxNoticeCategory.
@@ -9754,6 +9797,36 @@ type ApiSchemaServiceErrorJsonEncoding struct {
 // ApiSchemaServiceErrorJsonEncodingTag The error's machine-readable code. Branch on it, never on the message.
 type ApiSchemaServiceErrorJsonEncodingTag string
 
+// ApiSdkIdentityTokenInvalidErrorJsonEncoding defines model for Api_SdkIdentityTokenInvalidErrorJsonEncoding.
+type ApiSdkIdentityTokenInvalidErrorJsonEncoding struct {
+	// UnderscoreTag The error's machine-readable code. Branch on it, never on the message.
+	UnderscoreTag ApiSdkIdentityTokenInvalidErrorJsonEncodingTag `json:"_tag"`
+
+	// Message What went wrong, written for a developer reading logs. It can change, so do not parse it.
+	Message string `json:"message"`
+
+	// Reason Why the identity token was refused. `expired` calls for a new token; `wrong_person` means it was signed for another distinct id; the others are mistakes in how the backend signs.
+	Reason ApiSdkIdentityTokenInvalidErrorJsonEncodingReason `json:"reason"`
+}
+
+// ApiSdkIdentityTokenInvalidErrorJsonEncodingTag The error's machine-readable code. Branch on it, never on the message.
+type ApiSdkIdentityTokenInvalidErrorJsonEncodingTag string
+
+// ApiSdkIdentityTokenInvalidErrorJsonEncodingReason Why the identity token was refused. `expired` calls for a new token; `wrong_person` means it was signed for another distinct id; the others are mistakes in how the backend signs.
+type ApiSdkIdentityTokenInvalidErrorJsonEncodingReason string
+
+// ApiSdkIdentityTokenRequiredErrorJsonEncoding defines model for Api_SdkIdentityTokenRequiredErrorJsonEncoding.
+type ApiSdkIdentityTokenRequiredErrorJsonEncoding struct {
+	// UnderscoreTag The error's machine-readable code. Branch on it, never on the message.
+	UnderscoreTag ApiSdkIdentityTokenRequiredErrorJsonEncodingTag `json:"_tag"`
+
+	// Message What went wrong, written for a developer reading logs. It can change, so do not parse it.
+	Message string `json:"message"`
+}
+
+// ApiSdkIdentityTokenRequiredErrorJsonEncodingTag The error's machine-readable code. Branch on it, never on the message.
+type ApiSdkIdentityTokenRequiredErrorJsonEncodingTag string
+
 // ApiSdkPersonAlreadyIdentifiedErrorJsonEncoding defines model for Api_SdkPersonAlreadyIdentifiedErrorJsonEncoding.
 type ApiSdkPersonAlreadyIdentifiedErrorJsonEncoding struct {
 	// UnderscoreTag The error's machine-readable code. Branch on it, never on the message.
@@ -13027,6 +13100,90 @@ type FunnelExclusionSteps struct {
 
 	// To The step it counts before, by its index from 0; after `from`.
 	To int `json:"to"`
+}
+
+// IdentityKeyJsonEncoding defines model for IdentityKeyJsonEncoding.
+type IdentityKeyJsonEncoding struct {
+	// CreatedAt When the key was added, as an ISO 8601 timestamp.
+	CreatedAt string `json:"createdAt"`
+
+	// Id The identity key's id, `idkey_...`.
+	Id string `json:"id"`
+
+	// KeyId The id you gave the key, which identity tokens signed with it name in their `kid` header.
+	KeyId string `json:"keyId"`
+
+	// LastUsedAt When the key last verified an identity token, to the minute; null when it never has.
+	LastUsedAt *string `json:"lastUsedAt"`
+
+	// PublicKey The P-256 public key, as PEM. Voidhash never holds the private key.
+	PublicKey string `json:"publicKey"`
+}
+
+// IdentityVerificationClientStatsJsonEncoding defines model for IdentityVerificationClientStatsJsonEncoding.
+type IdentityVerificationClientStatsJsonEncoding struct {
+	// AppVersion The app's version as it reported it; `unknown` when it reported none.
+	AppVersion string `json:"appVersion"`
+
+	// Invalid Requests whose identity token was refused, or would be with `enforce`.
+	Invalid int `json:"invalid"`
+
+	// LastInvalidReason Why the last invalid identity token was refused; null when none was.
+	LastInvalidReason *IdentityVerificationClientStatsJsonEncodingLastInvalidReason `json:"lastInvalidReason"`
+
+	// LastUnverifiedAt When the last request without a valid identity token arrived; null when every one had one.
+	LastUnverifiedAt *string `json:"lastUnverifiedAt"`
+
+	// Platform The platform the app reported, such as `ios`; `unknown` when it reported none.
+	Platform string `json:"platform"`
+
+	// Sdk The Voidhash SDK in the app, such as `react-native`; `other` for builds past the 200 counted apart each day.
+	Sdk string `json:"sdk"`
+
+	// SdkVersion The SDK's version.
+	SdkVersion string `json:"sdkVersion"`
+
+	// Signed Requests with a valid identity token.
+	Signed int `json:"signed"`
+
+	// Unsigned Requests without an identity token.
+	Unsigned int `json:"unsigned"`
+}
+
+// IdentityVerificationClientStatsJsonEncodingLastInvalidReason Why the last invalid identity token was refused; null when none was.
+type IdentityVerificationClientStatsJsonEncodingLastInvalidReason string
+
+// IdentityVerificationJsonEncoding defines model for IdentityVerificationJsonEncoding.
+type IdentityVerificationJsonEncoding struct {
+	// Keys The project's identity keys, oldest first; at most three.
+	Keys []IdentityKeyJsonEncoding `json:"keys"`
+
+	// Mode What the client API does with a request for an identified person: `off` accepts it, `report` accepts it and counts whether it was signed, and `enforce` refuses it without a valid identity token.
+	Mode IdentityVerificationJsonEncodingMode `json:"mode"`
+}
+
+// IdentityVerificationJsonEncodingMode What the client API does with a request for an identified person: `off` accepts it, `report` accepts it and counts whether it was signed, and `enforce` refuses it without a valid identity token.
+type IdentityVerificationJsonEncodingMode string
+
+// IdentityVerificationStatsJsonEncoding defines model for IdentityVerificationStatsJsonEncoding.
+type IdentityVerificationStatsJsonEncoding struct {
+	// Clients The same counts for each build of your app, the 100 busiest first. The totals cover all of them.
+	Clients []IdentityVerificationClientStatsJsonEncoding `json:"clients"`
+
+	// Invalid Requests whose identity token was refused, or would be with `enforce`.
+	Invalid int `json:"invalid"`
+
+	// LastUnverifiedAt When the last request without a valid identity token arrived; null when every one had one.
+	LastUnverifiedAt *string `json:"lastUnverifiedAt"`
+
+	// Signed Requests with a valid identity token.
+	Signed int `json:"signed"`
+
+	// Since The first UTC day counted, as `YYYY-MM-DD`.
+	Since string `json:"since"`
+
+	// Unsigned Requests without an identity token.
+	Unsigned int `json:"unsigned"`
 }
 
 // ImagePreviewJsonEncoding A copy of an image small enough for a model to look at: upright, at most 1568 pixels on its longest side, and a JPEG on white.
@@ -19964,6 +20121,12 @@ type FilesListParamsIsArchived string
 // FilesListParamsSort defines parameters for FilesList.
 type FilesListParamsSort string
 
+// IdentityVerificationGetStatsParams defines parameters for IdentityVerificationGetStats.
+type IdentityVerificationGetStatsParams struct {
+	// Days How many UTC days to count, today included, from 1 to 30. Defaults to 7.
+	Days *int `form:"days,omitempty" json:"days,omitempty"`
+}
+
 // InboxListParams defines parameters for InboxList.
 type InboxListParams struct {
 	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
@@ -20523,6 +20686,9 @@ type SdkGetAttributionParams struct {
 	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
 	XDistinctIdEncoding *SdkGetAttributionParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
 
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
+
 	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
 	XPublishableKey string `json:"x-publishable-key"`
 
@@ -20603,6 +20769,9 @@ type SdkDevelopmentPurchaseParams struct {
 
 	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
 	XDistinctIdEncoding *SdkDevelopmentPurchaseParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
+
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
 
 	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
 	XPublishableKey string `json:"x-publishable-key"`
@@ -20685,6 +20854,9 @@ type SdkEvaluateFeatureFlagsParams struct {
 	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
 	XDistinctIdEncoding *SdkEvaluateFeatureFlagsParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
 
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
+
 	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
 	XPublishableKey string `json:"x-publishable-key"`
 
@@ -20765,6 +20937,9 @@ type SdkStartFlowPreviewParams struct {
 
 	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
 	XDistinctIdEncoding *SdkStartFlowPreviewParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
+
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
 
 	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
 	XPublishableKey string `json:"x-publishable-key"`
@@ -20847,6 +21022,9 @@ type SdkPollFlowPreviewParams struct {
 	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
 	XDistinctIdEncoding *SdkPollFlowPreviewParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
 
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
+
 	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
 	XPublishableKey string `json:"x-publishable-key"`
 
@@ -20927,6 +21105,9 @@ type SdkIdentifyPersonParams struct {
 
 	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
 	XDistinctIdEncoding *SdkIdentifyPersonParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
+
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
 
 	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
 	XPublishableKey string `json:"x-publishable-key"`
@@ -21017,6 +21198,9 @@ type SdkLinksClaimParams struct {
 
 	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
 	XDistinctIdEncoding *SdkLinksClaimParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
+
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
 
 	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
 	XPublishableKey string `json:"x-publishable-key"`
@@ -21111,6 +21295,9 @@ type SdkLinksResolveParams struct {
 	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
 	XDistinctIdEncoding *SdkLinksResolveParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
 
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
+
 	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
 	XPublishableKey string `json:"x-publishable-key"`
 
@@ -21195,6 +21382,9 @@ type SdkGetMeasurementConfigParams struct {
 	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
 	XDistinctIdEncoding *SdkGetMeasurementConfigParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
 
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
+
 	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
 	XPublishableKey string `json:"x-publishable-key"`
 
@@ -21275,6 +21465,9 @@ type SdkGetPersonParams struct {
 
 	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
 	XDistinctIdEncoding *SdkGetPersonParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
+
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
 
 	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
 	XPublishableKey string `json:"x-publishable-key"`
@@ -21357,6 +21550,9 @@ type SdkSyncPersonAttributesParams struct {
 	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
 	XDistinctIdEncoding *SdkSyncPersonAttributesParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
 
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
+
 	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
 	XPublishableKey string `json:"x-publishable-key"`
 
@@ -21437,6 +21633,9 @@ type SdkSignPromotionalOfferParams struct {
 
 	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
 	XDistinctIdEncoding *SdkSignPromotionalOfferParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
+
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
 
 	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
 	XPublishableKey string `json:"x-publishable-key"`
@@ -21519,6 +21718,9 @@ type SdkRefreshDeviceParams struct {
 	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
 	XDistinctIdEncoding *SdkRefreshDeviceParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
 
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
+
 	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
 	XPublishableKey string `json:"x-publishable-key"`
 
@@ -21599,6 +21801,9 @@ type SdkRegisterDeviceParams struct {
 
 	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
 	XDistinctIdEncoding *SdkRegisterDeviceParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
+
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
 
 	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
 	XPublishableKey string `json:"x-publishable-key"`
@@ -21681,6 +21886,9 @@ type SdkUnregisterDeviceParams struct {
 	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
 	XDistinctIdEncoding *SdkUnregisterDeviceParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
 
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
+
 	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
 	XPublishableKey string `json:"x-publishable-key"`
 
@@ -21761,6 +21969,9 @@ type SdkResolvePaywallParams struct {
 
 	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
 	XDistinctIdEncoding *SdkResolvePaywallParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
+
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
 
 	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
 	XPublishableKey string `json:"x-publishable-key"`
@@ -21855,6 +22066,9 @@ type SdkGetSdkSchemaParams struct {
 	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
 	XDistinctIdEncoding *SdkGetSdkSchemaParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
 
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
+
 	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
 	XPublishableKey string `json:"x-publishable-key"`
 
@@ -21940,6 +22154,9 @@ type SdkSyncTransactionParams struct {
 
 	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
 	XDistinctIdEncoding *SdkSyncTransactionParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
+
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
 
 	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
 	XPublishableKey string `json:"x-publishable-key"`
@@ -28644,6 +28861,12 @@ type ClientInterface interface {
 	// FilesUnarchive request
 	FilesUnarchive(ctx context.Context, projectId string, fileId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// IdentityVerificationGet request
+	IdentityVerificationGet(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// IdentityVerificationGetStats request
+	IdentityVerificationGetStats(ctx context.Context, projectId string, params *IdentityVerificationGetStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// InboxList request
 	InboxList(ctx context.Context, projectId string, params *InboxListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -33789,6 +34012,30 @@ func (c *Client) FilesArchive(ctx context.Context, projectId string, fileId stri
 
 func (c *Client) FilesUnarchive(ctx context.Context, projectId string, fileId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewFilesUnarchiveRequest(c.Server, projectId, fileId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) IdentityVerificationGet(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewIdentityVerificationGetRequest(c.Server, projectId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) IdentityVerificationGetStats(ctx context.Context, projectId string, params *IdentityVerificationGetStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewIdentityVerificationGetStatsRequest(c.Server, projectId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -51686,6 +51933,96 @@ func NewFilesUnarchiveRequest(server string, projectId string, fileId string) (*
 	return req, nil
 }
 
+// NewIdentityVerificationGetRequest generates requests for IdentityVerificationGet
+func NewIdentityVerificationGetRequest(server string, projectId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/identity-verification", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewIdentityVerificationGetStatsRequest generates requests for IdentityVerificationGetStats
+func NewIdentityVerificationGetStatsRequest(server string, projectId string, params *IdentityVerificationGetStatsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/identity-verification/stats", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Days != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "days", runtime.ParamLocationQuery, *params.Days); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewInboxListRequest generates requests for InboxList
 func NewInboxListRequest(server string, projectId string, params *InboxListParams) (*http.Request, error) {
 	var err error
@@ -61274,184 +61611,195 @@ func NewSdkGetAttributionRequest(server string, params *SdkGetAttributionParams)
 			req.Header.Set("x-distinct-id-encoding", headerParam1)
 		}
 
-		var headerParam2 string
+		if params.XIdentityToken != nil {
+			var headerParam2 string
 
-		headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
-		if err != nil {
-			return nil, err
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
 		}
-
-		req.Header.Set("x-publishable-key", headerParam2)
 
 		var headerParam3 string
 
-		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-client-bundle-id", headerParam3)
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
 
 		if params.XClientLocale != nil {
-			var headerParam4 string
+			var headerParam5 string
 
-			headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-locale", headerParam4)
+			req.Header.Set("x-client-locale", headerParam5)
 		}
 
 		if params.XClientVersion != nil {
-			var headerParam5 string
+			var headerParam6 string
 
-			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-version", headerParam5)
+			req.Header.Set("x-client-version", headerParam6)
 		}
-
-		var headerParam6 string
-
-		headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-is-backgrounded", headerParam6)
 
 		var headerParam7 string
 
-		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-is-debug-build", headerParam7)
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
 
 		if params.XNonce != nil {
-			var headerParam8 string
+			var headerParam9 string
 
-			headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-nonce", headerParam8)
+			req.Header.Set("x-nonce", headerParam9)
 		}
-
-		var headerParam9 string
-
-		headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-observer-mode", headerParam9)
 
 		var headerParam10 string
 
-		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform", headerParam10)
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
 
 		if params.XPlatformBrand != nil {
-			var headerParam11 string
+			var headerParam12 string
 
-			headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-brand", headerParam11)
+			req.Header.Set("x-platform-brand", headerParam12)
 		}
 
 		if params.XPlatformDevice != nil {
-			var headerParam12 string
+			var headerParam13 string
 
-			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-device", headerParam12)
+			req.Header.Set("x-platform-device", headerParam13)
 		}
 
-		var headerParam13 string
+		var headerParam14 string
 
-		headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform-flavor", headerParam13)
+		req.Header.Set("x-platform-flavor", headerParam14)
 
 		if params.XPlatformFlavorVersion != nil {
-			var headerParam14 string
+			var headerParam15 string
 
-			headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-flavor-version", headerParam14)
+			req.Header.Set("x-platform-flavor-version", headerParam15)
 		}
 
 		if params.XPlatformVersion != nil {
-			var headerParam15 string
+			var headerParam16 string
 
-			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-version", headerParam15)
+			req.Header.Set("x-platform-version", headerParam16)
 		}
 
 		if params.XPreferredLocales != nil {
-			var headerParam16 string
+			var headerParam17 string
 
-			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-preferred-locales", headerParam16)
+			req.Header.Set("x-preferred-locales", headerParam17)
 		}
-
-		var headerParam17 string
-
-		headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-sdk", headerParam17)
 
 		var headerParam18 string
 
-		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-sdk-version", headerParam18)
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
 
 		if params.XStorefront != nil {
-			var headerParam19 string
+			var headerParam20 string
 
-			headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-storefront", headerParam19)
+			req.Header.Set("x-storefront", headerParam20)
 		}
 
 	}
@@ -61518,184 +61866,195 @@ func NewSdkDevelopmentPurchaseRequestWithBody(server string, params *SdkDevelopm
 			req.Header.Set("x-distinct-id-encoding", headerParam1)
 		}
 
-		var headerParam2 string
+		if params.XIdentityToken != nil {
+			var headerParam2 string
 
-		headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
-		if err != nil {
-			return nil, err
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
 		}
-
-		req.Header.Set("x-publishable-key", headerParam2)
 
 		var headerParam3 string
 
-		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-client-bundle-id", headerParam3)
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
 
 		if params.XClientLocale != nil {
-			var headerParam4 string
+			var headerParam5 string
 
-			headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-locale", headerParam4)
+			req.Header.Set("x-client-locale", headerParam5)
 		}
 
 		if params.XClientVersion != nil {
-			var headerParam5 string
+			var headerParam6 string
 
-			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-version", headerParam5)
+			req.Header.Set("x-client-version", headerParam6)
 		}
-
-		var headerParam6 string
-
-		headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-is-backgrounded", headerParam6)
 
 		var headerParam7 string
 
-		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-is-debug-build", headerParam7)
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
 
 		if params.XNonce != nil {
-			var headerParam8 string
+			var headerParam9 string
 
-			headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-nonce", headerParam8)
+			req.Header.Set("x-nonce", headerParam9)
 		}
-
-		var headerParam9 string
-
-		headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-observer-mode", headerParam9)
 
 		var headerParam10 string
 
-		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform", headerParam10)
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
 
 		if params.XPlatformBrand != nil {
-			var headerParam11 string
+			var headerParam12 string
 
-			headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-brand", headerParam11)
+			req.Header.Set("x-platform-brand", headerParam12)
 		}
 
 		if params.XPlatformDevice != nil {
-			var headerParam12 string
+			var headerParam13 string
 
-			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-device", headerParam12)
+			req.Header.Set("x-platform-device", headerParam13)
 		}
 
-		var headerParam13 string
+		var headerParam14 string
 
-		headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform-flavor", headerParam13)
+		req.Header.Set("x-platform-flavor", headerParam14)
 
 		if params.XPlatformFlavorVersion != nil {
-			var headerParam14 string
+			var headerParam15 string
 
-			headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-flavor-version", headerParam14)
+			req.Header.Set("x-platform-flavor-version", headerParam15)
 		}
 
 		if params.XPlatformVersion != nil {
-			var headerParam15 string
+			var headerParam16 string
 
-			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-version", headerParam15)
+			req.Header.Set("x-platform-version", headerParam16)
 		}
 
 		if params.XPreferredLocales != nil {
-			var headerParam16 string
+			var headerParam17 string
 
-			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-preferred-locales", headerParam16)
+			req.Header.Set("x-preferred-locales", headerParam17)
 		}
-
-		var headerParam17 string
-
-		headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-sdk", headerParam17)
 
 		var headerParam18 string
 
-		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-sdk-version", headerParam18)
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
 
 		if params.XStorefront != nil {
-			var headerParam19 string
+			var headerParam20 string
 
-			headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-storefront", headerParam19)
+			req.Header.Set("x-storefront", headerParam20)
 		}
 
 	}
@@ -61762,184 +62121,195 @@ func NewSdkEvaluateFeatureFlagsRequestWithBody(server string, params *SdkEvaluat
 			req.Header.Set("x-distinct-id-encoding", headerParam1)
 		}
 
-		var headerParam2 string
+		if params.XIdentityToken != nil {
+			var headerParam2 string
 
-		headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
-		if err != nil {
-			return nil, err
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
 		}
-
-		req.Header.Set("x-publishable-key", headerParam2)
 
 		var headerParam3 string
 
-		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-client-bundle-id", headerParam3)
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
 
 		if params.XClientLocale != nil {
-			var headerParam4 string
+			var headerParam5 string
 
-			headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-locale", headerParam4)
+			req.Header.Set("x-client-locale", headerParam5)
 		}
 
 		if params.XClientVersion != nil {
-			var headerParam5 string
+			var headerParam6 string
 
-			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-version", headerParam5)
+			req.Header.Set("x-client-version", headerParam6)
 		}
-
-		var headerParam6 string
-
-		headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-is-backgrounded", headerParam6)
 
 		var headerParam7 string
 
-		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-is-debug-build", headerParam7)
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
 
 		if params.XNonce != nil {
-			var headerParam8 string
+			var headerParam9 string
 
-			headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-nonce", headerParam8)
+			req.Header.Set("x-nonce", headerParam9)
 		}
-
-		var headerParam9 string
-
-		headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-observer-mode", headerParam9)
 
 		var headerParam10 string
 
-		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform", headerParam10)
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
 
 		if params.XPlatformBrand != nil {
-			var headerParam11 string
+			var headerParam12 string
 
-			headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-brand", headerParam11)
+			req.Header.Set("x-platform-brand", headerParam12)
 		}
 
 		if params.XPlatformDevice != nil {
-			var headerParam12 string
+			var headerParam13 string
 
-			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-device", headerParam12)
+			req.Header.Set("x-platform-device", headerParam13)
 		}
 
-		var headerParam13 string
+		var headerParam14 string
 
-		headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform-flavor", headerParam13)
+		req.Header.Set("x-platform-flavor", headerParam14)
 
 		if params.XPlatformFlavorVersion != nil {
-			var headerParam14 string
+			var headerParam15 string
 
-			headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-flavor-version", headerParam14)
+			req.Header.Set("x-platform-flavor-version", headerParam15)
 		}
 
 		if params.XPlatformVersion != nil {
-			var headerParam15 string
+			var headerParam16 string
 
-			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-version", headerParam15)
+			req.Header.Set("x-platform-version", headerParam16)
 		}
 
 		if params.XPreferredLocales != nil {
-			var headerParam16 string
+			var headerParam17 string
 
-			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-preferred-locales", headerParam16)
+			req.Header.Set("x-preferred-locales", headerParam17)
 		}
-
-		var headerParam17 string
-
-		headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-sdk", headerParam17)
 
 		var headerParam18 string
 
-		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-sdk-version", headerParam18)
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
 
 		if params.XStorefront != nil {
-			var headerParam19 string
+			var headerParam20 string
 
-			headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-storefront", headerParam19)
+			req.Header.Set("x-storefront", headerParam20)
 		}
 
 	}
@@ -62006,184 +62376,195 @@ func NewSdkStartFlowPreviewRequestWithBody(server string, params *SdkStartFlowPr
 			req.Header.Set("x-distinct-id-encoding", headerParam1)
 		}
 
-		var headerParam2 string
+		if params.XIdentityToken != nil {
+			var headerParam2 string
 
-		headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
-		if err != nil {
-			return nil, err
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
 		}
-
-		req.Header.Set("x-publishable-key", headerParam2)
 
 		var headerParam3 string
 
-		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-client-bundle-id", headerParam3)
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
 
 		if params.XClientLocale != nil {
-			var headerParam4 string
+			var headerParam5 string
 
-			headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-locale", headerParam4)
+			req.Header.Set("x-client-locale", headerParam5)
 		}
 
 		if params.XClientVersion != nil {
-			var headerParam5 string
+			var headerParam6 string
 
-			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-version", headerParam5)
+			req.Header.Set("x-client-version", headerParam6)
 		}
-
-		var headerParam6 string
-
-		headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-is-backgrounded", headerParam6)
 
 		var headerParam7 string
 
-		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-is-debug-build", headerParam7)
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
 
 		if params.XNonce != nil {
-			var headerParam8 string
+			var headerParam9 string
 
-			headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-nonce", headerParam8)
+			req.Header.Set("x-nonce", headerParam9)
 		}
-
-		var headerParam9 string
-
-		headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-observer-mode", headerParam9)
 
 		var headerParam10 string
 
-		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform", headerParam10)
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
 
 		if params.XPlatformBrand != nil {
-			var headerParam11 string
+			var headerParam12 string
 
-			headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-brand", headerParam11)
+			req.Header.Set("x-platform-brand", headerParam12)
 		}
 
 		if params.XPlatformDevice != nil {
-			var headerParam12 string
+			var headerParam13 string
 
-			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-device", headerParam12)
+			req.Header.Set("x-platform-device", headerParam13)
 		}
 
-		var headerParam13 string
+		var headerParam14 string
 
-		headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform-flavor", headerParam13)
+		req.Header.Set("x-platform-flavor", headerParam14)
 
 		if params.XPlatformFlavorVersion != nil {
-			var headerParam14 string
+			var headerParam15 string
 
-			headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-flavor-version", headerParam14)
+			req.Header.Set("x-platform-flavor-version", headerParam15)
 		}
 
 		if params.XPlatformVersion != nil {
-			var headerParam15 string
+			var headerParam16 string
 
-			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-version", headerParam15)
+			req.Header.Set("x-platform-version", headerParam16)
 		}
 
 		if params.XPreferredLocales != nil {
-			var headerParam16 string
+			var headerParam17 string
 
-			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-preferred-locales", headerParam16)
+			req.Header.Set("x-preferred-locales", headerParam17)
 		}
-
-		var headerParam17 string
-
-		headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-sdk", headerParam17)
 
 		var headerParam18 string
 
-		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-sdk-version", headerParam18)
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
 
 		if params.XStorefront != nil {
-			var headerParam19 string
+			var headerParam20 string
 
-			headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-storefront", headerParam19)
+			req.Header.Set("x-storefront", headerParam20)
 		}
 
 	}
@@ -62250,184 +62631,195 @@ func NewSdkPollFlowPreviewRequestWithBody(server string, params *SdkPollFlowPrev
 			req.Header.Set("x-distinct-id-encoding", headerParam1)
 		}
 
-		var headerParam2 string
+		if params.XIdentityToken != nil {
+			var headerParam2 string
 
-		headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
-		if err != nil {
-			return nil, err
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
 		}
-
-		req.Header.Set("x-publishable-key", headerParam2)
 
 		var headerParam3 string
 
-		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-client-bundle-id", headerParam3)
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
 
 		if params.XClientLocale != nil {
-			var headerParam4 string
+			var headerParam5 string
 
-			headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-locale", headerParam4)
+			req.Header.Set("x-client-locale", headerParam5)
 		}
 
 		if params.XClientVersion != nil {
-			var headerParam5 string
+			var headerParam6 string
 
-			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-version", headerParam5)
+			req.Header.Set("x-client-version", headerParam6)
 		}
-
-		var headerParam6 string
-
-		headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-is-backgrounded", headerParam6)
 
 		var headerParam7 string
 
-		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-is-debug-build", headerParam7)
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
 
 		if params.XNonce != nil {
-			var headerParam8 string
+			var headerParam9 string
 
-			headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-nonce", headerParam8)
+			req.Header.Set("x-nonce", headerParam9)
 		}
-
-		var headerParam9 string
-
-		headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-observer-mode", headerParam9)
 
 		var headerParam10 string
 
-		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform", headerParam10)
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
 
 		if params.XPlatformBrand != nil {
-			var headerParam11 string
+			var headerParam12 string
 
-			headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-brand", headerParam11)
+			req.Header.Set("x-platform-brand", headerParam12)
 		}
 
 		if params.XPlatformDevice != nil {
-			var headerParam12 string
+			var headerParam13 string
 
-			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-device", headerParam12)
+			req.Header.Set("x-platform-device", headerParam13)
 		}
 
-		var headerParam13 string
+		var headerParam14 string
 
-		headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform-flavor", headerParam13)
+		req.Header.Set("x-platform-flavor", headerParam14)
 
 		if params.XPlatformFlavorVersion != nil {
-			var headerParam14 string
+			var headerParam15 string
 
-			headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-flavor-version", headerParam14)
+			req.Header.Set("x-platform-flavor-version", headerParam15)
 		}
 
 		if params.XPlatformVersion != nil {
-			var headerParam15 string
+			var headerParam16 string
 
-			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-version", headerParam15)
+			req.Header.Set("x-platform-version", headerParam16)
 		}
 
 		if params.XPreferredLocales != nil {
-			var headerParam16 string
+			var headerParam17 string
 
-			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-preferred-locales", headerParam16)
+			req.Header.Set("x-preferred-locales", headerParam17)
 		}
-
-		var headerParam17 string
-
-		headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-sdk", headerParam17)
 
 		var headerParam18 string
 
-		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-sdk-version", headerParam18)
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
 
 		if params.XStorefront != nil {
-			var headerParam19 string
+			var headerParam20 string
 
-			headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-storefront", headerParam19)
+			req.Header.Set("x-storefront", headerParam20)
 		}
 
 	}
@@ -62494,184 +62886,195 @@ func NewSdkIdentifyPersonRequestWithBody(server string, params *SdkIdentifyPerso
 			req.Header.Set("x-distinct-id-encoding", headerParam1)
 		}
 
-		var headerParam2 string
+		if params.XIdentityToken != nil {
+			var headerParam2 string
 
-		headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
-		if err != nil {
-			return nil, err
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
 		}
-
-		req.Header.Set("x-publishable-key", headerParam2)
 
 		var headerParam3 string
 
-		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-client-bundle-id", headerParam3)
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
 
 		if params.XClientLocale != nil {
-			var headerParam4 string
+			var headerParam5 string
 
-			headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-locale", headerParam4)
+			req.Header.Set("x-client-locale", headerParam5)
 		}
 
 		if params.XClientVersion != nil {
-			var headerParam5 string
+			var headerParam6 string
 
-			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-version", headerParam5)
+			req.Header.Set("x-client-version", headerParam6)
 		}
-
-		var headerParam6 string
-
-		headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-is-backgrounded", headerParam6)
 
 		var headerParam7 string
 
-		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-is-debug-build", headerParam7)
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
 
 		if params.XNonce != nil {
-			var headerParam8 string
+			var headerParam9 string
 
-			headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-nonce", headerParam8)
+			req.Header.Set("x-nonce", headerParam9)
 		}
-
-		var headerParam9 string
-
-		headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-observer-mode", headerParam9)
 
 		var headerParam10 string
 
-		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform", headerParam10)
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
 
 		if params.XPlatformBrand != nil {
-			var headerParam11 string
+			var headerParam12 string
 
-			headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-brand", headerParam11)
+			req.Header.Set("x-platform-brand", headerParam12)
 		}
 
 		if params.XPlatformDevice != nil {
-			var headerParam12 string
+			var headerParam13 string
 
-			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-device", headerParam12)
+			req.Header.Set("x-platform-device", headerParam13)
 		}
 
-		var headerParam13 string
+		var headerParam14 string
 
-		headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform-flavor", headerParam13)
+		req.Header.Set("x-platform-flavor", headerParam14)
 
 		if params.XPlatformFlavorVersion != nil {
-			var headerParam14 string
+			var headerParam15 string
 
-			headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-flavor-version", headerParam14)
+			req.Header.Set("x-platform-flavor-version", headerParam15)
 		}
 
 		if params.XPlatformVersion != nil {
-			var headerParam15 string
+			var headerParam16 string
 
-			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-version", headerParam15)
+			req.Header.Set("x-platform-version", headerParam16)
 		}
 
 		if params.XPreferredLocales != nil {
-			var headerParam16 string
+			var headerParam17 string
 
-			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-preferred-locales", headerParam16)
+			req.Header.Set("x-preferred-locales", headerParam17)
 		}
-
-		var headerParam17 string
-
-		headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-sdk", headerParam17)
 
 		var headerParam18 string
 
-		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-sdk-version", headerParam18)
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
 
 		if params.XStorefront != nil {
-			var headerParam19 string
+			var headerParam20 string
 
-			headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-storefront", headerParam19)
+			req.Header.Set("x-storefront", headerParam20)
 		}
 
 	}
@@ -62738,195 +63141,206 @@ func NewSdkLinksClaimRequestWithBody(server string, params *SdkLinksClaimParams,
 			req.Header.Set("x-distinct-id-encoding", headerParam1)
 		}
 
-		var headerParam2 string
+		if params.XIdentityToken != nil {
+			var headerParam2 string
 
-		headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
-		if err != nil {
-			return nil, err
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
 		}
-
-		req.Header.Set("x-publishable-key", headerParam2)
 
 		var headerParam3 string
 
-		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-client-bundle-id", headerParam3)
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
 
 		if params.XClientLocale != nil {
-			var headerParam4 string
+			var headerParam5 string
 
-			headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-locale", headerParam4)
+			req.Header.Set("x-client-locale", headerParam5)
 		}
 
 		if params.XClientVersion != nil {
-			var headerParam5 string
+			var headerParam6 string
 
-			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-version", headerParam5)
+			req.Header.Set("x-client-version", headerParam6)
 		}
-
-		var headerParam6 string
-
-		headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-is-backgrounded", headerParam6)
 
 		var headerParam7 string
 
-		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-is-debug-build", headerParam7)
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
 
 		if params.XNonce != nil {
-			var headerParam8 string
+			var headerParam9 string
 
-			headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-nonce", headerParam8)
+			req.Header.Set("x-nonce", headerParam9)
 		}
-
-		var headerParam9 string
-
-		headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-observer-mode", headerParam9)
 
 		var headerParam10 string
 
-		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform", headerParam10)
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
 
 		if params.XPlatformBrand != nil {
-			var headerParam11 string
+			var headerParam12 string
 
-			headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-brand", headerParam11)
+			req.Header.Set("x-platform-brand", headerParam12)
 		}
 
 		if params.XPlatformDevice != nil {
-			var headerParam12 string
+			var headerParam13 string
 
-			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-device", headerParam12)
+			req.Header.Set("x-platform-device", headerParam13)
 		}
 
-		var headerParam13 string
+		var headerParam14 string
 
-		headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform-flavor", headerParam13)
+		req.Header.Set("x-platform-flavor", headerParam14)
 
 		if params.XPlatformFlavorVersion != nil {
-			var headerParam14 string
+			var headerParam15 string
 
-			headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-flavor-version", headerParam14)
+			req.Header.Set("x-platform-flavor-version", headerParam15)
 		}
 
 		if params.XPlatformVersion != nil {
-			var headerParam15 string
+			var headerParam16 string
 
-			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-version", headerParam15)
+			req.Header.Set("x-platform-version", headerParam16)
 		}
 
 		if params.XPreferredLocales != nil {
-			var headerParam16 string
+			var headerParam17 string
 
-			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-preferred-locales", headerParam16)
+			req.Header.Set("x-preferred-locales", headerParam17)
 		}
-
-		var headerParam17 string
-
-		headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-sdk", headerParam17)
 
 		var headerParam18 string
 
-		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-sdk-version", headerParam18)
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
 
 		if params.XStorefront != nil {
-			var headerParam19 string
+			var headerParam20 string
 
-			headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-storefront", headerParam19)
+			req.Header.Set("x-storefront", headerParam20)
 		}
 
 		if params.XAdAttributionConsent != nil {
-			var headerParam20 string
+			var headerParam21 string
 
-			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-ad-attribution-consent", runtime.ParamLocationHeader, *params.XAdAttributionConsent)
+			headerParam21, err = runtime.StyleParamWithLocation("simple", false, "x-ad-attribution-consent", runtime.ParamLocationHeader, *params.XAdAttributionConsent)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-ad-attribution-consent", headerParam20)
+			req.Header.Set("x-ad-attribution-consent", headerParam21)
 		}
 
 	}
@@ -62993,195 +63407,206 @@ func NewSdkLinksResolveRequestWithBody(server string, params *SdkLinksResolvePar
 			req.Header.Set("x-distinct-id-encoding", headerParam1)
 		}
 
-		var headerParam2 string
+		if params.XIdentityToken != nil {
+			var headerParam2 string
 
-		headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
-		if err != nil {
-			return nil, err
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
 		}
-
-		req.Header.Set("x-publishable-key", headerParam2)
 
 		var headerParam3 string
 
-		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-client-bundle-id", headerParam3)
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
 
 		if params.XClientLocale != nil {
-			var headerParam4 string
+			var headerParam5 string
 
-			headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-locale", headerParam4)
+			req.Header.Set("x-client-locale", headerParam5)
 		}
 
 		if params.XClientVersion != nil {
-			var headerParam5 string
+			var headerParam6 string
 
-			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-version", headerParam5)
+			req.Header.Set("x-client-version", headerParam6)
 		}
-
-		var headerParam6 string
-
-		headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-is-backgrounded", headerParam6)
 
 		var headerParam7 string
 
-		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-is-debug-build", headerParam7)
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
 
 		if params.XNonce != nil {
-			var headerParam8 string
+			var headerParam9 string
 
-			headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-nonce", headerParam8)
+			req.Header.Set("x-nonce", headerParam9)
 		}
-
-		var headerParam9 string
-
-		headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-observer-mode", headerParam9)
 
 		var headerParam10 string
 
-		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform", headerParam10)
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
 
 		if params.XPlatformBrand != nil {
-			var headerParam11 string
+			var headerParam12 string
 
-			headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-brand", headerParam11)
+			req.Header.Set("x-platform-brand", headerParam12)
 		}
 
 		if params.XPlatformDevice != nil {
-			var headerParam12 string
+			var headerParam13 string
 
-			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-device", headerParam12)
+			req.Header.Set("x-platform-device", headerParam13)
 		}
 
-		var headerParam13 string
+		var headerParam14 string
 
-		headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform-flavor", headerParam13)
+		req.Header.Set("x-platform-flavor", headerParam14)
 
 		if params.XPlatformFlavorVersion != nil {
-			var headerParam14 string
+			var headerParam15 string
 
-			headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-flavor-version", headerParam14)
+			req.Header.Set("x-platform-flavor-version", headerParam15)
 		}
 
 		if params.XPlatformVersion != nil {
-			var headerParam15 string
+			var headerParam16 string
 
-			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-version", headerParam15)
+			req.Header.Set("x-platform-version", headerParam16)
 		}
 
 		if params.XPreferredLocales != nil {
-			var headerParam16 string
+			var headerParam17 string
 
-			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-preferred-locales", headerParam16)
+			req.Header.Set("x-preferred-locales", headerParam17)
 		}
-
-		var headerParam17 string
-
-		headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-sdk", headerParam17)
 
 		var headerParam18 string
 
-		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-sdk-version", headerParam18)
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
 
 		if params.XStorefront != nil {
-			var headerParam19 string
+			var headerParam20 string
 
-			headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-storefront", headerParam19)
+			req.Header.Set("x-storefront", headerParam20)
 		}
 
 		if params.XAdAttributionConsent != nil {
-			var headerParam20 string
+			var headerParam21 string
 
-			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-ad-attribution-consent", runtime.ParamLocationHeader, *params.XAdAttributionConsent)
+			headerParam21, err = runtime.StyleParamWithLocation("simple", false, "x-ad-attribution-consent", runtime.ParamLocationHeader, *params.XAdAttributionConsent)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-ad-attribution-consent", headerParam20)
+			req.Header.Set("x-ad-attribution-consent", headerParam21)
 		}
 
 	}
@@ -63235,184 +63660,195 @@ func NewSdkGetMeasurementConfigRequest(server string, params *SdkGetMeasurementC
 			req.Header.Set("x-distinct-id-encoding", headerParam1)
 		}
 
-		var headerParam2 string
+		if params.XIdentityToken != nil {
+			var headerParam2 string
 
-		headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
-		if err != nil {
-			return nil, err
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
 		}
-
-		req.Header.Set("x-publishable-key", headerParam2)
 
 		var headerParam3 string
 
-		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-client-bundle-id", headerParam3)
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
 
 		if params.XClientLocale != nil {
-			var headerParam4 string
+			var headerParam5 string
 
-			headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-locale", headerParam4)
+			req.Header.Set("x-client-locale", headerParam5)
 		}
 
 		if params.XClientVersion != nil {
-			var headerParam5 string
+			var headerParam6 string
 
-			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-version", headerParam5)
+			req.Header.Set("x-client-version", headerParam6)
 		}
-
-		var headerParam6 string
-
-		headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-is-backgrounded", headerParam6)
 
 		var headerParam7 string
 
-		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-is-debug-build", headerParam7)
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
 
 		if params.XNonce != nil {
-			var headerParam8 string
+			var headerParam9 string
 
-			headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-nonce", headerParam8)
+			req.Header.Set("x-nonce", headerParam9)
 		}
-
-		var headerParam9 string
-
-		headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-observer-mode", headerParam9)
 
 		var headerParam10 string
 
-		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform", headerParam10)
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
 
 		if params.XPlatformBrand != nil {
-			var headerParam11 string
+			var headerParam12 string
 
-			headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-brand", headerParam11)
+			req.Header.Set("x-platform-brand", headerParam12)
 		}
 
 		if params.XPlatformDevice != nil {
-			var headerParam12 string
+			var headerParam13 string
 
-			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-device", headerParam12)
+			req.Header.Set("x-platform-device", headerParam13)
 		}
 
-		var headerParam13 string
+		var headerParam14 string
 
-		headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform-flavor", headerParam13)
+		req.Header.Set("x-platform-flavor", headerParam14)
 
 		if params.XPlatformFlavorVersion != nil {
-			var headerParam14 string
+			var headerParam15 string
 
-			headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-flavor-version", headerParam14)
+			req.Header.Set("x-platform-flavor-version", headerParam15)
 		}
 
 		if params.XPlatformVersion != nil {
-			var headerParam15 string
+			var headerParam16 string
 
-			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-version", headerParam15)
+			req.Header.Set("x-platform-version", headerParam16)
 		}
 
 		if params.XPreferredLocales != nil {
-			var headerParam16 string
+			var headerParam17 string
 
-			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-preferred-locales", headerParam16)
+			req.Header.Set("x-preferred-locales", headerParam17)
 		}
-
-		var headerParam17 string
-
-		headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-sdk", headerParam17)
 
 		var headerParam18 string
 
-		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-sdk-version", headerParam18)
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
 
 		if params.XStorefront != nil {
-			var headerParam19 string
+			var headerParam20 string
 
-			headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-storefront", headerParam19)
+			req.Header.Set("x-storefront", headerParam20)
 		}
 
 	}
@@ -63466,184 +63902,195 @@ func NewSdkGetPersonRequest(server string, params *SdkGetPersonParams) (*http.Re
 			req.Header.Set("x-distinct-id-encoding", headerParam1)
 		}
 
-		var headerParam2 string
+		if params.XIdentityToken != nil {
+			var headerParam2 string
 
-		headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
-		if err != nil {
-			return nil, err
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
 		}
-
-		req.Header.Set("x-publishable-key", headerParam2)
 
 		var headerParam3 string
 
-		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-client-bundle-id", headerParam3)
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
 
 		if params.XClientLocale != nil {
-			var headerParam4 string
+			var headerParam5 string
 
-			headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-locale", headerParam4)
+			req.Header.Set("x-client-locale", headerParam5)
 		}
 
 		if params.XClientVersion != nil {
-			var headerParam5 string
+			var headerParam6 string
 
-			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-version", headerParam5)
+			req.Header.Set("x-client-version", headerParam6)
 		}
-
-		var headerParam6 string
-
-		headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-is-backgrounded", headerParam6)
 
 		var headerParam7 string
 
-		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-is-debug-build", headerParam7)
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
 
 		if params.XNonce != nil {
-			var headerParam8 string
+			var headerParam9 string
 
-			headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-nonce", headerParam8)
+			req.Header.Set("x-nonce", headerParam9)
 		}
-
-		var headerParam9 string
-
-		headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-observer-mode", headerParam9)
 
 		var headerParam10 string
 
-		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform", headerParam10)
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
 
 		if params.XPlatformBrand != nil {
-			var headerParam11 string
+			var headerParam12 string
 
-			headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-brand", headerParam11)
+			req.Header.Set("x-platform-brand", headerParam12)
 		}
 
 		if params.XPlatformDevice != nil {
-			var headerParam12 string
+			var headerParam13 string
 
-			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-device", headerParam12)
+			req.Header.Set("x-platform-device", headerParam13)
 		}
 
-		var headerParam13 string
+		var headerParam14 string
 
-		headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform-flavor", headerParam13)
+		req.Header.Set("x-platform-flavor", headerParam14)
 
 		if params.XPlatformFlavorVersion != nil {
-			var headerParam14 string
+			var headerParam15 string
 
-			headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-flavor-version", headerParam14)
+			req.Header.Set("x-platform-flavor-version", headerParam15)
 		}
 
 		if params.XPlatformVersion != nil {
-			var headerParam15 string
+			var headerParam16 string
 
-			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-version", headerParam15)
+			req.Header.Set("x-platform-version", headerParam16)
 		}
 
 		if params.XPreferredLocales != nil {
-			var headerParam16 string
+			var headerParam17 string
 
-			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-preferred-locales", headerParam16)
+			req.Header.Set("x-preferred-locales", headerParam17)
 		}
-
-		var headerParam17 string
-
-		headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-sdk", headerParam17)
 
 		var headerParam18 string
 
-		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-sdk-version", headerParam18)
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
 
 		if params.XStorefront != nil {
-			var headerParam19 string
+			var headerParam20 string
 
-			headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-storefront", headerParam19)
+			req.Header.Set("x-storefront", headerParam20)
 		}
 
 	}
@@ -63710,184 +64157,195 @@ func NewSdkSyncPersonAttributesRequestWithBody(server string, params *SdkSyncPer
 			req.Header.Set("x-distinct-id-encoding", headerParam1)
 		}
 
-		var headerParam2 string
+		if params.XIdentityToken != nil {
+			var headerParam2 string
 
-		headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
-		if err != nil {
-			return nil, err
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
 		}
-
-		req.Header.Set("x-publishable-key", headerParam2)
 
 		var headerParam3 string
 
-		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-client-bundle-id", headerParam3)
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
 
 		if params.XClientLocale != nil {
-			var headerParam4 string
+			var headerParam5 string
 
-			headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-locale", headerParam4)
+			req.Header.Set("x-client-locale", headerParam5)
 		}
 
 		if params.XClientVersion != nil {
-			var headerParam5 string
+			var headerParam6 string
 
-			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-version", headerParam5)
+			req.Header.Set("x-client-version", headerParam6)
 		}
-
-		var headerParam6 string
-
-		headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-is-backgrounded", headerParam6)
 
 		var headerParam7 string
 
-		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-is-debug-build", headerParam7)
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
 
 		if params.XNonce != nil {
-			var headerParam8 string
+			var headerParam9 string
 
-			headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-nonce", headerParam8)
+			req.Header.Set("x-nonce", headerParam9)
 		}
-
-		var headerParam9 string
-
-		headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-observer-mode", headerParam9)
 
 		var headerParam10 string
 
-		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform", headerParam10)
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
 
 		if params.XPlatformBrand != nil {
-			var headerParam11 string
+			var headerParam12 string
 
-			headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-brand", headerParam11)
+			req.Header.Set("x-platform-brand", headerParam12)
 		}
 
 		if params.XPlatformDevice != nil {
-			var headerParam12 string
+			var headerParam13 string
 
-			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-device", headerParam12)
+			req.Header.Set("x-platform-device", headerParam13)
 		}
 
-		var headerParam13 string
+		var headerParam14 string
 
-		headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform-flavor", headerParam13)
+		req.Header.Set("x-platform-flavor", headerParam14)
 
 		if params.XPlatformFlavorVersion != nil {
-			var headerParam14 string
+			var headerParam15 string
 
-			headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-flavor-version", headerParam14)
+			req.Header.Set("x-platform-flavor-version", headerParam15)
 		}
 
 		if params.XPlatformVersion != nil {
-			var headerParam15 string
+			var headerParam16 string
 
-			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-version", headerParam15)
+			req.Header.Set("x-platform-version", headerParam16)
 		}
 
 		if params.XPreferredLocales != nil {
-			var headerParam16 string
+			var headerParam17 string
 
-			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-preferred-locales", headerParam16)
+			req.Header.Set("x-preferred-locales", headerParam17)
 		}
-
-		var headerParam17 string
-
-		headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-sdk", headerParam17)
 
 		var headerParam18 string
 
-		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-sdk-version", headerParam18)
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
 
 		if params.XStorefront != nil {
-			var headerParam19 string
+			var headerParam20 string
 
-			headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-storefront", headerParam19)
+			req.Header.Set("x-storefront", headerParam20)
 		}
 
 	}
@@ -63954,184 +64412,195 @@ func NewSdkSignPromotionalOfferRequestWithBody(server string, params *SdkSignPro
 			req.Header.Set("x-distinct-id-encoding", headerParam1)
 		}
 
-		var headerParam2 string
+		if params.XIdentityToken != nil {
+			var headerParam2 string
 
-		headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
-		if err != nil {
-			return nil, err
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
 		}
-
-		req.Header.Set("x-publishable-key", headerParam2)
 
 		var headerParam3 string
 
-		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-client-bundle-id", headerParam3)
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
 
 		if params.XClientLocale != nil {
-			var headerParam4 string
+			var headerParam5 string
 
-			headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-locale", headerParam4)
+			req.Header.Set("x-client-locale", headerParam5)
 		}
 
 		if params.XClientVersion != nil {
-			var headerParam5 string
+			var headerParam6 string
 
-			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-version", headerParam5)
+			req.Header.Set("x-client-version", headerParam6)
 		}
-
-		var headerParam6 string
-
-		headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-is-backgrounded", headerParam6)
 
 		var headerParam7 string
 
-		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-is-debug-build", headerParam7)
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
 
 		if params.XNonce != nil {
-			var headerParam8 string
+			var headerParam9 string
 
-			headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-nonce", headerParam8)
+			req.Header.Set("x-nonce", headerParam9)
 		}
-
-		var headerParam9 string
-
-		headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-observer-mode", headerParam9)
 
 		var headerParam10 string
 
-		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform", headerParam10)
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
 
 		if params.XPlatformBrand != nil {
-			var headerParam11 string
+			var headerParam12 string
 
-			headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-brand", headerParam11)
+			req.Header.Set("x-platform-brand", headerParam12)
 		}
 
 		if params.XPlatformDevice != nil {
-			var headerParam12 string
+			var headerParam13 string
 
-			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-device", headerParam12)
+			req.Header.Set("x-platform-device", headerParam13)
 		}
 
-		var headerParam13 string
+		var headerParam14 string
 
-		headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform-flavor", headerParam13)
+		req.Header.Set("x-platform-flavor", headerParam14)
 
 		if params.XPlatformFlavorVersion != nil {
-			var headerParam14 string
+			var headerParam15 string
 
-			headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-flavor-version", headerParam14)
+			req.Header.Set("x-platform-flavor-version", headerParam15)
 		}
 
 		if params.XPlatformVersion != nil {
-			var headerParam15 string
+			var headerParam16 string
 
-			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-version", headerParam15)
+			req.Header.Set("x-platform-version", headerParam16)
 		}
 
 		if params.XPreferredLocales != nil {
-			var headerParam16 string
+			var headerParam17 string
 
-			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-preferred-locales", headerParam16)
+			req.Header.Set("x-preferred-locales", headerParam17)
 		}
-
-		var headerParam17 string
-
-		headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-sdk", headerParam17)
 
 		var headerParam18 string
 
-		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-sdk-version", headerParam18)
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
 
 		if params.XStorefront != nil {
-			var headerParam19 string
+			var headerParam20 string
 
-			headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-storefront", headerParam19)
+			req.Header.Set("x-storefront", headerParam20)
 		}
 
 	}
@@ -64198,184 +64667,195 @@ func NewSdkRefreshDeviceRequestWithBody(server string, params *SdkRefreshDeviceP
 			req.Header.Set("x-distinct-id-encoding", headerParam1)
 		}
 
-		var headerParam2 string
+		if params.XIdentityToken != nil {
+			var headerParam2 string
 
-		headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
-		if err != nil {
-			return nil, err
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
 		}
-
-		req.Header.Set("x-publishable-key", headerParam2)
 
 		var headerParam3 string
 
-		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-client-bundle-id", headerParam3)
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
 
 		if params.XClientLocale != nil {
-			var headerParam4 string
+			var headerParam5 string
 
-			headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-locale", headerParam4)
+			req.Header.Set("x-client-locale", headerParam5)
 		}
 
 		if params.XClientVersion != nil {
-			var headerParam5 string
+			var headerParam6 string
 
-			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-version", headerParam5)
+			req.Header.Set("x-client-version", headerParam6)
 		}
-
-		var headerParam6 string
-
-		headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-is-backgrounded", headerParam6)
 
 		var headerParam7 string
 
-		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-is-debug-build", headerParam7)
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
 
 		if params.XNonce != nil {
-			var headerParam8 string
+			var headerParam9 string
 
-			headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-nonce", headerParam8)
+			req.Header.Set("x-nonce", headerParam9)
 		}
-
-		var headerParam9 string
-
-		headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-observer-mode", headerParam9)
 
 		var headerParam10 string
 
-		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform", headerParam10)
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
 
 		if params.XPlatformBrand != nil {
-			var headerParam11 string
+			var headerParam12 string
 
-			headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-brand", headerParam11)
+			req.Header.Set("x-platform-brand", headerParam12)
 		}
 
 		if params.XPlatformDevice != nil {
-			var headerParam12 string
+			var headerParam13 string
 
-			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-device", headerParam12)
+			req.Header.Set("x-platform-device", headerParam13)
 		}
 
-		var headerParam13 string
+		var headerParam14 string
 
-		headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform-flavor", headerParam13)
+		req.Header.Set("x-platform-flavor", headerParam14)
 
 		if params.XPlatformFlavorVersion != nil {
-			var headerParam14 string
+			var headerParam15 string
 
-			headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-flavor-version", headerParam14)
+			req.Header.Set("x-platform-flavor-version", headerParam15)
 		}
 
 		if params.XPlatformVersion != nil {
-			var headerParam15 string
+			var headerParam16 string
 
-			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-version", headerParam15)
+			req.Header.Set("x-platform-version", headerParam16)
 		}
 
 		if params.XPreferredLocales != nil {
-			var headerParam16 string
+			var headerParam17 string
 
-			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-preferred-locales", headerParam16)
+			req.Header.Set("x-preferred-locales", headerParam17)
 		}
-
-		var headerParam17 string
-
-		headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-sdk", headerParam17)
 
 		var headerParam18 string
 
-		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-sdk-version", headerParam18)
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
 
 		if params.XStorefront != nil {
-			var headerParam19 string
+			var headerParam20 string
 
-			headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-storefront", headerParam19)
+			req.Header.Set("x-storefront", headerParam20)
 		}
 
 	}
@@ -64442,184 +64922,195 @@ func NewSdkRegisterDeviceRequestWithBody(server string, params *SdkRegisterDevic
 			req.Header.Set("x-distinct-id-encoding", headerParam1)
 		}
 
-		var headerParam2 string
+		if params.XIdentityToken != nil {
+			var headerParam2 string
 
-		headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
-		if err != nil {
-			return nil, err
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
 		}
-
-		req.Header.Set("x-publishable-key", headerParam2)
 
 		var headerParam3 string
 
-		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-client-bundle-id", headerParam3)
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
 
 		if params.XClientLocale != nil {
-			var headerParam4 string
+			var headerParam5 string
 
-			headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-locale", headerParam4)
+			req.Header.Set("x-client-locale", headerParam5)
 		}
 
 		if params.XClientVersion != nil {
-			var headerParam5 string
+			var headerParam6 string
 
-			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-version", headerParam5)
+			req.Header.Set("x-client-version", headerParam6)
 		}
-
-		var headerParam6 string
-
-		headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-is-backgrounded", headerParam6)
 
 		var headerParam7 string
 
-		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-is-debug-build", headerParam7)
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
 
 		if params.XNonce != nil {
-			var headerParam8 string
+			var headerParam9 string
 
-			headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-nonce", headerParam8)
+			req.Header.Set("x-nonce", headerParam9)
 		}
-
-		var headerParam9 string
-
-		headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-observer-mode", headerParam9)
 
 		var headerParam10 string
 
-		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform", headerParam10)
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
 
 		if params.XPlatformBrand != nil {
-			var headerParam11 string
+			var headerParam12 string
 
-			headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-brand", headerParam11)
+			req.Header.Set("x-platform-brand", headerParam12)
 		}
 
 		if params.XPlatformDevice != nil {
-			var headerParam12 string
+			var headerParam13 string
 
-			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-device", headerParam12)
+			req.Header.Set("x-platform-device", headerParam13)
 		}
 
-		var headerParam13 string
+		var headerParam14 string
 
-		headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform-flavor", headerParam13)
+		req.Header.Set("x-platform-flavor", headerParam14)
 
 		if params.XPlatformFlavorVersion != nil {
-			var headerParam14 string
+			var headerParam15 string
 
-			headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-flavor-version", headerParam14)
+			req.Header.Set("x-platform-flavor-version", headerParam15)
 		}
 
 		if params.XPlatformVersion != nil {
-			var headerParam15 string
+			var headerParam16 string
 
-			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-version", headerParam15)
+			req.Header.Set("x-platform-version", headerParam16)
 		}
 
 		if params.XPreferredLocales != nil {
-			var headerParam16 string
+			var headerParam17 string
 
-			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-preferred-locales", headerParam16)
+			req.Header.Set("x-preferred-locales", headerParam17)
 		}
-
-		var headerParam17 string
-
-		headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-sdk", headerParam17)
 
 		var headerParam18 string
 
-		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-sdk-version", headerParam18)
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
 
 		if params.XStorefront != nil {
-			var headerParam19 string
+			var headerParam20 string
 
-			headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-storefront", headerParam19)
+			req.Header.Set("x-storefront", headerParam20)
 		}
 
 	}
@@ -64686,184 +65177,195 @@ func NewSdkUnregisterDeviceRequestWithBody(server string, params *SdkUnregisterD
 			req.Header.Set("x-distinct-id-encoding", headerParam1)
 		}
 
-		var headerParam2 string
+		if params.XIdentityToken != nil {
+			var headerParam2 string
 
-		headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
-		if err != nil {
-			return nil, err
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
 		}
-
-		req.Header.Set("x-publishable-key", headerParam2)
 
 		var headerParam3 string
 
-		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-client-bundle-id", headerParam3)
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
 
 		if params.XClientLocale != nil {
-			var headerParam4 string
+			var headerParam5 string
 
-			headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-locale", headerParam4)
+			req.Header.Set("x-client-locale", headerParam5)
 		}
 
 		if params.XClientVersion != nil {
-			var headerParam5 string
+			var headerParam6 string
 
-			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-version", headerParam5)
+			req.Header.Set("x-client-version", headerParam6)
 		}
-
-		var headerParam6 string
-
-		headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-is-backgrounded", headerParam6)
 
 		var headerParam7 string
 
-		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-is-debug-build", headerParam7)
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
 
 		if params.XNonce != nil {
-			var headerParam8 string
+			var headerParam9 string
 
-			headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-nonce", headerParam8)
+			req.Header.Set("x-nonce", headerParam9)
 		}
-
-		var headerParam9 string
-
-		headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-observer-mode", headerParam9)
 
 		var headerParam10 string
 
-		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform", headerParam10)
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
 
 		if params.XPlatformBrand != nil {
-			var headerParam11 string
+			var headerParam12 string
 
-			headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-brand", headerParam11)
+			req.Header.Set("x-platform-brand", headerParam12)
 		}
 
 		if params.XPlatformDevice != nil {
-			var headerParam12 string
+			var headerParam13 string
 
-			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-device", headerParam12)
+			req.Header.Set("x-platform-device", headerParam13)
 		}
 
-		var headerParam13 string
+		var headerParam14 string
 
-		headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform-flavor", headerParam13)
+		req.Header.Set("x-platform-flavor", headerParam14)
 
 		if params.XPlatformFlavorVersion != nil {
-			var headerParam14 string
+			var headerParam15 string
 
-			headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-flavor-version", headerParam14)
+			req.Header.Set("x-platform-flavor-version", headerParam15)
 		}
 
 		if params.XPlatformVersion != nil {
-			var headerParam15 string
+			var headerParam16 string
 
-			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-version", headerParam15)
+			req.Header.Set("x-platform-version", headerParam16)
 		}
 
 		if params.XPreferredLocales != nil {
-			var headerParam16 string
+			var headerParam17 string
 
-			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-preferred-locales", headerParam16)
+			req.Header.Set("x-preferred-locales", headerParam17)
 		}
-
-		var headerParam17 string
-
-		headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-sdk", headerParam17)
 
 		var headerParam18 string
 
-		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-sdk-version", headerParam18)
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
 
 		if params.XStorefront != nil {
-			var headerParam19 string
+			var headerParam20 string
 
-			headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-storefront", headerParam19)
+			req.Header.Set("x-storefront", headerParam20)
 		}
 
 	}
@@ -64930,228 +65432,239 @@ func NewSdkResolvePaywallRequestWithBody(server string, params *SdkResolvePaywal
 			req.Header.Set("x-distinct-id-encoding", headerParam1)
 		}
 
-		var headerParam2 string
+		if params.XIdentityToken != nil {
+			var headerParam2 string
 
-		headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
-		if err != nil {
-			return nil, err
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
 		}
-
-		req.Header.Set("x-publishable-key", headerParam2)
 
 		var headerParam3 string
 
-		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-client-bundle-id", headerParam3)
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
 
 		if params.XClientLocale != nil {
-			var headerParam4 string
+			var headerParam5 string
 
-			headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-locale", headerParam4)
+			req.Header.Set("x-client-locale", headerParam5)
 		}
 
 		if params.XClientVersion != nil {
-			var headerParam5 string
+			var headerParam6 string
 
-			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-version", headerParam5)
+			req.Header.Set("x-client-version", headerParam6)
 		}
-
-		var headerParam6 string
-
-		headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-is-backgrounded", headerParam6)
 
 		var headerParam7 string
 
-		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-is-debug-build", headerParam7)
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
 
 		if params.XNonce != nil {
-			var headerParam8 string
+			var headerParam9 string
 
-			headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-nonce", headerParam8)
+			req.Header.Set("x-nonce", headerParam9)
 		}
-
-		var headerParam9 string
-
-		headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-observer-mode", headerParam9)
 
 		var headerParam10 string
 
-		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform", headerParam10)
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
 
 		if params.XPlatformBrand != nil {
-			var headerParam11 string
+			var headerParam12 string
 
-			headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-brand", headerParam11)
+			req.Header.Set("x-platform-brand", headerParam12)
 		}
 
 		if params.XPlatformDevice != nil {
-			var headerParam12 string
+			var headerParam13 string
 
-			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-device", headerParam12)
+			req.Header.Set("x-platform-device", headerParam13)
 		}
 
-		var headerParam13 string
+		var headerParam14 string
 
-		headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform-flavor", headerParam13)
+		req.Header.Set("x-platform-flavor", headerParam14)
 
 		if params.XPlatformFlavorVersion != nil {
-			var headerParam14 string
+			var headerParam15 string
 
-			headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-flavor-version", headerParam14)
+			req.Header.Set("x-platform-flavor-version", headerParam15)
 		}
 
 		if params.XPlatformVersion != nil {
-			var headerParam15 string
+			var headerParam16 string
 
-			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-version", headerParam15)
+			req.Header.Set("x-platform-version", headerParam16)
 		}
 
 		if params.XPreferredLocales != nil {
-			var headerParam16 string
+			var headerParam17 string
 
-			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-preferred-locales", headerParam16)
+			req.Header.Set("x-preferred-locales", headerParam17)
 		}
-
-		var headerParam17 string
-
-		headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-sdk", headerParam17)
 
 		var headerParam18 string
 
-		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-sdk-version", headerParam18)
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
 
 		if params.XStorefront != nil {
-			var headerParam19 string
+			var headerParam20 string
 
-			headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-storefront", headerParam19)
+			req.Header.Set("x-storefront", headerParam20)
 		}
 
 		if params.XUiPackageAbi != nil {
-			var headerParam20 string
+			var headerParam21 string
 
-			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-ui-package-abi", runtime.ParamLocationHeader, *params.XUiPackageAbi)
+			headerParam21, err = runtime.StyleParamWithLocation("simple", false, "x-ui-package-abi", runtime.ParamLocationHeader, *params.XUiPackageAbi)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-ui-package-abi", headerParam20)
+			req.Header.Set("x-ui-package-abi", headerParam21)
 		}
 
 		if params.XUiGuestAbi != nil {
-			var headerParam21 string
+			var headerParam22 string
 
-			headerParam21, err = runtime.StyleParamWithLocation("simple", false, "x-ui-guest-abi", runtime.ParamLocationHeader, *params.XUiGuestAbi)
+			headerParam22, err = runtime.StyleParamWithLocation("simple", false, "x-ui-guest-abi", runtime.ParamLocationHeader, *params.XUiGuestAbi)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-ui-guest-abi", headerParam21)
+			req.Header.Set("x-ui-guest-abi", headerParam22)
 		}
 
 		if params.XUiNativeComponents != nil {
-			var headerParam22 string
+			var headerParam23 string
 
-			headerParam22, err = runtime.StyleParamWithLocation("simple", false, "x-ui-native-components", runtime.ParamLocationHeader, *params.XUiNativeComponents)
+			headerParam23, err = runtime.StyleParamWithLocation("simple", false, "x-ui-native-components", runtime.ParamLocationHeader, *params.XUiNativeComponents)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-ui-native-components", headerParam22)
+			req.Header.Set("x-ui-native-components", headerParam23)
 		}
 
 		if params.XUiRuntimeBridge != nil {
-			var headerParam23 string
+			var headerParam24 string
 
-			headerParam23, err = runtime.StyleParamWithLocation("simple", false, "x-ui-runtime-bridge", runtime.ParamLocationHeader, *params.XUiRuntimeBridge)
+			headerParam24, err = runtime.StyleParamWithLocation("simple", false, "x-ui-runtime-bridge", runtime.ParamLocationHeader, *params.XUiRuntimeBridge)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-ui-runtime-bridge", headerParam23)
+			req.Header.Set("x-ui-runtime-bridge", headerParam24)
 		}
 
 	}
@@ -65205,184 +65718,195 @@ func NewSdkGetSdkSchemaRequest(server string, params *SdkGetSdkSchemaParams) (*h
 			req.Header.Set("x-distinct-id-encoding", headerParam1)
 		}
 
-		var headerParam2 string
+		if params.XIdentityToken != nil {
+			var headerParam2 string
 
-		headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
-		if err != nil {
-			return nil, err
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
 		}
-
-		req.Header.Set("x-publishable-key", headerParam2)
 
 		var headerParam3 string
 
-		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-client-bundle-id", headerParam3)
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
 
 		if params.XClientLocale != nil {
-			var headerParam4 string
+			var headerParam5 string
 
-			headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-locale", headerParam4)
+			req.Header.Set("x-client-locale", headerParam5)
 		}
 
 		if params.XClientVersion != nil {
-			var headerParam5 string
+			var headerParam6 string
 
-			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-version", headerParam5)
+			req.Header.Set("x-client-version", headerParam6)
 		}
-
-		var headerParam6 string
-
-		headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-is-backgrounded", headerParam6)
 
 		var headerParam7 string
 
-		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-is-debug-build", headerParam7)
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
 
 		if params.XNonce != nil {
-			var headerParam8 string
+			var headerParam9 string
 
-			headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-nonce", headerParam8)
+			req.Header.Set("x-nonce", headerParam9)
 		}
-
-		var headerParam9 string
-
-		headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-observer-mode", headerParam9)
 
 		var headerParam10 string
 
-		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform", headerParam10)
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
 
 		if params.XPlatformBrand != nil {
-			var headerParam11 string
+			var headerParam12 string
 
-			headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-brand", headerParam11)
+			req.Header.Set("x-platform-brand", headerParam12)
 		}
 
 		if params.XPlatformDevice != nil {
-			var headerParam12 string
+			var headerParam13 string
 
-			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-device", headerParam12)
+			req.Header.Set("x-platform-device", headerParam13)
 		}
 
-		var headerParam13 string
+		var headerParam14 string
 
-		headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-platform-flavor", headerParam13)
+		req.Header.Set("x-platform-flavor", headerParam14)
 
 		if params.XPlatformFlavorVersion != nil {
-			var headerParam14 string
+			var headerParam15 string
 
-			headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-flavor-version", headerParam14)
+			req.Header.Set("x-platform-flavor-version", headerParam15)
 		}
 
 		if params.XPlatformVersion != nil {
-			var headerParam15 string
+			var headerParam16 string
 
-			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-version", headerParam15)
+			req.Header.Set("x-platform-version", headerParam16)
 		}
 
 		if params.XPreferredLocales != nil {
-			var headerParam16 string
+			var headerParam17 string
 
-			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-preferred-locales", headerParam16)
+			req.Header.Set("x-preferred-locales", headerParam17)
 		}
-
-		var headerParam17 string
-
-		headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
-		if err != nil {
-			return nil, err
-		}
-
-		req.Header.Set("x-sdk", headerParam17)
 
 		var headerParam18 string
 
-		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-sdk-version", headerParam18)
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
 
 		if params.XStorefront != nil {
-			var headerParam19 string
+			var headerParam20 string
 
-			headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-storefront", headerParam19)
+			req.Header.Set("x-storefront", headerParam20)
 		}
 
 	}
@@ -65449,198 +65973,209 @@ func NewSdkSyncTransactionRequestWithBody(server string, params *SdkSyncTransact
 			req.Header.Set("x-distinct-id-encoding", headerParam1)
 		}
 
-		var headerParam2 string
+		if params.XIdentityToken != nil {
+			var headerParam2 string
 
-		headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
-		if err != nil {
-			return nil, err
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
 		}
-
-		req.Header.Set("x-publishable-key", headerParam2)
 
 		var headerParam3 string
 
-		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
 		if err != nil {
 			return nil, err
 		}
 
-		req.Header.Set("x-client-bundle-id", headerParam3)
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
 
 		if params.XClientLocale != nil {
-			var headerParam4 string
+			var headerParam5 string
 
-			headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-locale", headerParam4)
+			req.Header.Set("x-client-locale", headerParam5)
 		}
 
 		if params.XClientVersion != nil {
-			var headerParam5 string
+			var headerParam6 string
 
-			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-client-version", headerParam5)
+			req.Header.Set("x-client-version", headerParam6)
 		}
 
 		if params.XIsBackgrounded != nil {
-			var headerParam6 string
+			var headerParam7 string
 
-			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, *params.XIsBackgrounded)
+			headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, *params.XIsBackgrounded)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-is-backgrounded", headerParam6)
+			req.Header.Set("x-is-backgrounded", headerParam7)
 		}
 
 		if params.XIsDebugBuild != nil {
-			var headerParam7 string
+			var headerParam8 string
 
-			headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, *params.XIsDebugBuild)
+			headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, *params.XIsDebugBuild)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-is-debug-build", headerParam7)
+			req.Header.Set("x-is-debug-build", headerParam8)
 		}
 
 		if params.XNonce != nil {
-			var headerParam8 string
+			var headerParam9 string
 
-			headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-nonce", headerParam8)
+			req.Header.Set("x-nonce", headerParam9)
 		}
 
 		if params.XObserverMode != nil {
-			var headerParam9 string
+			var headerParam10 string
 
-			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, *params.XObserverMode)
+			headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, *params.XObserverMode)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-observer-mode", headerParam9)
+			req.Header.Set("x-observer-mode", headerParam10)
 		}
 
 		if params.XPlatform != nil {
-			var headerParam10 string
+			var headerParam11 string
 
-			headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, *params.XPlatform)
+			headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, *params.XPlatform)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform", headerParam10)
+			req.Header.Set("x-platform", headerParam11)
 		}
 
 		if params.XPlatformBrand != nil {
-			var headerParam11 string
+			var headerParam12 string
 
-			headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-brand", headerParam11)
+			req.Header.Set("x-platform-brand", headerParam12)
 		}
 
 		if params.XPlatformDevice != nil {
-			var headerParam12 string
+			var headerParam13 string
 
-			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-device", headerParam12)
+			req.Header.Set("x-platform-device", headerParam13)
 		}
 
 		if params.XPlatformFlavor != nil {
-			var headerParam13 string
+			var headerParam14 string
 
-			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, *params.XPlatformFlavor)
+			headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, *params.XPlatformFlavor)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-flavor", headerParam13)
+			req.Header.Set("x-platform-flavor", headerParam14)
 		}
 
 		if params.XPlatformFlavorVersion != nil {
-			var headerParam14 string
+			var headerParam15 string
 
-			headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-flavor-version", headerParam14)
+			req.Header.Set("x-platform-flavor-version", headerParam15)
 		}
 
 		if params.XPlatformVersion != nil {
-			var headerParam15 string
+			var headerParam16 string
 
-			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-platform-version", headerParam15)
+			req.Header.Set("x-platform-version", headerParam16)
 		}
 
 		if params.XPreferredLocales != nil {
-			var headerParam16 string
+			var headerParam17 string
 
-			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-preferred-locales", headerParam16)
+			req.Header.Set("x-preferred-locales", headerParam17)
 		}
 
 		if params.XSdk != nil {
-			var headerParam17 string
+			var headerParam18 string
 
-			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, *params.XSdk)
+			headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, *params.XSdk)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-sdk", headerParam17)
+			req.Header.Set("x-sdk", headerParam18)
 		}
 
 		if params.XSdkVersion != nil {
-			var headerParam18 string
+			var headerParam19 string
 
-			headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, *params.XSdkVersion)
+			headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, *params.XSdkVersion)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-sdk-version", headerParam18)
+			req.Header.Set("x-sdk-version", headerParam19)
 		}
 
 		if params.XStorefront != nil {
-			var headerParam19 string
+			var headerParam20 string
 
-			headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-storefront", headerParam19)
+			req.Header.Set("x-storefront", headerParam20)
 		}
 
 	}
@@ -66754,6 +67289,12 @@ type ClientWithResponsesInterface interface {
 
 	// FilesUnarchiveWithResponse request
 	FilesUnarchiveWithResponse(ctx context.Context, projectId string, fileId string, reqEditors ...RequestEditorFn) (*FilesUnarchiveResponse, error)
+
+	// IdentityVerificationGetWithResponse request
+	IdentityVerificationGetWithResponse(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*IdentityVerificationGetResponse, error)
+
+	// IdentityVerificationGetStatsWithResponse request
+	IdentityVerificationGetStatsWithResponse(ctx context.Context, projectId string, params *IdentityVerificationGetStatsParams, reqEditors ...RequestEditorFn) (*IdentityVerificationGetStatsResponse, error)
 
 	// InboxListWithResponse request
 	InboxListWithResponse(ctx context.Context, projectId string, params *InboxListParams, reqEditors ...RequestEditorFn) (*InboxListResponse, error)
@@ -75103,6 +75644,60 @@ func (r FilesUnarchiveResponse) StatusCode() int {
 	return 0
 }
 
+type IdentityVerificationGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *IdentityVerificationJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r IdentityVerificationGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r IdentityVerificationGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type IdentityVerificationGetStatsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *IdentityVerificationStatsJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r IdentityVerificationGetStatsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r IdentityVerificationGetStatsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type InboxListResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -79774,8 +80369,10 @@ type SdkGetAttributionResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	JSON200      *SdkInstallAttribution
-	JSON400      *ApiSdkValidationErrorJsonEncoding
-	JSON401      *struct {
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
 		union json.RawMessage
 	}
 	JSON429 *ApiSdkRateLimitedErrorJsonEncoding
@@ -79804,8 +80401,10 @@ type SdkDevelopmentPurchaseResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	JSON200      *SdkDevelopmentPurchaseResponseJsonEncoding
-	JSON400      *ApiSdkValidationErrorJsonEncoding
-	JSON401      *struct {
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
 		union json.RawMessage
 	}
 	JSON429 *ApiSdkRateLimitedErrorJsonEncoding
@@ -79834,8 +80433,10 @@ type SdkEvaluateFeatureFlagsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	JSON200      *SdkFeatureFlagsResponseJsonEncoding
-	JSON400      *ApiSdkValidationErrorJsonEncoding
-	JSON401      *struct {
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
 		union json.RawMessage
 	}
 	JSON429 *ApiSdkRateLimitedErrorJsonEncoding
@@ -79864,8 +80465,10 @@ type SdkStartFlowPreviewResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	JSON200      *SdkFlowPreviewSession
-	JSON400      *ApiSdkValidationErrorJsonEncoding
-	JSON401      *struct {
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
 		union json.RawMessage
 	}
 	JSON403 *ApiActionForbiddenErrorJsonEncoding
@@ -79895,8 +80498,10 @@ type SdkPollFlowPreviewResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	JSON200      *SdkFlowPreviewUpdate
-	JSON400      *ApiSdkValidationErrorJsonEncoding
-	JSON401      *struct {
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
 		union json.RawMessage
 	}
 	JSON403 *ApiActionForbiddenErrorJsonEncoding
@@ -79926,8 +80531,10 @@ type SdkIdentifyPersonResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	JSON200      *SdkPersonJsonEncoding
-	JSON400      *ApiSdkValidationErrorJsonEncoding
-	JSON401      *struct {
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
 		union json.RawMessage
 	}
 	JSON404 *ApiSdkPersonNotFoundErrorJsonEncoding
@@ -79958,8 +80565,10 @@ type SdkLinksClaimResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	JSON200      *SdkLinkResult
-	JSON400      *ApiSdkValidationErrorJsonEncoding
-	JSON401      *struct {
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
 		union json.RawMessage
 	}
 	JSON429 *ApiSdkRateLimitedErrorJsonEncoding
@@ -79988,8 +80597,10 @@ type SdkLinksResolveResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	JSON200      *SdkLinkResult
-	JSON400      *ApiSdkValidationErrorJsonEncoding
-	JSON401      *struct {
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
 		union json.RawMessage
 	}
 	JSON429 *ApiSdkRateLimitedErrorJsonEncoding
@@ -80018,8 +80629,10 @@ type SdkGetMeasurementConfigResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	JSON200      *SdkMeasurementConfig
-	JSON400      *ApiSdkValidationErrorJsonEncoding
-	JSON401      *struct {
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
 		union json.RawMessage
 	}
 	JSON429 *ApiSdkRateLimitedErrorJsonEncoding
@@ -80048,8 +80661,10 @@ type SdkGetPersonResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	JSON200      *SdkPersonJsonEncoding
-	JSON400      *ApiSdkValidationErrorJsonEncoding
-	JSON401      *struct {
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
 		union json.RawMessage
 	}
 	JSON404 *ApiSdkPersonNotFoundErrorJsonEncoding
@@ -80079,8 +80694,10 @@ type SdkSyncPersonAttributesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	JSON200      *SdkPersonJsonEncoding
-	JSON400      *ApiSdkValidationErrorJsonEncoding
-	JSON401      *struct {
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
 		union json.RawMessage
 	}
 	JSON404 *ApiSdkPersonNotFoundErrorJsonEncoding
@@ -80110,8 +80727,10 @@ type SdkSignPromotionalOfferResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	JSON200      *SdkPromotionalOfferSignatureJsonEncoding
-	JSON400      *ApiSdkValidationErrorJsonEncoding
-	JSON401      *struct {
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
 		union json.RawMessage
 	}
 	JSON422 *ApiSdkPromotionalOfferUnavailableErrorJsonEncoding
@@ -80207,8 +80826,10 @@ func (r SdkRegisterDeviceResponse) StatusCode() int {
 type SdkUnregisterDeviceResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
-	JSON400      *ApiSdkValidationErrorJsonEncoding
-	JSON401      *struct {
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
 		union json.RawMessage
 	}
 	JSON403 *ApiActionForbiddenErrorJsonEncoding
@@ -80239,8 +80860,10 @@ type SdkResolvePaywallResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	JSON200      *SdkResolvedPaywallJsonEncoding
-	JSON400      *ApiSdkValidationErrorJsonEncoding
-	JSON401      *struct {
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
 		union json.RawMessage
 	}
 	JSON429 *ApiSdkRateLimitedErrorJsonEncoding
@@ -80269,8 +80892,10 @@ type SdkGetSdkSchemaResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	JSON200      *SdkSchemaJsonEncoding
-	JSON400      *ApiSdkValidationErrorJsonEncoding
-	JSON401      *struct {
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
 		union json.RawMessage
 	}
 	JSON429 *ApiSdkRateLimitedErrorJsonEncoding
@@ -80299,8 +80924,10 @@ type SdkSyncTransactionResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	JSON200      *SdkSyncTransactionResponseJsonEncoding
-	JSON400      *ApiSdkValidationErrorJsonEncoding
-	JSON401      *struct {
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
 		union json.RawMessage
 	}
 	JSON422 *ApiSdkTransactionRejectedErrorJsonEncoding
@@ -83616,6 +84243,24 @@ func (c *ClientWithResponses) FilesUnarchiveWithResponse(ctx context.Context, pr
 		return nil, err
 	}
 	return ParseFilesUnarchiveResponse(rsp)
+}
+
+// IdentityVerificationGetWithResponse request returning *IdentityVerificationGetResponse
+func (c *ClientWithResponses) IdentityVerificationGetWithResponse(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*IdentityVerificationGetResponse, error) {
+	rsp, err := c.IdentityVerificationGet(ctx, projectId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseIdentityVerificationGetResponse(rsp)
+}
+
+// IdentityVerificationGetStatsWithResponse request returning *IdentityVerificationGetStatsResponse
+func (c *ClientWithResponses) IdentityVerificationGetStatsWithResponse(ctx context.Context, projectId string, params *IdentityVerificationGetStatsParams, reqEditors ...RequestEditorFn) (*IdentityVerificationGetStatsResponse, error) {
+	rsp, err := c.IdentityVerificationGetStats(ctx, projectId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseIdentityVerificationGetStatsResponse(rsp)
 }
 
 // InboxListWithResponse request returning *InboxListResponse
@@ -103331,6 +103976,128 @@ func ParseFilesUnarchiveResponse(rsp *http.Response) (*FilesUnarchiveResponse, e
 	return response, nil
 }
 
+// ParseIdentityVerificationGetResponse parses an HTTP response from a IdentityVerificationGetWithResponse call
+func ParseIdentityVerificationGetResponse(rsp *http.Response) (*IdentityVerificationGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &IdentityVerificationGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IdentityVerificationJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseIdentityVerificationGetStatsResponse parses an HTTP response from a IdentityVerificationGetStatsWithResponse call
+func ParseIdentityVerificationGetStatsResponse(rsp *http.Response) (*IdentityVerificationGetStatsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &IdentityVerificationGetStatsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest IdentityVerificationStatsJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseInboxListResponse parses an HTTP response from a InboxListWithResponse call
 func ParseInboxListResponse(rsp *http.Response) (*InboxListResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -113954,7 +114721,9 @@ func ParseSdkGetAttributionResponse(rsp *http.Response) (*SdkGetAttributionRespo
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ApiSdkValidationErrorJsonEncoding
+		var dest struct {
+			union json.RawMessage
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -114012,7 +114781,9 @@ func ParseSdkDevelopmentPurchaseResponse(rsp *http.Response) (*SdkDevelopmentPur
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ApiSdkValidationErrorJsonEncoding
+		var dest struct {
+			union json.RawMessage
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -114070,7 +114841,9 @@ func ParseSdkEvaluateFeatureFlagsResponse(rsp *http.Response) (*SdkEvaluateFeatu
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ApiSdkValidationErrorJsonEncoding
+		var dest struct {
+			union json.RawMessage
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -114128,7 +114901,9 @@ func ParseSdkStartFlowPreviewResponse(rsp *http.Response) (*SdkStartFlowPreviewR
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ApiSdkValidationErrorJsonEncoding
+		var dest struct {
+			union json.RawMessage
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -114193,7 +114968,9 @@ func ParseSdkPollFlowPreviewResponse(rsp *http.Response) (*SdkPollFlowPreviewRes
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ApiSdkValidationErrorJsonEncoding
+		var dest struct {
+			union json.RawMessage
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -114258,7 +115035,9 @@ func ParseSdkIdentifyPersonResponse(rsp *http.Response) (*SdkIdentifyPersonRespo
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ApiSdkValidationErrorJsonEncoding
+		var dest struct {
+			union json.RawMessage
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -114330,7 +115109,9 @@ func ParseSdkLinksClaimResponse(rsp *http.Response) (*SdkLinksClaimResponse, err
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ApiSdkValidationErrorJsonEncoding
+		var dest struct {
+			union json.RawMessage
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -114388,7 +115169,9 @@ func ParseSdkLinksResolveResponse(rsp *http.Response) (*SdkLinksResolveResponse,
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ApiSdkValidationErrorJsonEncoding
+		var dest struct {
+			union json.RawMessage
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -114446,7 +115229,9 @@ func ParseSdkGetMeasurementConfigResponse(rsp *http.Response) (*SdkGetMeasuremen
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ApiSdkValidationErrorJsonEncoding
+		var dest struct {
+			union json.RawMessage
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -114504,7 +115289,9 @@ func ParseSdkGetPersonResponse(rsp *http.Response) (*SdkGetPersonResponse, error
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ApiSdkValidationErrorJsonEncoding
+		var dest struct {
+			union json.RawMessage
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -114569,7 +115356,9 @@ func ParseSdkSyncPersonAttributesResponse(rsp *http.Response) (*SdkSyncPersonAtt
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ApiSdkValidationErrorJsonEncoding
+		var dest struct {
+			union json.RawMessage
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -114634,7 +115423,9 @@ func ParseSdkSignPromotionalOfferResponse(rsp *http.Response) (*SdkSignPromotion
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ApiSdkValidationErrorJsonEncoding
+		var dest struct {
+			union json.RawMessage
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -114833,7 +115624,9 @@ func ParseSdkUnregisterDeviceResponse(rsp *http.Response) (*SdkUnregisterDeviceR
 
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ApiSdkValidationErrorJsonEncoding
+		var dest struct {
+			union json.RawMessage
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -114905,7 +115698,9 @@ func ParseSdkResolvePaywallResponse(rsp *http.Response) (*SdkResolvePaywallRespo
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ApiSdkValidationErrorJsonEncoding
+		var dest struct {
+			union json.RawMessage
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -114963,7 +115758,9 @@ func ParseSdkGetSdkSchemaResponse(rsp *http.Response) (*SdkGetSdkSchemaResponse,
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ApiSdkValidationErrorJsonEncoding
+		var dest struct {
+			union json.RawMessage
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -115021,7 +115818,9 @@ func ParseSdkSyncTransactionResponse(rsp *http.Response) (*SdkSyncTransactionRes
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest ApiSdkValidationErrorJsonEncoding
+		var dest struct {
+			union json.RawMessage
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

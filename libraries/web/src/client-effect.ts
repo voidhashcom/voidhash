@@ -56,15 +56,16 @@ import {
   FeatureFlagService,
   makeFeatureFlagService,
 } from "./core/feature-flags/feature-flag-service";
+import { isAnonymousDistinctId } from "./core/identity/anonymous-id";
 import {
   type AdPreference,
   GROUP_IDENTIFY_EVENT,
   IdentityManager,
-  isAnonymousDistinctId,
   makeIdentityManager,
   permittedTraits,
   recordDigest,
 } from "./core/identity/identity-manager";
+import { IdentityTokens, makeIdentityTokens } from "./core/identity/identity-tokens";
 import { toPersonTraits } from "./core/identity/person-traits";
 import { isBooleanRecord, isStringRecord } from "./core/json";
 import { ApiClient, makeApiClient } from "./core/networking/api-client";
@@ -162,6 +163,14 @@ export const resolveVoidhashConfig = (options: VoidhashClientOptions): ResolvedV
     throw new VoidhashConfigurationError("analytics.sanitizeUrl must be a function.");
   }
 
+  const { identityToken, onIdentityTokenFailure } = options;
+  if (identityToken !== undefined && !P.isFunction(identityToken)) {
+    throw new VoidhashConfigurationError("identityToken must be a function.");
+  }
+  if (onIdentityTokenFailure !== undefined && !P.isFunction(onIdentityTokenFailure)) {
+    throw new VoidhashConfigurationError("onIdentityTokenFailure must be a function.");
+  }
+
   assertPositiveInteger("analytics.maxBatchSize", maxBatchSize);
   assertPositiveInteger("analytics.maxBatchBytes", maxBatchBytes);
   assertPositiveInteger("analytics.maxQueueSize", maxQueueSize);
@@ -215,6 +224,10 @@ export const resolveVoidhashConfig = (options: VoidhashClientOptions): ResolvedV
       ttlMs,
     },
     distinctId: nonBlank(options.distinctId),
+    ...(options.identityToken ? { identityToken: options.identityToken } : {}),
+    ...(options.onIdentityTokenFailure
+      ? { onIdentityTokenFailure: options.onIdentityTokenFailure }
+      : {}),
     ...(options.onDiagnostic ? { onDiagnostic: options.onDiagnostic } : {}),
     publishableKey,
     storeBeforeConsent: options.storeBeforeConsent ?? true,
@@ -235,6 +248,7 @@ export type SdkServices =
   | FeatureFlagService
   | HttpTransport
   | IdentityManager
+  | IdentityTokens
   | PlatformProvider
   | SdkConfiguration
   | SingleFlight;
@@ -278,7 +292,8 @@ const buildServices = (
   // The breaker reads the circuits other pages of the site left open.
   const breaker = Context.add(cache, CircuitBreaker, build(makeCircuitBreaker(), cache));
   const authGate = Context.add(breaker, AuthGate, build(makeAuthGate(), breaker));
-  const api = Context.add(authGate, ApiClient, build(makeApiClient(), authGate));
+  const tokens = Context.add(authGate, IdentityTokens, build(makeIdentityTokens(), authGate));
+  const api = Context.add(tokens, ApiClient, build(makeApiClient(), tokens));
   const identity = Context.add(api, IdentityManager, build(makeIdentityManager(), api));
   const flags = Context.add(
     identity,

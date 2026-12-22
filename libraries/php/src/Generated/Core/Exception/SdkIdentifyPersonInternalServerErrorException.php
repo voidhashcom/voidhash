@@ -10,7 +10,7 @@ class SdkIdentifyPersonInternalServerErrorException extends InternalServerErrorE
     private $response;
     public function __construct(?\Psr\Http\Message\ResponseInterface $response = null)
     {
-        parent::__construct('Api/SdkServiceError | Api/AuthServiceError');
+        parent::__construct('Api/AuthServiceError | Api/SdkServiceError');
         $this->response = $response;
     }
     public function getResponse(): ?\Psr\Http\Message\ResponseInterface

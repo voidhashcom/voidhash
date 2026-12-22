@@ -24,6 +24,7 @@ import { CacheManager } from "../caching/cache-manager";
 import { Diagnostics } from "../diagnostics";
 import { EventBusProvider } from "../event-bus";
 import { IdentityManager } from "../identity/identity-manager";
+import { IdentityTokens } from "../identity/identity-tokens";
 import { AuthGate } from "../networking/auth-gate";
 import { CircuitBreaker } from "../networking/circuit-breaker";
 import { HttpTransport } from "../networking/http";
@@ -191,6 +192,7 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
   const eventBus = yield* EventBusProvider;
   const transport = yield* HttpTransport;
   const identityManager = yield* IdentityManager;
+  const identityTokens = yield* IdentityTokens;
   const platform = yield* PlatformProvider;
   const cacheAdapter = yield* CacheAdapter;
   const singleFlight = yield* SingleFlight;
@@ -719,6 +721,7 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
 
   const buildBatchRequest = (
     batchEvents: ReadonlyArray<AnalyticsRequestEvent>,
+    identityToken: Option.Option<string>,
     attributionOnly?: boolean,
     keepalive?: boolean,
   ) =>
@@ -734,6 +737,7 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
           // oxlint-disable-next-line effect/use-clock-service -- formats the time read from the Clock service.
           sent_at: new Date(sentAt).toISOString(),
           token: config.publishableKey,
+          ...(Option.isSome(identityToken) && { identity_token: identityToken.value }),
         },
         // The JSON is sent as `text/plain`, which ingest reads as JSON: without
         // custom headers, a cross-origin batch then needs no preflight request,
@@ -757,9 +761,14 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
 
   const sendBatchViaClient = (
     events: ReadonlyArray<AnalyticsRequestEvent>,
+    identityToken: Option.Option<string>,
     attributionOnly?: boolean,
     keepalive?: boolean,
-  ) => Effect.flatMap(buildBatchRequest(events, attributionOnly, keepalive), transport.send);
+  ) =>
+    Effect.flatMap(
+      buildBatchRequest(events, identityToken, attributionOnly, keepalive),
+      transport.send,
+    );
 
   const reportTransport = (input: {
     code: string;
@@ -847,7 +856,10 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
       // that drops `keepalive` requests with the page, ingest failing or
       // asking to wait), they are not marked: a repeat beats a loss.
       if (options?.keepalive) {
+        // No time to ask the app for an identity token.
+        const identityToken = yield* identityTokens.heldFor(distinctId);
         const isExpectedToArrive =
+          !identityTokens.isPending(identityToken) &&
           platform.isOnline() &&
           platform.supportsKeepalive() &&
           breaker.isHealthy(ingestBreakerKey) &&
@@ -857,7 +869,7 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
           yield* persistQueue();
         }
         const result = yield* Effect.exit(
-          sendBatchViaClient(batchPayloads, batch[0]?.attributionOnly, true),
+          sendBatchViaClient(batchPayloads, identityToken, batch[0]?.attributionOnly, true),
         );
         if (Exit.isSuccess(result) && result.value.status === 202) {
           dropEvents(ids);
@@ -880,7 +892,9 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
 
       Arr.forEach(batch, (event) => sending.add(event.id));
       const result = yield* Effect.exit(
-        sendBatchViaClient(batchPayloads, batch[0]?.attributionOnly),
+        identityTokens.send(distinctId, (identityToken) =>
+          sendBatchViaClient(batchPayloads, identityToken, batch[0]?.attributionOnly),
+        ),
       ).pipe(
         Effect.ensuring(Effect.sync(() => Arr.forEach(batch, (event) => sending.delete(event.id)))),
       );
@@ -888,8 +902,15 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
       if (Exit.isSuccess(result)) {
         const { headers, status } = result.value;
         const data = Option.getOrUndefined(result.value.json);
+        const awaitsToken = identityTokens.isAwaited(data);
         if (options?.authProbe) {
-          yield* authGate.completeProbe(!isAuthStatus(status));
+          yield* authGate.completeProbe(awaitsToken || !isAuthStatus(status));
+        }
+        // These events wait for their person's token. Answered as a batch that was dealt with,
+        // because other people's events still go out in this flush.
+        if (awaitsToken) {
+          yield* rescheduleBatch(batch, ids);
+          return Option.some({ accepted: 0, rejected: 0 });
         }
 
         if (status === 202) {
@@ -1473,7 +1494,11 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
         {},
       );
       if (Option.isNone(kept)) return false;
-      const answer = yield* Effect.option(sendBatchViaClient([kept.value]));
+      const answer = yield* Effect.option(
+        identityTokens.send(distinctId.value, (identityToken) =>
+          sendBatchViaClient([kept.value], identityToken),
+        ),
+      );
       return Option.exists(answer, ({ status }) => status >= 200 && status < 300);
     });
 

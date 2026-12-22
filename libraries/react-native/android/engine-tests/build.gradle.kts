@@ -21,6 +21,8 @@ val nativeClientSpec = tasks.register<Sync>("nativeClientSpec") {
             "HybridVoidhashNativeClientSpec.kt",
             "Func_void_NativeClientEvent.kt",
             "Func_std__shared_ptr_Promise_std__shared_ptr_Promise_std__string_____std__string_std__string.kt",
+            "Func_std__shared_ptr_Promise_std__shared_ptr_Promise_std__string_____std__string.kt",
+            "Func_void_std__string_std__string_std__string.kt",
             "Native*.kt",
         )
     }

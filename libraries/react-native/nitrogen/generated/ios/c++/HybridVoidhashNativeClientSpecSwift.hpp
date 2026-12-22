@@ -156,9 +156,9 @@ namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 #include "NativeAppStoreMessages.hpp"
 #include "NativePurchaseIntents.hpp"
 #include <NitroModules/Promise.hpp>
+#include <functional>
 #include "NativeFlushStatus.hpp"
 #include "NativeClientEvent.hpp"
-#include <functional>
 #include "NativeClientEventType.hpp"
 #include "NativeIdentityChange.hpp"
 #include "NativePersonState.hpp"
@@ -272,6 +272,12 @@ namespace margelo::nitro::voidhash {
     }
     inline void configure(const NativeClientConfiguration& configuration) override {
       auto __result = _swiftPart.configure(std::forward<decltype(configuration)>(configuration));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
+    inline void setIdentityTokenCallbacks(const std::function<std::shared_ptr<Promise<std::shared_ptr<Promise<std::string>>>>(const std::string& /* distinctId */)>& getToken, const std::function<void(const std::string& /* distinctId */, const std::string& /* reason */, const std::string& /* message */)>& onFailure) override {
+      auto __result = _swiftPart.setIdentityTokenCallbacks(getToken, onFailure);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

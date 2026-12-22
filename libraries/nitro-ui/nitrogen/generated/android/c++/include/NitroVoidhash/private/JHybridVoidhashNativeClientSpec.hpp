@@ -43,8 +43,10 @@
 #include <NitroVoidhash/private/JNativeDeepLink.hpp>
 #include <NitroVoidhash/private/JNativeTrackingAuthorizationStatus.hpp>
 #include <NitroVoidhash/private/JNativeClientConfiguration.hpp>
-#include <NitroVoidhash/private/JCallback_void_NativeClientEvent.hpp>
+#include <NitroVoidhash/private/JCallback_Promise_std__string__std__string.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
+#include <NitroVoidhash/private/JCallback_void_std__string_std__string_std__string.hpp>
+#include <NitroVoidhash/private/JCallback_void_NativeClientEvent.hpp>
 #include <NitroVoidhash/private/JNativeClientEvent.hpp>
 #include <NitroVoidhash/private/JNativePurchaseOptions.hpp>
 #include <NitroVoidhash/private/JNativeReportedTransaction.hpp>
@@ -107,6 +109,7 @@ namespace margelo::nitro::voidhash {
     // Methods
     jdouble contractVersion();
     void configure(const jni::local_ref<JNativeClientConfiguration>& configuration);
+    void setIdentityTokenCallbacks(const jni::local_ref<JCallback<margelo::nitro::voidhash::JCallback_Promise_std__string__std__string::JavaPart>>& getToken, const jni::local_ref<JCallback<margelo::nitro::voidhash::JCallback_void_std__string_std__string_std__string::JavaPart>>& onFailure);
     jni::local_ref<JTypedPromise<void>> start();
     jni::local_ref<JTypedPromise<jni::local_ref<JNativeFlushStatus>>> shutdown();
     void setEventListener(const jni::local_ref<JCallback<margelo::nitro::voidhash::JCallback_void_NativeClientEvent::JavaPart>>& listener);

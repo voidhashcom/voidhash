@@ -56,6 +56,7 @@ namespace margelo::nitro::voidhash {
     // Methods
     double contractVersion() override;
     void configure(const NativeClientConfiguration& configuration) override;
+    void setIdentityTokenCallbacks(const std::function<std::shared_ptr<Promise<std::shared_ptr<Promise<std::string>>>>(const std::string& /* distinctId */)>& getToken, const std::function<void(const std::string& /* distinctId */, const std::string& /* reason */, const std::string& /* message */)>& onFailure) override;
     std::shared_ptr<Promise<void>> start() override;
     std::shared_ptr<Promise<NativeFlushStatus>> shutdown() override;
     void setEventListener(const std::function<void(const NativeClientEvent& /* event */)>& listener) override;

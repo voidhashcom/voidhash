@@ -43,6 +43,15 @@ class HybridVoidhashNativeClient : SdkBackedNativeClient(
         setListener { event -> listener.callAndForget(event) }
     }
 
+    override fun setIdentityTokenCallbacks(
+        getToken: Callback<(distinctId: String) -> Promise<String>>,
+        onFailure: Callback<(distinctId: String, reason: String, message: String) -> Unit>,
+    ) {
+        signRequestsWith({ distinctId -> getToken.callAsync(distinctId).await().await() }) { distinctId, reason, message ->
+            onFailure.callAndForget(distinctId, reason, message)
+        }
+    }
+
     override fun presentFlow(
         location: String,
         presentation: NativeFlowPresentation,

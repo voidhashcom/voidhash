@@ -17,6 +17,7 @@ export type {
   VoidhashGroupIdentify,
   VoidhashGroupPropertyValue,
 } from "./event-capture";
+export { createIdentityToken, type CreateIdentityTokenOptions } from "./identity-token";
 export type {
   PaymentSourceCancelSubscriptionOptions,
   PaymentSourceChargeInput,

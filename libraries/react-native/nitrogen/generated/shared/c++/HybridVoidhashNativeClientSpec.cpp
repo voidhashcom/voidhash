@@ -16,6 +16,7 @@ namespace margelo::nitro::voidhash {
     registerHybrids(this, [](Prototype& prototype) {
       prototype.registerHybridMethod("contractVersion", &HybridVoidhashNativeClientSpec::contractVersion);
       prototype.registerHybridMethod("configure", &HybridVoidhashNativeClientSpec::configure);
+      prototype.registerHybridMethod("setIdentityTokenCallbacks", &HybridVoidhashNativeClientSpec::setIdentityTokenCallbacks);
       prototype.registerHybridMethod("start", &HybridVoidhashNativeClientSpec::start);
       prototype.registerHybridMethod("shutdown", &HybridVoidhashNativeClientSpec::shutdown);
       prototype.registerHybridMethod("setEventListener", &HybridVoidhashNativeClientSpec::setEventListener);

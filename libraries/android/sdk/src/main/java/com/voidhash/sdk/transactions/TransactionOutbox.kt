@@ -383,6 +383,19 @@ class TransactionOutbox(
         }
     }
 
+    /** Makes the receipts of [distinctId] due, once there is an identity token for them; parked ones stay so. */
+    internal fun endBackoff(distinctId: String) {
+        val now = clock.now()
+        synchronized(records) {
+            for (index in records.indices) {
+                val record = records[index]
+                if (record.distinctId == distinctId && record.rejectionReason == null && record.availableAt > now) {
+                    records[index] = record.copy(availableAt = now)
+                }
+            }
+        }
+    }
+
     /** Whether the receipt for [key] is parked after a verdict and not yet due for another try. */
     fun isParked(key: String): Boolean {
         val record = synchronized(records) { records.firstOrNull { it.key == key } } ?: return false

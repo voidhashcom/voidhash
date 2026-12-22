@@ -26,6 +26,39 @@ const (
 	DependencyUnavailable CaptureDependencyUnavailableErrorCode = "dependency_unavailable"
 )
 
+// Defines values for CaptureIdentityTokenInvalidErrorTag.
+const (
+	CaptureIdentityTokenInvalidErrorTagCaptureIdentityTokenInvalidError CaptureIdentityTokenInvalidErrorTag = "CaptureIdentityTokenInvalidError"
+)
+
+// Defines values for CaptureIdentityTokenInvalidErrorCode.
+const (
+	IdentityTokenInvalid CaptureIdentityTokenInvalidErrorCode = "identity_token_invalid"
+)
+
+// Defines values for CaptureIdentityTokenInvalidErrorReason.
+const (
+	Expired              CaptureIdentityTokenInvalidErrorReason = "expired"
+	InvalidSignature     CaptureIdentityTokenInvalidErrorReason = "invalid_signature"
+	LifetimeTooLong      CaptureIdentityTokenInvalidErrorReason = "lifetime_too_long"
+	Malformed            CaptureIdentityTokenInvalidErrorReason = "malformed"
+	NotYetValid          CaptureIdentityTokenInvalidErrorReason = "not_yet_valid"
+	UnknownKey           CaptureIdentityTokenInvalidErrorReason = "unknown_key"
+	UnsupportedAlgorithm CaptureIdentityTokenInvalidErrorReason = "unsupported_algorithm"
+	WrongPerson          CaptureIdentityTokenInvalidErrorReason = "wrong_person"
+	WrongProject         CaptureIdentityTokenInvalidErrorReason = "wrong_project"
+)
+
+// Defines values for CaptureIdentityTokenRequiredErrorTag.
+const (
+	CaptureIdentityTokenRequiredErrorTagCaptureIdentityTokenRequiredError CaptureIdentityTokenRequiredErrorTag = "CaptureIdentityTokenRequiredError"
+)
+
+// Defines values for CaptureIdentityTokenRequiredErrorCode.
+const (
+	IdentityTokenRequired CaptureIdentityTokenRequiredErrorCode = "identity_token_required"
+)
+
 // Defines values for CaptureInternalServerErrorTag.
 const (
 	CaptureInternalServerErrorTagCaptureInternalServerError CaptureInternalServerErrorTag = "CaptureInternalServerError"
@@ -81,7 +114,7 @@ type CaptureAcceptedResponse struct {
 	// Accepted How many of the events were stored.
 	Accepted int `json:"accepted"`
 
-	// Rejected How many were not: sent while the end user withholds consent or by a bot, blocked by the project's ingest policy, or using a reserved event name.
+	// Rejected How many were not: sent while the end user withholds consent or by a bot, blocked by the project's ingest policy, using a reserved event name, or of an identified person without the identity token the app enforces.
 	Rejected int `json:"rejected"`
 }
 
@@ -126,6 +159,48 @@ type CaptureEvent struct {
 	// Uuid The event's id: a UUID you generate once and send unchanged on every retry, so the event is stored once.
 	Uuid string `json:"uuid"`
 }
+
+// CaptureIdentityTokenInvalidError defines model for CaptureIdentityTokenInvalidError.
+type CaptureIdentityTokenInvalidError struct {
+	// UnderscoreTag The error's name. Branch on `code` instead.
+	UnderscoreTag CaptureIdentityTokenInvalidErrorTag `json:"_tag"`
+
+	// Code The machine-readable error code, always `identity_token_invalid`: the identity token does not prove whose events these are; send them again with a new one.
+	Code CaptureIdentityTokenInvalidErrorCode `json:"code"`
+
+	// Error What went wrong, for people. It can change, so do not parse it.
+	Error string `json:"error"`
+
+	// Reason Why the identity token was refused.
+	Reason CaptureIdentityTokenInvalidErrorReason `json:"reason"`
+}
+
+// CaptureIdentityTokenInvalidErrorTag The error's name. Branch on `code` instead.
+type CaptureIdentityTokenInvalidErrorTag string
+
+// CaptureIdentityTokenInvalidErrorCode The machine-readable error code, always `identity_token_invalid`: the identity token does not prove whose events these are; send them again with a new one.
+type CaptureIdentityTokenInvalidErrorCode string
+
+// CaptureIdentityTokenInvalidErrorReason Why the identity token was refused.
+type CaptureIdentityTokenInvalidErrorReason string
+
+// CaptureIdentityTokenRequiredError defines model for CaptureIdentityTokenRequiredError.
+type CaptureIdentityTokenRequiredError struct {
+	// UnderscoreTag The error's name. Branch on `code` instead.
+	UnderscoreTag CaptureIdentityTokenRequiredErrorTag `json:"_tag"`
+
+	// Code The machine-readable error code, always `identity_token_required`: the app enforces identity tokens and the request says it is waiting for one (`pending`); send the events again with it.
+	Code CaptureIdentityTokenRequiredErrorCode `json:"code"`
+
+	// Error What went wrong, for people. It can change, so do not parse it.
+	Error string `json:"error"`
+}
+
+// CaptureIdentityTokenRequiredErrorTag The error's name. Branch on `code` instead.
+type CaptureIdentityTokenRequiredErrorTag string
+
+// CaptureIdentityTokenRequiredErrorCode The machine-readable error code, always `identity_token_required`: the app enforces identity tokens and the request says it is waiting for one (`pending`); send the events again with it.
+type CaptureIdentityTokenRequiredErrorCode string
 
 // CaptureInternalServerError defines model for CaptureInternalServerError.
 type CaptureInternalServerError struct {
@@ -231,6 +306,9 @@ type EventCaptureBatchJSONBody struct {
 	// Events The events, 1 to 100.
 	Events []CaptureEvent `json:"events"`
 
+	// IdentityToken The identity token your backend signed for the events' person, or `pending` while the app waits for one. The `x-identity-token` header is read when it is left out. Where the app enforces identity tokens, events of identified people need one when they are sent with a publishable key, and a request may then hold one identified person's events.
+	IdentityToken *string `json:"identity_token"`
+
 	// SentAt When the request was sent, as an ISO 8601 timestamp. Voidhash compares it with when the request arrived to correct the events' times.
 	SentAt string `json:"sent_at"`
 
@@ -240,6 +318,9 @@ type EventCaptureBatchJSONBody struct {
 
 // EventCaptureBatchParams defines parameters for EventCaptureBatch.
 type EventCaptureBatchParams struct {
+	// XIdentityToken The identity token of the events' person, instead of `identity_token`.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
+
 	// XSecretKey A project secret key, `vh_sk_...`, for requests from your servers. Leave it out when the body has a publishable `token`.
 	XSecretKey *string `json:"x-secret-key,omitempty"`
 }
@@ -254,6 +335,9 @@ type EventCaptureCaptureJSONBody struct {
 
 	// Event The event's name, such as `paywall_viewed`.
 	Event string `json:"event"`
+
+	// IdentityToken The identity token your backend signed for the events' person, or `pending` while the app waits for one. The `x-identity-token` header is read when it is left out. Where the app enforces identity tokens, events of identified people need one when they are sent with a publishable key, and a request may then hold one identified person's events.
+	IdentityToken *string `json:"identity_token"`
 
 	// Properties The event's properties, as JSON values. `$set` and `$set_once` hold traits to set on the person.
 	Properties Objects1 `json:"properties"`
@@ -276,6 +360,9 @@ type EventCaptureCaptureJSONBody struct {
 
 // EventCaptureCaptureParams defines parameters for EventCaptureCapture.
 type EventCaptureCaptureParams struct {
+	// XIdentityToken The identity token of the events' person, instead of `identity_token`.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
+
 	// XSecretKey A project secret key, `vh_sk_...`, for requests from your servers. Leave it out when the body has a publishable `token`.
 	XSecretKey *string `json:"x-secret-key,omitempty"`
 }
@@ -457,15 +544,26 @@ func NewEventCaptureBatchRequestWithBody(server string, params *EventCaptureBatc
 
 	if params != nil {
 
-		if params.XSecretKey != nil {
+		if params.XIdentityToken != nil {
 			var headerParam0 string
 
-			headerParam0, err = runtime.StyleParamWithLocation("simple", false, "x-secret-key", runtime.ParamLocationHeader, *params.XSecretKey)
+			headerParam0, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-secret-key", headerParam0)
+			req.Header.Set("x-identity-token", headerParam0)
+		}
+
+		if params.XSecretKey != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithLocation("simple", false, "x-secret-key", runtime.ParamLocationHeader, *params.XSecretKey)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-secret-key", headerParam1)
 		}
 
 	}
@@ -512,15 +610,26 @@ func NewEventCaptureCaptureRequestWithBody(server string, params *EventCaptureCa
 
 	if params != nil {
 
-		if params.XSecretKey != nil {
+		if params.XIdentityToken != nil {
 			var headerParam0 string
 
-			headerParam0, err = runtime.StyleParamWithLocation("simple", false, "x-secret-key", runtime.ParamLocationHeader, *params.XSecretKey)
+			headerParam0, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-secret-key", headerParam0)
+			req.Header.Set("x-identity-token", headerParam0)
+		}
+
+		if params.XSecretKey != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithLocation("simple", false, "x-secret-key", runtime.ParamLocationHeader, *params.XSecretKey)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-secret-key", headerParam1)
 		}
 
 	}
@@ -586,12 +695,16 @@ type EventCaptureBatchResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	JSON202      *CaptureAcceptedResponse
-	JSON400      *CaptureInvalidRequestError
-	JSON401      *CaptureUnauthorizedError
-	JSON413      *CapturePayloadTooLargeError
-	JSON429      *CaptureRateLimitedError
-	JSON500      *CaptureInternalServerError
-	JSON503      *CaptureDependencyUnavailableError
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
+		union json.RawMessage
+	}
+	JSON413 *CapturePayloadTooLargeError
+	JSON429 *CaptureRateLimitedError
+	JSON500 *CaptureInternalServerError
+	JSON503 *CaptureDependencyUnavailableError
 }
 
 // Status returns HTTPResponse.Status
@@ -614,12 +727,16 @@ type EventCaptureCaptureResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	JSON202      *CaptureAcceptedResponse
-	JSON400      *CaptureInvalidRequestError
-	JSON401      *CaptureUnauthorizedError
-	JSON413      *CapturePayloadTooLargeError
-	JSON429      *CaptureRateLimitedError
-	JSON500      *CaptureInternalServerError
-	JSON503      *CaptureDependencyUnavailableError
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
+		union json.RawMessage
+	}
+	JSON413 *CapturePayloadTooLargeError
+	JSON429 *CaptureRateLimitedError
+	JSON500 *CaptureInternalServerError
+	JSON503 *CaptureDependencyUnavailableError
 }
 
 // Status returns HTTPResponse.Status
@@ -694,14 +811,18 @@ func ParseEventCaptureBatchResponse(rsp *http.Response) (*EventCaptureBatchRespo
 		response.JSON202 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest CaptureInvalidRequestError
+		var dest struct {
+			union json.RawMessage
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest CaptureUnauthorizedError
+		var dest struct {
+			union json.RawMessage
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -762,14 +883,18 @@ func ParseEventCaptureCaptureResponse(rsp *http.Response) (*EventCaptureCaptureR
 		response.JSON202 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest CaptureInvalidRequestError
+		var dest struct {
+			union json.RawMessage
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON400 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest CaptureUnauthorizedError
+		var dest struct {
+			union json.RawMessage
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

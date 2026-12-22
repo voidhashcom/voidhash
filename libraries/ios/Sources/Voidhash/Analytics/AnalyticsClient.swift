@@ -156,6 +156,8 @@ public actor AnalyticsClient {
         var isUnencodable = false
         /// The device had no usable network, which says nothing about the backend.
         var isDeviceOffline = false
+        /// Refused or held back until the app gives an identity token for the events' person.
+        var isAwaitingIdentityToken = false
     }
 
     private struct InFlightFlush {
@@ -191,6 +193,10 @@ public actor AnalyticsClient {
     private let gate: OutboundGate
     private let breaker: CircuitBreaker?
     private let breakerHost: String
+    private let identityTokens: IdentityTokens?
+    /// People whose events went back to the queue to wait for an identity token. Everyone else's
+    /// go past them.
+    private var awaitingIdentityToken: Set<String> = []
 
     private var propertyCache: CacheManager?
     private var eventDefaults: [String: JSONValue]?
@@ -280,6 +286,7 @@ public actor AnalyticsClient {
         gate: OutboundGate = OutboundGate(),
         breaker: CircuitBreaker? = nil,
         diagnostics: DiagnosticEmitter = DiagnosticEmitter(nil),
+        identityTokens: IdentityTokens? = nil,
         debug: Bool = false,
         warn: @escaping VoidhashWarningHandler = VoidhashWarnings.standard
     ) {
@@ -300,6 +307,7 @@ public actor AnalyticsClient {
         self.breaker = breaker
         breakerHost = "ingest:\(ingestUrl.host ?? ingestUrl.absoluteString)"
         self.diagnostics = diagnostics
+        self.identityTokens = identityTokens
         self.debug = debug
         self.warn = warn
     }
@@ -724,6 +732,7 @@ public actor AnalyticsClient {
     /// the time it gave.
     public func endBackoff() async {
         await loadQueueIfNeeded()
+        awaitingIdentityToken = []
         for index in queue.indices where queue[index].availableAt > retryAfterDeadline {
             queue[index].availableAt = retryAfterDeadline
             queueDirty = true
@@ -1024,17 +1033,37 @@ public actor AnalyticsClient {
         await sleep(AnalyticsClient.flushIntervalMilliseconds)
     }
 
+    /// The next request's events, taken off the queue. With identity tokens it holds the events of
+    /// one person, or anonymous ones: a request carries one token.
     private func takeDueBatch() -> [QueuedEvent] {
         let timestamp = now()
         var batch: [QueuedEvent] = []
+        var passed: [QueuedEvent] = []
+        var passedPeople: Set<String> = []
         var cutoff = 0
 
         for event in queue {
-            if !NetworkPolicy.isDue(event.availableAt, now: timestamp) {
+            let isDue = NetworkPolicy.isDue(event.availableAt, now: timestamp)
+            if let person = event.distinctId,
+                passedPeople.contains(person)
+                    || !isDue && awaitingIdentityToken.contains(person)
+            {
+                // Whatever they did since goes after these, in order.
+                passedPeople.insert(person)
+                passed.append(event)
+                cutoff += 1
+                continue
+            }
+            if !isDue {
                 break
             }
             let separate = event.name == "$deep_link_opened" || event.name == "$ad_revenue"
             if separate && !batch.isEmpty { break }
+            if identityTokens != nil, let first = batch.first,
+                AnalyticsClient.tokenPerson(first) != AnalyticsClient.tokenPerson(event)
+            {
+                break
+            }
             batch.append(event)
             cutoff += 1
             if separate { break }
@@ -1044,10 +1073,20 @@ public actor AnalyticsClient {
         }
 
         if !batch.isEmpty {
-            queue.removeFirst(cutoff)
+            queue.replaceSubrange(..<cutoff, with: passed)
             queueDirty = true
         }
         return batch
+    }
+
+    /// The person whose identity token `event` needs; `nil` for an anonymous one.
+    private static func tokenPerson(_ event: QueuedEvent) -> String? {
+        return event.distinctId.flatMap { IdentityStore.isAnonymous($0) ? nil : $0 }
+    }
+
+    /// Whether requests for `person` wait for an identity token.
+    func isAwaitingIdentityToken(of person: String) async -> Bool {
+        return await identityTokens?.isAwaiting(person) == true
     }
 
     private struct BatchOutcome {
@@ -1094,9 +1133,23 @@ public actor AnalyticsClient {
                 await breaker.release(
                     permit,
                     retryableFailure: failure.isUnencodable || failure.isDeviceOffline
+                        || failure.isAwaitingIdentityToken
                         ? false
                         : NetworkPolicy.countsTowardsCircuitBreaker(
                             statusCode: failure.statusCode, tag: failure.tag))
+            }
+            // An answer about the person, not about the key, the host or an event.
+            if failure.isAwaitingIdentityToken {
+                let availableAt =
+                    now()
+                    + NetworkPolicy.backoffMilliseconds(
+                        attempt: (batch.first?.attempts ?? 0) + 1,
+                        cap: AnalyticsClient.maxRetryDelayMilliseconds)
+                postpone(batch, availableAt: availableAt)
+                if let person = batch.first.flatMap(AnalyticsClient.tokenPerson) {
+                    awaitingIdentityToken.insert(person)
+                }
+                return BatchOutcome(failure: failure.message, postponedUntil: availableAt)
             }
             // The ingest endpoint validates a batch as a whole, so one event it refuses (as
             // invalid, or as too large) fails every event sent with it, as does one that cannot
@@ -1238,7 +1291,8 @@ public actor AnalyticsClient {
                 try await send(batch)
                 return
             } catch let failure as SendFailure {
-                guard failure.retryable, failure.retryAfterMilliseconds == nil,
+                guard failure.retryable, !failure.isAwaitingIdentityToken,
+                    failure.retryAfterMilliseconds == nil,
                     attempt < AnalyticsClient.maxSendAttempts
                 else {
                     throw failure
@@ -1276,7 +1330,9 @@ public actor AnalyticsClient {
         let headers =
             link && attributionConsent?.value == .granted
             ? [SdkHeaders.adAttributionConsentHeader: AdAttributionConsent.granted.rawValue] : [:]
-        try await post(body, headers: headers)
+        // `takeDueBatch` gave all of them the same person.
+        try await post(
+            body, for: batch.first?.distinctId ?? fallbackDistinctId, headers: headers)
         log("Sent \(batch.count) analytics events")
     }
 
@@ -1309,7 +1365,7 @@ public actor AnalyticsClient {
             "token": publishableKey,
         ]
         do {
-            try await post(body)
+            try await post(body, for: distinctId)
             return true
         } catch let failure as SendFailure {
             // Any 2xx means the request arrived; only the queue insists on 202 before it lets
@@ -1402,6 +1458,8 @@ public actor AnalyticsClient {
         do {
             try await post(
                 body,
+                // Withdrawing consent needs no token.
+                for: revoking ? nil : touch.distinctId,
                 headers: [
                     SdkHeaders.adAttributionConsentHeader: revoking ? "denied" : "granted"
                 ])
@@ -1413,7 +1471,7 @@ public actor AnalyticsClient {
             if let breaker, let permit {
                 await breaker.release(
                     permit,
-                    retryableFailure: failure.isDeviceOffline
+                    retryableFailure: failure.isDeviceOffline || failure.isAwaitingIdentityToken
                         ? false
                         : NetworkPolicy.countsTowardsCircuitBreaker(
                             statusCode: failure.statusCode, tag: failure.tag))
@@ -1438,8 +1496,10 @@ public actor AnalyticsClient {
     }
 
     /// Posts `body` to the ingest batch endpoint, with the consent header while consent is not
-    /// granted. Returns on `202`.
-    private func post(_ body: [String: Any], headers: [String: String] = [:]) async throws {
+    /// granted and the identity token of `person`, whose events it holds. Returns on `202`.
+    private func post(
+        _ body: [String: Any], for person: String?, headers: [String: String] = [:]
+    ) async throws {
         // A batch that cannot be encoded is dropped rather than posted with an empty body.
         guard let httpBody = AnalyticsClient.encodedBody(body) else {
             throw SendFailure(
@@ -1466,6 +1526,27 @@ public actor AnalyticsClient {
         }
         request.httpBody = httpBody
 
+        guard let identityTokens, let person else {
+            return try await exchange(request, canSign: identityTokens != nil)
+        }
+        do {
+            try await identityTokens.send(for: person) { [request] token in
+                var request = request
+                if let token {
+                    request.setValue(token, forHTTPHeaderField: IdentityTokens.header)
+                }
+                try await self.exchange(request, canSign: true)
+            }
+        } catch let error as VoidhashApiError {
+            throw SendFailure(
+                message: error.message, retryable: true, retryAfterMilliseconds: nil,
+                statusCode: error.statusCode, tag: error.tag, isAwaitingIdentityToken: true)
+        }
+    }
+
+    /// Sends the batch `request` once. Throws a ``SendFailure``, or with `canSign` the
+    /// ``VoidhashApiError`` of a refusal over the request's identity token.
+    private func exchange(_ request: URLRequest, canSign: Bool) async throws {
         let data: Data
         let response: URLResponse
         do {
@@ -1514,6 +1595,9 @@ public actor AnalyticsClient {
             retryAfterMilliseconds: NetworkPolicy.retryAfterMilliseconds(
                 header: httpResponse.value(forHTTPHeaderField: "retry-after"), body: data,
                 now: now()))
+        if canSign, failure.isIdentityTokenRequired || failure.isIdentityTokenInvalid {
+            throw failure.awaitingIdentityToken()
+        }
         throw SendFailure(
             message: failure.tag.map {
                 "Analytics ingest request failed: \(status) \($0): \(failure.message)"

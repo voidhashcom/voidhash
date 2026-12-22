@@ -207,6 +207,15 @@ internal class LinkTracker(
                 }
                 install?.awaitStored()
                 if (event != null && analytics.sendTouch(event) == MeasurementDelivery.RETRY) {
+                    // One waiting for the identity token of someone who signed out lets the others by.
+                    if (event.distinctId != distinctId() && analytics.identityTokens?.isAwaiting(event.distinctId) == true) {
+                        synchronized(this@LinkTracker) {
+                            ensureActive()
+                            val queue = cache.getArray(LINK_TOUCHES)?.value ?: return@launch
+                            queue.put(queue.remove(0))
+                            cache.set(LINK_TOUCHES, queue)
+                        }
+                    }
                     clock.sleep(backoffDelayMs(++attempts))
                     continue
                 }

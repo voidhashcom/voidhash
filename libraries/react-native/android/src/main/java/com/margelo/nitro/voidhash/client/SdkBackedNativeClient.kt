@@ -27,6 +27,7 @@ import com.voidhash.sdk.FlagsState
 import com.voidhash.sdk.FreshnessReason
 import com.voidhash.sdk.GooglePlayInAppMessageResult
 import com.voidhash.sdk.HostSettings
+import com.voidhash.sdk.IdentityTokenFailureReason
 import com.voidhash.sdk.PendingAnalytics
 import com.voidhash.sdk.PersonState
 import com.voidhash.sdk.PlatformServices
@@ -113,9 +114,9 @@ internal fun deliveryQueue(threadName: String): Executor =
  * This file is compiled unchanged by the React Native and the NitroUI packages, against each
  * one's generated spec. Each host's final `HybridVoidhashNativeClient` supplies only what differs
  * between them: where the application context and the current activity come from, how the
- * instance is constructed, and `setEventListener` and `presentFlow`, whose callback types differ
- * between Nitro versions; it hands those callbacks over as plain Kotlin functions through
- * [setListener] and [presentFlowAnswering].
+ * instance is constructed, and `setEventListener`, `setIdentityTokenCallbacks` and `presentFlow`,
+ * whose callback types differ between Nitro versions; it hands those callbacks over as plain Kotlin
+ * functions through [setListener], [signRequestsWith] and [presentFlowAnswering].
  *
  * Every behaviour is the SDK's; this class maps the contract onto it. Three rules are its own:
  *
@@ -162,11 +163,19 @@ abstract class SdkBackedNativeClient internal constructor(
         val startAwaitingUnlock = AtomicReference<CompletableDeferred<Unit>?>(null)
     }
 
+    private class IdentityTokenCallbacks(
+        val getToken: suspend (distinctId: String) -> String,
+        val onFailure: (distinctId: String, reason: String, message: String) -> Unit,
+    )
+
     private class PendingCapture(val name: String, val properties: Map<String, Any?>, val at: Long)
 
     private val lock = Any()
     private var configuration: NativeClientConfiguration? = null
     private var readOnly: Boolean? = null
+
+    /** The app's identity token callbacks; `null` signs no requests. Guarded by [lock]. */
+    private var identityTokens: IdentityTokenCallbacks? = null
 
     /** A consent `setAnalyticsConsent()` chose before `start()`; it wins over the configuration's. */
     private var chosenConsent: NativeAnalyticsConsent? = null
@@ -226,6 +235,17 @@ abstract class SdkBackedNativeClient internal constructor(
 
     override fun configure(configuration: NativeClientConfiguration) {
         synchronized(lock) { this.configuration = configuration }
+    }
+
+    /**
+     * `setIdentityTokenCallbacks()`, with the host's callbacks as Kotlin functions. They sign the
+     * requests of the clients started from now on.
+     */
+    protected fun signRequestsWith(
+        getToken: suspend (distinctId: String) -> String,
+        onFailure: (distinctId: String, reason: String, message: String) -> Unit,
+    ) {
+        synchronized(lock) { identityTokens = IdentityTokenCallbacks(getToken, onFailure) }
     }
 
     override fun start(): Promise<Unit> {
@@ -323,6 +343,7 @@ abstract class SdkBackedNativeClient internal constructor(
         val configured = AtomicReference<VoidhashClient?>(null)
 
         val pinned = configuration.distinctId?.takeUnless { distinctIdAdopted }
+        val signing = synchronized(lock) { identityTokens }
         // `appStoreMessages` and `purchaseIntents` are StoreKit's; Google Play has nothing they apply to.
         val options = VoidhashOptions(
             baseUrl = configuration.baseUrl,
@@ -359,6 +380,16 @@ abstract class SdkBackedNativeClient internal constructor(
             automaticDeepLinks = configuration.automaticDeepLinks && observeIncomingLinks == null,
             metaAppId = configuration.metaAppId,
             adAttributionConsent = configuration.adAttributionConsent?.let(::adAttributionConsent),
+            identityToken = signing?.let { callbacks ->
+                { distinctId -> callbacks.getToken(distinctId).ifEmpty { null } }
+            },
+            onIdentityTokenFailure = signing?.let { callbacks ->
+                { failure ->
+                    if (isCurrent(thisRun, configured.get())) {
+                        callbacks.onFailure(failure.distinctId, failure.reason.nativeName, failure.message)
+                    }
+                }
+            },
         )
         val started = Voidhash.configure(
             context,
@@ -1248,6 +1279,16 @@ private fun DeepLink.toNative() = NativeDeepLink(
     url, path, params, isDeferred, linkId, JSONObject(data).toString(),
     campaign?.let { NativeDeepLinkCampaign(it.adNetwork, it.campaignId, it.adsetId, it.adId) },
 )
+
+/** The reason as `setIdentityTokenCallbacks()` names it. */
+private val IdentityTokenFailureReason.nativeName: String
+    get() = when (this) {
+        IdentityTokenFailureReason.EXPIRED -> "expired"
+        IdentityTokenFailureReason.INVALID_SIGNATURE -> "invalidSignature"
+        IdentityTokenFailureReason.INVALID_TOKEN -> "invalidToken"
+        IdentityTokenFailureReason.PROVIDER_FAILED -> "providerFailed"
+        IdentityTokenFailureReason.WRONG_PERSON -> "wrongPerson"
+    }
 
 private fun adAttributionConsent(consent: NativeAdAttributionConsent) = when (consent) {
     NativeAdAttributionConsent.GRANTED -> AdAttributionConsent.GRANTED

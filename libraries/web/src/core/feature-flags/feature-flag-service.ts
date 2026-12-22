@@ -16,6 +16,7 @@ import { Diagnostics } from "../diagnostics";
 import { EventBusProvider } from "../event-bus";
 import { isStringArray, parseJson } from "../json";
 import { IdentityManager } from "../identity/identity-manager";
+import { IdentityTokens } from "../identity/identity-tokens";
 import { ApiClient, type WebSdkHeaders, errorBodyOf, statusOf } from "../networking/api-client";
 import { AuthGate } from "../networking/auth-gate";
 import { CircuitBreaker } from "../networking/circuit-breaker";
@@ -80,6 +81,7 @@ export const makeFeatureFlagService = Effect.fnUntraced(function* makeFeatureFla
   const diagnostics = yield* Diagnostics;
   const eventBus = yield* EventBusProvider;
   const identityManager = yield* IdentityManager;
+  const identityTokens = yield* IdentityTokens;
   const platform = yield* PlatformProvider;
   const singleFlight = yield* SingleFlight;
   const config = yield* SdkConfiguration;
@@ -167,6 +169,11 @@ export const makeFeatureFlagService = Effect.fnUntraced(function* makeFeatureFla
       if (Result.isFailure(outcome)) {
         const status = statusOf(outcome.failure);
         const body = errorBodyOf(outcome.failure);
+        // Evaluated again once the person's identity token arrives.
+        if (identityTokens.isAwaited(body)) {
+          if (authProbe) yield* authGate.completeProbe(true);
+          return Option.none<FeatureFlagsResult>();
+        }
         if (authProbe) {
           yield* authGate.completeProbe(
             Option.exists(status, (httpStatus) => !isAuthStatus(httpStatus)),

@@ -67,6 +67,12 @@ class IV1CapturePostBody
      */
     protected $token;
     /**
+     * The identity token your backend signed for the events' person, or `pending` while the app waits for one. The `x-identity-token` header is read when it is left out. Where the app enforces identity tokens, events of identified people need one when they are sent with a publishable key, and a request may then hold one identified person's events.
+     *
+     * @var string|null
+     */
+    protected $identityToken;
+    /**
      * The event's id: a UUID you generate once and send unchanged on every retry, so the event is stored once.
      *
      * @return string
@@ -262,6 +268,28 @@ class IV1CapturePostBody
     {
         $this->initialized['token'] = true;
         $this->token = $token;
+        return $this;
+    }
+    /**
+     * The identity token your backend signed for the events' person, or `pending` while the app waits for one. The `x-identity-token` header is read when it is left out. Where the app enforces identity tokens, events of identified people need one when they are sent with a publishable key, and a request may then hold one identified person's events.
+     *
+     * @return string|null
+     */
+    public function getIdentityToken(): ?string
+    {
+        return $this->identityToken;
+    }
+    /**
+     * The identity token your backend signed for the events' person, or `pending` while the app waits for one. The `x-identity-token` header is read when it is left out. Where the app enforces identity tokens, events of identified people need one when they are sent with a publishable key, and a request may then hold one identified person's events.
+     *
+     * @param string|null $identityToken
+     *
+     * @return self
+     */
+    public function setIdentityToken(?string $identityToken): self
+    {
+        $this->initialized['identityToken'] = true;
+        $this->identityToken = $identityToken;
         return $this;
     }
 }

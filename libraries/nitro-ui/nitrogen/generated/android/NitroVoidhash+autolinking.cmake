@@ -13,8 +13,10 @@ target_include_directories(NitroVoidhash PRIVATE
 )
 target_sources(NitroVoidhash PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/NitroVoidhashOnLoad.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_Promise_std__string__std__string.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_Promise_std__string__std__string_std__string.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_NativeClientEvent.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_std__string_std__string_std__string.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridVoidhashNativeClientSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JNativeAdAttributionConsent.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JNativeAdRevenue.cpp"

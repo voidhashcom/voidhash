@@ -148,6 +148,48 @@ open class HybridVoidhashNativeClientSpec_cxx {
   }
   
   @inline(__always)
+  public final func setIdentityTokenCallbacks(getToken: bridge.Func_std__shared_ptr_Promise_std__shared_ptr_Promise_std__string_____std__string, onFailure: bridge.Func_void_std__string_std__string_std__string) -> bridge.Result_void_ {
+    do {
+      try self.__implementation.setIdentityTokenCallbacks(getToken: { () -> (String) -> Promise<Promise<String>> in
+        let __wrappedFunction = bridge.wrap_Func_std__shared_ptr_Promise_std__shared_ptr_Promise_std__string_____std__string(getToken)
+        return { (__distinctId: String) -> Promise<Promise<String>> in
+          let __result = __wrappedFunction.call(std.string(__distinctId))
+          return { () -> Promise<Promise<String>> in
+            let __promise = Promise<Promise<String>>()
+            let __resolver = { (__result: Promise<String>) in
+              __promise.resolve(withResult: __result)
+            }
+            let __rejecter = { (__error: Error) in
+              __promise.reject(withError: __error)
+            }
+            let __resolverCpp = { () -> bridge.Func_void_std__shared_ptr_Promise_std__string__ in
+              let __closureWrapper = Func_void_std__shared_ptr_Promise_std__string__(__resolver)
+              return bridge.create_Func_void_std__shared_ptr_Promise_std__string__(__closureWrapper.toUnsafe())
+            }()
+            let __rejecterCpp = { () -> bridge.Func_void_std__exception_ptr in
+              let __closureWrapper = Func_void_std__exception_ptr(__rejecter)
+              return bridge.create_Func_void_std__exception_ptr(__closureWrapper.toUnsafe())
+            }()
+            let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_std__shared_ptr_Promise_std__string____(__result)
+            __promiseHolder.addOnResolvedListener(__resolverCpp)
+            __promiseHolder.addOnRejectedListener(__rejecterCpp)
+            return __promise
+          }()
+        }
+      }(), onFailure: { () -> (String, String, String) -> Void in
+        let __wrappedFunction = bridge.wrap_Func_void_std__string_std__string_std__string(onFailure)
+        return { (__distinctId: String, __reason: String, __message: String) -> Void in
+          __wrappedFunction.call(std.string(__distinctId), std.string(__reason), std.string(__message))
+        }
+      }())
+      return bridge.create_Result_void_()
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_void_(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
   public final func start() -> bridge.Result_std__shared_ptr_Promise_void___ {
     do {
       let __result = try self.__implementation.start()

@@ -8,6 +8,7 @@ import { type FeatureFlagsOptions, VoidhashClient, type VoidhashClientOptions } 
 import { DIAGNOSTIC_CODES, makeDiagnosticEmitter } from "./core/diagnostics/diagnostics";
 import { InvalidArgumentError } from "./errors";
 import { isAdAttributionConsent, isAnalyticsConsent } from "./core/sdk-configuration";
+import { makeIdentityTokenCallbacks } from "./core/identity/identity-tokens";
 import type { NativeClientPort } from "./core/native/native-client";
 import { DEFAULT_FLOW_CAPABILITIES } from "./core/flows/flows";
 import { voidhashProviderFactory } from "./react/components/provider";
@@ -220,6 +221,20 @@ export function createVoidhashClientOnHost(
     featureFlagDefaults: featureFlags.defaults,
     featureFlagMaxWaitMs: featureFlags.maxWaitMs,
     grantConsentOnIdentify: options.grantConsentOnIdentify ?? false,
+    identityTokens: Option.map(Option.fromUndefinedOr(options.identityToken), (provider) =>
+      makeIdentityTokenCallbacks(
+        provider,
+        Option.fromUndefinedOr(options.onIdentityTokenFailure),
+        (error) =>
+          emitDiagnostic({
+            code: "HOST_CALLBACK_FAILED",
+            kind: "configuration",
+            message: `onIdentityTokenFailure threw: ${P.isError(error) ? error.message : String(error)}`,
+            operation: "onIdentityTokenFailure",
+            retryable: false,
+          }),
+      ),
+    ),
     flowCapabilities: Arr.dedupe(options.flowCapabilities ?? DEFAULT_FLOW_CAPABILITIES),
     flowRevisions: options.flowRevisions ?? {},
     flowRuntime: options.flowRuntime === "module" ? "module" : "linked",

@@ -10,7 +10,7 @@ class SdkSignPromotionalOfferUnauthorizedException extends UnauthorizedException
     private $response;
     public function __construct(?\Psr\Http\Message\ResponseInterface $response = null)
     {
-        parent::__construct('Api/AuthenticationError | Api/NotAuthenticatedError');
+        parent::__construct('Api/AuthenticationError | Api/NotAuthenticatedError | Api/SdkIdentityTokenInvalidError');
         $this->response = $response;
     }
     public function getResponse(): ?\Psr\Http\Message\ResponseInterface

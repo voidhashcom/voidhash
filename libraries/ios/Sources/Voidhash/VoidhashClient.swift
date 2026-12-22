@@ -247,6 +247,7 @@ public actor VoidhashClient {
     private let cacheAdapter: any CacheAdapter
     private let identityStore: IdentityStore
     private let apiClient: VoidhashApiClient
+    private let identityTokens: IdentityTokens?
     private let engine: any StoreKitEngineProtocol
     private let schemaManager: SchemaManager
     private let headerFactory: SdkHeaderFactory
@@ -625,7 +626,22 @@ public actor VoidhashClient {
             clock: dependencies.clock,
             diagnostics: diagnostics)
         self.personWrites = personWrites
-        apiClient = VoidhashApiClient(baseUrl: options.baseUrl, session: dependencies.session)
+        let identityTokens = options.identityToken.map { [identityStore] provider in
+            IdentityTokens(
+                provider: provider, onFailure: options.onIdentityTokenFailure,
+                currentPerson: { await identityStore.getDistinctId() },
+                onArrival: { [clientBox] person in
+                    guard let client = clientBox.get() else {
+                        return
+                    }
+                    Task { await client.identityTokenArrived(for: person) }
+                },
+                clock: dependencies.clock)
+        }
+        self.identityTokens = identityTokens
+        apiClient = VoidhashApiClient(
+            baseUrl: options.baseUrl, session: dependencies.session,
+            identityTokens: identityTokens)
         let sdkName = dependencies.host?.sdkName ?? SdkHeaders.sdkName
         let sdkVersion = dependencies.host?.sdkVersion ?? Voidhash.sdkVersion
         headerFactory = SdkHeaderFactory(
@@ -662,6 +678,7 @@ public actor VoidhashClient {
             gate: gate,
             breaker: breaker,
             diagnostics: diagnostics,
+            identityTokens: identityTokens,
             debug: options.debug,
             warn: options.onWarning ?? VoidhashWarnings.standard
         )
@@ -1875,7 +1892,8 @@ public actor VoidhashClient {
         do {
             person = try await guarded("person.fetch", authenticationProbe: authenticationProbe) {
                 [apiClient] in
-                try await apiClient.getPerson(headers: headers)
+                try await apiClient.getPerson(
+                    headers: headers, isAuthenticationProbe: authenticationProbe)
             }
             refreshBackoff[.person] = nil
         } catch {
@@ -2249,8 +2267,10 @@ public actor VoidhashClient {
         do {
             outcome = .success(
                 try await guarded("person.identify", drainsPersonWrites: false) {
-                    [apiClient, headerFactory] in
-                    try await apiClient.identify(
+                    [apiClient, headerFactory, identityTokens] in
+                    // Signing in is reason enough to ask the app for a token it had none of before.
+                    await identityTokens?.resume(write.target)
+                    return try await apiClient.identify(
                         headers: headerFactory.build(distinctId: write.alias ?? ""),
                         body: SdkIdentifyBody(
                             distinctId: write.target, email: write.email, name: write.name)
@@ -4455,7 +4475,9 @@ public actor VoidhashClient {
                 paywallFailures[failureKey] =
                     apiError?.isLocal == true
                     ? .verdict
-                    : NetworkPolicy.classify(statusCode: apiError?.statusCode, tag: apiError?.tag)
+                    : apiError?.isAwaitingIdentityToken == true
+                        ? .transient
+                        : NetworkPolicy.classify(statusCode: apiError?.statusCode, tag: apiError?.tag)
             }
             throw error
         }
@@ -6605,6 +6627,20 @@ public actor VoidhashClient {
         }
     }
 
+    /// The app gave an identity token for `person`, whose requests waited for one: what is queued
+    /// goes now, and the person and flags are refreshed when they are signed in.
+    private func identityTokenArrived(for person: String) async {
+        guard !isShutDown else {
+            return
+        }
+        await drainPendingWork(freshEvidence: true)
+        guard await identityStore.getDistinctId() == person else {
+            return
+        }
+        _ = try? await refreshPerson()
+        _ = try? await refreshFlags(keys: nil)
+    }
+
     /// Refreshes every read the circuit turned away. One the breaker refused again, or whose
     /// probe failed, waits for the breaker's next opening: an outage can outlast many cooldowns.
     private func refreshReadsAfterCircuit() async {
@@ -6662,7 +6698,8 @@ public actor VoidhashClient {
             _ = try await fetchAndCachePerson(
                 distinctId: distinctId, authenticationProbe: true)
         } catch let error as VoidhashApiError
-            where error.isVerdict || error.statusCode.map((200..<300).contains) == true
+            where error.isVerdict || error.isAwaitingIdentityToken
+            || error.statusCode.map((200..<300).contains) == true
         {
             // The backend answered the request itself, with a verdict or with a person this SDK
             // could not decode, which carries its `2xx` status only when the body was a JSON

@@ -25,6 +25,12 @@ public struct VoidhashApiError: Error, Equatable, Sendable, CustomStringConverti
     /// (see ``NetworkPolicy/isDeviceOffline(_:)``). It is retried like any transport failure,
     /// but never counts against the host.
     public let isDeviceOffline: Bool
+    /// Whether the request was refused over its identity token by an app that can sign, so it is
+    /// worth sending again once there is one. Such a failure says nothing about the publishable
+    /// key, the host or the request itself.
+    public private(set) var isAwaitingIdentityToken = false
+    /// Why the backend refused the request's identity token, in its own words.
+    public private(set) var identityTokenReason: String?
 
     public init(
         code: String,
@@ -71,6 +77,37 @@ public struct VoidhashApiError: Error, Equatable, Sendable, CustomStringConverti
     /// The publishable key is fine: only that request is refused.
     public static let actionForbiddenTag = "Api/ActionForbiddenError"
 
+    /// `_tag` of the backend's `400` to a request for an identified person without an identity
+    /// token, where the project needs one.
+    public static let identityTokenRequiredTag = "Api/SdkIdentityTokenRequiredError"
+
+    /// `_tag` of the backend's `401` to a request whose identity token does not prove who it acts
+    /// for. The publishable key is fine.
+    public static let identityTokenInvalidTag = "Api/SdkIdentityTokenInvalidError"
+
+    /// Whether the backend, or its ingest endpoint, asked for an identity token.
+    public var isIdentityTokenRequired: Bool {
+        return tag == VoidhashApiError.identityTokenRequiredTag
+            || tag == "CaptureIdentityTokenRequiredError"
+    }
+
+    /// Whether the backend, or its ingest endpoint, refused the request's identity token.
+    public var isIdentityTokenInvalid: Bool {
+        return tag == VoidhashApiError.identityTokenInvalidTag
+            || tag == "CaptureIdentityTokenInvalidError"
+    }
+
+    /// This failure, for an app that can sign, whose request can be sent again with a token.
+    /// Any failure but one over the identity token is returned as it is.
+    public func awaitingIdentityToken() -> VoidhashApiError {
+        guard isIdentityTokenRequired || isIdentityTokenInvalid else {
+            return self
+        }
+        var error = self
+        error.isAwaitingIdentityToken = true
+        return error
+    }
+
     /// Code of the failure raised without sending anything while outbound traffic is paused
     /// after the publishable key was rejected.
     public static let outboundPausedCode = "OUTBOUND_PAUSED"
@@ -92,26 +129,28 @@ public struct VoidhashApiError: Error, Equatable, Sendable, CustomStringConverti
     /// Transport failures, throttling, every `5xx` and untagged `4xx` are; local failures,
     /// a rejected publishable key and tagged verdicts are not.
     public var isRetryable: Bool {
-        return !isLocal && NetworkPolicy.isRetryable(statusCode: statusCode, tag: tag)
+        return isAwaitingIdentityToken
+            || !isLocal && NetworkPolicy.isRetryable(statusCode: statusCode, tag: tag)
     }
 
     /// Whether this failure is evidence that the host is unhealthy and counts towards opening
     /// its circuit breaker.
     public var countsTowardsCircuitBreaker: Bool {
-        return !isLocal && !isDeviceOffline
+        return !isLocal && !isDeviceOffline && !isAwaitingIdentityToken
             && NetworkPolicy.countsTowardsCircuitBreaker(statusCode: statusCode, tag: tag)
     }
 
     /// Whether the backend rejected the request with a tagged `4xx` it will repeat, as opposed to
     /// a transient failure or a rejected publishable key.
     public var isVerdict: Bool {
-        return !isLocal && NetworkPolicy.classify(statusCode: statusCode, tag: tag) == .verdict
+        return !isLocal && !isAwaitingIdentityToken
+            && NetworkPolicy.classify(statusCode: statusCode, tag: tag) == .verdict
     }
 
     /// Whether the backend rejected the publishable key: a `401`/`403` it tagged, other than
     /// ``actionForbiddenTag``. One that is not tagged came from something in front of it and is transient.
     public var isAuthFailure: Bool {
-        return !isLocal
+        return !isLocal && !isAwaitingIdentityToken
             && NetworkPolicy.classify(statusCode: statusCode, tag: tag) == .authentication
     }
 
@@ -166,12 +205,16 @@ extension VoidhashApiError {
         retryAfterMilliseconds: Double? = nil
     ) -> VoidhashApiError {
         let object = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any]
-        return http(
+        var error = http(
             statusCode: statusCode,
             tag: object?["_tag"] as? String,
             message: object?["message"] as? String ?? object?["cause"] as? String
                 ?? object?["reason"] as? String ?? object?["error"] as? String,
             retryAfterMilliseconds: retryAfterMilliseconds)
+        if error.isIdentityTokenInvalid {
+            error.identityTokenReason = object?["reason"] as? String
+        }
+        return error
     }
 
     /// Maps a non-2xx response onto a stable code, preferring the server supplied message.
@@ -186,6 +229,14 @@ extension VoidhashApiError {
     ) -> VoidhashApiError {
         let code: String
         switch statusCode {
+        case 400
+        where tag == VoidhashApiError.identityTokenRequiredTag
+            || tag == "CaptureIdentityTokenRequiredError":
+            code = "IDENTITY_TOKEN_REQUIRED"
+        case 401
+        where tag == VoidhashApiError.identityTokenInvalidTag
+            || tag == "CaptureIdentityTokenInvalidError":
+            code = "IDENTITY_TOKEN_INVALID"
         case 400:
             code = "INVALID_REQUEST"
         case 401, 403:

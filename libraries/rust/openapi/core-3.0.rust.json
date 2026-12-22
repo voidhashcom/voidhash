@@ -56214,6 +56214,16 @@
             "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
           },
           {
+            "name": "x-identity-token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+            },
+            "required": false,
+            "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+          },
+          {
             "name": "x-publishable-key",
             "in": "header",
             "schema": {
@@ -56423,7 +56433,7 @@
             }
           },
           "400": {
-            "description": "Api/SdkValidationError",
+            "description": "Api/SdkValidationError | Api/SdkIdentityTokenRequiredError",
             "content": {
               "application/json": {
                 "schema": {
@@ -56433,7 +56443,7 @@
             }
           },
           "401": {
-            "description": "Api/AuthenticationError | Api/NotAuthenticatedError",
+            "description": "Api/AuthenticationError | Api/NotAuthenticatedError | Api/SdkIdentityTokenInvalidError",
             "content": {
               "application/json": {
                 "schema": {
@@ -56492,6 +56502,16 @@
             },
             "required": false,
             "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
+          },
+          {
+            "name": "x-identity-token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+            },
+            "required": false,
+            "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
           },
           {
             "name": "x-publishable-key",
@@ -56715,7 +56735,7 @@
             }
           },
           "400": {
-            "description": "Api/SdkValidationError",
+            "description": "Api/SdkValidationError | Api/SdkIdentityTokenRequiredError",
             "content": {
               "application/json": {
                 "schema": {
@@ -56725,7 +56745,7 @@
             }
           },
           "401": {
-            "description": "Api/AuthenticationError | Api/NotAuthenticatedError",
+            "description": "Api/AuthenticationError | Api/NotAuthenticatedError | Api/SdkIdentityTokenInvalidError",
             "content": {
               "application/json": {
                 "schema": {
@@ -56785,6 +56805,16 @@
             },
             "required": false,
             "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
+          },
+          {
+            "name": "x-identity-token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+            },
+            "required": false,
+            "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
           },
           {
             "name": "x-publishable-key",
@@ -57111,7 +57141,7 @@
             }
           },
           "400": {
-            "description": "Api/SdkValidationError",
+            "description": "Api/SdkValidationError | Api/SdkIdentityTokenRequiredError",
             "content": {
               "application/json": {
                 "schema": {
@@ -57121,7 +57151,7 @@
             }
           },
           "401": {
-            "description": "Api/AuthenticationError | Api/NotAuthenticatedError",
+            "description": "Api/AuthenticationError | Api/NotAuthenticatedError | Api/SdkIdentityTokenInvalidError",
             "content": {
               "application/json": {
                 "schema": {
@@ -57193,6 +57223,16 @@
             "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
           },
           {
+            "name": "x-identity-token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+            },
+            "required": false,
+            "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+          },
+          {
             "name": "x-publishable-key",
             "in": "header",
             "schema": {
@@ -57517,7 +57557,7 @@
             }
           },
           "400": {
-            "description": "Api/SdkValidationError",
+            "description": "Api/SdkIdentityTokenRequiredError | Api/SdkValidationError",
             "content": {
               "application/json": {
                 "schema": {
@@ -57527,7 +57567,7 @@
             }
           },
           "401": {
-            "description": "Api/AuthenticationError | Api/NotAuthenticatedError",
+            "description": "Api/SdkIdentityTokenInvalidError | Api/AuthenticationError | Api/NotAuthenticatedError",
             "content": {
               "application/json": {
                 "schema": {
@@ -57567,7 +57607,7 @@
             }
           },
           "500": {
-            "description": "Api/SdkServiceError | Api/AuthServiceError",
+            "description": "Api/AuthServiceError | Api/SdkServiceError",
             "content": {
               "application/json": {
                 "schema": {
@@ -57624,6 +57664,16 @@
             "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
           },
           {
+            "name": "x-identity-token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+            },
+            "required": false,
+            "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+          },
+          {
             "name": "x-publishable-key",
             "in": "header",
             "schema": {
@@ -57948,7 +57998,7 @@
             }
           },
           "400": {
-            "description": "Api/SdkValidationError",
+            "description": "Api/SdkIdentityTokenRequiredError | Api/SdkValidationError",
             "content": {
               "application/json": {
                 "schema": {
@@ -57958,7 +58008,7 @@
             }
           },
           "401": {
-            "description": "Api/AuthenticationError | Api/NotAuthenticatedError",
+            "description": "Api/SdkIdentityTokenInvalidError | Api/AuthenticationError | Api/NotAuthenticatedError",
             "content": {
               "application/json": {
                 "schema": {
@@ -57988,7 +58038,7 @@
             }
           },
           "500": {
-            "description": "Api/SdkServiceError | Api/AuthServiceError",
+            "description": "Api/AuthServiceError | Api/SdkServiceError",
             "content": {
               "application/json": {
                 "schema": {
@@ -58047,6 +58097,16 @@
             },
             "required": false,
             "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
+          },
+          {
+            "name": "x-identity-token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+            },
+            "required": false,
+            "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
           },
           {
             "name": "x-publishable-key",
@@ -58257,7 +58317,7 @@
             }
           },
           "400": {
-            "description": "Api/SdkValidationError",
+            "description": "Api/SdkValidationError | Api/SdkIdentityTokenRequiredError",
             "content": {
               "application/json": {
                 "schema": {
@@ -58267,7 +58327,7 @@
             }
           },
           "401": {
-            "description": "Api/AuthenticationError | Api/NotAuthenticatedError",
+            "description": "Api/AuthenticationError | Api/NotAuthenticatedError | Api/SdkIdentityTokenInvalidError",
             "content": {
               "application/json": {
                 "schema": {
@@ -58363,6 +58423,16 @@
             },
             "required": false,
             "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
+          },
+          {
+            "name": "x-identity-token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+            },
+            "required": false,
+            "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
           },
           {
             "name": "x-publishable-key",
@@ -58583,7 +58653,7 @@
             }
           },
           "400": {
-            "description": "Api/SdkValidationError",
+            "description": "Api/SdkValidationError | Api/SdkIdentityTokenRequiredError",
             "content": {
               "application/json": {
                 "schema": {
@@ -58593,7 +58663,7 @@
             }
           },
           "401": {
-            "description": "Api/AuthenticationError | Api/NotAuthenticatedError",
+            "description": "Api/AuthenticationError | Api/NotAuthenticatedError | Api/SdkIdentityTokenInvalidError",
             "content": {
               "application/json": {
                 "schema": {
@@ -58678,6 +58748,16 @@
             },
             "required": false,
             "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
+          },
+          {
+            "name": "x-identity-token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+            },
+            "required": false,
+            "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
           },
           {
             "name": "x-publishable-key",
@@ -58893,7 +58973,7 @@
             }
           },
           "400": {
-            "description": "Api/SdkValidationError",
+            "description": "Api/SdkValidationError | Api/SdkIdentityTokenRequiredError",
             "content": {
               "application/json": {
                 "schema": {
@@ -58903,7 +58983,7 @@
             }
           },
           "401": {
-            "description": "Api/AuthenticationError | Api/NotAuthenticatedError",
+            "description": "Api/AuthenticationError | Api/NotAuthenticatedError | Api/SdkIdentityTokenInvalidError",
             "content": {
               "application/json": {
                 "schema": {
@@ -58978,6 +59058,16 @@
             },
             "required": false,
             "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
+          },
+          {
+            "name": "x-identity-token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+            },
+            "required": false,
+            "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
           },
           {
             "name": "x-publishable-key",
@@ -59205,7 +59295,7 @@
             }
           },
           "400": {
-            "description": "Api/SdkValidationError",
+            "description": "Api/SdkIdentityTokenRequiredError | Api/SdkValidationError",
             "content": {
               "application/json": {
                 "schema": {
@@ -59215,7 +59305,7 @@
             }
           },
           "401": {
-            "description": "Api/AuthenticationError | Api/NotAuthenticatedError",
+            "description": "Api/AuthenticationError | Api/NotAuthenticatedError | Api/SdkIdentityTokenInvalidError",
             "content": {
               "application/json": {
                 "schema": {
@@ -59288,6 +59378,16 @@
             },
             "required": false,
             "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
+          },
+          {
+            "name": "x-identity-token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+            },
+            "required": false,
+            "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
           },
           {
             "name": "x-publishable-key",
@@ -59504,7 +59604,7 @@
             }
           },
           "400": {
-            "description": "Api/SdkValidationError",
+            "description": "Api/SdkIdentityTokenRequiredError | Api/SdkValidationError",
             "content": {
               "application/json": {
                 "schema": {
@@ -59514,7 +59614,7 @@
             }
           },
           "401": {
-            "description": "Api/AuthenticationError | Api/NotAuthenticatedError",
+            "description": "Api/AuthenticationError | Api/NotAuthenticatedError | Api/SdkIdentityTokenInvalidError",
             "content": {
               "application/json": {
                 "schema": {
@@ -59597,6 +59697,16 @@
             },
             "required": false,
             "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
+          },
+          {
+            "name": "x-identity-token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+            },
+            "required": false,
+            "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
           },
           {
             "name": "x-publishable-key",
@@ -59812,7 +59922,7 @@
             }
           },
           "400": {
-            "description": "Api/SdkValidationError",
+            "description": "Api/SdkIdentityTokenRequiredError | Api/SdkValidationError",
             "content": {
               "application/json": {
                 "schema": {
@@ -59822,7 +59932,7 @@
             }
           },
           "401": {
-            "description": "Api/AuthenticationError | Api/NotAuthenticatedError",
+            "description": "Api/AuthenticationError | Api/NotAuthenticatedError | Api/SdkIdentityTokenInvalidError",
             "content": {
               "application/json": {
                 "schema": {
@@ -59906,6 +60016,16 @@
             },
             "required": false,
             "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
+          },
+          {
+            "name": "x-identity-token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+            },
+            "required": false,
+            "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
           },
           {
             "name": "x-publishable-key",
@@ -60205,7 +60325,7 @@
             }
           },
           "400": {
-            "description": "Api/SdkValidationError",
+            "description": "Api/SdkValidationError | Api/SdkIdentityTokenRequiredError",
             "content": {
               "application/json": {
                 "schema": {
@@ -60215,7 +60335,7 @@
             }
           },
           "401": {
-            "description": "Api/AuthenticationError | Api/NotAuthenticatedError",
+            "description": "Api/AuthenticationError | Api/NotAuthenticatedError | Api/SdkIdentityTokenInvalidError",
             "content": {
               "application/json": {
                 "schema": {
@@ -60289,6 +60409,16 @@
             },
             "required": false,
             "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
+          },
+          {
+            "name": "x-identity-token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+            },
+            "required": false,
+            "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
           },
           {
             "name": "x-publishable-key",
@@ -60639,7 +60769,7 @@
             }
           },
           "400": {
-            "description": "Api/SdkValidationError",
+            "description": "Api/SdkIdentityTokenRequiredError | Api/SdkValidationError",
             "content": {
               "application/json": {
                 "schema": {
@@ -60649,7 +60779,7 @@
             }
           },
           "401": {
-            "description": "Api/AuthenticationError | Api/NotAuthenticatedError",
+            "description": "Api/AuthenticationError | Api/NotAuthenticatedError | Api/SdkIdentityTokenInvalidError",
             "content": {
               "application/json": {
                 "schema": {
@@ -60709,6 +60839,16 @@
             },
             "required": false,
             "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
+          },
+          {
+            "name": "x-identity-token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+            },
+            "required": false,
+            "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
           },
           {
             "name": "x-publishable-key",
@@ -60923,7 +61063,7 @@
             }
           },
           "400": {
-            "description": "Api/PushDeviceValidationError | Api/SdkValidationError",
+            "description": "Api/PushDeviceValidationError | Api/SdkIdentityTokenRequiredError | Api/SdkValidationError",
             "content": {
               "application/json": {
                 "schema": {
@@ -60933,7 +61073,7 @@
             }
           },
           "401": {
-            "description": "Api/AuthenticationError | Api/NotAuthenticatedError",
+            "description": "Api/AuthenticationError | Api/NotAuthenticatedError | Api/SdkIdentityTokenInvalidError",
             "content": {
               "application/json": {
                 "schema": {
@@ -61032,6 +61172,16 @@
             "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
           },
           {
+            "name": "x-identity-token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+            },
+            "required": false,
+            "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+          },
+          {
             "name": "x-publishable-key",
             "in": "header",
             "schema": {
@@ -61234,7 +61384,7 @@
             "description": "<No Content>"
           },
           "400": {
-            "description": "Api/PushDeviceValidationError | Api/SdkValidationError",
+            "description": "Api/PushDeviceValidationError | Api/SdkIdentityTokenRequiredError | Api/SdkValidationError",
             "content": {
               "application/json": {
                 "schema": {
@@ -61244,7 +61394,7 @@
             }
           },
           "401": {
-            "description": "Api/AuthenticationError | Api/NotAuthenticatedError",
+            "description": "Api/AuthenticationError | Api/NotAuthenticatedError | Api/SdkIdentityTokenInvalidError",
             "content": {
               "application/json": {
                 "schema": {
@@ -61340,6 +61490,16 @@
             "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
           },
           {
+            "name": "x-identity-token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+            },
+            "required": false,
+            "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+          },
+          {
             "name": "x-publishable-key",
             "in": "header",
             "schema": {
@@ -61542,7 +61702,7 @@
             "description": "<No Content>"
           },
           "400": {
-            "description": "Api/SdkValidationError",
+            "description": "Api/SdkIdentityTokenRequiredError | Api/SdkValidationError",
             "content": {
               "application/json": {
                 "schema": {
@@ -61552,7 +61712,7 @@
             }
           },
           "401": {
-            "description": "Api/AuthenticationError | Api/NotAuthenticatedError",
+            "description": "Api/AuthenticationError | Api/NotAuthenticatedError | Api/SdkIdentityTokenInvalidError",
             "content": {
               "application/json": {
                 "schema": {
@@ -85065,6 +85225,339 @@
         "description": "Disconnects an app: a CLI's key is deleted, and an MCP client must sign in again. Only the person signed in to the dashboard can. Fails with `permission_denied` (`dashboard_session_required`) for any other credential. Fails with `not_found` (`connected_app_not_found`) when the app is no longer connected."
       }
     },
+    "/api/v1/projects/{projectId}/identity-verification": {
+      "get": {
+        "tags": ["identity_verification"],
+        "operationId": "identity_verification.get",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "IdentityVerification",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityVerificationJsonEncoding"
+                },
+                "example": {
+                  "mode": "report",
+                  "keys": [
+                    {
+                      "id": "idkey_r4t8y2u6i1o5p9a3s7d0f4g8",
+                      "keyId": "2026-12",
+                      "publicKey": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEo6OC+xACitW58Rqu9/jN+1q4Z9Me\nmz26CO2WpLb8ujh+Pb5+UYvmwDqPuvh1UQZdOjW+cybZqm8t5sTSvEwKbA==\n-----END PUBLIC KEY-----",
+                      "createdAt": "2026-12-01T09:00:00.000Z",
+                      "lastUsedAt": "2026-12-22T08:43:00.000Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Reads what the project does with requests that name an identified person without proving who they are, and the public keys that verify identity tokens. A person changes both in Studio."
+      }
+    },
+    "/api/v1/projects/{projectId}/identity-verification/stats": {
+      "get": {
+        "tags": ["identity_verification"],
+        "operationId": "identity_verification.getStats",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30,
+              "description": "How many UTC days to count, today included, from 1 to 30. Defaults to 7."
+            },
+            "required": false,
+            "description": "How many UTC days to count, today included, from 1 to 30. Defaults to 7."
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "IdentityVerificationStats",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityVerificationStatsJsonEncoding"
+                },
+                "example": {
+                  "since": "2026-12-16",
+                  "signed": 18204,
+                  "unsigned": 1312,
+                  "invalid": 4,
+                  "lastUnverifiedAt": "2026-12-22T08:41:07.000Z",
+                  "clients": [
+                    {
+                      "platform": "ios",
+                      "appVersion": "2.5.0",
+                      "sdk": "ios",
+                      "sdkVersion": "0.8.0",
+                      "signed": 18204,
+                      "unsigned": 0,
+                      "invalid": 4,
+                      "lastInvalidReason": "expired",
+                      "lastUnverifiedAt": "2026-12-21T19:02:55.000Z"
+                    },
+                    {
+                      "platform": "ios",
+                      "appVersion": "2.4.1",
+                      "sdk": "ios",
+                      "sdkVersion": "0.7.0",
+                      "signed": 0,
+                      "unsigned": 1312,
+                      "invalid": 0,
+                      "lastInvalidReason": null,
+                      "lastUnverifiedAt": "2026-12-22T08:41:07.000Z"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Counts the apps' requests for identified people by whether they carried a valid identity token, in total and for each app version, so you can tell when `enforce` is safe. Requests are counted while the mode is `report` or `enforce`, and kept for 30 days; the latest can take a few seconds to show."
+      }
+    },
     "/api/v1/projects/{projectId}/tracking-domains": {
       "get": {
         "tags": ["tracking_domains"],
@@ -88771,6 +89264,16 @@
             "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
           },
           {
+            "name": "x-identity-token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+            },
+            "required": false,
+            "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+          },
+          {
             "name": "x-publishable-key",
             "in": "header",
             "schema": {
@@ -89006,7 +89509,7 @@
             }
           },
           "400": {
-            "description": "Api/SdkValidationError",
+            "description": "Api/SdkIdentityTokenRequiredError | Api/SdkValidationError",
             "content": {
               "application/json": {
                 "schema": {
@@ -89016,7 +89519,7 @@
             }
           },
           "401": {
-            "description": "Api/AuthenticationError | Api/NotAuthenticatedError",
+            "description": "Api/AuthenticationError | Api/NotAuthenticatedError | Api/SdkIdentityTokenInvalidError",
             "content": {
               "application/json": {
                 "schema": {
@@ -89107,6 +89610,16 @@
             "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
           },
           {
+            "name": "x-identity-token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+            },
+            "required": false,
+            "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+          },
+          {
             "name": "x-publishable-key",
             "in": "header",
             "schema": {
@@ -89342,7 +89855,7 @@
             }
           },
           "400": {
-            "description": "Api/SdkValidationError",
+            "description": "Api/SdkIdentityTokenRequiredError | Api/SdkValidationError",
             "content": {
               "application/json": {
                 "schema": {
@@ -89352,7 +89865,7 @@
             }
           },
           "401": {
-            "description": "Api/AuthenticationError | Api/NotAuthenticatedError",
+            "description": "Api/AuthenticationError | Api/NotAuthenticatedError | Api/SdkIdentityTokenInvalidError",
             "content": {
               "application/json": {
                 "schema": {
@@ -106893,6 +107406,22 @@
         "required": ["_tag", "message"],
         "additionalProperties": false
       },
+      "Api_SdkIdentityTokenRequiredErrorJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["Api/SdkIdentityTokenRequiredError"],
+            "description": "The error's machine-readable code. Branch on it, never on the message."
+          },
+          "message": {
+            "type": "string",
+            "description": "What went wrong, written for a developer reading logs. It can change, so do not parse it."
+          }
+        },
+        "required": ["_tag", "message"],
+        "additionalProperties": false
+      },
       "Api_AuthServiceErrorJsonEncoding": {
         "type": "object",
         "properties": {
@@ -106927,6 +107456,37 @@
           }
         },
         "required": ["_tag", "cause"],
+        "additionalProperties": false
+      },
+      "Api_SdkIdentityTokenInvalidErrorJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["Api/SdkIdentityTokenInvalidError"],
+            "description": "The error's machine-readable code. Branch on it, never on the message."
+          },
+          "message": {
+            "type": "string",
+            "description": "What went wrong, written for a developer reading logs. It can change, so do not parse it."
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "malformed",
+              "unsupported_algorithm",
+              "unknown_key",
+              "invalid_signature",
+              "wrong_project",
+              "wrong_person",
+              "lifetime_too_long",
+              "not_yet_valid",
+              "expired"
+            ],
+            "description": "Why the identity token was refused. `expired` calls for a new token; `wrong_person` means it was signed for another distinct id; the others are mistakes in how the backend signs."
+          }
+        },
+        "required": ["_tag", "message", "reason"],
         "additionalProperties": false
       },
       "Api_NotAuthenticatedErrorJsonEncoding": {
@@ -107549,6 +108109,174 @@
           }
         },
         "required": ["hostname"],
+        "additionalProperties": false
+      },
+      "IdentityVerificationStatsJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "since": {
+            "type": "string",
+            "description": "The first UTC day counted, as `YYYY-MM-DD`.",
+            "example": "2026-12-16"
+          },
+          "signed": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Requests with a valid identity token."
+          },
+          "unsigned": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Requests without an identity token."
+          },
+          "invalid": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Requests whose identity token was refused, or would be with `enforce`."
+          },
+          "lastUnverifiedAt": {
+            "description": "When the last request without a valid identity token arrived; null when every one had one.",
+            "nullable": true,
+            "type": "string"
+          },
+          "clients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentityVerificationClientStatsJsonEncoding"
+            },
+            "description": "The same counts for each build of your app, the 100 busiest first. The totals cover all of them."
+          }
+        },
+        "required": ["since", "signed", "unsigned", "invalid", "lastUnverifiedAt", "clients"],
+        "additionalProperties": false
+      },
+      "IdentityVerificationClientStatsJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": "string",
+            "description": "The platform the app reported, such as `ios`; `unknown` when it reported none.",
+            "example": "ios"
+          },
+          "appVersion": {
+            "type": "string",
+            "description": "The app's version as it reported it; `unknown` when it reported none.",
+            "example": "2.4.1"
+          },
+          "sdk": {
+            "type": "string",
+            "description": "The Voidhash SDK in the app, such as `react-native`; `other` for builds past the 200 counted apart each day.",
+            "example": "ios"
+          },
+          "sdkVersion": {
+            "type": "string",
+            "description": "The SDK's version.",
+            "example": "0.8.0"
+          },
+          "signed": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Requests with a valid identity token."
+          },
+          "unsigned": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Requests without an identity token."
+          },
+          "invalid": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Requests whose identity token was refused, or would be with `enforce`."
+          },
+          "lastInvalidReason": {
+            "description": "Why the last invalid identity token was refused; null when none was.",
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "malformed",
+              "unsupported_algorithm",
+              "unknown_key",
+              "invalid_signature",
+              "wrong_project",
+              "wrong_person",
+              "lifetime_too_long",
+              "not_yet_valid",
+              "expired"
+            ]
+          },
+          "lastUnverifiedAt": {
+            "description": "When the last request without a valid identity token arrived; null when every one had one.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "platform",
+          "appVersion",
+          "sdk",
+          "sdkVersion",
+          "signed",
+          "unsigned",
+          "invalid",
+          "lastInvalidReason",
+          "lastUnverifiedAt"
+        ],
+        "additionalProperties": false
+      },
+      "IdentityVerificationJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": ["off", "report", "enforce"],
+            "description": "What the client API does with a request for an identified person: `off` accepts it, `report` accepts it and counts whether it was signed, and `enforce` refuses it without a valid identity token."
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentityKeyJsonEncoding"
+            },
+            "description": "The project's identity keys, oldest first; at most three."
+          }
+        },
+        "required": ["mode", "keys"],
+        "additionalProperties": false
+      },
+      "IdentityKeyJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The identity key's id, `idkey_...`.",
+            "example": "idkey_r4t8y2u6i1o5p9a3s7d0f4g8"
+          },
+          "keyId": {
+            "type": "string",
+            "description": "The id you gave the key, which identity tokens signed with it name in their `kid` header.",
+            "example": "2026-12"
+          },
+          "publicKey": {
+            "type": "string",
+            "description": "The P-256 public key, as PEM. Voidhash never holds the private key."
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the key was added, as an ISO 8601 timestamp.",
+            "example": "2026-12-01T09:00:00.000Z"
+          },
+          "lastUsedAt": {
+            "description": "When the key last verified an identity token, to the minute; null when it never has.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": ["id", "keyId", "publicKey", "createdAt", "lastUsedAt"],
         "additionalProperties": false
       },
       "ConnectedAppJsonEncoding": {
@@ -131202,6 +131930,9 @@
     },
     {
       "name": "connected_apps"
+    },
+    {
+      "name": "identity_verification"
     },
     {
       "name": "tracking_domains"

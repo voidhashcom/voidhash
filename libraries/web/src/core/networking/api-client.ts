@@ -20,6 +20,7 @@ import * as P from "effect/Predicate";
 import type { VoidhashPerson } from "../../types";
 import { ANALYTICS_CONSENT_HEADER, AnalyticsConsentState } from "../analytics/analytics-consent";
 import { SdkConfiguration } from "../sdk-configuration";
+import { IdentityTokens } from "../identity/identity-tokens";
 import { isJsonObject } from "../json";
 import { HttpTransport } from "./http";
 
@@ -128,6 +129,7 @@ const decodeFeatureFlags = (value: unknown) =>
 export const makeApiClient = Effect.fnUntraced(function* makeApiClient() {
   const config = yield* SdkConfiguration;
   const consent = yield* AnalyticsConsentState;
+  const identityTokens = yield* IdentityTokens;
   const transport = yield* HttpTransport;
 
   /**
@@ -142,21 +144,28 @@ export const makeApiClient = Effect.fnUntraced(function* makeApiClient() {
     readonly method: "GET" | "POST";
     readonly operation: string;
     readonly path: string;
+    /** Whom the request acts for, when not the person `x-distinct-id` names. */
+    readonly person?: string;
   }): Effect.Effect<A, SdkRequestError> =>
     Effect.gen(function* send() {
       // Read per request, so a consent change applies to the next call.
       const currentConsent = consent.current();
-      const response = yield* transport
-        .send({
-          baseUrl: config.baseUrl,
-          body: Option.getOrUndefined(input.body),
-          headers: {
-            ...encodeDistinctIdHeader(input.headers),
-            ...(currentConsent === "granted" ? {} : { [ANALYTICS_CONSENT_HEADER]: currentConsent }),
-          },
-          method: input.method,
-          path: input.path,
-        })
+      const response = yield* identityTokens
+        .send(input.person ?? input.headers["x-distinct-id"], (token) =>
+          transport.send({
+            baseUrl: config.baseUrl,
+            body: Option.getOrUndefined(input.body),
+            headers: {
+              ...encodeDistinctIdHeader(input.headers),
+              ...(currentConsent === "granted"
+                ? {}
+                : { [ANALYTICS_CONSENT_HEADER]: currentConsent }),
+              "x-identity-token": Option.getOrUndefined(token),
+            },
+            method: input.method,
+            path: input.path,
+          }),
+        )
         .pipe(
           Effect.mapError(
             (cause) =>
@@ -216,6 +225,7 @@ export const makeApiClient = Effect.fnUntraced(function* makeApiClient() {
           method: "POST",
           operation: "identity.identify",
           path: "/api/v1/sdk/identify",
+          person: request.payload.distinctId,
           decode: Option.some,
         }),
       ),

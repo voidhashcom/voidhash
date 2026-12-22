@@ -167,7 +167,12 @@ actor PushRegistration {
                 guard !closed, !Task.isCancelled else { return }
                 attempts += 1
                 let apiError = error as? VoidhashApiError
-                if apiError?.isVerdict == true {
+                // A device registered for someone who signed out cannot wait for their identity token:
+                // whoever is signed in now would get no notifications.
+                let isLeftBehind =
+                    apiError?.isAwaitingIdentityToken == true
+                    && state.sending.map { $0.owner != identity } == true
+                if apiError?.isVerdict == true || isLeftBehind {
                     if let sending = state.sending {
                         state.sending = nil
                         await cache.set(key, value: state)

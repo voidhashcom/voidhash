@@ -268,6 +268,42 @@ export type VoidhashBeforeSend = (event: VoidhashAnalyticsEvent) => VoidhashAnal
 // oxlint-disable-next-line effect/prefer-option-over-null -- `null` hides the address; callers need no Effect.
 export type VoidhashSanitizeUrl = (url: URL) => URL | string | null;
 
+/**
+ * Asks your app for the token that proves the end user is `distinctId`: a JWT your backend signs,
+ * with `createIdentityToken()` of `@voidhash/node` or any JWT library. Resolve with `null` when
+ * there is none for that person, such as after they signed out. Throw when it could not be fetched.
+ */
+export type VoidhashIdentityTokenProvider = (
+  distinctId: string,
+  // oxlint-disable-next-line effect/prefer-option-over-null -- app code answers with a plain value and needs no Effect.
+) => Promise<string | null | undefined> | string | null | undefined;
+
+/**
+ * Why requests of the signed-in person go without a valid identity token.
+ *
+ * - `expired`: Voidhash refused the token as expired, also after a new one was asked for.
+ * - `invalidSignature`: it was not signed with a key the app has in Studio.
+ * - `wrongPerson`: it was signed for someone else.
+ * - `invalidToken`: it is not a token Voidhash takes, such as one for another app, one that lives
+ *   longer than an hour, or one not signed with ES256.
+ * - `providerFailed`: the `identityToken` callback threw, took too long, or gave no token although
+ *   the app requires one.
+ */
+export type IdentityTokenFailureReason =
+  | "expired"
+  | "invalidSignature"
+  | "invalidToken"
+  | "providerFailed"
+  | "wrongPerson";
+
+export interface IdentityTokenFailure {
+  /** The person the token was for. */
+  readonly distinctId: string;
+  /** Human-readable description, safe to log. */
+  readonly message: string;
+  readonly reason: IdentityTokenFailureReason;
+}
+
 export interface VoidhashAnalyticsOptions {
   /**
    * Origin that receives analytics events. Defaults to `baseUrl`; set it only
@@ -368,6 +404,22 @@ export interface VoidhashClientOptions {
    * handler are swallowed.
    */
   readonly onDiagnostic?: (diagnostic: VoidhashDiagnostic) => void;
+  /**
+   * Gives the SDK a token your backend signed for the person who is signed in, which proves to
+   * Voidhash that they are who `identify()` says. Needed for identified people once the app
+   * enforces identity verification in Studio.
+   *
+   * It is called when a token is needed, once at a time, and again about a minute before the
+   * token expires. Tokens are kept in memory. A callback that is slow or fails never holds up
+   * `initialize()`; what needs a token waits on the device and is sent once there is one. See
+   * https://voidhash.com/docs/guides/signed-identity.
+   */
+  readonly identityToken?: VoidhashIdentityTokenProvider;
+  /**
+   * Called when requests of the signed-in person go without a valid identity token. Exceptions
+   * thrown by the handler are swallowed.
+   */
+  readonly onIdentityTokenFailure?: (failure: IdentityTokenFailure) => void;
   readonly baseUrl?: string;
   readonly distinctId?: string;
   readonly featureFlags?: VoidhashFeatureFlagsOptions;
@@ -489,7 +541,9 @@ export interface VoidhashEventMap {
 export type VoidhashEventName = keyof VoidhashEventMap;
 
 export interface ResolvedVoidhashConfig {
+  readonly identityToken?: VoidhashIdentityTokenProvider;
   readonly onDiagnostic?: (diagnostic: VoidhashDiagnostic) => void;
+  readonly onIdentityTokenFailure?: (failure: IdentityTokenFailure) => void;
   readonly analytics: {
     readonly baseUrl: string;
     readonly beforeSend: ReadonlyArray<VoidhashBeforeSend>;

@@ -19,7 +19,7 @@ class CaptureAcceptedResponse
      */
     protected $accepted;
     /**
-     * How many were not: sent while the end user withholds consent or by a bot, blocked by the project's ingest policy, or using a reserved event name.
+     * How many were not: sent while the end user withholds consent or by a bot, blocked by the project's ingest policy, using a reserved event name, or of an identified person without the identity token the app enforces.
      *
      * @var int
      */
@@ -47,7 +47,7 @@ class CaptureAcceptedResponse
         return $this;
     }
     /**
-     * How many were not: sent while the end user withholds consent or by a bot, blocked by the project's ingest policy, or using a reserved event name.
+     * How many were not: sent while the end user withholds consent or by a bot, blocked by the project's ingest policy, using a reserved event name, or of an identified person without the identity token the app enforces.
      *
      * @return int
      */
@@ -56,7 +56,7 @@ class CaptureAcceptedResponse
         return $this->rejected;
     }
     /**
-     * How many were not: sent while the end user withholds consent or by a bot, blocked by the project's ingest policy, or using a reserved event name.
+     * How many were not: sent while the end user withholds consent or by a bot, blocked by the project's ingest policy, using a reserved event name, or of an identified person without the identity token the app enforces.
      *
      * @param int $rejected
      *

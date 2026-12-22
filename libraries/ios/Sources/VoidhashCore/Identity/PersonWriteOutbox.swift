@@ -681,8 +681,10 @@ public actor PersonWriteOutbox {
         }
         records[index].attempts += 1
         let timestamp = clock.now()
+        // Without an identity token Voidhash applies a revocation, but does not say so.
         if records[index].kind == .adDataSharingRevocation,
-            (error as? VoidhashApiError)?.tag == VoidhashApiError.personNotFoundTag
+            let apiError = error as? VoidhashApiError,
+            apiError.tag == VoidhashApiError.personNotFoundTag || apiError.isAwaitingIdentityToken
         {
             let queuedAt = records[index].queuedAt ?? timestamp
             let lastAttemptAt = queuedAt + PersonWriteOutbox.revocationLifetimeMilliseconds

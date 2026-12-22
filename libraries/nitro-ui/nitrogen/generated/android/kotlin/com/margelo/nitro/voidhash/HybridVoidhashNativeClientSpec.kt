@@ -42,6 +42,10 @@ abstract class HybridVoidhashNativeClientSpec: HybridObject() {
 
   @DoNotStrip
   @Keep
+  abstract fun setIdentityTokenCallbacks(getToken: Callback<(distinctId: String) -> Promise<String>>, onFailure: Callback<(distinctId: String, reason: String, message: String) -> Unit>): Unit
+
+  @DoNotStrip
+  @Keep
   abstract fun start(): Promise<Unit>
 
   @DoNotStrip

@@ -371,6 +371,7 @@ actor Measurement {
                     attempt = 0
                 case .retry:
                     attempt += 1
+                    await self?.letOthersPass(event)
                     await clock.sleep(
                         milliseconds: NetworkPolicy.backoffMilliseconds(attempt: attempt))
                 }
@@ -389,6 +390,22 @@ actor Measurement {
         delivery = nil
         if state.status == .done { refreshResult() }
         return nil
+    }
+
+    /// Puts a touch that waits for the identity token of someone who signed out behind the others.
+    private func letOthersPass(_ event: AnalyticsClient.QueuedEvent) async {
+        guard let person = event.distinctId, event.properties["$install"] == nil,
+            await analytics.isAwaitingIdentityToken(of: person),
+            await headers.identityStore.getDistinctId() != person
+        else { return }
+        if state.touch?.id == event.id, let touch = state.touch {
+            state.touch = nil
+            state.events = (state.events ?? []) + [touch]
+        } else if let index = state.events?.firstIndex(where: { $0.id == event.id }),
+            let touch = state.events?.remove(at: index)
+        {
+            state.events?.append(touch)
+        }
     }
 
     private func markSending(_ event: AnalyticsClient.QueuedEvent) async {

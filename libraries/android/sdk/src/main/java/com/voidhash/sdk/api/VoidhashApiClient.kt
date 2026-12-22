@@ -5,6 +5,9 @@ import com.voidhash.sdk.VoidhashException
 import com.voidhash.sdk.VoidhashNetworkException
 import com.voidhash.sdk.diagnostics.DiagnosticEmitter
 import com.voidhash.sdk.diagnostics.VoidhashDiagnosticKind
+import com.voidhash.sdk.identity.IDENTITY_TOKEN_HEADER
+import com.voidhash.sdk.identity.IdentityTokens
+import com.voidhash.sdk.identity.identityTokenRefusal
 import com.voidhash.sdk.network.FailureClass
 import com.voidhash.sdk.network.OutboundGate
 import com.voidhash.sdk.network.PERSON_NOT_FOUND_TAG
@@ -17,6 +20,7 @@ import com.voidhash.sdk.network.parseApiErrorTag
 import com.voidhash.sdk.network.parseRetryAfterMs
 import com.voidhash.sdk.flows.FlowEngineCapabilities
 import com.voidhash.sdk.storage.sanitizeJsonObject
+import com.voidhash.sdk.transactions.AD_AGREEMENTS
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -80,11 +84,14 @@ class VoidhashApiClient(
 
     internal var targetingAttribution: (String) -> JSONObject? = { null }
 
+    /** The identity tokens of the app's `identityToken` callback; `null` for an app without one. */
+    internal var identityTokens: IdentityTokens? = null
+
     /** Whether the end user agrees to attribution, told to the server with each purchase. */
     internal var isAttributionGranted: () -> Boolean = { false }
 
     internal suspend fun measurementConfig(id: String): JSONObject =
-        requestJson("GET", "/api/v1/sdk/measurement-config", id, null, circuit = "measurement:$host") {
+        requestJson("GET", "/api/v1/sdk/measurement-config", id, null, circuit = "measurement:$host", person = null) {
             if (it?.optJSONArray("disabledSources") == null || it.optJSONArray("linkHosts") == null) {
                 throw malformed(200, "Missing measurement configuration")
             }
@@ -110,6 +117,8 @@ class VoidhashApiClient(
         val payload = JSONObject().put("installId", installId).put("token", token).put("url", url)
         val operation = if (token == null) "resolve" else "claim"
         return requestJson("POST", "/api/v1/sdk/links/$operation", id, payload, circuit = "measurement:$host",
+            // Resolving a link answers the same to everyone; claiming one credits the person.
+            person = id.takeIf { token != null },
             extraHeaders = if (consent) mapOf("x-ad-attribution-consent" to "granted") else emptyMap()) {
             if (it == null || !it.has("link")) throw malformed(200, "Missing link answer")
             it.optJSONObject("link")
@@ -133,7 +142,8 @@ class VoidhashApiClient(
 
     internal suspend fun unregisterPush(id: String, device: String) {
         requestJson("POST", "/api/v1/sdk/push-devices/unregister", id, JSONObject().put("pushDeviceTokenId", device),
-            circuit = "push:$host", notFound = "Api/PushDeviceNotFoundError" to Unit, emptyBodyIsNull = true) { Unit }
+            circuit = "push:$host", notFound = "Api/PushDeviceNotFoundError" to Unit, emptyBodyIsNull = true,
+            isTokenOptional = true) { Unit }
     }
 
     /** A preview uses a fresh anonymous id, never the app's signed-in person. */
@@ -145,7 +155,7 @@ class VoidhashApiClient(
     /** Fetches the runtime schema for the current app. */
     suspend fun getSchema(distinctId: String): JSONObject {
         val path = "/api/v1/sdk/schema"
-        return requestJson("GET", path, distinctId, null) { json ->
+        return requestJson("GET", path, distinctId, null, person = null) { json ->
             val schema = requireBody(json, path)
             // `{}` or an error document would otherwise be cached as a project with no products.
             if (schema.optJSONObject("products") == null || schema.optJSONObject("locations") == null) {
@@ -179,7 +189,12 @@ class VoidhashApiClient(
         if (interfaceRevision > 0) payload.put("interfaceRevision", interfaceRevision)
         // Left out when false, as SDKs before it sent it: the backend's default.
         if (reportsExposure) payload.put("reportsExposure", true)
-        return requestJson("POST", path, distinctId, payload, extraHeaders = engine?.headers().orEmpty()) { json ->
+        return requestJson(
+            "POST", path, distinctId, payload,
+            extraHeaders = engine?.headers().orEmpty(),
+            // Without a token Voidhash answers with what anyone would be shown.
+            isTokenOptional = true,
+        ) { json ->
             // Only the JSON `null` says nothing is showing. `{}` or an error document would
             // otherwise be cached as "no paywall" over a location that has one.
             if (json != null && (json.optJSONObject("location") == null || json.optJSONObject("showing") == null)) {
@@ -236,7 +251,10 @@ class VoidhashApiClient(
             email?.let { put("email", it) }
             name?.let { put("name", it) }
         }
-        return requestJson("POST", path, distinctId, payload) { json -> decodePerson(json, path) }
+        // It acts for the user it links to, not for the anonymous id it links from.
+        return requestJson("POST", path, distinctId, payload, person = newDistinctId) { json ->
+            decodePerson(json, path)
+        }
     }
 
     /**
@@ -257,8 +275,13 @@ class VoidhashApiClient(
                 put("traits", sanitizeJsonObject(traits))
             }
         }
+        // An agreement to ad data sharing is withdrawn whether or not there is a token.
+        val isWithdrawal = email == null && name == null && traits.isNotEmpty() &&
+            traits.all { (trait, value) -> trait in AD_AGREEMENTS && value == false }
         // The API answers with the person written to; anything else is not its confirmation.
-        return requestJson("POST", path, distinctId, payload) { json -> decodePerson(json, path) }
+        return requestJson("POST", path, distinctId, payload, isTokenOptional = isWithdrawal) { json ->
+            decodePerson(json, path)
+        }
     }
 
     /** Evaluates feature flags; an empty [keys] list evaluates every flag. */
@@ -365,7 +388,9 @@ class VoidhashApiClient(
      * accepted its body. [notFound] names the tagged 404 that is an answer rather than an
      * error, and the value it stands for. [circuit] is the breaker the request counts against.
      * [decode] gets `null` for the JSON `null`, and for an empty body only with [emptyBodyIsNull]:
-     * without it an empty 2xx is not an answer.
+     * without it an empty 2xx is not an answer. [person] is whose identity token the request needs,
+     * `null` when its answer is the same for everyone, and [isTokenOptional] says that Voidhash also
+     * answers it without one.
      */
     private suspend fun <T> requestJson(
         method: String,
@@ -377,6 +402,35 @@ class VoidhashApiClient(
         circuit: String = circuitKey,
         extraHeaders: Map<String, String> = emptyMap(),
         emptyBodyIsNull: Boolean = false,
+        person: String? = distinctId,
+        isTokenOptional: Boolean = false,
+        decode: (JSONObject?) -> T,
+    ): T {
+        val once: suspend (String?) -> T = { token ->
+            requestOnce(
+                method, path, distinctId, payload, notFound, authenticationProbe, circuit,
+                if (token == null) extraHeaders else extraHeaders + (IDENTITY_TOKEN_HEADER to token),
+                emptyBodyIsNull, decode,
+            )
+        }
+        val tokens = identityTokens
+        if (tokens == null || person == null) return once(null)
+        // A probe asks only whether the key is accepted, and a request the gate refuses needs no token.
+        val ask = !authenticationProbe && gate?.isBlocked(circuit) != true
+        return tokens.send(person, isTokenOptional, ask, once)
+    }
+
+    /** One request of [requestJson], with the identity token among its [extraHeaders]. */
+    private suspend fun <T> requestOnce(
+        method: String,
+        path: String,
+        distinctId: String,
+        payload: JSONObject?,
+        notFound: Pair<String, T>?,
+        authenticationProbe: Boolean,
+        circuit: String,
+        extraHeaders: Map<String, String>,
+        emptyBodyIsNull: Boolean,
         decode: (JSONObject?) -> T,
     ): T {
         val operation = "api." + path.substringBefore('?').substringAfterLast('/')
@@ -442,6 +496,12 @@ class VoidhashApiClient(
                 return decoded
             }
 
+            identityTokenRefusal(response.status, response.body, canSign = identityTokens != null)?.let { refusal ->
+                // The API's answer about the person, not about the key or the host.
+                gate?.recordAuthenticatedResponse(permit)
+                settled = true
+                throw refusal
+            }
             val error = toApiException(response)
             if (notFound != null && response.status == 404 && error.tag == notFound.first) {
                 gate?.recordAuthenticatedResponse(permit)

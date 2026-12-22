@@ -63,11 +63,11 @@ namespace margelo::nitro::voidhash { struct NativeAdRevenue; }
 namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 
 #include "NativeClientConfiguration.hpp"
+#include <string>
 #include <NitroModules/Promise.hpp>
+#include <functional>
 #include "NativeFlushStatus.hpp"
 #include "NativeClientEvent.hpp"
-#include <functional>
-#include <string>
 #include "NativeIdentifyResult.hpp"
 #include <optional>
 #include "NativeIdentityChange.hpp"
@@ -126,6 +126,7 @@ namespace margelo::nitro::voidhash {
       // Methods
       virtual double contractVersion() = 0;
       virtual void configure(const NativeClientConfiguration& configuration) = 0;
+      virtual void setIdentityTokenCallbacks(const std::function<std::shared_ptr<Promise<std::shared_ptr<Promise<std::string>>>>(const std::string& /* distinctId */)>& getToken, const std::function<void(const std::string& /* distinctId */, const std::string& /* reason */, const std::string& /* message */)>& onFailure) = 0;
       virtual std::shared_ptr<Promise<void>> start() = 0;
       virtual std::shared_ptr<Promise<NativeFlushStatus>> shutdown() = 0;
       virtual void setEventListener(const std::function<void(const NativeClientEvent& /* event */)>& listener) = 0;

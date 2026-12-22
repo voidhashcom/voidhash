@@ -16,22 +16,27 @@ public final class VoidhashApiClient: Sendable {
 
     private let baseUrl: URL
     private let session: URLSession
+    private let identityTokens: IdentityTokens?
 
     /// - Parameters:
     ///   - baseUrl: API origin.
     ///   - session: Transport. Defaults to ``NetworkPolicy/defaultSession``, which carries the
     ///     SDK request and resource timeouts.
+    ///   - identityTokens: The identity tokens of the app's `identityToken` callback, sent with
+    ///     every request that acts for a person; `nil` for an app without one.
     public init(
         baseUrl: URL = VoidhashApiClient.defaultBaseUrl,
-        session: URLSession = NetworkPolicy.defaultSession
+        session: URLSession = NetworkPolicy.defaultSession,
+        identityTokens: IdentityTokens? = nil
     ) {
         self.baseUrl = baseUrl
         self.session = session
+        self.identityTokens = identityTokens
     }
 
     /// `GET /api/v1/sdk/schema`
     public func getSchema(headers: [String: String]) async throws -> RuntimeSchema {
-        let data = try await send(method: "GET", path: "/api/v1/sdk/schema", headers: headers)
+        let data = try await send(method: "GET", path: "/api/v1/sdk/schema", headers: headers, identity: .none)
         return try decode(RuntimeSchema.self, from: data)
     }
 
@@ -41,9 +46,16 @@ public final class VoidhashApiClient: Sendable {
     /// Any other `404` — an edge page, a proxy, a route missing during a deploy — is thrown like
     /// any other failure, so a cached snapshot is never erased by something that is not the
     /// backend's answer.
-    public func getPerson(headers: [String: String]) async throws -> SdkPerson? {
+    ///
+    /// - Parameter isAuthenticationProbe: The request only finds out whether the publishable key is
+    ///   accepted again, so the app is not asked for an identity token.
+    public func getPerson(headers: [String: String], isAuthenticationProbe: Bool = false)
+        async throws -> SdkPerson?
+    {
         do {
-            let data = try await send(method: "GET", path: "/api/v1/sdk/person", headers: headers)
+            let data = try await send(
+                method: "GET", path: "/api/v1/sdk/person", headers: headers,
+                identity: isAuthenticationProbe ? .held : .caller)
             return try decode(SdkPerson.self, from: data)
         } catch let error as VoidhashApiError
             where error.statusCode == 404 && error.tag == VoidhashApiError.personNotFoundTag
@@ -56,7 +68,9 @@ public final class VoidhashApiClient: Sendable {
     public func identify(headers: [String: String], body: SdkIdentifyBody) async throws -> SdkPerson
     {
         let data = try await send(
-            method: "POST", path: "/api/v1/sdk/identify", headers: headers, body: body)
+            method: "POST", path: "/api/v1/sdk/identify", headers: headers, body: body,
+            // It acts for the user it links to, not for the anonymous id it links from.
+            identity: .person(body.distinctId))
         return try decode(SdkPerson.self, from: data)
     }
 
@@ -64,8 +78,15 @@ public final class VoidhashApiClient: Sendable {
     public func setPersonTraits(headers: [String: String], body: SdkPersonTraitsBody) async throws
         -> SdkPerson
     {
+        // An agreement to ad data sharing is withdrawn whether or not there is a token.
+        let isWithdrawal =
+            body.email == nil && body.name == nil && body.traits?.isEmpty == false
+            && (body.traits ?? [:]).allSatisfy {
+                PersonWrite.adConsentTraits.contains($0.key) && $0.value == .bool(false)
+            }
         let data = try await send(
-            method: "POST", path: "/api/v1/sdk/person/traits", headers: headers, body: body)
+            method: "POST", path: "/api/v1/sdk/person/traits", headers: headers, body: body,
+            identity: isWithdrawal ? .optional : .caller)
         return try decode(SdkPerson.self, from: data)
     }
 
@@ -114,7 +135,8 @@ public final class VoidhashApiClient: Sendable {
             method: "POST", path: "/api/v1/sdk/resolve-paywall",
             headers: attributed(headers, attribution)
                 .merging(engine?.headers ?? [:]) { _, reported in reported },
-            body: body)
+            // Without a token Voidhash answers with what anyone would be shown.
+            body: body, identity: .optional)
         if isNullBody(data.body) {
             return nil
         }
@@ -157,7 +179,9 @@ public final class VoidhashApiClient: Sendable {
     @_spi(VoidhashFlows)
     public func flowPreview(headers: [String: String], body: [String: JSONValue]) async throws -> Data {
         let path = body["token"] == nil ? "/api/v1/sdk/flow-previews" : "/api/v1/sdk/flow-previews/poll"
-        return try await send(method: "POST", path: path, headers: headers, body: body).body
+        return try await send(
+            method: "POST", path: path, headers: headers, body: body, identity: .none
+        ).body
     }
 
     /// Device registration and measurement calls made by the native client.
@@ -165,17 +189,41 @@ public final class VoidhashApiClient: Sendable {
     public func deviceRequest(
         _ path: String, headers: [String: String], body: [String: String]? = nil
     ) async throws -> Data {
-        try await send(
+        let identity: RequestIdentity
+        switch path {
+        case "measurement-config", "links/resolve":
+            identity = .none
+        case "push-devices/unregister":
+            identity = .optional
+        default:
+            identity = .caller
+        }
+        return try await send(
             method: body == nil ? "GET" : "POST", path: "/api/v1/sdk/" + path,
-            headers: headers, body: body
+            headers: headers, body: body, identity: identity
         ).body
+    }
+
+    /// Whose identity token a request carries.
+    private enum RequestIdentity {
+        /// Nobody's: the answer is the same for everyone.
+        case none
+        /// The person in `x-distinct-id`.
+        case caller
+        /// Someone other than the one in `x-distinct-id`.
+        case person(String)
+        /// The person in `x-distinct-id`, though Voidhash answers the request without a token too.
+        case optional
+        /// The person in `x-distinct-id`, if a token is held already.
+        case held
     }
 
     private func send(
         method: String,
         path: String,
         headers: [String: String],
-        body: (any Encodable)? = nil
+        body: (any Encodable)? = nil,
+        identity: RequestIdentity = .caller
     ) async throws -> (body: Data, statusCode: Int) {
         let origin =
             baseUrl.absoluteString.hasSuffix("/")
@@ -200,6 +248,38 @@ public final class VoidhashApiClient: Sendable {
             }
         }
 
+        var person = headers[SdkHeaders.distinctIdHeader]
+        var isOptional = false
+        var asks = true
+        switch identity {
+        case .none:
+            person = nil
+        case .caller:
+            break
+        case .person(let other):
+            person = other
+        case .optional:
+            isOptional = true
+        case .held:
+            asks = false
+        }
+        guard let identityTokens, let person else {
+            return try await exchange(request, canSign: identityTokens != nil)
+        }
+        return try await identityTokens.send(for: person, isOptional: isOptional, asks: asks) {
+            [request] token in
+            var request = request
+            if let token {
+                request.setValue(token, forHTTPHeaderField: IdentityTokens.header)
+            }
+            return try await self.exchange(request, canSign: true)
+        }
+    }
+
+    /// Sends `request` once. With `canSign`, a refusal over its identity token is not final.
+    private func exchange(_ request: URLRequest, canSign: Bool) async throws
+        -> (body: Data, statusCode: Int)
+    {
         let data: Data
         let response: URLResponse
         do {
@@ -221,7 +301,7 @@ public final class VoidhashApiClient: Sendable {
         }
 
         guard (200..<300).contains(httpResponse.statusCode) else {
-            throw VoidhashApiError.http(
+            let error = VoidhashApiError.http(
                 statusCode: httpResponse.statusCode,
                 body: data,
                 retryAfterMilliseconds: NetworkPolicy.retryAfterMilliseconds(
@@ -229,6 +309,7 @@ public final class VoidhashApiClient: Sendable {
                     body: data,
                     now: Date().timeIntervalSince1970 * 1000)
             )
+            throw canSign ? error.awaitingIdentityToken() : error
         }
 
         return (data, httpResponse.statusCode)

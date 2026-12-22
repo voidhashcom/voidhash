@@ -26,7 +26,11 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\EventCapture\Model\CapturePayloadTooLargeError::class => \Voidhash\Generated\EventCapture\Normalizer\CapturePayloadTooLargeErrorNormalizer::class,
         
+        \Voidhash\Generated\EventCapture\Model\CaptureIdentityTokenInvalidError::class => \Voidhash\Generated\EventCapture\Normalizer\CaptureIdentityTokenInvalidErrorNormalizer::class,
+        
         \Voidhash\Generated\EventCapture\Model\CaptureUnauthorizedError::class => \Voidhash\Generated\EventCapture\Normalizer\CaptureUnauthorizedErrorNormalizer::class,
+        
+        \Voidhash\Generated\EventCapture\Model\CaptureIdentityTokenRequiredError::class => \Voidhash\Generated\EventCapture\Normalizer\CaptureIdentityTokenRequiredErrorNormalizer::class,
         
         \Voidhash\Generated\EventCapture\Model\CaptureInvalidRequestError::class => \Voidhash\Generated\EventCapture\Normalizer\CaptureInvalidRequestErrorNormalizer::class,
         
@@ -80,7 +84,9 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\EventCapture\Model\CaptureDependencyUnavailableError::class => false,
             \Voidhash\Generated\EventCapture\Model\CaptureRateLimitedError::class => false,
             \Voidhash\Generated\EventCapture\Model\CapturePayloadTooLargeError::class => false,
+            \Voidhash\Generated\EventCapture\Model\CaptureIdentityTokenInvalidError::class => false,
             \Voidhash\Generated\EventCapture\Model\CaptureUnauthorizedError::class => false,
+            \Voidhash\Generated\EventCapture\Model\CaptureIdentityTokenRequiredError::class => false,
             \Voidhash\Generated\EventCapture\Model\CaptureInvalidRequestError::class => false,
             \Voidhash\Generated\EventCapture\Model\CaptureAcceptedResponse::class => false,
             \Voidhash\Generated\EventCapture\Model\CaptureEvent::class => false,

@@ -78,6 +78,12 @@ class IV1CapturePostBodyNormalizer implements DenormalizerInterface, NormalizerI
         elseif (\array_key_exists('token', $data) && $data['token'] === null) {
             $object->setToken(null);
         }
+        if (\array_key_exists('identity_token', $data) && $data['identity_token'] !== null) {
+            $object->setIdentityToken($data['identity_token']);
+        }
+        elseif (\array_key_exists('identity_token', $data) && $data['identity_token'] === null) {
+            $object->setIdentityToken(null);
+        }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
@@ -103,6 +109,9 @@ class IV1CapturePostBodyNormalizer implements DenormalizerInterface, NormalizerI
         $dataArray['sent_at'] = $data->getSentAt();
         if ($data->isInitialized('token')) {
             $dataArray['token'] = $data->getToken();
+        }
+        if ($data->isInitialized('identityToken')) {
+            $dataArray['identity_token'] = $data->getIdentityToken();
         }
         return $dataArray;
     }

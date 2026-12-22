@@ -10,7 +10,7 @@ class SdkRefreshDeviceBadRequestException extends BadRequestException
     private $response;
     public function __construct(?\Psr\Http\Message\ResponseInterface $response = null)
     {
-        parent::__construct('Api/PushDeviceValidationError | Api/SdkValidationError');
+        parent::__construct('Api/PushDeviceValidationError | Api/SdkIdentityTokenRequiredError | Api/SdkValidationError');
         $this->response = $response;
     }
     public function getResponse(): ?\Psr\Http\Message\ResponseInterface

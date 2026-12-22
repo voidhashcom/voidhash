@@ -73,12 +73,14 @@ fun classifyStatus(status: Int, tag: String?): FailureClass = when {
  *
  * A request that could not even be built (`INVALID_REQUEST`, `INVALID_PAYLOAD`,
  * `INVALID_ARGUMENT`) is a verdict:
- * building it again fails the same way. Anything the SDK cannot attribute to a server answer
+ * building it again fails the same way. One refused for want of an identity token the app can still
+ * give is transient. Anything the SDK cannot attribute to a server answer
  * — the network, an open circuit, an unexpected exception — is transient.
  */
 fun classifyFailure(error: Throwable): FailureClass = when (error) {
     is VoidhashOutboundPausedException -> FailureClass.AUTH
-    is VoidhashApiException -> classifyStatus(error.status, error.tag)
+    is VoidhashApiException ->
+        if (error.isAwaitingIdentityToken) FailureClass.TRANSIENT else classifyStatus(error.status, error.tag)
     is VoidhashException ->
         if (error.code in TERMINAL_REQUEST_CODES) FailureClass.VERDICT else FailureClass.TRANSIENT
     else -> FailureClass.TRANSIENT

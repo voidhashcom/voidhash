@@ -35,6 +35,17 @@ namespace margelo::nitro::voidhash {
     }
   }
 
+  void HybridVoidhashNativeClientSpecSwift::setIdentityTokenCallbacks(const Callback<Promise<swift::String>(const swift::String&)>& getToken, const Callback<void(const swift::String&, const swift::String&, const swift::String&)>& onFailure) {
+    auto __result = ([&](const void* getToken) {
+      return ([&](const void* onFailure) {
+        return _swiftPart.setIdentityTokenCallbacks(getToken, onFailure);
+      })(std::addressof(onFailure));
+    })(std::addressof(getToken));
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   Promise<void> HybridVoidhashNativeClientSpecSwift::start() {
     auto __result = withCxxResult<Promise<void>>([&](void* __outResult) {
       return _swiftPart.start(__outResult);
@@ -679,6 +690,7 @@ namespace margelo::nitro::voidhash {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridMethod("contractVersion", &HybridVoidhashNativeClientSpecSwift::contractVersion);
       clazz.registerHybridMethod("configure", &HybridVoidhashNativeClientSpecSwift::configure);
+      clazz.registerHybridMethod("setIdentityTokenCallbacks", &HybridVoidhashNativeClientSpecSwift::setIdentityTokenCallbacks);
       clazz.registerHybridMethod("start", &HybridVoidhashNativeClientSpecSwift::start);
       clazz.registerHybridMethod("shutdown", &HybridVoidhashNativeClientSpecSwift::shutdown);
       clazz.registerHybridMethod("setEventListener", &HybridVoidhashNativeClientSpecSwift::setEventListener);

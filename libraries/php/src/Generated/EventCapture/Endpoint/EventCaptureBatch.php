@@ -8,6 +8,7 @@ class EventCaptureBatch extends \Voidhash\Generated\EventCapture\Runtime\Client\
      * Captures 1 to 100 events in one request, authorized like a single capture. One invalid event rejects the whole request. Answers 202 with how many events were stored.
      * @param \Voidhash\Generated\EventCapture\Model\IV1BatchPostBody $requestBody
      * @param array{
+     *    "x-identity-token"?: string, //The identity token of the events' person, instead of `identity_token`.
      *    "x-secret-key"?: string, //A project secret key, `vh_sk_...`, for requests from your servers. Leave it out when the body has a publishable `token`.
      * } $headerParameters
      */
@@ -39,9 +40,10 @@ class EventCaptureBatch extends \Voidhash\Generated\EventCapture\Runtime\Client\
     protected function getHeadersOptionsResolver(): \Symfony\Component\OptionsResolver\OptionsResolver
     {
         $optionsResolver = parent::getHeadersOptionsResolver();
-        $optionsResolver->setDefined(['x-secret-key']);
+        $optionsResolver->setDefined(['x-identity-token', 'x-secret-key']);
         $optionsResolver->setRequired([]);
         $optionsResolver->setDefaults([]);
+        $optionsResolver->addAllowedTypes('x-identity-token', ['string']);
         $optionsResolver->addAllowedTypes('x-secret-key', ['string']);
         return $optionsResolver;
     }
@@ -65,10 +67,10 @@ class EventCaptureBatch extends \Voidhash\Generated\EventCapture\Runtime\Client\
             return $serializer->deserialize($body, 'Voidhash\Generated\EventCapture\Model\CaptureAcceptedResponse', 'json');
         }
         if (is_null($contentType) === false && (400 === $status && mb_strpos(strtolower($contentType), 'application/json') !== false)) {
-            throw new \Voidhash\Generated\EventCapture\Exception\EventCaptureBatchBadRequestException($serializer->deserialize($body, 'Voidhash\Generated\EventCapture\Model\CaptureInvalidRequestError', 'json'), $response);
+            throw new \Voidhash\Generated\EventCapture\Exception\EventCaptureBatchBadRequestException($response);
         }
         if (is_null($contentType) === false && (401 === $status && mb_strpos(strtolower($contentType), 'application/json') !== false)) {
-            throw new \Voidhash\Generated\EventCapture\Exception\EventCaptureBatchUnauthorizedException($serializer->deserialize($body, 'Voidhash\Generated\EventCapture\Model\CaptureUnauthorizedError', 'json'), $response);
+            throw new \Voidhash\Generated\EventCapture\Exception\EventCaptureBatchUnauthorizedException($response);
         }
         if (is_null($contentType) === false && (413 === $status && mb_strpos(strtolower($contentType), 'application/json') !== false)) {
             throw new \Voidhash\Generated\EventCapture\Exception\EventCaptureBatchRequestEntityTooLargeException($serializer->deserialize($body, 'Voidhash\Generated\EventCapture\Model\CapturePayloadTooLargeError', 'json'), $response);

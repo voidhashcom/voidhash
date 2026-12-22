@@ -10,6 +10,7 @@ class SdkStartFlowPreview extends \Voidhash\Generated\Core\Runtime\Client\BaseEn
      * @param array{
      *    "x-distinct-id": string, //The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
      *    "x-distinct-id-encoding"?: string, //`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+     *    "x-identity-token"?: string, //The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
      *    "x-publishable-key": string, //The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
      *    "x-client-bundle-id": string, //The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
      *    "x-client-locale"?: string, //The end user's most preferred locale, such as `en-US`.
@@ -58,11 +59,12 @@ class SdkStartFlowPreview extends \Voidhash\Generated\Core\Runtime\Client\BaseEn
     protected function getHeadersOptionsResolver(): \Symfony\Component\OptionsResolver\OptionsResolver
     {
         $optionsResolver = parent::getHeadersOptionsResolver();
-        $optionsResolver->setDefined(['x-distinct-id', 'x-distinct-id-encoding', 'x-publishable-key', 'x-client-bundle-id', 'x-client-locale', 'x-client-version', 'x-is-backgrounded', 'x-is-debug-build', 'x-nonce', 'x-observer-mode', 'x-platform', 'x-platform-brand', 'x-platform-device', 'x-platform-flavor', 'x-platform-flavor-version', 'x-platform-version', 'x-preferred-locales', 'x-sdk', 'x-sdk-version', 'x-storefront']);
+        $optionsResolver->setDefined(['x-distinct-id', 'x-distinct-id-encoding', 'x-identity-token', 'x-publishable-key', 'x-client-bundle-id', 'x-client-locale', 'x-client-version', 'x-is-backgrounded', 'x-is-debug-build', 'x-nonce', 'x-observer-mode', 'x-platform', 'x-platform-brand', 'x-platform-device', 'x-platform-flavor', 'x-platform-flavor-version', 'x-platform-version', 'x-preferred-locales', 'x-sdk', 'x-sdk-version', 'x-storefront']);
         $optionsResolver->setRequired(['x-distinct-id', 'x-publishable-key', 'x-client-bundle-id', 'x-is-backgrounded', 'x-is-debug-build', 'x-observer-mode', 'x-platform', 'x-platform-flavor', 'x-sdk', 'x-sdk-version']);
         $optionsResolver->setDefaults([]);
         $optionsResolver->addAllowedTypes('x-distinct-id', ['string']);
         $optionsResolver->addAllowedTypes('x-distinct-id-encoding', ['string']);
+        $optionsResolver->addAllowedTypes('x-identity-token', ['string']);
         $optionsResolver->addAllowedTypes('x-publishable-key', ['string']);
         $optionsResolver->addAllowedTypes('x-client-bundle-id', ['string']);
         $optionsResolver->addAllowedTypes('x-client-locale', ['string']);
@@ -102,7 +104,7 @@ class SdkStartFlowPreview extends \Voidhash\Generated\Core\Runtime\Client\BaseEn
             return $serializer->deserialize($body, 'Voidhash\Generated\Core\Model\SdkFlowPreviewSession', 'json');
         }
         if (is_null($contentType) === false && (400 === $status && mb_strpos(strtolower($contentType), 'application/json') !== false)) {
-            throw new \Voidhash\Generated\Core\Exception\SdkStartFlowPreviewBadRequestException($serializer->deserialize($body, 'Voidhash\Generated\Core\Model\ApiSdkValidationErrorJsonEncoding', 'json'), $response);
+            throw new \Voidhash\Generated\Core\Exception\SdkStartFlowPreviewBadRequestException($response);
         }
         if (is_null($contentType) === false && (401 === $status && mb_strpos(strtolower($contentType), 'application/json') !== false)) {
             throw new \Voidhash\Generated\Core\Exception\SdkStartFlowPreviewUnauthorizedException($response);

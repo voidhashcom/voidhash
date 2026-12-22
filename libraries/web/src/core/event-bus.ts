@@ -7,9 +7,13 @@ import type { VoidhashEventMap } from "../types";
 
 /**
  * The public events and the SDK's own: `analytics-flush-needed` tells the
- * client that the flush interval elapsed.
+ * client that the flush interval elapsed, and `identity-token-arrived` that
+ * work which waited for an identity token can be sent.
  */
-type SdkEventMap = VoidhashEventMap & { readonly "analytics-flush-needed": undefined };
+type SdkEventMap = VoidhashEventMap & {
+  readonly "analytics-flush-needed": undefined;
+  readonly "identity-token-arrived": undefined;
+};
 type SdkEventName = keyof SdkEventMap;
 
 /**
@@ -38,6 +42,7 @@ export class EventBus {
     error: [],
     "feature-flags-updated": [],
     "identity-changed": [],
+    "identity-token-arrived": [],
     initialized: [],
   };
 

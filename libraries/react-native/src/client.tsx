@@ -41,6 +41,11 @@ import type {
   TrackingAuthorizationStatus,
 } from "./core/entities/measurement";
 import type { VoidhashHost } from "./client-host";
+import type {
+  IdentityTokenCallbacks,
+  IdentityTokenFailure,
+  VoidhashIdentityTokenProvider,
+} from "./core/identity/identity-tokens";
 import type { EntitlementGrant, Person } from "./core/entities/person";
 import type {
   Offer,
@@ -260,6 +265,20 @@ export interface VoidhashClientOptions {
   collectAdvertisingId?: boolean;
   /** Follow IAB TCF v2 consent for attribution, ad data sharing and personalization. Defaults to false. */
   tcfConsent?: boolean;
+  /**
+   * Gives the SDK a token your backend signed for the person who is signed in, which proves to
+   * Voidhash that they are who `identify()` says. Needed for identified people once the app
+   * enforces identity verification in Studio.
+   *
+   * It receives the distinct ID a token is needed for and returns the token, or `null` when there
+   * is none, such as after they signed out. It is called once at a time for each person and again
+   * about a minute before the token expires. Tokens are kept in memory. A callback that is slow or
+   * fails never holds up `init()` or a purchase; what needs a token waits on the device and is
+   * sent once there is one. See https://voidhash.com/docs/guides/signed-identity.
+   */
+  identityToken?: VoidhashIdentityTokenProvider;
+  /** Called when requests of the signed-in person go without a valid identity token. */
+  onIdentityTokenFailure?: (failure: IdentityTokenFailure) => void;
   /** Observe incoming links where supported. Defaults to true. */
   automaticDeepLinks?: boolean;
   /** Allow project conversion rules and manual updates on iOS. Defaults to true. */
@@ -843,6 +862,8 @@ export interface VoidhashClientSetup {
   readonly analyticsConsent: AnalyticsConsent;
   readonly analyticsWhilePending: AnalyticsWhilePending;
   readonly grantConsentOnIdentify: boolean;
+  /** The app's `identityToken` callback; `None` signs no requests. */
+  readonly identityTokens: Option.Option<IdentityTokenCallbacks>;
   readonly automaticLifecycleEvents: boolean;
   readonly installAttribution: boolean;
   readonly automaticDeepLinks: boolean;
@@ -1101,6 +1122,7 @@ export class VoidhashClient {
         atomRegistry: this.atomRegistry,
         native,
         packageName: this.setup.packageName,
+        identityTokens: this.setup.identityTokens,
         onAnalyticsConsentChanged: (consent) => {
           this.analyticsConsent = consent;
           if (consent === "granted") this.analyticsConsentDeniedReported = false;

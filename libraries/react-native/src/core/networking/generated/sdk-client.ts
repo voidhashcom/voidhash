@@ -50,6 +50,10 @@ export interface SdkGetMeasurementConfigParams {
    */
   readonly "x-distinct-id-encoding"?: SdkGetMeasurementConfigParamsXDistinctIdEncoding | undefined;
   /**
+   * The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+   */
+  readonly "x-identity-token"?: string | undefined;
+  /**
    * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
    */
   readonly "x-publishable-key": string;
@@ -214,6 +218,26 @@ export interface ApiSdkValidationErrorJsonEncoding {
 /**
  * The error's machine-readable code. Branch on it, never on the message.
  */
+export type ApiSdkIdentityTokenRequiredErrorJsonEncodingTag = "Api/SdkIdentityTokenRequiredError";
+
+export interface ApiSdkIdentityTokenRequiredErrorJsonEncoding {
+  /**
+   * The error's machine-readable code. Branch on it, never on the message.
+   */
+  readonly _tag: ApiSdkIdentityTokenRequiredErrorJsonEncodingTag;
+  /**
+   * What went wrong, written for a developer reading logs. It can change, so do not parse it.
+   */
+  readonly message: string;
+}
+
+export type SdkGetMeasurementConfig400 =
+  | ApiSdkValidationErrorJsonEncoding
+  | ApiSdkIdentityTokenRequiredErrorJsonEncoding;
+
+/**
+ * The error's machine-readable code. Branch on it, never on the message.
+ */
 export type ApiAuthenticationErrorJsonEncodingTag = "Api/AuthenticationError";
 
 export interface ApiAuthenticationErrorJsonEncoding {
@@ -247,9 +271,44 @@ export interface ApiNotAuthenticatedErrorJsonEncoding {
   readonly message: string;
 }
 
+/**
+ * The error's machine-readable code. Branch on it, never on the message.
+ */
+export type ApiSdkIdentityTokenInvalidErrorJsonEncodingTag = "Api/SdkIdentityTokenInvalidError";
+
+/**
+ * Why the identity token was refused. `expired` calls for a new token; `wrong_person` means it was signed for another distinct id; the others are mistakes in how the backend signs.
+ */
+export type ApiSdkIdentityTokenInvalidErrorJsonEncodingReason =
+  | "malformed"
+  | "unsupported_algorithm"
+  | "unknown_key"
+  | "invalid_signature"
+  | "wrong_project"
+  | "wrong_person"
+  | "lifetime_too_long"
+  | "not_yet_valid"
+  | "expired";
+
+export interface ApiSdkIdentityTokenInvalidErrorJsonEncoding {
+  /**
+   * The error's machine-readable code. Branch on it, never on the message.
+   */
+  readonly _tag: ApiSdkIdentityTokenInvalidErrorJsonEncodingTag;
+  /**
+   * What went wrong, written for a developer reading logs. It can change, so do not parse it.
+   */
+  readonly message: string;
+  /**
+   * Why the identity token was refused. `expired` calls for a new token; `wrong_person` means it was signed for another distinct id; the others are mistakes in how the backend signs.
+   */
+  readonly reason: ApiSdkIdentityTokenInvalidErrorJsonEncodingReason;
+}
+
 export type SdkGetMeasurementConfig401 =
   | ApiAuthenticationErrorJsonEncoding
-  | ApiNotAuthenticatedErrorJsonEncoding;
+  | ApiNotAuthenticatedErrorJsonEncoding
+  | ApiSdkIdentityTokenInvalidErrorJsonEncoding;
 
 /**
  * The error's machine-readable code. Branch on it, never on the message.
@@ -346,6 +405,10 @@ export interface SdkGetAttributionParams {
    * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
    */
   readonly "x-distinct-id-encoding"?: SdkGetAttributionParamsXDistinctIdEncoding | undefined;
+  /**
+   * The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+   */
+  readonly "x-identity-token"?: string | undefined;
   /**
    * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
    */
@@ -490,9 +553,14 @@ export interface SdkInstallAttribution {
   readonly data: Record<string, unknown>;
 }
 
+export type SdkGetAttribution400 =
+  | ApiSdkValidationErrorJsonEncoding
+  | ApiSdkIdentityTokenRequiredErrorJsonEncoding;
+
 export type SdkGetAttribution401 =
   | ApiAuthenticationErrorJsonEncoding
-  | ApiNotAuthenticatedErrorJsonEncoding;
+  | ApiNotAuthenticatedErrorJsonEncoding
+  | ApiSdkIdentityTokenInvalidErrorJsonEncoding;
 
 export type SdkGetAttribution500 = ApiSdkServiceErrorJsonEncoding | ApiAuthServiceErrorJsonEncoding;
 
@@ -535,6 +603,10 @@ export interface SdkGetPersonParams {
    * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
    */
   readonly "x-distinct-id-encoding"?: SdkGetPersonParamsXDistinctIdEncoding | undefined;
+  /**
+   * The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+   */
+  readonly "x-identity-token"?: string | undefined;
   /**
    * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
    */
@@ -977,9 +1049,14 @@ export interface SdkPersonJsonEncoding {
   };
 }
 
+export type SdkGetPerson400 =
+  | ApiSdkValidationErrorJsonEncoding
+  | ApiSdkIdentityTokenRequiredErrorJsonEncoding;
+
 export type SdkGetPerson401 =
   | ApiAuthenticationErrorJsonEncoding
-  | ApiNotAuthenticatedErrorJsonEncoding;
+  | ApiNotAuthenticatedErrorJsonEncoding
+  | ApiSdkIdentityTokenInvalidErrorJsonEncoding;
 
 /**
  * The error's machine-readable code. Branch on it, never on the message.
@@ -1038,6 +1115,10 @@ export interface SdkIdentifyPersonParams {
    * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
    */
   readonly "x-distinct-id-encoding"?: SdkIdentifyPersonParamsXDistinctIdEncoding | undefined;
+  /**
+   * The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+   */
+  readonly "x-identity-token"?: string | undefined;
   /**
    * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
    */
@@ -1136,7 +1217,12 @@ export interface SdkIdentifyBodyJsonEncoding {
   readonly traits?: PersonAttributeValues | null | undefined;
 }
 
+export type SdkIdentifyPerson400 =
+  | ApiSdkIdentityTokenRequiredErrorJsonEncoding
+  | ApiSdkValidationErrorJsonEncoding;
+
 export type SdkIdentifyPerson401 =
+  | ApiSdkIdentityTokenInvalidErrorJsonEncoding
   | ApiAuthenticationErrorJsonEncoding
   | ApiNotAuthenticatedErrorJsonEncoding;
 
@@ -1157,7 +1243,7 @@ export interface ApiSdkPersonAlreadyIdentifiedErrorJsonEncoding {
   readonly distinctId: string;
 }
 
-export type SdkIdentifyPerson500 = ApiSdkServiceErrorJsonEncoding | ApiAuthServiceErrorJsonEncoding;
+export type SdkIdentifyPerson500 = ApiAuthServiceErrorJsonEncoding | ApiSdkServiceErrorJsonEncoding;
 
 /**
  * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
@@ -1203,6 +1289,10 @@ export interface SdkSyncPersonAttributesParams {
    * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
    */
   readonly "x-distinct-id-encoding"?: SdkSyncPersonAttributesParamsXDistinctIdEncoding | undefined;
+  /**
+   * The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+   */
+  readonly "x-identity-token"?: string | undefined;
   /**
    * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
    */
@@ -1300,13 +1390,18 @@ export interface SdkSyncPersonAttributesBodyJsonEncoding {
   readonly clientEventId?: string | null | undefined;
 }
 
+export type SdkSyncPersonAttributes400 =
+  | ApiSdkIdentityTokenRequiredErrorJsonEncoding
+  | ApiSdkValidationErrorJsonEncoding;
+
 export type SdkSyncPersonAttributes401 =
+  | ApiSdkIdentityTokenInvalidErrorJsonEncoding
   | ApiAuthenticationErrorJsonEncoding
   | ApiNotAuthenticatedErrorJsonEncoding;
 
 export type SdkSyncPersonAttributes500 =
-  | ApiSdkServiceErrorJsonEncoding
-  | ApiAuthServiceErrorJsonEncoding;
+  | ApiAuthServiceErrorJsonEncoding
+  | ApiSdkServiceErrorJsonEncoding;
 
 /**
  * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
@@ -1322,6 +1417,10 @@ export interface SdkSyncTransactionParams {
    * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
    */
   readonly "x-distinct-id-encoding"?: SdkSyncTransactionParamsXDistinctIdEncoding | undefined;
+  /**
+   * The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+   */
+  readonly "x-identity-token"?: string | undefined;
   /**
    * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
    */
@@ -1501,9 +1600,14 @@ export interface SdkSyncTransactionResponseJsonEncoding {
   readonly pendingProductLink?: boolean | undefined;
 }
 
+export type SdkSyncTransaction400 =
+  | ApiSdkValidationErrorJsonEncoding
+  | ApiSdkIdentityTokenRequiredErrorJsonEncoding;
+
 export type SdkSyncTransaction401 =
   | ApiAuthenticationErrorJsonEncoding
-  | ApiNotAuthenticatedErrorJsonEncoding;
+  | ApiNotAuthenticatedErrorJsonEncoding
+  | ApiSdkIdentityTokenInvalidErrorJsonEncoding;
 
 /**
  * The error's machine-readable code. Branch on it, never on the message.
@@ -1569,6 +1673,10 @@ export interface SdkSignPromotionalOfferParams {
    * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
    */
   readonly "x-distinct-id-encoding"?: SdkSignPromotionalOfferParamsXDistinctIdEncoding | undefined;
+  /**
+   * The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+   */
+  readonly "x-identity-token"?: string | undefined;
   /**
    * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
    */
@@ -1694,9 +1802,14 @@ export interface SdkPromotionalOfferSignatureJsonEncoding {
   readonly signatureJws?: string | undefined;
 }
 
+export type SdkSignPromotionalOffer400 =
+  | ApiSdkValidationErrorJsonEncoding
+  | ApiSdkIdentityTokenRequiredErrorJsonEncoding;
+
 export type SdkSignPromotionalOffer401 =
   | ApiAuthenticationErrorJsonEncoding
-  | ApiNotAuthenticatedErrorJsonEncoding;
+  | ApiNotAuthenticatedErrorJsonEncoding
+  | ApiSdkIdentityTokenInvalidErrorJsonEncoding;
 
 /**
  * The error's machine-readable code. Branch on it, never on the message.
@@ -1763,6 +1876,10 @@ export interface SdkDevelopmentPurchaseParams {
    * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
    */
   readonly "x-distinct-id-encoding"?: SdkDevelopmentPurchaseParamsXDistinctIdEncoding | undefined;
+  /**
+   * The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+   */
+  readonly "x-identity-token"?: string | undefined;
   /**
    * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
    */
@@ -1878,9 +1995,14 @@ export interface SdkDevelopmentPurchaseResponseJsonEncoding {
   readonly warning: string | null;
 }
 
+export type SdkDevelopmentPurchase400 =
+  | ApiSdkValidationErrorJsonEncoding
+  | ApiSdkIdentityTokenRequiredErrorJsonEncoding;
+
 export type SdkDevelopmentPurchase401 =
   | ApiAuthenticationErrorJsonEncoding
-  | ApiNotAuthenticatedErrorJsonEncoding;
+  | ApiNotAuthenticatedErrorJsonEncoding
+  | ApiSdkIdentityTokenInvalidErrorJsonEncoding;
 
 export type SdkDevelopmentPurchase500 =
   | ApiSdkServiceErrorJsonEncoding
@@ -1930,6 +2052,10 @@ export interface SdkEvaluateFeatureFlagsParams {
    * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
    */
   readonly "x-distinct-id-encoding"?: SdkEvaluateFeatureFlagsParamsXDistinctIdEncoding | undefined;
+  /**
+   * The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+   */
+  readonly "x-identity-token"?: string | undefined;
   /**
    * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
    */
@@ -2054,9 +2180,14 @@ export interface SdkFeatureFlagsResponseJsonEncoding {
   readonly flags: ReadonlyArray<SdkFeatureFlagResultJsonEncoding>;
 }
 
+export type SdkEvaluateFeatureFlags400 =
+  | ApiSdkIdentityTokenRequiredErrorJsonEncoding
+  | ApiSdkValidationErrorJsonEncoding;
+
 export type SdkEvaluateFeatureFlags401 =
   | ApiAuthenticationErrorJsonEncoding
-  | ApiNotAuthenticatedErrorJsonEncoding;
+  | ApiNotAuthenticatedErrorJsonEncoding
+  | ApiSdkIdentityTokenInvalidErrorJsonEncoding;
 
 export type SdkEvaluateFeatureFlags500 =
   | ApiSdkServiceErrorJsonEncoding
@@ -2101,6 +2232,10 @@ export interface SdkStartFlowPreviewParams {
    * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
    */
   readonly "x-distinct-id-encoding"?: SdkStartFlowPreviewParamsXDistinctIdEncoding | undefined;
+  /**
+   * The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+   */
+  readonly "x-identity-token"?: string | undefined;
   /**
    * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
    */
@@ -2197,9 +2332,14 @@ export interface SdkFlowPreviewSession {
   readonly expiresInSeconds: number;
 }
 
+export type SdkStartFlowPreview400 =
+  | ApiSdkIdentityTokenRequiredErrorJsonEncoding
+  | ApiSdkValidationErrorJsonEncoding;
+
 export type SdkStartFlowPreview401 =
   | ApiAuthenticationErrorJsonEncoding
-  | ApiNotAuthenticatedErrorJsonEncoding;
+  | ApiNotAuthenticatedErrorJsonEncoding
+  | ApiSdkIdentityTokenInvalidErrorJsonEncoding;
 
 /**
  * The error's machine-readable code. Branch on it, never on the message.
@@ -2260,6 +2400,10 @@ export interface SdkPollFlowPreviewParams {
    * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
    */
   readonly "x-distinct-id-encoding"?: SdkPollFlowPreviewParamsXDistinctIdEncoding | undefined;
+  /**
+   * The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+   */
+  readonly "x-identity-token"?: string | undefined;
   /**
    * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
    */
@@ -2446,9 +2590,14 @@ export interface SdkFlowPreviewUpdate {
   readonly delivery: SdkFlowPreviewDelivery | null;
 }
 
+export type SdkPollFlowPreview400 =
+  | ApiSdkIdentityTokenRequiredErrorJsonEncoding
+  | ApiSdkValidationErrorJsonEncoding;
+
 export type SdkPollFlowPreview401 =
   | ApiAuthenticationErrorJsonEncoding
-  | ApiNotAuthenticatedErrorJsonEncoding;
+  | ApiNotAuthenticatedErrorJsonEncoding
+  | ApiSdkIdentityTokenInvalidErrorJsonEncoding;
 
 export type SdkPollFlowPreview500 =
   | ApiSdkServiceErrorJsonEncoding
@@ -2493,6 +2642,10 @@ export interface SdkResolvePaywallParams {
    * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
    */
   readonly "x-distinct-id-encoding"?: SdkResolvePaywallParamsXDistinctIdEncoding | undefined;
+  /**
+   * The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+   */
+  readonly "x-identity-token"?: string | undefined;
   /**
    * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
    */
@@ -2767,9 +2920,14 @@ export interface SdkResolvedPaywallJsonEncoding {
 
 export type SdkResolvePaywall200 = SdkResolvedPaywallJsonEncoding | null;
 
+export type SdkResolvePaywall400 =
+  | ApiSdkValidationErrorJsonEncoding
+  | ApiSdkIdentityTokenRequiredErrorJsonEncoding;
+
 export type SdkResolvePaywall401 =
   | ApiAuthenticationErrorJsonEncoding
-  | ApiNotAuthenticatedErrorJsonEncoding;
+  | ApiNotAuthenticatedErrorJsonEncoding
+  | ApiSdkIdentityTokenInvalidErrorJsonEncoding;
 
 export type SdkResolvePaywall500 = ApiSdkServiceErrorJsonEncoding | ApiAuthServiceErrorJsonEncoding;
 
@@ -2812,6 +2970,10 @@ export interface SdkGetSdkSchemaParams {
    * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
    */
   readonly "x-distinct-id-encoding"?: SdkGetSdkSchemaParamsXDistinctIdEncoding | undefined;
+  /**
+   * The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+   */
+  readonly "x-identity-token"?: string | undefined;
   /**
    * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
    */
@@ -2905,9 +3067,14 @@ export interface SdkSchemaJsonEncoding {
   readonly version: string;
 }
 
+export type SdkGetSdkSchema400 =
+  | ApiSdkIdentityTokenRequiredErrorJsonEncoding
+  | ApiSdkValidationErrorJsonEncoding;
+
 export type SdkGetSdkSchema401 =
   | ApiAuthenticationErrorJsonEncoding
-  | ApiNotAuthenticatedErrorJsonEncoding;
+  | ApiNotAuthenticatedErrorJsonEncoding
+  | ApiSdkIdentityTokenInvalidErrorJsonEncoding;
 
 /**
  * The error's machine-readable code. Branch on it, never on the message.
@@ -2968,6 +3135,10 @@ export interface SdkRegisterDeviceParams {
    * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
    */
   readonly "x-distinct-id-encoding"?: SdkRegisterDeviceParamsXDistinctIdEncoding | undefined;
+  /**
+   * The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+   */
+  readonly "x-identity-token"?: string | undefined;
   /**
    * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
    */
@@ -3107,11 +3278,13 @@ export interface ApiPushDeviceValidationErrorJsonEncoding {
 
 export type SdkRegisterDevice400 =
   | ApiPushDeviceValidationErrorJsonEncoding
+  | ApiSdkIdentityTokenRequiredErrorJsonEncoding
   | ApiSdkValidationErrorJsonEncoding;
 
 export type SdkRegisterDevice401 =
   | ApiAuthenticationErrorJsonEncoding
-  | ApiNotAuthenticatedErrorJsonEncoding;
+  | ApiNotAuthenticatedErrorJsonEncoding
+  | ApiSdkIdentityTokenInvalidErrorJsonEncoding;
 
 /**
  * The error's machine-readable code. Branch on it, never on the message.
@@ -3188,6 +3361,10 @@ export interface SdkRefreshDeviceParams {
    * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
    */
   readonly "x-distinct-id-encoding"?: SdkRefreshDeviceParamsXDistinctIdEncoding | undefined;
+  /**
+   * The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+   */
+  readonly "x-identity-token"?: string | undefined;
   /**
    * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
    */
@@ -3279,11 +3456,13 @@ export interface RefreshDeviceBodyJsonEncoding {
 
 export type SdkRefreshDevice400 =
   | ApiPushDeviceValidationErrorJsonEncoding
+  | ApiSdkIdentityTokenRequiredErrorJsonEncoding
   | ApiSdkValidationErrorJsonEncoding;
 
 export type SdkRefreshDevice401 =
   | ApiAuthenticationErrorJsonEncoding
-  | ApiNotAuthenticatedErrorJsonEncoding;
+  | ApiNotAuthenticatedErrorJsonEncoding
+  | ApiSdkIdentityTokenInvalidErrorJsonEncoding;
 
 export type SdkRefreshDevice500 =
   | ApiPushDeviceServiceErrorJsonEncoding
@@ -3328,6 +3507,10 @@ export interface SdkUnregisterDeviceParams {
    * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
    */
   readonly "x-distinct-id-encoding"?: SdkUnregisterDeviceParamsXDistinctIdEncoding | undefined;
+  /**
+   * The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+   */
+  readonly "x-identity-token"?: string | undefined;
   /**
    * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
    */
@@ -3409,9 +3592,14 @@ export interface UnregisterDeviceBodyJsonEncoding {
   readonly pushDeviceTokenId: string;
 }
 
+export type SdkUnregisterDevice400 =
+  | ApiSdkIdentityTokenRequiredErrorJsonEncoding
+  | ApiSdkValidationErrorJsonEncoding;
+
 export type SdkUnregisterDevice401 =
   | ApiAuthenticationErrorJsonEncoding
-  | ApiNotAuthenticatedErrorJsonEncoding;
+  | ApiNotAuthenticatedErrorJsonEncoding
+  | ApiSdkIdentityTokenInvalidErrorJsonEncoding;
 
 export type SdkUnregisterDevice500 =
   | ApiPushDeviceServiceErrorJsonEncoding
@@ -3456,6 +3644,10 @@ export interface SdkLinksResolveParams {
    * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
    */
   readonly "x-distinct-id-encoding"?: SdkLinksResolveParamsXDistinctIdEncoding | undefined;
+  /**
+   * The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+   */
+  readonly "x-identity-token"?: string | undefined;
   /**
    * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
    */
@@ -3577,9 +3769,14 @@ export interface SdkLinkResult {
   } | null;
 }
 
+export type SdkLinksResolve400 =
+  | ApiSdkIdentityTokenRequiredErrorJsonEncoding
+  | ApiSdkValidationErrorJsonEncoding;
+
 export type SdkLinksResolve401 =
   | ApiAuthenticationErrorJsonEncoding
-  | ApiNotAuthenticatedErrorJsonEncoding;
+  | ApiNotAuthenticatedErrorJsonEncoding
+  | ApiSdkIdentityTokenInvalidErrorJsonEncoding;
 
 export type SdkLinksResolve500 = ApiSdkServiceErrorJsonEncoding | ApiAuthServiceErrorJsonEncoding;
 
@@ -3622,6 +3819,10 @@ export interface SdkLinksClaimParams {
    * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
    */
   readonly "x-distinct-id-encoding"?: SdkLinksClaimParamsXDistinctIdEncoding | undefined;
+  /**
+   * The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+   */
+  readonly "x-identity-token"?: string | undefined;
   /**
    * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
    */
@@ -3711,9 +3912,14 @@ export interface SdkLinksClaimRequest {
   readonly token: string;
 }
 
+export type SdkLinksClaim400 =
+  | ApiSdkIdentityTokenRequiredErrorJsonEncoding
+  | ApiSdkValidationErrorJsonEncoding;
+
 export type SdkLinksClaim401 =
   | ApiAuthenticationErrorJsonEncoding
-  | ApiNotAuthenticatedErrorJsonEncoding;
+  | ApiNotAuthenticatedErrorJsonEncoding
+  | ApiSdkIdentityTokenInvalidErrorJsonEncoding;
 
 export type SdkLinksClaim500 = ApiSdkServiceErrorJsonEncoding | ApiAuthServiceErrorJsonEncoding;
 
@@ -3785,6 +3991,7 @@ export const make = (
         HttpClientRequest.setHeaders({
           "x-distinct-id": options?.["x-distinct-id"] ?? undefined,
           "x-distinct-id-encoding": options?.["x-distinct-id-encoding"] ?? undefined,
+          "x-identity-token": options?.["x-identity-token"] ?? undefined,
           "x-publishable-key": options?.["x-publishable-key"] ?? undefined,
           "x-client-bundle-id": options?.["x-client-bundle-id"] ?? undefined,
           "x-client-locale": options?.["x-client-locale"] ?? undefined,
@@ -3805,7 +4012,7 @@ export const make = (
           "x-storefront": options?.["x-storefront"] ?? undefined,
         }),
         onRequest(["2xx"], {
-          "400": "ApiSdkValidationErrorJsonEncoding",
+          "400": "SdkGetMeasurementConfig400",
           "401": "SdkGetMeasurementConfig401",
           "429": "ApiSdkRateLimitedErrorJsonEncoding",
           "500": "SdkGetMeasurementConfig500",
@@ -3817,6 +4024,7 @@ export const make = (
         HttpClientRequest.setHeaders({
           "x-distinct-id": options?.["x-distinct-id"] ?? undefined,
           "x-distinct-id-encoding": options?.["x-distinct-id-encoding"] ?? undefined,
+          "x-identity-token": options?.["x-identity-token"] ?? undefined,
           "x-publishable-key": options?.["x-publishable-key"] ?? undefined,
           "x-client-bundle-id": options?.["x-client-bundle-id"] ?? undefined,
           "x-client-locale": options?.["x-client-locale"] ?? undefined,
@@ -3837,7 +4045,7 @@ export const make = (
           "x-storefront": options?.["x-storefront"] ?? undefined,
         }),
         onRequest(["2xx"], {
-          "400": "ApiSdkValidationErrorJsonEncoding",
+          "400": "SdkGetAttribution400",
           "401": "SdkGetAttribution401",
           "429": "ApiSdkRateLimitedErrorJsonEncoding",
           "500": "SdkGetAttribution500",
@@ -3848,6 +4056,7 @@ export const make = (
         HttpClientRequest.setHeaders({
           "x-distinct-id": options?.["x-distinct-id"] ?? undefined,
           "x-distinct-id-encoding": options?.["x-distinct-id-encoding"] ?? undefined,
+          "x-identity-token": options?.["x-identity-token"] ?? undefined,
           "x-publishable-key": options?.["x-publishable-key"] ?? undefined,
           "x-client-bundle-id": options?.["x-client-bundle-id"] ?? undefined,
           "x-client-locale": options?.["x-client-locale"] ?? undefined,
@@ -3868,7 +4077,7 @@ export const make = (
           "x-storefront": options?.["x-storefront"] ?? undefined,
         }),
         onRequest(["2xx"], {
-          "400": "ApiSdkValidationErrorJsonEncoding",
+          "400": "SdkGetPerson400",
           "401": "SdkGetPerson401",
           "404": "ApiSdkPersonNotFoundErrorJsonEncoding",
           "429": "ApiSdkRateLimitedErrorJsonEncoding",
@@ -3880,6 +4089,7 @@ export const make = (
         HttpClientRequest.setHeaders({
           "x-distinct-id": options.params?.["x-distinct-id"] ?? undefined,
           "x-distinct-id-encoding": options.params?.["x-distinct-id-encoding"] ?? undefined,
+          "x-identity-token": options.params?.["x-identity-token"] ?? undefined,
           "x-publishable-key": options.params?.["x-publishable-key"] ?? undefined,
           "x-client-bundle-id": options.params?.["x-client-bundle-id"] ?? undefined,
           "x-client-locale": options.params?.["x-client-locale"] ?? undefined,
@@ -3901,7 +4111,7 @@ export const make = (
         }),
         HttpClientRequest.bodyJsonUnsafe(options.payload),
         onRequest(["2xx"], {
-          "400": "ApiSdkValidationErrorJsonEncoding",
+          "400": "SdkIdentifyPerson400",
           "401": "SdkIdentifyPerson401",
           "404": "ApiSdkPersonNotFoundErrorJsonEncoding",
           "409": "ApiSdkPersonAlreadyIdentifiedErrorJsonEncoding",
@@ -3914,6 +4124,7 @@ export const make = (
         HttpClientRequest.setHeaders({
           "x-distinct-id": options.params?.["x-distinct-id"] ?? undefined,
           "x-distinct-id-encoding": options.params?.["x-distinct-id-encoding"] ?? undefined,
+          "x-identity-token": options.params?.["x-identity-token"] ?? undefined,
           "x-publishable-key": options.params?.["x-publishable-key"] ?? undefined,
           "x-client-bundle-id": options.params?.["x-client-bundle-id"] ?? undefined,
           "x-client-locale": options.params?.["x-client-locale"] ?? undefined,
@@ -3935,7 +4146,7 @@ export const make = (
         }),
         HttpClientRequest.bodyJsonUnsafe(options.payload),
         onRequest(["2xx"], {
-          "400": "ApiSdkValidationErrorJsonEncoding",
+          "400": "SdkSyncPersonAttributes400",
           "401": "SdkSyncPersonAttributes401",
           "404": "ApiSdkPersonNotFoundErrorJsonEncoding",
           "429": "ApiSdkRateLimitedErrorJsonEncoding",
@@ -3947,6 +4158,7 @@ export const make = (
         HttpClientRequest.setHeaders({
           "x-distinct-id": options.params?.["x-distinct-id"] ?? undefined,
           "x-distinct-id-encoding": options.params?.["x-distinct-id-encoding"] ?? undefined,
+          "x-identity-token": options.params?.["x-identity-token"] ?? undefined,
           "x-publishable-key": options.params?.["x-publishable-key"] ?? undefined,
           "x-client-bundle-id": options.params?.["x-client-bundle-id"] ?? undefined,
           "x-client-locale": options.params?.["x-client-locale"] ?? undefined,
@@ -3968,7 +4180,7 @@ export const make = (
         }),
         HttpClientRequest.bodyJsonUnsafe(options.payload),
         onRequest(["2xx"], {
-          "400": "ApiSdkValidationErrorJsonEncoding",
+          "400": "SdkSyncTransaction400",
           "401": "SdkSyncTransaction401",
           "422": "ApiSdkTransactionRejectedErrorJsonEncoding",
           "429": "ApiSdkRateLimitedErrorJsonEncoding",
@@ -3980,6 +4192,7 @@ export const make = (
         HttpClientRequest.setHeaders({
           "x-distinct-id": options.params?.["x-distinct-id"] ?? undefined,
           "x-distinct-id-encoding": options.params?.["x-distinct-id-encoding"] ?? undefined,
+          "x-identity-token": options.params?.["x-identity-token"] ?? undefined,
           "x-publishable-key": options.params?.["x-publishable-key"] ?? undefined,
           "x-client-bundle-id": options.params?.["x-client-bundle-id"] ?? undefined,
           "x-client-locale": options.params?.["x-client-locale"] ?? undefined,
@@ -4001,7 +4214,7 @@ export const make = (
         }),
         HttpClientRequest.bodyJsonUnsafe(options.payload),
         onRequest(["2xx"], {
-          "400": "ApiSdkValidationErrorJsonEncoding",
+          "400": "SdkSignPromotionalOffer400",
           "401": "SdkSignPromotionalOffer401",
           "422": "ApiSdkPromotionalOfferUnavailableErrorJsonEncoding",
           "429": "ApiSdkRateLimitedErrorJsonEncoding",
@@ -4013,6 +4226,7 @@ export const make = (
         HttpClientRequest.setHeaders({
           "x-distinct-id": options.params?.["x-distinct-id"] ?? undefined,
           "x-distinct-id-encoding": options.params?.["x-distinct-id-encoding"] ?? undefined,
+          "x-identity-token": options.params?.["x-identity-token"] ?? undefined,
           "x-publishable-key": options.params?.["x-publishable-key"] ?? undefined,
           "x-client-bundle-id": options.params?.["x-client-bundle-id"] ?? undefined,
           "x-client-locale": options.params?.["x-client-locale"] ?? undefined,
@@ -4034,7 +4248,7 @@ export const make = (
         }),
         HttpClientRequest.bodyJsonUnsafe(options.payload),
         onRequest(["2xx"], {
-          "400": "ApiSdkValidationErrorJsonEncoding",
+          "400": "SdkDevelopmentPurchase400",
           "401": "SdkDevelopmentPurchase401",
           "429": "ApiSdkRateLimitedErrorJsonEncoding",
           "500": "SdkDevelopmentPurchase500",
@@ -4045,6 +4259,7 @@ export const make = (
         HttpClientRequest.setHeaders({
           "x-distinct-id": options.params?.["x-distinct-id"] ?? undefined,
           "x-distinct-id-encoding": options.params?.["x-distinct-id-encoding"] ?? undefined,
+          "x-identity-token": options.params?.["x-identity-token"] ?? undefined,
           "x-publishable-key": options.params?.["x-publishable-key"] ?? undefined,
           "x-client-bundle-id": options.params?.["x-client-bundle-id"] ?? undefined,
           "x-client-locale": options.params?.["x-client-locale"] ?? undefined,
@@ -4066,7 +4281,7 @@ export const make = (
         }),
         HttpClientRequest.bodyJsonUnsafe(options.payload),
         onRequest(["2xx"], {
-          "400": "ApiSdkValidationErrorJsonEncoding",
+          "400": "SdkEvaluateFeatureFlags400",
           "401": "SdkEvaluateFeatureFlags401",
           "429": "ApiSdkRateLimitedErrorJsonEncoding",
           "500": "SdkEvaluateFeatureFlags500",
@@ -4077,6 +4292,7 @@ export const make = (
         HttpClientRequest.setHeaders({
           "x-distinct-id": options.params?.["x-distinct-id"] ?? undefined,
           "x-distinct-id-encoding": options.params?.["x-distinct-id-encoding"] ?? undefined,
+          "x-identity-token": options.params?.["x-identity-token"] ?? undefined,
           "x-publishable-key": options.params?.["x-publishable-key"] ?? undefined,
           "x-client-bundle-id": options.params?.["x-client-bundle-id"] ?? undefined,
           "x-client-locale": options.params?.["x-client-locale"] ?? undefined,
@@ -4098,7 +4314,7 @@ export const make = (
         }),
         HttpClientRequest.bodyJsonUnsafe(options.payload),
         onRequest(["2xx"], {
-          "400": "ApiSdkValidationErrorJsonEncoding",
+          "400": "SdkStartFlowPreview400",
           "401": "SdkStartFlowPreview401",
           "403": "ApiActionForbiddenErrorJsonEncoding",
           "429": "ApiSdkRateLimitedErrorJsonEncoding",
@@ -4110,6 +4326,7 @@ export const make = (
         HttpClientRequest.setHeaders({
           "x-distinct-id": options.params?.["x-distinct-id"] ?? undefined,
           "x-distinct-id-encoding": options.params?.["x-distinct-id-encoding"] ?? undefined,
+          "x-identity-token": options.params?.["x-identity-token"] ?? undefined,
           "x-publishable-key": options.params?.["x-publishable-key"] ?? undefined,
           "x-client-bundle-id": options.params?.["x-client-bundle-id"] ?? undefined,
           "x-client-locale": options.params?.["x-client-locale"] ?? undefined,
@@ -4131,7 +4348,7 @@ export const make = (
         }),
         HttpClientRequest.bodyJsonUnsafe(options.payload),
         onRequest(["2xx"], {
-          "400": "ApiSdkValidationErrorJsonEncoding",
+          "400": "SdkPollFlowPreview400",
           "401": "SdkPollFlowPreview401",
           "403": "ApiActionForbiddenErrorJsonEncoding",
           "429": "ApiSdkRateLimitedErrorJsonEncoding",
@@ -4143,6 +4360,7 @@ export const make = (
         HttpClientRequest.setHeaders({
           "x-distinct-id": options.params?.["x-distinct-id"] ?? undefined,
           "x-distinct-id-encoding": options.params?.["x-distinct-id-encoding"] ?? undefined,
+          "x-identity-token": options.params?.["x-identity-token"] ?? undefined,
           "x-publishable-key": options.params?.["x-publishable-key"] ?? undefined,
           "x-client-bundle-id": options.params?.["x-client-bundle-id"] ?? undefined,
           "x-client-locale": options.params?.["x-client-locale"] ?? undefined,
@@ -4168,7 +4386,7 @@ export const make = (
         }),
         HttpClientRequest.bodyJsonUnsafe(options.payload),
         onRequest(["2xx"], {
-          "400": "ApiSdkValidationErrorJsonEncoding",
+          "400": "SdkResolvePaywall400",
           "401": "SdkResolvePaywall401",
           "429": "ApiSdkRateLimitedErrorJsonEncoding",
           "500": "SdkResolvePaywall500",
@@ -4179,6 +4397,7 @@ export const make = (
         HttpClientRequest.setHeaders({
           "x-distinct-id": options?.["x-distinct-id"] ?? undefined,
           "x-distinct-id-encoding": options?.["x-distinct-id-encoding"] ?? undefined,
+          "x-identity-token": options?.["x-identity-token"] ?? undefined,
           "x-publishable-key": options?.["x-publishable-key"] ?? undefined,
           "x-client-bundle-id": options?.["x-client-bundle-id"] ?? undefined,
           "x-client-locale": options?.["x-client-locale"] ?? undefined,
@@ -4199,7 +4418,7 @@ export const make = (
           "x-storefront": options?.["x-storefront"] ?? undefined,
         }),
         onRequest(["2xx"], {
-          "400": "ApiSdkValidationErrorJsonEncoding",
+          "400": "SdkGetSdkSchema400",
           "401": "SdkGetSdkSchema401",
           "429": "ApiSdkRateLimitedErrorJsonEncoding",
           "500": "SdkGetSdkSchema500",
@@ -4210,6 +4429,7 @@ export const make = (
         HttpClientRequest.setHeaders({
           "x-distinct-id": options.params?.["x-distinct-id"] ?? undefined,
           "x-distinct-id-encoding": options.params?.["x-distinct-id-encoding"] ?? undefined,
+          "x-identity-token": options.params?.["x-identity-token"] ?? undefined,
           "x-publishable-key": options.params?.["x-publishable-key"] ?? undefined,
           "x-client-bundle-id": options.params?.["x-client-bundle-id"] ?? undefined,
           "x-client-locale": options.params?.["x-client-locale"] ?? undefined,
@@ -4244,6 +4464,7 @@ export const make = (
         HttpClientRequest.setHeaders({
           "x-distinct-id": options.params?.["x-distinct-id"] ?? undefined,
           "x-distinct-id-encoding": options.params?.["x-distinct-id-encoding"] ?? undefined,
+          "x-identity-token": options.params?.["x-identity-token"] ?? undefined,
           "x-publishable-key": options.params?.["x-publishable-key"] ?? undefined,
           "x-client-bundle-id": options.params?.["x-client-bundle-id"] ?? undefined,
           "x-client-locale": options.params?.["x-client-locale"] ?? undefined,
@@ -4278,6 +4499,7 @@ export const make = (
         HttpClientRequest.setHeaders({
           "x-distinct-id": options.params?.["x-distinct-id"] ?? undefined,
           "x-distinct-id-encoding": options.params?.["x-distinct-id-encoding"] ?? undefined,
+          "x-identity-token": options.params?.["x-identity-token"] ?? undefined,
           "x-publishable-key": options.params?.["x-publishable-key"] ?? undefined,
           "x-client-bundle-id": options.params?.["x-client-bundle-id"] ?? undefined,
           "x-client-locale": options.params?.["x-client-locale"] ?? undefined,
@@ -4299,7 +4521,7 @@ export const make = (
         }),
         HttpClientRequest.bodyJsonUnsafe(options.payload),
         onRequest([], {
-          "400": "ApiSdkValidationErrorJsonEncoding",
+          "400": "SdkUnregisterDevice400",
           "401": "SdkUnregisterDevice401",
           "403": "ApiActionForbiddenErrorJsonEncoding",
           "404": "ApiPushDeviceNotFoundErrorJsonEncoding",
@@ -4312,6 +4534,7 @@ export const make = (
         HttpClientRequest.setHeaders({
           "x-distinct-id": options.params?.["x-distinct-id"] ?? undefined,
           "x-distinct-id-encoding": options.params?.["x-distinct-id-encoding"] ?? undefined,
+          "x-identity-token": options.params?.["x-identity-token"] ?? undefined,
           "x-publishable-key": options.params?.["x-publishable-key"] ?? undefined,
           "x-client-bundle-id": options.params?.["x-client-bundle-id"] ?? undefined,
           "x-client-locale": options.params?.["x-client-locale"] ?? undefined,
@@ -4334,7 +4557,7 @@ export const make = (
         }),
         HttpClientRequest.bodyJsonUnsafe(options.payload),
         onRequest(["2xx"], {
-          "400": "ApiSdkValidationErrorJsonEncoding",
+          "400": "SdkLinksResolve400",
           "401": "SdkLinksResolve401",
           "429": "ApiSdkRateLimitedErrorJsonEncoding",
           "500": "SdkLinksResolve500",
@@ -4345,6 +4568,7 @@ export const make = (
         HttpClientRequest.setHeaders({
           "x-distinct-id": options.params?.["x-distinct-id"] ?? undefined,
           "x-distinct-id-encoding": options.params?.["x-distinct-id-encoding"] ?? undefined,
+          "x-identity-token": options.params?.["x-identity-token"] ?? undefined,
           "x-publishable-key": options.params?.["x-publishable-key"] ?? undefined,
           "x-client-bundle-id": options.params?.["x-client-bundle-id"] ?? undefined,
           "x-client-locale": options.params?.["x-client-locale"] ?? undefined,
@@ -4367,7 +4591,7 @@ export const make = (
         }),
         HttpClientRequest.bodyJsonUnsafe(options.payload),
         onRequest(["2xx"], {
-          "400": "ApiSdkValidationErrorJsonEncoding",
+          "400": "SdkLinksClaim400",
           "401": "SdkLinksClaim401",
           "429": "ApiSdkRateLimitedErrorJsonEncoding",
           "500": "SdkLinksClaim500",
@@ -4386,7 +4610,7 @@ export interface VoidhashSdkClient {
   ) => Effect.Effect<
     SdkMeasurementConfig,
     | HttpClientError.HttpClientError
-    | VoidhashSdkClientError<"ApiSdkValidationErrorJsonEncoding", ApiSdkValidationErrorJsonEncoding>
+    | VoidhashSdkClientError<"SdkGetMeasurementConfig400", SdkGetMeasurementConfig400>
     | VoidhashSdkClientError<"SdkGetMeasurementConfig401", SdkGetMeasurementConfig401>
     | VoidhashSdkClientError<
         "ApiSdkRateLimitedErrorJsonEncoding",
@@ -4402,7 +4626,7 @@ export interface VoidhashSdkClient {
   ) => Effect.Effect<
     SdkInstallAttribution,
     | HttpClientError.HttpClientError
-    | VoidhashSdkClientError<"ApiSdkValidationErrorJsonEncoding", ApiSdkValidationErrorJsonEncoding>
+    | VoidhashSdkClientError<"SdkGetAttribution400", SdkGetAttribution400>
     | VoidhashSdkClientError<"SdkGetAttribution401", SdkGetAttribution401>
     | VoidhashSdkClientError<
         "ApiSdkRateLimitedErrorJsonEncoding",
@@ -4418,7 +4642,7 @@ export interface VoidhashSdkClient {
   ) => Effect.Effect<
     SdkPersonJsonEncoding,
     | HttpClientError.HttpClientError
-    | VoidhashSdkClientError<"ApiSdkValidationErrorJsonEncoding", ApiSdkValidationErrorJsonEncoding>
+    | VoidhashSdkClientError<"SdkGetPerson400", SdkGetPerson400>
     | VoidhashSdkClientError<"SdkGetPerson401", SdkGetPerson401>
     | VoidhashSdkClientError<
         "ApiSdkPersonNotFoundErrorJsonEncoding",
@@ -4439,7 +4663,7 @@ export interface VoidhashSdkClient {
   }) => Effect.Effect<
     SdkPersonJsonEncoding,
     | HttpClientError.HttpClientError
-    | VoidhashSdkClientError<"ApiSdkValidationErrorJsonEncoding", ApiSdkValidationErrorJsonEncoding>
+    | VoidhashSdkClientError<"SdkIdentifyPerson400", SdkIdentifyPerson400>
     | VoidhashSdkClientError<"SdkIdentifyPerson401", SdkIdentifyPerson401>
     | VoidhashSdkClientError<
         "ApiSdkPersonNotFoundErrorJsonEncoding",
@@ -4464,7 +4688,7 @@ export interface VoidhashSdkClient {
   }) => Effect.Effect<
     SdkPersonJsonEncoding,
     | HttpClientError.HttpClientError
-    | VoidhashSdkClientError<"ApiSdkValidationErrorJsonEncoding", ApiSdkValidationErrorJsonEncoding>
+    | VoidhashSdkClientError<"SdkSyncPersonAttributes400", SdkSyncPersonAttributes400>
     | VoidhashSdkClientError<"SdkSyncPersonAttributes401", SdkSyncPersonAttributes401>
     | VoidhashSdkClientError<
         "ApiSdkPersonNotFoundErrorJsonEncoding",
@@ -4485,7 +4709,7 @@ export interface VoidhashSdkClient {
   }) => Effect.Effect<
     SdkSyncTransactionResponseJsonEncoding,
     | HttpClientError.HttpClientError
-    | VoidhashSdkClientError<"ApiSdkValidationErrorJsonEncoding", ApiSdkValidationErrorJsonEncoding>
+    | VoidhashSdkClientError<"SdkSyncTransaction400", SdkSyncTransaction400>
     | VoidhashSdkClientError<"SdkSyncTransaction401", SdkSyncTransaction401>
     | VoidhashSdkClientError<
         "ApiSdkTransactionRejectedErrorJsonEncoding",
@@ -4506,7 +4730,7 @@ export interface VoidhashSdkClient {
   }) => Effect.Effect<
     SdkPromotionalOfferSignatureJsonEncoding,
     | HttpClientError.HttpClientError
-    | VoidhashSdkClientError<"ApiSdkValidationErrorJsonEncoding", ApiSdkValidationErrorJsonEncoding>
+    | VoidhashSdkClientError<"SdkSignPromotionalOffer400", SdkSignPromotionalOffer400>
     | VoidhashSdkClientError<"SdkSignPromotionalOffer401", SdkSignPromotionalOffer401>
     | VoidhashSdkClientError<
         "ApiSdkPromotionalOfferUnavailableErrorJsonEncoding",
@@ -4527,7 +4751,7 @@ export interface VoidhashSdkClient {
   }) => Effect.Effect<
     SdkDevelopmentPurchaseResponseJsonEncoding,
     | HttpClientError.HttpClientError
-    | VoidhashSdkClientError<"ApiSdkValidationErrorJsonEncoding", ApiSdkValidationErrorJsonEncoding>
+    | VoidhashSdkClientError<"SdkDevelopmentPurchase400", SdkDevelopmentPurchase400>
     | VoidhashSdkClientError<"SdkDevelopmentPurchase401", SdkDevelopmentPurchase401>
     | VoidhashSdkClientError<
         "ApiSdkRateLimitedErrorJsonEncoding",
@@ -4544,7 +4768,7 @@ export interface VoidhashSdkClient {
   }) => Effect.Effect<
     SdkFeatureFlagsResponseJsonEncoding,
     | HttpClientError.HttpClientError
-    | VoidhashSdkClientError<"ApiSdkValidationErrorJsonEncoding", ApiSdkValidationErrorJsonEncoding>
+    | VoidhashSdkClientError<"SdkEvaluateFeatureFlags400", SdkEvaluateFeatureFlags400>
     | VoidhashSdkClientError<"SdkEvaluateFeatureFlags401", SdkEvaluateFeatureFlags401>
     | VoidhashSdkClientError<
         "ApiSdkRateLimitedErrorJsonEncoding",
@@ -4561,7 +4785,7 @@ export interface VoidhashSdkClient {
   }) => Effect.Effect<
     SdkFlowPreviewSession,
     | HttpClientError.HttpClientError
-    | VoidhashSdkClientError<"ApiSdkValidationErrorJsonEncoding", ApiSdkValidationErrorJsonEncoding>
+    | VoidhashSdkClientError<"SdkStartFlowPreview400", SdkStartFlowPreview400>
     | VoidhashSdkClientError<"SdkStartFlowPreview401", SdkStartFlowPreview401>
     | VoidhashSdkClientError<
         "ApiActionForbiddenErrorJsonEncoding",
@@ -4582,7 +4806,7 @@ export interface VoidhashSdkClient {
   }) => Effect.Effect<
     SdkFlowPreviewUpdate,
     | HttpClientError.HttpClientError
-    | VoidhashSdkClientError<"ApiSdkValidationErrorJsonEncoding", ApiSdkValidationErrorJsonEncoding>
+    | VoidhashSdkClientError<"SdkPollFlowPreview400", SdkPollFlowPreview400>
     | VoidhashSdkClientError<"SdkPollFlowPreview401", SdkPollFlowPreview401>
     | VoidhashSdkClientError<
         "ApiActionForbiddenErrorJsonEncoding",
@@ -4603,7 +4827,7 @@ export interface VoidhashSdkClient {
   }) => Effect.Effect<
     SdkResolvePaywall200,
     | HttpClientError.HttpClientError
-    | VoidhashSdkClientError<"ApiSdkValidationErrorJsonEncoding", ApiSdkValidationErrorJsonEncoding>
+    | VoidhashSdkClientError<"SdkResolvePaywall400", SdkResolvePaywall400>
     | VoidhashSdkClientError<"SdkResolvePaywall401", SdkResolvePaywall401>
     | VoidhashSdkClientError<
         "ApiSdkRateLimitedErrorJsonEncoding",
@@ -4619,7 +4843,7 @@ export interface VoidhashSdkClient {
   ) => Effect.Effect<
     SdkSchemaJsonEncoding,
     | HttpClientError.HttpClientError
-    | VoidhashSdkClientError<"ApiSdkValidationErrorJsonEncoding", ApiSdkValidationErrorJsonEncoding>
+    | VoidhashSdkClientError<"SdkGetSdkSchema400", SdkGetSdkSchema400>
     | VoidhashSdkClientError<"SdkGetSdkSchema401", SdkGetSdkSchema401>
     | VoidhashSdkClientError<
         "ApiSdkRateLimitedErrorJsonEncoding",
@@ -4686,7 +4910,7 @@ export interface VoidhashSdkClient {
   }) => Effect.Effect<
     void,
     | HttpClientError.HttpClientError
-    | VoidhashSdkClientError<"ApiSdkValidationErrorJsonEncoding", ApiSdkValidationErrorJsonEncoding>
+    | VoidhashSdkClientError<"SdkUnregisterDevice400", SdkUnregisterDevice400>
     | VoidhashSdkClientError<"SdkUnregisterDevice401", SdkUnregisterDevice401>
     | VoidhashSdkClientError<
         "ApiActionForbiddenErrorJsonEncoding",
@@ -4711,7 +4935,7 @@ export interface VoidhashSdkClient {
   }) => Effect.Effect<
     SdkLinkResult,
     | HttpClientError.HttpClientError
-    | VoidhashSdkClientError<"ApiSdkValidationErrorJsonEncoding", ApiSdkValidationErrorJsonEncoding>
+    | VoidhashSdkClientError<"SdkLinksResolve400", SdkLinksResolve400>
     | VoidhashSdkClientError<"SdkLinksResolve401", SdkLinksResolve401>
     | VoidhashSdkClientError<
         "ApiSdkRateLimitedErrorJsonEncoding",
@@ -4728,7 +4952,7 @@ export interface VoidhashSdkClient {
   }) => Effect.Effect<
     SdkLinkResult,
     | HttpClientError.HttpClientError
-    | VoidhashSdkClientError<"ApiSdkValidationErrorJsonEncoding", ApiSdkValidationErrorJsonEncoding>
+    | VoidhashSdkClientError<"SdkLinksClaim400", SdkLinksClaim400>
     | VoidhashSdkClientError<"SdkLinksClaim401", SdkLinksClaim401>
     | VoidhashSdkClientError<
         "ApiSdkRateLimitedErrorJsonEncoding",

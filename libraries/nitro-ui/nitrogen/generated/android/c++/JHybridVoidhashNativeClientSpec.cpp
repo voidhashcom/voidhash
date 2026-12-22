@@ -37,8 +37,10 @@
 #include <NitroVoidhash/private/JNativeDeepLink.hpp>
 #include <NitroVoidhash/private/JNativeTrackingAuthorizationStatus.hpp>
 #include <NitroVoidhash/private/JNativeClientConfiguration.hpp>
-#include <NitroVoidhash/private/JCallback_void_NativeClientEvent.hpp>
+#include <NitroVoidhash/private/JCallback_Promise_std__string__std__string.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
+#include <NitroVoidhash/private/JCallback_void_std__string_std__string_std__string.hpp>
+#include <NitroVoidhash/private/JCallback_void_NativeClientEvent.hpp>
 #include <NitroVoidhash/private/JNativeClientEvent.hpp>
 #include <NitroVoidhash/private/JNativePurchaseOptions.hpp>
 #include <NitroVoidhash/private/JNativeReportedTransaction.hpp>
@@ -62,6 +64,7 @@ namespace margelo::nitro::voidhash {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridMethod("contractVersion", &JHybridVoidhashNativeClientSpec::contractVersion);
       clazz.registerHybridMethod("configure", &JHybridVoidhashNativeClientSpec::configure);
+      clazz.registerHybridMethod("setIdentityTokenCallbacks", &JHybridVoidhashNativeClientSpec::setIdentityTokenCallbacks);
       clazz.registerHybridMethod("start", &JHybridVoidhashNativeClientSpec::start);
       clazz.registerHybridMethod("shutdown", &JHybridVoidhashNativeClientSpec::shutdown);
       clazz.registerHybridMethod("setEventListener", &JHybridVoidhashNativeClientSpec::setEventListener);
@@ -178,6 +181,10 @@ namespace margelo::nitro::voidhash {
   void JHybridVoidhashNativeClientSpec::configure(const jni::local_ref<JNativeClientConfiguration>& configuration) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JNativeClientConfiguration> /* configuration */)>("configure");
     __method(_javaPart, CxxPart::getClass(), configuration);
+  }
+  void JHybridVoidhashNativeClientSpec::setIdentityTokenCallbacks(const jni::local_ref<JCallback<margelo::nitro::voidhash::JCallback_Promise_std__string__std__string::JavaPart>>& getToken, const jni::local_ref<JCallback<margelo::nitro::voidhash::JCallback_void_std__string_std__string_std__string::JavaPart>>& onFailure) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JCallback<margelo::nitro::voidhash::JCallback_Promise_std__string__std__string::JavaPart>> /* getToken */, jni::alias_ref<JCallback<margelo::nitro::voidhash::JCallback_void_std__string_std__string_std__string::JavaPart>> /* onFailure */)>("setIdentityTokenCallbacks");
+    __method(_javaPart, CxxPart::getClass(), getToken, onFailure);
   }
   jni::local_ref<JTypedPromise<void>> JHybridVoidhashNativeClientSpec::start() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>()>("start");

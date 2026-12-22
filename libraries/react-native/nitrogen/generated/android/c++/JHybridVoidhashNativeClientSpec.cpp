@@ -237,10 +237,12 @@ namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 #include "JNativeAppStoreMessages.hpp"
 #include "NativePurchaseIntents.hpp"
 #include "JNativePurchaseIntents.hpp"
-#include "NativeClientEvent.hpp"
 #include <functional>
-#include "JFunc_void_NativeClientEvent.hpp"
+#include "JFunc_std__shared_ptr_Promise_std__shared_ptr_Promise_std__string_____std__string.hpp"
 #include <NitroModules/JNICallable.hpp>
+#include "JFunc_void_std__string_std__string_std__string.hpp"
+#include "NativeClientEvent.hpp"
+#include "JFunc_void_NativeClientEvent.hpp"
 #include "JNativeClientEvent.hpp"
 #include "NativeClientEventType.hpp"
 #include "JNativeClientEventType.hpp"
@@ -317,6 +319,10 @@ namespace margelo::nitro::voidhash {
   void JHybridVoidhashNativeClientSpec::configure(const NativeClientConfiguration& configuration) {
     static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<JNativeClientConfiguration> /* configuration */)>("configure");
     method(_javaPart, JNativeClientConfiguration::fromCpp(configuration));
+  }
+  void JHybridVoidhashNativeClientSpec::setIdentityTokenCallbacks(const std::function<std::shared_ptr<Promise<std::shared_ptr<Promise<std::string>>>>(const std::string& /* distinctId */)>& getToken, const std::function<void(const std::string& /* distinctId */, const std::string& /* reason */, const std::string& /* message */)>& onFailure) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<JFunc_std__shared_ptr_Promise_std__shared_ptr_Promise_std__string_____std__string::javaobject> /* getToken */, jni::alias_ref<JFunc_void_std__string_std__string_std__string::javaobject> /* onFailure */)>("setIdentityTokenCallbacks_cxx");
+    method(_javaPart, JFunc_std__shared_ptr_Promise_std__shared_ptr_Promise_std__string_____std__string_cxx::fromCpp(getToken), JFunc_void_std__string_std__string_std__string_cxx::fromCpp(onFailure));
   }
   std::shared_ptr<Promise<void>> JHybridVoidhashNativeClientSpec::start() {
     static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>()>("start");

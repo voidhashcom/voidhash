@@ -78,10 +78,8 @@ import {
   ANONYMOUS_DISTINCT_ID_PREFIX,
   isAnonymousDistinctId,
   LEGACY_ANONYMOUS_DISTINCT_ID_PREFIX,
-  DISTINCT_ID_KEY,
-  GROUPS_KEY,
-  IdentityManager,
-} from "./core/identity/identity-manager";
+} from "./core/identity/anonymous-id";
+import { DISTINCT_ID_KEY, GROUPS_KEY, IdentityManager } from "./core/identity/identity-manager";
 import type { MethodBeforeInitialize } from "./methods-before-initialize";
 import type {
   AdAttributionConsent,
@@ -1330,6 +1328,14 @@ export class VoidhashWebClient {
         .then(() => this.#flushAnalyticsInternal())
         .catch(() => {});
     };
+
+    // What waited for the person's identity token goes out now.
+    this.#listeners.push(
+      this.#eventBus.on("identity-token-arrived", () => {
+        flushQueued();
+        this.#refreshFlagsForNewIdentity();
+      }),
+    );
 
     // Connectivity restored: probe any open circuit, drain the queue, then
     // refresh configuration.

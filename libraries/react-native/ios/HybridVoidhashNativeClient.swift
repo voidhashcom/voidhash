@@ -87,6 +87,19 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
         core.setEventListener { event in deliver.call(Self.event(event)) }
     }
 
+    func setIdentityTokenCallbacks(
+        getToken: @escaping (_ distinctId: String) -> Promise<Promise<String>>,
+        onFailure: @escaping (_ distinctId: String, _ reason: String, _ message: String) -> Void
+    ) throws {
+        let callbacks = UncheckedIdentityTokenCallbacks(getToken: getToken, onFailure: onFailure)
+        core.setIdentityTokenCallbacks(
+            NativeIdentityTokenCallbacks(
+                getToken: { distinctId in try await callbacks.token(for: distinctId) },
+                onFailure: { distinctId, reason, message in
+                    callbacks.report(distinctId, reason, message)
+                }))
+    }
+
     func removeEventListener() throws {
         core.removeEventListener()
     }
@@ -538,6 +551,31 @@ private final class UncheckedListener: @unchecked Sendable {
 
     func call(_ event: NativeClientEvent) {
         listener(event)
+    }
+}
+
+/// The JavaScript functions Nitro hands over for identity tokens, callable from any thread: Nitro
+/// dispatches each call to the JavaScript thread.
+private final class UncheckedIdentityTokenCallbacks: @unchecked Sendable {
+    private let getToken: (_ distinctId: String) -> Promise<Promise<String>>
+    private let onFailure: (_ distinctId: String, _ reason: String, _ message: String) -> Void
+
+    init(
+        getToken: @escaping (_ distinctId: String) -> Promise<Promise<String>>,
+        onFailure: @escaping (_ distinctId: String, _ reason: String, _ message: String) -> Void
+    ) {
+        self.getToken = getToken
+        self.onFailure = onFailure
+    }
+
+    /// The call into JavaScript resolves once the app's callback was invoked, with the promise it
+    /// returned; the token is that promise's value.
+    func token(for distinctId: String) async throws -> String {
+        return try await getToken(distinctId).await().await()
+    }
+
+    func report(_ distinctId: String, _ reason: String, _ message: String) {
+        onFailure(distinctId, reason, message)
     }
 }
 

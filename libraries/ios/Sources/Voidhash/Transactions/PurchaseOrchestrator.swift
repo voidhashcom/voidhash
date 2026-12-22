@@ -1192,9 +1192,7 @@ public actor PurchaseOrchestrator {
                 return false
             }
         } catch let error as VoidhashApiError {
-            guard !error.isLocal,
-                NetworkPolicy.classify(statusCode: error.statusCode, tag: error.tag) == .verdict
-            else {
+            guard error.isVerdict else {
                 return false
             }
             await cacheManager.delete(key)

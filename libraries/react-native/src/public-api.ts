@@ -13,6 +13,11 @@ export type * from "./core/entities/google-play";
 export type * from "./core/entities/person";
 export type * from "./core/entities/measurement";
 export type {
+  IdentityTokenFailure,
+  IdentityTokenFailureReason,
+  VoidhashIdentityTokenProvider,
+} from "./core/identity/identity-tokens";
+export type {
   ReportedTransaction,
   StoreTransaction,
   GooglePlayPurchaseData,

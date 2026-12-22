@@ -8,6 +8,7 @@ class Client extends \Voidhash\Generated\EventCapture\Runtime\Client\Client
      * Captures one event. Authorize with the `x-secret-key` header from a server, or a publishable `token` in the body from an app or web page. Answers 202 with how many events were stored.
      * @param \Voidhash\Generated\EventCapture\Model\IV1CapturePostBody $requestBody
      * @param array{
+     *    "x-identity-token"?: string, //The identity token of the events' person, instead of `identity_token`.
      *    "x-secret-key"?: string, //A project secret key, `vh_sk_...`, for requests from your servers. Leave it out when the body has a publishable `token`.
      * } $headerParameters
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
@@ -28,6 +29,7 @@ class Client extends \Voidhash\Generated\EventCapture\Runtime\Client\Client
      * Captures 1 to 100 events in one request, authorized like a single capture. One invalid event rejects the whole request. Answers 202 with how many events were stored.
      * @param \Voidhash\Generated\EventCapture\Model\IV1BatchPostBody $requestBody
      * @param array{
+     *    "x-identity-token"?: string, //The identity token of the events' person, instead of `identity_token`.
      *    "x-secret-key"?: string, //A project secret key, `vh_sk_...`, for requests from your servers. Leave it out when the body has a publishable `token`.
      * } $headerParameters
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)

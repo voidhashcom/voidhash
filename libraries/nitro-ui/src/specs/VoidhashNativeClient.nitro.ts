@@ -831,6 +831,21 @@ export declare class VoidhashNativeClient extends HybridObject {
    */
   configure(configuration: NativeClientConfiguration): void;
   /**
+   * The `identityToken` and `onIdentityTokenFailure` options, handed over before `configure()` by
+   * a facade whose app set the first; a client configured without them signs no requests.
+   *
+   * `getToken` receives the distinct id a token is needed for and resolves with the token, or with
+   * an empty string when the app has none; one that rejects counts as a provider that failed.
+   * `onFailure` receives the distinct id, the reason (`expired`, `invalidSignature`,
+   * `invalidToken`, `providerFailed` or `wrongPerson`) and a message.
+   *
+   * A binary built before this member has none, and works as an app that cannot sign.
+   */
+  setIdentityTokenCallbacks(
+    getToken: (distinctId: string) => Promise<string>,
+    onFailure: (distinctId: string, reason: string, message: string) => void,
+  ): void;
+  /**
    * Starts the client from local state: identity, caches and queues are
    * loaded, store observation and background delivery begin, and the boot
    * refresh starts behind the call. Resolves without waiting for the network

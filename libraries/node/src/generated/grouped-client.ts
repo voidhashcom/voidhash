@@ -1990,6 +1990,16 @@ export const groupCoreClient = <ProjectIdError>(
         client.filesUpdate(resolvedProjectId, request.params["fileId"], request.payload),
       ),
   },
+  identityVerification: {
+    get: () =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.identityVerificationGet(resolvedProjectId),
+      ),
+    getStats: (request?: { params?: { readonly days?: number } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.identityVerificationGetStats(resolvedProjectId, { days: request?.params?.["days"] }),
+      ),
+  },
   inbox: {
     archive: (request: { payload: Parameters<VoidhashCoreClient["inboxArchive"]>[1] }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
@@ -3380,6 +3390,7 @@ export const groupCoreClient = <ProjectIdError>(
       params: {
         readonly "x-distinct-id": string;
         readonly "x-distinct-id-encoding"?: "percent";
+        readonly "x-identity-token"?: string;
         readonly "x-publishable-key": string;
         readonly "x-client-bundle-id": string;
         readonly "x-client-locale"?: string;
@@ -3406,6 +3417,7 @@ export const groupCoreClient = <ProjectIdError>(
         params: {
           "x-distinct-id": request.params["x-distinct-id"],
           "x-distinct-id-encoding": request.params["x-distinct-id-encoding"],
+          "x-identity-token": request.params["x-identity-token"],
           "x-publishable-key": request.params["x-publishable-key"],
           "x-client-bundle-id": request.params["x-client-bundle-id"],
           "x-client-locale": request.params["x-client-locale"],
@@ -3432,6 +3444,7 @@ export const groupCoreClient = <ProjectIdError>(
       params: {
         readonly "x-distinct-id": string;
         readonly "x-distinct-id-encoding"?: "percent";
+        readonly "x-identity-token"?: string;
         readonly "x-publishable-key": string;
         readonly "x-client-bundle-id": string;
         readonly "x-client-locale"?: string;
@@ -3458,6 +3471,7 @@ export const groupCoreClient = <ProjectIdError>(
         params: {
           "x-distinct-id": request.params["x-distinct-id"],
           "x-distinct-id-encoding": request.params["x-distinct-id-encoding"],
+          "x-identity-token": request.params["x-identity-token"],
           "x-publishable-key": request.params["x-publishable-key"],
           "x-client-bundle-id": request.params["x-client-bundle-id"],
           "x-client-locale": request.params["x-client-locale"],

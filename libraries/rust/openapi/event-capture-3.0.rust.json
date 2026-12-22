@@ -11,6 +11,16 @@
         "operationId": "event_capture.capture",
         "parameters": [
           {
+            "name": "x-identity-token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The identity token of the events' person, instead of `identity_token`."
+            },
+            "required": false,
+            "description": "The identity token of the events' person, instead of `identity_token`."
+          },
+          {
             "name": "x-secret-key",
             "in": "header",
             "schema": {
@@ -39,7 +49,7 @@
             }
           },
           "400": {
-            "description": "CaptureInvalidRequestError",
+            "description": "CaptureInvalidRequestError | CaptureIdentityTokenRequiredError",
             "content": {
               "application/json": {
                 "schema": {
@@ -49,7 +59,7 @@
             }
           },
           "401": {
-            "description": "CaptureUnauthorizedError",
+            "description": "CaptureUnauthorizedError | CaptureIdentityTokenInvalidError",
             "content": {
               "application/json": {
                 "schema": {
@@ -151,6 +161,11 @@
                     "nullable": true,
                     "type": "string",
                     "minLength": 1
+                  },
+                  "identity_token": {
+                    "description": "The identity token your backend signed for the events' person, or `pending` while the app waits for one. The `x-identity-token` header is read when it is left out. Where the app enforces identity tokens, events of identified people need one when they are sent with a publishable key, and a request may then hold one identified person's events.",
+                    "nullable": true,
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -191,6 +206,16 @@
         "operationId": "event_capture.batch",
         "parameters": [
           {
+            "name": "x-identity-token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The identity token of the events' person, instead of `identity_token`."
+            },
+            "required": false,
+            "description": "The identity token of the events' person, instead of `identity_token`."
+          },
+          {
             "name": "x-secret-key",
             "in": "header",
             "schema": {
@@ -219,7 +244,7 @@
             }
           },
           "400": {
-            "description": "CaptureInvalidRequestError",
+            "description": "CaptureInvalidRequestError | CaptureIdentityTokenRequiredError",
             "content": {
               "application/json": {
                 "schema": {
@@ -229,7 +254,7 @@
             }
           },
           "401": {
-            "description": "CaptureUnauthorizedError",
+            "description": "CaptureUnauthorizedError | CaptureIdentityTokenInvalidError",
             "content": {
               "application/json": {
                 "schema": {
@@ -304,6 +329,11 @@
                     "nullable": true,
                     "type": "string",
                     "minLength": 1
+                  },
+                  "identity_token": {
+                    "description": "The identity token your backend signed for the events' person, or `pending` while the app waits for one. The `x-identity-token` header is read when it is left out. Where the app enforces identity tokens, events of identified people need one when they are sent with a publishable key, and a request may then hold one identified person's events.",
+                    "nullable": true,
+                    "type": "string"
                   }
                 },
                 "required": ["events", "sent_at"],
@@ -445,6 +475,43 @@
         "required": ["_tag", "error", "code"],
         "additionalProperties": false
       },
+      "CaptureIdentityTokenInvalidError": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["CaptureIdentityTokenInvalidError"],
+            "description": "The error's name. Branch on `code` instead."
+          },
+          "error": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What went wrong, for people. It can change, so do not parse it."
+          },
+          "code": {
+            "type": "string",
+            "enum": ["identity_token_invalid"],
+            "description": "The machine-readable error code, always `identity_token_invalid`: the identity token does not prove whose events these are; send them again with a new one."
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "malformed",
+              "unsupported_algorithm",
+              "unknown_key",
+              "invalid_signature",
+              "wrong_project",
+              "wrong_person",
+              "lifetime_too_long",
+              "not_yet_valid",
+              "expired"
+            ],
+            "description": "Why the identity token was refused."
+          }
+        },
+        "required": ["_tag", "error", "code", "reason"],
+        "additionalProperties": false
+      },
       "CaptureUnauthorizedError": {
         "type": "object",
         "properties": {
@@ -462,6 +529,28 @@
             "type": "string",
             "enum": ["unauthorized"],
             "description": "The machine-readable error code, always `unauthorized`: the credential is missing or invalid, or a secret key lacks `project:events:write`."
+          }
+        },
+        "required": ["_tag", "error", "code"],
+        "additionalProperties": false
+      },
+      "CaptureIdentityTokenRequiredError": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["CaptureIdentityTokenRequiredError"],
+            "description": "The error's name. Branch on `code` instead."
+          },
+          "error": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What went wrong, for people. It can change, so do not parse it."
+          },
+          "code": {
+            "type": "string",
+            "enum": ["identity_token_required"],
+            "description": "The machine-readable error code, always `identity_token_required`: the app enforces identity tokens and the request says it is waiting for one (`pending`); send the events again with it."
           }
         },
         "required": ["_tag", "error", "code"],
@@ -502,7 +591,7 @@
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991,
-            "description": "How many were not: sent while the end user withholds consent or by a bot, blocked by the project's ingest policy, or using a reserved event name."
+            "description": "How many were not: sent while the end user withholds consent or by a bot, blocked by the project's ingest policy, using a reserved event name, or of an identified person without the identity token the app enforces."
           }
         },
         "required": ["accepted", "rejected"],

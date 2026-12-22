@@ -3,9 +3,14 @@ package com.voidhash.sdk.analytics
 import com.voidhash.sdk.VoidhashHostApi
 import com.voidhash.sdk.AnalyticsConsent
 import com.voidhash.sdk.VOIDHASH_SDK_VERSION
+import com.voidhash.sdk.VoidhashApiException
 import com.voidhash.sdk.VoidhashNetworkException
 import com.voidhash.sdk.diagnostics.DiagnosticEmitter
 import com.voidhash.sdk.diagnostics.VoidhashDiagnosticKind
+import com.voidhash.sdk.identity.IDENTITY_TOKEN_HEADER
+import com.voidhash.sdk.identity.IdentityTokens
+import com.voidhash.sdk.identity.identityTokenRefusal
+import com.voidhash.sdk.isAnonymousDistinctId
 import com.voidhash.sdk.network.CircuitPermit
 import com.voidhash.sdk.network.FailureClass
 import com.voidhash.sdk.network.MAX_QUEUE_BACKOFF_MS
@@ -288,6 +293,9 @@ class AnalyticsClient(
 
     /** Ingest-plane breaker key, separate from configuration on the same origin. */
     val circuitKey: String = "ingest:$host"
+
+    /** The identity tokens of the app's `identityToken` callback; `null` for an app without one. */
+    internal var identityTokens: IdentityTokens? = null
 
     internal var eventProperties: () -> Map<String, Any?> = { emptyMap() }
 
@@ -755,7 +763,8 @@ class AnalyticsClient(
             flushed += result.flushed
             if (result.stop) {
                 lastError = result.error
-                break
+                // Only one person's events wait for an identity token; the others go on.
+                if (!result.awaitsIdentityToken) break
             }
         }
         if (flushed > 0) reportPendingEvictions()
@@ -954,11 +963,17 @@ class AnalyticsClient(
      * batch. An isolated event does not: the events behind it are sent past it, due or not, and it
      * goes out alone only once nothing else is due, so the request a half-open circuit lets
      * through is never spent on an event already known to be refused.
+     *
+     * With identity tokens a batch holds the events of one person, or anonymous ones: a request
+     * carries one token. A person's events that wait for theirs are passed by everyone else's.
      */
     private fun takeDueBatch(): List<AnalyticsEvent> = synchronized(queue) {
         if (discardGeneration != flushGeneration) return emptyList()
         val now = clock.now()
+        val tokens = identityTokens
         val batch = mutableListOf<AnalyticsEvent>()
+        var batchPerson: String? = null
+        val awaiting = HashSet<String>()
         var alone: AnalyticsEvent? = null
         for (event in queue) {
             val due = isDue(event.availableAt, now, MAX_QUEUE_BACKOFF_MS)
@@ -966,7 +981,13 @@ class AnalyticsClient(
                 if (due && alone == null) alone = event
                 continue
             }
+            val person = event.distinctId.takeIf { tokens != null && !isAnonymousDistinctId(it) }
+            if (person != null && (person in awaiting || !due && tokens?.isAwaiting(person) == true)) {
+                awaiting.add(person)
+                continue
+            }
             if (!due) break
+            if (batch.isEmpty()) batchPerson = person else if (person != batchPerson) break
             batch.add(event)
             if (batch.size == ANALYTICS_BATCH_SIZE) break
         }
@@ -999,7 +1020,12 @@ class AnalyticsClient(
         var refusedAlone = 0
     }
 
-    private class BatchResult(val flushed: Int, val stop: Boolean, val error: String? = null)
+    private class BatchResult(
+        val flushed: Int,
+        val stop: Boolean,
+        val error: String? = null,
+        val awaitsIdentityToken: Boolean = false,
+    )
 
     private suspend fun processBatch(events: List<AnalyticsEvent>, refusals: UntaggedRefusals): BatchResult {
         if (events.isEmpty()) return BatchResult(0, stop = false)
@@ -1042,6 +1068,12 @@ class AnalyticsClient(
                     message = "Postponed ${events.size} analytics events: ${outcome.reason}",
                 )
                 BatchResult(0, stop = true, error = outcome.reason)
+            }
+
+            is SendOutcome.AwaitsIdentityToken -> {
+                refusals.answered = true
+                postpone(events, backoffDelayMs(events.first().attempts + 1, QUEUE_BACKOFF_CAP_MS))
+                BatchResult(0, stop = true, error = outcome.reason, awaitsIdentityToken = true)
             }
 
             // One invalid or oversized event makes the ingest API refuse the whole request;
@@ -1165,7 +1197,7 @@ class AnalyticsClient(
             return first
         }
         val second = processBatch(secondHalf, refusals)
-        return BatchResult(first.flushed + second.flushed, second.stop, second.error)
+        return BatchResult(first.flushed + second.flushed, second.stop, second.error, second.awaitsIdentityToken)
     }
 
     /** Inserts [events] directly after the last queued event whose uuid is in [anchors]. */
@@ -1187,6 +1219,25 @@ class AnalyticsClient(
         }
         if (body == null) return SendOutcome.Unserializable("the batch is not encodable as JSON")
 
+        return try {
+            // [takeDueBatch] gave all of them the same person.
+            withIdentityToken(events.first().distinctId) { token -> sendBody(body, attributed, token) }
+        } catch (error: VoidhashApiException) {
+            SendOutcome.AwaitsIdentityToken(error.description)
+        }
+    }
+
+    /** Runs [send] with the identity token of [distinctId], as [IdentityTokens.send] does. */
+    private suspend fun <T> withIdentityToken(distinctId: String, send: suspend (String?) -> T): T {
+        val tokens = identityTokens ?: return send(null)
+        return tokens.send(distinctId, ask = gate?.isBlocked(circuitKey) != true, request = send)
+    }
+
+    /**
+     * Sends the batch [body] once with [identityToken]. Throws the [VoidhashApiException] of
+     * [identityTokenRefusal] when the ingest API refuses it over that token.
+     */
+    private suspend fun sendBody(body: String, attributed: Boolean, identityToken: String?): SendOutcome {
         val permit = gate?.tryAcquire(circuitKey)
         if (gate != null && permit == null) {
             return SendOutcome.Pause(
@@ -1196,10 +1247,13 @@ class AnalyticsClient(
 
         var settled = false
         try {
-            val outcome = post(body, permit, attributed)
+            val outcome = post(body, permit, attributed, identityToken)
             settled = true
             return outcome
         } catch (error: CancellationException) {
+            throw error
+        } catch (error: VoidhashApiException) {
+            settled = true
             throw error
         } catch (error: Throwable) {
             // A request cancelled because consent was withdrawn says nothing about the host.
@@ -1239,15 +1293,29 @@ class AnalyticsClient(
         requeue(events.map { it.copy(attempts = it.attempts + 1, availableAt = nextAvailableAt) })
     }
 
+    /** Makes the queued events of [distinctId] due, once there is an identity token for them. */
+    internal fun endBackoff(distinctId: String) {
+        val now = clock.now()
+        synchronized(queue) {
+            for (index in queue.indices) {
+                val event = queue[index]
+                if (event.distinctId == distinctId && !event.isolated && event.availableAt > now) {
+                    queue[index] = event.copy(availableAt = now)
+                }
+            }
+        }
+    }
+
     private class HttpResult(val status: Int, val body: String, val retryAfter: String?)
 
     /** The request that posts [body], a batch, to the ingest API, naming a consent that is not granted. */
-    private fun batchRequest(body: String): Request {
+    private fun batchRequest(body: String, identityToken: String? = null): Request {
         val consent = consentProvider()
         return Request.Builder()
             .url("$ingestUrl/i/v1/batch")
             .post(body.toRequestBody(JSON_MEDIA_TYPE))
             .apply { if (consent != AnalyticsConsent.GRANTED) header("x-analytics-consent", consent.wireValue) }
+            .apply { if (identityToken != null) header(IDENTITY_TOKEN_HEADER, identityToken) }
             .build()
     }
 
@@ -1279,9 +1347,20 @@ class AnalyticsClient(
                     timestamp = timestamp,
                     properties = properties,
                 )
-                httpClient.newCall(batchRequest(buildBody(listOf(event)).toString())).execute().use { it.isSuccessful }
+                val body = buildBody(listOf(event)).toString()
+                withIdentityToken(distinctId) { token ->
+                    httpClient.newCall(batchRequest(body, token)).execute().use { response ->
+                        if (!response.isSuccessful) {
+                            identityTokenRefusal(response.code, response.bodyTextWithinLimit(), canSign = identityTokens != null)
+                                ?.let { throw it }
+                        }
+                        response.isSuccessful
+                    }
+                }
             }
         } catch (error: IOException) {
+            false
+        } catch (error: VoidhashApiException) {
             false
         }
     }
@@ -1336,9 +1415,23 @@ class AnalyticsClient(
         } else {
             touch.withoutAnalytics()
         }
-        val request = batchRequest(buildBody(listOf(sent)).toString()).newBuilder()
-            .header("x-ad-attribution-consent", if (revoking) "denied" else "granted")
-            .build()
+        val body = buildBody(listOf(sent)).toString()
+        val request = { token: String? ->
+            batchRequest(body, token).newBuilder()
+                .header("x-ad-attribution-consent", if (revoking) "denied" else "granted")
+                .build()
+        }
+        // Withdrawing consent needs no token.
+        if (revoking) return sendTouchRequest(request(null))
+        return try {
+            withIdentityToken(touch.distinctId) { token -> sendTouchRequest(request(token)) }
+        } catch (error: VoidhashApiException) {
+            MeasurementDelivery.RETRY
+        }
+    }
+
+    /** Sends [request], the batch of one attribution event, once. */
+    private suspend fun sendTouchRequest(request: Request): MeasurementDelivery {
         val permit = gate?.tryAcquire(circuitKey)
         if (gate != null && permit == null) return MeasurementDelivery.RETRY
         var settled = false
@@ -1372,6 +1465,9 @@ class AnalyticsClient(
             gate?.recordRetryableFailure(permit, "attribution.install")
             settled = true
             return MeasurementDelivery.RETRY
+        } catch (error: VoidhashApiException) {
+            settled = true
+            throw error
         } finally {
             if (!settled) gate?.release(permit)
         }
@@ -1388,10 +1484,15 @@ class AnalyticsClient(
         return MeasurementDelivery.REFUSED
     }
 
-    private suspend fun post(body: String, permit: CircuitPermit?, attributed: Boolean): SendOutcome {
-        val request = if (attributed) {
-            batchRequest(body).newBuilder().header("x-ad-attribution-consent", "granted").build()
-        } else batchRequest(body)
+    private suspend fun post(
+        body: String,
+        permit: CircuitPermit?,
+        attributed: Boolean,
+        identityToken: String?,
+    ): SendOutcome {
+        val request = batchRequest(body, identityToken).let {
+            if (attributed) it.newBuilder().header("x-ad-attribution-consent", "granted").build() else it
+        }
 
         // The call and the body read share one IO hop: `body.string()` is a blocking socket
         // read, so reading it after `withContext` returned would put the network back on the
@@ -1435,6 +1536,11 @@ class AnalyticsClient(
         // Only a tagged API error is the ingest API's answer, about the key or about the payload.
         // An untagged one, a 401 or 403 included, comes from something in front of the API and
         // keeps the batch, like any outage does.
+        identityTokenRefusal(result.status, result.body, canSign = identityTokens != null)?.let { refusal ->
+            // An answer about the person, not about the key, the host or an event.
+            gate?.recordAuthenticatedResponse(permit)
+            throw refusal
+        }
         val tag = parseApiErrorTag(result.body)
         val tagged = tag != null
         if (classifyStatus(result.status, tag) == FailureClass.AUTH) {
@@ -1518,5 +1624,8 @@ class AnalyticsClient(
         data class Invalid(val status: Int, val tagged: Boolean, val reason: String) : SendOutcome()
         data class Unserializable(val reason: String) : SendOutcome()
         data class Pause(val reason: String) : SendOutcome()
+
+        /** Refused or held back until the app gives an identity token for the events' person. */
+        data class AwaitsIdentityToken(val reason: String) : SendOutcome()
     }
 }

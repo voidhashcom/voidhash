@@ -127,6 +127,17 @@ public struct VoidhashOptions: Sendable {
     /// What happens when the user starts a purchase outside the app, such as an in-app purchase
     /// promoted on the App Store. Defaults to buying it once the client has initialized.
     public var purchaseIntents: VoidhashPurchaseIntentHandling
+    /// Returns the identity token your backend signed for the person with the given distinct id,
+    /// or `nil` when it has none, such as after they signed out.
+    ///
+    /// The SDK calls it once at a time per person and never for an anonymous one, keeps the token
+    /// in memory and asks again about a minute before it expires. A request waits for it for at
+    /// most 5 seconds; receipts, person writes and events that need a token then wait in their
+    /// queues, and purchases complete as usual. A project without signed identity needs none.
+    public var identityToken: IdentityTokenProvider?
+    /// Told why there is no usable identity token for the person who is signed in. Called from an
+    /// arbitrary task inside the SDK: it must be thread safe and return quickly.
+    public var onIdentityTokenFailure: IdentityTokenFailureHandler?
 
     public init(
         baseUrl: URL = VoidhashApiClient.defaultBaseUrl,
@@ -156,7 +167,9 @@ public struct VoidhashOptions: Sendable {
         collectAdvertisingId: Bool = false,
         automaticDeepLinks: Bool = true,
         conversionValues: Bool = true,
-        tcfConsent: Bool = false
+        tcfConsent: Bool = false,
+        identityToken: IdentityTokenProvider? = nil,
+        onIdentityTokenFailure: IdentityTokenFailureHandler? = nil
     ) {
         self.baseUrl = baseUrl
         self.ingestUrl = ingestUrl
@@ -186,6 +199,8 @@ public struct VoidhashOptions: Sendable {
         self.appStoreMessages = appStoreMessages
         self.purchaseIntents = purchaseIntents
         self.adAttributionConsent = adAttributionConsent
+        self.identityToken = identityToken
+        self.onIdentityTokenFailure = onIdentityTokenFailure
     }
 }
 

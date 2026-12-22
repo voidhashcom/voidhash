@@ -270,9 +270,13 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\ApiSdkValidationErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkValidationErrorJsonEncodingNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\ApiSdkIdentityTokenRequiredErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkIdentityTokenRequiredErrorJsonEncodingNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\ApiAuthServiceErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiAuthServiceErrorJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\ApiSdkServiceErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkServiceErrorJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ApiSdkIdentityTokenInvalidErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkIdentityTokenInvalidErrorJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\ApiNotAuthenticatedErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiNotAuthenticatedErrorJsonEncodingNormalizer::class,
         
@@ -305,6 +309,14 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         \Voidhash\Generated\Core\Model\TrackingDomainDnsRecordJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\TrackingDomainDnsRecordJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\CreateTrackingDomainBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreateTrackingDomainBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\IdentityVerificationStatsJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\IdentityVerificationStatsJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\IdentityVerificationClientStatsJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\IdentityVerificationClientStatsJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\IdentityVerificationJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\IdentityVerificationJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\IdentityKeyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\IdentityKeyJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\ConnectedAppJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ConnectedAppJsonEncodingNormalizer::class,
         
@@ -1940,8 +1952,10 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\AdConversionDestination::class => false,
             \Voidhash\Generated\Core\Model\AdConversionEventsItem::class => false,
             \Voidhash\Generated\Core\Model\ApiSdkValidationErrorJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ApiSdkIdentityTokenRequiredErrorJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ApiAuthServiceErrorJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ApiSdkServiceErrorJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ApiSdkIdentityTokenInvalidErrorJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ApiNotAuthenticatedErrorJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ApiAuthenticationErrorJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ApiSdkRateLimitedErrorJsonEncoding::class => false,
@@ -1958,6 +1972,10 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\TrackingDomainJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\TrackingDomainDnsRecordJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\CreateTrackingDomainBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\IdentityVerificationStatsJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\IdentityVerificationClientStatsJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\IdentityVerificationJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\IdentityKeyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ConnectedAppJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\UpdateConnectedAppBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\AgentProjectFileJsonEncoding::class => false,

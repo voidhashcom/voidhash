@@ -59,6 +59,7 @@ namespace margelo::nitro::voidhash {
     // Methods
     double contractVersion();
     void configure(const ::NitroVoidhash::NativeClientConfiguration& configuration);
+    void setIdentityTokenCallbacks(const Callback<Promise<swift::String>(const swift::String&)>& getToken, const Callback<void(const swift::String&, const swift::String&, const swift::String&)>& onFailure);
     Promise<void> start();
     Promise<::NitroVoidhash::NativeFlushStatus> shutdown();
     void setEventListener(const Callback<void(const ::NitroVoidhash::NativeClientEvent&)>& listener);

@@ -123,6 +123,7 @@ namespace NitroVoidhash { class NativeAppStoreMessages; }
 namespace NitroVoidhash { class NativePurchaseIntents; }
 // Forward declaration of `NativeClientConfiguration` to properly resolve imports.
 namespace NitroVoidhash { class NativeClientConfiguration; }
+#include <NitroModules/Callback.hpp>
 // Forward declaration of `NativeClientEventType` to properly resolve imports.
 namespace NitroVoidhash { class NativeClientEventType; }
 // Forward declaration of `NativeDiagnosticKind` to properly resolve imports.
@@ -135,7 +136,6 @@ namespace NitroVoidhash { class NativeTransactionUpdate; }
 namespace NitroVoidhash { class NativePurchaseIntent; }
 // Forward declaration of `NativeClientEvent` to properly resolve imports.
 namespace NitroVoidhash { class NativeClientEvent; }
-#include <NitroModules/Callback.hpp>
 // Forward declaration of `NativeOfferSelection` to properly resolve imports.
 namespace NitroVoidhash { class NativeOfferSelection; }
 // Forward declaration of `NativeSubscriptionReplacementMode` to properly resolve imports.
@@ -276,16 +276,26 @@ namespace margelo::nitro::voidhash::swift_bridge {
   void listenRejected_Promise___NitroVoidhash__NativeTrackingAuthorizationStatus(const Promise___NitroVoidhash__NativeTrackingAuthorizationStatus& promise, std::function<void(const std::exception_ptr&)> listener);
   void resolve_Promise___NitroVoidhash__NativeTrackingAuthorizationStatus(const Promise___NitroVoidhash__NativeTrackingAuthorizationStatus& promise, const void* NON_NULL value);
   void listen_Promise___NitroVoidhash__NativeTrackingAuthorizationStatus(const Promise___NitroVoidhash__NativeTrackingAuthorizationStatus& promise, std::function<void(const void* NON_NULL)> listener);
+  using Promise_Promise_swift__String_ = Promise<Promise<swift::String>>;
   // Distinct specializations prevent duplicate Swift metadata across module headers.
   struct ResultTag {};
+  using Result_Promise_swift__String_ = Result<Promise<swift::String>, margelo::nitro::voidhash::swift_bridge::ResultTag>;
+  using Callback_Promise_swift__String__swift__String = Callback<Promise<swift::String>(const swift::String&)>;
+  Result<Promise<swift::String>, margelo::nitro::voidhash::swift_bridge::ResultTag> callSync_Callback_Promise_swift__String__swift__String(const Callback_Promise_swift__String__swift__String& callback, const void* NON_NULL param0) noexcept;
+  Promise<Promise<swift::String>> callAsync_Callback_Promise_swift__String__swift__String(const Callback_Promise_swift__String__swift__String& callback, const void* NON_NULL param0);
+  void callAndForget_Callback_Promise_swift__String__swift__String(const Callback_Promise_swift__String__swift__String& callback, const void* NON_NULL param0);
+  Callback_Promise_swift__String__swift__String create_Callback_Promise_swift__String__swift__String(std::function<Result<Promise<swift::String>, margelo::nitro::voidhash::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
   using Result_void = Result<void, margelo::nitro::voidhash::swift_bridge::ResultTag>;
+  using Callback_void_swift__String_swift__String_swift__String = Callback<void(const swift::String&, const swift::String&, const swift::String&)>;
+  Result<void, margelo::nitro::voidhash::swift_bridge::ResultTag> callSync_Callback_void_swift__String_swift__String_swift__String(const Callback_void_swift__String_swift__String_swift__String& callback, const void* NON_NULL param0, const void* NON_NULL param1, const void* NON_NULL param2) noexcept;
+  Promise<void> callAsync_Callback_void_swift__String_swift__String_swift__String(const Callback_void_swift__String_swift__String_swift__String& callback, const void* NON_NULL param0, const void* NON_NULL param1, const void* NON_NULL param2);
+  void callAndForget_Callback_void_swift__String_swift__String_swift__String(const Callback_void_swift__String_swift__String_swift__String& callback, const void* NON_NULL param0, const void* NON_NULL param1, const void* NON_NULL param2);
+  Callback_void_swift__String_swift__String_swift__String create_Callback_void_swift__String_swift__String_swift__String(std::function<Result<void, margelo::nitro::voidhash::swift_bridge::ResultTag>(const void* NON_NULL param0, const void* NON_NULL param1, const void* NON_NULL param2)> closure);
   using Callback_void___NitroVoidhash__NativeClientEvent = Callback<void(const ::NitroVoidhash::NativeClientEvent&)>;
   Result<void, margelo::nitro::voidhash::swift_bridge::ResultTag> callSync_Callback_void___NitroVoidhash__NativeClientEvent(const Callback_void___NitroVoidhash__NativeClientEvent& callback, const void* NON_NULL param0) noexcept;
   Promise<void> callAsync_Callback_void___NitroVoidhash__NativeClientEvent(const Callback_void___NitroVoidhash__NativeClientEvent& callback, const void* NON_NULL param0);
   void callAndForget_Callback_void___NitroVoidhash__NativeClientEvent(const Callback_void___NitroVoidhash__NativeClientEvent& callback, const void* NON_NULL param0);
   Callback_void___NitroVoidhash__NativeClientEvent create_Callback_void___NitroVoidhash__NativeClientEvent(std::function<Result<void, margelo::nitro::voidhash::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
-  using Promise_Promise_swift__String_ = Promise<Promise<swift::String>>;
-  using Result_Promise_swift__String_ = Result<Promise<swift::String>, margelo::nitro::voidhash::swift_bridge::ResultTag>;
   using Callback_Promise_swift__String__swift__String_swift__String = Callback<Promise<swift::String>(const swift::String&, const swift::String&)>;
   Result<Promise<swift::String>, margelo::nitro::voidhash::swift_bridge::ResultTag> callSync_Callback_Promise_swift__String__swift__String_swift__String(const Callback_Promise_swift__String__swift__String_swift__String& callback, const void* NON_NULL param0, const void* NON_NULL param1) noexcept;
   Promise<Promise<swift::String>> callAsync_Callback_Promise_swift__String__swift__String_swift__String(const Callback_Promise_swift__String__swift__String_swift__String& callback, const void* NON_NULL param0, const void* NON_NULL param1);

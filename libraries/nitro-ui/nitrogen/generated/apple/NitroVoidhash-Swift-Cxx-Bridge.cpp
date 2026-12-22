@@ -54,6 +54,8 @@
 #include <NitroVoidhash/private/NativeDeepLinkCampaign-Swift.hpp>
 #include <NitroVoidhash/private/NativeDeepLink-Swift.hpp>
 #include <NitroVoidhash/private/NativeTrackingAuthorizationStatus-Swift.hpp>
+#include <NitroModules/Callback.hpp>
+#include <NitroModules/SwiftResult.hpp>
 #include <NitroVoidhash/private/NativeClientEventType-Swift.hpp>
 #include <NitroVoidhash/private/NativeAnalyticsConsent-Swift.hpp>
 #include <NitroVoidhash/private/NativeDiagnosticKind-Swift.hpp>
@@ -61,8 +63,6 @@
 #include <NitroVoidhash/private/NativeTransactionUpdate-Swift.hpp>
 #include <NitroVoidhash/private/NativePurchaseIntent-Swift.hpp>
 #include <NitroVoidhash/private/NativeClientEvent-Swift.hpp>
-#include <NitroModules/Callback.hpp>
-#include <NitroModules/SwiftResult.hpp>
 
 namespace margelo::nitro::voidhash::swift_bridge {
   std__shared_ptr_margelo__nitro__voidhash__HybridVoidhashNativeClientSpec_ create_std__shared_ptr_margelo__nitro__voidhash__HybridVoidhashNativeClientSpec_(void* NON_NULL pointer) {
@@ -378,6 +378,66 @@ namespace margelo::nitro::voidhash::swift_bridge {
       NitroModules::withSwiftValue(value, [&](const void* pointer) {
         listener(pointer);
       });
+    });
+  }
+
+  Result<Promise<swift::String>, margelo::nitro::voidhash::swift_bridge::ResultTag> callSync_Callback_Promise_swift__String__swift__String(const Callback_Promise_swift__String__swift__String& callback, const void* NON_NULL param0) noexcept {
+    try {
+      return Result<Promise<swift::String>, margelo::nitro::voidhash::swift_bridge::ResultTag>::withValue(callback.callSync(NitroModules::copySwiftValue<swift::String>(param0)));
+    } catch (...) {
+      return Result<Promise<swift::String>, margelo::nitro::voidhash::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<Promise<swift::String>> callAsync_Callback_Promise_swift__String__swift__String(const Callback_Promise_swift__String__swift__String& callback, const void* NON_NULL param0) {
+    return callback.callAsync(NitroModules::copySwiftValue<swift::String>(param0));
+  }
+
+  void callAndForget_Callback_Promise_swift__String__swift__String(const Callback_Promise_swift__String__swift__String& callback, const void* NON_NULL param0) {
+    callback.callAndForget(NitroModules::copySwiftValue<swift::String>(param0));
+  }
+
+  Callback_Promise_swift__String__swift__String create_Callback_Promise_swift__String__swift__String(std::function<Result<Promise<swift::String>, margelo::nitro::voidhash::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
+    return Callback_Promise_swift__String__swift__String::make([closure = std::move(closure)](const swift::String& param0) -> Promise<swift::String> {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return closure(param0);
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      return std::move(__result.value());
+    });
+  }
+
+  Result<void, margelo::nitro::voidhash::swift_bridge::ResultTag> callSync_Callback_void_swift__String_swift__String_swift__String(const Callback_void_swift__String_swift__String_swift__String& callback, const void* NON_NULL param0, const void* NON_NULL param1, const void* NON_NULL param2) noexcept {
+    try {
+      callback.callSync(NitroModules::copySwiftValue<swift::String>(param0), NitroModules::copySwiftValue<swift::String>(param1), NitroModules::copySwiftValue<swift::String>(param2));
+      return Result<void, margelo::nitro::voidhash::swift_bridge::ResultTag>::withValue();
+    } catch (...) {
+      return Result<void, margelo::nitro::voidhash::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<void> callAsync_Callback_void_swift__String_swift__String_swift__String(const Callback_void_swift__String_swift__String_swift__String& callback, const void* NON_NULL param0, const void* NON_NULL param1, const void* NON_NULL param2) {
+    return callback.callAsync(NitroModules::copySwiftValue<swift::String>(param0), NitroModules::copySwiftValue<swift::String>(param1), NitroModules::copySwiftValue<swift::String>(param2));
+  }
+
+  void callAndForget_Callback_void_swift__String_swift__String_swift__String(const Callback_void_swift__String_swift__String_swift__String& callback, const void* NON_NULL param0, const void* NON_NULL param1, const void* NON_NULL param2) {
+    callback.callAndForget(NitroModules::copySwiftValue<swift::String>(param0), NitroModules::copySwiftValue<swift::String>(param1), NitroModules::copySwiftValue<swift::String>(param2));
+  }
+
+  Callback_void_swift__String_swift__String_swift__String create_Callback_void_swift__String_swift__String_swift__String(std::function<Result<void, margelo::nitro::voidhash::swift_bridge::ResultTag>(const void* NON_NULL param0, const void* NON_NULL param1, const void* NON_NULL param2)> closure) {
+    return Callback_void_swift__String_swift__String_swift__String::make([closure = std::move(closure)](const swift::String& param0, const swift::String& param1, const swift::String& param2) -> void {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return borrowSwiftValue(param1, [&](const void* param1) {
+          return borrowSwiftValue(param2, [&](const void* param2) {
+            return closure(param0, param1, param2);
+          });
+        });
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
     });
   }
 

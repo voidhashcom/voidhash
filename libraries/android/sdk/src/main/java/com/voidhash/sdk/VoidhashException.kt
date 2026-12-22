@@ -56,6 +56,29 @@ class VoidhashApiException(
         this(status, code, description) {
         this.isJsonObjectAnswer = isJsonObjectAnswer
     }
+
+    /** Why Voidhash refused the request's identity token, in its own words. */
+    internal var identityTokenReason: String? = null
+        private set
+
+    /** Whether the request was refused for want of an identity token the app can still give. */
+    internal var isAwaitingIdentityToken: Boolean = false
+        private set
+
+    internal companion object {
+        /** A request refused over its identity token; with [canSign] it is sent again once there is one. */
+        fun identityTokenRefusal(
+            status: Int,
+            code: String,
+            description: String,
+            tag: String?,
+            reason: String?,
+            canSign: Boolean,
+        ) = VoidhashApiException(status, code, description, tag = tag).apply {
+            identityTokenReason = reason
+            isAwaitingIdentityToken = canSign
+        }
+    }
 }
 
 /** Raised when a request never reached the API. */

@@ -57,6 +57,7 @@ import com.voidhash.sdk.diagnostics.DiagnosticEmitter
 import com.voidhash.sdk.diagnostics.VoidhashDiagnosticKind
 import com.voidhash.sdk.diagnostics.redacted
 import com.voidhash.sdk.identity.IdentityStore
+import com.voidhash.sdk.identity.IdentityTokens
 import com.voidhash.sdk.identity.invalidDistinctIdReason
 import com.voidhash.sdk.identity.invalidGroupReason
 import com.voidhash.sdk.network.FRESHNESS_BUDGET_MS
@@ -1494,6 +1495,27 @@ class VoidhashClient internal constructor(
         scope.launch { runQuietly("drain the outbox after a successful request") { drainOutbox() } }
     }
 
+    /** The identity tokens of the app's `identityToken` callback; `null` for an app without one. */
+    internal var identityTokens: IdentityTokens? = null
+
+    /**
+     * The app gave an identity token for [distinctId], whose requests waited for one: what is
+     * queued for them is sent, and the person and flags are refreshed when they are signed in.
+     */
+    internal fun onIdentityTokenArrived(distinctId: String) {
+        if (!initialized || closed.get()) return
+        personWrites.endBackoff(distinctId)
+        outbox.endBackoff(distinctId)
+        analyticsClient.endBackoff(distinctId)
+        scope.launch {
+            runQuietly("deliver what waited for an identity token") { deliverQueued() }
+            if (distinctId == identityStore.getDistinctId()) {
+                refreshAwaitingCircuit.set(true)
+                refreshSkippedReads()
+            }
+        }
+    }
+
     /**
      * Refreshes the person and every flag once after a read was answered from the cache because
      * the API was blocked, as soon as it admits requests again: from the retry timer once the
@@ -2144,6 +2166,8 @@ class VoidhashClient internal constructor(
             }
             // A new identify is reason enough to try a rejected key again, as a new configure is.
             gate?.resumeAuth()
+            // So is it to ask the app for an identity token it had none of before.
+            identityTokens?.resume(externalUserId)
             val pending = personWrites.pendingIdentifies(externalUserId).firstOrNull()
             val profile = profileDigest(email, name)
             if (previousDistinctId == externalUserId && pending != null && pending.email == email && pending.name == name) {
@@ -5127,7 +5151,7 @@ class VoidhashClient internal constructor(
             // proxy's or maintenance page, an empty body, a JSON array or scalar — leave the
             // pause to the next probe: lifting it would drain every queue into that page.
             val accepted = error is VoidhashApiException &&
-                (classifyFailure(error) == FailureClass.VERDICT || error.isJsonObjectAnswer)
+                (classifyFailure(error) == FailureClass.VERDICT || error.isJsonObjectAnswer || error.isAwaitingIdentityToken)
             if (!accepted) {
                 outbound.endAuthProbe(succeeded = false)
                 return false

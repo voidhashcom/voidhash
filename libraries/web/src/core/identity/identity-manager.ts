@@ -47,6 +47,8 @@ import { SingleFlight } from "../networking/single-flight";
 import { PlatformProvider } from "../platform/platform-provider";
 import { SdkConfiguration } from "../sdk-configuration";
 import { isJsonObject, isStringArray, isStringRecord } from "../json";
+import { ANONYMOUS_DISTINCT_ID_PREFIX, isAnonymousDistinctId } from "./anonymous-id";
+import { IdentityTokens } from "./identity-tokens";
 import { type PersonTraits, isPersonTraits, toPersonTraits } from "./person-traits";
 import {
   deleteSharedAnonymousId,
@@ -131,24 +133,6 @@ const EVICTED_REVOCATION_MESSAGE =
  * reaches it only after this many different users identified offline.
  */
 const MAX_OUTBOX_ENTRIES = 20;
-
-/**
- * Prefix of the anonymous ids the SDK creates, `vh_anon_<uuid>`: only letters,
- * digits, `_` and `-`, so the id fits any payment provider's field.
- */
-export const ANONYMOUS_DISTINCT_ID_PREFIX = "vh_anon_";
-
-/** Prefix of the anonymous ids earlier SDK builds created, which a stored id may still carry. */
-export const LEGACY_ANONYMOUS_DISTINCT_ID_PREFIX = "vh:anon:";
-
-/**
- * Whether a distinct id is one the SDK made for an anonymous visitor: `vh_anon_<uuid>`, or the
- * `vh:anon:` form a browser may still hold from an earlier SDK build. `identify()` refuses both
- * as a user id.
- */
-export const isAnonymousDistinctId = (distinctId: string) =>
-  distinctId.startsWith(ANONYMOUS_DISTINCT_ID_PREFIX) ||
-  distinctId.startsWith(LEGACY_ANONYMOUS_DISTINCT_ID_PREFIX);
 
 /**
  * One identity link, the same write the native SDKs queue: it is sent as the
@@ -258,8 +242,8 @@ const hadNoPerson = (revocation: AdDataSharingRevocation) =>
  */
 const REVOCATION_MIN_WAIT_MS = 30_000;
 
-/** What one delivery attempt of an entry came to. */
-type DeliveryOutcome = "absent" | "delivered" | "refused" | "retry";
+/** What one delivery attempt of an entry came to; `unsigned` waits for an identity token. */
+type DeliveryOutcome = "absent" | "delivered" | "refused" | "retry" | "unsigned";
 
 const hasProfile = (profile: { email?: string; name?: string; traits?: PersonTraits }) =>
   profile.email !== undefined || profile.name !== undefined || profile.traits !== undefined;
@@ -299,6 +283,7 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
   const platform = yield* PlatformProvider;
   const config = yield* SdkConfiguration;
   const singleFlight = yield* SingleFlight;
+  const identityTokens = yield* IdentityTokens;
 
   const apiBreakerKey = breakerKey("api", config.baseUrl);
   const sharedIdCookie = sharedIdCookieName(config.publishableKey);
@@ -325,6 +310,7 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
   let isStopped = false;
 
   const getDistinctId = () => currentDistinctId;
+  identityTokens.follow(getDistinctId);
 
   /** The groups the end user belongs to, by group type. */
   const getGroups = () => currentGroups;
@@ -631,6 +617,10 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
 
       const status = statusOf(outcome.failure);
       const body = errorBodyOf(outcome.failure);
+      if (identityTokens.isAwaited(body)) {
+        if (authProbe) yield* authGate.completeProbe(true);
+        return "unsigned";
+      }
       if (authProbe) {
         yield* authGate.completeProbe(Option.exists(status, (code) => !isAuthStatus(code)));
       }
@@ -731,7 +721,7 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
               payload: { traits: { [revocation.trait ?? "$ad_data_sharing"]: false } },
             }),
           );
-          if (outcome === "retry") return yield* scheduleRetry();
+          if (outcome === "retry" || outcome === "unsigned") return yield* scheduleRetry();
           yield* outcome === "absent"
             ? postponeRevocation(revocation)
             : removeRevocation(revocation);
@@ -746,20 +736,28 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
    * go first: a revocation names an id a link may have to create or merge. A link
    * that must be retried holds back the links after it, but not the revocations,
    * as one that keeps failing must not leave sharing on: at worst, Voidhash
-   * has no such person yet, and the revocation waits for that.
+   * has no such person yet, and the revocation waits for that. A link that waits
+   * for its user's identity token holds back that user's links only, as someone
+   * who signed out may never get one here again.
    */
-  const deliverRemaining = (): Effect.Effect<number> =>
+  const deliverRemaining = (unsigned: ReadonlyArray<string> = []): Effect.Effect<number> =>
     Effect.gen(function* deliverRemainingEntries() {
-      const link = Arr.head(yield* readOutbox());
+      const link = Arr.findFirst(
+        yield* readOutbox(),
+        (entry) => !unsigned.includes(entry.distinctId),
+      );
       if (Option.isSome(link)) {
         const outcome = yield* attemptDelivery("identity.link", sendEntry(link.value));
+        if (outcome === "unsigned") {
+          return yield* deliverRemaining([...unsigned, link.value.distinctId]);
+        }
         if (outcome !== "retry") {
           yield* removeFromOutbox(link.value.id);
           failedAttempts = 0;
-          return yield* deliverRemaining();
+          return yield* deliverRemaining(unsigned);
         }
-        yield* scheduleRetry();
       }
+      if (Option.isSome(link) || Arr.isReadonlyArrayNonEmpty(unsigned)) yield* scheduleRetry();
       yield* deliverDueRevocations();
       if (Option.isNone(retryFiber)) failedAttempts = 0;
       return Arr.length(yield* readOutbox()) + Arr.length(yield* readRevocations());
@@ -1076,6 +1074,7 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
 
   const identify = (distinctId: string, traits?: VoidhashTraits) =>
     Effect.gen(function* identify() {
+      identityTokens.resume(distinctId);
       const isApplied = yield* switchTo(distinctId, traits);
       yield* deliverInBackground();
       return isApplied;
@@ -1193,6 +1192,10 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
         }
         const failure = Cause.squash(outcome.cause);
         const status = statusOf(failure);
+        if (identityTokens.isAwaited(errorBodyOf(failure))) {
+          if (authProbe) yield* authGate.completeProbe(true);
+          return yield* Effect.failCause(outcome.cause);
+        }
         if (authProbe) {
           yield* authGate.completeProbe(Option.exists(status, (code) => !isAuthStatus(code)));
         }

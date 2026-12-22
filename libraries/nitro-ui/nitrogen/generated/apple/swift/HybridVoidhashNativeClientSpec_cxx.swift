@@ -148,6 +148,15 @@ public final class HybridVoidhashNativeClientSpec_cxx {
     }
   }
 
+  public final func setIdentityTokenCallbacks(getToken: UnsafeRawPointer, onFailure: UnsafeRawPointer) -> bridge.Result_void {
+    do {
+      try __implementation.setIdentityTokenCallbacks(getToken: getToken.load(as: margelo.nitro.voidhash.swift_bridge.Callback_Promise_swift__String__swift__String.self), onFailure: onFailure.load(as: margelo.nitro.voidhash.swift_bridge.Callback_void_swift__String_swift__String_swift__String.self))
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   public final func start(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.start()

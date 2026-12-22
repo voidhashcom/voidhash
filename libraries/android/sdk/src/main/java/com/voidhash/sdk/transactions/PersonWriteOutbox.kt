@@ -467,7 +467,10 @@ class PersonWriteOutbox(
                         record.kind != PersonWriteKind.IDENTIFY && isPersonNotFound(error)
                     ) {
                         onWarning("Failed to apply a queued person write: ${error.message}")
-                        if (record.kind == PersonWriteKind.AD_DATA_SHARING_REVOCATION && isPersonNotFound(error)) {
+                        if (record.kind == PersonWriteKind.AD_DATA_SHARING_REVOCATION &&
+                            (isPersonNotFound(error) || (error as? VoidhashApiException)?.isAwaitingIdentityToken == true)
+                        ) {
+                            // Without an identity token Voidhash applies it, but does not say so.
                             waitForPerson(record)
                         } else {
                             postpone(record, error)
@@ -627,6 +630,17 @@ class PersonWriteOutbox(
                 attempts = live.attempts + 1,
                 availableAt = minOf(now + maxOf(REVOCATION_MIN_WAIT_MS, now - queuedAt), lastAttemptAt),
             )
+        }
+    }
+
+    /** Makes the writes for the person [distinctId] due, once there is an identity token for them. */
+    internal fun endBackoff(distinctId: String) {
+        val now = clock.now()
+        synchronized(records) {
+            for (index in records.indices) {
+                val write = records[index]
+                if (write.target == distinctId && write.availableAt > now) records[index] = write.copy(availableAt = now)
+            }
         }
     }
 

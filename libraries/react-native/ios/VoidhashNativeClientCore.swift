@@ -56,6 +56,13 @@ struct NativeClientError: Error, CustomStringConvertible, LocalizedError, Equata
 typealias NativeFlowAction =
     @Sendable (_ name: String, _ argumentsJson: String) async throws -> String
 
+/// The app's identity token callbacks, in JavaScript: `getToken` resolves with an empty string when
+/// the app has none; `onFailure` receives the distinct id, the reason and a message.
+struct NativeIdentityTokenCallbacks: Sendable {
+    let getToken: @Sendable (_ distinctId: String) async throws -> String
+    let onFailure: @Sendable (_ distinctId: String, _ reason: String, _ message: String) -> Void
+}
+
 /// A flow result as the facade reads it; `productId` is present for a purchase only.
 private struct NativeFlowResultPayload: Encodable {
     let outcome: String
@@ -350,6 +357,7 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
     private let now: @Sendable () -> Double
     private let shutdownAwaitsStart: @Sendable () -> Void
     private var configuration: NativeClientCoreConfiguration?
+    private var identityTokens: NativeIdentityTokenCallbacks?
     private var client: VoidhashClient?
     /// The client `start()` created and is still starting: captures go to it from then on (its
     /// intake holds them until it opens), and `shutdown()` can stop it.
@@ -408,6 +416,11 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
 
     func configure(_ configuration: NativeClientCoreConfiguration) {
         lock.withLock { self.configuration = configuration }
+    }
+
+    /// Signs the requests of the clients started from now on.
+    func setIdentityTokenCallbacks(_ callbacks: NativeIdentityTokenCallbacks) {
+        lock.withLock { identityTokens = callbacks }
     }
 
     /// Starts the configured client. A start while one is in flight joins it, with its outcome;
@@ -518,6 +531,16 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
             automaticDeepLinks: configuration.automaticDeepLinks,
             conversionValues: configuration.conversionValues,
             tcfConsent: configuration.tcfConsent)
+        if let identityTokens = lock.withLock({ self.identityTokens }) {
+            options.identityToken = { distinctId in
+                let token = try await identityTokens.getToken(distinctId)
+                return token.isEmpty ? nil : token
+            }
+            options.onIdentityTokenFailure = { failure in
+                identityTokens.onFailure(
+                    failure.distinctId, failure.reason.rawValue, failure.message)
+            }
+        }
         // Diagnostics reach the facade as events, which its `onDiagnostic` dispatches.
         options.onWarning = VoidhashWarnings.ignore
         let host = VoidhashHostOptions(

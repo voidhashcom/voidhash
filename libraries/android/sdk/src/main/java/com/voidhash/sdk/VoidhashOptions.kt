@@ -109,6 +109,14 @@ fun isAnonymousDistinctId(distinctId: String): Boolean =
  *   (1 and 7) and personalization (1, 3 and 4). Off by default. Your app still sets analytics
  *   consent. Voidhash is not a registered TCF vendor, so your CMP must cover it.
  * @property automaticDeepLinks observe activity VIEW intents without changing them.
+ * @property identityToken returns the identity token your backend signed for the person with the
+ *   given distinct id, or `null` when it has none, such as after they signed out. The SDK calls it
+ *   on a background thread, once at a time per person and never for an anonymous one, keeps the
+ *   token in memory and asks again about a minute before it expires. A request waits for it for at
+ *   most 5 seconds; receipts, person writes and events that need a token then wait in their queues,
+ *   and purchases complete as usual. A project without signed identity needs none.
+ * @property onIdentityTokenFailure told why there is no usable identity token for the person who
+ *   is signed in. Called on a background thread; exceptions it raises are swallowed.
  */
 data class VoidhashOptions(
     val baseUrl: String = VOIDHASH_DEFAULT_BASE_URL,
@@ -137,6 +145,8 @@ data class VoidhashOptions(
     val collectAdvertisingId: Boolean = false,
     val automaticDeepLinks: Boolean = true,
     val tcfConsent: Boolean = false,
+    val identityToken: (suspend (distinctId: String) -> String?)? = null,
+    val onIdentityTokenFailure: ((IdentityTokenFailure) -> Unit)? = null,
 )
 
 /**

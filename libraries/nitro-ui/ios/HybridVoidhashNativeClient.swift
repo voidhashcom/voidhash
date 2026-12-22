@@ -90,6 +90,22 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
         core.setEventListener { event in listener.callAndForget(Self.event(event)) }
     }
 
+    func setIdentityTokenCallbacks(
+        getToken: any Callback<(String), any Promise<String>>,
+        onFailure: any Callback<(String, String, String), Void>
+    ) throws {
+        core.setIdentityTokenCallbacks(
+            NativeIdentityTokenCallbacks(
+                // The call into JavaScript resolves once the app's callback was invoked, with the
+                // promise it returned; the token is that promise's value.
+                getToken: { distinctId in
+                    try await getToken.callAsync(distinctId).await().await()
+                },
+                onFailure: { distinctId, reason, message in
+                    onFailure.callAndForget((distinctId, reason, message))
+                }))
+    }
+
     func removeEventListener() throws {
         core.removeEventListener()
     }

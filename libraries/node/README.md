@@ -677,6 +677,29 @@ console.log(webhook.secret); // new whsec_...; the previous one stops working at
 Deliveries are inspectable via `webhooks.listDeliveries`,
 `webhooks.getDelivery` and `webhooks.retryDelivery`.
 
+## Signed identity
+
+An app's publishable key is public, so a user's ID alone does not prove who is asking.
+With [signed identity](https://voidhash.com/docs/guides/signed-identity), your backend signs a
+short-lived token for the person who is signed in, and the Voidhash SDK in your app sends it.
+
+```ts
+import { createIdentityToken } from "@voidhash/node";
+
+app.get("/voidhash-token", requireSession, async (req, res) => {
+  const token = await createIdentityToken({
+    distinctId: req.session.userId, // from your session, never from the request
+    projectId: process.env.VOIDHASH_PROJECT_ID!,
+    keyId: process.env.VOIDHASH_IDENTITY_KEY_ID!,
+    privateKey: process.env.VOIDHASH_IDENTITY_PRIVATE_KEY!, // PKCS#8 PEM
+  });
+  res.json({ token });
+});
+```
+
+It signs locally, without a request to Voidhash or a client, and needs Node 20 or later. A token
+lasts an hour unless you pass a shorter `expiresInSeconds`.
+
 ## Effect entrypoint
 
 Every method also exists as an `Effect`:

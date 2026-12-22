@@ -39,6 +39,7 @@ import com.voidhash.sdk.diagnostics.VoidhashDiagnosticKind
 import com.voidhash.sdk.diagnostics.diagnosticDeliveryExecutor
 import com.voidhash.sdk.identity.DISTINCT_ID_CACHE_KEY
 import com.voidhash.sdk.identity.IdentityStore
+import com.voidhash.sdk.identity.IdentityTokens
 import com.voidhash.sdk.identity.invalidDistinctIdReason
 import com.voidhash.sdk.lifecycle.VoidhashActivityLifecycleCallbacks
 import com.voidhash.sdk.network.AndroidConnectivityMonitor
@@ -449,6 +450,17 @@ object Voidhash {
             attributionGranted = { adAttributionConsent.isGranted },
             consentProvider = { analyticsConsent.current },
         )
+        val identityTokens = options.identityToken?.let { callback ->
+            IdentityTokens(
+                callback = callback,
+                onFailure = options.onIdentityTokenFailure,
+                scope = scope,
+                currentPerson = identityStore::getDistinctId,
+                onArrival = { person -> clientRef.get()?.onIdentityTokenArrived(person) },
+            )
+        }
+        apiClient.identityTokens = identityTokens
+        analyticsClient.identityTokens = identityTokens
 
         // Activity callbacks carry the foreground signal that runs the retry timer, half-opens
         // the circuit breaker and triggers the refresh, besides the lifecycle events and screens.
@@ -632,6 +644,7 @@ object Voidhash {
         apiClient.targetingAttribution = client::targetingAttribution
         // A stored refusal is unknown until the cache warms up.
         apiClient.isAttributionGranted = { cacheManager.isWarm && adAttributionConsent.isGranted }
+        client.identityTokens = identityTokens
         clientRef.set(client)
         if (secondaryProcess) return client
         current = Registration(client, namespace)

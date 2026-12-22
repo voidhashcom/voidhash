@@ -8,12 +8,16 @@
 #include <NitroVoidhash/private/NitroVoidhashOnLoad.hpp>
 #include <NitroModules/HybridClassRegistry.hpp>
 #include <NitroVoidhash/private/JHybridVoidhashNativeClientSpec.hpp>
+#include <NitroVoidhash/private/JCallback_Promise_std__string__std__string.hpp>
+#include <NitroVoidhash/private/JCallback_void_std__string_std__string_std__string.hpp>
 #include <NitroVoidhash/private/JCallback_void_NativeClientEvent.hpp>
 #include <NitroVoidhash/private/JCallback_Promise_std__string__std__string_std__string.hpp>
 
 namespace margelo::nitro::voidhash {
   void registerAllNatives() {
     margelo::nitro::voidhash::JHybridVoidhashNativeClientSpec::CxxPart::registerNatives();
+    margelo::nitro::voidhash::JCallback_Promise_std__string__std__string::registerNatives();
+    margelo::nitro::voidhash::JCallback_void_std__string_std__string_std__string::registerNatives();
     margelo::nitro::voidhash::JCallback_void_NativeClientEvent::registerNatives();
     margelo::nitro::voidhash::JCallback_Promise_std__string__std__string_std__string::registerNatives();
 

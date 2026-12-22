@@ -47,7 +47,7 @@ import type {
   VoidhashNativeClient,
 } from "../../specs/VoidhashNativeClient.nitro";
 import { toJsonSafeProperties } from "../analytics/json-safe";
-import type { VoidhashDiagnostic } from "../diagnostics/diagnostics";
+import { DIAGNOSTIC_CODES, type VoidhashDiagnostic } from "../diagnostics/diagnostics";
 import { findActiveGrant } from "../entitlements/find-grant";
 import {
   type AppStorePurchaseIntent,
@@ -103,6 +103,7 @@ import {
   isAdAttributionConsent,
   isAnalyticsConsent,
 } from "../sdk-configuration";
+import type { IdentityTokenCallbacks } from "../identity/identity-tokens";
 import { readNativeError } from "../utils/native-error";
 import { type StorePurchaseResult, toProduct, toPurchaseResult, toTransaction } from "./billing";
 
@@ -138,6 +139,8 @@ export interface NativeClientAdapterOptions {
   readonly onIdentitySwitched?: () => void;
   /** Called when the analytics consent in effect changes natively, including at start. */
   readonly onAnalyticsConsentChanged?: (consent: AnalyticsConsent) => void;
+  /** The app's `identityToken` callback; `None` signs no requests. */
+  readonly identityTokens: Option.Option<IdentityTokenCallbacks>;
   /** Receives each purchase the native client completed outside `purchase()`. */
   readonly onTransaction?: (update: TransactionUpdate) => void;
   /** Receives each App Store purchase intent, with `purchaseIntents: "manual"`. */
@@ -908,6 +911,20 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
       MutableRef.set(listening, true);
       const started = await call(FAILURES.start, async () => {
         native.setEventListener(handleEvent);
+        Option.map(options.identityTokens, ({ getToken, onFailure }) => {
+          // Absent from a binary built before signed identity, which keeps working without it.
+          if (P.isFunction(Reflect.get(native, "setIdentityTokenCallbacks"))) {
+            native.setIdentityTokenCallbacks(getToken, onFailure);
+            return;
+          }
+          options.onDiagnostic({
+            code: DIAGNOSTIC_CODES.INVALID_CONFIGURATION,
+            kind: "configuration",
+            message: `Ignored identityToken: the app's native Voidhash module was built before signed identity. Make a new native build of the app with this version of ${options.packageName}`,
+            operation: "init",
+            retryable: false,
+          });
+        });
         native.configure(configuration);
         await native.start();
       });

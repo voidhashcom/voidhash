@@ -106,8 +106,11 @@ internal class PushDevices(
                         }
                         continue
                     }
+                    // A device registered for someone who signed out cannot wait for their identity token:
+                    // whoever is signed in now would get no notifications.
+                    val isLeftBehind = error is VoidhashApiException && error.isAwaitingIdentityToken && owner != distinctId()
                     // The same request would be refused again: wait for the next launch or change.
-                    if (classifyFailure(error) == FailureClass.VERDICT) {
+                    if (isLeftBehind || classifyFailure(error) == FailureClass.VERDICT) {
                         synchronized(this@PushDevices) {
                             ensureActive()
                             val state = cache.getObject(PUSH_KEY)?.value ?: return@launch

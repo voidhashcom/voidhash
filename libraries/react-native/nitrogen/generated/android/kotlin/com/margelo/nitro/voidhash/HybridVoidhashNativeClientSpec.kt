@@ -38,6 +38,15 @@ abstract class HybridVoidhashNativeClientSpec: HybridObject() {
   @Keep
   abstract fun configure(configuration: NativeClientConfiguration): Unit
   
+  abstract fun setIdentityTokenCallbacks(getToken: (distinctId: String) -> Promise<Promise<String>>, onFailure: (distinctId: String, reason: String, message: String) -> Unit): Unit
+  
+  @DoNotStrip
+  @Keep
+  private fun setIdentityTokenCallbacks_cxx(getToken: Func_std__shared_ptr_Promise_std__shared_ptr_Promise_std__string_____std__string, onFailure: Func_void_std__string_std__string_std__string): Unit {
+    val __result = setIdentityTokenCallbacks(getToken, onFailure)
+    return __result
+  }
+  
   @DoNotStrip
   @Keep
   abstract fun start(): Promise<Unit>

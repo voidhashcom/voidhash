@@ -15,6 +15,7 @@ public protocol HybridVoidhashNativeClientSpec_protocol: HybridObject {
   // Methods
   func contractVersion() throws -> Double
   func configure(configuration: NativeClientConfiguration) throws -> Void
+  func setIdentityTokenCallbacks(getToken: @escaping (_ distinctId: String) -> Promise<Promise<String>>, onFailure: @escaping (_ distinctId: String, _ reason: String, _ message: String) -> Void) throws -> Void
   func start() throws -> Promise<Void>
   func shutdown() throws -> Promise<NativeFlushStatus>
   func setEventListener(listener: @escaping (_ event: NativeClientEvent) -> Void) throws -> Void
