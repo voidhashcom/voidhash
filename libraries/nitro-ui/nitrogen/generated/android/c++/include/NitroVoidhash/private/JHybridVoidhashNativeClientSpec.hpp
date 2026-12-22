@@ -41,6 +41,7 @@
 #include <NitroVoidhash/private/JNativeAdAttributionConsent.hpp>
 #include <NitroVoidhash/private/JNativeInstallAttribution.hpp>
 #include <NitroVoidhash/private/JNativeDeepLink.hpp>
+#include <NitroVoidhash/private/JNativeLink.hpp>
 #include <NitroVoidhash/private/JNativeTrackingAuthorizationStatus.hpp>
 #include <NitroVoidhash/private/JNativeClientConfiguration.hpp>
 #include <NitroVoidhash/private/JCallback_Promise_std__string__std__string.hpp>
@@ -50,6 +51,7 @@
 #include <NitroVoidhash/private/JNativeClientEvent.hpp>
 #include <NitroVoidhash/private/JNativePurchaseOptions.hpp>
 #include <NitroVoidhash/private/JNativeReportedTransaction.hpp>
+#include <NitroVoidhash/private/JNativeCreateLinkOptions.hpp>
 #include <NitroVoidhash/private/JNativeAdRevenue.hpp>
 #include <NitroVoidhash/private/JNativeFlowPresentation.hpp>
 #include <NitroVoidhash/private/JCallback_Promise_std__string__std__string_std__string.hpp>
@@ -156,6 +158,7 @@ namespace margelo::nitro::voidhash {
     void removeMeasurementListener(jdouble subscriptionId);
     jboolean claimInitialURL();
     jni::local_ref<JTypedPromise<jni::local_ref<JNativeDeepLink>>> handleDeepLink(const jni::local_ref<jni::JString>& url);
+    jni::local_ref<JTypedPromise<jni::local_ref<JNativeLink>>> createLink(const jni::local_ref<JNativeCreateLinkOptions>& options);
     jni::local_ref<JTypedPromise<jni::local_ref<JNativeTrackingAuthorizationStatus>>> getTrackingAuthorizationStatus();
     jni::local_ref<JTypedPromise<jni::local_ref<JNativeTrackingAuthorizationStatus>>> requestTrackingAuthorization();
     jni::local_ref<JTypedPromise<void>> setAdPersonalization(jboolean granted);

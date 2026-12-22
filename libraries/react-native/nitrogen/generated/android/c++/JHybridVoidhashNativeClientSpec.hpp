@@ -103,6 +103,7 @@ namespace margelo::nitro::voidhash {
     void removeMeasurementListener(double subscriptionId) override;
     bool claimInitialURL() override;
     std::shared_ptr<Promise<NativeDeepLink>> handleDeepLink(const std::string& url) override;
+    std::shared_ptr<Promise<NativeLink>> createLink(const NativeCreateLinkOptions& options) override;
     std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>> getTrackingAuthorizationStatus() override;
     std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>> requestTrackingAuthorization() override;
     std::shared_ptr<Promise<void>> setAdPersonalization(bool granted) override;

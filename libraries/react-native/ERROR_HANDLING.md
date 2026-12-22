@@ -39,6 +39,15 @@ unchanged.
 - Invalid ad revenue is dropped with an `ANALYTICS_EVENT_INVALID` diagnostic.
   Event property names starting with `$` are ignored.
 
+### Link Errors
+
+- `FAILED_TO_CREATE_LINK`: `createLink()` made no link. `error.reason` is set when there is something
+  to do about it: `offline` (creating a link needs the network), `rateLimited` (too many new links at
+  once), `noDestination` (connect a store in Voidhash, or set the web address of links created in the
+  app) or `archived` (your team archived this person's link to the same content).
+- `INVALID_ARGUMENT`: The link cannot carry this content, such as a path that does not begin with a
+  single slash. The message says what to change.
+
 ### Paywall Errors
 
 - `PAYWALL_UNAVAILABLE`: No paywall configuration has ever been cached for this location and the

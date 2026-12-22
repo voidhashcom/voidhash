@@ -73,6 +73,12 @@ class AttributionLink
      */
     protected $data;
     /**
+     * The card messengers and social apps show for a link.
+     *
+     * @var AttributionLinkPreview
+     */
+    protected $preview;
+    /**
      * Shareable URL on the project's oldest active tracking domain, or the shared API host.
      *
      * @var string
@@ -84,6 +90,24 @@ class AttributionLink
      * @var int
      */
     protected $clickCount;
+    /**
+     * Number of clicks in the last 90 days that led to an app install, as the app reported it.
+     *
+     * @var int
+     */
+    protected $installCount;
+    /**
+     * Whether the app created the link for someone using it. Such a link can be archived but not changed.
+     *
+     * @var bool
+     */
+    protected $isCreatedInApp;
+    /**
+     * The current id of the person the app created the link for, or null for a link your team made.
+     *
+     * @var string|null
+     */
+    protected $createdByPersonId;
     /**
      * ISO 8601 time the link stopped serving, or null while active.
      *
@@ -317,6 +341,28 @@ class AttributionLink
         return $this;
     }
     /**
+     * The card messengers and social apps show for a link.
+     *
+     * @return AttributionLinkPreview
+     */
+    public function getPreview(): AttributionLinkPreview
+    {
+        return $this->preview;
+    }
+    /**
+     * The card messengers and social apps show for a link.
+     *
+     * @param AttributionLinkPreview $preview
+     *
+     * @return self
+     */
+    public function setPreview(AttributionLinkPreview $preview): self
+    {
+        $this->initialized['preview'] = true;
+        $this->preview = $preview;
+        return $this;
+    }
+    /**
      * Shareable URL on the project's oldest active tracking domain, or the shared API host.
      *
      * @return string
@@ -358,6 +404,72 @@ class AttributionLink
     {
         $this->initialized['clickCount'] = true;
         $this->clickCount = $clickCount;
+        return $this;
+    }
+    /**
+     * Number of clicks in the last 90 days that led to an app install, as the app reported it.
+     *
+     * @return int
+     */
+    public function getInstallCount(): int
+    {
+        return $this->installCount;
+    }
+    /**
+     * Number of clicks in the last 90 days that led to an app install, as the app reported it.
+     *
+     * @param int $installCount
+     *
+     * @return self
+     */
+    public function setInstallCount(int $installCount): self
+    {
+        $this->initialized['installCount'] = true;
+        $this->installCount = $installCount;
+        return $this;
+    }
+    /**
+     * Whether the app created the link for someone using it. Such a link can be archived but not changed.
+     *
+     * @return bool
+     */
+    public function getIsCreatedInApp(): bool
+    {
+        return $this->isCreatedInApp;
+    }
+    /**
+     * Whether the app created the link for someone using it. Such a link can be archived but not changed.
+     *
+     * @param bool $isCreatedInApp
+     *
+     * @return self
+     */
+    public function setIsCreatedInApp(bool $isCreatedInApp): self
+    {
+        $this->initialized['isCreatedInApp'] = true;
+        $this->isCreatedInApp = $isCreatedInApp;
+        return $this;
+    }
+    /**
+     * The current id of the person the app created the link for, or null for a link your team made.
+     *
+     * @return string|null
+     */
+    public function getCreatedByPersonId(): ?string
+    {
+        return $this->createdByPersonId;
+    }
+    /**
+     * The current id of the person the app created the link for, or null for a link your team made.
+     *
+     * @param string|null $createdByPersonId
+     *
+     * @return self
+     */
+    public function setCreatedByPersonId(?string $createdByPersonId): self
+    {
+        $this->initialized['createdByPersonId'] = true;
+        $this->createdByPersonId = $createdByPersonId;
         return $this;
     }
     /**

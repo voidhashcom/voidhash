@@ -38,6 +38,8 @@ struct NativeClientError: Error, CustomStringConvertible, LocalizedError, Equata
             return error
         case let error as VoidhashStoreError:
             return NativeClientError(code: error.code, detail: error.message)
+        case let error as VoidhashLinkError:
+            return NativeClientError(code: error.code, detail: error.message)
         case let error as VoidhashApiError:
             return NativeClientError(code: error.code, detail: error.message)
         case let error as ReconcileTransactionsError:
@@ -1202,6 +1204,16 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
 
     func handleDeepLink(_ url: URL) async throws -> DeepLink {
         try await call { await $0.handleDeepLink(url) }
+    }
+
+    func createLink(
+        path: String, data: [String: String], campaign: String?, channel: String?,
+        preview: LinkPreview?
+    ) async throws -> VoidhashLink {
+        try await call {
+            try await $0.createLink(
+                path: path, data: data, campaign: campaign, channel: channel, preview: preview)
+        }
     }
 
     func onAttribution(_ id: Double) throws {

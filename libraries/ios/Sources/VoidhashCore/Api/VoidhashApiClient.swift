@@ -184,6 +184,16 @@ public final class VoidhashApiClient: Sendable {
         ).body
     }
 
+    /// Asks for a short link of the person `headers` name.
+    @_spi(VoidhashFlows)
+    public func createLink(headers: [String: String], body: [String: JSONValue]) async throws
+        -> Data
+    {
+        return try await send(
+            method: "POST", path: "/api/v1/sdk/links/", headers: headers, body: body
+        ).body
+    }
+
     /// Device registration and measurement calls made by the native client.
     @_spi(VoidhashFlows)
     public func deviceRequest(

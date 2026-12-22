@@ -62,6 +62,7 @@ public protocol HybridVoidhashNativeClientSpec_protocol: HybridObject {
   func removeMeasurementListener(subscriptionId: Double) throws -> Void
   func claimInitialURL() throws -> Bool
   func handleDeepLink(url: String) throws -> Promise<NativeDeepLink>
+  func createLink(options: NativeCreateLinkOptions) throws -> Promise<NativeLink>
   func getTrackingAuthorizationStatus() throws -> Promise<NativeTrackingAuthorizationStatus>
   func requestTrackingAuthorization() throws -> Promise<NativeTrackingAuthorizationStatus>
   func setAdPersonalization(granted: Bool) throws -> Promise<Void>

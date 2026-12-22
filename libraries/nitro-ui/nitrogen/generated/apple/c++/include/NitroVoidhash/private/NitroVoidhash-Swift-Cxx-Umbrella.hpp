@@ -76,6 +76,7 @@
 #include <NitroVoidhash/private/NativeInstallAttribution-Swift.hpp>
 #include <NitroVoidhash/private/NativeDeepLinkCampaign-Swift.hpp>
 #include <NitroVoidhash/private/NativeDeepLink-Swift.hpp>
+#include <NitroVoidhash/private/NativeLink-Swift.hpp>
 #include <NitroVoidhash/private/NativeTrackingAuthorizationStatus-Swift.hpp>
 #include <NitroVoidhash/private/NativePendingAnalytics-Swift.hpp>
 #include <NitroVoidhash/private/NativeFlowRevision-Swift.hpp>
@@ -102,6 +103,8 @@
 #include <NitroVoidhash/private/NativeStorePlatform-Swift.hpp>
 #include <NitroVoidhash/private/NativeReportedPurchaseState-Swift.hpp>
 #include <NitroVoidhash/private/NativeReportedTransaction-Swift.hpp>
+#include <NitroVoidhash/private/NativeLinkPreview-Swift.hpp>
+#include <NitroVoidhash/private/NativeCreateLinkOptions-Swift.hpp>
 #include <NitroVoidhash/private/NativeAdRevenue-Swift.hpp>
 #include <NitroVoidhash/private/NativeFlowPresentation-Swift.hpp>
 #include <NitroModules/Result.hpp>

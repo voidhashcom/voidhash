@@ -10,13 +10,18 @@ import * as P from "effect/Predicate";
 import * as Scope from "effect/Scope";
 
 import { mapSequential } from "./core/sequential";
-import { VoidhashConfigurationError } from "./errors";
+import {
+  VoidhashConfigurationError,
+  VoidhashInvalidArgumentError,
+  VoidhashLinkError,
+} from "./errors";
 import type {
   AnalyticsConsent,
   AnalyticsFlushStatus,
   ResolvedVoidhashConfig,
   VoidhashClientOptions,
   VoidhashConsent,
+  VoidhashCreateLinkOptions,
   VoidhashEventContext,
   VoidhashGroupProperties,
   VoidhashPersonAttributes,
@@ -73,11 +78,18 @@ import {
 } from "./core/identity/identity-manager";
 import { IdentityTokens, makeIdentityTokens } from "./core/identity/identity-tokens";
 import { toPersonTraits } from "./core/identity/person-traits";
-import { isBooleanRecord, isStringRecord } from "./core/json";
-import { ApiClient, makeApiClient } from "./core/networking/api-client";
+import { isBooleanRecord, isJsonObject, isStringRecord } from "./core/json";
+import {
+  ApiClient,
+  errorBodyOf,
+  makeApiClient,
+  SdkRequestError,
+  statusOf,
+} from "./core/networking/api-client";
 import { AuthGate, makeAuthGate } from "./core/networking/auth-gate";
 import { CircuitBreaker, makeCircuitBreaker } from "./core/networking/circuit-breaker";
 import { HttpTransport, makeHttpTransport } from "./core/networking/http";
+import { isVoidhashError } from "./core/networking/network-policy";
 import { SingleFlight, makeSingleFlight } from "./core/networking/single-flight";
 import { PlatformProvider, browserPlatformProvider } from "./core/platform/platform-provider";
 import { DEFAULT_BASE_URL } from "./core/constants";
@@ -938,6 +950,41 @@ export const setPersonAttributesSyncEffect = (attributes: VoidhashPersonAttribut
     yield* identityManager.recordAdConsent(allowed);
     return person;
   });
+
+/** What Voidhash's answer to a new link, or the lack of one, tells the app. */
+const toLinkError = (cause: SdkRequestError) => {
+  const status = Option.getOrUndefined(statusOf(cause));
+  const body = errorBodyOf(cause);
+  // A proxy in front of Voidhash may answer too, and its answer says nothing about the link.
+  const isAnswer = isVoidhashError(body, "api") && isJsonObject(body);
+  const message =
+    isAnswer && P.isString(body.message) ? body.message : "Voidhash could not create the link.";
+  if (isAnswer && status === 400) return new VoidhashInvalidArgumentError(message, { cause });
+  const refusal = P.isTagged(body, "Api/SdkLinkArchivedError") ? "archived" : "noDestination";
+  return new VoidhashLinkError(message, {
+    cause,
+    reason:
+      status === undefined
+        ? "offline"
+        : status === 429
+          ? "rateLimited"
+          : isAnswer && status === 422
+            ? refusal
+            : undefined,
+  });
+};
+
+/** The current person's short link for the content; see `VoidhashWebClient.createLink`. */
+export const createLinkEffect = ({
+  path,
+  data,
+  campaign,
+  channel,
+  preview,
+}: VoidhashCreateLinkOptions) =>
+  Effect.flatMap(IdentityManager, (service) =>
+    service.createLink({ path, data, campaign, channel, preview }),
+  ).pipe(Effect.mapError(toLinkError));
 
 /**
  * Queues an event and resolves with how many queued events are due, none when analytics

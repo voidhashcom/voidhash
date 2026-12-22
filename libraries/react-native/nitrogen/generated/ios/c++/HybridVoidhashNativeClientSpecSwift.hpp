@@ -134,6 +134,12 @@ namespace margelo::nitro::voidhash { enum class NativeAppStoreSubscriptionState;
 namespace margelo::nitro::voidhash { struct NativeInAppMessageResult; }
 // Forward declaration of `NativeInAppMessageStatus` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeInAppMessageStatus; }
+// Forward declaration of `NativeLink` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeLink; }
+// Forward declaration of `NativeCreateLinkOptions` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeCreateLinkOptions; }
+// Forward declaration of `NativeLinkPreview` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeLinkPreview; }
 // Forward declaration of `NativeTrackingAuthorizationStatus` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeTrackingAuthorizationStatus; }
 // Forward declaration of `NativeAdRevenue` to properly resolve imports.
@@ -208,6 +214,9 @@ namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 #include "NativeAppStoreSubscriptionState.hpp"
 #include "NativeInAppMessageResult.hpp"
 #include "NativeInAppMessageStatus.hpp"
+#include "NativeLink.hpp"
+#include "NativeCreateLinkOptions.hpp"
+#include "NativeLinkPreview.hpp"
 #include "NativeTrackingAuthorizationStatus.hpp"
 #include "NativeAdRevenue.hpp"
 #include "NativeFlowPresentation.hpp"
@@ -634,6 +643,14 @@ namespace margelo::nitro::voidhash {
     }
     inline std::shared_ptr<Promise<NativeDeepLink>> handleDeepLink(const std::string& url) override {
       auto __result = _swiftPart.handleDeepLink(url);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<NativeLink>> createLink(const NativeCreateLinkOptions& options) override {
+      auto __result = _swiftPart.createLink(std::forward<decltype(options)>(options));
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

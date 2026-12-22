@@ -45,6 +45,7 @@ func showSettings(app *cli.App, settings cli.Object[api.AttributionSettings], js
 		{Label: "Uninstall estimates", Value: strconv.FormatBool(s.IsUninstallEstimateEnabled)},
 		{Label: "Disabled sources", Value: strings.Join(s.DisabledSources, ", ")},
 		{Label: "Link hosts", Value: strings.Join(s.LinkHosts, ", ")},
+		{Label: "Web page for links in the app", Value: orDash(s.AppLinkWebUrl)},
 		{Label: "iOS team", Value: orDash(s.IosTeamId)},
 		{Label: "Android certificates", Value: strings.Join(s.AndroidCertFingerprints, ", ")},
 		{Label: "Apple conversion values", Value: strconv.FormatBool(s.ConversionValues.IsEnabled)},
@@ -75,6 +76,7 @@ voidhash ads attribution edit --disabled-sources apple_ads,deferred_link`}
 	sources := f.StringSlice("disabled-sources", nil, "Sources to skip: play_install_referrer, meta_install_referrer, apple_ads, custom_product_page, deferred_link")
 	certs := f.StringSlice("android-certificates", nil, "SHA-256 signing certificate fingerprints for Android App Links")
 	team := f.String("ios-team-id", "", "App identifier prefix for iOS universal links")
+	web := f.String("app-link-web-url", "", "HTTPS page that links created in the app lead to without a store (empty to clear)")
 	rules := f.String("rules-file", "", "JSON array of conversion rules, or - for standard input")
 	defaults := f.Bool("default-rules", false, "Restore the default Apple conversion rules")
 	project := cli.AddProjectFlag(cmd)
@@ -97,6 +99,13 @@ voidhash ads attribution edit --disabled-sources apple_ads,deferred_link`}
 				body["iosTeamId"] = nil
 			} else {
 				body["iosTeamId"] = *team
+			}
+		}
+		if f.Changed("app-link-web-url") {
+			if *web == "" {
+				body["appLinkWebUrl"] = nil
+			} else {
+				body["appLinkWebUrl"] = *web
 			}
 		}
 		cv := reports.Body{}

@@ -619,6 +619,16 @@ public final class HybridVoidhashNativeClientSpec_cxx {
     }
   }
 
+  public final func createLink(options: NativeCreateLinkOptions, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.createLink(options: options)
+      __outResult.initializeMemory(as: margelo.nitro.voidhash.swift_bridge.Promise___NitroVoidhash__NativeLink.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   public final func getTrackingAuthorizationStatus(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.getTrackingAuthorizationStatus()

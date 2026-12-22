@@ -11,6 +11,8 @@ import * as R from "effect/Record";
 import * as Result from "effect/Result";
 import * as Str from "effect/String";
 
+import type { SdkCreateLinkInput } from "@voidhash/generated-clients";
+
 import { mapSequential } from "../sequential";
 import type { AnalyticsConsent, VoidhashTraits } from "../../types";
 import {
@@ -1289,6 +1291,19 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
       );
     });
 
+  /** The person's short link for the content, made now if there is none. */
+  const createLink = (payload: SdkCreateLinkInput) =>
+    Effect.gen(function* createLink() {
+      if (Option.isNone(currentDistinctId)) {
+        return yield* Effect.die("Distinct id has not been initialized.");
+      }
+
+      return yield* sendAwaited(
+        "links.create",
+        apiClient.sdk.createLink({ headers: buildHeaders(currentDistinctId.value), payload }),
+      );
+    });
+
   /** Reads the current person without changing it. */
   const getPerson = () =>
     Effect.gen(function* getPerson() {
@@ -1304,6 +1319,7 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
 
   return {
     cancelAdDataSharingRevocation,
+    createLink,
     deliverOutbox,
     dropQueuedGrants,
     forgetSharedId,

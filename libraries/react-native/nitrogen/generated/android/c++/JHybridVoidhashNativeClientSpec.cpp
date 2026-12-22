@@ -83,6 +83,8 @@ namespace margelo::nitro::voidhash { enum class NativeAttributionStatus; }
 namespace margelo::nitro::voidhash { struct NativeDeepLink; }
 // Forward declaration of `NativeDeepLinkCampaign` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeDeepLinkCampaign; }
+// Forward declaration of `NativeLink` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeLink; }
 // Forward declaration of `NativeTrackingAuthorizationStatus` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeTrackingAuthorizationStatus; }
 // Forward declaration of `NativeClientConfiguration` to properly resolve imports.
@@ -131,6 +133,10 @@ namespace margelo::nitro::voidhash { struct NativeReportedTransaction; }
 namespace margelo::nitro::voidhash { enum class NativeStorePlatform; }
 // Forward declaration of `NativeReportedPurchaseState` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeReportedPurchaseState; }
+// Forward declaration of `NativeCreateLinkOptions` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeCreateLinkOptions; }
+// Forward declaration of `NativeLinkPreview` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeLinkPreview; }
 // Forward declaration of `NativeAdRevenue` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeAdRevenue; }
 // Forward declaration of `NativeFlowPresentation` to properly resolve imports.
@@ -219,6 +225,8 @@ namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 #include "JNativeDeepLink.hpp"
 #include "NativeDeepLinkCampaign.hpp"
 #include "JNativeDeepLinkCampaign.hpp"
+#include "NativeLink.hpp"
+#include "JNativeLink.hpp"
 #include "NativeTrackingAuthorizationStatus.hpp"
 #include "JNativeTrackingAuthorizationStatus.hpp"
 #include "NativeClientConfiguration.hpp"
@@ -272,6 +280,10 @@ namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 #include "JNativeStorePlatform.hpp"
 #include "NativeReportedPurchaseState.hpp"
 #include "JNativeReportedPurchaseState.hpp"
+#include "NativeCreateLinkOptions.hpp"
+#include "JNativeCreateLinkOptions.hpp"
+#include "NativeLinkPreview.hpp"
+#include "JNativeLinkPreview.hpp"
 #include "NativeAdRevenue.hpp"
 #include "JNativeAdRevenue.hpp"
 #include "NativeFlowPresentation.hpp"
@@ -1000,6 +1012,22 @@ namespace margelo::nitro::voidhash {
       auto __promise = Promise<NativeDeepLink>::create();
       __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
         auto __result = jni::static_ref_cast<JNativeDeepLink>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<NativeLink>> JHybridVoidhashNativeClientSpec::createLink(const NativeCreateLinkOptions& options) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<JNativeCreateLinkOptions> /* options */)>("createLink");
+    auto __result = method(_javaPart, JNativeCreateLinkOptions::fromCpp(options));
+    return [&]() {
+      auto __promise = Promise<NativeLink>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JNativeLink>(__boxedResult);
         __promise->resolve(__result->toCpp());
       });
       __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {

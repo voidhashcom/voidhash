@@ -84,6 +84,9 @@ class ApiV1ProjectsProjectIdAttributionLinksPostBodyNormalizer implements Denorm
             }
             $object->setData($values_1);
         }
+        if (\array_key_exists('preview', $data)) {
+            $object->setPreview($data['preview']);
+        }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
@@ -118,6 +121,9 @@ class ApiV1ProjectsProjectIdAttributionLinksPostBodyNormalizer implements Denorm
                 $values_1[$key_1] = $value_1;
             }
             $dataArray['data'] = $values_1;
+        }
+        if ($data->isInitialized('preview') && null !== $data->getPreview()) {
+            $dataArray['preview'] = $data->getPreview();
         }
         return $dataArray;
     }

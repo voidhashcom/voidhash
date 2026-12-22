@@ -1833,6 +1833,16 @@ const (
 	ApiSdkIdentityTokenRequiredError ApiSdkIdentityTokenRequiredErrorJsonEncodingTag = "Api/SdkIdentityTokenRequiredError"
 )
 
+// Defines values for ApiSdkLinkArchivedErrorJsonEncodingTag.
+const (
+	ApiSdkLinkArchivedError ApiSdkLinkArchivedErrorJsonEncodingTag = "Api/SdkLinkArchivedError"
+)
+
+// Defines values for ApiSdkLinkDestinationMissingErrorJsonEncodingTag.
+const (
+	ApiSdkLinkDestinationMissingError ApiSdkLinkDestinationMissingErrorJsonEncodingTag = "Api/SdkLinkDestinationMissingError"
+)
+
 // Defines values for ApiSdkPersonAlreadyIdentifiedErrorJsonEncodingTag.
 const (
 	ApiSdkPersonAlreadyIdentifiedError ApiSdkPersonAlreadyIdentifiedErrorJsonEncodingTag = "Api/SdkPersonAlreadyIdentifiedError"
@@ -3949,6 +3959,12 @@ const (
 	AgentProjectsListParamsIsArchivedTrue  AgentProjectsListParamsIsArchived = "true"
 )
 
+// Defines values for AttributionLinksListParamsIsCreatedInApp.
+const (
+	AttributionLinksListParamsIsCreatedInAppFalse AttributionLinksListParamsIsCreatedInApp = "false"
+	AttributionLinksListParamsIsCreatedInAppTrue  AttributionLinksListParamsIsCreatedInApp = "true"
+)
+
 // Defines values for AttributionListInstallsParamsHasUninstallEstimate.
 const (
 	AttributionListInstallsParamsHasUninstallEstimateFalse AttributionListInstallsParamsHasUninstallEstimate = "false"
@@ -4346,6 +4362,44 @@ const (
 	SdkIdentifyPersonParamsXSdkNitroUi     SdkIdentifyPersonParamsXSdk = "nitro-ui"
 	SdkIdentifyPersonParamsXSdkReactNative SdkIdentifyPersonParamsXSdk = "react-native"
 	SdkIdentifyPersonParamsXSdkWeb         SdkIdentifyPersonParamsXSdk = "web"
+)
+
+// Defines values for SdkLinksCreateParamsXDistinctIdEncoding.
+const (
+	SdkLinksCreateParamsXDistinctIdEncodingPercent SdkLinksCreateParamsXDistinctIdEncoding = "percent"
+)
+
+// Defines values for SdkLinksCreateParamsXIsBackgrounded.
+const (
+	SdkLinksCreateParamsXIsBackgroundedFalse SdkLinksCreateParamsXIsBackgrounded = "false"
+	SdkLinksCreateParamsXIsBackgroundedTrue  SdkLinksCreateParamsXIsBackgrounded = "true"
+)
+
+// Defines values for SdkLinksCreateParamsXIsDebugBuild.
+const (
+	SdkLinksCreateParamsXIsDebugBuildFalse SdkLinksCreateParamsXIsDebugBuild = "false"
+	SdkLinksCreateParamsXIsDebugBuildTrue  SdkLinksCreateParamsXIsDebugBuild = "true"
+)
+
+// Defines values for SdkLinksCreateParamsXObserverMode.
+const (
+	SdkLinksCreateParamsXObserverModeFalse SdkLinksCreateParamsXObserverMode = "false"
+	SdkLinksCreateParamsXObserverModeTrue  SdkLinksCreateParamsXObserverMode = "true"
+)
+
+// Defines values for SdkLinksCreateParamsXPlatformFlavor.
+const (
+	SdkLinksCreateParamsXPlatformFlavorBrowser SdkLinksCreateParamsXPlatformFlavor = "browser"
+	SdkLinksCreateParamsXPlatformFlavorNative  SdkLinksCreateParamsXPlatformFlavor = "native"
+)
+
+// Defines values for SdkLinksCreateParamsXSdk.
+const (
+	SdkLinksCreateParamsXSdkAndroid     SdkLinksCreateParamsXSdk = "android"
+	SdkLinksCreateParamsXSdkIos         SdkLinksCreateParamsXSdk = "ios"
+	SdkLinksCreateParamsXSdkNitroUi     SdkLinksCreateParamsXSdk = "nitro-ui"
+	SdkLinksCreateParamsXSdkReactNative SdkLinksCreateParamsXSdk = "react-native"
+	SdkLinksCreateParamsXSdkWeb         SdkLinksCreateParamsXSdk = "web"
 )
 
 // Defines values for SdkLinksClaimParamsXDistinctIdEncoding.
@@ -9827,6 +9881,30 @@ type ApiSdkIdentityTokenRequiredErrorJsonEncoding struct {
 // ApiSdkIdentityTokenRequiredErrorJsonEncodingTag The error's machine-readable code. Branch on it, never on the message.
 type ApiSdkIdentityTokenRequiredErrorJsonEncodingTag string
 
+// ApiSdkLinkArchivedErrorJsonEncoding defines model for Api_SdkLinkArchivedErrorJsonEncoding.
+type ApiSdkLinkArchivedErrorJsonEncoding struct {
+	// UnderscoreTag The error's machine-readable code. Branch on it, never on the message.
+	UnderscoreTag ApiSdkLinkArchivedErrorJsonEncodingTag `json:"_tag"`
+
+	// Message What went wrong, written for a developer reading logs. It can change, so do not parse it.
+	Message string `json:"message"`
+}
+
+// ApiSdkLinkArchivedErrorJsonEncodingTag The error's machine-readable code. Branch on it, never on the message.
+type ApiSdkLinkArchivedErrorJsonEncodingTag string
+
+// ApiSdkLinkDestinationMissingErrorJsonEncoding defines model for Api_SdkLinkDestinationMissingErrorJsonEncoding.
+type ApiSdkLinkDestinationMissingErrorJsonEncoding struct {
+	// UnderscoreTag The error's machine-readable code. Branch on it, never on the message.
+	UnderscoreTag ApiSdkLinkDestinationMissingErrorJsonEncodingTag `json:"_tag"`
+
+	// Message What went wrong, written for a developer reading logs. It can change, so do not parse it.
+	Message string `json:"message"`
+}
+
+// ApiSdkLinkDestinationMissingErrorJsonEncodingTag The error's machine-readable code. Branch on it, never on the message.
+type ApiSdkLinkDestinationMissingErrorJsonEncodingTag string
+
 // ApiSdkPersonAlreadyIdentifiedErrorJsonEncoding defines model for Api_SdkPersonAlreadyIdentifiedErrorJsonEncoding.
 type ApiSdkPersonAlreadyIdentifiedErrorJsonEncoding struct {
 	// UnderscoreTag The error's machine-readable code. Branch on it, never on the message.
@@ -10134,6 +10212,9 @@ type AttributionLink struct {
 	// CreatedAt ISO 8601 creation time.
 	CreatedAt string `json:"createdAt"`
 
+	// CreatedByPersonId The current id of the person the app created the link for, or null for a link your team made.
+	CreatedByPersonId *string `json:"createdByPersonId"`
+
 	// Data Public values returned to the app, up to 32 entries with 64-character keys and 1000-character values. Defaults to empty.
 	Data AttributionLinkData `json:"data"`
 
@@ -10143,11 +10224,20 @@ type AttributionLink struct {
 	// Id The link's id, beginning with alink_.
 	Id string `json:"id"`
 
+	// InstallCount Number of clicks in the last 90 days that led to an app install, as the app reported it.
+	InstallCount int `json:"installCount"`
+
 	// IosFallbackUrl HTTPS destination for iOS, up to 2048 characters, or null to use the configured App Store listing.
 	IosFallbackUrl *string `json:"iosFallbackUrl"`
 
+	// IsCreatedInApp Whether the app created the link for someone using it. Such a link can be archived but not changed.
+	IsCreatedInApp bool `json:"isCreatedInApp"`
+
 	// Name A name for the link, up to 255 characters.
 	Name string `json:"name"`
+
+	// Preview The card messengers and social apps show for a link.
+	Preview AttributionLinkPreview `json:"preview"`
 
 	// ProjectId The project that owns the link.
 	ProjectId string `json:"projectId"`
@@ -10168,6 +10258,18 @@ type AttributionLinkData map[string]string
 // AttributionLinkHosts Hosts on which the app can recognize its attribution links.
 type AttributionLinkHosts = []string
 
+// AttributionLinkPreview The card messengers and social apps show for a link.
+type AttributionLinkPreview struct {
+	// Description The text under it, up to 1000 characters.
+	Description *string `json:"description"`
+
+	// ImageUrl HTTP or HTTPS address of the card's picture, up to 2048 characters.
+	ImageUrl *string `json:"imageUrl"`
+
+	// Title The card's title, up to 255 characters.
+	Title string `json:"title"`
+}
+
 // AttributionLinkQrCode A link's QR code.
 type AttributionLinkQrCode struct {
 	// Svg The QR code as an SVG document, ready to save as a file.
@@ -10178,6 +10280,9 @@ type AttributionLinkQrCode struct {
 type AttributionSettings struct {
 	// AndroidCertFingerprints Up to ten SHA-256 signing certificate fingerprints for Android App Links, as 32 colon-separated uppercase hex pairs. An empty array clears them.
 	AndroidCertFingerprints AndroidCertFingerprints `json:"androidCertFingerprints"`
+
+	// AppLinkWebUrl HTTPS address that links created in the app open on devices without a connected store. Null uses a connected store's page.
+	AppLinkWebUrl *string `json:"appLinkWebUrl"`
 
 	// ConversionValues Apple conversion value settings.
 	ConversionValues struct {
@@ -16884,6 +16989,33 @@ type SdkAttributionInput struct {
 // SdkAttributionInputStatus The installation's attribution status.
 type SdkAttributionInputStatus string
 
+// SdkCreateLinkInput defines model for SdkCreateLinkInput.
+type SdkCreateLinkInput struct {
+	// Campaign A name for this kind of sharing, up to 255 characters, such as recipe_share. Not only digits.
+	Campaign *string `json:"campaign"`
+
+	// Channel Where the person shares it, up to 255 characters, such as messages.
+	Channel *string `json:"channel"`
+
+	// Data Public values for the app, up to 32 entries with 64-character keys and 1000-character values, and 8 KB in all.
+	Data *map[string]string `json:"data"`
+
+	// Path The path to open in the app, beginning with a single slash, up to 1024 characters.
+	Path string `json:"path"`
+
+	// Preview The card messengers and social apps show for a link.
+	Preview *AttributionLinkPreview `json:"preview,omitempty"`
+}
+
+// SdkCreatedLink defines model for SdkCreatedLink.
+type SdkCreatedLink struct {
+	// Id The attribution link id.
+	Id string `json:"id"`
+
+	// Url The short link to share.
+	Url string `json:"url"`
+}
+
 // SdkDevelopmentPurchaseBodyJsonEncoding defines model for SdkDevelopmentPurchaseBodyJsonEncoding.
 type SdkDevelopmentPurchaseBodyJsonEncoding struct {
 	// DevTransactionId An id the SDK gives the simulated purchase; sending the same id again records it only once.
@@ -18323,6 +18455,9 @@ type UnavailableErrorJsonEncoding struct {
 // UnavailableErrorJsonEncodingErrorType The broad outcome, which matches the HTTP status.
 type UnavailableErrorJsonEncodingErrorType string
 
+// Union The card messengers and social apps show for a link.
+type Union = AttributionLinkPreview
+
 // UnregisterDeviceBodyJsonEncoding defines model for UnregisterDeviceBodyJsonEncoding.
 type UnregisterDeviceBodyJsonEncoding struct {
 	// PushDeviceTokenId The device-token id registration returned; it must belong to the calling person.
@@ -19664,7 +19799,13 @@ type AttributionLinksListParams struct {
 
 	// Limit How many items to return, from 1 to 100. Defaults to 50.
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// IsCreatedInApp True for the links created in the app, false for your team's own. Defaults to false.
+	IsCreatedInApp *AttributionLinksListParamsIsCreatedInApp `form:"isCreatedInApp,omitempty" json:"isCreatedInApp,omitempty"`
 }
+
+// AttributionLinksListParamsIsCreatedInApp defines parameters for AttributionLinksList.
+type AttributionLinksListParamsIsCreatedInApp string
 
 // AttributionLinksCreateJSONBody defines parameters for AttributionLinksCreate.
 type AttributionLinksCreateJSONBody struct {
@@ -19688,6 +19829,9 @@ type AttributionLinksCreateJSONBody struct {
 
 	// Name A name for the link, up to 255 characters.
 	Name string `json:"name"`
+
+	// Preview The card messengers and social apps show for a link.
+	Preview *Union `json:"preview,omitempty"`
 
 	// WebFallbackUrl HTTPS destination for other platforms or a missing store listing, up to 2048 characters, or null for no fallback.
 	WebFallbackUrl *string `json:"webFallbackUrl"`
@@ -19718,6 +19862,9 @@ type AttributionLinksUpdateJSONBody struct {
 
 	// Name A name for the link, up to 255 characters.
 	Name *string `json:"name"`
+
+	// Preview The card messengers and social apps show for a link.
+	Preview *Union `json:"preview,omitempty"`
 
 	// WebFallbackUrl HTTPS destination for other platforms or a missing store listing, up to 2048 characters, or null for no fallback.
 	WebFallbackUrl *string `json:"webFallbackUrl"`
@@ -19781,6 +19928,9 @@ type AttributionListInstallsParamsStatus string
 type AttributionUpdateSettingsJSONBody struct {
 	// AndroidCertFingerprints Up to ten SHA-256 signing certificate fingerprints for Android App Links, as 32 colon-separated uppercase hex pairs. An empty array clears them.
 	AndroidCertFingerprints *AndroidCertFingerprints `json:"androidCertFingerprints,omitempty"`
+
+	// AppLinkWebUrl HTTPS address that links created in the app open on devices without a connected store. Null uses a connected store's page.
+	AppLinkWebUrl *string `json:"appLinkWebUrl"`
 
 	// ConversionValues Changes to Apple conversion values. Omitted fields keep their values.
 	ConversionValues *struct {
@@ -21181,6 +21331,90 @@ type SdkIdentifyPersonParamsXPlatformFlavor string
 
 // SdkIdentifyPersonParamsXSdk defines parameters for SdkIdentifyPerson.
 type SdkIdentifyPersonParamsXSdk string
+
+// SdkLinksCreateParams defines parameters for SdkLinksCreate.
+type SdkLinksCreateParams struct {
+	// XDistinctId The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+	XDistinctId string `json:"x-distinct-id"`
+
+	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+	XDistinctIdEncoding *SdkLinksCreateParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
+
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
+
+	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+	XPublishableKey string `json:"x-publishable-key"`
+
+	// XClientBundleId The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+	XClientBundleId string `json:"x-client-bundle-id"`
+
+	// XClientLocale The end user's most preferred locale, such as `en-US`.
+	XClientLocale *string `json:"x-client-locale,omitempty"`
+
+	// XClientVersion The app's version, such as `2.4.1`.
+	XClientVersion *string `json:"x-client-version,omitempty"`
+
+	// XIsBackgrounded `true` when the app sent the request from the background, otherwise `false`.
+	XIsBackgrounded SdkLinksCreateParamsXIsBackgrounded `json:"x-is-backgrounded"`
+
+	// XIsDebugBuild `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+	XIsDebugBuild SdkLinksCreateParamsXIsDebugBuild `json:"x-is-debug-build"`
+
+	// XNonce A random id, new for every request, such as a lowercase UUID.
+	XNonce *string `json:"x-nonce,omitempty"`
+
+	// XObserverMode `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+	XObserverMode SdkLinksCreateParamsXObserverMode `json:"x-observer-mode"`
+
+	// XPlatform The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+	XPlatform string `json:"x-platform"`
+
+	// XPlatformBrand The device's manufacturer, such as `Apple` or `Google`.
+	XPlatformBrand *string `json:"x-platform-brand,omitempty"`
+
+	// XPlatformDevice The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+	XPlatformDevice *string `json:"x-platform-device,omitempty"`
+
+	// XPlatformFlavor `native` in an app, `browser` in a web page.
+	XPlatformFlavor SdkLinksCreateParamsXPlatformFlavor `json:"x-platform-flavor"`
+
+	// XPlatformFlavorVersion The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+	XPlatformFlavorVersion *string `json:"x-platform-flavor-version,omitempty"`
+
+	// XPlatformVersion The operating system's version, such as `17.4`; in a browser, its user agent.
+	XPlatformVersion *string `json:"x-platform-version,omitempty"`
+
+	// XPreferredLocales The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+	XPreferredLocales *string `json:"x-preferred-locales,omitempty"`
+
+	// XSdk The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+	XSdk SdkLinksCreateParamsXSdk `json:"x-sdk"`
+
+	// XSdkVersion The version of the SDK making the request, such as `1.4.0`.
+	XSdkVersion string `json:"x-sdk-version"`
+
+	// XStorefront The app store storefront (country) the end user buys from, when the SDK knows it.
+	XStorefront *string `json:"x-storefront,omitempty"`
+}
+
+// SdkLinksCreateParamsXDistinctIdEncoding defines parameters for SdkLinksCreate.
+type SdkLinksCreateParamsXDistinctIdEncoding string
+
+// SdkLinksCreateParamsXIsBackgrounded defines parameters for SdkLinksCreate.
+type SdkLinksCreateParamsXIsBackgrounded string
+
+// SdkLinksCreateParamsXIsDebugBuild defines parameters for SdkLinksCreate.
+type SdkLinksCreateParamsXIsDebugBuild string
+
+// SdkLinksCreateParamsXObserverMode defines parameters for SdkLinksCreate.
+type SdkLinksCreateParamsXObserverMode string
+
+// SdkLinksCreateParamsXPlatformFlavor defines parameters for SdkLinksCreate.
+type SdkLinksCreateParamsXPlatformFlavor string
+
+// SdkLinksCreateParamsXSdk defines parameters for SdkLinksCreate.
+type SdkLinksCreateParamsXSdk string
 
 // SdkLinksClaimJSONBody defines parameters for SdkLinksClaim.
 type SdkLinksClaimJSONBody struct {
@@ -22722,6 +22956,9 @@ type SdkPollFlowPreviewJSONRequestBody = SdkPollFlowPreviewBody
 
 // SdkIdentifyPersonJSONRequestBody defines body for SdkIdentifyPerson for application/json ContentType.
 type SdkIdentifyPersonJSONRequestBody = SdkIdentifyBodyJsonEncoding
+
+// SdkLinksCreateJSONRequestBody defines body for SdkLinksCreate for application/json ContentType.
+type SdkLinksCreateJSONRequestBody = SdkCreateLinkInput
 
 // SdkLinksClaimJSONRequestBody defines body for SdkLinksClaim for application/json ContentType.
 type SdkLinksClaimJSONRequestBody SdkLinksClaimJSONBody
@@ -29496,6 +29733,11 @@ type ClientInterface interface {
 	SdkIdentifyPersonWithBody(ctx context.Context, params *SdkIdentifyPersonParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	SdkIdentifyPerson(ctx context.Context, params *SdkIdentifyPersonParams, body SdkIdentifyPersonJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SdkLinksCreateWithBody request with any body
+	SdkLinksCreateWithBody(ctx context.Context, params *SdkLinksCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	SdkLinksCreate(ctx context.Context, params *SdkLinksCreateParams, body SdkLinksCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SdkLinksClaimWithBody request with any body
 	SdkLinksClaimWithBody(ctx context.Context, params *SdkLinksClaimParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -36808,6 +37050,30 @@ func (c *Client) SdkIdentifyPersonWithBody(ctx context.Context, params *SdkIdent
 
 func (c *Client) SdkIdentifyPerson(ctx context.Context, params *SdkIdentifyPersonParams, body SdkIdentifyPersonJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSdkIdentifyPersonRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SdkLinksCreateWithBody(ctx context.Context, params *SdkLinksCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSdkLinksCreateRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SdkLinksCreate(ctx context.Context, params *SdkLinksCreateParams, body SdkLinksCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSdkLinksCreateRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -45003,6 +45269,22 @@ func NewAttributionLinksListRequest(server string, projectId string, params *Att
 		if params.Limit != nil {
 
 			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.IsCreatedInApp != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "isCreatedInApp", runtime.ParamLocationQuery, *params.IsCreatedInApp); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
@@ -63082,6 +63364,261 @@ func NewSdkIdentifyPersonRequestWithBody(server string, params *SdkIdentifyPerso
 	return req, nil
 }
 
+// NewSdkLinksCreateRequest calls the generic SdkLinksCreate builder with application/json body
+func NewSdkLinksCreateRequest(server string, params *SdkLinksCreateParams, body SdkLinksCreateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSdkLinksCreateRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewSdkLinksCreateRequestWithBody generates requests for SdkLinksCreate with any type of body
+func NewSdkLinksCreateRequestWithBody(server string, params *SdkLinksCreateParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/sdk/links")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithLocation("simple", false, "x-distinct-id", runtime.ParamLocationHeader, params.XDistinctId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-distinct-id", headerParam0)
+
+		if params.XDistinctIdEncoding != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithLocation("simple", false, "x-distinct-id-encoding", runtime.ParamLocationHeader, *params.XDistinctIdEncoding)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-distinct-id-encoding", headerParam1)
+		}
+
+		if params.XIdentityToken != nil {
+			var headerParam2 string
+
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
+		}
+
+		var headerParam3 string
+
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
+
+		if params.XClientLocale != nil {
+			var headerParam5 string
+
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-client-locale", headerParam5)
+		}
+
+		if params.XClientVersion != nil {
+			var headerParam6 string
+
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-client-version", headerParam6)
+		}
+
+		var headerParam7 string
+
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
+
+		if params.XNonce != nil {
+			var headerParam9 string
+
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-nonce", headerParam9)
+		}
+
+		var headerParam10 string
+
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
+
+		if params.XPlatformBrand != nil {
+			var headerParam12 string
+
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-brand", headerParam12)
+		}
+
+		if params.XPlatformDevice != nil {
+			var headerParam13 string
+
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-device", headerParam13)
+		}
+
+		var headerParam14 string
+
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform-flavor", headerParam14)
+
+		if params.XPlatformFlavorVersion != nil {
+			var headerParam15 string
+
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-flavor-version", headerParam15)
+		}
+
+		if params.XPlatformVersion != nil {
+			var headerParam16 string
+
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-version", headerParam16)
+		}
+
+		if params.XPreferredLocales != nil {
+			var headerParam17 string
+
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-preferred-locales", headerParam17)
+		}
+
+		var headerParam18 string
+
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
+
+		if params.XStorefront != nil {
+			var headerParam20 string
+
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-storefront", headerParam20)
+		}
+
+	}
+
+	return req, nil
+}
+
 // NewSdkLinksClaimRequest calls the generic SdkLinksClaim builder with application/json body
 func NewSdkLinksClaimRequest(server string, params *SdkLinksClaimParams, body SdkLinksClaimJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -67925,6 +68462,11 @@ type ClientWithResponsesInterface interface {
 	SdkIdentifyPersonWithBodyWithResponse(ctx context.Context, params *SdkIdentifyPersonParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkIdentifyPersonResponse, error)
 
 	SdkIdentifyPersonWithResponse(ctx context.Context, params *SdkIdentifyPersonParams, body SdkIdentifyPersonJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkIdentifyPersonResponse, error)
+
+	// SdkLinksCreateWithBodyWithResponse request with any body
+	SdkLinksCreateWithBodyWithResponse(ctx context.Context, params *SdkLinksCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkLinksCreateResponse, error)
+
+	SdkLinksCreateWithResponse(ctx context.Context, params *SdkLinksCreateParams, body SdkLinksCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkLinksCreateResponse, error)
 
 	// SdkLinksClaimWithBodyWithResponse request with any body
 	SdkLinksClaimWithBodyWithResponse(ctx context.Context, params *SdkLinksClaimParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkLinksClaimResponse, error)
@@ -80561,6 +81103,41 @@ func (r SdkIdentifyPersonResponse) StatusCode() int {
 	return 0
 }
 
+type SdkLinksCreateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *SdkCreatedLink
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
+		union json.RawMessage
+	}
+	JSON422 *struct {
+		union json.RawMessage
+	}
+	JSON429 *ApiSdkRateLimitedErrorJsonEncoding
+	JSON500 *struct {
+		union json.RawMessage
+	}
+}
+
+// Status returns HTTPResponse.Status
+func (r SdkLinksCreateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SdkLinksCreateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type SdkLinksClaimResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -86277,6 +86854,23 @@ func (c *ClientWithResponses) SdkIdentifyPersonWithResponse(ctx context.Context,
 		return nil, err
 	}
 	return ParseSdkIdentifyPersonResponse(rsp)
+}
+
+// SdkLinksCreateWithBodyWithResponse request with arbitrary body returning *SdkLinksCreateResponse
+func (c *ClientWithResponses) SdkLinksCreateWithBodyWithResponse(ctx context.Context, params *SdkLinksCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkLinksCreateResponse, error) {
+	rsp, err := c.SdkLinksCreateWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSdkLinksCreateResponse(rsp)
+}
+
+func (c *ClientWithResponses) SdkLinksCreateWithResponse(ctx context.Context, params *SdkLinksCreateParams, body SdkLinksCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkLinksCreateResponse, error) {
+	rsp, err := c.SdkLinksCreate(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSdkLinksCreateResponse(rsp)
 }
 
 // SdkLinksClaimWithBodyWithResponse request with arbitrary body returning *SdkLinksClaimResponse
@@ -115065,6 +115659,75 @@ func ParseSdkIdentifyPersonResponse(rsp *http.Response) (*SdkIdentifyPersonRespo
 			return nil, err
 		}
 		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ApiSdkRateLimitedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSdkLinksCreateResponse parses an HTTP response from a SdkLinksCreateWithResponse call
+func ParseSdkLinksCreateResponse(rsp *http.Response) (*SdkLinksCreateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SdkLinksCreateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SdkCreatedLink
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest ApiSdkRateLimitedErrorJsonEncoding

@@ -55,6 +55,11 @@ export const VOIDHASH_ERROR_CODES = [
   "FAILED_TO_FLUSH_ANALYTICS",
   "FAILED_TO_GET_ATTRIBUTION",
   "FAILED_TO_HANDLE_DEEP_LINK",
+  /**
+   * There is no link. `error.reason` says why when there is something to do about it:
+   * `offline`, `rateLimited`, `noDestination` or `archived`.
+   */
+  "FAILED_TO_CREATE_LINK",
   "FAILED_TO_GET_TRACKING_AUTHORIZATION_STATUS",
   "FAILED_TO_REQUEST_TRACKING_AUTHORIZATION",
   "TRACKING_USAGE_DESCRIPTION_MISSING",
@@ -94,7 +99,7 @@ export const VOIDHASH_ERROR_CODES = [
 export type VoidhashErrorCode = (typeof VOIDHASH_ERROR_CODES)[number];
 
 /**
- * Why a purchase failed, when the store said:
+ * Why a call failed. Why a purchase did, when the store said:
  *
  * - `paymentDeclined`: Google Play only. The payment method was declined,
  *   such as for insufficient funds; StoreKit reports no declined payment.
@@ -102,12 +107,28 @@ export type VoidhashErrorCode = (typeof VOIDHASH_ERROR_CODES)[number];
  *   free trial it already used on Google Play, or a promotional or win-back
  *   offer the App Store refuses it. Nothing was bought; the products reload
  *   without it, and buying again charges the regular price.
+ *
+ * Why `createLink()` made no link:
+ *
+ * - `offline`: Voidhash could not be reached. Try again when the device is
+ *   back online.
+ * - `rateLimited`: too many new links at once. Try again later.
+ * - `noDestination`: the app has no store connected and no web address for
+ *   links created in the app, so the link would lead nowhere.
+ * - `archived`: your team archived the link this person has for the same
+ *   content.
  */
-export type VoidhashErrorReason = "paymentDeclined" | "ineligibleForOffer";
+export type VoidhashErrorReason =
+  | "paymentDeclined"
+  | "ineligibleForOffer"
+  | "offline"
+  | "rateLimited"
+  | "noDestination"
+  | "archived";
 
 export class VoidhashError extends Error {
   readonly code: VoidhashErrorCode;
-  /** Why it failed, when the store said; see {@link VoidhashErrorReason}. */
+  /** Why it failed, when that is known; see {@link VoidhashErrorReason}. */
   readonly reason?: VoidhashErrorReason;
 
   constructor(

@@ -32,6 +32,8 @@ namespace margelo::nitro::voidhash { struct NativeClientConfiguration; }
 namespace margelo::nitro::voidhash { enum class NativeClientEventType; }
 // Forward declaration of `NativeClientEvent` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeClientEvent; }
+// Forward declaration of `NativeCreateLinkOptions` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeCreateLinkOptions; }
 // Forward declaration of `NativeDeepLinkCampaign` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeDeepLinkCampaign; }
 // Forward declaration of `NativeDeepLink` to properly resolve imports.
@@ -72,6 +74,10 @@ namespace margelo::nitro::voidhash { struct NativeInAppMessageResult; }
 namespace margelo::nitro::voidhash { enum class NativeInAppMessageStatus; }
 // Forward declaration of `NativeInstallAttribution` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeInstallAttribution; }
+// Forward declaration of `NativeLinkPreview` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeLinkPreview; }
+// Forward declaration of `NativeLink` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeLink; }
 // Forward declaration of `NativeOfferKind` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeOfferKind; }
 // Forward declaration of `NativeOfferSelection` to properly resolve imports.
@@ -152,6 +158,7 @@ namespace margelo::nitro::voidhash { enum class NativeWriteStatus; }
 #include "NativeClientConfiguration.hpp"
 #include "NativeClientEvent.hpp"
 #include "NativeClientEventType.hpp"
+#include "NativeCreateLinkOptions.hpp"
 #include "NativeDeepLink.hpp"
 #include "NativeDeepLinkCampaign.hpp"
 #include "NativeDiagnostic.hpp"
@@ -172,6 +179,8 @@ namespace margelo::nitro::voidhash { enum class NativeWriteStatus; }
 #include "NativeInAppMessageResult.hpp"
 #include "NativeInAppMessageStatus.hpp"
 #include "NativeInstallAttribution.hpp"
+#include "NativeLink.hpp"
+#include "NativeLinkPreview.hpp"
 #include "NativeOffer.hpp"
 #include "NativeOfferKind.hpp"
 #include "NativeOfferSelection.hpp"

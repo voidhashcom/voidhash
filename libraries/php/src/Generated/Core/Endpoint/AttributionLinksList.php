@@ -6,11 +6,12 @@ class AttributionLinksList extends \Voidhash\Generated\Core\Runtime\Client\BaseE
 {
     protected $projectId;
     /**
-     * Lists all links including archived links, newest first. Needs project:ads:read.
+     * Lists your team's links, or the ones created in the app, newest first and including archived links. Needs project:ads:read.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param array{
      *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
      *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
+     *    "isCreatedInApp"?: string, //True for the links created in the app, false for your team's own. Defaults to false.
      * } $queryParameters
      */
     public function __construct(string $projectId, array $queryParameters = [])
@@ -38,11 +39,12 @@ class AttributionLinksList extends \Voidhash\Generated\Core\Runtime\Client\BaseE
     protected function getQueryOptionsResolver(): \Symfony\Component\OptionsResolver\OptionsResolver
     {
         $optionsResolver = parent::getQueryOptionsResolver();
-        $optionsResolver->setDefined(['cursor', 'limit']);
+        $optionsResolver->setDefined(['cursor', 'limit', 'isCreatedInApp']);
         $optionsResolver->setRequired([]);
         $optionsResolver->setDefaults([]);
         $optionsResolver->addAllowedTypes('cursor', ['string']);
         $optionsResolver->addAllowedTypes('limit', ['int']);
+        $optionsResolver->addAllowedTypes('isCreatedInApp', ['string']);
         return $optionsResolver;
     }
     /**

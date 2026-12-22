@@ -8,6 +8,7 @@
  */
 import type {
   EvaluateFeatureFlagsBody,
+  SdkCreateLinkInput,
   SdkIdentifyBody,
   SdkSyncPersonAttributesBody,
 } from "@voidhash/generated-clients";
@@ -126,6 +127,11 @@ const decodeFeatureFlags = (value: unknown) =>
     ? Option.all(value.flags.map(decodeFlag))
     : Option.none();
 
+const decodeCreatedLink = (value: unknown) =>
+  isJsonObject(value) && P.isString(value.id) && P.isString(value.url)
+    ? Option.some({ id: value.id, url: value.url })
+    : Option.none();
+
 export const makeApiClient = Effect.fnUntraced(function* makeApiClient() {
   const config = yield* SdkConfiguration;
   const consent = yield* AnalyticsConsentState;
@@ -191,6 +197,18 @@ export const makeApiClient = Effect.fnUntraced(function* makeApiClient() {
     });
 
   const sdk = {
+    createLink: (request: {
+      readonly headers: WebSdkHeaders;
+      readonly payload: SdkCreateLinkInput;
+    }) =>
+      send({
+        body: Option.some(request.payload),
+        headers: request.headers,
+        method: "POST",
+        operation: "links.create",
+        path: "/api/v1/sdk/links/",
+        decode: decodeCreatedLink,
+      }),
     evaluateFeatureFlags: (request: {
       readonly headers: WebSdkHeaders;
       readonly payload: EvaluateFeatureFlagsBody;

@@ -41,4 +41,26 @@ export class VoidhashDestroyedError extends VoidhashError {
   }
 }
 
+/**
+ * Why `createLink()` made no link:
+ *
+ * - `noDestination`: the app has no store connected and no web address for links created in the
+ *   app, so the link would lead nowhere.
+ * - `archived`: your team archived the link this person has for the same content.
+ * - `rateLimited`: too many new links at once. Try again later.
+ * - `offline`: Voidhash could not be reached. Try again when the browser is back online.
+ */
+export type VoidhashLinkErrorReason = "noDestination" | "archived" | "rateLimited" | "offline";
+
+/** `createLink()` made no link. Without a `reason`, Voidhash could not answer; try again later. */
+export class VoidhashLinkError extends VoidhashError {
+  // oxlint-disable-next-line effect/prefer-option-over-null -- the public API takes and returns plain values, so callers do not need Effect.
+  readonly reason: VoidhashLinkErrorReason | undefined;
+
+  constructor(message: string, options?: { cause?: unknown; reason?: VoidhashLinkErrorReason }) {
+    super(message, options);
+    this.reason = options?.reason;
+  }
+}
+
 export class VoidhashFeatureFlagsError extends VoidhashError {}

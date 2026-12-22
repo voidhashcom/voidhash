@@ -56,6 +56,12 @@ class AttributionSettingsNormalizer implements DenormalizerInterface, Normalizer
             }
             $object->setAndroidCertFingerprints($values);
         }
+        if (\array_key_exists('appLinkWebUrl', $data) && $data['appLinkWebUrl'] !== null) {
+            $object->setAppLinkWebUrl($data['appLinkWebUrl']);
+        }
+        elseif (\array_key_exists('appLinkWebUrl', $data) && $data['appLinkWebUrl'] === null) {
+            $object->setAppLinkWebUrl(null);
+        }
         if (\array_key_exists('projectId', $data)) {
             $object->setProjectId($data['projectId']);
         }
@@ -88,6 +94,7 @@ class AttributionSettingsNormalizer implements DenormalizerInterface, Normalizer
             $values[] = $value;
         }
         $dataArray['androidCertFingerprints'] = $values;
+        $dataArray['appLinkWebUrl'] = $data->getAppLinkWebUrl();
         $dataArray['projectId'] = $data->getProjectId();
         $values_1 = [];
         foreach ($data->getDisabledSources() as $value_1) {

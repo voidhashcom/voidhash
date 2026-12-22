@@ -491,6 +491,16 @@ namespace margelo::nitro::voidhash {
     return std::move(__result.value());
   }
 
+  Promise<::NitroVoidhash::NativeLink> HybridVoidhashNativeClientSpecSwift::createLink(const ::NitroVoidhash::NativeCreateLinkOptions& options) {
+    auto __result = withCxxResult<Promise<::NitroVoidhash::NativeLink>>([&](void* __outResult) {
+      return _swiftPart.createLink(options, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   Promise<::NitroVoidhash::NativeTrackingAuthorizationStatus> HybridVoidhashNativeClientSpecSwift::getTrackingAuthorizationStatus() {
     auto __result = withCxxResult<Promise<::NitroVoidhash::NativeTrackingAuthorizationStatus>>([&](void* __outResult) {
       return _swiftPart.getTrackingAuthorizationStatus(__outResult);
@@ -757,6 +767,7 @@ namespace margelo::nitro::voidhash {
       clazz.registerHybridMethod("removeMeasurementListener", &HybridVoidhashNativeClientSpecSwift::removeMeasurementListener);
       clazz.registerHybridMethod("claimInitialURL", &HybridVoidhashNativeClientSpecSwift::claimInitialURL);
       clazz.registerHybridMethod("handleDeepLink", &HybridVoidhashNativeClientSpecSwift::handleDeepLink);
+      clazz.registerHybridMethod("createLink", &HybridVoidhashNativeClientSpecSwift::createLink);
       clazz.registerHybridMethod("getTrackingAuthorizationStatus", &HybridVoidhashNativeClientSpecSwift::getTrackingAuthorizationStatus);
       clazz.registerHybridMethod("requestTrackingAuthorization", &HybridVoidhashNativeClientSpecSwift::requestTrackingAuthorization);
       clazz.registerHybridMethod("setAdPersonalization", &HybridVoidhashNativeClientSpecSwift::setAdPersonalization);

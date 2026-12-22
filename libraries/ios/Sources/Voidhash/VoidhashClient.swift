@@ -7667,6 +7667,52 @@ extension VoidhashClient {
         return await handleDeepLink(url)
     }
 
+    /// Makes a short link the current person can share.
+    ///
+    /// It opens your app at `path` with `data`, and for someone without the app the right store,
+    /// after which their first launch gets both through ``deepLinks()``. Asking again for the same
+    /// content returns the same link, also after the person signs in, so call it whenever they tap
+    /// share.
+    ///
+    /// - Parameters:
+    ///   - path: The path to open in your app, beginning with a single slash, without a query or
+    ///     fragment.
+    ///   - data: Values your app gets back with the path, up to 32 and 8 KB in all. Anyone with
+    ///     the link can read them.
+    ///   - campaign: A name for this kind of sharing, such as `recipe_share`, by which reports
+    ///     group installs.
+    ///   - channel: Where the person shares it, such as `messages`.
+    ///   - preview: The card messengers show; without it they show the page the link leads to.
+    /// - Throws: ``VoidhashLinkError`` with the reason there is no link, such as
+    ///   ``VoidhashLinkError/Reason/offline``: creating a link needs the network. A disabled
+    ///   client throws `CONFIGURATION_MISSING`.
+    public func createLink(
+        path: String, data: [String: String] = [:], campaign: String? = nil,
+        channel: String? = nil, preview: LinkPreview? = nil
+    ) async throws -> VoidhashLink {
+        guard options.enabled, !isShutDown else { throw VoidhashClient.inactiveClient }
+        guard await loadIdentity() else { throw VoidhashClient.identityUnavailable }
+        let headers = headerFactory.build(distinctId: await identityStore.getDistinctId())
+        let body = linkRequest(
+            path: path, data: data, campaign: campaign, channel: channel, preview: preview)
+        do {
+            // Its own circuit: a limit on new links must not hold up anything else.
+            return try await guarded(
+                "links.create",
+                breakerHost: "links:" + VoidhashClient.host(of: options.baseUrl)
+            ) { [apiClient] in
+                let answer = try await apiClient.createLink(headers: headers, body: body)
+                do {
+                    return try JSONDecoder().decode(VoidhashLink.self, from: answer)
+                } catch {
+                    throw VoidhashApiError.invalidResponse("Missing link", statusCode: 200)
+                }
+            }
+        } catch let error as VoidhashApiError {
+            throw VoidhashLinkError(error)
+        }
+    }
+
     /// Current ATT decision. Reading it never prompts.
     public nonisolated var trackingAuthorizationStatus: TrackingAuthorizationStatus { .current }
 

@@ -23,9 +23,17 @@ var linkKind = cli.ItemKind[api.AttributionLink]{
 	Names: func(l api.AttributionLink) []string { return []string{l.Name} },
 }
 
-func listLinks(ctx context.Context, app *cli.App, project string) (cli.List[api.AttributionLink], error) {
+// listLinks reads the team's links, or the ones people created in the app.
+func listLinks(ctx context.Context, app *cli.App, project string, createdInApp bool) (cli.List[api.AttributionLink], error) {
+	query := api.AttributionLinksListParams{}
+	if createdInApp {
+		filter := api.AttributionLinksListParamsIsCreatedInApp(strconv.FormatBool(createdInApp))
+		query.IsCreatedInApp = &filter
+	}
 	return cli.ListAll[api.AttributionLink](ctx, app, func(c *api.Client, page cli.Page) (*http.Response, error) {
-		return c.AttributionLinksList(ctx, project, &api.AttributionLinksListParams{Cursor: page.Cursor, Limit: page.Limit})
+		query.Cursor = page.Cursor
+		query.Limit = page.Limit
+		return c.AttributionLinksList(ctx, project, &query)
 	})
 }
 
@@ -33,7 +41,7 @@ func linkID(ctx context.Context, app *cli.App, project, text string) (string, er
 	if strings.HasPrefix(text, "alink_") {
 		return text, nil
 	}
-	links, err := listLinks(ctx, app, project)
+	links, err := listLinks(ctx, app, project, false)
 	if err != nil {
 		return "", err
 	}
@@ -50,7 +58,12 @@ func linkState(l api.AttributionLink) string {
 
 func newLink(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{Use: "link", Short: "Manage short links to your app and its store listings."}
-	list := &cobra.Command{Use: "list", Short: "List active and archived attribution links."}
+	list := &cobra.Command{
+		Use: "list", Short: "List active and archived attribution links.",
+		Long:    "List your team's active and archived attribution links, or with --created-in-app the ones people created in your app with createLink().",
+		Example: "voidhash ads link list --created-in-app",
+	}
+	createdInApp := list.Flags().Bool("created-in-app", false, "Only links people created in your app")
 	project := cli.AddProjectFlag(list)
 	output := cli.AddOutputFlags(list)
 	list.RunE = func(cmd *cobra.Command, _ []string) error {
@@ -63,7 +76,7 @@ func newLink(app *cli.App) *cobra.Command {
 		if err != nil {
 			return err
 		}
-		links, err := listLinks(ctx, app, target.Project.Id)
+		links, err := listLinks(ctx, app, target.Project.Id, *createdInApp)
 		if err != nil {
 			return err
 		}
@@ -74,11 +87,24 @@ func newLink(app *cli.App) *cobra.Command {
 			app.PrintIDs(links)
 			return nil
 		}
+		if *createdInApp {
+			cli.PrintTable(app, []cli.Column[api.AttributionLink]{
+				{Header: "PATH", Cell: func(l api.AttributionLink) string { return orDash(l.DeepLinkPath) }},
+				{Header: "URL", Cell: func(l api.AttributionLink) string { return l.Url }},
+				{Header: "PERSON", Cell: func(l api.AttributionLink) string { return orDash(l.CreatedByPersonId) }},
+				{Header: "STATUS", Cell: linkState},
+				{Header: "CLICKS", Cell: func(l api.AttributionLink) string { return strconv.Itoa(l.ClickCount) }},
+				{Header: "INSTALLS", Cell: func(l api.AttributionLink) string { return strconv.Itoa(l.InstallCount) }},
+				{Header: "ID", Cell: func(l api.AttributionLink) string { return l.Id }},
+			}, links.Items, "Nobody has created a link in your app.")
+			return nil
+		}
 		cli.PrintTable(app, []cli.Column[api.AttributionLink]{
 			{Header: "NAME", Cell: func(l api.AttributionLink) string { return l.Name }},
 			{Header: "URL", Cell: func(l api.AttributionLink) string { return l.Url }},
 			{Header: "STATUS", Cell: linkState},
 			{Header: "CLICKS", Cell: func(l api.AttributionLink) string { return strconv.Itoa(l.ClickCount) }},
+			{Header: "INSTALLS", Cell: func(l api.AttributionLink) string { return strconv.Itoa(l.InstallCount) }},
 			{Header: "ID", Cell: func(l api.AttributionLink) string { return l.Id }},
 		}, links.Items, "No attribution links. Create one with 'voidhash ads link create'.")
 		return nil
@@ -142,6 +168,9 @@ func linkCommand(app *cli.App, verb string) *cobra.Command {
 		}
 		f.StringArray("campaign", nil, "Campaign key=value, repeat for each or pass an empty value to clear")
 		f.StringArray("data", nil, "Public app data key=value, repeat for each or pass an empty value to clear")
+		f.String("preview-title", "", "Title messengers show for the link (empty to clear the preview)")
+		f.String("preview-description", "", "Description under the preview title")
+		f.String("preview-image", "", "Address of the preview image")
 	}
 	project := cli.AddProjectFlag(cmd)
 	output := cli.AddOutputFlags(cmd)
@@ -184,6 +213,18 @@ func linkCommand(app *cli.App, verb string) *cobra.Command {
 					m[k] = v
 				}
 				body[key] = m
+			}
+			// The API replaces the preview as a whole, so a title goes with every change to it.
+			title, _ := f.GetString("preview-title")
+			description, _ := f.GetString("preview-description")
+			image, _ := f.GetString("preview-image")
+			switch {
+			case title != "":
+				body["preview"] = reports.Body{"title": title}.Text("description", description).Text("imageUrl", image)
+			case description != "" || image != "":
+				return cli.Usagef("--preview-description and --preview-image need --preview-title. They replace the whole preview.")
+			case f.Changed("preview-title"):
+				body["preview"] = nil
 			}
 		}
 		if verb == "create" {
@@ -243,10 +284,15 @@ func linkCommand(app *cli.App, verb string) *cobra.Command {
 		l := link.Value
 		campaign, _ := json.Marshal(l.Campaign)
 		data, _ := json.Marshal(l.Data)
+		preview := "-"
+		// The API sends null for a link without one, which leaves the title empty.
+		if l.Preview.Title != "" {
+			preview = l.Preview.Title
+		}
 		return app.PrintItem(mode, link, cli.FormatFields([]cli.Field{
-			{Label: "Name", Value: l.Name}, {Label: "ID", Value: l.Id}, {Label: "URL", Value: l.Url}, {Label: "State", Value: linkState(l)}, {Label: "Clicks", Value: strconv.Itoa(l.ClickCount)},
+			{Label: "Name", Value: l.Name}, {Label: "ID", Value: l.Id}, {Label: "URL", Value: l.Url}, {Label: "State", Value: linkState(l)}, {Label: "Clicks", Value: strconv.Itoa(l.ClickCount)}, {Label: "Installs", Value: strconv.Itoa(l.InstallCount)},
 			{Label: "Path", Value: orDash(l.DeepLinkPath)}, {Label: "iOS", Value: orDash(l.IosFallbackUrl)}, {Label: "Android", Value: orDash(l.AndroidFallbackUrl)}, {Label: "Web", Value: orDash(l.WebFallbackUrl)},
-			{Label: "Campaign", Value: string(campaign)}, {Label: "App data", Value: string(data)},
+			{Label: "Campaign", Value: string(campaign)}, {Label: "App data", Value: string(data)}, {Label: "Preview", Value: preview}, {Label: "Created by", Value: orDash(l.CreatedByPersonId)},
 		}))
 	}
 	return cmd

@@ -268,13 +268,15 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\AdConversionEventsItem::class => \Voidhash\Generated\Core\Normalizer\AdConversionEventsItemNormalizer::class,
         
-        \Voidhash\Generated\Core\Model\ApiSdkValidationErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkValidationErrorJsonEncodingNormalizer::class,
-        
-        \Voidhash\Generated\Core\Model\ApiSdkIdentityTokenRequiredErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkIdentityTokenRequiredErrorJsonEncodingNormalizer::class,
-        
         \Voidhash\Generated\Core\Model\ApiAuthServiceErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiAuthServiceErrorJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\ApiSdkServiceErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkServiceErrorJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ApiSdkRateLimitedErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkRateLimitedErrorJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ApiSdkLinkDestinationMissingErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkLinkDestinationMissingErrorJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ApiSdkLinkArchivedErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkLinkArchivedErrorJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\ApiSdkIdentityTokenInvalidErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkIdentityTokenInvalidErrorJsonEncodingNormalizer::class,
         
@@ -282,7 +284,15 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\ApiAuthenticationErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiAuthenticationErrorJsonEncodingNormalizer::class,
         
-        \Voidhash\Generated\Core\Model\ApiSdkRateLimitedErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkRateLimitedErrorJsonEncodingNormalizer::class,
+        \Voidhash\Generated\Core\Model\ApiSdkIdentityTokenRequiredErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkIdentityTokenRequiredErrorJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ApiSdkValidationErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkValidationErrorJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkCreatedLink::class => \Voidhash\Generated\Core\Normalizer\SdkCreatedLinkNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkCreateLinkInput::class => \Voidhash\Generated\Core\Normalizer\SdkCreateLinkInputNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AttributionLinkPreview::class => \Voidhash\Generated\Core\Normalizer\AttributionLinkPreviewNormalizer::class,
         
         \Voidhash\Generated\Core\Model\SdkLinkResult::class => \Voidhash\Generated\Core\Normalizer\SdkLinkResultNormalizer::class,
         
@@ -1951,14 +1961,19 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\CreateAdCampaignBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\AdConversionDestination::class => false,
             \Voidhash\Generated\Core\Model\AdConversionEventsItem::class => false,
-            \Voidhash\Generated\Core\Model\ApiSdkValidationErrorJsonEncoding::class => false,
-            \Voidhash\Generated\Core\Model\ApiSdkIdentityTokenRequiredErrorJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ApiAuthServiceErrorJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ApiSdkServiceErrorJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ApiSdkRateLimitedErrorJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ApiSdkLinkDestinationMissingErrorJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ApiSdkLinkArchivedErrorJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ApiSdkIdentityTokenInvalidErrorJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ApiNotAuthenticatedErrorJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ApiAuthenticationErrorJsonEncoding::class => false,
-            \Voidhash\Generated\Core\Model\ApiSdkRateLimitedErrorJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ApiSdkIdentityTokenRequiredErrorJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ApiSdkValidationErrorJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SdkCreatedLink::class => false,
+            \Voidhash\Generated\Core\Model\SdkCreateLinkInput::class => false,
+            \Voidhash\Generated\Core\Model\AttributionLinkPreview::class => false,
             \Voidhash\Generated\Core\Model\SdkLinkResult::class => false,
             \Voidhash\Generated\Core\Model\SdkLinkResultLink::class => false,
             \Voidhash\Generated\Core\Model\AttributionLinkQrCode::class => false,

@@ -65,6 +65,7 @@ import type {
   PushProvider,
   ConversionValue,
 } from "../entities/measurement";
+import type { CreateLinkOptions, VoidhashLink } from "../entities/links";
 import { decodePerson, type Person } from "../entities/person";
 import type { Product } from "../entities/product";
 import type { TransactionUpdate } from "../entities/transaction";
@@ -176,6 +177,8 @@ interface FailureCodes {
   readonly fallback: VoidhashErrorCode;
   /** Codes the facade method reports today besides `fallback`. */
   readonly passThrough?: ReadonlyArray<VoidhashErrorCode>;
+  /** The native codes `fallback` explains with an `error.reason`, and the reason each is. */
+  readonly reasons?: Readonly<Record<string, VoidhashErrorReason>>;
   /**
    * Whether a client that is not started is reported as
    * `VOIDHASH_CLIENT_NOT_INITIALIZED`, as every facade method but `init()`
@@ -202,7 +205,10 @@ export const toVoidhashError = (error: unknown, codes: FailureCodes): VoidhashEr
   const passing = Arr.findFirst(codes.passThrough ?? [], (known) => known === code);
   return Option.match(passing, {
     onNone: () =>
-      new VoidhashError(codes.fallback, `${codes.fallback}: ${native.message}`, { cause: error }),
+      new VoidhashError(codes.fallback, `${codes.fallback}: ${native.message}`, {
+        cause: error,
+        reason: Option.getOrUndefined(R.get(codes.reasons ?? {}, code)),
+      }),
     onSome: (known) => new VoidhashError(known, native.message, { cause: error }),
   });
 };
@@ -229,6 +235,16 @@ const FAILURES = {
   presentPreview: {
     fallback: "FLOW_PRESENTATION_FAILED",
     passThrough: ["FLOW_DISABLED", "FLOW_RENDERER_MISSING", "FLOW_UNAVAILABLE"],
+  },
+  createLink: {
+    fallback: "FAILED_TO_CREATE_LINK",
+    passThrough: ["INVALID_ARGUMENT"],
+    reasons: {
+      LINK_ARCHIVED: "archived",
+      LINK_NO_DESTINATION: "noDestination",
+      LINK_OFFLINE: "offline",
+      LINK_RATE_LIMITED: "rateLimited",
+    },
   },
   dismissFlow: { fallback: "FLOW_PRESENTATION_FAILED" },
   updateFlowInput: { fallback: "FLOW_PRESENTATION_FAILED" },
@@ -1193,6 +1209,8 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
       call({ fallback: "FAILED_TO_HANDLE_DEEP_LINK" }, async () =>
         toDeepLink(await native.handleDeepLink(url)),
       ),
+    createLink: (link: CreateLinkOptions): Promise<Result<VoidhashLink, VoidhashError>> =>
+      call(FAILURES.createLink, () => native.createLink({ ...link, data: { ...link.data } })),
     getTrackingAuthorizationStatus: () =>
       call({ fallback: "FAILED_TO_GET_TRACKING_AUTHORIZATION_STATUS" }, () =>
         native.getTrackingAuthorizationStatus(),

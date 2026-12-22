@@ -106,6 +106,7 @@ namespace margelo::nitro::voidhash {
     void removeMeasurementListener(double subscriptionId);
     bool claimInitialURL();
     Promise<::NitroVoidhash::NativeDeepLink> handleDeepLink(const swift::String& url);
+    Promise<::NitroVoidhash::NativeLink> createLink(const ::NitroVoidhash::NativeCreateLinkOptions& options);
     Promise<::NitroVoidhash::NativeTrackingAuthorizationStatus> getTrackingAuthorizationStatus();
     Promise<::NitroVoidhash::NativeTrackingAuthorizationStatus> requestTrackingAuthorization();
     Promise<void> setAdPersonalization(bool granted);

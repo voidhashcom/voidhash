@@ -55,6 +55,10 @@ namespace margelo::nitro::voidhash { enum class NativeAdAttributionConsent; }
 namespace margelo::nitro::voidhash { struct NativeInstallAttribution; }
 // Forward declaration of `NativeDeepLink` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeDeepLink; }
+// Forward declaration of `NativeLink` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeLink; }
+// Forward declaration of `NativeCreateLinkOptions` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeCreateLinkOptions; }
 // Forward declaration of `NativeTrackingAuthorizationStatus` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeTrackingAuthorizationStatus; }
 // Forward declaration of `NativeAdRevenue` to properly resolve imports.
@@ -89,6 +93,8 @@ namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 #include "NativeAdAttributionConsent.hpp"
 #include "NativeInstallAttribution.hpp"
 #include "NativeDeepLink.hpp"
+#include "NativeLink.hpp"
+#include "NativeCreateLinkOptions.hpp"
 #include "NativeTrackingAuthorizationStatus.hpp"
 #include "NativeAdRevenue.hpp"
 #include "NativeFlowPresentation.hpp"
@@ -173,6 +179,7 @@ namespace margelo::nitro::voidhash {
       virtual void removeMeasurementListener(double subscriptionId) = 0;
       virtual bool claimInitialURL() = 0;
       virtual std::shared_ptr<Promise<NativeDeepLink>> handleDeepLink(const std::string& url) = 0;
+      virtual std::shared_ptr<Promise<NativeLink>> createLink(const NativeCreateLinkOptions& options) = 0;
       virtual std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>> getTrackingAuthorizationStatus() = 0;
       virtual std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>> requestTrackingAuthorization() = 0;
       virtual std::shared_ptr<Promise<void>> setAdPersonalization(bool granted) = 0;

@@ -230,6 +230,10 @@ abstract class HybridVoidhashNativeClientSpec: HybridObject() {
 
   @DoNotStrip
   @Keep
+  abstract fun createLink(options: NativeCreateLinkOptions): Promise<NativeLink>
+
+  @DoNotStrip
+  @Keep
   abstract fun getTrackingAuthorizationStatus(): Promise<NativeTrackingAuthorizationStatus>
 
   @DoNotStrip

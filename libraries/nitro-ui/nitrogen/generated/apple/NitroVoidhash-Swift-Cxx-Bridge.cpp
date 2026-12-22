@@ -53,6 +53,7 @@
 #include <NitroVoidhash/private/Record_swift__String_swift__String-Swift.hpp>
 #include <NitroVoidhash/private/NativeDeepLinkCampaign-Swift.hpp>
 #include <NitroVoidhash/private/NativeDeepLink-Swift.hpp>
+#include <NitroVoidhash/private/NativeLink-Swift.hpp>
 #include <NitroVoidhash/private/NativeTrackingAuthorizationStatus-Swift.hpp>
 #include <NitroModules/Callback.hpp>
 #include <NitroModules/SwiftResult.hpp>
@@ -375,6 +376,24 @@ namespace margelo::nitro::voidhash::swift_bridge {
 
   void listen_Promise___NitroVoidhash__NativeDeepLink(const Promise___NitroVoidhash__NativeDeepLink& promise, std::function<void(const void* NON_NULL)> listener) {
     promise.addOnResolvedListener([listener = std::move(listener)](const ::NitroVoidhash::NativeDeepLink& value) {
+      NitroModules::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
+    });
+  }
+
+  Promise___NitroVoidhash__NativeLink create_Promise___NitroVoidhash__NativeLink() { return Promise___NitroVoidhash__NativeLink::pending(); }
+
+  void reject_Promise___NitroVoidhash__NativeLink(const Promise___NitroVoidhash__NativeLink& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise___NitroVoidhash__NativeLink(const Promise___NitroVoidhash__NativeLink& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise___NitroVoidhash__NativeLink(const Promise___NitroVoidhash__NativeLink& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModules::copySwiftValue<::NitroVoidhash::NativeLink>(value));
+  }
+
+  void listen_Promise___NitroVoidhash__NativeLink(const Promise___NitroVoidhash__NativeLink& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const ::NitroVoidhash::NativeLink& value) {
       NitroModules::withSwiftValue(value, [&](const void* pointer) {
         listener(pointer);
       });

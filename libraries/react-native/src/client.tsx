@@ -40,6 +40,7 @@ import type {
   ConversionValue,
   TrackingAuthorizationStatus,
 } from "./core/entities/measurement";
+import type { CreateLinkOptions, VoidhashLink } from "./core/entities/links";
 import type { VoidhashHost } from "./client-host";
 import type {
   IdentityTokenCallbacks,
@@ -1954,6 +1955,26 @@ export class VoidhashClient {
     const started = this.started();
     if (started.isErr()) return Result.err(started.error);
     return started.value.handleDeepLink(url);
+  }
+
+  /**
+   * Makes a short link the current person can share. It opens your app at `path` with `data`, and
+   * for someone without the app the right store, after which their first launch gets both through
+   * `onDeepLink()`. Asking again for the same content returns the same link, also after the person
+   * signs in, so call it whenever they tap share. It needs the network: offline the error is
+   * `FAILED_TO_CREATE_LINK` with the reason `offline`.
+   */
+  async createLink(options: CreateLinkOptions): Promise<Result<VoidhashLink, VoidhashError>> {
+    if (!this.setup.enabled)
+      return Result.err(
+        new VoidhashError(
+          "FAILED_TO_CREATE_LINK",
+          "FAILED_TO_CREATE_LINK: the client was created with `enabled: false`",
+        ),
+      );
+    const started = this.started();
+    if (started.isErr()) return Result.err(started.error);
+    return started.value.createLink(options);
   }
 
   /** Read the ATT decision without prompting. Android returns not_applicable. */

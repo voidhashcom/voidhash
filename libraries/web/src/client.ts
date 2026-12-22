@@ -8,6 +8,7 @@ import * as Result from "effect/Result";
 import * as Str from "effect/String";
 
 import {
+  VoidhashConfigurationError,
   VoidhashConsentError,
   VoidhashDestroyedError,
   VoidhashError,
@@ -17,6 +18,7 @@ import {
 import {
   applyTcf,
   boundedFlushEffect,
+  createLinkEffect,
   createSdkRuntime,
   flushAnalyticsEffect,
   getFeatureFlagsEffect,
@@ -102,10 +104,12 @@ import type {
   FeatureFlagValue,
   VoidhashClientOptions,
   VoidhashConsent,
+  VoidhashCreateLinkOptions,
   VoidhashEventMap,
   VoidhashEventName,
   VoidhashGroup,
   VoidhashGroupProperties,
+  VoidhashLink,
   VoidhashPerson,
   VoidhashPersonAttributes,
   VoidhashTrackOptions,
@@ -848,6 +852,25 @@ export class VoidhashWebClient {
         "FAILED_TO_SET_PERSON_ATTRIBUTES_SYNC",
       ),
     );
+  }
+
+  /**
+   * Makes a short link the current person can share. It opens your app at `path` with `data`, and
+   * for someone without the app the right store, after which their first launch gets both. Asking
+   * again for the same content returns the same link, also after the person signs in, so call it
+   * whenever they tap share.
+   *
+   * Needs the network. Rejects with a {@link VoidhashLinkError}, whose `reason` says what to do,
+   * and with a {@link VoidhashInvalidArgumentError} for content a link cannot carry.
+   */
+  createLink(options: VoidhashCreateLinkOptions): Promise<VoidhashLink> {
+    if (this.#isInert) {
+      return Promise.reject(
+        new VoidhashConfigurationError("createLink() needs a publishable key."),
+      );
+    }
+    // Not wrapped in an error code, so the app gets the error it can act on.
+    return this.#whenReady(() => this.#runtime.runPromise(createLinkEffect(options)));
   }
 
   /**

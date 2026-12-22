@@ -63,6 +63,7 @@ namespace margelo::nitro::voidhash {
       prototype.registerHybridMethod("removeMeasurementListener", &HybridVoidhashNativeClientSpec::removeMeasurementListener);
       prototype.registerHybridMethod("claimInitialURL", &HybridVoidhashNativeClientSpec::claimInitialURL);
       prototype.registerHybridMethod("handleDeepLink", &HybridVoidhashNativeClientSpec::handleDeepLink);
+      prototype.registerHybridMethod("createLink", &HybridVoidhashNativeClientSpec::createLink);
       prototype.registerHybridMethod("getTrackingAuthorizationStatus", &HybridVoidhashNativeClientSpec::getTrackingAuthorizationStatus);
       prototype.registerHybridMethod("requestTrackingAuthorization", &HybridVoidhashNativeClientSpec::requestTrackingAuthorization);
       prototype.registerHybridMethod("setAdPersonalization", &HybridVoidhashNativeClientSpec::setAdPersonalization);

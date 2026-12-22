@@ -7647,11 +7647,12 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AttributionGetInstallDebug($projectId, $appInstallId), $fetch);
     }
     /**
-     * Lists all links including archived links, newest first. Needs project:ads:read.
+     * Lists your team's links, or the ones created in the app, newest first and including archived links. Needs project:ads:read.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param array{
      *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
      *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
+     *    "isCreatedInApp"?: string, //True for the links created in the app, false for your team's own. Defaults to false.
      * } $queryParameters
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
      * @throws \Voidhash\Generated\Core\Exception\AttributionLinksListBadRequestException
@@ -7705,7 +7706,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AttributionLinksGet($projectId, $attributionLinkId), $fetch);
     }
     /**
-     * Changes the supplied fields, replacing maps as a whole. Needs project:ads:manage. Invalid fields fail with invalid_attribution_link.
+     * Changes the supplied fields, replacing maps and the preview as a whole. Needs project:ads:manage. A link created in the app can't be changed. Invalid fields fail with invalid_attribution_link.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $attributionLinkId The link's id, beginning with alink_.
      * @param \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAttributionLinksAttributionLinkIdPatchBody $requestBody
@@ -7873,6 +7874,45 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
     public function sdkLinksClaim(\Voidhash\Generated\Core\Model\ApiV1SdkLinksClaimPostBody $requestBody, array $headerParameters = [], string $fetch = self::FETCH_OBJECT)
     {
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SdkLinksClaim($requestBody, $headerParameters), $fetch);
+    }
+    /**
+     * Creates a short link for the person using the app. The same person asking for the same link gets the one they have. Fields beyond these, such as an ad network or a destination, are refused.
+     * @param \Voidhash\Generated\Core\Model\SdkCreateLinkInput $requestBody
+     * @param array{
+     *    "x-distinct-id": string, //The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+     *    "x-distinct-id-encoding"?: string, //`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+     *    "x-identity-token"?: string, //The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+     *    "x-publishable-key": string, //The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+     *    "x-client-bundle-id": string, //The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+     *    "x-client-locale"?: string, //The end user's most preferred locale, such as `en-US`.
+     *    "x-client-version"?: string, //The app's version, such as `2.4.1`.
+     *    "x-is-backgrounded": string, //`true` when the app sent the request from the background, otherwise `false`.
+     *    "x-is-debug-build": string, //`true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+     *    "x-nonce"?: string, //A random id, new for every request, such as a lowercase UUID.
+     *    "x-observer-mode": string, //`true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+     *    "x-platform": string, //The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+     *    "x-platform-brand"?: string, //The device's manufacturer, such as `Apple` or `Google`.
+     *    "x-platform-device"?: string, //The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+     *    "x-platform-flavor": string, //`native` in an app, `browser` in a web page.
+     *    "x-platform-flavor-version"?: string, //The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+     *    "x-platform-version"?: string, //The operating system's version, such as `17.4`; in a browser, its user agent.
+     *    "x-preferred-locales"?: string, //The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+     *    "x-sdk": string, //The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+     *    "x-sdk-version": string, //The version of the SDK making the request, such as `1.4.0`.
+     *    "x-storefront"?: string, //The app store storefront (country) the end user buys from, when the SDK knows it.
+     * } $headerParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\SdkLinksCreateBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\SdkLinksCreateUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\SdkLinksCreateUnprocessableEntityException
+     * @throws \Voidhash\Generated\Core\Exception\SdkLinksCreateTooManyRequestsException
+     * @throws \Voidhash\Generated\Core\Exception\SdkLinksCreateInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\SdkCreatedLink : \Psr\Http\Message\ResponseInterface)
+     */
+    public function sdkLinksCreate(\Voidhash\Generated\Core\Model\SdkCreateLinkInput $requestBody, array $headerParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SdkLinksCreate($requestBody, $headerParameters), $fetch);
     }
     /**
      * Lists this project's destinations by id with seven days of delivery counts. Requires project:ads:read.

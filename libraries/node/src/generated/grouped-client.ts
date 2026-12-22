@@ -957,11 +957,18 @@ export const groupCoreClient = <ProjectIdError>(
       Effect.flatMap(projectId, (resolvedProjectId) =>
         client.attributionLinksGetQrCode(resolvedProjectId, request.params["attributionLinkId"]),
       ),
-    list: (request?: { params?: { readonly cursor?: string; readonly limit?: number } }) =>
+    list: (request?: {
+      params?: {
+        readonly cursor?: string;
+        readonly limit?: number;
+        readonly isCreatedInApp?: "true" | "false";
+      };
+    }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
         client.attributionLinksList(resolvedProjectId, {
           cursor: request?.params?.["cursor"],
           limit: request?.params?.["limit"],
+          isCreatedInApp: request?.params?.["isCreatedInApp"],
         }),
       ),
     unarchive: (request: {
@@ -3437,6 +3444,58 @@ export const groupCoreClient = <ProjectIdError>(
           "x-sdk-version": request.params["x-sdk-version"],
           "x-storefront": request.params["x-storefront"],
           "x-ad-attribution-consent": request.params["x-ad-attribution-consent"],
+        },
+        payload: request.payload,
+      }),
+    create: (request: {
+      params: {
+        readonly "x-distinct-id": string;
+        readonly "x-distinct-id-encoding"?: "percent";
+        readonly "x-identity-token"?: string;
+        readonly "x-publishable-key": string;
+        readonly "x-client-bundle-id": string;
+        readonly "x-client-locale"?: string;
+        readonly "x-client-version"?: string;
+        readonly "x-is-backgrounded": "true" | "false";
+        readonly "x-is-debug-build": "true" | "false";
+        readonly "x-nonce"?: string;
+        readonly "x-observer-mode": "true" | "false";
+        readonly "x-platform": string;
+        readonly "x-platform-brand"?: string;
+        readonly "x-platform-device"?: string;
+        readonly "x-platform-flavor": "native" | "browser";
+        readonly "x-platform-flavor-version"?: string;
+        readonly "x-platform-version"?: string;
+        readonly "x-preferred-locales"?: string;
+        readonly "x-sdk": "react-native" | "nitro-ui" | "web" | "ios" | "android";
+        readonly "x-sdk-version": string;
+        readonly "x-storefront"?: string;
+      };
+      payload: Parameters<VoidhashCoreClient["sdkLinksCreate"]>[0]["payload"];
+    }) =>
+      client.sdkLinksCreate({
+        params: {
+          "x-distinct-id": request.params["x-distinct-id"],
+          "x-distinct-id-encoding": request.params["x-distinct-id-encoding"],
+          "x-identity-token": request.params["x-identity-token"],
+          "x-publishable-key": request.params["x-publishable-key"],
+          "x-client-bundle-id": request.params["x-client-bundle-id"],
+          "x-client-locale": request.params["x-client-locale"],
+          "x-client-version": request.params["x-client-version"],
+          "x-is-backgrounded": request.params["x-is-backgrounded"],
+          "x-is-debug-build": request.params["x-is-debug-build"],
+          "x-nonce": request.params["x-nonce"],
+          "x-observer-mode": request.params["x-observer-mode"],
+          "x-platform": request.params["x-platform"],
+          "x-platform-brand": request.params["x-platform-brand"],
+          "x-platform-device": request.params["x-platform-device"],
+          "x-platform-flavor": request.params["x-platform-flavor"],
+          "x-platform-flavor-version": request.params["x-platform-flavor-version"],
+          "x-platform-version": request.params["x-platform-version"],
+          "x-preferred-locales": request.params["x-preferred-locales"],
+          "x-sdk": request.params["x-sdk"],
+          "x-sdk-version": request.params["x-sdk-version"],
+          "x-storefront": request.params["x-storefront"],
         },
         payload: request.payload,
       }),

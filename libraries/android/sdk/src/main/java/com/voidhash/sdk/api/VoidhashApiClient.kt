@@ -2,6 +2,7 @@ package com.voidhash.sdk.api
 
 import com.voidhash.sdk.VoidhashApiException
 import com.voidhash.sdk.VoidhashException
+import com.voidhash.sdk.VoidhashLink
 import com.voidhash.sdk.VoidhashNetworkException
 import com.voidhash.sdk.diagnostics.DiagnosticEmitter
 import com.voidhash.sdk.diagnostics.VoidhashDiagnosticKind
@@ -19,6 +20,7 @@ import com.voidhash.sdk.network.classifyStatus
 import com.voidhash.sdk.network.parseApiErrorTag
 import com.voidhash.sdk.network.parseRetryAfterMs
 import com.voidhash.sdk.flows.FlowEngineCapabilities
+import com.voidhash.sdk.linkOf
 import com.voidhash.sdk.storage.sanitizeJsonObject
 import com.voidhash.sdk.transactions.AD_AGREEMENTS
 import kotlinx.coroutines.CoroutineDispatcher
@@ -124,6 +126,12 @@ class VoidhashApiClient(
             it.optJSONObject("link")
         }
     }
+
+    /** Its own circuit: a limit on new links must not hold up anything else. */
+    internal suspend fun createLink(id: String, payload: JSONObject): VoidhashLink =
+        requestJson("POST", "/api/v1/sdk/links/", id, payload, circuit = "links:$host") {
+            linkOf(it) ?: throw malformed(200, "Missing link")
+        }
 
     internal suspend fun registerPush(
         id: String, token: String, provider: String, previous: String?, installId: String? = null,

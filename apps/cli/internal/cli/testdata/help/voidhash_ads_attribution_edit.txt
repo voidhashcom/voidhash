@@ -9,6 +9,9 @@ Flags:
                                    SHA-256 signing certificate fingerprints for Android App Links
       --app <app>                  The app to act on: its id, slug, organization/slug or name
                                    (default: this directory's app, then your default app)
+      --app-link-web-url <app-link-web-url>
+                                   HTTPS page that links created in the app lead to without a store
+                                   (empty to clear)
       --conversion-values          Update Apple conversion values (--conversion-values=false to
                                    stop)
       --default-rules              Restore the default Apple conversion rules

@@ -30,6 +30,7 @@ import com.voidhash.sdk.FreshnessReason
 import com.voidhash.sdk.GooglePlayInAppMessageResult
 import com.voidhash.sdk.HostSettings
 import com.voidhash.sdk.IdentityTokenFailureReason
+import com.voidhash.sdk.LinkPreview
 import com.voidhash.sdk.PendingAnalytics
 import com.voidhash.sdk.PersonState
 import com.voidhash.sdk.PlatformServices
@@ -901,6 +902,12 @@ abstract class SdkBackedNativeClient internal constructor(
 
     override fun handleDeepLink(url: String): Promise<NativeDeepLink> =
         call { it.handleDeepLink(url).toNative() }
+
+    override fun createLink(options: NativeCreateLinkOptions): Promise<NativeLink> = call { client ->
+        val preview = options.preview?.let { LinkPreview(it.title, it.description, it.imageUrl) }
+        val link = client.createLink(options.path, options.data, options.campaign, options.channel, preview)
+        NativeLink(link.id, link.url)
+    }
 
     override fun onAttribution(subscriptionId: Double) = observe(subscriptionId) { running, send ->
         running.attributionUpdates.collect {

@@ -61,6 +61,12 @@ class ApiV1ProjectsProjectIdAttributionLinksPostBody
      */
     protected $data;
     /**
+     * The card messengers and social apps show for a link.
+     *
+     * @var object
+     */
+    protected $preview;
+    /**
      * A name for the link, up to 255 characters.
      *
      * @return string
@@ -234,6 +240,28 @@ class ApiV1ProjectsProjectIdAttributionLinksPostBody
     {
         $this->initialized['data'] = true;
         $this->data = $data;
+        return $this;
+    }
+    /**
+     * The card messengers and social apps show for a link.
+     *
+     * @return object
+     */
+    public function getPreview()
+    {
+        return $this->preview;
+    }
+    /**
+     * The card messengers and social apps show for a link.
+     *
+     * @param object $preview
+     *
+     * @return self
+     */
+    public function setPreview($preview): self
+    {
+        $this->initialized['preview'] = true;
+        $this->preview = $preview;
         return $this;
     }
 }

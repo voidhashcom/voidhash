@@ -11,6 +11,7 @@ export type * from "./core/entities/transaction";
 export type * from "./core/entities/app-store";
 export type * from "./core/entities/google-play";
 export type * from "./core/entities/person";
+export type * from "./core/entities/links";
 export type * from "./core/entities/measurement";
 export type {
   IdentityTokenFailure,

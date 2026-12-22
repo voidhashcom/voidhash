@@ -3923,6 +3923,204 @@ export type SdkLinksClaim401 =
 
 export type SdkLinksClaim500 = ApiSdkServiceErrorJsonEncoding | ApiAuthServiceErrorJsonEncoding;
 
+/**
+ * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+ */
+export type SdkLinksCreateParamsXDistinctIdEncoding = "percent";
+
+/**
+ * `true` when the app sent the request from the background, otherwise `false`.
+ */
+export type SdkLinksCreateParamsXIsBackgrounded = "true" | "false";
+
+/**
+ * `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+ */
+export type SdkLinksCreateParamsXIsDebugBuild = "true" | "false";
+
+/**
+ * `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+ */
+export type SdkLinksCreateParamsXObserverMode = "true" | "false";
+
+/**
+ * `native` in an app, `browser` in a web page.
+ */
+export type SdkLinksCreateParamsXPlatformFlavor = "native" | "browser";
+
+/**
+ * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+ */
+export type SdkLinksCreateParamsXSdk = "react-native" | "nitro-ui" | "web" | "ios" | "android";
+
+export interface SdkLinksCreateParams {
+  /**
+   * The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+   */
+  readonly "x-distinct-id": string;
+  /**
+   * `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+   */
+  readonly "x-distinct-id-encoding"?: SdkLinksCreateParamsXDistinctIdEncoding | undefined;
+  /**
+   * The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+   */
+  readonly "x-identity-token"?: string | undefined;
+  /**
+   * The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+   */
+  readonly "x-publishable-key": string;
+  /**
+   * The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+   */
+  readonly "x-client-bundle-id": string;
+  /**
+   * The end user's most preferred locale, such as `en-US`.
+   */
+  readonly "x-client-locale"?: string | undefined;
+  /**
+   * The app's version, such as `2.4.1`.
+   */
+  readonly "x-client-version"?: string | undefined;
+  /**
+   * `true` when the app sent the request from the background, otherwise `false`.
+   */
+  readonly "x-is-backgrounded": SdkLinksCreateParamsXIsBackgrounded;
+  /**
+   * `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+   */
+  readonly "x-is-debug-build": SdkLinksCreateParamsXIsDebugBuild;
+  /**
+   * A random id, new for every request, such as a lowercase UUID.
+   */
+  readonly "x-nonce"?: string | undefined;
+  /**
+   * `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+   */
+  readonly "x-observer-mode": SdkLinksCreateParamsXObserverMode;
+  /**
+   * The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+   */
+  readonly "x-platform": string;
+  /**
+   * The device's manufacturer, such as `Apple` or `Google`.
+   */
+  readonly "x-platform-brand"?: string | undefined;
+  /**
+   * The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+   */
+  readonly "x-platform-device"?: string | undefined;
+  /**
+   * `native` in an app, `browser` in a web page.
+   */
+  readonly "x-platform-flavor": SdkLinksCreateParamsXPlatformFlavor;
+  /**
+   * The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+   */
+  readonly "x-platform-flavor-version"?: string | undefined;
+  /**
+   * The operating system's version, such as `17.4`; in a browser, its user agent.
+   */
+  readonly "x-platform-version"?: string | undefined;
+  /**
+   * The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+   */
+  readonly "x-preferred-locales"?: string | undefined;
+  /**
+   * The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+   */
+  readonly "x-sdk": SdkLinksCreateParamsXSdk;
+  /**
+   * The version of the SDK making the request, such as `1.4.0`.
+   */
+  readonly "x-sdk-version": string;
+  /**
+   * The app store storefront (country) the end user buys from, when the SDK knows it.
+   */
+  readonly "x-storefront"?: string | undefined;
+}
+
+/**
+ * The card messengers and social apps show for a link.
+ */
+export interface AttributionLinkPreview {
+  /**
+   * The card's title, up to 255 characters.
+   */
+  readonly title: string;
+  readonly description?: string | null | undefined;
+  readonly imageUrl?: string | null | undefined;
+}
+
+export interface SdkCreateLinkInput {
+  /**
+   * The path to open in the app, beginning with a single slash, up to 1024 characters.
+   */
+  readonly path: string;
+  readonly data?: Record<string, unknown> | null | undefined;
+  readonly campaign?: string | null | undefined;
+  readonly channel?: string | null | undefined;
+  readonly preview?: AttributionLinkPreview | null | undefined;
+}
+
+export interface SdkCreatedLink {
+  /**
+   * The attribution link id.
+   */
+  readonly id: string;
+  /**
+   * The short link to share.
+   */
+  readonly url: string;
+}
+
+export type SdkLinksCreate400 =
+  | ApiSdkValidationErrorJsonEncoding
+  | ApiSdkIdentityTokenRequiredErrorJsonEncoding;
+
+export type SdkLinksCreate401 =
+  | ApiAuthenticationErrorJsonEncoding
+  | ApiNotAuthenticatedErrorJsonEncoding
+  | ApiSdkIdentityTokenInvalidErrorJsonEncoding;
+
+/**
+ * The error's machine-readable code. Branch on it, never on the message.
+ */
+export type ApiSdkLinkArchivedErrorJsonEncodingTag = "Api/SdkLinkArchivedError";
+
+export interface ApiSdkLinkArchivedErrorJsonEncoding {
+  /**
+   * The error's machine-readable code. Branch on it, never on the message.
+   */
+  readonly _tag: ApiSdkLinkArchivedErrorJsonEncodingTag;
+  /**
+   * What went wrong, written for a developer reading logs. It can change, so do not parse it.
+   */
+  readonly message: string;
+}
+
+/**
+ * The error's machine-readable code. Branch on it, never on the message.
+ */
+export type ApiSdkLinkDestinationMissingErrorJsonEncodingTag = "Api/SdkLinkDestinationMissingError";
+
+export interface ApiSdkLinkDestinationMissingErrorJsonEncoding {
+  /**
+   * The error's machine-readable code. Branch on it, never on the message.
+   */
+  readonly _tag: ApiSdkLinkDestinationMissingErrorJsonEncodingTag;
+  /**
+   * What went wrong, written for a developer reading logs. It can change, so do not parse it.
+   */
+  readonly message: string;
+}
+
+export type SdkLinksCreate422 =
+  | ApiSdkLinkArchivedErrorJsonEncoding
+  | ApiSdkLinkDestinationMissingErrorJsonEncoding;
+
+export type SdkLinksCreate500 = ApiSdkServiceErrorJsonEncoding | ApiAuthServiceErrorJsonEncoding;
+
 export const make = (
   httpClient: HttpClient.HttpClient,
   options: {
@@ -4597,6 +4795,40 @@ export const make = (
           "500": "SdkLinksClaim500",
         }),
       ),
+    sdkLinksCreate: (options) =>
+      HttpClientRequest.post(`/api/v1/sdk/links`).pipe(
+        HttpClientRequest.setHeaders({
+          "x-distinct-id": options.params?.["x-distinct-id"] ?? undefined,
+          "x-distinct-id-encoding": options.params?.["x-distinct-id-encoding"] ?? undefined,
+          "x-identity-token": options.params?.["x-identity-token"] ?? undefined,
+          "x-publishable-key": options.params?.["x-publishable-key"] ?? undefined,
+          "x-client-bundle-id": options.params?.["x-client-bundle-id"] ?? undefined,
+          "x-client-locale": options.params?.["x-client-locale"] ?? undefined,
+          "x-client-version": options.params?.["x-client-version"] ?? undefined,
+          "x-is-backgrounded": options.params?.["x-is-backgrounded"] ?? undefined,
+          "x-is-debug-build": options.params?.["x-is-debug-build"] ?? undefined,
+          "x-nonce": options.params?.["x-nonce"] ?? undefined,
+          "x-observer-mode": options.params?.["x-observer-mode"] ?? undefined,
+          "x-platform": options.params?.["x-platform"] ?? undefined,
+          "x-platform-brand": options.params?.["x-platform-brand"] ?? undefined,
+          "x-platform-device": options.params?.["x-platform-device"] ?? undefined,
+          "x-platform-flavor": options.params?.["x-platform-flavor"] ?? undefined,
+          "x-platform-flavor-version": options.params?.["x-platform-flavor-version"] ?? undefined,
+          "x-platform-version": options.params?.["x-platform-version"] ?? undefined,
+          "x-preferred-locales": options.params?.["x-preferred-locales"] ?? undefined,
+          "x-sdk": options.params?.["x-sdk"] ?? undefined,
+          "x-sdk-version": options.params?.["x-sdk-version"] ?? undefined,
+          "x-storefront": options.params?.["x-storefront"] ?? undefined,
+        }),
+        HttpClientRequest.bodyJsonUnsafe(options.payload),
+        onRequest(["2xx"], {
+          "400": "SdkLinksCreate400",
+          "401": "SdkLinksCreate401",
+          "422": "SdkLinksCreate422",
+          "429": "ApiSdkRateLimitedErrorJsonEncoding",
+          "500": "SdkLinksCreate500",
+        }),
+      ),
   };
 };
 
@@ -4959,6 +5191,24 @@ export interface VoidhashSdkClient {
         ApiSdkRateLimitedErrorJsonEncoding
       >
     | VoidhashSdkClientError<"SdkLinksClaim500", SdkLinksClaim500>
+  >;
+  /**
+   * Creates a short link for the person using the app. The same person asking for the same link gets the one they have. Fields beyond these, such as an ad network or a destination, are refused.
+   */
+  readonly sdkLinksCreate: (options: {
+    readonly params: SdkLinksCreateParams;
+    readonly payload: SdkCreateLinkInput;
+  }) => Effect.Effect<
+    SdkCreatedLink,
+    | HttpClientError.HttpClientError
+    | VoidhashSdkClientError<"SdkLinksCreate400", SdkLinksCreate400>
+    | VoidhashSdkClientError<"SdkLinksCreate401", SdkLinksCreate401>
+    | VoidhashSdkClientError<"SdkLinksCreate422", SdkLinksCreate422>
+    | VoidhashSdkClientError<
+        "ApiSdkRateLimitedErrorJsonEncoding",
+        ApiSdkRateLimitedErrorJsonEncoding
+      >
+    | VoidhashSdkClientError<"SdkLinksCreate500", SdkLinksCreate500>
   >;
 }
 

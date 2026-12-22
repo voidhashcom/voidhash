@@ -3948,6 +3948,43 @@ class VoidhashClient internal constructor(
         if (enabled && !closed.get()) scope.launch { handleDeepLink(url) }
     }
 
+    /**
+     * Makes a short link the current person can share. It opens your app at [path] with [data],
+     * and for someone without the app the right store, after which their first launch gets both
+     * through [deepLinks]. Asking again for the same content returns the same link, also after the
+     * person signs in, so call it whenever they tap share.
+     *
+     * @param path the path to open in your app, beginning with a single slash, without a query or
+     *   fragment.
+     * @param data values your app gets back with the path, up to 32 and 8 KB in all. Anyone with
+     *   the link can read them.
+     * @param campaign a name for this kind of sharing, such as `recipe_share`, by which reports
+     *   group installs.
+     * @param channel where the person shares it, such as `messages`.
+     * @param preview the card messengers show; without it they show the page the link leads to.
+     * @throws VoidhashLinkException when there is no link, with the reason to act on, such as
+     *   [LinkFailureReason.OFFLINE]: creating a link needs the network.
+     * @throws VoidhashException with the code `INVALID_ARGUMENT` for content a link cannot carry,
+     *   and `CLIENT_DISABLED` when the SDK is disabled.
+     */
+    suspend fun createLink(
+        path: String,
+        data: Map<String, String> = emptyMap(),
+        campaign: String? = null,
+        channel: String? = null,
+        preview: LinkPreview? = null,
+    ): VoidhashLink {
+        takenOverBy?.let { return it.createLink(path, data, campaign, channel, preview) }
+        if (untilUnlock != null) throw deviceLocked("create a link")
+        if (!enabled) throw VoidhashException("CLIENT_DISABLED", "The SDK is disabled, so there is no one to make a link for")
+        awaitWarmWhileLive()
+        return try {
+            apiClient.createLink(identityStore.getDistinctId(), linkRequest(path, data, campaign, channel, preview))
+        } catch (error: VoidhashException) {
+            throw linkFailure(error)
+        }
+    }
+
     /** Queues the Android FCM or Expo token and keeps it registered for the current identity. */
     suspend fun registerPushToken(token: String, provider: String = "fcm") {
         takenOverBy?.let { return it.registerPushToken(token, provider) }

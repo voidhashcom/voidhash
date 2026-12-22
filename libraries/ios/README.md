@@ -1079,6 +1079,29 @@ claim a deferred destination. The SDK sends only the short link's canonical rout
 token. Analytics records the host and path without the query string, and includes campaign fields
 only with attribution consent.
 
+### Share content
+
+`createLink` makes a short link of the current person to a place in your app. It opens your app when
+installed. Anyone else goes to the store, and their first launch gets the same path and data through
+`deepLinks()`.
+
+```swift
+do {
+    let link = try await voidhash.createLink(
+        path: "/recipes/42",
+        data: ["recipeId": "42"],
+        campaign: "recipe_share",
+        preview: LinkPreview(
+            title: "Fluffy pancakes", imageUrl: "https://example.com/pancakes.jpg"))
+    share(link.url)
+} catch let error as VoidhashLinkError where error.reason == .offline {
+    showOfflineMessage()
+}
+```
+
+The same content always gives the same person the same link, also after they sign in. Creating a link
+needs the network. Everything in `data` can be read by whoever has the link.
+
 ### Ad revenue and event defaults
 
 ```swift

@@ -146,6 +146,31 @@ reloads. Resetting the client, signing a user out or withdrawing analytics conse
 
 See <https://voidhash.com/docs/sdks/web/page-views-and-attribution>.
 
+### Share content
+
+`createLink()` makes a short link of the current visitor to a place in your mobile app. It opens the
+app when installed. Anyone else goes to the store, and their first launch gets the same path and data.
+
+```ts
+import { VoidhashLinkError } from "@voidhash/web";
+
+try {
+  const link = await voidhash.createLink({
+    path: "/recipes/42",
+    data: { recipeId: "42" },
+    campaign: "recipe_share",
+    preview: { title: "Fluffy pancakes", imageUrl: "https://example.com/pancakes.jpg" },
+  });
+  await navigator.clipboard.writeText(link.url);
+} catch (error) {
+  if (error instanceof VoidhashLinkError && error.reason === "offline") showOfflineMessage();
+  else throw error;
+}
+```
+
+The same content always gives the same person the same link, also after they sign in. Creating a link
+needs the network but no analytics consent. Everything in `data` can be read by whoever has the link.
+
 ## Identity and sessions
 
 - `identify(userId, traits?)` switches to your user id at once and links the anonymous visitor in
@@ -314,9 +339,9 @@ server with an error that says it needs a browser.
 If Voidhash is unreachable, slow, or returning errors, your app keeps working. No SDK call throws
 or blocks startup because of the network, and every call your app waits for has a short bound.
 What an outage can cost is delayed analytics, flags answered from the cache or from their
-defaults, and, after an outage long enough to fill the queue, its oldest events. Only a call that
-writes to Voidhash directly and needs its answer rejects when it cannot be reached:
-`setPersonAttributesSync()`.
+defaults, and, after an outage long enough to fill the queue, its oldest events. Only calls that
+write to Voidhash directly and need its answer reject when it cannot be reached:
+`setPersonAttributesSync()` and `createLink()`.
 
 - `initialize()` resolves once local state is loaded. Refreshes happen in the background.
 - Reads are cache-first. `getFeatureFlags()` returns the cached value immediately when it is fresh,

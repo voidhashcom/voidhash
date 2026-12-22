@@ -207,6 +207,14 @@ namespace margelo::nitro::voidhash::bridge::swift {
     };
   }
   
+  // pragma MARK: std::function<void(const NativeLink& /* result */)>
+  Func_void_NativeLink create_Func_void_NativeLink(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = NitroVoidhash::Func_void_NativeLink::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const NativeLink& result) mutable -> void {
+      swiftClosure.call(result);
+    };
+  }
+  
   // pragma MARK: std::function<void(NativeTrackingAuthorizationStatus /* result */)>
   Func_void_NativeTrackingAuthorizationStatus create_Func_void_NativeTrackingAuthorizationStatus(void* NON_NULL swiftClosureWrapper) noexcept {
     auto swiftClosure = NitroVoidhash::Func_void_NativeTrackingAuthorizationStatus::fromUnsafe(swiftClosureWrapper);

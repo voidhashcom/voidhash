@@ -60,6 +60,10 @@ namespace margelo::nitro::voidhash { struct NativeInAppMessageResult; }
 namespace margelo::nitro::voidhash { enum class NativeInAppMessageStatus; }
 // Forward declaration of `NativeInstallAttribution` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeInstallAttribution; }
+// Forward declaration of `NativeLinkPreview` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeLinkPreview; }
+// Forward declaration of `NativeLink` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeLink; }
 // Forward declaration of `NativeOfferKind` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeOfferKind; }
 // Forward declaration of `NativeOffer` to properly resolve imports.
@@ -146,6 +150,8 @@ namespace NitroVoidhash { class HybridVoidhashNativeClientSpec_cxx; }
 #include "NativeInAppMessageResult.hpp"
 #include "NativeInAppMessageStatus.hpp"
 #include "NativeInstallAttribution.hpp"
+#include "NativeLink.hpp"
+#include "NativeLinkPreview.hpp"
 #include "NativeOffer.hpp"
 #include "NativeOfferKind.hpp"
 #include "NativePaymentMode.hpp"
@@ -1543,6 +1549,55 @@ namespace margelo::nitro::voidhash::bridge::swift {
     return Func_void_NativeDeepLink_Wrapper(std::move(value));
   }
   
+  // pragma MARK: std::shared_ptr<Promise<NativeLink>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<NativeLink>>`.
+   */
+  using std__shared_ptr_Promise_NativeLink__ = std::shared_ptr<Promise<NativeLink>>;
+  inline std::shared_ptr<Promise<NativeLink>> create_std__shared_ptr_Promise_NativeLink__() noexcept {
+    return Promise<NativeLink>::create();
+  }
+  inline PromiseHolder<NativeLink> wrap_std__shared_ptr_Promise_NativeLink__(std::shared_ptr<Promise<NativeLink>> promise) noexcept {
+    return PromiseHolder<NativeLink>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const NativeLink& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const NativeLink&)>`.
+   */
+  using Func_void_NativeLink = std::function<void(const NativeLink& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const NativeLink& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_NativeLink_Wrapper final {
+  public:
+    explicit Func_void_NativeLink_Wrapper(std::function<void(const NativeLink& /* result */)>&& func): _function(std::make_unique<std::function<void(const NativeLink& /* result */)>>(std::move(func))) {}
+    inline void call(NativeLink result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const NativeLink& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_NativeLink create_Func_void_NativeLink(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_NativeLink_Wrapper wrap_Func_void_NativeLink(Func_void_NativeLink value) noexcept {
+    return Func_void_NativeLink_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::optional<NativeLinkPreview>
+  /**
+   * Specialized version of `std::optional<NativeLinkPreview>`.
+   */
+  using std__optional_NativeLinkPreview_ = std::optional<NativeLinkPreview>;
+  inline std::optional<NativeLinkPreview> create_std__optional_NativeLinkPreview_(const NativeLinkPreview& value) noexcept {
+    return std::optional<NativeLinkPreview>(value);
+  }
+  inline bool has_value_std__optional_NativeLinkPreview_(const std::optional<NativeLinkPreview>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline NativeLinkPreview get_std__optional_NativeLinkPreview_(const std::optional<NativeLinkPreview>& optional) noexcept {
+    return optional.value();
+  }
+  
   // pragma MARK: std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>>
   /**
    * Specialized version of `std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>>`.
@@ -1835,6 +1890,15 @@ namespace margelo::nitro::voidhash::bridge::swift {
   }
   inline Result_std__shared_ptr_Promise_NativeDeepLink___ create_Result_std__shared_ptr_Promise_NativeDeepLink___(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<Promise<NativeDeepLink>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<NativeLink>>>
+  using Result_std__shared_ptr_Promise_NativeLink___ = Result<std::shared_ptr<Promise<NativeLink>>>;
+  inline Result_std__shared_ptr_Promise_NativeLink___ create_Result_std__shared_ptr_Promise_NativeLink___(const std::shared_ptr<Promise<NativeLink>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<NativeLink>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_NativeLink___ create_Result_std__shared_ptr_Promise_NativeLink___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<NativeLink>>>::withError(error);
   }
   
   // pragma MARK: Result<std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>>>

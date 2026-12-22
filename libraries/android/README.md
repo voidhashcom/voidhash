@@ -1303,6 +1303,29 @@ and deferred links from Google Play require attribution consent. The analytics e
 `$deep_link_opened` contains the host and path without the query or fragment.
 Treat incoming routes and parameters as untrusted input.
 
+### Share content
+
+`createLink` makes a short link of the current person to a place in your app. It opens your app when
+installed. Anyone else goes to the store, and their first launch gets the same path and data through
+`deepLinks`.
+
+```kotlin
+try {
+    val link = voidhash.createLink(
+        path = "/recipes/42",
+        data = mapOf("recipeId" to "42"),
+        campaign = "recipe_share",
+        preview = LinkPreview(title = "Fluffy pancakes", imageUrl = "https://example.com/pancakes.jpg"),
+    )
+    share(link.url)
+} catch (error: VoidhashLinkException) {
+    if (error.reason == LinkFailureReason.OFFLINE) showOfflineMessage()
+}
+```
+
+The same content always gives the same person the same link, also after they sign in. Creating a link
+needs the network. Everything in `data` can be read by whoever has the link.
+
 ### Push tokens and ad revenue
 
 Register an FCM or Expo token from a coroutine when it arrives or rotates. The SDK retries

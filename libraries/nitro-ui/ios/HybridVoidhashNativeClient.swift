@@ -147,6 +147,19 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
         })
     }
 
+    func createLink(options: NativeCreateLinkOptions) throws -> any Promise<NativeLink> {
+        let (path, data) = (options.path, options.data)
+        let (campaign, channel) = (options.campaign, options.channel)
+        let preview = options.preview.map {
+            LinkPreview(title: $0.title, description: $0.description, imageUrl: $0.imageUrl)
+        }
+        return .async(nil, Self.bridging { [core] in
+            let link = try await core.createLink(
+                path: path, data: data, campaign: campaign, channel: channel, preview: preview)
+            return NativeLink(id: link.id, url: link.url.absoluteString)
+        })
+    }
+
     func getTrackingAuthorizationStatus() throws -> any Promise<NativeTrackingAuthorizationStatus> {
         return .async(nil, Self.bridging { [core] in
             NativeTrackingAuthorizationStatus(fromString: try await core.getTrackingAuthorizationStatus().rawValue) ?? .notDetermined

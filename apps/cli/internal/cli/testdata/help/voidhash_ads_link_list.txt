@@ -1,17 +1,22 @@
-List active and archived attribution links.
+List your team's active and archived attribution links, or with --created-in-app the ones people
+created in your app with createLink().
 
 Usage:
   voidhash ads link list [flags]
 
 Flags:
-      --app <app>  The app to act on: its id, slug, organization/slug or name (default: this
-                   directory's app, then your default app)
-  -h, --help       Show help for this command
-      --json       Print the API objects as JSON, for scripts
-  -q, --quiet      Print only ids, one per line
+      --app <app>       The app to act on: its id, slug, organization/slug or name (default: this
+                        directory's app, then your default app)
+      --created-in-app  Only links people created in your app
+  -h, --help            Show help for this command
+      --json            Print the API objects as JSON, for scripts
+  -q, --quiet           Print only ids, one per line
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error
       --no-color           Print without colors (also when NO_COLOR is set)
       --profile <profile>  Use a named config profile: its settings override the base config
                            (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash ads link list --created-in-app

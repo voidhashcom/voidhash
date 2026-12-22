@@ -21,6 +21,12 @@ Flags:
       --ios-url <ios-url>          HTTPS fallback for iOS (empty to clear)
       --json                       Print the API objects as JSON, for scripts
       --path <path>                Path in the app beginning with / (empty to clear)
+      --preview-description <preview-description>
+                                   Description under the preview title
+      --preview-image <preview-image>
+                                   Address of the preview image
+      --preview-title <preview-title>
+                                   Title messengers show for the link (empty to clear the preview)
   -q, --quiet                      Print only ids, one per line
       --web-url <web-url>          HTTPS fallback for other platforms (empty to clear)
 

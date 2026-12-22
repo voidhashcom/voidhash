@@ -31,6 +31,12 @@ class ApiV1ProjectsProjectIdAttributionSettingsPatchBody
      */
     protected $androidCertFingerprints;
     /**
+     * HTTPS address that links created in the app open on devices without a connected store. Null uses a connected store's page.
+     *
+     * @var string|null
+     */
+    protected $appLinkWebUrl;
+    /**
      * Sources the SDK must skip, up to five. Empty by default.
      *
      * @var list<string>
@@ -106,6 +112,28 @@ class ApiV1ProjectsProjectIdAttributionSettingsPatchBody
     {
         $this->initialized['androidCertFingerprints'] = true;
         $this->androidCertFingerprints = $androidCertFingerprints;
+        return $this;
+    }
+    /**
+     * HTTPS address that links created in the app open on devices without a connected store. Null uses a connected store's page.
+     *
+     * @return string|null
+     */
+    public function getAppLinkWebUrl(): ?string
+    {
+        return $this->appLinkWebUrl;
+    }
+    /**
+     * HTTPS address that links created in the app open on devices without a connected store. Null uses a connected store's page.
+     *
+     * @param string|null $appLinkWebUrl
+     *
+     * @return self
+     */
+    public function setAppLinkWebUrl(?string $appLinkWebUrl): self
+    {
+        $this->initialized['appLinkWebUrl'] = true;
+        $this->appLinkWebUrl = $appLinkWebUrl;
         return $this;
     }
     /**

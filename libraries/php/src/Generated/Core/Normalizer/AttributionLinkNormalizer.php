@@ -37,6 +37,9 @@ class AttributionLinkNormalizer implements DenormalizerInterface, NormalizerInte
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
+        if (\array_key_exists('isCreatedInApp', $data) && \is_int($data['isCreatedInApp'])) {
+            $data['isCreatedInApp'] = (bool) $data['isCreatedInApp'];
+        }
         if (\array_key_exists('id', $data)) {
             $object->setId($data['id']);
         }
@@ -87,11 +90,26 @@ class AttributionLinkNormalizer implements DenormalizerInterface, NormalizerInte
             }
             $object->setData($values_1);
         }
+        if (\array_key_exists('preview', $data)) {
+            $object->setPreview($this->denormalizer->denormalize($data['preview'], \Voidhash\Generated\Core\Model\AttributionLinkPreview::class, 'json', $context));
+        }
         if (\array_key_exists('url', $data)) {
             $object->setUrl($data['url']);
         }
         if (\array_key_exists('clickCount', $data)) {
             $object->setClickCount($data['clickCount']);
+        }
+        if (\array_key_exists('installCount', $data)) {
+            $object->setInstallCount($data['installCount']);
+        }
+        if (\array_key_exists('isCreatedInApp', $data)) {
+            $object->setIsCreatedInApp($data['isCreatedInApp']);
+        }
+        if (\array_key_exists('createdByPersonId', $data) && $data['createdByPersonId'] !== null) {
+            $object->setCreatedByPersonId($data['createdByPersonId']);
+        }
+        elseif (\array_key_exists('createdByPersonId', $data) && $data['createdByPersonId'] === null) {
+            $object->setCreatedByPersonId(null);
         }
         if (\array_key_exists('archivedAt', $data) && $data['archivedAt'] !== null) {
             $object->setArchivedAt($data['archivedAt']);
@@ -125,8 +143,12 @@ class AttributionLinkNormalizer implements DenormalizerInterface, NormalizerInte
             $values_1[$key_1] = $value_1;
         }
         $dataArray['data'] = $values_1;
+        $dataArray['preview'] = $this->normalizer->normalize($data->getPreview(), 'json', $context);
         $dataArray['url'] = $data->getUrl();
         $dataArray['clickCount'] = $data->getClickCount();
+        $dataArray['installCount'] = $data->getInstallCount();
+        $dataArray['isCreatedInApp'] = $data->getIsCreatedInApp();
+        $dataArray['createdByPersonId'] = $data->getCreatedByPersonId();
         $dataArray['archivedAt'] = $data->getArchivedAt();
         $dataArray['createdAt'] = $data->getCreatedAt();
         return $dataArray;

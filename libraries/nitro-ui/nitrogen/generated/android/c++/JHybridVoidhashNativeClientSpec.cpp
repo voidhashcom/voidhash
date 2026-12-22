@@ -35,6 +35,7 @@
 #include <NitroVoidhash/private/JNativeAdAttributionConsent.hpp>
 #include <NitroVoidhash/private/JNativeInstallAttribution.hpp>
 #include <NitroVoidhash/private/JNativeDeepLink.hpp>
+#include <NitroVoidhash/private/JNativeLink.hpp>
 #include <NitroVoidhash/private/JNativeTrackingAuthorizationStatus.hpp>
 #include <NitroVoidhash/private/JNativeClientConfiguration.hpp>
 #include <NitroVoidhash/private/JCallback_Promise_std__string__std__string.hpp>
@@ -44,6 +45,7 @@
 #include <NitroVoidhash/private/JNativeClientEvent.hpp>
 #include <NitroVoidhash/private/JNativePurchaseOptions.hpp>
 #include <NitroVoidhash/private/JNativeReportedTransaction.hpp>
+#include <NitroVoidhash/private/JNativeCreateLinkOptions.hpp>
 #include <NitroVoidhash/private/JNativeAdRevenue.hpp>
 #include <NitroVoidhash/private/JNativeFlowPresentation.hpp>
 #include <NitroVoidhash/private/JCallback_Promise_std__string__std__string_std__string.hpp>
@@ -111,6 +113,7 @@ namespace margelo::nitro::voidhash {
       clazz.registerHybridMethod("removeMeasurementListener", &JHybridVoidhashNativeClientSpec::removeMeasurementListener);
       clazz.registerHybridMethod("claimInitialURL", &JHybridVoidhashNativeClientSpec::claimInitialURL);
       clazz.registerHybridMethod("handleDeepLink", &JHybridVoidhashNativeClientSpec::handleDeepLink);
+      clazz.registerHybridMethod("createLink", &JHybridVoidhashNativeClientSpec::createLink);
       clazz.registerHybridMethod("getTrackingAuthorizationStatus", &JHybridVoidhashNativeClientSpec::getTrackingAuthorizationStatus);
       clazz.registerHybridMethod("requestTrackingAuthorization", &JHybridVoidhashNativeClientSpec::requestTrackingAuthorization);
       clazz.registerHybridMethod("setAdPersonalization", &JHybridVoidhashNativeClientSpec::setAdPersonalization);
@@ -411,6 +414,11 @@ namespace margelo::nitro::voidhash {
   jni::local_ref<JTypedPromise<jni::local_ref<JNativeDeepLink>>> JHybridVoidhashNativeClientSpec::handleDeepLink(const jni::local_ref<jni::JString>& url) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<JNativeDeepLink>>>(jni::alias_ref<jni::JString> /* url */)>("handleDeepLink");
     auto __result = __method(_javaPart, CxxPart::getClass(), url);
+    return __result;
+  }
+  jni::local_ref<JTypedPromise<jni::local_ref<JNativeLink>>> JHybridVoidhashNativeClientSpec::createLink(const jni::local_ref<JNativeCreateLinkOptions>& options) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<JNativeLink>>>(jni::alias_ref<JNativeCreateLinkOptions> /* options */)>("createLink");
+    auto __result = __method(_javaPart, CxxPart::getClass(), options);
     return __result;
   }
   jni::local_ref<JTypedPromise<jni::local_ref<JNativeTrackingAuthorizationStatus>>> JHybridVoidhashNativeClientSpec::getTrackingAuthorizationStatus() {

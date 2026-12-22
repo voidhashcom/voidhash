@@ -59,6 +59,12 @@ class ApiV1ProjectsProjectIdAttributionSettingsPatchBodyNormalizer implements De
             }
             $object->setAndroidCertFingerprints($values);
         }
+        if (\array_key_exists('appLinkWebUrl', $data) && $data['appLinkWebUrl'] !== null) {
+            $object->setAppLinkWebUrl($data['appLinkWebUrl']);
+        }
+        elseif (\array_key_exists('appLinkWebUrl', $data) && $data['appLinkWebUrl'] === null) {
+            $object->setAppLinkWebUrl(null);
+        }
         if (\array_key_exists('disabledSources', $data)) {
             $values_1 = [];
             foreach ($data['disabledSources'] as $value_1) {
@@ -89,6 +95,9 @@ class ApiV1ProjectsProjectIdAttributionSettingsPatchBodyNormalizer implements De
                 $values[] = $value;
             }
             $dataArray['androidCertFingerprints'] = $values;
+        }
+        if ($data->isInitialized('appLinkWebUrl')) {
+            $dataArray['appLinkWebUrl'] = $data->getAppLinkWebUrl();
         }
         if ($data->isInitialized('disabledSources') && null !== $data->getDisabledSources()) {
             $values_1 = [];

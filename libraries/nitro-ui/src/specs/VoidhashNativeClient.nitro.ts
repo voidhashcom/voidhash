@@ -124,6 +124,25 @@ export interface NativeDeepLink {
   readonly campaign?: NativeDeepLinkCampaign;
 }
 
+export interface NativeLinkPreview {
+  readonly title: string;
+  readonly description?: string;
+  readonly imageUrl?: string;
+}
+
+export interface NativeCreateLinkOptions {
+  readonly path: string;
+  readonly data: Record<string, string>;
+  readonly campaign?: string;
+  readonly channel?: string;
+  readonly preview?: NativeLinkPreview;
+}
+
+export interface NativeLink {
+  readonly id: string;
+  readonly url: string;
+}
+
 export interface NativeAdRevenue {
   readonly adNetwork: string;
   readonly revenueMicros: number;
@@ -1200,6 +1219,13 @@ export declare class VoidhashNativeClient extends HybridObject {
   /** React Native can return the same launch URL again after a JavaScript reload. */
   claimInitialURL(): boolean;
   handleDeepLink(url: string): Promise<NativeDeepLink>;
+  /**
+   * Makes a short link of the current person, or answers the one they have for the same content.
+   * Rejects with `LINK_OFFLINE`, `LINK_RATE_LIMITED`, `LINK_NO_DESTINATION` or `LINK_ARCHIVED`
+   * where the app can act on it, `INVALID_ARGUMENT` for content a link cannot carry, and
+   * `LINK_FAILED` otherwise. A binary built before this member has none; only this call fails.
+   */
+  createLink(options: NativeCreateLinkOptions): Promise<NativeLink>;
   getTrackingAuthorizationStatus(): Promise<NativeTrackingAuthorizationStatus>;
   requestTrackingAuthorization(): Promise<NativeTrackingAuthorizationStatus>;
   setAdPersonalization(granted: boolean): Promise<void>;

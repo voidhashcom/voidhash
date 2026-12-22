@@ -202,6 +202,26 @@ before installation. Use a route your app recognizes. Opening a route needs no
 analytics consent. Recording the open requires analytics consent, and reading campaign
 values or claiming a deferred link requires attribution consent.
 
+### Share content
+
+`client.createLink()` makes a short link of the current person to a place in your app. It opens your
+app when installed. Anyone else goes to the store, and their first launch gets the same path and data
+through `onDeepLink()`.
+
+```ts
+const link = await client.createLink({
+  path: "/recipes/42",
+  data: { recipeId: "42" },
+  campaign: "recipe_share",
+  preview: { title: "Fluffy pancakes", imageUrl: "https://example.com/pancakes.jpg" },
+});
+if (link.isOk()) await share(link.value.url);
+else if (link.error.reason === "offline") showOfflineMessage();
+```
+
+The same content always gives the same person the same link, also after they sign in. Creating a link
+needs the network. Everything in `data` can be read by whoever has the link.
+
 ### Report ad earnings and set event properties
 
 With analytics consent, report each impression in millionths of the currency unit.

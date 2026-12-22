@@ -7,7 +7,7 @@ class AttributionLinksUpdate extends \Voidhash\Generated\Core\Runtime\Client\Bas
     protected $projectId;
     protected $attributionLinkId;
     /**
-     * Changes the supplied fields, replacing maps as a whole. Needs project:ads:manage. Invalid fields fail with invalid_attribution_link.
+     * Changes the supplied fields, replacing maps and the preview as a whole. Needs project:ads:manage. A link created in the app can't be changed. Invalid fields fail with invalid_attribution_link.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $attributionLinkId The link's id, beginning with alink_.
      * @param \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAttributionLinksAttributionLinkIdPatchBody $requestBody

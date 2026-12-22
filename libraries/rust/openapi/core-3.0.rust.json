@@ -86493,6 +86493,7 @@
                   "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
                   "iosTeamId": "AB12CD34EF",
                   "androidCertFingerprints": [],
+                  "appLinkWebUrl": "https://example.com/get-the-app",
                   "disabledSources": [],
                   "conversionValues": {
                     "isEnabled": true,
@@ -86651,6 +86652,7 @@
                   "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
                   "iosTeamId": "AB12CD34EF",
                   "androidCertFingerprints": [],
+                  "appLinkWebUrl": "https://example.com/get-the-app",
                   "disabledSources": [],
                   "conversionValues": {
                     "isEnabled": true,
@@ -86806,6 +86808,12 @@
                         "$ref": "#/components/schemas/AndroidCertFingerprints"
                       }
                     ]
+                  },
+                  "appLinkWebUrl": {
+                    "nullable": true,
+                    "description": "HTTPS address that links created in the app open on devices without a connected store. Null uses a connected store's page.",
+                    "type": "string",
+                    "maxLength": 2048
                   },
                   "disabledSources": {
                     "nullable": true,
@@ -87542,6 +87550,17 @@
             },
             "required": false,
             "description": "How many items to return, from 1 to 100. Defaults to 50."
+          },
+          {
+            "name": "isCreatedInApp",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"],
+              "description": "True for the links created in the app, false for your team's own. Defaults to false."
+            },
+            "required": false,
+            "description": "True for the links created in the app, false for your team's own. Defaults to false."
           }
         ],
         "security": [
@@ -87594,7 +87613,15 @@
                       "data": {
                         "offer": "spring"
                       },
+                      "preview": {
+                        "title": "20% off this spring",
+                        "description": "Try every workout for less until the end of March.",
+                        "imageUrl": "https://cdn.example.com/spring.jpg"
+                      },
+                      "isCreatedInApp": false,
+                      "createdByPersonId": null,
                       "clickCount": 0,
+                      "installCount": 0,
                       "createdAt": "2026-03-14T09:26:53.000Z",
                       "archivedAt": null
                     }
@@ -87719,7 +87746,7 @@
             }
           }
         },
-        "description": "Lists all links including archived links, newest first. Needs project:ads:read."
+        "description": "Lists your team's links, or the ones created in the app, newest first and including archived links. Needs project:ads:read."
       },
       "post": {
         "tags": ["attribution_links"],
@@ -87782,7 +87809,15 @@
                   "data": {
                     "offer": "spring"
                   },
+                  "preview": {
+                    "title": "20% off this spring",
+                    "description": "Try every workout for less until the end of March.",
+                    "imageUrl": "https://cdn.example.com/spring.jpg"
+                  },
+                  "isCreatedInApp": false,
+                  "createdByPersonId": null,
                   "clickCount": 0,
+                  "installCount": 0,
                   "createdAt": "2026-03-14T09:26:53.000Z",
                   "archivedAt": null
                 }
@@ -87964,6 +87999,9 @@
                         "$ref": "#/components/schemas/AttributionLinkData"
                       }
                     ]
+                  },
+                  "preview": {
+                    "$ref": "#/components/schemas/Union_"
                   }
                 },
                 "required": ["name"],
@@ -87980,6 +88018,11 @@
                 },
                 "data": {
                   "offer": "spring"
+                },
+                "preview": {
+                  "title": "20% off this spring",
+                  "description": "Try every workout for less until the end of March.",
+                  "imageUrl": "https://cdn.example.com/spring.jpg"
                 }
               }
             }
@@ -88050,7 +88093,15 @@
                   "data": {
                     "offer": "spring"
                   },
+                  "preview": {
+                    "title": "20% off this spring",
+                    "description": "Try every workout for less until the end of March.",
+                    "imageUrl": "https://cdn.example.com/spring.jpg"
+                  },
+                  "isCreatedInApp": false,
+                  "createdByPersonId": null,
                   "clickCount": 0,
+                  "installCount": 0,
                   "createdAt": "2026-03-14T09:26:53.000Z",
                   "archivedAt": null
                 }
@@ -88220,7 +88271,15 @@
                   "data": {
                     "offer": "spring"
                   },
+                  "preview": {
+                    "title": "20% off this spring",
+                    "description": "Try every workout for less until the end of March.",
+                    "imageUrl": "https://cdn.example.com/spring.jpg"
+                  },
+                  "isCreatedInApp": false,
+                  "createdByPersonId": null,
                   "clickCount": 0,
+                  "installCount": 0,
                   "createdAt": "2026-03-14T09:26:53.000Z",
                   "archivedAt": null
                 }
@@ -88339,7 +88398,7 @@
             }
           }
         },
-        "description": "Changes the supplied fields, replacing maps as a whole. Needs project:ads:manage. Invalid fields fail with invalid_attribution_link.",
+        "description": "Changes the supplied fields, replacing maps and the preview as a whole. Needs project:ads:manage. A link created in the app can't be changed. Invalid fields fail with invalid_attribution_link.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -88388,6 +88447,9 @@
                         "$ref": "#/components/schemas/AttributionLinkData"
                       }
                     ]
+                  },
+                  "preview": {
+                    "$ref": "#/components/schemas/Union_"
                   }
                 },
                 "additionalProperties": false
@@ -88475,7 +88537,15 @@
                   "data": {
                     "offer": "spring"
                   },
+                  "preview": {
+                    "title": "20% off this spring",
+                    "description": "Try every workout for less until the end of March.",
+                    "imageUrl": "https://cdn.example.com/spring.jpg"
+                  },
+                  "isCreatedInApp": false,
+                  "createdByPersonId": null,
                   "clickCount": 0,
+                  "installCount": 0,
                   "createdAt": "2026-03-14T09:26:53.000Z",
                   "archivedAt": "2026-04-14T09:26:53.000Z"
                 }
@@ -88659,7 +88729,15 @@
                   "data": {
                     "offer": "spring"
                   },
+                  "preview": {
+                    "title": "20% off this spring",
+                    "description": "Try every workout for less until the end of March.",
+                    "imageUrl": "https://cdn.example.com/spring.jpg"
+                  },
+                  "isCreatedInApp": false,
+                  "createdByPersonId": null,
                   "clickCount": 0,
+                  "installCount": 0,
                   "createdAt": "2026-03-14T09:26:53.000Z",
                   "archivedAt": null
                 }
@@ -89920,6 +89998,333 @@
               "example": {
                 "token": "example-claim-token-from-referrer",
                 "installId": "d539c8ad-ec07-4d8c-b1ae-86ef7d950c50"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/v1/sdk/links": {
+      "post": {
+        "tags": ["sdk_links"],
+        "operationId": "sdk_links.create",
+        "parameters": [
+          {
+            "name": "x-distinct-id",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.",
+              "example": "user_8231"
+            },
+            "required": true,
+            "description": "The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.",
+            "example": "user_8231"
+          },
+          {
+            "name": "x-distinct-id-encoding",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["percent"],
+              "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
+            },
+            "required": false,
+            "description": "`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is."
+          },
+          {
+            "name": "x-identity-token",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+            },
+            "required": false,
+            "description": "The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it."
+          },
+          {
+            "name": "x-publishable-key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.",
+              "example": "vh_pk_..."
+            },
+            "required": true,
+            "description": "The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases."
+          },
+          {
+            "name": "x-client-bundle-id",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.",
+              "example": "com.example.app"
+            },
+            "required": true,
+            "description": "The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers."
+          },
+          {
+            "name": "x-client-locale",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The end user's most preferred locale, such as `en-US`."
+            },
+            "required": false,
+            "description": "The end user's most preferred locale, such as `en-US`."
+          },
+          {
+            "name": "x-client-version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The app's version, such as `2.4.1`."
+            },
+            "required": false,
+            "description": "The app's version, such as `2.4.1`."
+          },
+          {
+            "name": "x-is-backgrounded",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"],
+              "description": "`true` when the app sent the request from the background, otherwise `false`."
+            },
+            "required": true,
+            "description": "`true` when the app sent the request from the background, otherwise `false`."
+          },
+          {
+            "name": "x-is-debug-build",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"],
+              "description": "`true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases."
+            },
+            "required": true,
+            "description": "`true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases."
+          },
+          {
+            "name": "x-nonce",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "A random id, new for every request, such as a lowercase UUID."
+            },
+            "required": false,
+            "description": "A random id, new for every request, such as a lowercase UUID."
+          },
+          {
+            "name": "x-observer-mode",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["true", "false"],
+              "description": "`true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`."
+            },
+            "required": true,
+            "description": "`true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`."
+          },
+          {
+            "name": "x-platform",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.",
+              "example": "ios"
+            },
+            "required": true,
+            "description": "The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up."
+          },
+          {
+            "name": "x-platform-brand",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The device's manufacturer, such as `Apple` or `Google`."
+            },
+            "required": false,
+            "description": "The device's manufacturer, such as `Apple` or `Google`."
+          },
+          {
+            "name": "x-platform-device",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`."
+            },
+            "required": false,
+            "description": "The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`."
+          },
+          {
+            "name": "x-platform-flavor",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["native", "browser"],
+              "description": "`native` in an app, `browser` in a web page."
+            },
+            "required": true,
+            "description": "`native` in an app, `browser` in a web page."
+          },
+          {
+            "name": "x-platform-flavor-version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out."
+            },
+            "required": false,
+            "description": "The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out."
+          },
+          {
+            "name": "x-platform-version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The operating system's version, such as `17.4`; in a browser, its user agent."
+            },
+            "required": false,
+            "description": "The operating system's version, such as `17.4`; in a browser, its user agent."
+          },
+          {
+            "name": "x-preferred-locales",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`."
+            },
+            "required": false,
+            "description": "The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`."
+          },
+          {
+            "name": "x-sdk",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": ["react-native", "nitro-ui", "web", "ios", "android"],
+              "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
+            },
+            "required": true,
+            "description": "The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`."
+          },
+          {
+            "name": "x-sdk-version",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The version of the SDK making the request, such as `1.4.0`.",
+              "example": "0.0.1-alpha.1"
+            },
+            "required": true,
+            "description": "The version of the SDK making the request, such as `1.4.0`."
+          },
+          {
+            "name": "x-storefront",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The app store storefront (country) the end user buys from, when the SDK knows it."
+            },
+            "required": false,
+            "description": "The app store storefront (country) the end user buys from, when the SDK knows it."
+          }
+        ],
+        "security": [
+          {
+            "publishableKey": []
+          },
+          {
+            "secretKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SdkCreatedLink",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SdkCreatedLink"
+                },
+                "example": {
+                  "id": "alink_m4q8w2e6r0t3y7u1i5o9p2a6",
+                  "url": "https://t.example.com/l/3nJ5v0QmTb2kWc8xZr7YdA"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Api/SdkValidationError | Api/SdkIdentityTokenRequiredError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Api/AuthenticationError | Api/NotAuthenticatedError | Api/SdkIdentityTokenInvalidError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Api/SdkLinkArchivedError | Api/SdkLinkDestinationMissingError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Api/SdkRateLimitedError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Api/SdkServiceError | Api/AuthServiceError",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Creates a short link for the person using the app. The same person asking for the same link gets the one they have. Fields beyond these, such as an ad network or a destination, are refused.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SdkCreateLinkInput"
+              },
+              "example": {
+                "path": "/recipes/42",
+                "data": {
+                  "ref": "share"
+                },
+                "campaign": "recipe_share",
+                "channel": "messages",
+                "preview": {
+                  "title": "Lemon cake",
+                  "imageUrl": "https://cdn.example.com/lemon-cake.jpg"
+                }
               }
             }
           },
@@ -107390,38 +107795,6 @@
         },
         "description": "Distinct events to deliver, at least one while enabled. Replaces the previous selection."
       },
-      "Api_SdkValidationErrorJsonEncoding": {
-        "type": "object",
-        "properties": {
-          "_tag": {
-            "type": "string",
-            "enum": ["Api/SdkValidationError"],
-            "description": "The error's machine-readable code. Branch on it, never on the message."
-          },
-          "message": {
-            "type": "string",
-            "description": "What went wrong, written for a developer reading logs. It can change, so do not parse it."
-          }
-        },
-        "required": ["_tag", "message"],
-        "additionalProperties": false
-      },
-      "Api_SdkIdentityTokenRequiredErrorJsonEncoding": {
-        "type": "object",
-        "properties": {
-          "_tag": {
-            "type": "string",
-            "enum": ["Api/SdkIdentityTokenRequiredError"],
-            "description": "The error's machine-readable code. Branch on it, never on the message."
-          },
-          "message": {
-            "type": "string",
-            "description": "What went wrong, written for a developer reading logs. It can change, so do not parse it."
-          }
-        },
-        "required": ["_tag", "message"],
-        "additionalProperties": false
-      },
       "Api_AuthServiceErrorJsonEncoding": {
         "type": "object",
         "properties": {
@@ -107456,6 +107829,54 @@
           }
         },
         "required": ["_tag", "cause"],
+        "additionalProperties": false
+      },
+      "Api_SdkRateLimitedErrorJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["Api/SdkRateLimitedError"],
+            "description": "The error's machine-readable code. Branch on it, never on the message."
+          },
+          "message": {
+            "type": "string",
+            "description": "What went wrong, written for a developer reading logs. It can change, so do not parse it."
+          }
+        },
+        "required": ["_tag", "message"],
+        "additionalProperties": false
+      },
+      "Api_SdkLinkDestinationMissingErrorJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["Api/SdkLinkDestinationMissingError"],
+            "description": "The error's machine-readable code. Branch on it, never on the message."
+          },
+          "message": {
+            "type": "string",
+            "description": "What went wrong, written for a developer reading logs. It can change, so do not parse it."
+          }
+        },
+        "required": ["_tag", "message"],
+        "additionalProperties": false
+      },
+      "Api_SdkLinkArchivedErrorJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["Api/SdkLinkArchivedError"],
+            "description": "The error's machine-readable code. Branch on it, never on the message."
+          },
+          "message": {
+            "type": "string",
+            "description": "What went wrong, written for a developer reading logs. It can change, so do not parse it."
+          }
+        },
+        "required": ["_tag", "message"],
         "additionalProperties": false
       },
       "Api_SdkIdentityTokenInvalidErrorJsonEncoding": {
@@ -107525,12 +107946,12 @@
         "required": ["_tag", "cause", "message"],
         "additionalProperties": false
       },
-      "Api_SdkRateLimitedErrorJsonEncoding": {
+      "Api_SdkIdentityTokenRequiredErrorJsonEncoding": {
         "type": "object",
         "properties": {
           "_tag": {
             "type": "string",
-            "enum": ["Api/SdkRateLimitedError"],
+            "enum": ["Api/SdkIdentityTokenRequiredError"],
             "description": "The error's machine-readable code. Branch on it, never on the message."
           },
           "message": {
@@ -107540,6 +107961,96 @@
         },
         "required": ["_tag", "message"],
         "additionalProperties": false
+      },
+      "Api_SdkValidationErrorJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["Api/SdkValidationError"],
+            "description": "The error's machine-readable code. Branch on it, never on the message."
+          },
+          "message": {
+            "type": "string",
+            "description": "What went wrong, written for a developer reading logs. It can change, so do not parse it."
+          }
+        },
+        "required": ["_tag", "message"],
+        "additionalProperties": false
+      },
+      "SdkCreatedLink": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The attribution link id."
+          },
+          "url": {
+            "type": "string",
+            "description": "The short link to share."
+          }
+        },
+        "required": ["id", "url"],
+        "additionalProperties": false
+      },
+      "SdkCreateLinkInput": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "The path to open in the app, beginning with a single slash, up to 1024 characters."
+          },
+          "data": {
+            "nullable": true,
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Public values for the app, up to 32 entries with 64-character keys and 1000-character values, and 8 KB in all."
+          },
+          "campaign": {
+            "nullable": true,
+            "type": "string",
+            "description": "A name for this kind of sharing, up to 255 characters, such as recipe_share. Not only digits."
+          },
+          "channel": {
+            "nullable": true,
+            "type": "string",
+            "description": "Where the person shares it, up to 255 characters, such as messages."
+          },
+          "preview": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AttributionLinkPreview"
+              }
+            ]
+          }
+        },
+        "required": ["path"],
+        "additionalProperties": false
+      },
+      "AttributionLinkPreview": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "The card's title, up to 255 characters."
+          },
+          "description": {
+            "nullable": true,
+            "type": "string",
+            "description": "The text under it, up to 1000 characters."
+          },
+          "imageUrl": {
+            "nullable": true,
+            "type": "string",
+            "description": "HTTP or HTTPS address of the card's picture, up to 2048 characters."
+          }
+        },
+        "required": ["title"],
+        "additionalProperties": false,
+        "description": "The card messengers and social apps show for a link."
       },
       "SdkLinkResult": {
         "type": "object",
@@ -107649,6 +108160,15 @@
           "data": {
             "$ref": "#/components/schemas/AttributionLinkData"
           },
+          "preview": {
+            "description": "The card messengers and social apps show for the link, or null to leave it to the page the link leads to. Replaced as a whole.",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AttributionLinkPreview"
+              }
+            ]
+          },
           "url": {
             "type": "string",
             "description": "Shareable URL on the project's oldest active tracking domain, or the shared API host."
@@ -107658,6 +108178,21 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991,
             "description": "Number of counted redirects in the last 90 days, excluding previews and erased clicks."
+          },
+          "installCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Number of clicks in the last 90 days that led to an app install, as the app reported it."
+          },
+          "isCreatedInApp": {
+            "type": "boolean",
+            "description": "Whether the app created the link for someone using it. Such a link can be archived but not changed."
+          },
+          "createdByPersonId": {
+            "description": "The current id of the person the app created the link for, or null for a link your team made.",
+            "nullable": true,
+            "type": "string"
           },
           "archivedAt": {
             "description": "ISO 8601 time the link stopped serving, or null while active.",
@@ -107680,8 +108215,12 @@
           "webFallbackUrl",
           "campaign",
           "data",
+          "preview",
           "url",
           "clickCount",
+          "installCount",
+          "isCreatedInApp",
+          "createdByPersonId",
           "archivedAt",
           "createdAt"
         ],
@@ -107701,6 +108240,15 @@
           "type": "string"
         },
         "description": "Default UTM values, ad_network, ad_campaign_id, ad_adset_id, ad_id and click ids, up to 32 characters for the network, 64 for ad ids and 1000 for other fields. Defaults to empty."
+      },
+      "Union_": {
+        "nullable": true,
+        "description": "The card messengers and social apps show for the link, or null to leave it to the page the link leads to. Replaced as a whole.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AttributionLinkPreview"
+          }
+        ]
       },
       "AppInstallDebug": {
         "type": "object",
@@ -107883,6 +108431,12 @@
           "androidCertFingerprints": {
             "$ref": "#/components/schemas/AndroidCertFingerprints"
           },
+          "appLinkWebUrl": {
+            "description": "HTTPS address that links created in the app open on devices without a connected store. Null uses a connected store's page.",
+            "nullable": true,
+            "type": "string",
+            "maxLength": 2048
+          },
           "projectId": {
             "type": "string",
             "description": "The project the settings belong to."
@@ -107913,6 +108467,7 @@
           "isUninstallEstimateEnabled",
           "iosTeamId",
           "androidCertFingerprints",
+          "appLinkWebUrl",
           "projectId",
           "disabledSources",
           "conversionValues",
