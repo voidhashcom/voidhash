@@ -685,6 +685,11 @@ then trialing, in a grace period, in billing retry, on hold, paused). It is what
 management screen shows; check access with `hasActivePerk(_:)`, never with this list. Values a
 newer Voidhash sends that this version does not know decode as `.unknown(value)`.
 
+`person.balance(of: "gems")` is what the person has left of the credit currency with that code, set
+up in Studio, and `person.balances` holds every currency. Apps only read balances: your server
+spends credits. A purchase that adds some refreshes the person, and `getCurrentPerson(forceFetch:
+true)` reads what is left after your server spent some.
+
 `getCurrentPerson(forceFetch: true)` bypasses the cached snapshot when the network is usable and
 waits for the backend's answer, up to the request timeout. When it cannot get one, it returns the
 cached snapshot, which `getCurrentPersonState(forceFetch: true)` reports as stale.

@@ -236,6 +236,11 @@ impl VoidhashClient {
         ProductsApi { client: self }
     }
 
+    /// What persons have of the project's credit currencies.
+    pub fn credits(&self) -> CreditsApi<'_> {
+        CreditsApi { client: self }
+    }
+
     /// Paywall locations.
     pub fn paywalls(&self) -> PaywallsApi<'_> {
         PaywallsApi { client: self }
@@ -300,6 +305,7 @@ resource_api!(PerksApi);
 resource_api!(OrganizationsApi);
 resource_api!(ProjectsApi);
 resource_api!(ProductsApi);
+resource_api!(CreditsApi);
 resource_api!(PaywallsApi);
 resource_api!(SchemaApi);
 resource_api!(NotificationsApi);
@@ -647,6 +653,70 @@ impl ProductsApi<'_> {
             .client
             .core
             .products_list_perks(project_id, product_id, None, None)
+            .await?
+            .into_inner()
+            .data)
+    }
+}
+
+impl CreditsApi<'_> {
+    /// Returns what the person has left of each currency, by currency code.
+    /// An unknown distinct id surfaces as [`Error::is_not_found`].
+    pub async fn balances(
+        &self,
+        distinct_id: &str,
+    ) -> Result<std::collections::HashMap<String, i64>, Error> {
+        let project_id = self.client.project_id().await?;
+        Ok(self
+            .client
+            .core
+            .credits_get_balances(project_id, Some(distinct_id), None)
+            .await?
+            .into_inner()
+            .balances)
+    }
+
+    /// Gives a person credits, with positive amounts, or spends them, with
+    /// negative ones: every currency together or none.
+    ///
+    /// A person with too few credits is not an error: nothing changes, and the
+    /// result's status is `InsufficientBalance` with their balances.
+    /// `idempotency_key` names the change, such as the id of the job it pays
+    /// for, so sending it again answers what it did instead of charging twice.
+    pub async fn create_transaction(
+        &self,
+        transaction: &types::CreateCreditTransactionBodyJsonEncoding,
+        idempotency_key: &str,
+    ) -> Result<types::CreditTransactionResultJsonEncoding, Error> {
+        let idempotency_key = idempotency_key
+            .parse::<types::CreditsCreateTransactionIdempotencyKey>()
+            .map_err(|error| Error::Request(format!("invalid idempotency key: {error}")))?;
+        let project_id = self.client.project_id().await?;
+        Ok(self
+            .client
+            .core
+            .credits_create_transaction(project_id, &idempotency_key, transaction)
+            .await?
+            .into_inner())
+    }
+
+    /// Lists the latest changes of a person's credits, newest first: the
+    /// first page of at most 100.
+    pub async fn transactions(
+        &self,
+        distinct_id: &str,
+    ) -> Result<Vec<types::CreditTransactionJsonEncoding>, Error> {
+        let project_id = self.client.project_id().await?;
+        Ok(self
+            .client
+            .core
+            .credits_list_transactions(
+                project_id,
+                None,
+                Some(distinct_id),
+                Some(MAX_PAGE_SIZE),
+                None,
+            )
             .await?
             .into_inner()
             .data)

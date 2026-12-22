@@ -1,0 +1,35 @@
+Give a person credits they did not buy, such as for a support case. It asks for a reason, which your
+team sees in their credit history and the audit log.
+
+They never expire unless you pass --days. They are given in production, for apps using production
+keys, or with --test for apps using test keys.
+
+Usage:
+  voidhash person give-credits [person] [currency] [amount] [flags]
+
+Arguments:
+  person    The person's email, distinct id (the id your app identifies them by) or id
+  currency  The credit currency's code, name or id
+  amount    How many credits
+
+Flags:
+      --app <app>        The app to act on: its id, slug, organization/slug or name (default: this
+                         directory's app, then your default app)
+      --days <days>      How many days from now they last (default: they never expire)
+  -h, --help             Show help for this command
+      --idempotency-key <idempotency-key>
+                         Names the change, so running the command again with it changes nothing more
+      --json             Print the API objects as JSON, for scripts
+  -q, --quiet            Print only ids, one per line
+      --reason <reason>  Why, for your team, such as a ticket number; no personal data
+      --test             Change their credits in test instead of production
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash person give-credits ada@example.com ai_credits 100 --reason "Ticket 4821"
+  voidhash person give-credits user-42 ai_credits 100 --days 90 --reason "Outage" --test

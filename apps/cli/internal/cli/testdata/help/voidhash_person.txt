@@ -1,5 +1,5 @@
 The people using your app: find them, see what they bought and can use, explain their access, grant
-and revoke perks by hand, edit them, and erase their data.
+and revoke perks by hand, read and change their credits, edit them, and erase their data.
 
 A person is named by their email, their distinct id (the id your app identifies them by) or their
 id. Names and parts of an email cannot be searched. Prefix email:, distinct_id: or person_id: to say
@@ -12,17 +12,21 @@ Aliases:
   person, persons
 
 Commands:
-  list       List the app's newest persons.
-  find       Find persons by their exact email, distinct id or id.
-  view       Show a person: their profile, access, subscriptions, purchases, flag overrides and
-             recent events.
-  why        Explain why a person has or lacks a perk.
-  edit       Change a person's email, name or attributes.
-  create     Add a person before your app has seen them.
-  grant      Give a person a perk without a purchase.
-  revoke     Take back a perk a person was granted by hand.
-  erase      Erase a person's personal data for good, for a data deletion request.
-  import     Import your users from a CSV file, with their traits, push tokens and Stripe customers.
+  list          List the app's newest persons.
+  find          Find persons by their exact email, distinct id or id.
+  view          Show a person: their profile, access, subscriptions, purchases, flag overrides and
+                recent events.
+  why           Explain why a person has or lacks a perk.
+  edit          Change a person's email, name or attributes.
+  create        Add a person before your app has seen them.
+  grant         Give a person a perk without a purchase.
+  revoke        Take back a perk a person was granted by hand.
+  credits       Show what a person has left of each credit currency, and what changed it.
+  give-credits  Give a person credits they did not buy.
+  take-credits  Take credits from a person.
+  erase         Erase a person's personal data for good, for a data deletion request.
+  import        Import your users from a CSV file, with their traits, push tokens and Stripe
+                customers.
 
 Flags:
   -h, --help  Show help for this command

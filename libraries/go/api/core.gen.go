@@ -2320,6 +2320,7 @@ const (
 
 // Defines values for CreateWebhookBodyJsonEncodingEvents.
 const (
+	CreateWebhookBodyJsonEncodingEventsCreditsChanged               CreateWebhookBodyJsonEncodingEvents = "credits.changed"
 	CreateWebhookBodyJsonEncodingEventsPerkAccessGranted            CreateWebhookBodyJsonEncodingEvents = "perk_access.granted"
 	CreateWebhookBodyJsonEncodingEventsPerkAccessRevoked            CreateWebhookBodyJsonEncodingEvents = "perk_access.revoked"
 	CreateWebhookBodyJsonEncodingEventsPersonCreated                CreateWebhookBodyJsonEncodingEvents = "person.created"
@@ -2348,6 +2349,65 @@ const (
 	DashboardSession CredentialKind = "dashboard_session"
 	McpClient        CredentialKind = "mcp_client"
 	SecretKey        CredentialKind = "secret_key"
+)
+
+// Defines values for CreditActorType.
+const (
+	CreditActorTypeCreditActorTypeApiKey CreditActorType = "api_key"
+	CreditActorTypeCreditActorTypeBot    CreditActorType = "bot"
+	CreditActorTypeCreditActorTypeMember CreditActorType = "member"
+	CreditActorTypeCreditActorTypeSystem CreditActorType = "system"
+)
+
+// Defines values for CreditTransactionJsonEncodingCreatedByType.
+const (
+	CreditTransactionJsonEncodingCreatedByTypeCreditActorTypeApiKey CreditTransactionJsonEncodingCreatedByType = "api_key"
+	CreditTransactionJsonEncodingCreatedByTypeCreditActorTypeBot    CreditTransactionJsonEncodingCreatedByType = "bot"
+	CreditTransactionJsonEncodingCreatedByTypeCreditActorTypeMember CreditTransactionJsonEncodingCreatedByType = "member"
+	CreditTransactionJsonEncodingCreatedByTypeCreditActorTypeSystem CreditTransactionJsonEncodingCreatedByType = "system"
+)
+
+// Defines values for CreditTransactionJsonEncodingEnvironment.
+const (
+	CreditTransactionJsonEncodingEnvironmentProduction CreditTransactionJsonEncodingEnvironment = "production"
+	CreditTransactionJsonEncodingEnvironmentSandbox    CreditTransactionJsonEncodingEnvironment = "sandbox"
+	CreditTransactionJsonEncodingEnvironmentTest       CreditTransactionJsonEncodingEnvironment = "test"
+)
+
+// Defines values for CreditTransactionJsonEncodingSource.
+const (
+	CreditTransactionJsonEncodingSourceCreditTransactionSourceApi            CreditTransactionJsonEncodingSource = "api"
+	CreditTransactionJsonEncodingSourceCreditTransactionSourceErasure        CreditTransactionJsonEncodingSource = "erasure"
+	CreditTransactionJsonEncodingSourceCreditTransactionSourceExpiry         CreditTransactionJsonEncodingSource = "expiry"
+	CreditTransactionJsonEncodingSourceCreditTransactionSourceManual         CreditTransactionJsonEncodingSource = "manual"
+	CreditTransactionJsonEncodingSourceCreditTransactionSourceMerge          CreditTransactionJsonEncodingSource = "merge"
+	CreditTransactionJsonEncodingSourceCreditTransactionSourcePurchase       CreditTransactionJsonEncodingSource = "purchase"
+	CreditTransactionJsonEncodingSourceCreditTransactionSourceRefund         CreditTransactionJsonEncodingSource = "refund"
+	CreditTransactionJsonEncodingSourceCreditTransactionSourceRefundReversal CreditTransactionJsonEncodingSource = "refund_reversal"
+	CreditTransactionJsonEncodingSourceCreditTransactionSourceRenewal        CreditTransactionJsonEncodingSource = "renewal"
+	CreditTransactionJsonEncodingSourceCreditTransactionSourceTransfer       CreditTransactionJsonEncodingSource = "transfer"
+	CreditTransactionJsonEncodingSourceCreditTransactionSourceTrial          CreditTransactionJsonEncodingSource = "trial"
+)
+
+// Defines values for CreditTransactionResultJsonEncodingStatus.
+const (
+	CreditTransactionResultJsonEncodingStatusApplied             CreditTransactionResultJsonEncodingStatus = "applied"
+	CreditTransactionResultJsonEncodingStatusInsufficientBalance CreditTransactionResultJsonEncodingStatus = "insufficient_balance"
+)
+
+// Defines values for CreditTransactionSource.
+const (
+	CreditTransactionSourceCreditTransactionSourceApi            CreditTransactionSource = "api"
+	CreditTransactionSourceCreditTransactionSourceErasure        CreditTransactionSource = "erasure"
+	CreditTransactionSourceCreditTransactionSourceExpiry         CreditTransactionSource = "expiry"
+	CreditTransactionSourceCreditTransactionSourceManual         CreditTransactionSource = "manual"
+	CreditTransactionSourceCreditTransactionSourceMerge          CreditTransactionSource = "merge"
+	CreditTransactionSourceCreditTransactionSourcePurchase       CreditTransactionSource = "purchase"
+	CreditTransactionSourceCreditTransactionSourceRefund         CreditTransactionSource = "refund"
+	CreditTransactionSourceCreditTransactionSourceRefundReversal CreditTransactionSource = "refund_reversal"
+	CreditTransactionSourceCreditTransactionSourceRenewal        CreditTransactionSource = "renewal"
+	CreditTransactionSourceCreditTransactionSourceTransfer       CreditTransactionSource = "transfer"
+	CreditTransactionSourceCreditTransactionSourceTrial          CreditTransactionSource = "trial"
 )
 
 // Defines values for DevSessionBuildState.
@@ -3176,6 +3236,12 @@ const (
 	PersonSubscriptionJsonEncodingStatusCanceled PersonSubscriptionJsonEncodingStatus = "canceled"
 )
 
+// Defines values for ProductCreditExpiry.
+const (
+	ProductCreditExpiryNever     ProductCreditExpiry = "never"
+	ProductCreditExpiryPeriodEnd ProductCreditExpiry = "period_end"
+)
+
 // Defines values for ProductType.
 const (
 	ProductTypeOneTime           ProductType = "one_time"
@@ -3767,6 +3833,7 @@ const (
 
 // Defines values for UpdateWebhookBodyJsonEncodingEvents.
 const (
+	UpdateWebhookBodyJsonEncodingEventsCreditsChanged               UpdateWebhookBodyJsonEncodingEvents = "credits.changed"
 	UpdateWebhookBodyJsonEncodingEventsPerkAccessGranted            UpdateWebhookBodyJsonEncodingEvents = "perk_access.granted"
 	UpdateWebhookBodyJsonEncodingEventsPerkAccessRevoked            UpdateWebhookBodyJsonEncodingEvents = "perk_access.revoked"
 	UpdateWebhookBodyJsonEncodingEventsPersonCreated                UpdateWebhookBodyJsonEncodingEvents = "person.created"
@@ -11444,6 +11511,36 @@ type CreateCommentBodyJsonEncoding struct {
 	SubjectType   string    `json:"subjectType"`
 }
 
+// CreateCreditCurrencyBodyJsonEncoding defines model for CreateCreditCurrencyBodyJsonEncoding.
+type CreateCreditCurrencyBodyJsonEncoding struct {
+	// Code How balances, SDKs and your server name the currency: a lowercase letter, then up to 31 lowercase letters, digits and underscores. It cannot change later.
+	Code string `json:"code"`
+
+	// Name The currency's name, as your team and apps show it.
+	Name string `json:"name"`
+}
+
+// CreateCreditTransactionBodyJsonEncoding defines model for CreateCreditTransactionBodyJsonEncoding.
+type CreateCreditTransactionBodyJsonEncoding struct {
+	// Amounts How many credits to add, or with a negative number to spend, by currency code: 1 to 20 currencies, each a whole number up to 1000000000 other than 0. They change together or not at all.
+	Amounts map[string]int `json:"amounts"`
+
+	// DistinctId A distinct id of the person, such as your own user id. Send this or `personId`.
+	DistinctId *string `json:"distinctId"`
+
+	// ExpiresAt When the credits you add expire, as an ISO 8601 timestamp in the future. Leave it out, or send null, for credits that never expire. Not allowed when you only spend.
+	ExpiresAt *string `json:"expiresAt"`
+
+	// PersonId The person's id, `person_...`. Send this or `distinctId`.
+	PersonId *string `json:"personId"`
+
+	// Reason Why, for your team; at most 500 characters. Required for a change made with a person's own credentials, optional with a secret key. Avoid personal data.
+	Reason *string `json:"reason"`
+
+	// Reference Your own id of what the change is for, such as a job or order; at most 255 characters.
+	Reference *string `json:"reference"`
+}
+
 // CreateDevSessionBodyJsonEncoding defines model for CreateDevSessionBodyJsonEncoding.
 type CreateDevSessionBodyJsonEncoding struct {
 	// Components The components the run serves, at most 64.
@@ -11877,6 +11974,126 @@ type CreateWebhookBodyJsonEncodingEvents string
 
 // CredentialKind The kind of credential: `dashboard_session` for a person signed in to the dashboard, `cli_key` for a person's CLI, `mcp_client` for an app a person connected over MCP, or `secret_key` for a project secret key.
 type CredentialKind string
+
+// CreditActor Who made the change.
+type CreditActor struct {
+	// Id The member's user id, the secret key's id or the bot's key; null for `system` and for a key recorded without an id.
+	Id *string `json:"id"`
+
+	// Type Who acted: a `member` of your team (in the dashboard, the CLI or an AI assistant), a project secret key (`api_key`), a project `bot`, or Voidhash itself (`system`), for purchases, renewals, refunds and expiries.
+	Type CreditActorType `json:"type"`
+}
+
+// CreditActorType Who acted: a `member` of your team (in the dashboard, the CLI or an AI assistant), a project secret key (`api_key`), a project `bot`, or Voidhash itself (`system`), for purchases, renewals, refunds and expiries.
+type CreditActorType string
+
+// CreditBalancesJsonEncoding defines model for CreditBalancesJsonEncoding.
+type CreditBalancesJsonEncoding struct {
+	// Balances What the person has left, by currency code. Lists every active currency, with 0 when they have none, and an archived one while something is left of it.
+	Balances map[string]int `json:"balances"`
+
+	// PersonId The person's id. Naming a person who was merged into another answers the person they were merged into.
+	PersonId string `json:"personId"`
+}
+
+// CreditCurrencyJsonEncoding defines model for CreditCurrencyJsonEncoding.
+type CreditCurrencyJsonEncoding struct {
+	// ArchivedAt When the currency was archived, as an ISO 8601 timestamp; null while it is in use. Nobody can be given more of an archived currency; what people have left can still be spent.
+	ArchivedAt *string `json:"archivedAt"`
+
+	// Code How balances, SDKs and your server name the currency, unique in the project. It never changes.
+	Code string `json:"code"`
+
+	// CreatedAt When the currency was created, as an ISO 8601 timestamp.
+	CreatedAt string `json:"createdAt"`
+
+	// Id The currency's id, `cred_cur_...`.
+	Id string `json:"id"`
+
+	// Name The currency's name, as your team and apps show it.
+	Name string `json:"name"`
+
+	// ProjectId The project the currency belongs to.
+	ProjectId string `json:"projectId"`
+}
+
+// CreditTransactionJsonEncoding defines model for CreditTransactionJsonEncoding.
+type CreditTransactionJsonEncoding struct {
+	// Amounts What it changed, by currency code; negative for credits taken.
+	Amounts map[string]int `json:"amounts"`
+
+	// CreatedAt When the change was made, as an ISO 8601 timestamp.
+	CreatedAt string `json:"createdAt"`
+
+	// CreatedBy Who made the change.
+	CreatedBy struct {
+		// Id The member's user id, the secret key's id or the bot's key; null for `system` and for a key recorded without an id.
+		Id *string `json:"id"`
+
+		// Type Who acted: a `member` of your team (in the dashboard, the CLI or an AI assistant), a project secret key (`api_key`), a project `bot`, or Voidhash itself (`system`), for purchases, renewals, refunds and expiries.
+		Type CreditTransactionJsonEncodingCreatedByType `json:"type"`
+	} `json:"createdBy"`
+
+	// Environment Where it was made: `production`, a store's `sandbox`, or `test`, by simulated purchases and test keys.
+	Environment CreditTransactionJsonEncodingEnvironment `json:"environment"`
+
+	// ExpiresAt When the credits it added were set to expire, as an ISO 8601 timestamp; null when they were not, or none were added.
+	ExpiresAt *string `json:"expiresAt"`
+
+	// Id The transaction's id, `cred_tx_...`.
+	Id string `json:"id"`
+
+	// PersonId The person whose credits it changed: this person, or one merged into them since, whose credits count for them.
+	PersonId string `json:"personId"`
+
+	// ProductId The product whose credits it changed; null for a change no product made.
+	ProductId *string `json:"productId"`
+
+	// PurchaseId The one-time purchase whose credits it changed, or null.
+	PurchaseId *string `json:"purchaseId"`
+
+	// Reason Why, as your server or team wrote it; null when none was given or the person's data was erased.
+	Reason *string `json:"reason"`
+
+	// Reference Your own id of what the change was for, such as a job; null when none was given.
+	Reference *string `json:"reference"`
+
+	// Source What made the change: a product's `purchase`, `renewal` or `trial`; a `refund` of one, or its reversal (`refund_reversal`); a `transfer` of the purchase between persons; the credits' `expiry`; an `erasure` of the person; your server (`api`) or your team (`manual`).
+	Source CreditTransactionJsonEncodingSource `json:"source"`
+
+	// SubscriptionId The subscription whose credits it changed, or null.
+	SubscriptionId *string `json:"subscriptionId"`
+}
+
+// CreditTransactionJsonEncodingCreatedByType Who acted: a `member` of your team (in the dashboard, the CLI or an AI assistant), a project secret key (`api_key`), a project `bot`, or Voidhash itself (`system`), for purchases, renewals, refunds and expiries.
+type CreditTransactionJsonEncodingCreatedByType string
+
+// CreditTransactionJsonEncodingEnvironment Where it was made: `production`, a store's `sandbox`, or `test`, by simulated purchases and test keys.
+type CreditTransactionJsonEncodingEnvironment string
+
+// CreditTransactionJsonEncodingSource defines model for CreditTransactionJsonEncoding.Source.
+type CreditTransactionJsonEncodingSource string
+
+// CreditTransactionResultJsonEncoding defines model for CreditTransactionResultJsonEncoding.
+type CreditTransactionResultJsonEncoding struct {
+	// Balances What the person has left, by currency code. Lists every active currency, with 0 when they have none, and an archived one while something is left of it.
+	Balances map[string]int `json:"balances"`
+
+	// PersonId The person's id; the person they were merged into, when they were.
+	PersonId string `json:"personId"`
+
+	// Status `applied` when the change was made; `insufficient_balance` when the person has too few credits of some currency, and nothing changed.
+	Status CreditTransactionResultJsonEncodingStatus `json:"status"`
+
+	// TransactionId The credit transaction that records the change; null when nothing changed.
+	TransactionId *string `json:"transactionId"`
+}
+
+// CreditTransactionResultJsonEncodingStatus `applied` when the change was made; `insufficient_balance` when the person has too few credits of some currency, and nothing changed.
+type CreditTransactionResultJsonEncodingStatus string
+
+// CreditTransactionSource What changed the credits: a product's `purchase`, its `renewal` or a `trial`; a `refund` of one, or its reversal (`refund_reversal`); a `transfer` of the purchase between persons; the credits' `expiry`; an `erasure` of the person; your server (`api`) or a member of your team (`manual`). `merge` is only announced by webhook, when two persons become one and their balances add up.
+type CreditTransactionSource string
 
 // CustomEventSettingJsonEncoding defines model for CustomEventSettingJsonEncoding.
 type CustomEventSettingJsonEncoding struct {
@@ -15309,6 +15526,30 @@ type PersonSubscriptionJsonEncodingEnvironment string
 // PersonSubscriptionJsonEncodingStatus `active` while the subscription runs, `canceled` once it has ended.
 type PersonSubscriptionJsonEncodingStatus string
 
+// ProductCreditExpiry When the credits end: `period_end`, with the subscription period that added them, or `never`. Credits of one-time products never expire.
+type ProductCreditExpiry string
+
+// ProductCreditJsonEncoding defines model for ProductCreditJsonEncoding.
+type ProductCreditJsonEncoding struct {
+	// Amount How many credits each purchase and each paid subscription period adds, from 1 to 1000000000.
+	Amount int `json:"amount"`
+
+	// CreditCurrencyId The currency it adds, `cred_cur_...`.
+	CreditCurrencyId string `json:"creditCurrencyId"`
+
+	// CurrencyCode The code of that currency.
+	CurrencyCode string `json:"currencyCode"`
+
+	// Expiry When the credits end: `period_end`, with the subscription period that added them, or `never`. Credits of one-time products never expire.
+	Expiry ProductCreditExpiry `json:"expiry"`
+
+	// ProductId The product, `prod_...`.
+	ProductId string `json:"productId"`
+
+	// TrialAmount How many credits a free trial adds instead; 0 for none, null for the same as `amount`. Always null for one-time products.
+	TrialAmount *int `json:"trialAmount"`
+}
+
 // ProductJsonEncoding defines model for ProductJsonEncoding.
 type ProductJsonEncoding struct {
 	// BillingPeriod How often a subscription renews.
@@ -16806,6 +17047,9 @@ type SdkMeasurementConfig struct {
 
 // SdkPersonJsonEncoding defines model for SdkPersonJsonEncoding.
 type SdkPersonJsonEncoding struct {
+	// Balances The credits the person has left, by currency code. Lists every active currency, with 0 when the person has none.
+	Balances map[string]int `json:"balances"`
+
 	// DistinctId The distinct id the person is known by.
 	DistinctId string `json:"distinctId"`
 
@@ -18173,6 +18417,12 @@ type UpdateConnectedAppBodyJsonEncoding struct {
 	IsReadOnly *bool `json:"isReadOnly"`
 }
 
+// UpdateCreditCurrencyBodyJsonEncoding defines model for UpdateCreditCurrencyBodyJsonEncoding.
+type UpdateCreditCurrencyBodyJsonEncoding struct {
+	// Name The new name.
+	Name *string `json:"name"`
+}
+
 // UpdateDevSessionBodyJsonEncoding defines model for UpdateDevSessionBodyJsonEncoding.
 type UpdateDevSessionBodyJsonEncoding struct {
 	// Components The components the run serves now, at most 64.
@@ -18495,6 +18745,18 @@ type UpsertBuiltinEventBodyJsonEncoding struct {
 type UpsertCustomEventBodyJsonEncoding struct {
 	// IsBlocked Whether the project refuses to store the event.
 	IsBlocked bool `json:"isBlocked"`
+}
+
+// UpsertProductCreditBodyJsonEncoding defines model for UpsertProductCreditBodyJsonEncoding.
+type UpsertProductCreditBodyJsonEncoding struct {
+	// Amount How many credits each purchase and each paid subscription period adds, from 1 to 1000000000.
+	Amount int `json:"amount"`
+
+	// Expiry When the credits end: `period_end`, with the subscription period that added them, or `never`. Credits of one-time products never expire.
+	Expiry *ProductCreditExpiry `json:"expiry,omitempty"`
+
+	// TrialAmount How many credits a free trial adds instead, from 0. Leave it out, or send null, for the same as `amount`. Subscriptions only.
+	TrialAmount *int `json:"trialAmount"`
 }
 
 // UpsertRegistryPublisherBodyJsonEncoding defines model for UpsertRegistryPublisherBodyJsonEncoding.
@@ -19541,6 +19803,45 @@ type ComponentsListVersionsParams struct {
 	Version *int `form:"version,omitempty" json:"version,omitempty"`
 }
 
+// CreditsGetBalancesParams defines parameters for CreditsGetBalances.
+type CreditsGetBalancesParams struct {
+	// PersonId The person's id, `person_...`. Send this or `distinctId`.
+	PersonId *string `form:"personId,omitempty" json:"personId,omitempty"`
+
+	// DistinctId A distinct id of the person, such as your own user id. Send this or `personId`.
+	DistinctId *string `form:"distinctId,omitempty" json:"distinctId,omitempty"`
+}
+
+// CreditsListCurrenciesParams defines parameters for CreditsListCurrencies.
+type CreditsListCurrenciesParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// CreditsListTransactionsParams defines parameters for CreditsListTransactions.
+type CreditsListTransactionsParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// PersonId The person's id, `person_...`. Send this or `distinctId`.
+	PersonId *string `form:"personId,omitempty" json:"personId,omitempty"`
+
+	// DistinctId A distinct id of the person, such as your own user id. Send this or `personId`.
+	DistinctId *string `form:"distinctId,omitempty" json:"distinctId,omitempty"`
+}
+
+// CreditsCreateTransactionParams defines parameters for CreditsCreateTransaction.
+type CreditsCreateTransactionParams struct {
+	// IdempotencyKey Names this change, so sending the request again answers what it did instead of changing the credits again. Use one key per thing you charge or give for, such as the job's id. Keys are kept per project and environment.
+	IdempotencyKey string `json:"idempotency-key"`
+}
+
 // EventsListParams defines parameters for EventsList.
 type EventsListParams struct {
 	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
@@ -20057,6 +20358,15 @@ type ProductsListParams struct {
 
 	// Slug Only the product with this slug; the page then holds at most one.
 	Slug *string `form:"slug,omitempty" json:"slug,omitempty"`
+}
+
+// ProductsListCreditsParams defines parameters for ProductsListCredits.
+type ProductsListCreditsParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
 // ProductsListPerksParams defines parameters for ProductsListPerks.
@@ -21956,6 +22266,15 @@ type ComponentsUpdateJSONRequestBody = UpdatePaywallComponentBodyJsonEncoding
 // ComponentsUpdateVersionJSONRequestBody defines body for ComponentsUpdateVersion for application/json ContentType.
 type ComponentsUpdateVersionJSONRequestBody = UpdatePaywallComponentVersionBodyJsonEncoding
 
+// CreditsCreateCurrencyJSONRequestBody defines body for CreditsCreateCurrency for application/json ContentType.
+type CreditsCreateCurrencyJSONRequestBody = CreateCreditCurrencyBodyJsonEncoding
+
+// CreditsUpdateCurrencyJSONRequestBody defines body for CreditsUpdateCurrency for application/json ContentType.
+type CreditsUpdateCurrencyJSONRequestBody = UpdateCreditCurrencyBodyJsonEncoding
+
+// CreditsCreateTransactionJSONRequestBody defines body for CreditsCreateTransaction for application/json ContentType.
+type CreditsCreateTransactionJSONRequestBody = CreateCreditTransactionBodyJsonEncoding
+
 // PersonsCreateErasureJSONRequestBody defines body for PersonsCreateErasure for application/json ContentType.
 type PersonsCreateErasureJSONRequestBody = CreatePersonErasureBodyJsonEncoding
 
@@ -22114,6 +22433,9 @@ type ProductsCreateJSONRequestBody = CreateProductBodyJsonEncoding
 
 // ProductsUpdateJSONRequestBody defines body for ProductsUpdate for application/json ContentType.
 type ProductsUpdateJSONRequestBody = UpdateProductBodyJsonEncoding
+
+// ProductsUpsertCreditJSONRequestBody defines body for ProductsUpsertCredit for application/json ContentType.
+type ProductsUpsertCreditJSONRequestBody = UpsertProductCreditBodyJsonEncoding
 
 // PushNotificationConfigurationsCreateJSONRequestBody defines body for PushNotificationConfigurationsCreate for application/json ContentType.
 type PushNotificationConfigurationsCreateJSONRequestBody = CreatePushNotificationConfigurationBodyJsonEncoding
@@ -28147,6 +28469,39 @@ type ClientInterface interface {
 
 	ComponentsUpdateVersion(ctx context.Context, projectId string, componentId string, versionId string, body ComponentsUpdateVersionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// CreditsGetBalances request
+	CreditsGetBalances(ctx context.Context, projectId string, params *CreditsGetBalancesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreditsListCurrencies request
+	CreditsListCurrencies(ctx context.Context, projectId string, params *CreditsListCurrenciesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreditsCreateCurrencyWithBody request with any body
+	CreditsCreateCurrencyWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CreditsCreateCurrency(ctx context.Context, projectId string, body CreditsCreateCurrencyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreditsGetCurrency request
+	CreditsGetCurrency(ctx context.Context, projectId string, creditCurrencyId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreditsUpdateCurrencyWithBody request with any body
+	CreditsUpdateCurrencyWithBody(ctx context.Context, projectId string, creditCurrencyId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CreditsUpdateCurrency(ctx context.Context, projectId string, creditCurrencyId string, body CreditsUpdateCurrencyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreditsArchiveCurrency request
+	CreditsArchiveCurrency(ctx context.Context, projectId string, creditCurrencyId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreditsUnarchiveCurrency request
+	CreditsUnarchiveCurrency(ctx context.Context, projectId string, creditCurrencyId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreditsListTransactions request
+	CreditsListTransactions(ctx context.Context, projectId string, params *CreditsListTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreditsCreateTransactionWithBody request with any body
+	CreditsCreateTransactionWithBody(ctx context.Context, projectId string, params *CreditsCreateTransactionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CreditsCreateTransaction(ctx context.Context, projectId string, params *CreditsCreateTransactionParams, body CreditsCreateTransactionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// PersonsCreateErasureWithBody request with any body
 	PersonsCreateErasureWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -28672,6 +29027,17 @@ type ClientInterface interface {
 	ProductsUpdateWithBody(ctx context.Context, projectId string, productId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	ProductsUpdate(ctx context.Context, projectId string, productId string, body ProductsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ProductsListCredits request
+	ProductsListCredits(ctx context.Context, projectId string, productId string, params *ProductsListCreditsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ProductsRemoveCredit request
+	ProductsRemoveCredit(ctx context.Context, projectId string, productId string, creditCurrencyId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ProductsUpsertCreditWithBody request with any body
+	ProductsUpsertCreditWithBody(ctx context.Context, projectId string, productId string, creditCurrencyId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	ProductsUpsertCredit(ctx context.Context, projectId string, productId string, creditCurrencyId string, body ProductsUpsertCreditJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ProductsListPerks request
 	ProductsListPerks(ctx context.Context, projectId string, productId string, params *ProductsListPerksParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -32665,6 +33031,150 @@ func (c *Client) ComponentsUpdateVersion(ctx context.Context, projectId string, 
 	return c.Client.Do(req)
 }
 
+func (c *Client) CreditsGetBalances(ctx context.Context, projectId string, params *CreditsGetBalancesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreditsGetBalancesRequest(c.Server, projectId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreditsListCurrencies(ctx context.Context, projectId string, params *CreditsListCurrenciesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreditsListCurrenciesRequest(c.Server, projectId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreditsCreateCurrencyWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreditsCreateCurrencyRequestWithBody(c.Server, projectId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreditsCreateCurrency(ctx context.Context, projectId string, body CreditsCreateCurrencyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreditsCreateCurrencyRequest(c.Server, projectId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreditsGetCurrency(ctx context.Context, projectId string, creditCurrencyId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreditsGetCurrencyRequest(c.Server, projectId, creditCurrencyId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreditsUpdateCurrencyWithBody(ctx context.Context, projectId string, creditCurrencyId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreditsUpdateCurrencyRequestWithBody(c.Server, projectId, creditCurrencyId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreditsUpdateCurrency(ctx context.Context, projectId string, creditCurrencyId string, body CreditsUpdateCurrencyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreditsUpdateCurrencyRequest(c.Server, projectId, creditCurrencyId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreditsArchiveCurrency(ctx context.Context, projectId string, creditCurrencyId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreditsArchiveCurrencyRequest(c.Server, projectId, creditCurrencyId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreditsUnarchiveCurrency(ctx context.Context, projectId string, creditCurrencyId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreditsUnarchiveCurrencyRequest(c.Server, projectId, creditCurrencyId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreditsListTransactions(ctx context.Context, projectId string, params *CreditsListTransactionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreditsListTransactionsRequest(c.Server, projectId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreditsCreateTransactionWithBody(ctx context.Context, projectId string, params *CreditsCreateTransactionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreditsCreateTransactionRequestWithBody(c.Server, projectId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreditsCreateTransaction(ctx context.Context, projectId string, params *CreditsCreateTransactionParams, body CreditsCreateTransactionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreditsCreateTransactionRequest(c.Server, projectId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) PersonsCreateErasureWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPersonsCreateErasureRequestWithBody(c.Server, projectId, contentType, body)
 	if err != nil {
@@ -34971,6 +35481,54 @@ func (c *Client) ProductsUpdateWithBody(ctx context.Context, projectId string, p
 
 func (c *Client) ProductsUpdate(ctx context.Context, projectId string, productId string, body ProductsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewProductsUpdateRequest(c.Server, projectId, productId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ProductsListCredits(ctx context.Context, projectId string, productId string, params *ProductsListCreditsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewProductsListCreditsRequest(c.Server, projectId, productId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ProductsRemoveCredit(ctx context.Context, projectId string, productId string, creditCurrencyId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewProductsRemoveCreditRequest(c.Server, projectId, productId, creditCurrencyId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ProductsUpsertCreditWithBody(ctx context.Context, projectId string, productId string, creditCurrencyId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewProductsUpsertCreditRequestWithBody(c.Server, projectId, productId, creditCurrencyId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ProductsUpsertCredit(ctx context.Context, projectId string, productId string, creditCurrencyId string, body ProductsUpsertCreditJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewProductsUpsertCreditRequest(c.Server, projectId, productId, creditCurrencyId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -48355,6 +48913,538 @@ func NewComponentsUpdateVersionRequestWithBody(server string, projectId string, 
 	return req, nil
 }
 
+// NewCreditsGetBalancesRequest generates requests for CreditsGetBalances
+func NewCreditsGetBalancesRequest(server string, projectId string, params *CreditsGetBalancesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/credit-balances", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.PersonId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "personId", runtime.ParamLocationQuery, *params.PersonId); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.DistinctId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "distinctId", runtime.ParamLocationQuery, *params.DistinctId); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreditsListCurrenciesRequest generates requests for CreditsListCurrencies
+func NewCreditsListCurrenciesRequest(server string, projectId string, params *CreditsListCurrenciesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/credit-currencies", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreditsCreateCurrencyRequest calls the generic CreditsCreateCurrency builder with application/json body
+func NewCreditsCreateCurrencyRequest(server string, projectId string, body CreditsCreateCurrencyJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreditsCreateCurrencyRequestWithBody(server, projectId, "application/json", bodyReader)
+}
+
+// NewCreditsCreateCurrencyRequestWithBody generates requests for CreditsCreateCurrency with any type of body
+func NewCreditsCreateCurrencyRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/credit-currencies", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewCreditsGetCurrencyRequest generates requests for CreditsGetCurrency
+func NewCreditsGetCurrencyRequest(server string, projectId string, creditCurrencyId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "creditCurrencyId", runtime.ParamLocationPath, creditCurrencyId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/credit-currencies/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreditsUpdateCurrencyRequest calls the generic CreditsUpdateCurrency builder with application/json body
+func NewCreditsUpdateCurrencyRequest(server string, projectId string, creditCurrencyId string, body CreditsUpdateCurrencyJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreditsUpdateCurrencyRequestWithBody(server, projectId, creditCurrencyId, "application/json", bodyReader)
+}
+
+// NewCreditsUpdateCurrencyRequestWithBody generates requests for CreditsUpdateCurrency with any type of body
+func NewCreditsUpdateCurrencyRequestWithBody(server string, projectId string, creditCurrencyId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "creditCurrencyId", runtime.ParamLocationPath, creditCurrencyId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/credit-currencies/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewCreditsArchiveCurrencyRequest generates requests for CreditsArchiveCurrency
+func NewCreditsArchiveCurrencyRequest(server string, projectId string, creditCurrencyId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "creditCurrencyId", runtime.ParamLocationPath, creditCurrencyId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/credit-currencies/%s/archive", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreditsUnarchiveCurrencyRequest generates requests for CreditsUnarchiveCurrency
+func NewCreditsUnarchiveCurrencyRequest(server string, projectId string, creditCurrencyId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "creditCurrencyId", runtime.ParamLocationPath, creditCurrencyId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/credit-currencies/%s/unarchive", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreditsListTransactionsRequest generates requests for CreditsListTransactions
+func NewCreditsListTransactionsRequest(server string, projectId string, params *CreditsListTransactionsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/credit-transactions", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.PersonId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "personId", runtime.ParamLocationQuery, *params.PersonId); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.DistinctId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "distinctId", runtime.ParamLocationQuery, *params.DistinctId); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreditsCreateTransactionRequest calls the generic CreditsCreateTransaction builder with application/json body
+func NewCreditsCreateTransactionRequest(server string, projectId string, params *CreditsCreateTransactionParams, body CreditsCreateTransactionJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreditsCreateTransactionRequestWithBody(server, projectId, params, "application/json", bodyReader)
+}
+
+// NewCreditsCreateTransactionRequestWithBody generates requests for CreditsCreateTransaction with any type of body
+func NewCreditsCreateTransactionRequestWithBody(server string, projectId string, params *CreditsCreateTransactionParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/credit-transactions", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithLocation("simple", false, "idempotency-key", runtime.ParamLocationHeader, params.IdempotencyKey)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("idempotency-key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
 // NewPersonsCreateErasureRequest calls the generic PersonsCreateErasure builder with application/json body
 func NewPersonsCreateErasureRequest(server string, projectId string, body PersonsCreateErasureJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -56886,6 +57976,194 @@ func NewProductsUpdateRequestWithBody(server string, projectId string, productId
 	return req, nil
 }
 
+// NewProductsListCreditsRequest generates requests for ProductsListCredits
+func NewProductsListCreditsRequest(server string, projectId string, productId string, params *ProductsListCreditsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "productId", runtime.ParamLocationPath, productId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/products/%s/credits", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewProductsRemoveCreditRequest generates requests for ProductsRemoveCredit
+func NewProductsRemoveCreditRequest(server string, projectId string, productId string, creditCurrencyId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "productId", runtime.ParamLocationPath, productId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "creditCurrencyId", runtime.ParamLocationPath, creditCurrencyId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/products/%s/credits/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewProductsUpsertCreditRequest calls the generic ProductsUpsertCredit builder with application/json body
+func NewProductsUpsertCreditRequest(server string, projectId string, productId string, creditCurrencyId string, body ProductsUpsertCreditJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewProductsUpsertCreditRequestWithBody(server, projectId, productId, creditCurrencyId, "application/json", bodyReader)
+}
+
+// NewProductsUpsertCreditRequestWithBody generates requests for ProductsUpsertCredit with any type of body
+func NewProductsUpsertCreditRequestWithBody(server string, projectId string, productId string, creditCurrencyId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "productId", runtime.ParamLocationPath, productId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "creditCurrencyId", runtime.ParamLocationPath, creditCurrencyId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/products/%s/credits/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PUT", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewProductsListPerksRequest generates requests for ProductsListPerks
 func NewProductsListPerksRequest(server string, projectId string, productId string, params *ProductsListPerksParams) (*http.Request, error) {
 	var err error
@@ -65302,6 +66580,39 @@ type ClientWithResponsesInterface interface {
 
 	ComponentsUpdateVersionWithResponse(ctx context.Context, projectId string, componentId string, versionId string, body ComponentsUpdateVersionJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentsUpdateVersionResponse, error)
 
+	// CreditsGetBalancesWithResponse request
+	CreditsGetBalancesWithResponse(ctx context.Context, projectId string, params *CreditsGetBalancesParams, reqEditors ...RequestEditorFn) (*CreditsGetBalancesResponse, error)
+
+	// CreditsListCurrenciesWithResponse request
+	CreditsListCurrenciesWithResponse(ctx context.Context, projectId string, params *CreditsListCurrenciesParams, reqEditors ...RequestEditorFn) (*CreditsListCurrenciesResponse, error)
+
+	// CreditsCreateCurrencyWithBodyWithResponse request with any body
+	CreditsCreateCurrencyWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreditsCreateCurrencyResponse, error)
+
+	CreditsCreateCurrencyWithResponse(ctx context.Context, projectId string, body CreditsCreateCurrencyJSONRequestBody, reqEditors ...RequestEditorFn) (*CreditsCreateCurrencyResponse, error)
+
+	// CreditsGetCurrencyWithResponse request
+	CreditsGetCurrencyWithResponse(ctx context.Context, projectId string, creditCurrencyId string, reqEditors ...RequestEditorFn) (*CreditsGetCurrencyResponse, error)
+
+	// CreditsUpdateCurrencyWithBodyWithResponse request with any body
+	CreditsUpdateCurrencyWithBodyWithResponse(ctx context.Context, projectId string, creditCurrencyId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreditsUpdateCurrencyResponse, error)
+
+	CreditsUpdateCurrencyWithResponse(ctx context.Context, projectId string, creditCurrencyId string, body CreditsUpdateCurrencyJSONRequestBody, reqEditors ...RequestEditorFn) (*CreditsUpdateCurrencyResponse, error)
+
+	// CreditsArchiveCurrencyWithResponse request
+	CreditsArchiveCurrencyWithResponse(ctx context.Context, projectId string, creditCurrencyId string, reqEditors ...RequestEditorFn) (*CreditsArchiveCurrencyResponse, error)
+
+	// CreditsUnarchiveCurrencyWithResponse request
+	CreditsUnarchiveCurrencyWithResponse(ctx context.Context, projectId string, creditCurrencyId string, reqEditors ...RequestEditorFn) (*CreditsUnarchiveCurrencyResponse, error)
+
+	// CreditsListTransactionsWithResponse request
+	CreditsListTransactionsWithResponse(ctx context.Context, projectId string, params *CreditsListTransactionsParams, reqEditors ...RequestEditorFn) (*CreditsListTransactionsResponse, error)
+
+	// CreditsCreateTransactionWithBodyWithResponse request with any body
+	CreditsCreateTransactionWithBodyWithResponse(ctx context.Context, projectId string, params *CreditsCreateTransactionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreditsCreateTransactionResponse, error)
+
+	CreditsCreateTransactionWithResponse(ctx context.Context, projectId string, params *CreditsCreateTransactionParams, body CreditsCreateTransactionJSONRequestBody, reqEditors ...RequestEditorFn) (*CreditsCreateTransactionResponse, error)
+
 	// PersonsCreateErasureWithBodyWithResponse request with any body
 	PersonsCreateErasureWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PersonsCreateErasureResponse, error)
 
@@ -65827,6 +67138,17 @@ type ClientWithResponsesInterface interface {
 	ProductsUpdateWithBodyWithResponse(ctx context.Context, projectId string, productId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ProductsUpdateResponse, error)
 
 	ProductsUpdateWithResponse(ctx context.Context, projectId string, productId string, body ProductsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*ProductsUpdateResponse, error)
+
+	// ProductsListCreditsWithResponse request
+	ProductsListCreditsWithResponse(ctx context.Context, projectId string, productId string, params *ProductsListCreditsParams, reqEditors ...RequestEditorFn) (*ProductsListCreditsResponse, error)
+
+	// ProductsRemoveCreditWithResponse request
+	ProductsRemoveCreditWithResponse(ctx context.Context, projectId string, productId string, creditCurrencyId string, reqEditors ...RequestEditorFn) (*ProductsRemoveCreditResponse, error)
+
+	// ProductsUpsertCreditWithBodyWithResponse request with any body
+	ProductsUpsertCreditWithBodyWithResponse(ctx context.Context, projectId string, productId string, creditCurrencyId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ProductsUpsertCreditResponse, error)
+
+	ProductsUpsertCreditWithResponse(ctx context.Context, projectId string, productId string, creditCurrencyId string, body ProductsUpsertCreditJSONRequestBody, reqEditors ...RequestEditorFn) (*ProductsUpsertCreditResponse, error)
 
 	// ProductsListPerksWithResponse request
 	ProductsListPerksWithResponse(ctx context.Context, projectId string, productId string, params *ProductsListPerksParams, reqEditors ...RequestEditorFn) (*ProductsListPerksResponse, error)
@@ -72411,6 +73733,263 @@ func (r ComponentsUpdateVersionResponse) StatusCode() int {
 	return 0
 }
 
+type CreditsGetBalancesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *CreditBalancesJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r CreditsGetBalancesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreditsGetBalancesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type CreditsListCurrenciesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []CreditCurrencyJsonEncoding `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r CreditsListCurrenciesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreditsListCurrenciesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type CreditsCreateCurrencyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *CreditCurrencyJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r CreditsCreateCurrencyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreditsCreateCurrencyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type CreditsGetCurrencyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *CreditCurrencyJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r CreditsGetCurrencyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreditsGetCurrencyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type CreditsUpdateCurrencyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *CreditCurrencyJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r CreditsUpdateCurrencyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreditsUpdateCurrencyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type CreditsArchiveCurrencyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *CreditCurrencyJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r CreditsArchiveCurrencyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreditsArchiveCurrencyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type CreditsUnarchiveCurrencyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *CreditCurrencyJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r CreditsUnarchiveCurrencyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreditsUnarchiveCurrencyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type CreditsListTransactionsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []CreditTransactionJsonEncoding `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r CreditsListTransactionsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreditsListTransactionsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type CreditsCreateTransactionResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *CreditTransactionResultJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r CreditsCreateTransactionResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreditsCreateTransactionResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type PersonsCreateErasureResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -76479,6 +78058,93 @@ func (r ProductsUpdateResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r ProductsUpdateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ProductsListCreditsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []ProductCreditJsonEncoding `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r ProductsListCreditsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ProductsListCreditsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ProductsRemoveCreditResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r ProductsRemoveCreditResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ProductsRemoveCreditResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ProductsUpsertCreditResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ProductCreditJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r ProductsUpsertCreditResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ProductsUpsertCreditResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -81393,6 +83059,111 @@ func (c *ClientWithResponses) ComponentsUpdateVersionWithResponse(ctx context.Co
 	return ParseComponentsUpdateVersionResponse(rsp)
 }
 
+// CreditsGetBalancesWithResponse request returning *CreditsGetBalancesResponse
+func (c *ClientWithResponses) CreditsGetBalancesWithResponse(ctx context.Context, projectId string, params *CreditsGetBalancesParams, reqEditors ...RequestEditorFn) (*CreditsGetBalancesResponse, error) {
+	rsp, err := c.CreditsGetBalances(ctx, projectId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreditsGetBalancesResponse(rsp)
+}
+
+// CreditsListCurrenciesWithResponse request returning *CreditsListCurrenciesResponse
+func (c *ClientWithResponses) CreditsListCurrenciesWithResponse(ctx context.Context, projectId string, params *CreditsListCurrenciesParams, reqEditors ...RequestEditorFn) (*CreditsListCurrenciesResponse, error) {
+	rsp, err := c.CreditsListCurrencies(ctx, projectId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreditsListCurrenciesResponse(rsp)
+}
+
+// CreditsCreateCurrencyWithBodyWithResponse request with arbitrary body returning *CreditsCreateCurrencyResponse
+func (c *ClientWithResponses) CreditsCreateCurrencyWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreditsCreateCurrencyResponse, error) {
+	rsp, err := c.CreditsCreateCurrencyWithBody(ctx, projectId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreditsCreateCurrencyResponse(rsp)
+}
+
+func (c *ClientWithResponses) CreditsCreateCurrencyWithResponse(ctx context.Context, projectId string, body CreditsCreateCurrencyJSONRequestBody, reqEditors ...RequestEditorFn) (*CreditsCreateCurrencyResponse, error) {
+	rsp, err := c.CreditsCreateCurrency(ctx, projectId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreditsCreateCurrencyResponse(rsp)
+}
+
+// CreditsGetCurrencyWithResponse request returning *CreditsGetCurrencyResponse
+func (c *ClientWithResponses) CreditsGetCurrencyWithResponse(ctx context.Context, projectId string, creditCurrencyId string, reqEditors ...RequestEditorFn) (*CreditsGetCurrencyResponse, error) {
+	rsp, err := c.CreditsGetCurrency(ctx, projectId, creditCurrencyId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreditsGetCurrencyResponse(rsp)
+}
+
+// CreditsUpdateCurrencyWithBodyWithResponse request with arbitrary body returning *CreditsUpdateCurrencyResponse
+func (c *ClientWithResponses) CreditsUpdateCurrencyWithBodyWithResponse(ctx context.Context, projectId string, creditCurrencyId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreditsUpdateCurrencyResponse, error) {
+	rsp, err := c.CreditsUpdateCurrencyWithBody(ctx, projectId, creditCurrencyId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreditsUpdateCurrencyResponse(rsp)
+}
+
+func (c *ClientWithResponses) CreditsUpdateCurrencyWithResponse(ctx context.Context, projectId string, creditCurrencyId string, body CreditsUpdateCurrencyJSONRequestBody, reqEditors ...RequestEditorFn) (*CreditsUpdateCurrencyResponse, error) {
+	rsp, err := c.CreditsUpdateCurrency(ctx, projectId, creditCurrencyId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreditsUpdateCurrencyResponse(rsp)
+}
+
+// CreditsArchiveCurrencyWithResponse request returning *CreditsArchiveCurrencyResponse
+func (c *ClientWithResponses) CreditsArchiveCurrencyWithResponse(ctx context.Context, projectId string, creditCurrencyId string, reqEditors ...RequestEditorFn) (*CreditsArchiveCurrencyResponse, error) {
+	rsp, err := c.CreditsArchiveCurrency(ctx, projectId, creditCurrencyId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreditsArchiveCurrencyResponse(rsp)
+}
+
+// CreditsUnarchiveCurrencyWithResponse request returning *CreditsUnarchiveCurrencyResponse
+func (c *ClientWithResponses) CreditsUnarchiveCurrencyWithResponse(ctx context.Context, projectId string, creditCurrencyId string, reqEditors ...RequestEditorFn) (*CreditsUnarchiveCurrencyResponse, error) {
+	rsp, err := c.CreditsUnarchiveCurrency(ctx, projectId, creditCurrencyId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreditsUnarchiveCurrencyResponse(rsp)
+}
+
+// CreditsListTransactionsWithResponse request returning *CreditsListTransactionsResponse
+func (c *ClientWithResponses) CreditsListTransactionsWithResponse(ctx context.Context, projectId string, params *CreditsListTransactionsParams, reqEditors ...RequestEditorFn) (*CreditsListTransactionsResponse, error) {
+	rsp, err := c.CreditsListTransactions(ctx, projectId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreditsListTransactionsResponse(rsp)
+}
+
+// CreditsCreateTransactionWithBodyWithResponse request with arbitrary body returning *CreditsCreateTransactionResponse
+func (c *ClientWithResponses) CreditsCreateTransactionWithBodyWithResponse(ctx context.Context, projectId string, params *CreditsCreateTransactionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreditsCreateTransactionResponse, error) {
+	rsp, err := c.CreditsCreateTransactionWithBody(ctx, projectId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreditsCreateTransactionResponse(rsp)
+}
+
+func (c *ClientWithResponses) CreditsCreateTransactionWithResponse(ctx context.Context, projectId string, params *CreditsCreateTransactionParams, body CreditsCreateTransactionJSONRequestBody, reqEditors ...RequestEditorFn) (*CreditsCreateTransactionResponse, error) {
+	rsp, err := c.CreditsCreateTransaction(ctx, projectId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreditsCreateTransactionResponse(rsp)
+}
+
 // PersonsCreateErasureWithBodyWithResponse request with arbitrary body returning *PersonsCreateErasureResponse
 func (c *ClientWithResponses) PersonsCreateErasureWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PersonsCreateErasureResponse, error) {
 	rsp, err := c.PersonsCreateErasureWithBody(ctx, projectId, contentType, body, reqEditors...)
@@ -83075,6 +84846,41 @@ func (c *ClientWithResponses) ProductsUpdateWithResponse(ctx context.Context, pr
 		return nil, err
 	}
 	return ParseProductsUpdateResponse(rsp)
+}
+
+// ProductsListCreditsWithResponse request returning *ProductsListCreditsResponse
+func (c *ClientWithResponses) ProductsListCreditsWithResponse(ctx context.Context, projectId string, productId string, params *ProductsListCreditsParams, reqEditors ...RequestEditorFn) (*ProductsListCreditsResponse, error) {
+	rsp, err := c.ProductsListCredits(ctx, projectId, productId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseProductsListCreditsResponse(rsp)
+}
+
+// ProductsRemoveCreditWithResponse request returning *ProductsRemoveCreditResponse
+func (c *ClientWithResponses) ProductsRemoveCreditWithResponse(ctx context.Context, projectId string, productId string, creditCurrencyId string, reqEditors ...RequestEditorFn) (*ProductsRemoveCreditResponse, error) {
+	rsp, err := c.ProductsRemoveCredit(ctx, projectId, productId, creditCurrencyId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseProductsRemoveCreditResponse(rsp)
+}
+
+// ProductsUpsertCreditWithBodyWithResponse request with arbitrary body returning *ProductsUpsertCreditResponse
+func (c *ClientWithResponses) ProductsUpsertCreditWithBodyWithResponse(ctx context.Context, projectId string, productId string, creditCurrencyId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ProductsUpsertCreditResponse, error) {
+	rsp, err := c.ProductsUpsertCreditWithBody(ctx, projectId, productId, creditCurrencyId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseProductsUpsertCreditResponse(rsp)
+}
+
+func (c *ClientWithResponses) ProductsUpsertCreditWithResponse(ctx context.Context, projectId string, productId string, creditCurrencyId string, body ProductsUpsertCreditJSONRequestBody, reqEditors ...RequestEditorFn) (*ProductsUpsertCreditResponse, error) {
+	rsp, err := c.ProductsUpsertCredit(ctx, projectId, productId, creditCurrencyId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseProductsUpsertCreditResponse(rsp)
 }
 
 // ProductsListPerksWithResponse request returning *ProductsListPerksResponse
@@ -98383,6 +100189,581 @@ func ParseComponentsUpdateVersionResponse(rsp *http.Response) (*ComponentsUpdate
 	return response, nil
 }
 
+// ParseCreditsGetBalancesResponse parses an HTTP response from a CreditsGetBalancesWithResponse call
+func ParseCreditsGetBalancesResponse(rsp *http.Response) (*CreditsGetBalancesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreditsGetBalancesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CreditBalancesJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreditsListCurrenciesResponse parses an HTTP response from a CreditsListCurrenciesWithResponse call
+func ParseCreditsListCurrenciesResponse(rsp *http.Response) (*CreditsListCurrenciesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreditsListCurrenciesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []CreditCurrencyJsonEncoding `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreditsCreateCurrencyResponse parses an HTTP response from a CreditsCreateCurrencyWithResponse call
+func ParseCreditsCreateCurrencyResponse(rsp *http.Response) (*CreditsCreateCurrencyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreditsCreateCurrencyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest CreditCurrencyJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreditsGetCurrencyResponse parses an HTTP response from a CreditsGetCurrencyWithResponse call
+func ParseCreditsGetCurrencyResponse(rsp *http.Response) (*CreditsGetCurrencyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreditsGetCurrencyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CreditCurrencyJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreditsUpdateCurrencyResponse parses an HTTP response from a CreditsUpdateCurrencyWithResponse call
+func ParseCreditsUpdateCurrencyResponse(rsp *http.Response) (*CreditsUpdateCurrencyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreditsUpdateCurrencyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CreditCurrencyJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreditsArchiveCurrencyResponse parses an HTTP response from a CreditsArchiveCurrencyWithResponse call
+func ParseCreditsArchiveCurrencyResponse(rsp *http.Response) (*CreditsArchiveCurrencyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreditsArchiveCurrencyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CreditCurrencyJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreditsUnarchiveCurrencyResponse parses an HTTP response from a CreditsUnarchiveCurrencyWithResponse call
+func ParseCreditsUnarchiveCurrencyResponse(rsp *http.Response) (*CreditsUnarchiveCurrencyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreditsUnarchiveCurrencyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CreditCurrencyJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreditsListTransactionsResponse parses an HTTP response from a CreditsListTransactionsWithResponse call
+func ParseCreditsListTransactionsResponse(rsp *http.Response) (*CreditsListTransactionsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreditsListTransactionsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []CreditTransactionJsonEncoding `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreditsCreateTransactionResponse parses an HTTP response from a CreditsCreateTransactionWithResponse call
+func ParseCreditsCreateTransactionResponse(rsp *http.Response) (*CreditsCreateTransactionResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreditsCreateTransactionResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CreditTransactionResultJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParsePersonsCreateErasureResponse parses an HTTP response from a PersonsCreateErasureWithResponse call
 func ParsePersonsCreateErasureResponse(rsp *http.Response) (*PersonsCreateErasureResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -107633,6 +110014,195 @@ func ParseProductsUpdateResponse(rsp *http.Response) (*ProductsUpdateResponse, e
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest ProductJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseProductsListCreditsResponse parses an HTTP response from a ProductsListCreditsWithResponse call
+func ParseProductsListCreditsResponse(rsp *http.Response) (*ProductsListCreditsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ProductsListCreditsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []ProductCreditJsonEncoding `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseProductsRemoveCreditResponse parses an HTTP response from a ProductsRemoveCreditWithResponse call
+func ParseProductsRemoveCreditResponse(rsp *http.Response) (*ProductsRemoveCreditResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ProductsRemoveCreditResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseProductsUpsertCreditResponse parses an HTTP response from a ProductsUpsertCreditWithResponse call
+func ParseProductsUpsertCreditResponse(rsp *http.Response) (*ProductsUpsertCreditResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ProductsUpsertCreditResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ProductCreditJsonEncoding
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

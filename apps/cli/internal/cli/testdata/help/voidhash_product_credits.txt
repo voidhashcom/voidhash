@@ -1,0 +1,21 @@
+Choose the credits a product adds each time it is bought and, for a subscription, each time it
+renews. 'voidhash credit create' makes the currencies.
+
+Usage:
+  voidhash product credits <command> [flags]
+
+Commands:
+  list       List the credits a product adds.
+  set        Make a product add credits when it is bought and renewed.
+  remove     Stop a product adding credits of a currency.
+
+Flags:
+  -h, --help  Show help for this command
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Run 'voidhash product credits <command> --help' for more about a command.

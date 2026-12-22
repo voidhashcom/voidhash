@@ -21,14 +21,14 @@ func New(app *cli.App) *cobra.Command {
 		Use:     "product",
 		Aliases: []string{"products"},
 		Short:   "The products people buy, and the perks they grant.",
-		Long:    "The products people buy: list, view, create, edit and delete them, and choose the perks they grant.",
+		Long:    "The products people buy: list, view, create, edit and delete them, and choose the perks they grant and the credits they add.",
 	}
 	perks := &cobra.Command{
 		Use:   "perks",
 		Short: "Choose the perks a product grants.",
 	}
 	perks.AddCommand(newPerksSet(app))
-	cmd.AddCommand(newList(app), newView(app), newCreate(app), newEdit(app), newDelete(app), perks)
+	cmd.AddCommand(newList(app), newView(app), newCreate(app), newEdit(app), newDelete(app), perks, newCredits(app))
 	return cmd
 }
 

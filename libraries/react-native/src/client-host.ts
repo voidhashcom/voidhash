@@ -13,6 +13,7 @@ import { DEFAULT_FLOW_CAPABILITIES } from "./core/flows/flows";
 import { voidhashProviderFactory } from "./react/components/provider";
 import { currentPersonHookFactory } from "./react/hooks/use-person";
 import { featureFlagsHookFactory } from "./react/hooks/use-feature-flags";
+import { balanceHookFactory } from "./react/hooks/use-balance";
 import { hasPerkHookFactory } from "./react/hooks/use-has-perk";
 import { presentFlowHookFactory } from "./react/hooks/use-present-flow";
 import { productsHookFactory } from "./react/hooks/use-products";
@@ -254,6 +255,7 @@ export function createVoidhashClientOnHost(
     client,
     /** Google Play actions, as `client.googlePlay`. */
     googlePlay: client.googlePlay,
+    useBalance: balanceHookFactory(currentPersonHookFactory(client, context, "useBalance")),
     useCurrentPerson,
     useFeatureFlags: featureFlagsHookFactory(client, context),
     useHasPerk: hasPerkHookFactory(client, context),

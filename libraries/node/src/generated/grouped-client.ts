@@ -1601,6 +1601,81 @@ export const groupCoreClient = <ProjectIdError>(
       payload: Parameters<VoidhashCoreClient["connectedAppsUpdate"]>[1];
     }) => client.connectedAppsUpdate(request.params["connectedAppId"], request.payload),
   },
+  credits: {
+    archiveCurrency: (request: { params: { readonly creditCurrencyId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.creditsArchiveCurrency(resolvedProjectId, request.params["creditCurrencyId"]),
+      ),
+    createCurrency: (request: {
+      payload: Parameters<VoidhashCoreClient["creditsCreateCurrency"]>[1];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.creditsCreateCurrency(resolvedProjectId, request.payload),
+      ),
+    createTransaction: (request: {
+      params: { readonly "idempotency-key": string };
+      payload: Parameters<VoidhashCoreClient["creditsCreateTransaction"]>[1]["payload"];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.creditsCreateTransaction(resolvedProjectId, {
+          params: { "idempotency-key": request.params["idempotency-key"] },
+          payload: request.payload,
+        }),
+      ),
+    getBalances: (request?: {
+      params?: { readonly personId?: string; readonly distinctId?: string };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.creditsGetBalances(resolvedProjectId, {
+          personId: request?.params?.["personId"],
+          distinctId: request?.params?.["distinctId"],
+        }),
+      ),
+    getCurrency: (request: { params: { readonly creditCurrencyId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.creditsGetCurrency(resolvedProjectId, request.params["creditCurrencyId"]),
+      ),
+    listCurrencies: (request?: {
+      params?: { readonly cursor?: string; readonly limit?: number };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.creditsListCurrencies(resolvedProjectId, {
+          cursor: request?.params?.["cursor"],
+          limit: request?.params?.["limit"],
+        }),
+      ),
+    listTransactions: (request?: {
+      params?: {
+        readonly cursor?: string;
+        readonly limit?: number;
+        readonly personId?: string;
+        readonly distinctId?: string;
+      };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.creditsListTransactions(resolvedProjectId, {
+          cursor: request?.params?.["cursor"],
+          limit: request?.params?.["limit"],
+          personId: request?.params?.["personId"],
+          distinctId: request?.params?.["distinctId"],
+        }),
+      ),
+    unarchiveCurrency: (request: { params: { readonly creditCurrencyId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.creditsUnarchiveCurrency(resolvedProjectId, request.params["creditCurrencyId"]),
+      ),
+    updateCurrency: (request: {
+      params: { readonly creditCurrencyId: string };
+      payload: Parameters<VoidhashCoreClient["creditsUpdateCurrency"]>[2];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.creditsUpdateCurrency(
+          resolvedProjectId,
+          request.params["creditCurrencyId"],
+          request.payload,
+        ),
+      ),
+  },
   events: {
     list: (request?: {
       params?: { readonly cursor?: string; readonly limit?: number; readonly name?: string };
@@ -3028,6 +3103,15 @@ export const groupCoreClient = <ProjectIdError>(
           slug: request?.params?.["slug"],
         }),
       ),
+    listCredits: (request: {
+      params: { readonly productId: string; readonly cursor?: string; readonly limit?: number };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.productsListCredits(resolvedProjectId, request.params["productId"], {
+          cursor: request.params["cursor"],
+          limit: request.params["limit"],
+        }),
+      ),
     listPerks: (request: {
       params: { readonly productId: string; readonly cursor?: string; readonly limit?: number };
     }) =>
@@ -3036,6 +3120,16 @@ export const groupCoreClient = <ProjectIdError>(
           cursor: request.params["cursor"],
           limit: request.params["limit"],
         }),
+      ),
+    removeCredit: (request: {
+      params: { readonly productId: string; readonly creditCurrencyId: string };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.productsRemoveCredit(
+          resolvedProjectId,
+          request.params["productId"],
+          request.params["creditCurrencyId"],
+        ),
       ),
     removePerk: (request: { params: { readonly productId: string; readonly perkId: string } }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
@@ -3051,6 +3145,18 @@ export const groupCoreClient = <ProjectIdError>(
     }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
         client.productsUpdate(resolvedProjectId, request.params["productId"], request.payload),
+      ),
+    upsertCredit: (request: {
+      params: { readonly productId: string; readonly creditCurrencyId: string };
+      payload: Parameters<VoidhashCoreClient["productsUpsertCredit"]>[3];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.productsUpsertCredit(
+          resolvedProjectId,
+          request.params["productId"],
+          request.params["creditCurrencyId"],
+          request.payload,
+        ),
       ),
   },
   projects: {

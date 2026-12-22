@@ -429,6 +429,13 @@ billing retry, on hold or paused: what a "manage subscription" screen lists. Eac
 `pendingPrice` and more, as the server knows them across devices and stores. Access comes from
 entitlements (`useHasPerk`), never from this list.
 
+### Credits
+
+`useBalance("gems")` answers `{ balance, isLoading, isStale, error, refetch }`: what the person has
+left of the credit currency with that code, set up in Studio. It re-renders with the person, such as
+after a purchase that adds credits, and `person.balances` holds every currency. Apps only read
+balances. Your server spends them, so call `refetch()` when it has, to show what is left.
+
 ### Store actions
 
 | Method                                     | App Store                                                           | Google Play                                      |

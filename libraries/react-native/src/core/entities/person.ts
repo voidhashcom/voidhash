@@ -180,6 +180,11 @@ export interface Person {
   readonly purchases: {
     readonly history: ReadonlyArray<PurchaseHistoryEntry>;
   };
+  /**
+   * What the person has left of each credit currency, by its code, such as `{ gems: 420 }`.
+   * Empty when the app has no currencies.
+   */
+  readonly balances: Readonly<Record<string, number>>;
 }
 
 const StoreValue = renamedEnumOrUnknown({
@@ -302,6 +307,7 @@ const PersonJson = Schema.fromJsonString(
     purchases: withDefault(Schema.Struct({ history: listOrEmpty(PurchaseHistoryEntryValue) }), {
       history: [],
     }),
+    balances: withDefault(Schema.Record(Schema.String, Schema.Number), {}),
   }),
 );
 

@@ -20536,6 +20536,1905 @@
         "description": "Lists the component versions the project's published paywalls embed, project and registry components alike, with how many published paywalls embed each, so deprecated, deleted or yanked components can be found where they are still live."
       }
     },
+    "/api/v1/projects/{projectId}/credit-currencies": {
+      "get": {
+        "tags": ["credits"],
+        "operationId": "credits.listCurrencies",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page."
+            },
+            "required": false,
+            "description": "Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "How many items to return, from 1 to 100. Defaults to 50."
+            },
+            "required": false,
+            "description": "How many items to return, from 1 to 100. Defaults to 50."
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CreditCurrencyJsonEncoding"
+                      },
+                      "description": "The items on this page, in list order."
+                    },
+                    "pageInfo": {
+                      "$ref": "#/components/schemas/PageInfo"
+                    }
+                  },
+                  "required": ["data", "pageInfo"],
+                  "additionalProperties": false,
+                  "description": "One page of the list."
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "cred_cur_m3n8b2v7c1x6z9l4k0j5h2g7",
+                      "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                      "code": "gems",
+                      "name": "Gems",
+                      "archivedAt": null,
+                      "createdAt": "2026-01-08T10:15:00.000Z"
+                    }
+                  ],
+                  "pageInfo": {
+                    "endCursor": null,
+                    "hasNextPage": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_cursor": {
+                    "summary": "invalid_cursor",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_cursor",
+                        "message": "This cursor does not continue the list. Start again without a cursor.",
+                        "param": "cursor"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Lists the project's credit currencies, oldest first, archived ones included. Fails with `invalid_request` (`invalid_cursor`) for a cursor this list did not return."
+      },
+      "post": {
+        "tags": ["credits"],
+        "operationId": "credits.createCurrency",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "CreditCurrency",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditCurrencyJsonEncoding"
+                },
+                "example": {
+                  "id": "cred_cur_m3n8b2v7c1x6z9l4k0j5h2g7",
+                  "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                  "code": "gems",
+                  "name": "Gems",
+                  "archivedAt": null,
+                  "createdAt": "2026-01-08T10:15:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "credit_currency_code_invalid": {
+                    "summary": "credit_currency_code_invalid",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "credit_currency_code_invalid",
+                        "message": "A code starts with a lowercase letter and has up to 32 lowercase letters, digits and underscores.",
+                        "param": "code"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`conflict`: the current state forbids it, or it already exists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "credit_currency_code_taken": {
+                    "summary": "credit_currency_code_taken",
+                    "value": {
+                      "error": {
+                        "type": "conflict",
+                        "code": "credit_currency_code_taken",
+                        "message": "This app already has a currency with the code \"gems\".",
+                        "param": "code"
+                      }
+                    }
+                  },
+                  "credit_currency_limit_reached": {
+                    "summary": "credit_currency_limit_reached",
+                    "value": {
+                      "error": {
+                        "type": "conflict",
+                        "code": "credit_currency_limit_reached",
+                        "message": "An app has at most 50 currencies, archived ones included."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Creates a credit currency. Its code is permanent. Fails with `invalid_request` (`credit_currency_code_invalid`) for a code that is not lowercase letters, digits and underscores, with `conflict` (`credit_currency_code_taken`) when another currency, archived or not, uses the code, and with `conflict` (`credit_currency_limit_reached`) when the project has 50.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCreditCurrencyBodyJsonEncoding"
+              },
+              "example": {
+                "code": "gems",
+                "name": "Gems"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/credit-currencies/{creditCurrencyId}": {
+      "get": {
+        "tags": ["credits"],
+        "operationId": "credits.getCurrency",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "creditCurrencyId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The currency's id, `cred_cur_...`."
+            },
+            "required": true,
+            "description": "The currency's id, `cred_cur_...`.",
+            "example": "cred_cur_m3n8b2v7c1x6z9l4k0j5h2g7"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CreditCurrency",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditCurrencyJsonEncoding"
+                },
+                "example": {
+                  "id": "cred_cur_m3n8b2v7c1x6z9l4k0j5h2g7",
+                  "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                  "code": "gems",
+                  "name": "Gems",
+                  "archivedAt": null,
+                  "createdAt": "2026-01-08T10:15:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "credit_currency_not_found": {
+                    "summary": "credit_currency_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "credit_currency_not_found",
+                        "message": "This app has no credit currency cred_cur_m3n8b2v7c1x6z9l4k0j5h2g7.",
+                        "param": "creditCurrencyId"
+                      }
+                    }
+                  },
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Reads one credit currency, archived or not. Fails with `not_found` (`credit_currency_not_found`)."
+      },
+      "patch": {
+        "tags": ["credits"],
+        "operationId": "credits.updateCurrency",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "creditCurrencyId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The currency's id, `cred_cur_...`."
+            },
+            "required": true,
+            "description": "The currency's id, `cred_cur_...`.",
+            "example": "cred_cur_m3n8b2v7c1x6z9l4k0j5h2g7"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CreditCurrency",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditCurrencyJsonEncoding"
+                },
+                "example": {
+                  "id": "cred_cur_m3n8b2v7c1x6z9l4k0j5h2g7",
+                  "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                  "code": "gems",
+                  "name": "Gemstones",
+                  "archivedAt": null,
+                  "createdAt": "2026-01-08T10:15:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_body": {
+                    "summary": "invalid_body",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_body",
+                        "message": "The request body is invalid: Expected object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "credit_currency_not_found": {
+                    "summary": "credit_currency_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "credit_currency_not_found",
+                        "message": "This app has no credit currency cred_cur_m3n8b2v7c1x6z9l4k0j5h2g7.",
+                        "param": "creditCurrencyId"
+                      }
+                    }
+                  },
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Renames a credit currency. Its code cannot change. Fails with `not_found` (`credit_currency_not_found`).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCreditCurrencyBodyJsonEncoding"
+              },
+              "example": {
+                "name": "Gemstones"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/credit-currencies/{creditCurrencyId}/archive": {
+      "post": {
+        "tags": ["credits"],
+        "operationId": "credits.archiveCurrency",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "creditCurrencyId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The currency's id, `cred_cur_...`."
+            },
+            "required": true,
+            "description": "The currency's id, `cred_cur_...`.",
+            "example": "cred_cur_m3n8b2v7c1x6z9l4k0j5h2g7"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CreditCurrency",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditCurrencyJsonEncoding"
+                },
+                "example": {
+                  "id": "cred_cur_m3n8b2v7c1x6z9l4k0j5h2g7",
+                  "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                  "code": "gems",
+                  "name": "Gems",
+                  "archivedAt": "2026-05-02T08:14:00.000Z",
+                  "createdAt": "2026-01-08T10:15:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "credit_currency_not_found": {
+                    "summary": "credit_currency_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "credit_currency_not_found",
+                        "message": "This app has no credit currency cred_cur_m3n8b2v7c1x6z9l4k0j5h2g7.",
+                        "param": "creditCurrencyId"
+                      }
+                    }
+                  },
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Archives a credit currency: products stop adding it and nobody can be given more. What people have left stays and can be spent. Archiving an archived currency changes nothing. Fails with `not_found` (`credit_currency_not_found`)."
+      }
+    },
+    "/api/v1/projects/{projectId}/credit-currencies/{creditCurrencyId}/unarchive": {
+      "post": {
+        "tags": ["credits"],
+        "operationId": "credits.unarchiveCurrency",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "creditCurrencyId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The currency's id, `cred_cur_...`."
+            },
+            "required": true,
+            "description": "The currency's id, `cred_cur_...`.",
+            "example": "cred_cur_m3n8b2v7c1x6z9l4k0j5h2g7"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CreditCurrency",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditCurrencyJsonEncoding"
+                },
+                "example": {
+                  "id": "cred_cur_m3n8b2v7c1x6z9l4k0j5h2g7",
+                  "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                  "code": "gems",
+                  "name": "Gems",
+                  "archivedAt": null,
+                  "createdAt": "2026-01-08T10:15:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "credit_currency_not_found": {
+                    "summary": "credit_currency_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "credit_currency_not_found",
+                        "message": "This app has no credit currency cred_cur_m3n8b2v7c1x6z9l4k0j5h2g7.",
+                        "param": "creditCurrencyId"
+                      }
+                    }
+                  },
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Takes an archived credit currency back into use, and products that added it add it again from their next purchase or renewal. Fails with `not_found` (`credit_currency_not_found`)."
+      }
+    },
+    "/api/v1/projects/{projectId}/credit-balances": {
+      "get": {
+        "tags": ["credits"],
+        "operationId": "credits.getBalances",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "personId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "The person's id, `person_...`. Send this or `distinctId`."
+            },
+            "required": false,
+            "description": "The person's id, `person_...`. Send this or `distinctId`."
+          },
+          {
+            "name": "distinctId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "A distinct id of the person, such as your own user id. Send this or `personId`."
+            },
+            "required": false,
+            "description": "A distinct id of the person, such as your own user id. Send this or `personId`.",
+            "example": "user_8231"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CreditBalances",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditBalancesJsonEncoding"
+                },
+                "example": {
+                  "personId": "person_h7d2k9m4x1c6v8b3n5q0w2e7",
+                  "balances": {
+                    "gems": 420
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "credit_person_required": {
+                    "summary": "credit_person_required",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "credit_person_required",
+                        "message": "Name the person with personId or distinctId.",
+                        "param": "personId"
+                      }
+                    }
+                  },
+                  "credit_person_ambiguous": {
+                    "summary": "credit_person_ambiguous",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "credit_person_ambiguous",
+                        "message": "Name the person with personId or distinctId, not both.",
+                        "param": "distinctId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "person_not_found": {
+                    "summary": "person_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "person_not_found",
+                        "message": "This app has no person person_h7d2k9m4x1c6v8b3n5q0w2e7.",
+                        "param": "personId"
+                      }
+                    }
+                  },
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Reads what a person has left in every currency. Name the person by exactly one of `personId` or `distinctId`. A secret key reads its own environment; a person's own credentials choose with `x-environment`: `production` (the default), `test` or `all`. Fails with `invalid_request` (`credit_person_required`) with neither, `invalid_request` (`credit_person_ambiguous`) with both, and `not_found` (`person_not_found`) for an unknown or erased person."
+      }
+    },
+    "/api/v1/projects/{projectId}/credit-transactions": {
+      "get": {
+        "tags": ["credits"],
+        "operationId": "credits.listTransactions",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page."
+            },
+            "required": false,
+            "description": "Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "How many items to return, from 1 to 100. Defaults to 50."
+            },
+            "required": false,
+            "description": "How many items to return, from 1 to 100. Defaults to 50."
+          },
+          {
+            "name": "personId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "The person's id, `person_...`. Send this or `distinctId`."
+            },
+            "required": false,
+            "description": "The person's id, `person_...`. Send this or `distinctId`."
+          },
+          {
+            "name": "distinctId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "A distinct id of the person, such as your own user id. Send this or `personId`."
+            },
+            "required": false,
+            "description": "A distinct id of the person, such as your own user id. Send this or `personId`.",
+            "example": "user_8231"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CreditTransactionJsonEncoding"
+                      },
+                      "description": "The items on this page, in list order."
+                    },
+                    "pageInfo": {
+                      "$ref": "#/components/schemas/PageInfo"
+                    }
+                  },
+                  "required": ["data", "pageInfo"],
+                  "additionalProperties": false,
+                  "description": "One page of the list."
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "cred_tx_a5s9d3f7g1h6j0k4l8z2x7c1",
+                      "personId": "person_h7d2k9m4x1c6v8b3n5q0w2e7",
+                      "amounts": {
+                        "gems": -30
+                      },
+                      "source": "api",
+                      "environment": "production",
+                      "reason": "Image generation",
+                      "reference": "job_5f2c91",
+                      "expiresAt": null,
+                      "productId": null,
+                      "purchaseId": null,
+                      "subscriptionId": null,
+                      "createdBy": {
+                        "type": "api_key",
+                        "id": "api_sk_r6t9y2u5i8o1p4a7s0d3f6g9"
+                      },
+                      "createdAt": "2026-03-14T09:30:00.000Z"
+                    },
+                    {
+                      "id": "cred_tx_q7w2e6r1t5y9u3i8o4p0a2s6",
+                      "personId": "person_h7d2k9m4x1c6v8b3n5q0w2e7",
+                      "amounts": {
+                        "gems": 500
+                      },
+                      "source": "renewal",
+                      "environment": "production",
+                      "reason": null,
+                      "reference": null,
+                      "expiresAt": "2026-04-14T09:26:53.000Z",
+                      "productId": "prod_x8k2m5q9v3n7c1z4w6e0r2t5",
+                      "purchaseId": null,
+                      "subscriptionId": "sub_p9o3i7u1y5t8r2e6w0q4a8s2",
+                      "createdBy": {
+                        "type": "system",
+                        "id": null
+                      },
+                      "createdAt": "2026-03-14T09:26:53.000Z"
+                    }
+                  ],
+                  "pageInfo": {
+                    "endCursor": null,
+                    "hasNextPage": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "credit_person_required": {
+                    "summary": "credit_person_required",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "credit_person_required",
+                        "message": "Name the person with personId or distinctId.",
+                        "param": "personId"
+                      }
+                    }
+                  },
+                  "credit_person_ambiguous": {
+                    "summary": "credit_person_ambiguous",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "credit_person_ambiguous",
+                        "message": "Name the person with personId or distinctId, not both.",
+                        "param": "distinctId"
+                      }
+                    }
+                  },
+                  "invalid_cursor": {
+                    "summary": "invalid_cursor",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_cursor",
+                        "message": "This cursor does not continue the list. Start again without a cursor.",
+                        "param": "cursor"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "person_not_found": {
+                    "summary": "person_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "person_not_found",
+                        "message": "This app has no person person_h7d2k9m4x1c6v8b3n5q0w2e7.",
+                        "param": "personId"
+                      }
+                    }
+                  },
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Lists the changes of a person's credits, newest first, including those of persons merged into them. Name the person by exactly one of `personId` or `distinctId`. A secret key lists its own environment; a person's own credentials choose with `x-environment`: `production` (the default), `test` or `all`. Fails with `invalid_request` (`credit_person_required`) with neither, `invalid_request` (`credit_person_ambiguous`) with both, `invalid_request` (`invalid_cursor`) for a cursor this list did not return, and `not_found` (`person_not_found`) for an unknown or erased person."
+      },
+      "post": {
+        "tags": ["credits"],
+        "operationId": "credits.createTransaction",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "description": "Names this change, so sending the request again answers what it did instead of changing the credits again. Use one key per thing you charge or give for, such as the job's id. Keys are kept per project and environment."
+            },
+            "required": true,
+            "description": "Names this change, so sending the request again answers what it did instead of changing the credits again. Use one key per thing you charge or give for, such as the job's id. Keys are kept per project and environment.",
+            "example": "job_5f2c91"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CreditTransactionResult",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditTransactionResultJsonEncoding"
+                },
+                "example": {
+                  "status": "applied",
+                  "personId": "person_h7d2k9m4x1c6v8b3n5q0w2e7",
+                  "transactionId": "cred_tx_a5s9d3f7g1h6j0k4l8z2x7c1",
+                  "balances": {
+                    "gems": 420
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "credit_currency_unknown": {
+                    "summary": "credit_currency_unknown",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "credit_currency_unknown",
+                        "message": "This app has no credit currency \"gems\".",
+                        "param": "amounts"
+                      }
+                    }
+                  },
+                  "credit_amount_invalid": {
+                    "summary": "credit_amount_invalid",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "credit_amount_invalid",
+                        "message": "The amount of \"gems\" is a whole number other than 0, at most 1000000000; a negative one spends.",
+                        "param": "amounts"
+                      }
+                    }
+                  },
+                  "credit_expiry_invalid": {
+                    "summary": "credit_expiry_invalid",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "credit_expiry_invalid",
+                        "message": "Credits must expire in the future; leave expiresAt out for credits that never expire.",
+                        "param": "expiresAt"
+                      }
+                    }
+                  },
+                  "credit_reason_required": {
+                    "summary": "credit_reason_required",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "credit_reason_required",
+                        "message": "Say why you are changing this person's credits.",
+                        "param": "reason"
+                      }
+                    }
+                  },
+                  "credit_environment_required": {
+                    "summary": "credit_environment_required",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "credit_environment_required",
+                        "message": "Credits change in one environment. Send x-environment: production or test, not all.",
+                        "param": "x-environment"
+                      }
+                    }
+                  },
+                  "credit_person_required": {
+                    "summary": "credit_person_required",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "credit_person_required",
+                        "message": "Name the person with personId or distinctId.",
+                        "param": "personId"
+                      }
+                    }
+                  },
+                  "credit_person_ambiguous": {
+                    "summary": "credit_person_ambiguous",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "credit_person_ambiguous",
+                        "message": "Name the person with personId or distinctId, not both.",
+                        "param": "distinctId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "person_not_found": {
+                    "summary": "person_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "person_not_found",
+                        "message": "This app has no person person_h7d2k9m4x1c6v8b3n5q0w2e7.",
+                        "param": "personId"
+                      }
+                    }
+                  },
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`conflict`: the current state forbids it, or it already exists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "idempotency_key_reused": {
+                    "summary": "idempotency_key_reused",
+                    "value": {
+                      "error": {
+                        "type": "conflict",
+                        "code": "idempotency_key_reused",
+                        "message": "This Idempotency-Key was already used to create a task that is not on this board."
+                      }
+                    }
+                  },
+                  "credit_currency_archived": {
+                    "summary": "credit_currency_archived",
+                    "value": {
+                      "error": {
+                        "type": "conflict",
+                        "code": "credit_currency_archived",
+                        "message": "The currency \"gems\" is archived, so nobody can be given more of it."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Gives a person credits (positive amounts) or spends them (negative amounts), all currencies together or not at all. When the person has too few of any, nothing changes and the answer has the status `insufficient_balance` and their balances. Credits that expire first are spent first. Name the person by exactly one of `personId` or `distinctId`. A secret key changes credits of its own environment; a person's own credentials change `production`, or `test` with `x-environment: test`. Repeating the request with the same `Idempotency-Key` answers what the first one did; a request that found too few credits is not remembered, so the same key works once the person has more. Fails with `not_found` (`person_not_found`) for an unknown or erased person. Fails with `conflict` (`idempotency_key_reused`) for a key already used for another change, and `conflict` (`credit_currency_archived`) when adding an archived currency. Fails with `invalid_request` (`credit_currency_unknown`) for a currency the project does not have, `invalid_request` (`credit_amount_invalid`) for an amount that is not a whole number other than 0, `invalid_request` (`credit_expiry_invalid`) for an `expiresAt` that has passed or comes with nothing to add, `invalid_request` (`credit_reason_required`) without a reason when using a person's own credentials, `invalid_request` (`credit_environment_required`) with `x-environment: all`, `invalid_request` (`credit_person_required`) when no person is named and `invalid_request` (`credit_person_ambiguous`) when both ids are sent.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCreditTransactionBodyJsonEncoding"
+              },
+              "example": {
+                "distinctId": "user_8231",
+                "amounts": {
+                  "gems": -30
+                },
+                "reason": "Image generation",
+                "reference": "job_5f2c91"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
     "/api/v1/projects/{projectId}/sandbox/settings": {
       "get": {
         "tags": ["sandbox"],
@@ -50371,6 +52270,636 @@
         "description": "Stops the product giving access to the perk. Fails with `not_found` (`perk_not_granted`) when it does not grant it."
       }
     },
+    "/api/v1/projects/{projectId}/products/{productId}/credits": {
+      "get": {
+        "tags": ["products"],
+        "operationId": "products.listCredits",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "productId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The product's id, `prod_...`."
+            },
+            "required": true,
+            "description": "The product's id, `prod_...`.",
+            "example": "prod_x8k2m5q9v3n7c1z4w6e0r2t5"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page."
+            },
+            "required": false,
+            "description": "Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "How many items to return, from 1 to 100. Defaults to 50."
+            },
+            "required": false,
+            "description": "How many items to return, from 1 to 100. Defaults to 50."
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ProductCreditJsonEncoding"
+                      },
+                      "description": "The items on this page, in list order."
+                    },
+                    "pageInfo": {
+                      "$ref": "#/components/schemas/PageInfo"
+                    }
+                  },
+                  "required": ["data", "pageInfo"],
+                  "additionalProperties": false,
+                  "description": "One page of the list."
+                },
+                "example": {
+                  "data": [
+                    {
+                      "productId": "prod_x8k2m5q9v3n7c1z4w6e0r2t5",
+                      "creditCurrencyId": "cred_cur_m3n8b2v7c1x6z9l4k0j5h2g7",
+                      "currencyCode": "gems",
+                      "amount": 500,
+                      "trialAmount": 50,
+                      "expiry": "period_end"
+                    }
+                  ],
+                  "pageInfo": {
+                    "endCursor": null,
+                    "hasNextPage": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_query": {
+                    "summary": "invalid_query",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_query",
+                        "message": "The request query is invalid: Expected a finite number\n  at [\"limit\"]"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Lists the credits the product adds when it is bought and each time it renews, one entry per currency."
+      }
+    },
+    "/api/v1/projects/{projectId}/products/{productId}/credits/{creditCurrencyId}": {
+      "put": {
+        "tags": ["products"],
+        "operationId": "products.upsertCredit",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "productId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The product's id, `prod_...`."
+            },
+            "required": true,
+            "description": "The product's id, `prod_...`.",
+            "example": "prod_x8k2m5q9v3n7c1z4w6e0r2t5"
+          },
+          {
+            "name": "creditCurrencyId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The id of the credit currency, `cred_cur_...`."
+            },
+            "required": true,
+            "description": "The id of the credit currency, `cred_cur_...`.",
+            "example": "cred_cur_m3n8b2v7c1x6z9l4k0j5h2g7"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ProductCredit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductCreditJsonEncoding"
+                },
+                "example": {
+                  "productId": "prod_x8k2m5q9v3n7c1z4w6e0r2t5",
+                  "creditCurrencyId": "cred_cur_m3n8b2v7c1x6z9l4k0j5h2g7",
+                  "currencyCode": "gems",
+                  "amount": 500,
+                  "trialAmount": 50,
+                  "expiry": "period_end"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "credit_amount_invalid": {
+                    "summary": "credit_amount_invalid",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "credit_amount_invalid",
+                        "message": "The amount of \"gems\" is a whole number other than 0, at most 1000000000; a negative one spends.",
+                        "param": "amounts"
+                      }
+                    }
+                  },
+                  "credit_subscription_only": {
+                    "summary": "credit_subscription_only",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "credit_subscription_only",
+                        "message": "Only a subscription has periods and trials; credits of one-time products never expire.",
+                        "param": "trialAmount"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "product_not_found": {
+                    "summary": "product_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "product_not_found",
+                        "message": "This app has no product prod_x8k2m5q9v3n7c1z4w6e0r2t5.",
+                        "param": "productId"
+                      }
+                    }
+                  },
+                  "credit_currency_not_found": {
+                    "summary": "credit_currency_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "credit_currency_not_found",
+                        "message": "This app has no credit currency cred_cur_m3n8b2v7c1x6z9l4k0j5h2g7.",
+                        "param": "creditCurrencyId"
+                      }
+                    }
+                  },
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`conflict`: the current state forbids it, or it already exists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "credit_currency_archived": {
+                    "summary": "credit_currency_archived",
+                    "value": {
+                      "error": {
+                        "type": "conflict",
+                        "code": "credit_currency_archived",
+                        "message": "The currency \"gems\" is archived, so nobody can be given more of it."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Makes purchases and renewals of the product add credits of the currency, or changes how many. It counts for charges made from now on; subscribers get their first credits at their next renewal. Fails with `invalid_request` (`credit_amount_invalid`) for an amount out of range, `invalid_request` (`credit_subscription_only`) for a trial amount or `period_end` on a one-time product, and `conflict` (`credit_currency_archived`) when adding an archived currency. Fails with `not_found` (`product_not_found`, `credit_currency_not_found`).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertProductCreditBodyJsonEncoding"
+              },
+              "example": {
+                "amount": 500,
+                "trialAmount": 50,
+                "expiry": "period_end"
+              }
+            }
+          },
+          "required": true
+        }
+      },
+      "delete": {
+        "tags": ["products"],
+        "operationId": "products.removeCredit",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "productId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The product's id, `prod_...`."
+            },
+            "required": true,
+            "description": "The product's id, `prod_...`.",
+            "example": "prod_x8k2m5q9v3n7c1z4w6e0r2t5"
+          },
+          {
+            "name": "creditCurrencyId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The id of the credit currency, `cred_cur_...`."
+            },
+            "required": true,
+            "description": "The id of the credit currency, `cred_cur_...`.",
+            "example": "cred_cur_m3n8b2v7c1x6z9l4k0j5h2g7"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "<No Content>"
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "product_credit_not_found": {
+                    "summary": "product_credit_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "product_credit_not_found",
+                        "message": "Product prod_x8k2m5q9v3n7c1z4w6e0r2t5 does not add credits of cred_cur_m3n8b2v7c1x6z9l4k0j5h2g7.",
+                        "param": "creditCurrencyId"
+                      }
+                    }
+                  },
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Stops the product adding credits of the currency. Credits already added stay. Fails with `not_found` (`product_credit_not_found`) when it does not add them."
+      }
+    },
     "/api/v1/organizations/{organizationId}/projects": {
       "get": {
         "tags": ["projects"],
@@ -54464,6 +56993,9 @@
                   "$ref": "#/components/schemas/SdkPersonJsonEncoding"
                 },
                 "example": {
+                  "balances": {
+                    "gems": 420
+                  },
                   "personId": "person_h7d2k9m4x1c6v8b3n5q0w2e7",
                   "distinctId": "user_8231",
                   "email": "ada@example.com",
@@ -54867,6 +57399,9 @@
                   "$ref": "#/components/schemas/SdkPersonJsonEncoding"
                 },
                 "example": {
+                  "balances": {
+                    "gems": 420
+                  },
                   "personId": "person_h7d2k9m4x1c6v8b3n5q0w2e7",
                   "distinctId": "user_8231",
                   "email": "ada@example.com",
@@ -55295,6 +57830,9 @@
                   "$ref": "#/components/schemas/SdkPersonJsonEncoding"
                 },
                 "example": {
+                  "balances": {
+                    "gems": 420
+                  },
                   "personId": "person_h7d2k9m4x1c6v8b3n5q0w2e7",
                   "distinctId": "user_8231",
                   "email": "ada@example.com",
@@ -110135,7 +112673,8 @@
             "purchase.revoked",
             "purchase.transferred",
             "perk_access.granted",
-            "perk_access.revoked"
+            "perk_access.revoked",
+            "credits.changed"
           ]
         },
         "description": "The events the webhook receives."
@@ -110254,7 +112793,8 @@
                 "purchase.revoked",
                 "purchase.transferred",
                 "perk_access.granted",
-                "perk_access.revoked"
+                "perk_access.revoked",
+                "credits.changed"
               ]
             },
             "minItems": 1
@@ -110323,7 +112863,8 @@
                 "purchase.revoked",
                 "purchase.transferred",
                 "perk_access.granted",
-                "perk_access.revoked"
+                "perk_access.revoked",
+                "credits.changed"
               ]
             },
             "minItems": 1,
@@ -111952,6 +114493,18 @@
       "SdkPersonJsonEncoding": {
         "type": "object",
         "properties": {
+          "balances": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The credits the person has left, by currency code. Lists every active currency, with 0 when the person has none.",
+            "example": {
+              "gems": 120
+            }
+          },
           "distinctId": {
             "type": "string",
             "description": "The distinct id the person is known by.",
@@ -112060,6 +114613,7 @@
           }
         },
         "required": [
+          "balances",
           "distinctId",
           "email",
           "entitlements",
@@ -113454,6 +116008,89 @@
         },
         "required": ["name"],
         "additionalProperties": false
+      },
+      "ProductCreditJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "description": "The product, `prod_...`."
+          },
+          "creditCurrencyId": {
+            "type": "string",
+            "description": "The currency it adds, `cred_cur_...`."
+          },
+          "currencyCode": {
+            "type": "string",
+            "description": "The code of that currency.",
+            "example": "gems"
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "How many credits each purchase and each paid subscription period adds, from 1 to 1000000000.",
+            "example": 500
+          },
+          "trialAmount": {
+            "description": "How many credits a free trial adds instead; 0 for none, null for the same as `amount`. Always null for one-time products.",
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "expiry": {
+            "$ref": "#/components/schemas/ProductCreditExpiry"
+          }
+        },
+        "required": [
+          "productId",
+          "creditCurrencyId",
+          "currencyCode",
+          "amount",
+          "trialAmount",
+          "expiry"
+        ],
+        "additionalProperties": false
+      },
+      "ProductCreditExpiry": {
+        "type": "string",
+        "enum": ["period_end", "never"],
+        "description": "When the credits end: `period_end`, with the subscription period that added them, or `never`. Credits of one-time products never expire."
+      },
+      "UpsertProductCreditBodyJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "How many credits each purchase and each paid subscription period adds, from 1 to 1000000000.",
+            "example": 500
+          },
+          "trialAmount": {
+            "description": "How many credits a free trial adds instead, from 0. Leave it out, or send null, for the same as `amount`. Subscriptions only.",
+            "nullable": true,
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "expiry": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProductCreditExpiry"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": ["amount"],
+        "additionalProperties": false,
+        "example": {
+          "amount": 500,
+          "trialAmount": 50,
+          "expiry": "period_end"
+        }
       },
       "PerkJsonEncoding": {
         "type": "object",
@@ -119293,6 +121930,325 @@
           }
         },
         "additionalProperties": false
+      },
+      "CreditTransactionResultJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["applied", "insufficient_balance"],
+            "description": "`applied` when the change was made; `insufficient_balance` when the person has too few credits of some currency, and nothing changed."
+          },
+          "personId": {
+            "type": "string",
+            "description": "The person's id; the person they were merged into, when they were."
+          },
+          "transactionId": {
+            "description": "The credit transaction that records the change; null when nothing changed.",
+            "nullable": true,
+            "type": "string"
+          },
+          "balances": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "What the person has left, by currency code. Lists every active currency, with 0 when they have none, and an archived one while something is left of it.",
+            "example": {
+              "gems": 420
+            }
+          }
+        },
+        "required": ["status", "personId", "transactionId", "balances"],
+        "additionalProperties": false
+      },
+      "CreateCreditTransactionBodyJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "nullable": true,
+            "type": "string",
+            "description": "The person's id, `person_...`. Send this or `distinctId`."
+          },
+          "distinctId": {
+            "nullable": true,
+            "type": "string",
+            "description": "A distinct id of the person, such as your own user id. Send this or `personId`."
+          },
+          "amounts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "How many credits to add, or with a negative number to spend, by currency code: 1 to 20 currencies, each a whole number up to 1000000000 other than 0. They change together or not at all.",
+            "example": {
+              "gems": -30
+            }
+          },
+          "reason": {
+            "description": "Why, for your team; at most 500 characters. Required for a change made with a person's own credentials, optional with a secret key. Avoid personal data.",
+            "nullable": true,
+            "type": "string",
+            "maxLength": 500
+          },
+          "reference": {
+            "description": "Your own id of what the change is for, such as a job or order; at most 255 characters.",
+            "nullable": true,
+            "type": "string",
+            "maxLength": 255
+          },
+          "expiresAt": {
+            "description": "When the credits you add expire, as an ISO 8601 timestamp in the future. Leave it out, or send null, for credits that never expire. Not allowed when you only spend.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": ["amounts"],
+        "additionalProperties": false,
+        "example": {
+          "distinctId": "user_8231",
+          "amounts": {
+            "gems": -30
+          },
+          "reason": "Image generation",
+          "reference": "job_5f2c91"
+        }
+      },
+      "CreditTransactionJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The transaction's id, `cred_tx_...`.",
+            "example": "cred_tx_a5s9d3f7g1h6j0k4l8z2x7c1"
+          },
+          "personId": {
+            "type": "string",
+            "description": "The person whose credits it changed: this person, or one merged into them since, whose credits count for them."
+          },
+          "amounts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "What it changed, by currency code; negative for credits taken.",
+            "example": {
+              "gems": -30
+            }
+          },
+          "source": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CreditTransactionSource"
+              },
+              {
+                "description": "What made the change: a product's `purchase`, `renewal` or `trial`; a `refund` of one, or its reversal (`refund_reversal`); a `transfer` of the purchase between persons; the credits' `expiry`; an `erasure` of the person; your server (`api`) or your team (`manual`)."
+              }
+            ],
+            "description": "What made the change: a product's `purchase`, `renewal` or `trial`; a `refund` of one, or its reversal (`refund_reversal`); a `transfer` of the purchase between persons; the credits' `expiry`; an `erasure` of the person; your server (`api`) or your team (`manual`)."
+          },
+          "environment": {
+            "type": "string",
+            "enum": ["production", "sandbox", "test"],
+            "description": "Where it was made: `production`, a store's `sandbox`, or `test`, by simulated purchases and test keys."
+          },
+          "reason": {
+            "description": "Why, as your server or team wrote it; null when none was given or the person's data was erased.",
+            "nullable": true,
+            "type": "string"
+          },
+          "reference": {
+            "description": "Your own id of what the change was for, such as a job; null when none was given.",
+            "nullable": true,
+            "type": "string"
+          },
+          "expiresAt": {
+            "description": "When the credits it added were set to expire, as an ISO 8601 timestamp; null when they were not, or none were added.",
+            "nullable": true,
+            "type": "string"
+          },
+          "productId": {
+            "description": "The product whose credits it changed; null for a change no product made.",
+            "nullable": true,
+            "type": "string"
+          },
+          "purchaseId": {
+            "description": "The one-time purchase whose credits it changed, or null.",
+            "nullable": true,
+            "type": "string"
+          },
+          "subscriptionId": {
+            "description": "The subscription whose credits it changed, or null.",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdBy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CreditActor"
+              },
+              {
+                "description": "Who made the change."
+              }
+            ],
+            "description": "Who made the change."
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the change was made, as an ISO 8601 timestamp.",
+            "example": "2026-03-14T09:30:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "personId",
+          "amounts",
+          "source",
+          "environment",
+          "reason",
+          "reference",
+          "expiresAt",
+          "productId",
+          "purchaseId",
+          "subscriptionId",
+          "createdBy",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "CreditActor": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["member", "api_key", "bot", "system"],
+            "description": "Who acted: a `member` of your team (in the dashboard, the CLI or an AI assistant), a project secret key (`api_key`), a project `bot`, or Voidhash itself (`system`), for purchases, renewals, refunds and expiries."
+          },
+          "id": {
+            "description": "The member's user id, the secret key's id or the bot's key; null for `system` and for a key recorded without an id.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": ["type", "id"],
+        "additionalProperties": false,
+        "description": "Who made the change."
+      },
+      "CreditTransactionSource": {
+        "type": "string",
+        "enum": [
+          "purchase",
+          "renewal",
+          "trial",
+          "refund",
+          "refund_reversal",
+          "transfer",
+          "expiry",
+          "merge",
+          "erasure",
+          "api",
+          "manual"
+        ],
+        "description": "What changed the credits: a product's `purchase`, its `renewal` or a `trial`; a `refund` of one, or its reversal (`refund_reversal`); a `transfer` of the purchase between persons; the credits' `expiry`; an `erasure` of the person; your server (`api`) or a member of your team (`manual`). `merge` is only announced by webhook, when two persons become one and their balances add up."
+      },
+      "CreditBalancesJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "description": "The person's id. Naming a person who was merged into another answers the person they were merged into."
+          },
+          "balances": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "What the person has left, by currency code. Lists every active currency, with 0 when they have none, and an archived one while something is left of it.",
+            "example": {
+              "gems": 420
+            }
+          }
+        },
+        "required": ["personId", "balances"],
+        "additionalProperties": false
+      },
+      "CreditCurrencyJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The currency's id, `cred_cur_...`.",
+            "example": "cred_cur_m3n8b2v7c1x6z9l4k0j5h2g7"
+          },
+          "projectId": {
+            "type": "string",
+            "description": "The project the currency belongs to."
+          },
+          "code": {
+            "type": "string",
+            "description": "How balances, SDKs and your server name the currency, unique in the project. It never changes.",
+            "example": "gems"
+          },
+          "name": {
+            "type": "string",
+            "description": "The currency's name, as your team and apps show it.",
+            "example": "Gems"
+          },
+          "archivedAt": {
+            "description": "When the currency was archived, as an ISO 8601 timestamp; null while it is in use. Nobody can be given more of an archived currency; what people have left can still be spent.",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the currency was created, as an ISO 8601 timestamp.",
+            "example": "2026-01-08T10:15:00.000Z"
+          }
+        },
+        "required": ["id", "projectId", "code", "name", "archivedAt", "createdAt"],
+        "additionalProperties": false
+      },
+      "UpdateCreditCurrencyBodyJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "The new name.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "example": {
+          "name": "Gems"
+        }
+      },
+      "CreateCreditCurrencyBodyJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "How balances, SDKs and your server name the currency: a lowercase letter, then up to 31 lowercase letters, digits and underscores. It cannot change later."
+          },
+          "name": {
+            "type": "string",
+            "description": "The currency's name, as your team and apps show it.",
+            "example": "Gems"
+          }
+        },
+        "required": ["code", "name"],
+        "additionalProperties": false,
+        "example": {
+          "code": "gems",
+          "name": "Gems"
+        }
       },
       "PaywallComponentUseJsonEncoding": {
         "type": "object",
@@ -128123,6 +131079,9 @@
     },
     {
       "name": "components"
+    },
+    {
+      "name": "credits"
     },
     {
       "name": "sandbox"

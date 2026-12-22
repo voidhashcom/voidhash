@@ -21,7 +21,11 @@ type Fake struct {
 	Products []M
 	Perks    []M
 	// Grants are the ids of the perks each product grants, by product id.
-	Grants    map[string][]string
+	Grants map[string][]string
+	// Currencies are the project's credit currencies.
+	Currencies []M
+	// Credits are the credits each product adds, by product id.
+	Credits   map[string][]M
 	Providers []M
 	Mappings  []M
 	// Catalog are the store products each provider sells, by provider id.
@@ -56,6 +60,10 @@ func product(id, slug, name string, period any) M {
 
 func perk(id, slug, name string) M {
 	return M{"id": id, "projectId": "proj_app", "name": name, "slug": slug}
+}
+
+func currency(id, code, name string, archivedAt any) M {
+	return M{"id": id, "projectId": "proj_app", "code": code, "name": name, "archivedAt": archivedAt, "createdAt": "2026-08-01T00:00:00.000Z"}
 }
 
 // Provider is a payment provider of the fake project.
@@ -112,7 +120,14 @@ func New() *Fake {
 			perk("perk_adfree", "ad-free", "Ad-free"),
 			perk("perk_legacy", "legacy", "Legacy"),
 		},
-		Grants:    map[string][]string{"prod_monthly": {"perk_premium", "perk_legacy"}, "prod_annual": {"perk_premium"}},
+		Grants: map[string][]string{"prod_monthly": {"perk_premium", "perk_legacy"}, "prod_annual": {"perk_premium"}},
+		Currencies: []M{
+			currency("cred_cur_ai", "ai_credits", "AI Credits", nil),
+			currency("cred_cur_gems", "gems", "Gems", "2026-09-01T00:00:00.000Z"),
+		},
+		Credits: map[string][]M{"prod_monthly": {
+			{"productId": "prod_monthly", "creditCurrencyId": "cred_cur_ai", "currencyCode": "ai_credits", "amount": 500, "trialAmount": 50, "expiry": "period_end"},
+		}},
 		Providers: []M{Provider("pp_ios", "app_store", "App Store", "com.acme.app", M{"bundleId": "com.acme.app"})},
 		Mappings:  []M{Mapping("pp_prod_1", "pp_ios", "prod_monthly", "com.acme.pro.monthly", true)},
 		Catalog: map[string][]M{"pp_ios": {
@@ -140,6 +155,7 @@ func New() *Fake {
 	}
 	f.Session = clitest.OneProjectSession()
 	f.catalogRoutes()
+	f.creditRoutes()
 	f.providerRoutes()
 	f.sandboxRoutes()
 	return f
@@ -230,6 +246,73 @@ func (f *Fake) catalogRoutes() {
 		f.Perks = append(f.Perks[:index:index], f.Perks[index+1:]...)
 		return clitest.NoContent()
 	})
+}
+
+func (f *Fake) creditRoutes() {
+	currencies := base + "/credit-currencies"
+	f.Handle("GET "+currencies, func(r *clitest.Request) clitest.Answer { return page(r, f.Currencies) })
+	f.Handle("POST "+currencies, func(r *clitest.Request) clitest.Answer {
+		for _, item := range f.Currencies {
+			if item["code"] == r.Text("code") {
+				return clitest.Failure(409, "conflict", "credit_currency_code_taken", "Another currency in this app already uses the code \""+r.Text("code")+"\".")
+			}
+		}
+		created := currency(f.id("cred_cur"), r.Text("code"), r.Text("name"), nil)
+		f.Currencies = append(f.Currencies, created)
+		return clitest.JSON(201, created)
+	})
+	f.Handle("PATCH "+currencies+"/{id}", func(r *clitest.Request) clitest.Answer {
+		return rename(f.Currencies, r, "credit_currency_not_found")
+	})
+	setArchived := func(archivedAt any) func(r *clitest.Request) clitest.Answer {
+		return func(r *clitest.Request) clitest.Answer {
+			found, _ := find(f.Currencies, r.Param("id"))
+			if found == nil {
+				return clitest.NotFound("credit_currency_not_found", "This app has no such currency.")
+			}
+			found["archivedAt"] = archivedAt
+			return clitest.OK(found)
+		}
+	}
+	f.Handle("POST "+currencies+"/{id}/archive", setArchived("2026-10-28T12:00:00.000Z"))
+	f.Handle("POST "+currencies+"/{id}/unarchive", setArchived(nil))
+	f.Handle("GET "+base+"/products/{id}/credits", func(r *clitest.Request) clitest.Answer {
+		return page(r, f.Credits[r.Param("id")])
+	})
+	f.Handle("PUT "+base+"/products/{id}/credits/{currencyId}", func(r *clitest.Request) clitest.Answer {
+		found, _ := find(f.Currencies, r.Param("currencyId"))
+		added := M{
+			"productId": r.Param("id"), "creditCurrencyId": found["id"], "currencyCode": found["code"],
+			"amount": r.Body["amount"], "trialAmount": r.Body["trialAmount"], "expiry": "never",
+		}
+		if sold, _ := find(f.Products, r.Param("id")); sold["type"] == "subscription" {
+			added["expiry"] = "period_end"
+		}
+		if expiry, ok := r.Body["expiry"].(string); ok {
+			added["expiry"] = expiry
+		}
+		f.Credits[r.Param("id")] = append(f.creditsBut(r.Param("id"), r.Param("currencyId")), added)
+		return clitest.OK(added)
+	})
+	f.Handle("DELETE "+base+"/products/{id}/credits/{currencyId}", func(r *clitest.Request) clitest.Answer {
+		kept := f.creditsBut(r.Param("id"), r.Param("currencyId"))
+		if len(kept) == len(f.Credits[r.Param("id")]) {
+			return clitest.NotFound("product_credit_not_found", "This product adds no credits of that currency.")
+		}
+		f.Credits[r.Param("id")] = kept
+		return clitest.NoContent()
+	})
+}
+
+// creditsBut are the credits a product adds of the other currencies.
+func (f *Fake) creditsBut(productID, currencyID string) []M {
+	var kept []M
+	for _, added := range f.Credits[productID] {
+		if added["creditCurrencyId"] != currencyID {
+			kept = append(kept, added)
+		}
+	}
+	return kept
 }
 
 // rename applies the name and slug of a PATCH to the item it names.

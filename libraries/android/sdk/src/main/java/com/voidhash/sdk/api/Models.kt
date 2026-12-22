@@ -207,6 +207,20 @@ data class VoidhashPerson(
     fun hasActivePerk(slug: String): Boolean =
         entitlementGrants.any { it.isActive && (it.perkSlug == slug || it.perkId == slug) }
 
+    /**
+     * What the person has left of each credit currency, by its code, such as `{gems=420}`. Empty
+     * when the app has no currencies, and for a person cached before credits were reported.
+     */
+    val balances: Map<String, Long> = raw.optJSONObject("balances")?.let { reported ->
+        reported.keys().asSequence().associateWith { reported.optLong(it) }
+    }.orEmpty()
+
+    /**
+     * How many credits of the currency with the code [currency], as set up in Studio, the person
+     * has left; 0 for a code the app does not have. Your server spends credits, never the app.
+     */
+    fun balance(currency: String): Long = balances[currency] ?: 0
+
     companion object {
         internal fun fromJson(json: JSONObject): VoidhashPerson {
             val grants = json.optJSONObject("entitlements")?.optJSONArray("grants")

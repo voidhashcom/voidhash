@@ -919,6 +919,11 @@ voidhash.signOut()
 Check access by the perk's Studio slug with `hasActivePerk(slug)`, or read `activePerkSlugs`.
 Each grant also carries `perkId`, the perk's internal id, and `perkSlug`, its slug.
 
+`person.balance("gems")` is what the person has left of the credit currency with that code, set up in
+Studio, and `person.balances` holds every currency. Apps only read balances: your server spends
+credits. A purchase that adds some refreshes the person, and `getCurrentPerson(forceFetch = true)`
+reads what is left after your server spent some.
+
 External user ids may contain any characters, including non-Latin scripts and leading or trailing
 spaces. The SDK encodes them for transport and the API decodes them, so the id you pass is the id
 Voidhash stores. An id the API refuses is a programmer error: `identify` throws `VoidhashException`

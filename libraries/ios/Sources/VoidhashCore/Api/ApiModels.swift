@@ -486,6 +486,9 @@ public struct SdkPerson: Codable, Sendable, Equatable {
         }
     }
 
+    /// What the person has left of each credit currency, by its code, such as `["gems": 420]`.
+    /// Empty when the app has no currencies.
+    public let balances: [String: Int]
     public let distinctId: String
     public let email: String?
     public let entitlements: Entitlements
@@ -495,8 +498,28 @@ public struct SdkPerson: Codable, Sendable, Equatable {
     public let snapshotContext: SnapshotContext
     public let subscriptions: Subscriptions
 
+    private enum CodingKeys: String, CodingKey {
+        case balances, distinctId, email, entitlements, name, personId, purchases
+        case snapshotContext, subscriptions
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        // Absent from servers and caches that predate credits.
+        balances = try container.decodeIfPresent([String: Int].self, forKey: .balances) ?? [:]
+        distinctId = try container.decode(String.self, forKey: .distinctId)
+        email = try container.decodeIfPresent(String.self, forKey: .email)
+        entitlements = try container.decode(Entitlements.self, forKey: .entitlements)
+        name = try container.decodeIfPresent(String.self, forKey: .name)
+        personId = try container.decode(String.self, forKey: .personId)
+        purchases = try container.decode(Purchases.self, forKey: .purchases)
+        snapshotContext = try container.decode(SnapshotContext.self, forKey: .snapshotContext)
+        subscriptions = try container.decode(Subscriptions.self, forKey: .subscriptions)
+    }
+
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(balances, forKey: .balances)
         try container.encode(distinctId, forKey: .distinctId)
         try container.encode(email, forKey: .email)
         try container.encode(entitlements, forKey: .entitlements)
@@ -522,6 +545,12 @@ public struct SdkPerson: Codable, Sendable, Equatable {
         return entitlements.grants.contains {
             $0.isActive && ($0.perkSlug == slug || $0.perkId == slug)
         }
+    }
+
+    /// How many credits of the currency with the code `currency`, as set up in Studio, the person
+    /// has left; 0 for a code the app does not have. Your server spends credits, never the app.
+    public func balance(of currency: String) -> Int {
+        return balances[currency] ?? 0
     }
 }
 

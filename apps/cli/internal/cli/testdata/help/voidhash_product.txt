@@ -1,4 +1,5 @@
-The products people buy: list, view, create, edit and delete them, and choose the perks they grant.
+The products people buy: list, view, create, edit and delete them, and choose the perks they grant
+and the credits they add.
 
 Usage:
   voidhash product <command> [flags]
@@ -13,6 +14,7 @@ Commands:
   edit       Rename a product or change its slug.
   delete     Delete a product that no store product is mapped to.
   perks      Choose the perks a product grants.
+  credits    Choose the credits a product adds when bought and renewed.
 
 Flags:
   -h, --help  Show help for this command

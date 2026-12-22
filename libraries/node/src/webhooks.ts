@@ -41,6 +41,7 @@ export const WEBHOOK_EVENT_TYPES = [
   "purchase.transferred",
   "perk_access.granted",
   "perk_access.revoked",
+  "credits.changed",
 ] as const;
 
 /** A lifecycle event name a webhook endpoint can subscribe to. */

@@ -16,6 +16,7 @@ use Voidhash\Internal\ProjectScope;
 use Voidhash\Internal\SerializerFactory;
 use Voidhash\Resources\ApiKeysResource;
 use Voidhash\Resources\AuthResource;
+use Voidhash\Resources\CreditsResource;
 use Voidhash\Resources\EventCaptureResource;
 use Voidhash\Resources\NotificationsResource;
 use Voidhash\Resources\OrganizationsResource;
@@ -51,6 +52,7 @@ final class VoidhashClient
     public readonly OrganizationsResource $organizations;
     public readonly ProjectsResource $projects;
     public readonly ProductsResource $products;
+    public readonly CreditsResource $credits;
     public readonly PaywallsResource $paywalls;
     public readonly PaymentSourcesResource $paymentSources;
     public readonly SchemaResource $schema;
@@ -132,6 +134,7 @@ final class VoidhashClient
         $this->organizations = new OrganizationsResource($this->core);
         $this->projects = new ProjectsResource($this->core);
         $this->products = new ProductsResource($this->core, $project);
+        $this->credits = new CreditsResource($this->core, $project);
         $this->paywalls = new PaywallsResource($this->core, $project);
         $this->paymentSources = new PaymentSourcesResource($this->core, $project);
         $this->schema = new SchemaResource($this->core, $project);

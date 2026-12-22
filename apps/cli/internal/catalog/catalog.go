@@ -39,6 +39,20 @@ var PerkKind = cli.ItemKind[api.PerkJsonEncoding]{
 	Names:         func(perk api.PerkJsonEncoding) []string { return []string{perk.Name} },
 }
 
+// CreditCurrencyKind is how commands find and name a credit currency: by id,
+// code or name.
+var CreditCurrencyKind = cli.ItemKind[api.CreditCurrencyJsonEncoding]{
+	Noun: "credit currency",
+	ID:   func(currency api.CreditCurrencyJsonEncoding) string { return currency.Id },
+	Label: func(currency api.CreditCurrencyJsonEncoding) string {
+		return currency.Name + " (" + currency.Code + ")"
+	},
+	ListCommand:   "voidhash credit list",
+	CreateCommand: "voidhash credit create",
+	Keys:          func(currency api.CreditCurrencyJsonEncoding) []string { return []string{currency.Code} },
+	Names:         func(currency api.CreditCurrencyJsonEncoding) []string { return []string{currency.Name} },
+}
+
 // Spelling pairs a value as a flag takes it with the API's value.
 type Spelling struct{ Flag, API string }
 
@@ -265,6 +279,14 @@ func ListPerks(ctx context.Context, app *cli.App, projectID string) (cli.List[ap
 func ListProductPerks(ctx context.Context, app *cli.App, projectID, productID string) (cli.List[api.PerkJsonEncoding], error) {
 	return cli.ListAll[api.PerkJsonEncoding](ctx, app, func(c *api.Client, page cli.Page) (*http.Response, error) {
 		return c.ProductsListPerks(ctx, projectID, productID, &api.ProductsListPerksParams{Cursor: page.Cursor, Limit: page.Limit})
+	})
+}
+
+// ListCreditCurrencies reads every credit currency of the project, archived
+// ones included.
+func ListCreditCurrencies(ctx context.Context, app *cli.App, projectID string) (cli.List[api.CreditCurrencyJsonEncoding], error) {
+	return cli.ListAll[api.CreditCurrencyJsonEncoding](ctx, app, func(c *api.Client, page cli.Page) (*http.Response, error) {
+		return c.CreditsListCurrencies(ctx, projectID, &api.CreditsListCurrenciesParams{Cursor: page.Cursor, Limit: page.Limit})
 	})
 }
 

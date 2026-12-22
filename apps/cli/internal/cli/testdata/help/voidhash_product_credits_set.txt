@@ -1,0 +1,32 @@
+Make a product add credits of a currency each time it is bought and, for a subscription, each time
+it renews; or change how many it adds.
+
+It counts for charges from now on. A subscription's unused credits expire at the end of the period
+that added them unless you pass --expires never; credits of one-time purchases never expire.
+
+Usage:
+  voidhash product credits set [product] [currency] [flags]
+
+Arguments:
+  product   The product's slug, name or id
+  currency  The credit currency's code, name or id
+
+Flags:
+      --amount <amount>              How many credits each purchase and renewal adds
+      --app <app>                    The app to act on: its id, slug, organization/slug or name
+                                     (default: this directory's app, then your default app)
+      --expires <period-end|never>   When a subscription's unused credits end (default: period-end)
+  -h, --help                         Show help for this command
+      --json                         Print the API objects as JSON, for scripts
+      --trial-amount <trial-amount>  How many a free trial adds instead, 0 for none (default: the
+                                     same)
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash product credits set pro-monthly ai_credits --amount 500 --trial-amount 50
+  voidhash product credits set coins-200 ai_credits --amount 200

@@ -23,6 +23,10 @@ type (
 	Product = api.ProductJsonEncoding
 	// Perk is an entitlement perk definition.
 	Perk = api.PerkJsonEncoding
+	// CreditTransaction is one change of a person's credits.
+	CreditTransaction = api.CreditTransactionJsonEncoding
+	// CreditTransactionResult is what became of a requested change of credits.
+	CreditTransactionResult = api.CreditTransactionResultJsonEncoding
 	// PaywallLocation is a deployable paywall location.
 	PaywallLocation = api.PaywallLocationJsonEncoding
 	// ProjectSchema is the full runtime schema of a project.
@@ -58,6 +62,11 @@ type (
 	CreateAPIKeyParams = api.CreateApiKeyBodyJsonEncoding
 	// CreatePersonParams is the body for [PersonsService.Create].
 	CreatePersonParams = api.CreatePersonBodyJsonEncoding
+	// CreateCreditTransactionParams is the body for [CreditsService.CreateTransaction].
+	CreateCreditTransactionParams = api.CreateCreditTransactionBodyJsonEncoding
+	// ListCreditTransactionsParams names the person and the page for
+	// [CreditsService.Transactions].
+	ListCreditTransactionsParams = api.CreditsListTransactionsParams
 	// CreateOrganizationParams is the body for [OrganizationsService.Create].
 	CreateOrganizationParams = api.CreateOrganizationBodyJsonEncoding
 	// CreateProjectParams is the body for [ProjectsService.Create].
@@ -66,6 +75,15 @@ type (
 	CreateWebhookEndpointParams = api.CreateWebhookBodyJsonEncoding
 	// UpdateWebhookEndpointParams is the body for [WebhookEndpointsService.Update].
 	UpdateWebhookEndpointParams = api.UpdateWebhookBodyJsonEncoding
+)
+
+// What became of a requested change of credits: CreditTransactionResult.Status.
+const (
+	// CreditTransactionApplied means the change was made.
+	CreditTransactionApplied = api.CreditTransactionResultJsonEncodingStatusApplied
+	// CreditTransactionInsufficientBalance means the person has too few
+	// credits of some currency, and nothing changed.
+	CreditTransactionInsufficientBalance = api.CreditTransactionResultJsonEncodingStatusInsufficientBalance
 )
 
 // AuthSession describes the credential the client authenticates with and

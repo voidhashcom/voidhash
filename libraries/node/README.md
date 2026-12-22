@@ -59,7 +59,7 @@ credential headers for you: passing `Authorization` or `x-secret-key` in
 Namespaces follow the API's groups: `adAccounts`, `ads`, `analytics`,
 `analyticsAlerts`, `analyticsAnnotations`, `apiKeys`, `auditLog`, `componentDevSessions`,
 `componentRegistry`, `components`,
-`connectedApps`, `events`, `experiments`, `featureFlags`, `feedback`,
+`connectedApps`, `credits`, `events`, `experiments`, `featureFlags`, `feedback`,
 `ingestPolicy`, `me`, `notices`, `organizationMembers`, `organizations`,
 `paymentProviderHistoryImports`, `paymentProviderProducts`, `paymentProviders`,
 `paymentSources`, `paywallLocations`, `paywalls`, `perks`, `persons`, `products`,
@@ -253,6 +253,27 @@ Studio; then a production key returns no sandbox grants.
 No request header changes what a key reads; an `x-environment` header is
 ignored. To read test grants, including the simulated purchases of mobile debug
 builds in development mode, use a test secret key.
+
+## Spend credits
+
+[Credits](https://voidhash.com/docs/guides/credits) are what your products give people and your
+server takes when they use something. Name each change by what it pays for, so a retry never charges
+twice:
+
+```ts
+const charge = await voidhash.credits.createTransaction({
+  params: { "idempotency-key": `image:${jobId}` },
+  payload: { distinctId: "user_123", amounts: { ai_credits: -30 }, reference: jobId },
+});
+
+if (charge.status === "insufficient_balance") {
+  // Nothing changed; `charge.balances` is what the person has.
+}
+```
+
+A positive amount gives credits, several currencies change together or not at all, and a balance
+never goes below zero. `voidhash.credits.getBalances` reads what a person has, and
+`voidhash.credits.listTransactions` what changed it.
 
 ## Capture analytics events
 
@@ -624,7 +645,7 @@ either direction) and `now` (for tests).
 `subscription.billing_recovered`, `subscription.paused`, `subscription.resumed`,
 `subscription.transferred`, `purchase.completed`, `purchase.refunded`,
 `purchase.revoked`, `purchase.transferred`, `perk_access.granted`,
-`perk_access.revoked` — exported as `WEBHOOK_EVENT_TYPES`.
+`perk_access.revoked`, `credits.changed` — exported as `WEBHOOK_EVENT_TYPES`.
 
 Testing a webhook from Studio (or `webhooks.test`) sends
 `test.ping`. Unknown event names pass through as plain strings so a newer server

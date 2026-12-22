@@ -904,6 +904,10 @@ export interface SdkSubscriptionHistoryEntryJsonEncoding {
 
 export interface SdkPersonJsonEncoding {
   /**
+   * The credits the person has left, by currency code. Lists every active currency, with 0 when the person has none.
+   */
+  readonly balances: Record<string, unknown>;
+  /**
    * The distinct id the person is known by.
    */
   readonly distinctId: string;

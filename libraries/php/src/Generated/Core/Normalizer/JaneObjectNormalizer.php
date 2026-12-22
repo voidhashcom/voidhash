@@ -796,6 +796,10 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\CreateProjectBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreateProjectBodyJsonEncodingNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\ProductCreditJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ProductCreditJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\UpsertProductCreditBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\UpsertProductCreditBodyJsonEncodingNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\PerkJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\PerkJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\ProductJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ProductJsonEncodingNormalizer::class,
@@ -1123,6 +1127,24 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         \Voidhash\Generated\Core\Model\SandboxSettingsJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SandboxSettingsJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\UpdateSandboxSettingsBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\UpdateSandboxSettingsBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\CreditTransactionResultJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreditTransactionResultJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\CreateCreditTransactionBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreateCreditTransactionBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\CreditTransactionJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreditTransactionJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\CreditTransactionJsonEncodingCreatedBy::class => \Voidhash\Generated\Core\Normalizer\CreditTransactionJsonEncodingCreatedByNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\CreditActor::class => \Voidhash\Generated\Core\Normalizer\CreditActorNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\CreditBalancesJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreditBalancesJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\CreditCurrencyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreditCurrencyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\UpdateCreditCurrencyBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\UpdateCreditCurrencyBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\CreateCreditCurrencyBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreateCreditCurrencyBodyJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\PaywallComponentUseJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\PaywallComponentUseJsonEncodingNormalizer::class,
         
@@ -1590,6 +1612,10 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdComponentUsesGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdComponentUsesGetResponse200Normalizer::class,
         
+        \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdCreditCurrenciesGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdCreditCurrenciesGetResponse200Normalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdCreditTransactionsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdCreditTransactionsGetResponse200Normalizer::class,
+        
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdEventsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdEventsGetResponse200Normalizer::class,
         
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdExperimentsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdExperimentsGetResponse200Normalizer::class,
@@ -1659,6 +1685,8 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdProductsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdProductsGetResponse200Normalizer::class,
         
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdProductsProductIdPerksGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdProductsProductIdPerksGetResponse200Normalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdProductsProductIdCreditsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdProductsProductIdCreditsGetResponse200Normalizer::class,
         
         \Voidhash\Generated\Core\Model\ApiV1OrganizationsOrganizationIdProjectsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1OrganizationsOrganizationIdProjectsGetResponse200Normalizer::class,
         
@@ -2175,6 +2203,8 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\ProjectJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\UpdateProjectBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\CreateProjectBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ProductCreditJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\UpsertProductCreditBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\PerkJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ProductJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\UpdateProductBodyJsonEncoding::class => false,
@@ -2339,6 +2369,15 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\SandboxGrantJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\SandboxSettingsJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\UpdateSandboxSettingsBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\CreditTransactionResultJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\CreateCreditTransactionBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\CreditTransactionJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\CreditTransactionJsonEncodingCreatedBy::class => false,
+            \Voidhash\Generated\Core\Model\CreditActor::class => false,
+            \Voidhash\Generated\Core\Model\CreditBalancesJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\CreditCurrencyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\UpdateCreditCurrencyBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\CreateCreditCurrencyBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\PaywallComponentUseJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\PaywallComponentVersionJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ComponentConformanceResult::class => false,
@@ -2572,6 +2611,8 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdComponentsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdComponentsComponentIdVersionsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdComponentUsesGetResponse200::class => false,
+            \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdCreditCurrenciesGetResponse200::class => false,
+            \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdCreditTransactionsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdEventsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdExperimentsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdExperimentsExperimentIdVariantsGetResponse200::class => false,
@@ -2607,6 +2648,7 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPersonImportsImportIdRowsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdProductsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdProductsProductIdPerksGetResponse200::class => false,
+            \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdProductsProductIdCreditsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1OrganizationsOrganizationIdProjectsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPushNotificationConfigurationsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdWebhooksGetResponse200::class => false,

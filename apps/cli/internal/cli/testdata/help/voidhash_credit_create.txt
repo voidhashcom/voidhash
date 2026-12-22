@@ -1,0 +1,25 @@
+Create a credit currency. Your app and server name it by its code, which never changes. Asks for
+what is missing in a terminal.
+
+Usage:
+  voidhash credit create [flags]
+
+Flags:
+      --app <app>    The app to act on: its id, slug, organization/slug or name (default: this
+                     directory's app, then your default app)
+      --code <code>  How your code names it, such as ai_credits: lowercase letters, digits and
+                     underscores (default: made from the name)
+  -h, --help         Show help for this command
+      --json         Print the API objects as JSON, for scripts
+      --name <name>  What your team sees, such as AI Credits
+  -q, --quiet        Print only ids, one per line
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash credit create --name "AI Credits"
+  voidhash credit create --name "Video minutes" --code video_minutes

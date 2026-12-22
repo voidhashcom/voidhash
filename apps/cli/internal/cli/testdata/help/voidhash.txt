@@ -33,6 +33,7 @@ Persons and access:
 Catalog:
   product, products        The products people buy, and the perks they grant.
   perk, perks              The perks your app checks for, which products grant.
+  credit, credits          The credit currencies people buy and use up, such as AI credits.
 
 Payments:
   provider, providers      Where the app takes payments: stores and payment sources.

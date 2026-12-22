@@ -13,6 +13,12 @@ class SdkPersonJsonEncoding
         return array_key_exists($property, $this->initialized);
     }
     /**
+     * The credits the person has left, by currency code. Lists every active currency, with 0 when the person has none.
+     *
+     * @var array<string, int>
+     */
+    protected $balances;
+    /**
      * The distinct id the person is known by.
      *
      * @var string
@@ -60,6 +66,28 @@ class SdkPersonJsonEncoding
      * @var SdkPersonJsonEncodingSubscriptions
      */
     protected $subscriptions;
+    /**
+     * The credits the person has left, by currency code. Lists every active currency, with 0 when the person has none.
+     *
+     * @return array<string, int>
+     */
+    public function getBalances(): iterable
+    {
+        return $this->balances;
+    }
+    /**
+     * The credits the person has left, by currency code. Lists every active currency, with 0 when the person has none.
+     *
+     * @param array<string, int> $balances
+     *
+     * @return self
+     */
+    public function setBalances(iterable $balances): self
+    {
+        $this->initialized['balances'] = true;
+        $this->balances = $balances;
+        return $this;
+    }
     /**
      * The distinct id the person is known by.
      *

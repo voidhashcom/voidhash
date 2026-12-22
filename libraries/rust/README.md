@@ -34,8 +34,8 @@ async fn main() -> Result<(), voidhash::Error> {
 ```
 
 Resources: `client.auth()`, `api_keys()`, `persons()`, `perks()`,
-`organizations()`, `projects()`, `products()`, `paywalls()`, `schema()`,
-`notifications()`, `users()`, `webhooks()` and `event_capture()`.
+`organizations()`, `projects()`, `products()`, `credits()`, `paywalls()`,
+`schema()`, `notifications()`, `users()`, `webhooks()` and `event_capture()`.
 
 The client sends the secret key as an `Authorization: Bearer` header.
 

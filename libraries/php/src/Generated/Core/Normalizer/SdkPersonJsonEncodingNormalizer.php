@@ -37,6 +37,13 @@ class SdkPersonJsonEncodingNormalizer implements DenormalizerInterface, Normaliz
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
+        if (\array_key_exists('balances', $data)) {
+            $values = new \ArrayObject([], \ArrayObject::ARRAY_AS_PROPS);
+            foreach ($data['balances'] as $key => $value) {
+                $values[$key] = $value;
+            }
+            $object->setBalances($values);
+        }
         if (\array_key_exists('distinctId', $data)) {
             $object->setDistinctId($data['distinctId']);
         }
@@ -72,6 +79,11 @@ class SdkPersonJsonEncodingNormalizer implements DenormalizerInterface, Normaliz
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
     {
         $dataArray = [];
+        $values = [];
+        foreach ($data->getBalances() as $key => $value) {
+            $values[$key] = $value;
+        }
+        $dataArray['balances'] = $values;
         $dataArray['distinctId'] = $data->getDistinctId();
         $dataArray['email'] = $data->getEmail();
         $dataArray['entitlements'] = $this->normalizer->normalize($data->getEntitlements(), 'json', $context);

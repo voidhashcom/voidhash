@@ -48,7 +48,7 @@ for life. Use a test key in staging and tests, and a production key in
 production.
 
 Resources: `client.Auth`, `client.APIKeys`, `client.Persons`, `client.Perks`,
-`client.Organizations`, `client.Projects`, `client.Products`,
+`client.Organizations`, `client.Projects`, `client.Products`, `client.Credits`,
 `client.Paywalls`, `client.Schema`, `client.Notifications`, `client.Users`,
 `client.Webhooks`, `client.EventCapture` and `client.PaymentSources`.
 

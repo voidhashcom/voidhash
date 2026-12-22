@@ -63,6 +63,7 @@ var eventTypes = []string{
 	"subscription.transferred",
 	"perk_access.granted",
 	"perk_access.revoked",
+	"credits.changed",
 	"person.deleted",
 	"person.created",
 	"person.updated",
@@ -85,7 +86,7 @@ var webhookArg = cli.Arg{Name: "webhook", Help: "The webhook's name, URL or id",
 
 const environmentRule = "A production webhook receives the purchase events of production keys; a test webhook those of store sandbox and test purchases. Person events reach both."
 
-const eventsHelp = `Events: purchase.completed, purchase.refunded, purchase.revoked, purchase.transferred, subscription.created, subscription.renewed, subscription.product_changed, subscription.cancelled, subscription.uncancelled, subscription.expired, subscription.billing_issue, subscription.billing_recovered, subscription.paused, subscription.resumed, subscription.transferred, perk_access.granted, perk_access.revoked, person.deleted. purchase.*, subscription.*, perk_access.* and person.* name a group, and all every event that is sent.`
+const eventsHelp = `Events: purchase.completed, purchase.refunded, purchase.revoked, purchase.transferred, subscription.created, subscription.renewed, subscription.product_changed, subscription.cancelled, subscription.uncancelled, subscription.expired, subscription.billing_issue, subscription.billing_recovered, subscription.paused, subscription.resumed, subscription.transferred, perk_access.granted, perk_access.revoked, credits.changed, person.deleted. purchase.*, subscription.*, perk_access.* and person.* name a group, and all every event that is sent.`
 
 // parseEvents returns the events inputs name: event types, `purchase.*`
 // style groups, or `all`. It fails naming what is unknown, with the list to

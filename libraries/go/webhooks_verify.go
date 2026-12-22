@@ -33,6 +33,7 @@ const (
 	WebhookEventPurchaseTransferred          = "purchase.transferred"
 	WebhookEventPerkAccessGranted            = "perk_access.granted"
 	WebhookEventPerkAccessRevoked            = "perk_access.revoked"
+	WebhookEventCreditsChanged               = "credits.changed"
 )
 
 // WebhookTestPing is the event name used when an endpoint is tested.

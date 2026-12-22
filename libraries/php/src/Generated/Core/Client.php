@@ -1573,6 +1573,176 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentsListUses($projectId, $queryParameters), $fetch);
     }
     /**
+     * Lists the project's credit currencies, oldest first, archived ones included. Fails with `invalid_request` (`invalid_cursor`) for a cursor this list did not return.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param array{
+     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
+     * } $queryParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\CreditsListCurrenciesBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsListCurrenciesUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsListCurrenciesForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsListCurrenciesNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsListCurrenciesInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdCreditCurrenciesGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     */
+    public function creditsListCurrencies(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\CreditsListCurrencies($projectId, $queryParameters), $fetch);
+    }
+    /**
+     * Creates a credit currency. Its code is permanent. Fails with `invalid_request` (`credit_currency_code_invalid`) for a code that is not lowercase letters, digits and underscores, with `conflict` (`credit_currency_code_taken`) when another currency, archived or not, uses the code, and with `conflict` (`credit_currency_limit_reached`) when the project has 50.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param \Voidhash\Generated\Core\Model\CreateCreditCurrencyBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\CreditsCreateCurrencyBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsCreateCurrencyUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsCreateCurrencyForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsCreateCurrencyNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsCreateCurrencyConflictException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsCreateCurrencyInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\CreditCurrencyJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function creditsCreateCurrency(string $projectId, \Voidhash\Generated\Core\Model\CreateCreditCurrencyBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\CreditsCreateCurrency($projectId, $requestBody), $fetch);
+    }
+    /**
+     * Reads one credit currency, archived or not. Fails with `not_found` (`credit_currency_not_found`).
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $creditCurrencyId The currency's id, `cred_cur_...`.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\CreditsGetCurrencyBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsGetCurrencyUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsGetCurrencyForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsGetCurrencyNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsGetCurrencyInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\CreditCurrencyJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function creditsGetCurrency(string $projectId, string $creditCurrencyId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\CreditsGetCurrency($projectId, $creditCurrencyId), $fetch);
+    }
+    /**
+     * Renames a credit currency. Its code cannot change. Fails with `not_found` (`credit_currency_not_found`).
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $creditCurrencyId The currency's id, `cred_cur_...`.
+     * @param \Voidhash\Generated\Core\Model\UpdateCreditCurrencyBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\CreditsUpdateCurrencyBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsUpdateCurrencyUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsUpdateCurrencyForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsUpdateCurrencyNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsUpdateCurrencyInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\CreditCurrencyJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function creditsUpdateCurrency(string $projectId, string $creditCurrencyId, \Voidhash\Generated\Core\Model\UpdateCreditCurrencyBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\CreditsUpdateCurrency($projectId, $creditCurrencyId, $requestBody), $fetch);
+    }
+    /**
+     * Archives a credit currency: products stop adding it and nobody can be given more. What people have left stays and can be spent. Archiving an archived currency changes nothing. Fails with `not_found` (`credit_currency_not_found`).
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $creditCurrencyId The currency's id, `cred_cur_...`.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\CreditsArchiveCurrencyBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsArchiveCurrencyUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsArchiveCurrencyForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsArchiveCurrencyNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsArchiveCurrencyInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\CreditCurrencyJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function creditsArchiveCurrency(string $projectId, string $creditCurrencyId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\CreditsArchiveCurrency($projectId, $creditCurrencyId), $fetch);
+    }
+    /**
+     * Takes an archived credit currency back into use, and products that added it add it again from their next purchase or renewal. Fails with `not_found` (`credit_currency_not_found`).
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $creditCurrencyId The currency's id, `cred_cur_...`.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\CreditsUnarchiveCurrencyBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsUnarchiveCurrencyUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsUnarchiveCurrencyForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsUnarchiveCurrencyNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsUnarchiveCurrencyInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\CreditCurrencyJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function creditsUnarchiveCurrency(string $projectId, string $creditCurrencyId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\CreditsUnarchiveCurrency($projectId, $creditCurrencyId), $fetch);
+    }
+    /**
+     * Reads what a person has left in every currency. Name the person by exactly one of `personId` or `distinctId`. A secret key reads its own environment; a person's own credentials choose with `x-environment`: `production` (the default), `test` or `all`. Fails with `invalid_request` (`credit_person_required`) with neither, `invalid_request` (`credit_person_ambiguous`) with both, and `not_found` (`person_not_found`) for an unknown or erased person.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param array{
+     *    "personId"?: string, //The person's id, `person_...`. Send this or `distinctId`.
+     *    "distinctId"?: string, //A distinct id of the person, such as your own user id. Send this or `personId`.
+     * } $queryParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\CreditsGetBalancesBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsGetBalancesUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsGetBalancesForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsGetBalancesNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsGetBalancesInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\CreditBalancesJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function creditsGetBalances(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\CreditsGetBalances($projectId, $queryParameters), $fetch);
+    }
+    /**
+     * Lists the changes of a person's credits, newest first, including those of persons merged into them. Name the person by exactly one of `personId` or `distinctId`. A secret key lists its own environment; a person's own credentials choose with `x-environment`: `production` (the default), `test` or `all`. Fails with `invalid_request` (`credit_person_required`) with neither, `invalid_request` (`credit_person_ambiguous`) with both, `invalid_request` (`invalid_cursor`) for a cursor this list did not return, and `not_found` (`person_not_found`) for an unknown or erased person.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param array{
+     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
+     *    "personId"?: string, //The person's id, `person_...`. Send this or `distinctId`.
+     *    "distinctId"?: string, //A distinct id of the person, such as your own user id. Send this or `personId`.
+     * } $queryParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\CreditsListTransactionsBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsListTransactionsUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsListTransactionsForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsListTransactionsNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsListTransactionsInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdCreditTransactionsGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     */
+    public function creditsListTransactions(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\CreditsListTransactions($projectId, $queryParameters), $fetch);
+    }
+    /**
+     * Gives a person credits (positive amounts) or spends them (negative amounts), all currencies together or not at all. When the person has too few of any, nothing changes and the answer has the status `insufficient_balance` and their balances. Credits that expire first are spent first. Name the person by exactly one of `personId` or `distinctId`. A secret key changes credits of its own environment; a person's own credentials change `production`, or `test` with `x-environment: test`. Repeating the request with the same `Idempotency-Key` answers what the first one did; a request that found too few credits is not remembered, so the same key works once the person has more. Fails with `not_found` (`person_not_found`) for an unknown or erased person. Fails with `conflict` (`idempotency_key_reused`) for a key already used for another change, and `conflict` (`credit_currency_archived`) when adding an archived currency. Fails with `invalid_request` (`credit_currency_unknown`) for a currency the project does not have, `invalid_request` (`credit_amount_invalid`) for an amount that is not a whole number other than 0, `invalid_request` (`credit_expiry_invalid`) for an `expiresAt` that has passed or comes with nothing to add, `invalid_request` (`credit_reason_required`) without a reason when using a person's own credentials, `invalid_request` (`credit_environment_required`) with `x-environment: all`, `invalid_request` (`credit_person_required`) when no person is named and `invalid_request` (`credit_person_ambiguous`) when both ids are sent.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param \Voidhash\Generated\Core\Model\CreateCreditTransactionBodyJsonEncoding $requestBody
+     * @param array{
+     *    "idempotency-key": string, //Names this change, so sending the request again answers what it did instead of changing the credits again. Use one key per thing you charge or give for, such as the job's id. Keys are kept per project and environment.
+     * } $headerParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\CreditsCreateTransactionBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsCreateTransactionUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsCreateTransactionForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsCreateTransactionNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsCreateTransactionConflictException
+     * @throws \Voidhash\Generated\Core\Exception\CreditsCreateTransactionInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\CreditTransactionResultJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function creditsCreateTransaction(string $projectId, \Voidhash\Generated\Core\Model\CreateCreditTransactionBodyJsonEncoding $requestBody, array $headerParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\CreditsCreateTransaction($projectId, $requestBody, $headerParameters), $fetch);
+    }
+    /**
      * Reads whether debug builds can buy through the sandbox.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
@@ -4234,6 +4404,65 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
     public function productsAddPerk(string $projectId, string $productId, string $perkId, string $fetch = self::FETCH_OBJECT)
     {
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ProductsAddPerk($projectId, $productId, $perkId), $fetch);
+    }
+    /**
+     * Lists the credits the product adds when it is bought and each time it renews, one entry per currency.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $productId The product's id, `prod_...`.
+     * @param array{
+     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
+     * } $queryParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\ProductsListCreditsBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\ProductsListCreditsUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\ProductsListCreditsForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\ProductsListCreditsNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\ProductsListCreditsInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdProductsProductIdCreditsGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     */
+    public function productsListCredits(string $projectId, string $productId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ProductsListCredits($projectId, $productId, $queryParameters), $fetch);
+    }
+    /**
+     * Stops the product adding credits of the currency. Credits already added stay. Fails with `not_found` (`product_credit_not_found`) when it does not add them.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $productId The product's id, `prod_...`.
+     * @param string $creditCurrencyId The id of the credit currency, `cred_cur_...`.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\ProductsRemoveCreditBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\ProductsRemoveCreditUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\ProductsRemoveCreditForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\ProductsRemoveCreditNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\ProductsRemoveCreditInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null : \Psr\Http\Message\ResponseInterface)
+     */
+    public function productsRemoveCredit(string $projectId, string $productId, string $creditCurrencyId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ProductsRemoveCredit($projectId, $productId, $creditCurrencyId), $fetch);
+    }
+    /**
+     * Makes purchases and renewals of the product add credits of the currency, or changes how many. It counts for charges made from now on; subscribers get their first credits at their next renewal. Fails with `invalid_request` (`credit_amount_invalid`) for an amount out of range, `invalid_request` (`credit_subscription_only`) for a trial amount or `period_end` on a one-time product, and `conflict` (`credit_currency_archived`) when adding an archived currency. Fails with `not_found` (`product_not_found`, `credit_currency_not_found`).
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $productId The product's id, `prod_...`.
+     * @param string $creditCurrencyId The id of the credit currency, `cred_cur_...`.
+     * @param \Voidhash\Generated\Core\Model\UpsertProductCreditBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\ProductsUpsertCreditBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\ProductsUpsertCreditUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\ProductsUpsertCreditForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\ProductsUpsertCreditNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\ProductsUpsertCreditConflictException
+     * @throws \Voidhash\Generated\Core\Exception\ProductsUpsertCreditInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ProductCreditJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function productsUpsertCredit(string $projectId, string $productId, string $creditCurrencyId, \Voidhash\Generated\Core\Model\UpsertProductCreditBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ProductsUpsertCredit($projectId, $productId, $creditCurrencyId, $requestBody), $fetch);
     }
     /**
      * Lists the organization's projects. Fails with `not_found` (`organization_not_found`) for an organization the credential cannot use.

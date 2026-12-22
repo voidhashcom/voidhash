@@ -38,9 +38,9 @@ for life. Use a test key in staging and tests, and a production key in
 production.
 
 Resources: `$client->auth`, `apiKeys`, `persons`, `perks`, `organizations`,
-`projects`, `products`, `paywalls`, `paymentSources`, `schema`,
+`projects`, `products`, `credits`, `paywalls`, `paymentSources`, `schema`,
 `notifications`, `users`, `webhooks` and `eventCapture`. Lists return every
-item, following the pages for you.
+item, following the pages for you; `credits->transactions` returns the latest 100.
 
 The secret key is sent as `Authorization: Bearer`. Calls about an app's
 data are made in the key's app, which the client asks the API for once,
