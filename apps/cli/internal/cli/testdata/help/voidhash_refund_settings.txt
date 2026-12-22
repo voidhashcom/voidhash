@@ -1,0 +1,19 @@
+Which refund requests are answered, and your policies.
+
+Usage:
+  voidhash refund settings <command> [flags]
+
+Commands:
+  view       Show which refund requests are answered, and your policies.
+  edit       Change which refund requests are answered, and your policies.
+
+Flags:
+  -h, --help  Show help for this command
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Run 'voidhash refund settings <command> --help' for more about a command.

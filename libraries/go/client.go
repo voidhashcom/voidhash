@@ -72,6 +72,7 @@ type Client struct {
 	Webhooks       *WebhooksService
 	EventCapture   *EventCaptureService
 	PaymentSources *PaymentSourcesService
+	RefundRequests *RefundRequestsService
 }
 
 // Option configures a [Client].
@@ -231,6 +232,7 @@ func NewWithTokenSource(source TokenSource, opts ...Option) (*Client, error) {
 	}
 	client.EventCapture = &EventCaptureService{client: client}
 	client.PaymentSources = &PaymentSourcesService{client: client}
+	client.RefundRequests = &RefundRequestsService{client: client}
 
 	return client, nil
 }

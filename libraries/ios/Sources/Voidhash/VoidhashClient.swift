@@ -3323,14 +3323,15 @@ public actor VoidhashClient {
     /// Records the end user's answers, all at once or one by one: only the choices it names change.
     ///
     /// Analytics and ad attribution belong to the device: they take effect as soon as this is
-    /// called, and stay when someone signs in or out. Ad data sharing and ad personalization
-    /// belong to the person: they apply in order with identity changes, and go with a visitor into
-    /// the user they sign in as. This never waits for the network.
+    /// called, and stay when someone signs in or out. Ad data sharing, ad personalization and
+    /// refund data belong to the person: they apply in order with identity changes, and go with a
+    /// visitor into the user they sign in as. This never waits for the network.
     ///
     /// The order inside one call does not matter. Granting ad data sharing or ad personalization
-    /// needs analytics consent, given before or in the same call. A refusal is always recorded,
-    /// and sent and retried until Voidhash has it. `pending` means no answer: an agreement given on
-    /// this device earlier is taken back, and otherwise Voidhash is told nothing.
+    /// needs analytics consent, given before or in the same call; refund data never does. A refusal
+    /// is always recorded, and sent and retried until Voidhash has it. `pending` means no answer:
+    /// an agreement given on this device earlier is taken back, as is a refusal of refund data, and
+    /// otherwise Voidhash is told nothing.
     ///
     /// With ``VoidhashOptions/tcfConsent``, the last answer wins, from the consent platform or from
     /// here.
@@ -3352,7 +3353,7 @@ public actor VoidhashClient {
 
     /// Every choice in effect on this device now. The analytics and ad attribution choices are the
     /// device's, as ``analyticsConsent`` and ``adAttributionConsent`` read them: they stay when
-    /// someone signs in or out. The other two are what the current person answered on this device,
+    /// someone signs in or out. The others are what the current person answered on this device,
     /// and `pending` when it does not know: before the persisted state has loaded, for another user
     /// who signed in, after ``signOut()`` or ``reset()``, after a reinstall, and for an answer given
     /// on another device.
@@ -3361,7 +3362,8 @@ public actor VoidhashClient {
             analytics: Consent(analyticsConsent),
             adAttribution: Consent(adAttributionConsent),
             adDataSharing: adConsentState.value(PersonWrite.adDataSharingTrait),
-            adPersonalization: adConsentState.value(PersonWrite.adPersonalizationTrait))
+            adPersonalization: adConsentState.value(PersonWrite.adPersonalizationTrait),
+            refundData: adConsentState.value(PersonWrite.refundDataTrait))
     }
 
     /// Records what ``setConsent(_:)`` put in effect.
@@ -3385,7 +3387,11 @@ public actor VoidhashClient {
                 await applyAdAttributionConsent(consent.adAttribution)
             }
             for choice in choices.ofPerson where choice.answer == .denied {
-                await settleManualPreference(choice.trait, revoke: true)
+                if choice.trait != PersonWrite.refundDataTrait {
+                    await settleManualPreference(choice.trait, revoke: true)
+                } else if stateLoaded.value {
+                    await settleRefundData(.denied, for: await identityStore.getDistinctId())
+                }
             }
             var lost = choices.ofPerson.filter { $0.answer != .denied }.map { $0.name }
             if choices.adAttribution != nil, choices.adAttribution != .denied {
@@ -3447,6 +3453,10 @@ public actor VoidhashClient {
         let distinctId = await identityStore.getDistinctId()
         var refused: [String] = []
         for choice in choices.ofPerson {
+            if choice.trait == PersonWrite.refundDataTrait {
+                await settleRefundData(choice.answer, for: distinctId)
+                continue
+            }
             switch choice.answer {
             case .granted:
                 guard analyticsConsentState.value == .granted else {
@@ -3470,6 +3480,21 @@ public actor VoidhashClient {
             }
         }
         return refused
+    }
+
+    /// Queues the person's answer about sharing their purchases for a refund request. To the queue
+    /// it is a trait like any other, which analytics consent neither blocks nor discards. `pending`
+    /// takes back the answer known here; without one, there is nothing to tell Voidhash.
+    private func settleRefundData(_ answer: Consent, for distinctId: String) async {
+        let trait = PersonWrite.refundDataTrait
+        guard answer != .pending || adConsentState.value(trait) != .pending else {
+            return
+        }
+        let traits: [String: JSONValue] = [
+            trait: answer == .pending ? .null : .bool(answer == .granted)
+        ]
+        await personWrites.enqueuePersonTraits(traits, for: distinctId)
+        await adConsentState.record(traits, for: distinctId)
     }
 
     /// Records whether the end user agrees to Voidhash reading which ad brought this install, and

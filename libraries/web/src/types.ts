@@ -208,6 +208,12 @@ export interface VoidhashConsent {
   readonly adDataSharing: AnalyticsConsent;
   /** Personalized ads. Belongs to the person, and granting it needs `analytics`. */
   readonly adPersonalization: AnalyticsConsent;
+  /**
+   * Telling a store about a purchase when the person asks that store for a refund. Belongs to the
+   * person, and does not depend on `analytics`. A refusal is final over the project's setting;
+   * without an answer, that setting decides.
+   */
+  readonly refundData: AnalyticsConsent;
 }
 
 // oxlint-disable-next-line effect/prefer-option-over-null -- the public attribution contract returns JSON null for missing values.

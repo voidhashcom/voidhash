@@ -4,13 +4,14 @@ import * as P from "effect/Predicate";
 import { VoidhashInvalidArgumentError } from "../errors";
 import type { AnalyticsConsent, VoidhashConsent } from "../types";
 import { isAnalyticsConsent } from "./analytics/analytics-consent";
-import type { AdPreference } from "./identity/identity-manager";
+import type { ConsentTrait } from "./identity/identity-manager";
 
 /** The choices that belong to the person, each kept as a person trait. The others are the device's. */
 export const PERSON_CHOICES = {
   adDataSharing: "$ad_data_sharing",
   adPersonalization: "$ad_personalization",
-} as const satisfies Partial<Record<keyof VoidhashConsent, AdPreference>>;
+  refundData: "$refund_data",
+} as const satisfies Partial<Record<keyof VoidhashConsent, ConsentTrait>>;
 
 export type PersonChoice = keyof typeof PERSON_CHOICES;
 

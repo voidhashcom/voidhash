@@ -1,9 +1,10 @@
 import Foundation
 import VoidhashCore
 
-/// What this device knows of the current person's answers about ad platforms, by person trait,
-/// persisted with the distinct id they are for. Voidhash holds the answers themselves, so this
-/// only says what was written from here: `pending` when it does not know.
+/// What this device knows of the current person's answers, about ad platforms and about sharing
+/// their purchases for a refund request, by person trait, persisted with the distinct id they are
+/// for. Voidhash holds the answers themselves, so this only says what was written from here:
+/// `pending` when it does not know.
 ///
 /// A grant stays until it is taken back, also when analytics consent is withdrawn: what Voidhash
 /// received still stands, and calling it anything else would hide that sharing is on.
@@ -50,7 +51,7 @@ final class AdConsentState: @unchecked Sendable {
                 return (nil, nil)
             }
             var next = previous
-            for trait in PersonWrite.adConsentTraits {
+            for trait in PersonWrite.adConsentTraits + [PersonWrite.refundDataTrait] {
                 guard let value = traits[trait] else {
                     continue
                 }

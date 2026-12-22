@@ -57,6 +57,15 @@ type (
 	// PaymentSourceSubscription is a recorded payment source subscription
 	// state: applied, pending with a PendingReason, or superseded.
 	PaymentSourceSubscription = api.PaymentSourceSubscription
+	// RefundRequest is a refund an end user asked their app store for, how it
+	// was answered, and how it ended.
+	RefundRequest = api.RefundRequest
+	// RefundPreference is what the store is told: [RefundGrant],
+	// [RefundDecline], [RefundGrantProrated] or [RefundNoPreference].
+	RefundPreference = api.RefundPreference
+	// PersonRefundPreference is what was set for one person's refund
+	// requests; its Preference is nil when the project's policies decide.
+	PersonRefundPreference = api.PersonRefundPreference
 
 	// CreateAPIKeyParams is the body for [APIKeysService.Create].
 	CreateAPIKeyParams = api.CreateApiKeyBodyJsonEncoding

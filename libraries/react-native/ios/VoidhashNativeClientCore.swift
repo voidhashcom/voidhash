@@ -1183,6 +1183,7 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
             case "adAttribution": requested.adAttribution = consent
             case "adDataSharing": requested.adDataSharing = consent
             case "adPersonalization": requested.adPersonalization = consent
+            case "refundData": requested.refundData = consent
             default: throw NativeClientError.invalidArgument("Unknown consent choice: \(name)")
             }
         }
@@ -1203,6 +1204,7 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
             "adAttribution": consent.adAttribution.rawValue,
             "adDataSharing": consent.adDataSharing.rawValue,
             "adPersonalization": consent.adPersonalization.rawValue,
+            "refundData": consent.refundData.rawValue,
         ]
     }
 

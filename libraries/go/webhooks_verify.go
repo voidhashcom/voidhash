@@ -28,6 +28,7 @@ const (
 	WebhookEventSubscriptionResumed          = "subscription.resumed"
 	WebhookEventSubscriptionTransferred      = "subscription.transferred"
 	WebhookEventPurchaseCompleted            = "purchase.completed"
+	WebhookEventPurchaseRefundRequested      = "purchase.refund_requested"
 	WebhookEventPurchaseRefunded             = "purchase.refunded"
 	WebhookEventPurchaseRevoked              = "purchase.revoked"
 	WebhookEventPurchaseTransferred          = "purchase.transferred"

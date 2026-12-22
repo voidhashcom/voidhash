@@ -38,7 +38,7 @@ for life. Use a test key in staging and tests, and a production key in
 production.
 
 Resources: `$client->auth`, `apiKeys`, `persons`, `perks`, `organizations`,
-`projects`, `products`, `credits`, `paywalls`, `paymentSources`, `schema`,
+`projects`, `products`, `credits`, `paywalls`, `paymentSources`, `refundRequests`, `schema`,
 `notifications`, `users`, `webhooks` and `eventCapture`. Lists return every
 item, following the pages for you; `credits->transactions` returns the latest 100.
 

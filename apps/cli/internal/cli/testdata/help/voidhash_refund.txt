@@ -1,0 +1,27 @@
+Refunds people asked the App Store for, and what Apple is told about them. Apple asks your app about
+each request before it decides; Voidhash answers by your policies once you turn that on, and only
+about people who agreed or whom your terms cover. Apple decides.
+
+This refunds nothing itself. 'voidhash sandbox refund' refunds a simulated purchase.
+
+Usage:
+  voidhash refund <command> [flags]
+
+Aliases:
+  refund, refunds
+
+Commands:
+  list        List refund requests, newest first: what Apple was told and what it decided.
+  settings    Which refund requests are answered, and your policies.
+  preference  What Apple is told about one person's refund requests, whatever your policies say.
+
+Flags:
+  -h, --help  Show help for this command
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Run 'voidhash refund <command> --help' for more about a command.

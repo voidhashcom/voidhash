@@ -266,6 +266,11 @@ impl VoidhashClient {
         WebhooksApi { client: self }
     }
 
+    /// Refunds people asked the App Store for, and what it is told about them.
+    pub fn refund_requests(&self) -> RefundRequestsApi<'_> {
+        RefundRequestsApi { client: self }
+    }
+
     /// Records payments and subscription state for a payment source, a
     /// provider Voidhash does not integrate natively, named by its payment
     /// provider id.
@@ -311,6 +316,7 @@ resource_api!(SchemaApi);
 resource_api!(NotificationsApi);
 resource_api!(UsersApi);
 resource_api!(WebhooksApi);
+resource_api!(RefundRequestsApi);
 
 impl AuthApi<'_> {
     /// Validates the configured secret key and reports what it can access:
@@ -609,6 +615,113 @@ impl PersonsApi<'_> {
             Err(error) if error.is_not_found() => Ok(false),
             Err(error) => Err(error),
         }
+    }
+}
+
+/// Names a person of a refund request or preference by one of their ids.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RefundPerson<'a> {
+    /// The person's id, `person_...`.
+    Id(&'a str),
+    /// A distinct id of the person, such as your own user id.
+    DistinctId(&'a str),
+}
+
+impl<'a> RefundPerson<'a> {
+    fn id(self) -> Option<&'a str> {
+        match self {
+            Self::Id(id) => Some(id),
+            Self::DistinctId(_) => None,
+        }
+    }
+
+    fn distinct_id(self) -> Option<&'a str> {
+        match self {
+            Self::Id(_) => None,
+            Self::DistinctId(id) => Some(id),
+        }
+    }
+}
+
+impl RefundRequestsApi<'_> {
+    /// Lists the refund requests, newest first, with what the store was told
+    /// and what it decided: one person's when they are named, else everyone's.
+    pub async fn list(
+        &self,
+        person: Option<RefundPerson<'_>>,
+    ) -> Result<Vec<types::RefundRequest>, Error> {
+        let project_id = self.client.project_id().await?;
+        let mut requests = Vec::new();
+        let mut cursor: Option<String> = None;
+        loop {
+            let page = self
+                .client
+                .core
+                .refund_requests_list(
+                    project_id,
+                    cursor.as_deref(),
+                    person.and_then(RefundPerson::distinct_id),
+                    Some(MAX_PAGE_SIZE),
+                    person.and_then(RefundPerson::id),
+                )
+                .await?
+                .into_inner();
+            requests.extend(page.data);
+            match page.page_info.end_cursor {
+                Some(end_cursor) if page.page_info.has_next_page => cursor = Some(end_cursor),
+                _ => return Ok(requests),
+            }
+        }
+    }
+
+    /// Reads what was set for a person's refund requests; its `preference` is
+    /// `None` when the project's policies decide. An unknown person surfaces
+    /// as [`Error::is_not_found`].
+    pub async fn get_preference(
+        &self,
+        person: RefundPerson<'_>,
+    ) -> Result<types::PersonRefundPreference, Error> {
+        let project_id = self.client.project_id().await?;
+        Ok(self
+            .client
+            .core
+            .refund_requests_get_preference(project_id, person.distinct_id(), person.id())
+            .await?
+            .into_inner())
+    }
+
+    /// Sets what the store is told about a person's refund requests, whatever
+    /// the project's policies say. It applies to requests not decided yet,
+    /// never replaces the person's consent, and does nothing while answering
+    /// is off. An unknown person surfaces as [`Error::is_not_found`].
+    pub async fn set_preference(
+        &self,
+        person: RefundPerson<'_>,
+        preference: types::SetRefundPreferenceBodyJsonEncodingPreference,
+    ) -> Result<types::PersonRefundPreference, Error> {
+        let project_id = self.client.project_id().await?;
+        let body = types::SetRefundPreferenceBodyJsonEncoding {
+            distinct_id: person.distinct_id().map(str::to_string),
+            person_id: person.id().map(str::to_string),
+            preference,
+        };
+        Ok(self
+            .client
+            .core
+            .refund_requests_set_preference(project_id, &body)
+            .await?
+            .into_inner())
+    }
+
+    /// Removes what was set for a person, so the project's policies decide
+    /// again. Clearing what isn't set changes nothing.
+    pub async fn clear_preference(&self, person: RefundPerson<'_>) -> Result<(), Error> {
+        let project_id = self.client.project_id().await?;
+        self.client
+            .core
+            .refund_requests_clear_preference(project_id, person.distinct_id(), person.id())
+            .await?;
+        Ok(())
     }
 }
 

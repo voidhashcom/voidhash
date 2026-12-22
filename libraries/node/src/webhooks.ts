@@ -36,6 +36,7 @@ export const WEBHOOK_EVENT_TYPES = [
   "subscription.resumed",
   "subscription.transferred",
   "purchase.completed",
+  "purchase.refund_requested",
   "purchase.refunded",
   "purchase.revoked",
   "purchase.transferred",

@@ -43,6 +43,7 @@ import (
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/provider"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/publish"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/push"
+	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/refund"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/registry"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/sandbox"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/settings"
@@ -85,7 +86,7 @@ voidhash product list --json`,
 		}},
 		{"persons", "Persons and access", []*cobra.Command{person.New(app)}},
 		{"catalog", "Catalog", []*cobra.Command{product.New(app), perk.New(app), credit.New(app)}},
-		{"payments", "Payments", []*cobra.Command{provider.New(app)}},
+		{"payments", "Payments", []*cobra.Command{provider.New(app), refund.New(app)}},
 		{"paywalls", "Paywalls", []*cobra.Command{paywall.New(app), location.New(app)}},
 		{"flags", "Flags and experiments", []*cobra.Command{flag.New(app), experiment.New(app)}},
 		{"analytics", "Analytics and ads", []*cobra.Command{

@@ -37,6 +37,8 @@ Catalog:
 
 Payments:
   provider, providers      Where the app takes payments: stores and payment sources.
+  refund, refunds          Refunds people asked the App Store for, and what Apple is told about
+                           them.
 
 Paywalls:
   paywall, paywalls        Paywalls and onboarding flows: create, build, deploy, archive and delete

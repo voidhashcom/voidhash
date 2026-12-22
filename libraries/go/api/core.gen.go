@@ -2365,6 +2365,7 @@ const (
 	CreateWebhookBodyJsonEncodingEventsPersonDeleted                CreateWebhookBodyJsonEncodingEvents = "person.deleted"
 	CreateWebhookBodyJsonEncodingEventsPersonUpdated                CreateWebhookBodyJsonEncodingEvents = "person.updated"
 	CreateWebhookBodyJsonEncodingEventsPurchaseCompleted            CreateWebhookBodyJsonEncodingEvents = "purchase.completed"
+	CreateWebhookBodyJsonEncodingEventsPurchaseRefundRequested      CreateWebhookBodyJsonEncodingEvents = "purchase.refund_requested"
 	CreateWebhookBodyJsonEncodingEventsPurchaseRefunded             CreateWebhookBodyJsonEncodingEvents = "purchase.refunded"
 	CreateWebhookBodyJsonEncodingEventsPurchaseRevoked              CreateWebhookBodyJsonEncodingEvents = "purchase.revoked"
 	CreateWebhookBodyJsonEncodingEventsPurchaseTransferred          CreateWebhookBodyJsonEncodingEvents = "purchase.transferred"
@@ -3298,6 +3299,20 @@ const (
 	PersonPushTopicJsonEncodingSourceStudio PersonPushTopicJsonEncodingSource = "studio"
 )
 
+// Defines values for PersonRefundPreferenceEnvironment.
+const (
+	PersonRefundPreferenceEnvironmentProduction PersonRefundPreferenceEnvironment = "production"
+	PersonRefundPreferenceEnvironmentSandbox    PersonRefundPreferenceEnvironment = "sandbox"
+)
+
+// Defines values for PersonRefundPreferencePreference.
+const (
+	PersonRefundPreferencePreferenceDecline       PersonRefundPreferencePreference = "decline"
+	PersonRefundPreferencePreferenceGrant         PersonRefundPreferencePreference = "grant"
+	PersonRefundPreferencePreferenceGrantProrated PersonRefundPreferencePreference = "grant_prorated"
+	PersonRefundPreferencePreferenceNone          PersonRefundPreferencePreference = "none"
+)
+
 // Defines values for PersonSubscriptionJsonEncodingEnvironment.
 const (
 	PersonSubscriptionJsonEncodingEnvironmentProduction PersonSubscriptionJsonEncodingEnvironment = "production"
@@ -3422,6 +3437,69 @@ const (
 const (
 	RecordPaymentSourceTransactionBodyTypeCharge RecordPaymentSourceTransactionBodyType = "charge"
 	RecordPaymentSourceTransactionBodyTypeRefund RecordPaymentSourceTransactionBodyType = "refund"
+)
+
+// Defines values for RefundAnswering.
+const (
+	RefundAnsweringOff     RefundAnswering = "off"
+	RefundAnsweringOn      RefundAnswering = "on"
+	RefundAnsweringSandbox RefundAnswering = "sandbox"
+)
+
+// Defines values for RefundPreference.
+const (
+	RefundPreferenceDecline       RefundPreference = "decline"
+	RefundPreferenceGrant         RefundPreference = "grant"
+	RefundPreferenceGrantProrated RefundPreference = "grant_prorated"
+	RefundPreferenceNone          RefundPreference = "none"
+)
+
+// Defines values for RefundRequestAnswer.
+const (
+	RefundRequestAnswerDecline       RefundRequestAnswer = "decline"
+	RefundRequestAnswerGrant         RefundRequestAnswer = "grant"
+	RefundRequestAnswerGrantProrated RefundRequestAnswer = "grant_prorated"
+	RefundRequestAnswerNone          RefundRequestAnswer = "none"
+	RefundRequestAnswerNotAnswered   RefundRequestAnswer = "not_answered"
+	RefundRequestAnswerPending       RefundRequestAnswer = "pending"
+)
+
+// Defines values for RefundRequestDecidedBy.
+const (
+	RefundRequestDecidedByPerson RefundRequestDecidedBy = "person"
+	RefundRequestDecidedByPolicy RefundRequestDecidedBy = "policy"
+)
+
+// Defines values for RefundRequestEnvironment.
+const (
+	RefundRequestEnvironmentProduction RefundRequestEnvironment = "production"
+	RefundRequestEnvironmentSandbox    RefundRequestEnvironment = "sandbox"
+)
+
+// Defines values for RefundRequestNotAnsweredReason.
+const (
+	RefundRequestNotAnsweredReasonAnsweringOff    RefundRequestNotAnsweredReason = "answering_off"
+	RefundRequestNotAnsweredReasonConsentDenied   RefundRequestNotAnsweredReason = "consent_denied"
+	RefundRequestNotAnsweredReasonConsentMissing  RefundRequestNotAnsweredReason = "consent_missing"
+	RefundRequestNotAnsweredReasonDeadlinePassed  RefundRequestNotAnsweredReason = "deadline_passed"
+	RefundRequestNotAnsweredReasonDecidedByStore  RefundRequestNotAnsweredReason = "decided_by_store"
+	RefundRequestNotAnsweredReasonDeliveryUnknown RefundRequestNotAnsweredReason = "delivery_unknown"
+	RefundRequestNotAnsweredReasonNoPolicy        RefundRequestNotAnsweredReason = "no_policy"
+	RefundRequestNotAnsweredReasonPersonErased    RefundRequestNotAnsweredReason = "person_erased"
+	RefundRequestNotAnsweredReasonPurchaseUnknown RefundRequestNotAnsweredReason = "purchase_unknown"
+	RefundRequestNotAnsweredReasonRefusedByStore  RefundRequestNotAnsweredReason = "refused_by_store"
+)
+
+// Defines values for RefundRequestOutcome.
+const (
+	RefundRequestOutcomeDeclined RefundRequestOutcome = "declined"
+	RefundRequestOutcomePending  RefundRequestOutcome = "pending"
+	RefundRequestOutcomeRefunded RefundRequestOutcome = "refunded"
+)
+
+// Defines values for RefundRequestStore.
+const (
+	RefundRequestStoreAppStore RefundRequestStore = "app_store"
 )
 
 // Defines values for RegisterDeviceBodyJsonEncodingEnvironment.
@@ -3844,6 +3922,14 @@ const (
 	Sum     SeriesBasisStatistic = "sum"
 )
 
+// Defines values for SetRefundPreferenceBodyJsonEncodingPreference.
+const (
+	SetRefundPreferenceBodyJsonEncodingPreferenceDecline       SetRefundPreferenceBodyJsonEncodingPreference = "decline"
+	SetRefundPreferenceBodyJsonEncodingPreferenceGrant         SetRefundPreferenceBodyJsonEncodingPreference = "grant"
+	SetRefundPreferenceBodyJsonEncodingPreferenceGrantProrated SetRefundPreferenceBodyJsonEncodingPreference = "grant_prorated"
+	SetRefundPreferenceBodyJsonEncodingPreferenceNone          SetRefundPreferenceBodyJsonEncodingPreference = "none"
+)
+
 // Defines values for SetupStepState.
 const (
 	SetupStepStateAttention    SetupStepState = "attention"
@@ -3936,6 +4022,7 @@ const (
 	UpdateWebhookBodyJsonEncodingEventsPersonDeleted                UpdateWebhookBodyJsonEncodingEvents = "person.deleted"
 	UpdateWebhookBodyJsonEncodingEventsPersonUpdated                UpdateWebhookBodyJsonEncodingEvents = "person.updated"
 	UpdateWebhookBodyJsonEncodingEventsPurchaseCompleted            UpdateWebhookBodyJsonEncodingEvents = "purchase.completed"
+	UpdateWebhookBodyJsonEncodingEventsPurchaseRefundRequested      UpdateWebhookBodyJsonEncodingEvents = "purchase.refund_requested"
 	UpdateWebhookBodyJsonEncodingEventsPurchaseRefunded             UpdateWebhookBodyJsonEncodingEvents = "purchase.refunded"
 	UpdateWebhookBodyJsonEncodingEventsPurchaseRevoked              UpdateWebhookBodyJsonEncodingEvents = "purchase.revoked"
 	UpdateWebhookBodyJsonEncodingEventsPurchaseTransferred          UpdateWebhookBodyJsonEncodingEvents = "purchase.transferred"
@@ -15969,6 +16056,27 @@ type PersonPushTopicJsonEncoding struct {
 // PersonPushTopicJsonEncodingSource Where the person's choice was made: `sdk` in your app, `api` or `studio`; null for someone who never chose.
 type PersonPushTopicJsonEncodingSource string
 
+// PersonRefundPreference How one person's refund requests are answered.
+type PersonRefundPreference struct {
+	// Environment The store environment of the purchases it applies to.
+	Environment PersonRefundPreferenceEnvironment `json:"environment"`
+
+	// PersonId The person, `person_...`.
+	PersonId string `json:"personId"`
+
+	// Preference What the store is told whatever the policies say; null when the policies decide.
+	Preference *PersonRefundPreferencePreference `json:"preference"`
+
+	// UpdatedAt When it was last set, as an ISO 8601 timestamp; null when it isn't set.
+	UpdatedAt *string `json:"updatedAt"`
+}
+
+// PersonRefundPreferenceEnvironment The store environment of the purchases it applies to.
+type PersonRefundPreferenceEnvironment string
+
+// PersonRefundPreferencePreference What the store is told whatever the policies say; null when the policies decide.
+type PersonRefundPreferencePreference string
+
 // PersonSubscriptionJsonEncoding defines model for PersonSubscriptionJsonEncoding.
 type PersonSubscriptionJsonEncoding struct {
 	// Environment Where it was bought: `production`; `sandbox`, a store's own sandbox such as TestFlight or Google Play test purchases; or `test`, a simulated purchase of a debug build or a test mode such as Stripe's.
@@ -16807,6 +16915,9 @@ type RefreshDeviceBodyJsonEncoding struct {
 	PushDeviceTokenId string `json:"pushDeviceTokenId"`
 }
 
+// RefundAnswering Which refund requests are answered: none (`off`, the default), only those of sandbox purchases (`sandbox`), or all (`on`).
+type RefundAnswering string
+
 // RefundPaymentSourceTransactionBody What to refund of a payment source's charge.
 type RefundPaymentSourceTransactionBody struct {
 	// Amount The amount to refund, in the charge's minor units; everything left of the charge when left out.
@@ -16814,6 +16925,139 @@ type RefundPaymentSourceTransactionBody struct {
 
 	// Reason Why the charge is refunded, passed to the source's endpoint.
 	Reason *string `json:"reason"`
+}
+
+// RefundPolicies Up to 50 policies, in order. The first that matches decides; a request none matches isn't answered.
+type RefundPolicies = []RefundPolicy
+
+// RefundPolicy A preference and when it applies: every condition given must hold.
+type RefundPolicy struct {
+	DaysSincePurchase *RefundPolicyRange `json:"daysSincePurchase,omitempty"`
+	EarlierRefunds    *RefundPolicyRange `json:"earlierRefunds,omitempty"`
+	EarlierRequests   *RefundPolicyRange `json:"earlierRequests,omitempty"`
+
+	// Id Names the policy on the requests it decided; unique within the project.
+	Id string `json:"id"`
+
+	// MinDaysUsed Only when Voidhash saw the person use the app on at least this many days since the purchase. People whose use isn't recorded never match.
+	MinDaysUsed *int `json:"minDaysUsed"`
+
+	// Preference What to tell the store: `grant` or `decline` the refund, `grant_prorated` to refund the unused part of an auto-renewable subscription, or `none` to send the facts without a preference. The store decides.
+	Preference RefundPreference `json:"preference"`
+
+	// ProductIds Only purchases of these products, `prod_...`.
+	ProductIds *[]string `json:"productIds"`
+}
+
+// RefundPolicyRange defines model for RefundPolicyRange.
+type RefundPolicyRange struct {
+	// Max The most that matches.
+	Max *int `json:"max"`
+
+	// Min The least that matches.
+	Min *int `json:"min"`
+}
+
+// RefundPreference What to tell the store: `grant` or `decline` the refund, `grant_prorated` to refund the unused part of an auto-renewable subscription, or `none` to send the facts without a preference. The store decides.
+type RefundPreference string
+
+// RefundRequest A refund an end user asked their app store for, how it was answered, and how it ended.
+type RefundRequest struct {
+	// Answer The preference the store was sent, `none` when it got the facts without one, `not_answered` when nothing was sent, or `pending` while it is still to be sent.
+	Answer RefundRequestAnswer `json:"answer"`
+
+	// AnswerBy Until when the store takes an answer, as an ISO 8601 timestamp: 12 hours after the request, or 5 minutes in the sandbox.
+	AnswerBy string `json:"answerBy"`
+
+	// AnsweredAt When the store accepted the answer, as an ISO 8601 timestamp; null until it did.
+	AnsweredAt *string `json:"answeredAt"`
+
+	// DecidedBy Whether one of your `policy`s or the `person`'s own preference decided the answer; null when neither did.
+	DecidedBy *RefundRequestDecidedBy `json:"decidedBy"`
+
+	// DistinctId The person's distinct id, such as your own user id; null while the person is unknown and after their data was erased.
+	DistinctId *string `json:"distinctId"`
+
+	// Environment The store environment of the purchase.
+	Environment RefundRequestEnvironment `json:"environment"`
+
+	// Id The request's id, `refund_req_...`.
+	Id string `json:"id"`
+
+	// LastError What the store said when the last attempt to answer failed; null when none did.
+	LastError *string `json:"lastError"`
+
+	// NotAnsweredReason Why nothing was sent, null unless nothing was: answering was off for this environment (`answering_off`), the person refused or never agreed and your terms don't cover it (`consent_denied`, `consent_missing`), no policy matched (`no_policy`), Voidhash couldn't tell whether the purchase was delivered (`delivery_unknown`) or never recorded it (`purchase_unknown`), the person's data was erased (`person_erased`), the store decided first (`decided_by_store`), no attempt got through in time (`deadline_passed`), or the store rejected the answer (`refused_by_store`).
+	NotAnsweredReason *RefundRequestNotAnsweredReason `json:"notAnsweredReason"`
+
+	// Outcome What the store decided, or `pending` until it says.
+	Outcome RefundRequestOutcome `json:"outcome"`
+
+	// OutcomeAt When the store decided, as an ISO 8601 timestamp; null until it did.
+	OutcomeAt *string `json:"outcomeAt"`
+
+	// PersonId Who bought it; null until Voidhash has recorded the purchase.
+	PersonId *string `json:"personId"`
+
+	// PolicyId The policy that decided; null when none did.
+	PolicyId *string `json:"policyId"`
+
+	// ProductId The product bought, `prod_...`; null until Voidhash has recorded the purchase.
+	ProductId *string `json:"productId"`
+
+	// ProductName The product's name; null when the product is unknown.
+	ProductName *string `json:"productName"`
+
+	// Reason Why the person wants a refund, as the store names it: `UNINTENDED_PURCHASE`, `FULFILLMENT_ISSUE`, `UNSATISFIED_WITH_PURCHASE`, `LEGAL` or `OTHER`; null when it gave none.
+	Reason *string `json:"reason"`
+
+	// RequestedAt When the person asked, as an ISO 8601 timestamp.
+	RequestedAt string `json:"requestedAt"`
+
+	// Store The store that was asked. Only the App Store asks apps about refund requests.
+	Store RefundRequestStore `json:"store"`
+
+	// StoreProductId The store's id of the product.
+	StoreProductId *string `json:"storeProductId"`
+
+	// StoreTransactionId The store's id of the transaction to refund.
+	StoreTransactionId string `json:"storeTransactionId"`
+}
+
+// RefundRequestAnswer The preference the store was sent, `none` when it got the facts without one, `not_answered` when nothing was sent, or `pending` while it is still to be sent.
+type RefundRequestAnswer string
+
+// RefundRequestDecidedBy Whether one of your `policy`s or the `person`'s own preference decided the answer; null when neither did.
+type RefundRequestDecidedBy string
+
+// RefundRequestEnvironment The store environment of the purchase.
+type RefundRequestEnvironment string
+
+// RefundRequestNotAnsweredReason Why nothing was sent, null unless nothing was: answering was off for this environment (`answering_off`), the person refused or never agreed and your terms don't cover it (`consent_denied`, `consent_missing`), no policy matched (`no_policy`), Voidhash couldn't tell whether the purchase was delivered (`delivery_unknown`) or never recorded it (`purchase_unknown`), the person's data was erased (`person_erased`), the store decided first (`decided_by_store`), no attempt got through in time (`deadline_passed`), or the store rejected the answer (`refused_by_store`).
+type RefundRequestNotAnsweredReason string
+
+// RefundRequestOutcome What the store decided, or `pending` until it says.
+type RefundRequestOutcome string
+
+// RefundRequestStore The store that was asked. Only the App Store asks apps about refund requests.
+type RefundRequestStore string
+
+// RefundSettings How the project answers the store's questions about refund requests.
+type RefundSettings struct {
+	// Answering Which refund requests are answered: none (`off`, the default), only those of sandbox purchases (`sandbox`), or all (`on`).
+	Answering RefundAnswering `json:"answering"`
+
+	// IsDeliveredWithoutPerk Whether products without perks are delivered as soon as they're bought. While it is off, requests for them aren't answered, because the store must be told whether the purchase was delivered.
+	IsDeliveredWithoutPerk bool `json:"isDeliveredWithoutPerk"`
+
+	// IsSampleProvided Whether people can try what they buy, or read what it does, before they pay. Sent to the store with each answer.
+	IsSampleProvided bool `json:"isSampleProvided"`
+
+	// IsSharingCoveredByTerms Whether your terms cover sharing purchase usage with Apple. Off by default: then only people who agreed with `refundData` are described. A person's refusal always wins.
+	IsSharingCoveredByTerms bool `json:"isSharingCoveredByTerms"`
+
+	// Policies Up to 50 policies, in order. The first that matches decides; a request none matches isn't answered.
+	Policies RefundPolicies `json:"policies"`
 }
 
 // RegisterDeviceBodyJsonEncoding defines model for RegisterDeviceBodyJsonEncoding.
@@ -18532,6 +18776,21 @@ type SetPersonPushTopicBodyJsonEncoding struct {
 	IsSubscribed bool `json:"isSubscribed"`
 }
 
+// SetRefundPreferenceBodyJsonEncoding defines model for SetRefundPreferenceBodyJsonEncoding.
+type SetRefundPreferenceBodyJsonEncoding struct {
+	// DistinctId A distinct id of the person, such as your own user id.
+	DistinctId *string `json:"distinctId"`
+
+	// PersonId The person's id, `person_...`.
+	PersonId *string `json:"personId"`
+
+	// Preference What to tell the store about this person's refund requests, whatever your policies say: `grant`, `decline`, `grant_prorated` for auto-renewable subscriptions, or `none` to send the facts without a preference.
+	Preference SetRefundPreferenceBodyJsonEncodingPreference `json:"preference"`
+}
+
+// SetRefundPreferenceBodyJsonEncodingPreference What to tell the store about this person's refund requests, whatever your policies say: `grant`, `decline`, `grant_prorated` for auto-renewable subscriptions, or `none` to send the facts without a preference.
+type SetRefundPreferenceBodyJsonEncodingPreference string
+
 // SetupRequest defines model for SetupRequest.
 type SetupRequest struct {
 	// Revision Current step revision from the app's setup.
@@ -19360,6 +19619,24 @@ type UpdatePushNotificationTopicBodyJsonEncoding struct {
 
 	// Name The new name, at most 100 characters.
 	Name *string `json:"name"`
+}
+
+// UpdateRefundSettingsBodyJsonEncoding defines model for UpdateRefundSettingsBodyJsonEncoding.
+type UpdateRefundSettingsBodyJsonEncoding struct {
+	// Answering Which refund requests are answered: none (`off`, the default), only those of sandbox purchases (`sandbox`), or all (`on`).
+	Answering *RefundAnswering `json:"answering,omitempty"`
+
+	// IsDeliveredWithoutPerk Whether products without perks are delivered as soon as they're bought. While it is off, requests for them aren't answered, because the store must be told whether the purchase was delivered.
+	IsDeliveredWithoutPerk *bool `json:"isDeliveredWithoutPerk"`
+
+	// IsSampleProvided Whether people can try what they buy, or read what it does, before they pay. Sent to the store with each answer.
+	IsSampleProvided *bool `json:"isSampleProvided"`
+
+	// IsSharingCoveredByTerms Whether your terms cover sharing purchase usage with Apple. Off by default: then only people who agreed with `refundData` are described. A person's refusal always wins.
+	IsSharingCoveredByTerms *bool `json:"isSharingCoveredByTerms"`
+
+	// Policies Up to 50 policies, in order. The first that matches decides; a request none matches isn't answered.
+	Policies *RefundPolicies `json:"policies,omitempty"`
 }
 
 // UpdateReportBodyJsonEncoding defines model for UpdateReportBodyJsonEncoding.
@@ -21132,6 +21409,39 @@ type PushNotificationsListDeliveriesParams struct {
 
 	// Status Only deliveries in this state, such as `failed` or `exhausted`.
 	Status *PushNotificationDeliveryStatus `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// RefundRequestsListParams defines parameters for RefundRequestsList.
+type RefundRequestsListParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// PersonId Only this person's requests, by their id.
+	PersonId *string `form:"personId,omitempty" json:"personId,omitempty"`
+
+	// DistinctId Only this person's requests, by a distinct id.
+	DistinctId *string `form:"distinctId,omitempty" json:"distinctId,omitempty"`
+}
+
+// RefundRequestsClearPreferenceParams defines parameters for RefundRequestsClearPreference.
+type RefundRequestsClearPreferenceParams struct {
+	// PersonId The person's id, `person_...`.
+	PersonId *string `form:"personId,omitempty" json:"personId,omitempty"`
+
+	// DistinctId A distinct id of the person, such as your own user id.
+	DistinctId *string `form:"distinctId,omitempty" json:"distinctId,omitempty"`
+}
+
+// RefundRequestsGetPreferenceParams defines parameters for RefundRequestsGetPreference.
+type RefundRequestsGetPreferenceParams struct {
+	// PersonId The person's id, `person_...`.
+	PersonId *string `form:"personId,omitempty" json:"personId,omitempty"`
+
+	// DistinctId A distinct id of the person, such as your own user id.
+	DistinctId *string `form:"distinctId,omitempty" json:"distinctId,omitempty"`
 }
 
 // ComponentRegistryListParams defines parameters for ComponentRegistryList.
@@ -23480,6 +23790,12 @@ type PushNotificationTopicsUpdateJSONRequestBody = UpdatePushNotificationTopicBo
 
 // PushNotificationsCreateJSONRequestBody defines body for PushNotificationsCreate for application/json ContentType.
 type PushNotificationsCreateJSONRequestBody = CreatePushNotificationBodyJsonEncoding
+
+// RefundRequestsSetPreferenceJSONRequestBody defines body for RefundRequestsSetPreference for application/json ContentType.
+type RefundRequestsSetPreferenceJSONRequestBody = SetRefundPreferenceBodyJsonEncoding
+
+// RefundRequestsUpdateSettingsJSONRequestBody defines body for RefundRequestsUpdateSettings for application/json ContentType.
+type RefundRequestsUpdateSettingsJSONRequestBody = UpdateRefundSettingsBodyJsonEncoding
 
 // ComponentRegistryCreateVersionFromBundleJSONRequestBody defines body for ComponentRegistryCreateVersionFromBundle for application/json ContentType.
 type ComponentRegistryCreateVersionFromBundleJSONRequestBody = CreatePublishedComponentBundleVersionBodyJsonEncoding
@@ -30162,6 +30478,28 @@ type ClientInterface interface {
 
 	// PushNotificationsListDeliveries request
 	PushNotificationsListDeliveries(ctx context.Context, projectId string, pushNotificationId string, params *PushNotificationsListDeliveriesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RefundRequestsList request
+	RefundRequestsList(ctx context.Context, projectId string, params *RefundRequestsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RefundRequestsClearPreference request
+	RefundRequestsClearPreference(ctx context.Context, projectId string, params *RefundRequestsClearPreferenceParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RefundRequestsGetPreference request
+	RefundRequestsGetPreference(ctx context.Context, projectId string, params *RefundRequestsGetPreferenceParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RefundRequestsSetPreferenceWithBody request with any body
+	RefundRequestsSetPreferenceWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	RefundRequestsSetPreference(ctx context.Context, projectId string, body RefundRequestsSetPreferenceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RefundRequestsGetSettings request
+	RefundRequestsGetSettings(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RefundRequestsUpdateSettingsWithBody request with any body
+	RefundRequestsUpdateSettingsWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	RefundRequestsUpdateSettings(ctx context.Context, projectId string, body RefundRequestsUpdateSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ComponentRegistryList request
 	ComponentRegistryList(ctx context.Context, projectId string, params *ComponentRegistryListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -36987,6 +37325,102 @@ func (c *Client) PushNotificationsCreate(ctx context.Context, projectId string, 
 
 func (c *Client) PushNotificationsListDeliveries(ctx context.Context, projectId string, pushNotificationId string, params *PushNotificationsListDeliveriesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPushNotificationsListDeliveriesRequest(c.Server, projectId, pushNotificationId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) RefundRequestsList(ctx context.Context, projectId string, params *RefundRequestsListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRefundRequestsListRequest(c.Server, projectId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) RefundRequestsClearPreference(ctx context.Context, projectId string, params *RefundRequestsClearPreferenceParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRefundRequestsClearPreferenceRequest(c.Server, projectId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) RefundRequestsGetPreference(ctx context.Context, projectId string, params *RefundRequestsGetPreferenceParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRefundRequestsGetPreferenceRequest(c.Server, projectId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) RefundRequestsSetPreferenceWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRefundRequestsSetPreferenceRequestWithBody(c.Server, projectId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) RefundRequestsSetPreference(ctx context.Context, projectId string, body RefundRequestsSetPreferenceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRefundRequestsSetPreferenceRequest(c.Server, projectId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) RefundRequestsGetSettings(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRefundRequestsGetSettingsRequest(c.Server, projectId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) RefundRequestsUpdateSettingsWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRefundRequestsUpdateSettingsRequestWithBody(c.Server, projectId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) RefundRequestsUpdateSettings(ctx context.Context, projectId string, body RefundRequestsUpdateSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRefundRequestsUpdateSettingsRequest(c.Server, projectId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -60812,6 +61246,382 @@ func NewPushNotificationsListDeliveriesRequest(server string, projectId string, 
 	return req, nil
 }
 
+// NewRefundRequestsListRequest generates requests for RefundRequestsList
+func NewRefundRequestsListRequest(server string, projectId string, params *RefundRequestsListParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/refund-requests", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.PersonId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "personId", runtime.ParamLocationQuery, *params.PersonId); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.DistinctId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "distinctId", runtime.ParamLocationQuery, *params.DistinctId); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRefundRequestsClearPreferenceRequest generates requests for RefundRequestsClearPreference
+func NewRefundRequestsClearPreferenceRequest(server string, projectId string, params *RefundRequestsClearPreferenceParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/refund-requests/preference", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.PersonId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "personId", runtime.ParamLocationQuery, *params.PersonId); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.DistinctId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "distinctId", runtime.ParamLocationQuery, *params.DistinctId); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRefundRequestsGetPreferenceRequest generates requests for RefundRequestsGetPreference
+func NewRefundRequestsGetPreferenceRequest(server string, projectId string, params *RefundRequestsGetPreferenceParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/refund-requests/preference", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.PersonId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "personId", runtime.ParamLocationQuery, *params.PersonId); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.DistinctId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "distinctId", runtime.ParamLocationQuery, *params.DistinctId); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRefundRequestsSetPreferenceRequest calls the generic RefundRequestsSetPreference builder with application/json body
+func NewRefundRequestsSetPreferenceRequest(server string, projectId string, body RefundRequestsSetPreferenceJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRefundRequestsSetPreferenceRequestWithBody(server, projectId, "application/json", bodyReader)
+}
+
+// NewRefundRequestsSetPreferenceRequestWithBody generates requests for RefundRequestsSetPreference with any type of body
+func NewRefundRequestsSetPreferenceRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/refund-requests/preference", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PUT", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewRefundRequestsGetSettingsRequest generates requests for RefundRequestsGetSettings
+func NewRefundRequestsGetSettingsRequest(server string, projectId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/refund-requests/settings", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRefundRequestsUpdateSettingsRequest calls the generic RefundRequestsUpdateSettings builder with application/json body
+func NewRefundRequestsUpdateSettingsRequest(server string, projectId string, body RefundRequestsUpdateSettingsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRefundRequestsUpdateSettingsRequestWithBody(server, projectId, "application/json", bodyReader)
+}
+
+// NewRefundRequestsUpdateSettingsRequestWithBody generates requests for RefundRequestsUpdateSettings with any type of body
+func NewRefundRequestsUpdateSettingsRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/refund-requests/settings", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewComponentRegistryListRequest generates requests for ComponentRegistryList
 func NewComponentRegistryListRequest(server string, projectId string, params *ComponentRegistryListParams) (*http.Request, error) {
 	var err error
@@ -70162,6 +70972,28 @@ type ClientWithResponsesInterface interface {
 
 	// PushNotificationsListDeliveriesWithResponse request
 	PushNotificationsListDeliveriesWithResponse(ctx context.Context, projectId string, pushNotificationId string, params *PushNotificationsListDeliveriesParams, reqEditors ...RequestEditorFn) (*PushNotificationsListDeliveriesResponse, error)
+
+	// RefundRequestsListWithResponse request
+	RefundRequestsListWithResponse(ctx context.Context, projectId string, params *RefundRequestsListParams, reqEditors ...RequestEditorFn) (*RefundRequestsListResponse, error)
+
+	// RefundRequestsClearPreferenceWithResponse request
+	RefundRequestsClearPreferenceWithResponse(ctx context.Context, projectId string, params *RefundRequestsClearPreferenceParams, reqEditors ...RequestEditorFn) (*RefundRequestsClearPreferenceResponse, error)
+
+	// RefundRequestsGetPreferenceWithResponse request
+	RefundRequestsGetPreferenceWithResponse(ctx context.Context, projectId string, params *RefundRequestsGetPreferenceParams, reqEditors ...RequestEditorFn) (*RefundRequestsGetPreferenceResponse, error)
+
+	// RefundRequestsSetPreferenceWithBodyWithResponse request with any body
+	RefundRequestsSetPreferenceWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RefundRequestsSetPreferenceResponse, error)
+
+	RefundRequestsSetPreferenceWithResponse(ctx context.Context, projectId string, body RefundRequestsSetPreferenceJSONRequestBody, reqEditors ...RequestEditorFn) (*RefundRequestsSetPreferenceResponse, error)
+
+	// RefundRequestsGetSettingsWithResponse request
+	RefundRequestsGetSettingsWithResponse(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*RefundRequestsGetSettingsResponse, error)
+
+	// RefundRequestsUpdateSettingsWithBodyWithResponse request with any body
+	RefundRequestsUpdateSettingsWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RefundRequestsUpdateSettingsResponse, error)
+
+	RefundRequestsUpdateSettingsWithResponse(ctx context.Context, projectId string, body RefundRequestsUpdateSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*RefundRequestsUpdateSettingsResponse, error)
 
 	// ComponentRegistryListWithResponse request
 	ComponentRegistryListWithResponse(ctx context.Context, projectId string, params *ComponentRegistryListParams, reqEditors ...RequestEditorFn) (*ComponentRegistryListResponse, error)
@@ -81799,6 +82631,173 @@ func (r PushNotificationsListDeliveriesResponse) StatusCode() int {
 	return 0
 }
 
+type RefundRequestsListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []RefundRequest `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r RefundRequestsListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RefundRequestsListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type RefundRequestsClearPreferenceResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r RefundRequestsClearPreferenceResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RefundRequestsClearPreferenceResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type RefundRequestsGetPreferenceResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *PersonRefundPreference
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r RefundRequestsGetPreferenceResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RefundRequestsGetPreferenceResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type RefundRequestsSetPreferenceResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *PersonRefundPreference
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r RefundRequestsSetPreferenceResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RefundRequestsSetPreferenceResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type RefundRequestsGetSettingsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *RefundSettings
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r RefundRequestsGetSettingsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RefundRequestsGetSettingsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type RefundRequestsUpdateSettingsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *RefundSettings
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r RefundRequestsUpdateSettingsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RefundRequestsUpdateSettingsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type ComponentRegistryListResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -88602,6 +89601,76 @@ func (c *ClientWithResponses) PushNotificationsListDeliveriesWithResponse(ctx co
 		return nil, err
 	}
 	return ParsePushNotificationsListDeliveriesResponse(rsp)
+}
+
+// RefundRequestsListWithResponse request returning *RefundRequestsListResponse
+func (c *ClientWithResponses) RefundRequestsListWithResponse(ctx context.Context, projectId string, params *RefundRequestsListParams, reqEditors ...RequestEditorFn) (*RefundRequestsListResponse, error) {
+	rsp, err := c.RefundRequestsList(ctx, projectId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRefundRequestsListResponse(rsp)
+}
+
+// RefundRequestsClearPreferenceWithResponse request returning *RefundRequestsClearPreferenceResponse
+func (c *ClientWithResponses) RefundRequestsClearPreferenceWithResponse(ctx context.Context, projectId string, params *RefundRequestsClearPreferenceParams, reqEditors ...RequestEditorFn) (*RefundRequestsClearPreferenceResponse, error) {
+	rsp, err := c.RefundRequestsClearPreference(ctx, projectId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRefundRequestsClearPreferenceResponse(rsp)
+}
+
+// RefundRequestsGetPreferenceWithResponse request returning *RefundRequestsGetPreferenceResponse
+func (c *ClientWithResponses) RefundRequestsGetPreferenceWithResponse(ctx context.Context, projectId string, params *RefundRequestsGetPreferenceParams, reqEditors ...RequestEditorFn) (*RefundRequestsGetPreferenceResponse, error) {
+	rsp, err := c.RefundRequestsGetPreference(ctx, projectId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRefundRequestsGetPreferenceResponse(rsp)
+}
+
+// RefundRequestsSetPreferenceWithBodyWithResponse request with arbitrary body returning *RefundRequestsSetPreferenceResponse
+func (c *ClientWithResponses) RefundRequestsSetPreferenceWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RefundRequestsSetPreferenceResponse, error) {
+	rsp, err := c.RefundRequestsSetPreferenceWithBody(ctx, projectId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRefundRequestsSetPreferenceResponse(rsp)
+}
+
+func (c *ClientWithResponses) RefundRequestsSetPreferenceWithResponse(ctx context.Context, projectId string, body RefundRequestsSetPreferenceJSONRequestBody, reqEditors ...RequestEditorFn) (*RefundRequestsSetPreferenceResponse, error) {
+	rsp, err := c.RefundRequestsSetPreference(ctx, projectId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRefundRequestsSetPreferenceResponse(rsp)
+}
+
+// RefundRequestsGetSettingsWithResponse request returning *RefundRequestsGetSettingsResponse
+func (c *ClientWithResponses) RefundRequestsGetSettingsWithResponse(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*RefundRequestsGetSettingsResponse, error) {
+	rsp, err := c.RefundRequestsGetSettings(ctx, projectId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRefundRequestsGetSettingsResponse(rsp)
+}
+
+// RefundRequestsUpdateSettingsWithBodyWithResponse request with arbitrary body returning *RefundRequestsUpdateSettingsResponse
+func (c *ClientWithResponses) RefundRequestsUpdateSettingsWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RefundRequestsUpdateSettingsResponse, error) {
+	rsp, err := c.RefundRequestsUpdateSettingsWithBody(ctx, projectId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRefundRequestsUpdateSettingsResponse(rsp)
+}
+
+func (c *ClientWithResponses) RefundRequestsUpdateSettingsWithResponse(ctx context.Context, projectId string, body RefundRequestsUpdateSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*RefundRequestsUpdateSettingsResponse, error) {
+	rsp, err := c.RefundRequestsUpdateSettings(ctx, projectId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRefundRequestsUpdateSettingsResponse(rsp)
 }
 
 // ComponentRegistryListWithResponse request returning *ComponentRegistryListResponse
@@ -115318,6 +116387,371 @@ func ParsePushNotificationsListDeliveriesResponse(rsp *http.Response) (*PushNoti
 			// PageInfo Where this page ends.
 			PageInfo PageInfo `json:"pageInfo"`
 		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRefundRequestsListResponse parses an HTTP response from a RefundRequestsListWithResponse call
+func ParseRefundRequestsListResponse(rsp *http.Response) (*RefundRequestsListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RefundRequestsListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []RefundRequest `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRefundRequestsClearPreferenceResponse parses an HTTP response from a RefundRequestsClearPreferenceWithResponse call
+func ParseRefundRequestsClearPreferenceResponse(rsp *http.Response) (*RefundRequestsClearPreferenceResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RefundRequestsClearPreferenceResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRefundRequestsGetPreferenceResponse parses an HTTP response from a RefundRequestsGetPreferenceWithResponse call
+func ParseRefundRequestsGetPreferenceResponse(rsp *http.Response) (*RefundRequestsGetPreferenceResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RefundRequestsGetPreferenceResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PersonRefundPreference
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRefundRequestsSetPreferenceResponse parses an HTTP response from a RefundRequestsSetPreferenceWithResponse call
+func ParseRefundRequestsSetPreferenceResponse(rsp *http.Response) (*RefundRequestsSetPreferenceResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RefundRequestsSetPreferenceResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PersonRefundPreference
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRefundRequestsGetSettingsResponse parses an HTTP response from a RefundRequestsGetSettingsWithResponse call
+func ParseRefundRequestsGetSettingsResponse(rsp *http.Response) (*RefundRequestsGetSettingsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RefundRequestsGetSettingsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RefundSettings
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRefundRequestsUpdateSettingsResponse parses an HTTP response from a RefundRequestsUpdateSettingsWithResponse call
+func ParseRefundRequestsUpdateSettingsResponse(rsp *http.Response) (*RefundRequestsUpdateSettingsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RefundRequestsUpdateSettingsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RefundSettings
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

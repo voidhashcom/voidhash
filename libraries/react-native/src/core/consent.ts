@@ -28,12 +28,19 @@ export interface ConsentChoices {
   readonly adDataSharing?: AnalyticsConsent;
   /** Personalized ads. Belongs to the person, and granting it needs `analytics`. */
   readonly adPersonalization?: AnalyticsConsent;
+  /**
+   * Telling a store about a purchase when the person asks that store for a
+   * refund. Belongs to the person, and does not depend on `analytics`. A
+   * refusal is final over the project's setting; without an answer, that
+   * setting decides.
+   */
+  readonly refundData?: AnalyticsConsent;
 }
 
 /** The choices kept on the device, which apply at once. */
 const DEVICE_CHOICES = ["analytics", "adAttribution"] as const;
 /** The choices kept with the person, which apply in order with identity changes. */
-const PERSON_CHOICES = ["adDataSharing", "adPersonalization"] as const;
+const PERSON_CHOICES = ["adDataSharing", "adPersonalization", "refundData"] as const;
 
 /** `choices` as the native client takes them, split by what they belong to. */
 export const splitConsent = (choices: ConsentChoices) => {

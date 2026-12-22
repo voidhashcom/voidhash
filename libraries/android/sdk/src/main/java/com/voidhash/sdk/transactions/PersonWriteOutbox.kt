@@ -53,6 +53,15 @@ internal const val PERSONALIZATION_TRAIT = "\$ad_personalization"
 internal const val AD_DATA_SHARING_TRAIT = "\$ad_data_sharing"
 internal val AD_AGREEMENTS = setOf(AD_DATA_SHARING_TRAIT, PERSONALIZATION_TRAIT)
 
+/**
+ * The person trait that holds whether a store may be told about a purchase when the person asks it
+ * for a refund. Written like any other trait: it does not need analytics consent.
+ */
+internal const val REFUND_DATA_TRAIT = "\$refund_data"
+
+/** The traits that hold what a person answered, which this device remembers. */
+internal val PERSON_ANSWERS = AD_AGREEMENTS + REFUND_DATA_TRAIT
+
 /** How long a revocation is asked again for a person Voidhash does not have. */
 internal const val REVOCATION_LIFETIME_MS = 48 * 60 * 60 * 1000L
 

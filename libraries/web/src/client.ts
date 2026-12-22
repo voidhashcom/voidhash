@@ -1073,15 +1073,17 @@ export class VoidhashWebClient {
    * Records the end user's answers, all at once or one by one: only the choices it names change.
    *
    * `analytics` and `adAttribution` belong to the device. They apply at once, also before
-   * `initialize()`, and stay when someone signs in or out. `adDataSharing` and `adPersonalization`
-   * belong to the person: they wait for `initialize()` and the identity calls made before, and go
-   * with a visitor into the user they sign in as. Before `initialize()`, the call resolves without
-   * waiting for these two; one that could not be recorded is then reported as an `error` event.
+   * `initialize()`, and stay when someone signs in or out. `adDataSharing`, `adPersonalization` and
+   * `refundData` belong to the person: they wait for `initialize()` and the identity calls made
+   * before, and go with a visitor into the user they sign in as. Before `initialize()`, the call
+   * resolves without waiting for these; one that could not be recorded is then reported as an
+   * `error` event.
    *
    * The order inside one call does not matter. Granting `adDataSharing` or `adPersonalization`
-   * needs analytics consent, given before or in the same call. Refusals are always recorded, and
-   * retried until Voidhash has them. `pending` means no answer: an agreement given here earlier is
-   * taken back, and otherwise Voidhash is told nothing.
+   * needs analytics consent, given before or in the same call; `refundData` never does. Refusals
+   * are always recorded, and retried until Voidhash has them. `pending` means no answer: an
+   * agreement given here earlier is taken back, as is a refusal of `refundData`, and otherwise
+   * Voidhash is told nothing.
    *
    * With `tcfConsent`, the last answer wins, from the consent platform or from here.
    *
@@ -1143,10 +1145,10 @@ export class VoidhashWebClient {
 
   /**
    * Every choice in effect on this device now. `analytics` and `adAttribution` are the device's:
-   * they stay when someone signs in or out. `adDataSharing` and `adPersonalization` are what the
-   * current person answered on this device, and `pending` when it does not know: before
-   * `initialize()` resolves, for another user who signed in, after `signOut()` or `reset()`, once
-   * the browser's storage was cleared, and for an answer given on another device.
+   * they stay when someone signs in or out. The others are what the current person answered on this
+   * device, and `pending` when it does not know: before `initialize()` resolves, for another user
+   * who signed in, after `signOut()` or `reset()`, once the browser's storage was cleared, and for
+   * an answer given on another device.
    */
   getConsent(): VoidhashConsent {
     return {
@@ -1154,7 +1156,7 @@ export class VoidhashWebClient {
       adAttribution: this.getAdAttributionConsent(),
       ...(this.#state === "ready"
         ? this.#runtime.runSync(getPersonConsentEffect())
-        : { adDataSharing: "pending", adPersonalization: "pending" }),
+        : { adDataSharing: "pending", adPersonalization: "pending", refundData: "pending" }),
     };
   }
 

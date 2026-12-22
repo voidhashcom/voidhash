@@ -3392,6 +3392,58 @@ export const groupCoreClient = <ProjectIdError>(
         ),
       ),
   },
+  refundRequests: {
+    clearPreference: (request?: {
+      params?: { readonly personId?: string; readonly distinctId?: string };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.refundRequestsClearPreference(resolvedProjectId, {
+          personId: request?.params?.["personId"],
+          distinctId: request?.params?.["distinctId"],
+        }),
+      ),
+    getPreference: (request?: {
+      params?: { readonly personId?: string; readonly distinctId?: string };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.refundRequestsGetPreference(resolvedProjectId, {
+          personId: request?.params?.["personId"],
+          distinctId: request?.params?.["distinctId"],
+        }),
+      ),
+    getSettings: () =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.refundRequestsGetSettings(resolvedProjectId),
+      ),
+    list: (request?: {
+      params?: {
+        readonly cursor?: string;
+        readonly limit?: number;
+        readonly personId?: string;
+        readonly distinctId?: string;
+      };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.refundRequestsList(resolvedProjectId, {
+          cursor: request?.params?.["cursor"],
+          limit: request?.params?.["limit"],
+          personId: request?.params?.["personId"],
+          distinctId: request?.params?.["distinctId"],
+        }),
+      ),
+    setPreference: (request: {
+      payload: Parameters<VoidhashCoreClient["refundRequestsSetPreference"]>[1];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.refundRequestsSetPreference(resolvedProjectId, request.payload),
+      ),
+    updateSettings: (request: {
+      payload: Parameters<VoidhashCoreClient["refundRequestsUpdateSettings"]>[1];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.refundRequestsUpdateSettings(resolvedProjectId, request.payload),
+      ),
+  },
   reports: {
     createInsight: (request: {
       params: { readonly reportId: string };

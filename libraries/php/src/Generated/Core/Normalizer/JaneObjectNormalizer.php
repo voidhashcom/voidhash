@@ -794,6 +794,20 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\SchemaLocationJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SchemaLocationJsonEncodingNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\PersonRefundPreference::class => \Voidhash\Generated\Core\Normalizer\PersonRefundPreferenceNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SetRefundPreferenceBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SetRefundPreferenceBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\RefundSettings::class => \Voidhash\Generated\Core\Normalizer\RefundSettingsNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\RefundPolicy::class => \Voidhash\Generated\Core\Normalizer\RefundPolicyNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\RefundPolicyRange::class => \Voidhash\Generated\Core\Normalizer\RefundPolicyRangeNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\UpdateRefundSettingsBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\UpdateRefundSettingsBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\RefundRequest::class => \Voidhash\Generated\Core\Normalizer\RefundRequestNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\PushNotificationTopicJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\PushNotificationTopicJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\UpdatePushNotificationTopicBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\UpdatePushNotificationTopicBodyJsonEncodingNormalizer::class,
@@ -1746,6 +1760,8 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPushNotificationTopicsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdPushNotificationTopicsGetResponse200Normalizer::class,
         
+        \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdRefundRequestsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdRefundRequestsGetResponse200Normalizer::class,
+        
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdWebhooksGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdWebhooksGetResponse200Normalizer::class,
         
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdWebhooksWebhookIdDeliveriesGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdWebhooksWebhookIdDeliveriesGetResponse200Normalizer::class,
@@ -2256,6 +2272,13 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\SchemaNativeEventJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\SchemaNativePayloadFieldJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\SchemaLocationJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\PersonRefundPreference::class => false,
+            \Voidhash\Generated\Core\Model\SetRefundPreferenceBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\RefundSettings::class => false,
+            \Voidhash\Generated\Core\Model\RefundPolicy::class => false,
+            \Voidhash\Generated\Core\Model\RefundPolicyRange::class => false,
+            \Voidhash\Generated\Core\Model\UpdateRefundSettingsBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\RefundRequest::class => false,
             \Voidhash\Generated\Core\Model\PushNotificationTopicJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\UpdatePushNotificationTopicBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\CreatePushNotificationTopicBodyJsonEncoding::class => false,
@@ -2732,6 +2755,7 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\ApiV1OrganizationsOrganizationIdProjectsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPushNotificationConfigurationsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPushNotificationTopicsGetResponse200::class => false,
+            \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdRefundRequestsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdWebhooksGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdWebhooksWebhookIdDeliveriesGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAutomationsGetResponse200::class => false,

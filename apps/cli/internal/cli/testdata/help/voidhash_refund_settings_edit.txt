@@ -1,0 +1,47 @@
+Change which refund requests are answered, and your policies. What you don't pass stays as it is;
+--policies replaces the whole list.
+
+A policies file is a JSON list, read from top to bottom: the first policy that matches a request
+decides, and a request none matches isn't answered. Each has an id of your choice and a preference
+(grant, decline, grant_prorated or none), and may have productIds, daysSincePurchase,
+earlierRequests and earlierRefunds (each {"min": n, "max": n}) and minDaysUsed. This declines a
+person's first request and grants later ones:
+
+  [
+    {"id": "first-request", "preference": "decline", "earlierRequests": {"max": 0}},
+    {"id": "later-requests", "preference": "grant"}
+  ]
+
+Turning answering on for production, or --terms-cover-sharing on, asks first; --yes skips that.
+
+Usage:
+  voidhash refund settings edit [flags]
+
+Flags:
+      --answering <off|sandbox|on>    Which requests are answered: none, those of sandbox purchases,
+                                      or all
+      --app <app>                     The app to act on: its id, slug, organization/slug or name
+                                      (default: this directory's app, then your default app)
+      --delivered-without-perk <on|off>
+                                      Whether products without perks are delivered as soon as
+                                      they're bought
+  -h, --help                          Show help for this command
+      --json                          Print the API objects as JSON, for scripts
+      --policies <file>               A JSON file with every policy, in order; - reads standard
+                                      input
+      --sample-provided <on|off>      Whether people can try what they buy, or read what it does,
+                                      before they pay
+      --terms-cover-sharing <on|off>  Whether your terms cover sharing purchase usage with Apple;
+                                      off, only people who agreed are answered about
+  -y, --yes                           Make the change without asking for confirmation
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash refund settings edit --policies refunds.json --answering sandbox
+  voidhash refund settings edit --answering on --yes
+  voidhash refund settings view --json | jq .policies > refunds.json

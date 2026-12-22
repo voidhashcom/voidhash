@@ -33,7 +33,8 @@ pub mod eventcapture {
 }
 
 pub use client::{
-    CaptureResult, ClientBuilder, VoidhashClient, DEFAULT_BASE_URL, DEFAULT_INGEST_URL,
+    CaptureResult, ClientBuilder, RefundPerson, VoidhashClient, DEFAULT_BASE_URL,
+    DEFAULT_INGEST_URL,
 };
 
 /// A group's properties for [`client::EventCaptureApi::group_identify`], such

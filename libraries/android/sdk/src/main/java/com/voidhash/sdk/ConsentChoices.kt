@@ -22,12 +22,16 @@ enum class Consent {
  *   and granting it needs [analytics].
  * @property adPersonalization personalized ads. Belongs to the person, and granting it needs
  *   [analytics].
+ * @property refundData telling a store about a purchase when the person asks that store for a
+ *   refund. Belongs to the person, and does not depend on [analytics]. A refusal is final over the
+ *   project's setting; without an answer, that setting decides.
  */
 data class ConsentChoices @JvmOverloads constructor(
     val analytics: Consent? = null,
     val adAttribution: Consent? = null,
     val adDataSharing: Consent? = null,
     val adPersonalization: Consent? = null,
+    val refundData: Consent? = null,
 )
 
 /** Every choice of [ConsentChoices] in effect on this device, as [VoidhashClient.consent] reads it. */
@@ -36,6 +40,7 @@ data class ConsentState(
     val adAttribution: Consent,
     val adDataSharing: Consent,
     val adPersonalization: Consent,
+    val refundData: Consent,
 )
 
 /**

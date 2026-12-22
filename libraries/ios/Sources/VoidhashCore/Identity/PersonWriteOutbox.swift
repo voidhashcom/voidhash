@@ -60,6 +60,10 @@ public struct PersonWrite: Codable, Sendable, Equatable {
     /// Agreements that need analytics consent and independent durable revocations.
     public static let adConsentTraits = [adDataSharingTrait, adPersonalizationTrait]
 
+    /// The person trait that holds whether a store may be told about a purchase when the person
+    /// asks it for a refund. Written like any other trait: it does not need analytics consent.
+    public static let refundDataTrait = "$refund_data"
+
     /// An identify linking `alias` onto `target`.
     public static func identify(
         alias: String, target: String, email: String? = nil, name: String? = nil

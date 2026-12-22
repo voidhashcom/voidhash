@@ -4,13 +4,14 @@ import com.voidhash.sdk.Consent
 import com.voidhash.sdk.cache.CacheManager
 import org.json.JSONObject
 
-/** Cache key of the person's answers about ad platforms given on this device. */
+/** Cache key of the person's answers given on this device. */
 internal const val AD_CONSENT_CACHE_KEY = "voidhash:consent:ad-choices"
 
 /**
- * What this device knows of one person's answers about ad platforms, by person trait, stored with
- * the distinct id they are for. Voidhash holds the answers themselves, so this only says what was
- * written from here: [Consent.PENDING] when it does not know.
+ * What this device knows of one person's answers, about ad platforms and about sharing their
+ * purchases for a refund request, by person trait, stored with the distinct id they are for.
+ * Voidhash holds the answers themselves, so this only says what was written from here:
+ * [Consent.PENDING] when it does not know.
  *
  * A grant stays until it is taken back, also when analytics consent is withdrawn: what Voidhash
  * received still stands, and calling it anything else would hide that sharing is on.

@@ -57702,6 +57702,1174 @@
         "description": "Brings an archived push topic back, with the choices people had made. Fails with `not_found` (`push_topic_not_found`) when the project has no such topic, and `conflict` (`too_many_push_topics`) when the project has 100 topics that aren't archived."
       }
     },
+    "/api/v1/projects/{projectId}/refund-requests": {
+      "get": {
+        "tags": ["refund_requests"],
+        "operationId": "refund_requests.list",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page."
+            },
+            "required": false,
+            "description": "Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "How many items to return, from 1 to 100. Defaults to 50."
+            },
+            "required": false,
+            "description": "How many items to return, from 1 to 100. Defaults to 50."
+          },
+          {
+            "name": "personId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Only this person's requests, by their id."
+            },
+            "required": false,
+            "description": "Only this person's requests, by their id."
+          },
+          {
+            "name": "distinctId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Only this person's requests, by a distinct id."
+            },
+            "required": false,
+            "description": "Only this person's requests, by a distinct id.",
+            "example": "user_8231"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/RefundRequest"
+                      },
+                      "description": "The items on this page, in list order."
+                    },
+                    "pageInfo": {
+                      "$ref": "#/components/schemas/PageInfo"
+                    }
+                  },
+                  "required": ["data", "pageInfo"],
+                  "additionalProperties": false,
+                  "description": "One page of the list."
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "refund_req_q4w8e2r6t1y5u9i3o7p0a4s8",
+                      "personId": "person_h7d2k9m4x1c6v8b3n5q0w2e7",
+                      "distinctId": "user_8231",
+                      "store": "app_store",
+                      "environment": "production",
+                      "productId": "prod_x8k2m5q9v3n7c1z4w6e0r2t5",
+                      "productName": "Pro monthly",
+                      "storeProductId": "com.acme.fitness.pro.monthly",
+                      "storeTransactionId": "2000000812345678",
+                      "reason": "UNINTENDED_PURCHASE",
+                      "requestedAt": "2026-03-20T15:58:11.000Z",
+                      "answerBy": "2026-03-21T03:58:11.000Z",
+                      "answer": "decline",
+                      "decidedBy": "policy",
+                      "policyId": "first-request",
+                      "answeredAt": "2026-03-20T15:59:03.000Z",
+                      "notAnsweredReason": null,
+                      "lastError": null,
+                      "outcome": "declined",
+                      "outcomeAt": "2026-03-21T09:12:40.000Z"
+                    }
+                  ],
+                  "pageInfo": {
+                    "endCursor": null,
+                    "hasNextPage": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "person_ambiguous": {
+                    "summary": "person_ambiguous",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "person_ambiguous",
+                        "message": "Name the person with personId or distinctId, not both.",
+                        "param": "distinctId"
+                      }
+                    }
+                  },
+                  "invalid_cursor": {
+                    "summary": "invalid_cursor",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_cursor",
+                        "message": "This cursor does not continue the list. Start again without a cursor.",
+                        "param": "cursor"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Lists the refunds people asked the App Store for, newest first, with what the store was told and what it decided. Name a person with `personId` or `distinctId` to list only theirs, those of persons merged into them included; one who doesn't exist has none. A secret key lists its own environment's; a person's own credentials choose with `x-environment`: `production` (the default), `test` or `all`. Fails with `invalid_request` (`person_ambiguous`) with both, and `invalid_request` (`invalid_cursor`) for a cursor this list did not return."
+      }
+    },
+    "/api/v1/projects/{projectId}/refund-requests/settings": {
+      "get": {
+        "tags": ["refund_requests"],
+        "operationId": "refund_requests.getSettings",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "How the project answers the store's questions about refund requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundSettings"
+                },
+                "example": {
+                  "answering": "on",
+                  "isSharingCoveredByTerms": true,
+                  "isSampleProvided": true,
+                  "isDeliveredWithoutPerk": false,
+                  "policies": [
+                    {
+                      "id": "first-request",
+                      "preference": "decline",
+                      "earlierRequests": {
+                        "max": 0
+                      }
+                    },
+                    {
+                      "id": "later-requests",
+                      "preference": "grant"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Reads how the project answers the App Store when a person asks it for a refund. A new project answers nothing."
+      },
+      "patch": {
+        "tags": ["refund_requests"],
+        "operationId": "refund_requests.updateSettings",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "How the project answers the store's questions about refund requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundSettings"
+                },
+                "example": {
+                  "answering": "on",
+                  "isSharingCoveredByTerms": true,
+                  "isSampleProvided": true,
+                  "isDeliveredWithoutPerk": false,
+                  "policies": [
+                    {
+                      "id": "first-request",
+                      "preference": "decline",
+                      "earlierRequests": {
+                        "max": 0
+                      }
+                    },
+                    {
+                      "id": "later-requests",
+                      "preference": "grant"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_refund_settings": {
+                    "summary": "invalid_refund_settings",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_refund_settings",
+                        "message": "Two policies have the same id.",
+                        "param": "policies"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Changes how the project answers refund requests; what is left out keeps its value, and `policies` replaces the whole list. The first policy that matches a request decides, and a request that none matches is not answered. Nothing is sent about a person without their consent, or your terms covering it. Requests already decided keep their answer. Fails with `invalid_request` (`invalid_refund_settings`) for two policies with one id, a range whose least is more than its most, or a product the project doesn't have.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRefundSettingsBodyJsonEncoding"
+              },
+              "example": {
+                "answering": "on",
+                "policies": [
+                  {
+                    "id": "first-request",
+                    "preference": "decline",
+                    "earlierRequests": {
+                      "max": 0
+                    }
+                  },
+                  {
+                    "id": "later-requests",
+                    "preference": "grant"
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/refund-requests/preference": {
+      "get": {
+        "tags": ["refund_requests"],
+        "operationId": "refund_requests.getPreference",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "personId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "The person's id, `person_...`."
+            },
+            "required": false,
+            "description": "The person's id, `person_...`."
+          },
+          {
+            "name": "distinctId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "A distinct id of the person, such as your own user id."
+            },
+            "required": false,
+            "description": "A distinct id of the person, such as your own user id.",
+            "example": "user_8231"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "How one person's refund requests are answered.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonRefundPreference"
+                },
+                "example": {
+                  "personId": "person_h7d2k9m4x1c6v8b3n5q0w2e7",
+                  "environment": "production",
+                  "preference": null,
+                  "updatedAt": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "person_required": {
+                    "summary": "person_required",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "person_required",
+                        "message": "Name the person with personId or distinctId.",
+                        "param": "personId"
+                      }
+                    }
+                  },
+                  "person_ambiguous": {
+                    "summary": "person_ambiguous",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "person_ambiguous",
+                        "message": "Name the person with personId or distinctId, not both.",
+                        "param": "distinctId"
+                      }
+                    }
+                  },
+                  "refund_environment_required": {
+                    "summary": "refund_environment_required",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "refund_environment_required",
+                        "message": "A refund preference applies to one environment. Send x-environment: production or test, not all."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "person_not_found": {
+                    "summary": "person_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "person_not_found",
+                        "message": "This app has no person person_h7d2k9m4x1c6v8b3n5q0w2e7.",
+                        "param": "personId"
+                      }
+                    }
+                  },
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Reads what the App Store is told about one person's refund requests whatever the policies say, or null when the policies decide. Name the person with exactly one of `personId` or `distinctId`. A secret key reads its own environment's preference; a person's own credentials choose with `x-environment`: `production` (the default) or `test`. Fails with `invalid_request` (`person_required`, `person_ambiguous`) with neither or both, `not_found` (`person_not_found`) for an unknown or erased person, and `invalid_request` (`refund_environment_required`) with `x-environment: all`."
+      },
+      "put": {
+        "tags": ["refund_requests"],
+        "operationId": "refund_requests.setPreference",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "How one person's refund requests are answered.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonRefundPreference"
+                },
+                "example": {
+                  "personId": "person_h7d2k9m4x1c6v8b3n5q0w2e7",
+                  "environment": "production",
+                  "preference": "grant",
+                  "updatedAt": "2026-03-20T16:05:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "person_required": {
+                    "summary": "person_required",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "person_required",
+                        "message": "Name the person with personId or distinctId.",
+                        "param": "personId"
+                      }
+                    }
+                  },
+                  "person_ambiguous": {
+                    "summary": "person_ambiguous",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "person_ambiguous",
+                        "message": "Name the person with personId or distinctId, not both.",
+                        "param": "distinctId"
+                      }
+                    }
+                  },
+                  "refund_environment_required": {
+                    "summary": "refund_environment_required",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "refund_environment_required",
+                        "message": "A refund preference applies to one environment. Send x-environment: production or test, not all."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "person_not_found": {
+                    "summary": "person_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "person_not_found",
+                        "message": "This app has no person person_h7d2k9m4x1c6v8b3n5q0w2e7.",
+                        "param": "personId"
+                      }
+                    }
+                  },
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Sets what the App Store is told about one person's refund requests, over the policies. It never replaces consent, and nothing is sent while answering is off. The store takes it into account but decides itself. Name the person with exactly one of `personId` or `distinctId`. It applies to requests not decided yet, in one environment: a secret key's own, or with a person's own credentials `production`, or `test` with `x-environment: test`, which covers sandbox purchases. Fails with `invalid_request` (`person_required`, `person_ambiguous`) with neither or both, `not_found` (`person_not_found`) for an unknown or erased person, and `invalid_request` (`refund_environment_required`) with `x-environment: all`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetRefundPreferenceBodyJsonEncoding"
+              },
+              "example": {
+                "distinctId": "user_8231",
+                "preference": "grant"
+              }
+            }
+          },
+          "required": true
+        }
+      },
+      "delete": {
+        "tags": ["refund_requests"],
+        "operationId": "refund_requests.clearPreference",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "personId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "The person's id, `person_...`."
+            },
+            "required": false,
+            "description": "The person's id, `person_...`."
+          },
+          {
+            "name": "distinctId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "A distinct id of the person, such as your own user id."
+            },
+            "required": false,
+            "description": "A distinct id of the person, such as your own user id.",
+            "example": "user_8231"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "<No Content>"
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Removes what was set for one person's refund requests, so the policies decide about those not decided yet. Clearing what isn't set changes nothing. The person is named, and the environment chosen, as when setting it, and it fails the same way."
+      }
+    },
     "/api/v1/projects/{projectId}/schema": {
       "get": {
         "tags": ["schema"],
@@ -116607,6 +117775,7 @@
             "subscription.resumed",
             "subscription.transferred",
             "purchase.completed",
+            "purchase.refund_requested",
             "purchase.refunded",
             "purchase.revoked",
             "purchase.transferred",
@@ -116727,6 +117896,7 @@
                 "subscription.resumed",
                 "subscription.transferred",
                 "purchase.completed",
+                "purchase.refund_requested",
                 "purchase.refunded",
                 "purchase.revoked",
                 "purchase.transferred",
@@ -116797,6 +117967,7 @@
                 "subscription.resumed",
                 "subscription.transferred",
                 "purchase.completed",
+                "purchase.refund_requested",
                 "purchase.refunded",
                 "purchase.revoked",
                 "purchase.transferred",
@@ -119735,6 +120906,379 @@
         },
         "required": ["description", "interface", "name", "slug"],
         "additionalProperties": false
+      },
+      "PersonRefundPreference": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "description": "The person, `person_...`."
+          },
+          "environment": {
+            "type": "string",
+            "enum": ["production", "sandbox"],
+            "description": "The store environment of the purchases it applies to."
+          },
+          "preference": {
+            "description": "What the store is told whatever the policies say; null when the policies decide.",
+            "nullable": true,
+            "type": "string",
+            "enum": ["grant", "decline", "grant_prorated", "none"]
+          },
+          "updatedAt": {
+            "description": "When it was last set, as an ISO 8601 timestamp; null when it isn't set.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": ["personId", "environment", "preference", "updatedAt"],
+        "additionalProperties": false,
+        "description": "How one person's refund requests are answered."
+      },
+      "SetRefundPreferenceBodyJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "description": "The person's id, `person_...`.",
+            "nullable": true,
+            "type": "string"
+          },
+          "distinctId": {
+            "description": "A distinct id of the person, such as your own user id.",
+            "nullable": true,
+            "type": "string"
+          },
+          "preference": {
+            "type": "string",
+            "enum": ["grant", "decline", "grant_prorated", "none"],
+            "description": "What to tell the store about this person's refund requests, whatever your policies say: `grant`, `decline`, `grant_prorated` for auto-renewable subscriptions, or `none` to send the facts without a preference."
+          }
+        },
+        "required": ["preference"],
+        "additionalProperties": false,
+        "example": {
+          "distinctId": "user_8231",
+          "preference": "grant"
+        }
+      },
+      "RefundSettings": {
+        "type": "object",
+        "properties": {
+          "answering": {
+            "$ref": "#/components/schemas/RefundAnswering"
+          },
+          "isSharingCoveredByTerms": {
+            "type": "boolean",
+            "description": "Whether your terms cover sharing purchase usage with Apple. Off by default: then only people who agreed with `refundData` are described. A person's refusal always wins."
+          },
+          "isSampleProvided": {
+            "type": "boolean",
+            "description": "Whether people can try what they buy, or read what it does, before they pay. Sent to the store with each answer."
+          },
+          "isDeliveredWithoutPerk": {
+            "type": "boolean",
+            "description": "Whether products without perks are delivered as soon as they're bought. While it is off, requests for them aren't answered, because the store must be told whether the purchase was delivered."
+          },
+          "policies": {
+            "$ref": "#/components/schemas/RefundPolicies"
+          }
+        },
+        "required": [
+          "answering",
+          "isSharingCoveredByTerms",
+          "isSampleProvided",
+          "isDeliveredWithoutPerk",
+          "policies"
+        ],
+        "additionalProperties": false,
+        "description": "How the project answers the store's questions about refund requests."
+      },
+      "RefundPolicies": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/RefundPolicy"
+        },
+        "maxItems": 50,
+        "description": "Up to 50 policies, in order. The first that matches decides; a request none matches isn't answered."
+      },
+      "RefundPolicy": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Names the policy on the requests it decided; unique within the project."
+          },
+          "preference": {
+            "$ref": "#/components/schemas/RefundPreference"
+          },
+          "productIds": {
+            "description": "Only purchases of these products, `prod_...`.",
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 500
+          },
+          "daysSincePurchase": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RefundPolicyRange"
+              }
+            ],
+            "nullable": true
+          },
+          "earlierRequests": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RefundPolicyRange"
+              }
+            ],
+            "nullable": true
+          },
+          "earlierRefunds": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RefundPolicyRange"
+              }
+            ],
+            "nullable": true
+          },
+          "minDaysUsed": {
+            "description": "Only when Voidhash saw the person use the app on at least this many days since the purchase. People whose use isn't recorded never match.",
+            "nullable": true,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 366
+          }
+        },
+        "required": ["id", "preference"],
+        "additionalProperties": false,
+        "description": "A preference and when it applies: every condition given must hold."
+      },
+      "RefundPolicyRange": {
+        "type": "object",
+        "properties": {
+          "min": {
+            "description": "The least that matches.",
+            "nullable": true,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "max": {
+            "description": "The most that matches.",
+            "nullable": true,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        },
+        "additionalProperties": false
+      },
+      "RefundPreference": {
+        "type": "string",
+        "enum": ["grant", "decline", "grant_prorated", "none"],
+        "description": "What to tell the store: `grant` or `decline` the refund, `grant_prorated` to refund the unused part of an auto-renewable subscription, or `none` to send the facts without a preference. The store decides."
+      },
+      "RefundAnswering": {
+        "type": "string",
+        "enum": ["off", "sandbox", "on"],
+        "description": "Which refund requests are answered: none (`off`, the default), only those of sandbox purchases (`sandbox`), or all (`on`)."
+      },
+      "UpdateRefundSettingsBodyJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "answering": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RefundAnswering"
+              }
+            ]
+          },
+          "isSharingCoveredByTerms": {
+            "nullable": true,
+            "type": "boolean",
+            "description": "Whether your terms cover sharing purchase usage with Apple. Off by default: then only people who agreed with `refundData` are described. A person's refusal always wins."
+          },
+          "isSampleProvided": {
+            "nullable": true,
+            "type": "boolean",
+            "description": "Whether people can try what they buy, or read what it does, before they pay. Sent to the store with each answer."
+          },
+          "isDeliveredWithoutPerk": {
+            "nullable": true,
+            "type": "boolean",
+            "description": "Whether products without perks are delivered as soon as they're bought. While it is off, requests for them aren't answered, because the store must be told whether the purchase was delivered."
+          },
+          "policies": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RefundPolicies"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "example": {
+          "answering": "sandbox",
+          "policies": [
+            {
+              "id": "first-request",
+              "preference": "decline",
+              "earlierRequests": {
+                "max": 0
+              }
+            },
+            {
+              "id": "later-requests",
+              "preference": "grant"
+            }
+          ]
+        }
+      },
+      "RefundRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The request's id, `refund_req_...`."
+          },
+          "personId": {
+            "description": "Who bought it; null until Voidhash has recorded the purchase.",
+            "nullable": true,
+            "type": "string"
+          },
+          "distinctId": {
+            "description": "The person's distinct id, such as your own user id; null while the person is unknown and after their data was erased.",
+            "nullable": true,
+            "type": "string"
+          },
+          "store": {
+            "type": "string",
+            "enum": ["app_store"],
+            "description": "The store that was asked. Only the App Store asks apps about refund requests."
+          },
+          "environment": {
+            "type": "string",
+            "enum": ["production", "sandbox"],
+            "description": "The store environment of the purchase."
+          },
+          "productId": {
+            "description": "The product bought, `prod_...`; null until Voidhash has recorded the purchase.",
+            "nullable": true,
+            "type": "string"
+          },
+          "productName": {
+            "description": "The product's name; null when the product is unknown.",
+            "nullable": true,
+            "type": "string"
+          },
+          "storeProductId": {
+            "description": "The store's id of the product.",
+            "nullable": true,
+            "type": "string"
+          },
+          "storeTransactionId": {
+            "type": "string",
+            "description": "The store's id of the transaction to refund."
+          },
+          "reason": {
+            "description": "Why the person wants a refund, as the store names it: `UNINTENDED_PURCHASE`, `FULFILLMENT_ISSUE`, `UNSATISFIED_WITH_PURCHASE`, `LEGAL` or `OTHER`; null when it gave none.",
+            "nullable": true,
+            "type": "string"
+          },
+          "requestedAt": {
+            "type": "string",
+            "description": "When the person asked, as an ISO 8601 timestamp."
+          },
+          "answerBy": {
+            "type": "string",
+            "description": "Until when the store takes an answer, as an ISO 8601 timestamp: 12 hours after the request, or 5 minutes in the sandbox."
+          },
+          "answer": {
+            "type": "string",
+            "enum": ["pending", "not_answered", "grant", "decline", "grant_prorated", "none"],
+            "description": "The preference the store was sent, `none` when it got the facts without one, `not_answered` when nothing was sent, or `pending` while it is still to be sent."
+          },
+          "decidedBy": {
+            "description": "Whether one of your `policy`s or the `person`'s own preference decided the answer; null when neither did.",
+            "nullable": true,
+            "type": "string",
+            "enum": ["policy", "person"]
+          },
+          "policyId": {
+            "description": "The policy that decided; null when none did.",
+            "nullable": true,
+            "type": "string"
+          },
+          "answeredAt": {
+            "description": "When the store accepted the answer, as an ISO 8601 timestamp; null until it did.",
+            "nullable": true,
+            "type": "string"
+          },
+          "notAnsweredReason": {
+            "description": "Why nothing was sent, null unless nothing was: answering was off for this environment (`answering_off`), the person refused or never agreed and your terms don't cover it (`consent_denied`, `consent_missing`), no policy matched (`no_policy`), Voidhash couldn't tell whether the purchase was delivered (`delivery_unknown`) or never recorded it (`purchase_unknown`), the person's data was erased (`person_erased`), the store decided first (`decided_by_store`), no attempt got through in time (`deadline_passed`), or the store rejected the answer (`refused_by_store`).",
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "answering_off",
+              "consent_denied",
+              "consent_missing",
+              "no_policy",
+              "delivery_unknown",
+              "purchase_unknown",
+              "person_erased",
+              "decided_by_store",
+              "deadline_passed",
+              "refused_by_store"
+            ]
+          },
+          "lastError": {
+            "description": "What the store said when the last attempt to answer failed; null when none did.",
+            "nullable": true,
+            "type": "string"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": ["pending", "refunded", "declined"],
+            "description": "What the store decided, or `pending` until it says."
+          },
+          "outcomeAt": {
+            "description": "When the store decided, as an ISO 8601 timestamp; null until it did.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "personId",
+          "distinctId",
+          "store",
+          "environment",
+          "productId",
+          "productName",
+          "storeProductId",
+          "storeTransactionId",
+          "reason",
+          "requestedAt",
+          "answerBy",
+          "answer",
+          "decidedBy",
+          "policyId",
+          "answeredAt",
+          "notAnsweredReason",
+          "lastError",
+          "outcome",
+          "outcomeAt"
+        ],
+        "additionalProperties": false,
+        "description": "A refund an end user asked their app store for, how it was answered, and how it ended."
       },
       "PushNotificationTopicJsonEncoding": {
         "type": "object",
@@ -135677,6 +137221,9 @@
     },
     {
       "name": "push_notification_topics"
+    },
+    {
+      "name": "refund_requests"
     },
     {
       "name": "schema"

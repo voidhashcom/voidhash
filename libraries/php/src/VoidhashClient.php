@@ -26,6 +26,7 @@ use Voidhash\Resources\PaywallsResource;
 use Voidhash\Resources\PerksResource;
 use Voidhash\Resources\ProductsResource;
 use Voidhash\Resources\ProjectsResource;
+use Voidhash\Resources\RefundRequestsResource;
 use Voidhash\Resources\SchemaResource;
 use Voidhash\Resources\UsersResource;
 use Voidhash\Resources\WebhooksResource;
@@ -55,6 +56,7 @@ final class VoidhashClient
     public readonly CreditsResource $credits;
     public readonly PaywallsResource $paywalls;
     public readonly PaymentSourcesResource $paymentSources;
+    public readonly RefundRequestsResource $refundRequests;
     public readonly SchemaResource $schema;
     public readonly NotificationsResource $notifications;
     public readonly UsersResource $users;
@@ -137,6 +139,7 @@ final class VoidhashClient
         $this->credits = new CreditsResource($this->core, $project);
         $this->paywalls = new PaywallsResource($this->core, $project);
         $this->paymentSources = new PaymentSourcesResource($this->core, $project);
+        $this->refundRequests = new RefundRequestsResource($this->core, $project);
         $this->schema = new SchemaResource($this->core, $project);
         $this->notifications = new NotificationsResource($this->core, $project);
         $this->users = new UsersResource($this->core);

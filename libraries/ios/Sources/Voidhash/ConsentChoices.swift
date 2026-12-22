@@ -39,15 +39,20 @@ public struct ConsentChoices: Equatable, Sendable {
     public var adDataSharing: Consent?
     /// Personalized ads. Belongs to the person, and granting it needs ``analytics``.
     public var adPersonalization: Consent?
+    /// Telling a store about a purchase when the person asks that store for a refund. Belongs to
+    /// the person, and does not depend on ``analytics``. A refusal is final over the project's
+    /// setting; without an answer, that setting decides.
+    public var refundData: Consent?
 
     public init(
         analytics: Consent? = nil, adAttribution: Consent? = nil, adDataSharing: Consent? = nil,
-        adPersonalization: Consent? = nil
+        adPersonalization: Consent? = nil, refundData: Consent? = nil
     ) {
         self.analytics = analytics
         self.adAttribution = adAttribution
         self.adDataSharing = adDataSharing
         self.adPersonalization = adPersonalization
+        self.refundData = refundData
     }
 
     /// The person's answers this names, each with its name here and the person trait that holds it.
@@ -55,6 +60,7 @@ public struct ConsentChoices: Equatable, Sendable {
         let choices: [(name: String, trait: String, answer: Consent?)] = [
             ("adDataSharing", PersonWrite.adDataSharingTrait, adDataSharing),
             ("adPersonalization", PersonWrite.adPersonalizationTrait, adPersonalization),
+            ("refundData", PersonWrite.refundDataTrait, refundData),
         ]
         return choices.compactMap { choice in
             choice.answer.map { (name: choice.name, trait: choice.trait, answer: $0) }
@@ -68,6 +74,7 @@ public struct ConsentState: Equatable, Sendable {
     public let adAttribution: Consent
     public let adDataSharing: Consent
     public let adPersonalization: Consent
+    public let refundData: Consent
 }
 
 /// ``VoidhashClient/setConsent(_:)`` could not record the answers named in ``choices``: sharing

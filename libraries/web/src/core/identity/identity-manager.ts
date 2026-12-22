@@ -110,7 +110,7 @@ export const GROUP_IDENTIFY_EVENT = "$groupidentify";
  * Identity writes not yet confirmed by Voidhash, oldest first. Shared by the
  * tabs of the site, so any of them can deliver a write another one queued.
  */
-const OUTBOX_KEY = "identity:outbox";
+export const OUTBOX_KEY = "identity:outbox";
 /** Traits earlier releases kept on the device and never read; removed on start. */
 const LEGACY_TRAITS_PREFIX = "identity:traits:";
 const DELIVERY_SINGLE_FLIGHT_KEY = "identity:outbox";
@@ -137,8 +137,9 @@ const GIVEN_UP_IDS_KEYS = {
   $ad_personalization: "identity:given-up-ids-personalization",
 };
 /**
- * What this device knows of the current person's answers about ad platforms, with the distinct id
- * they are for. Kept with the identity, so `storeBeforeConsent: false` holds it in memory too.
+ * What this device knows of the current person's answers, about ad platforms and about sharing
+ * their purchases for a refund request, with the distinct id they are for. Kept with the identity,
+ * so `storeBeforeConsent: false` holds it in memory too.
  */
 export const AD_CONSENT_KEY = "identity:ad-consent";
 const MAX_GIVEN_UP_IDS = 5;
@@ -202,6 +203,9 @@ const decodeOutboxEntry = (value: unknown): Option.Option<OutboxEntry> => {
  * {@link REVOCATION_LIFETIME_MS} from `queuedAt`, not before `retryAt`.
  */
 export type AdPreference = "$ad_data_sharing" | "$ad_personalization";
+
+/** The traits that hold what a person answered. Only the ad preferences need analytics consent. */
+export type ConsentTrait = AdPreference | "$refund_data";
 
 /** What may be written about a person: ad preferences can only be withdrawn without consent. */
 export const permittedTraits = <T>(
@@ -1168,7 +1172,7 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
     );
 
   /** The current person's answer as given on this device, `pending` when it knows none. */
-  const getAdConsent = (trait: AdPreference) =>
+  const getAdConsent = (trait: ConsentTrait) =>
     Effect.map(readAdConsent(), (stored): AnalyticsConsent =>
       stored[trait] === "granted" || stored[trait] === "denied" ? stored[trait] : "pending",
     );
@@ -1181,7 +1185,7 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
   const recordAdConsent = (traits: Readonly<Record<string, unknown>>) =>
     Effect.gen(function* recordAdConsent() {
       const answers = R.map(
-        R.filter(traits, (_, key) => Object.keys(GIVEN_UP_IDS_KEYS).includes(key)),
+        R.filter(traits, (_, key) => key in GIVEN_UP_IDS_KEYS || key === "$refund_data"),
         (value) => (value === true ? "granted" : value === false ? "denied" : "pending"),
       );
       if (R.isEmptyRecord(answers) || Option.isNone(currentDistinctId)) return;

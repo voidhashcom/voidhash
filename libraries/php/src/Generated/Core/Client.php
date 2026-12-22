@@ -4927,6 +4927,118 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PushNotificationTopicsUnarchive($projectId, $topicId), $fetch);
     }
     /**
+     * Lists the refunds people asked the App Store for, newest first, with what the store was told and what it decided. Name a person with `personId` or `distinctId` to list only theirs, those of persons merged into them included; one who doesn't exist has none. A secret key lists its own environment's; a person's own credentials choose with `x-environment`: `production` (the default), `test` or `all`. Fails with `invalid_request` (`person_ambiguous`) with both, and `invalid_request` (`invalid_cursor`) for a cursor this list did not return.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param array{
+     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
+     *    "personId"?: string, //Only this person's requests, by their id.
+     *    "distinctId"?: string, //Only this person's requests, by a distinct id.
+     * } $queryParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsListBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsListUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsListForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsListNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsListInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdRefundRequestsGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     */
+    public function refundRequestsList(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\RefundRequestsList($projectId, $queryParameters), $fetch);
+    }
+    /**
+     * Reads how the project answers the App Store when a person asks it for a refund. A new project answers nothing.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsGetSettingsBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsGetSettingsUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsGetSettingsForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsGetSettingsNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsGetSettingsInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\RefundSettings : \Psr\Http\Message\ResponseInterface)
+     */
+    public function refundRequestsGetSettings(string $projectId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\RefundRequestsGetSettings($projectId), $fetch);
+    }
+    /**
+     * Changes how the project answers refund requests; what is left out keeps its value, and `policies` replaces the whole list. The first policy that matches a request decides, and a request that none matches is not answered. Nothing is sent about a person without their consent, or your terms covering it. Requests already decided keep their answer. Fails with `invalid_request` (`invalid_refund_settings`) for two policies with one id, a range whose least is more than its most, or a product the project doesn't have.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param \Voidhash\Generated\Core\Model\UpdateRefundSettingsBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsUpdateSettingsBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsUpdateSettingsUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsUpdateSettingsForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsUpdateSettingsNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsUpdateSettingsInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\RefundSettings : \Psr\Http\Message\ResponseInterface)
+     */
+    public function refundRequestsUpdateSettings(string $projectId, \Voidhash\Generated\Core\Model\UpdateRefundSettingsBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\RefundRequestsUpdateSettings($projectId, $requestBody), $fetch);
+    }
+    /**
+     * Removes what was set for one person's refund requests, so the policies decide about those not decided yet. Clearing what isn't set changes nothing. The person is named, and the environment chosen, as when setting it, and it fails the same way.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param array{
+     *    "personId"?: string, //The person's id, `person_...`.
+     *    "distinctId"?: string, //A distinct id of the person, such as your own user id.
+     * } $queryParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsClearPreferenceBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsClearPreferenceUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsClearPreferenceForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsClearPreferenceNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsClearPreferenceInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null : \Psr\Http\Message\ResponseInterface)
+     */
+    public function refundRequestsClearPreference(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\RefundRequestsClearPreference($projectId, $queryParameters), $fetch);
+    }
+    /**
+     * Reads what the App Store is told about one person's refund requests whatever the policies say, or null when the policies decide. Name the person with exactly one of `personId` or `distinctId`. A secret key reads its own environment's preference; a person's own credentials choose with `x-environment`: `production` (the default) or `test`. Fails with `invalid_request` (`person_required`, `person_ambiguous`) with neither or both, `not_found` (`person_not_found`) for an unknown or erased person, and `invalid_request` (`refund_environment_required`) with `x-environment: all`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param array{
+     *    "personId"?: string, //The person's id, `person_...`.
+     *    "distinctId"?: string, //A distinct id of the person, such as your own user id.
+     * } $queryParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsGetPreferenceBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsGetPreferenceUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsGetPreferenceForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsGetPreferenceNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsGetPreferenceInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PersonRefundPreference : \Psr\Http\Message\ResponseInterface)
+     */
+    public function refundRequestsGetPreference(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\RefundRequestsGetPreference($projectId, $queryParameters), $fetch);
+    }
+    /**
+     * Sets what the App Store is told about one person's refund requests, over the policies. It never replaces consent, and nothing is sent while answering is off. The store takes it into account but decides itself. Name the person with exactly one of `personId` or `distinctId`. It applies to requests not decided yet, in one environment: a secret key's own, or with a person's own credentials `production`, or `test` with `x-environment: test`, which covers sandbox purchases. Fails with `invalid_request` (`person_required`, `person_ambiguous`) with neither or both, `not_found` (`person_not_found`) for an unknown or erased person, and `invalid_request` (`refund_environment_required`) with `x-environment: all`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param \Voidhash\Generated\Core\Model\SetRefundPreferenceBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsSetPreferenceBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsSetPreferenceUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsSetPreferenceForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsSetPreferenceNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\RefundRequestsSetPreferenceInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PersonRefundPreference : \Psr\Http\Message\ResponseInterface)
+     */
+    public function refundRequestsSetPreference(string $projectId, \Voidhash\Generated\Core\Model\SetRefundPreferenceBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\RefundRequestsSetPreference($projectId, $requestBody), $fetch);
+    }
+    /**
      * Reads the project's products, perks, paywall locations, enabled providers and the natively rendered components of its deployed paywalls. The `ETag` is a `sha256:<hex>` hash of the response, which changes with anything in it, including what the version leaves out. Answers `304` without a body when `If-None-Match` names the current `ETag`.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param array{

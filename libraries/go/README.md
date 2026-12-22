@@ -50,7 +50,21 @@ production.
 Resources: `client.Auth`, `client.APIKeys`, `client.Persons`, `client.Perks`,
 `client.Organizations`, `client.Projects`, `client.Products`, `client.Credits`,
 `client.Paywalls`, `client.Schema`, `client.Notifications`, `client.Users`,
-`client.Webhooks`, `client.EventCapture` and `client.PaymentSources`.
+`client.Webhooks`, `client.EventCapture`, `client.PaymentSources` and
+`client.RefundRequests`.
+
+### Refund requests
+
+`client.RefundRequests` lists the refunds people asked the App Store for, and
+sets what Apple is told about one person's requests, whatever your
+[policies](https://voidhash.com/docs/guides/refund-requests) say:
+
+```go
+requests, err := client.RefundRequests.List(ctx, voidhash.ListRefundRequestsParams{DistinctID: "user-123"})
+
+_, err = client.RefundRequests.SetPreference(ctx, voidhash.RefundPerson{DistinctID: "user-123"}, voidhash.RefundGrant)
+err = client.RefundRequests.ClearPreference(ctx, voidhash.RefundPerson{DistinctID: "user-123"})
+```
 
 ### Projects
 

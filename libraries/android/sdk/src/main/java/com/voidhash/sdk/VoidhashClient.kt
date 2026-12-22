@@ -75,6 +75,8 @@ import com.voidhash.sdk.api.TransactionSyncVerdict
 import com.voidhash.sdk.storage.sanitizeJsonObject
 import com.voidhash.sdk.transactions.AD_AGREEMENTS
 import com.voidhash.sdk.transactions.PERSONALIZATION_TRAIT
+import com.voidhash.sdk.transactions.PERSON_ANSWERS
+import com.voidhash.sdk.transactions.REFUND_DATA_TRAIT
 import com.voidhash.sdk.transactions.AD_DATA_SHARING_TRAIT
 import com.voidhash.sdk.transactions.MAX_QUEUED_OPERATIONS
 import com.voidhash.sdk.transactions.PersonWrite
@@ -1142,7 +1144,7 @@ class VoidhashClient internal constructor(
     /**
      * Every choice in effect on this device now, without waiting. The analytics and ad attribution
      * choices are the device's, as [analyticsConsent] and [adAttributionConsent] read them: they
-     * stay when someone signs in or out. The other two are what the current person answered on this
+     * stay when someone signs in or out. The others are what the current person answered on this
      * device, and [Consent.PENDING] when it does not know: before the SDK's storage has loaded, for
      * another user who signed in, after [signOut] or [reset], after a reinstall without a restored
      * backup, and for an answer given on another device.
@@ -1155,6 +1157,7 @@ class VoidhashClient internal constructor(
                 adAttribution = Consent.valueOf(adAttributionConsent.name),
                 adDataSharing = adConsentStore.current(distinctId, AD_DATA_SHARING_TRAIT),
                 adPersonalization = adConsentStore.current(distinctId, PERSONALIZATION_TRAIT),
+                refundData = adConsentStore.current(distinctId, REFUND_DATA_TRAIT),
             )
         }
 
@@ -2670,7 +2673,7 @@ class VoidhashClient internal constructor(
         for (trait in AD_AGREEMENTS) {
             if (traits[trait] == true) personWrites.cancelAdDataSharingRevocation(distinctId, trait)
         }
-        adConsentStore.record(distinctId, traits.filterKeys { it in AD_AGREEMENTS })
+        adConsentStore.record(distinctId, traits.filterKeys { it in PERSON_ANSWERS })
         val write = PersonWrite(kind = PersonWriteKind.TRAITS, distinctId = distinctId, traits = traits, email = email, name = name)
 
         // Sent now, these traits could reach the backend before the identify that creates the
@@ -2813,7 +2816,7 @@ class VoidhashClient internal constructor(
         for (trait in AD_AGREEMENTS) {
             if (traits[trait] == true) personWrites.cancelAdDataSharingRevocation(distinctId, trait, isQueued = true)
         }
-        adConsentStore.record(distinctId, traits.filterKeys { it in AD_AGREEMENTS })
+        adConsentStore.record(distinctId, traits.filterKeys { it in PERSON_ANSWERS })
         val write = PersonWrite(kind = PersonWriteKind.TRAITS, distinctId = distinctId, traits = traits, email = email, name = name)
         withContext(NonCancellable) { personWrites.enqueue(write) }
         // Joins a drain in flight for the same reason as a revocation does: no timer runs while
@@ -3795,14 +3798,15 @@ class VoidhashClient internal constructor(
      * Records the end user's answers, all at once or one by one: only the choices it names change.
      *
      * Analytics and ad attribution belong to the device: they apply before this suspends, and stay
-     * when someone signs in or out. Ad data sharing and ad personalization belong to the person:
-     * they apply in the order of the identity calls around this one, and go with a visitor into
-     * the user they sign in as. It never waits for the network.
+     * when someone signs in or out. Ad data sharing, ad personalization and refund data belong to
+     * the person: they apply in the order of the identity calls around this one, and go with a
+     * visitor into the user they sign in as. It never waits for the network.
      *
      * The order inside one call does not matter. Granting ad data sharing or ad personalization
-     * needs analytics consent, given before or in the same call. A refusal is always recorded, and
-     * sent and retried until Voidhash has it. [Consent.PENDING] means no answer: an agreement given
-     * on this device earlier is taken back, and otherwise Voidhash is told nothing.
+     * needs analytics consent, given before or in the same call; refund data never does. A refusal
+     * is always recorded, and sent and retried until Voidhash has it. [Consent.PENDING] means no
+     * answer: an agreement given on this device earlier is taken back, as is a refusal of refund
+     * data, and otherwise Voidhash is told nothing.
      *
      * With [VoidhashOptions.tcfConsent], the last answer wins, from the consent platform or from here.
      *
@@ -3832,6 +3836,7 @@ class VoidhashClient internal constructor(
         val answers = buildMap {
             choices.adDataSharing?.let { put(AD_DATA_SHARING_TRAIT, it) }
             choices.adPersonalization?.let { put(PERSONALIZATION_TRAIT, it) }
+            choices.refundData?.let { put(REFUND_DATA_TRAIT, it) }
         }
         if (untilUnlock != null) {
             if (answers.isEmpty()) return
@@ -3850,12 +3855,20 @@ class VoidhashClient internal constructor(
             val distinctId = identityStore.getDistinctId()
             val pending = answers.filterValues { it == Consent.PENDING }.keys
             // Voidhash is not told of `PENDING`: a person who never answered must stay one it has
-            // no answer from. Only an agreement known here is taken back, as a refusal is.
+            // no answer from. Only an agreement known here is taken back, as a refusal is. Without
+            // an answer about refund data the project's setting decides, so a refusal of it known
+            // here is taken back too.
             val written = answers.filterKeys {
-                it !in pending || adConsentStore.current(distinctId, it) == Consent.GRANTED
+                val known = adConsentStore.current(distinctId, it)
+                it !in pending || known == Consent.GRANTED || it == REFUND_DATA_TRAIT && known == Consent.DENIED
             }
             val isAllowed = consentStore.isGranted
-            enqueuePersonAttributes(written.mapValues { it.value == Consent.GRANTED }, distinctId)
+            enqueuePersonAttributes(
+                written.mapValues { (trait, answer) ->
+                    if (trait == REFUND_DATA_TRAIT && answer == Consent.PENDING) null else answer == Consent.GRANTED
+                },
+                distinctId,
+            )
             adConsentStore.record(distinctId, pending.associateWith { null })
             if (isAllowed || wasAllowed) emptyList() else buildList {
                 if (choices.adDataSharing == Consent.GRANTED) add("adDataSharing")

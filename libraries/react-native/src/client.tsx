@@ -1655,15 +1655,16 @@ export class VoidhashClient {
    *
    * `analytics` and `adAttribution` belong to the device. They take effect at
    * once, also before `init()`, and stay when someone signs in or out.
-   * `adDataSharing` and `adPersonalization` belong to the person: they wait for
-   * initialization, run in call order with identity changes, and go with a
-   * visitor into the user they sign in as.
+   * `adDataSharing`, `adPersonalization` and `refundData` belong to the person:
+   * they wait for initialization, run in call order with identity changes, and
+   * go with a visitor into the user they sign in as.
    *
    * The order inside one call does not matter. Granting `adDataSharing` or
    * `adPersonalization` needs analytics consent, given before or in the same
-   * call. A refusal is always recorded, and sent and retried until Voidhash has
-   * it. `"pending"` means no answer: an agreement given on this device earlier
-   * is taken back, and otherwise Voidhash is told nothing.
+   * call; `refundData` never does. A refusal is always recorded, and sent and
+   * retried until Voidhash has it. `"pending"` means no answer: an agreement
+   * given on this device earlier is taken back, as is a refusal of
+   * `refundData`, and otherwise Voidhash is told nothing.
    *
    * With `tcfConsent`, the last answer wins, from the consent platform or from
    * here.
@@ -1728,9 +1729,8 @@ export class VoidhashClient {
 
   /**
    * Every choice in effect on this device now. `analytics` and `adAttribution`
-   * are the device's: they stay when someone signs in or out. `adDataSharing`
-   * and `adPersonalization` are what the current person answered on this
-   * device, and `"pending"` when it does not know: before `init()` resolves,
+   * are the device's: they stay when someone signs in or out. The others are
+   * what the current person answered on this device, and `"pending"` when it does not know: before `init()` resolves,
    * for another user who signed in, after `signOut()` or `reset()`, after a
    * reinstall, and for an answer given on another device.
    */
@@ -1744,6 +1744,7 @@ export class VoidhashClient {
       adDataSharing: ofPerson(inEffect["adDataSharing"]),
       adPersonalization: ofPerson(inEffect["adPersonalization"]),
       analytics: this.getAnalyticsConsent(),
+      refundData: ofPerson(inEffect["refundData"]),
     };
   }
 

@@ -106,7 +106,7 @@ private const val PRE_LISTENER_DIAGNOSTIC_LIMIT = 100
 internal const val NATIVE_CONTRACT_VERSION = 4
 
 /** The choices `setConsent` takes, by the names the facade gives them. */
-private val CONSENT_CHOICES = setOf("analytics", "adAttribution", "adDataSharing", "adPersonalization")
+private val CONSENT_CHOICES = setOf("analytics", "adAttribution", "adDataSharing", "adPersonalization", "refundData")
 
 /** A rejection the facade reads its code from: the message is always `"<CODE>: <detail>"`. */
 internal class NativeClientException(val code: String, detail: String, cause: Throwable? = null) :
@@ -883,6 +883,7 @@ abstract class SdkBackedNativeClient internal constructor(
                     adAttribution = answer("adAttribution"),
                     adDataSharing = answer("adDataSharing"),
                     adPersonalization = answer("adPersonalization"),
+                    refundData = answer("refundData"),
                 ),
             )
             emptyArray()
@@ -898,6 +899,7 @@ abstract class SdkBackedNativeClient internal constructor(
             "adAttribution" to consent.adAttribution,
             "adDataSharing" to consent.adDataSharing,
             "adPersonalization" to consent.adPersonalization,
+            "refundData" to consent.refundData,
         ).mapValues { it.value.name.lowercase() }
     }
 

@@ -141,6 +141,10 @@ await voidhash.client.setConsent({
 voidhash.client.getConsent(); // every choice: "granted", "denied" or "pending"
 ```
 
+A fifth choice, `refundData`, lets the App Store be told about a purchase when the person asks it for
+a refund. It does not need analytics consent. See
+<https://voidhash.com/docs/guides/refund-requests>.
+
 Without a choice of its own, attribution follows analytics consent. Withdrawing attribution removes
 unsent data and revokes an already reported install. See
 [Ask for consent](https://voidhash.com/docs/sdks/react-native/analytics#ask-for-consent).

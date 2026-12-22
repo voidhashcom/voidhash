@@ -456,10 +456,15 @@ voidhash.getConsent(); // every choice: "granted", "denied" or "pending"
 ```
 
 `analytics` and `adAttribution` belong to the browser and stay through sign-in and sign-out. The
-other two belong to the person: they go with a visitor into the user they sign in as, and read
+others belong to the person: they go with a visitor into the user they sign in as, and read
 `pending` for another user, after `signOut()` or `reset()`, once the browser's storage is cleared,
 and for an answer given on another device. Voidhash keeps the person's stored answers in each case.
 In React, `useAnalytics()` returns `setConsent` with the analytics `consent` and `enabled`.
+
+A fifth choice, `refundData`, also belongs to the person: whether the App Store may be told about a
+purchase when they ask it for a refund. It does not need analytics consent. A refusal is final;
+without an answer, the project's setting decides. See
+<https://voidhash.com/docs/guides/refund-requests>.
 
 `setAnalyticsConsent()`, `setAdAttributionConsent()`, `setAdDataSharing()` and
 `setAdPersonalization()` are older alternatives that record one choice each and keep working.

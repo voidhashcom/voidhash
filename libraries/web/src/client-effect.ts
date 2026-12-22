@@ -71,6 +71,7 @@ import { isAnonymousDistinctId } from "./core/identity/anonymous-id";
 import {
   AD_CONSENT_KEY,
   type AdPreference,
+  OUTBOX_KEY,
   GROUP_IDENTIFY_EVENT,
   IdentityManager,
   makeIdentityManager,
@@ -898,6 +899,7 @@ export const getPersonConsentEffect = () =>
     return {
       adDataSharing: yield* getAdConsent(PERSON_CHOICES.adDataSharing),
       adPersonalization: yield* getAdConsent(PERSON_CHOICES.adPersonalization),
+      refundData: yield* getAdConsent(PERSON_CHOICES.refundData),
     };
   });
 
@@ -922,11 +924,37 @@ export const setDeviceConsentEffect = (steps: ReadonlyArray<DeviceConsent>) =>
   });
 
 /**
- * Applies the person's choices as `setAdDataSharing()` and `setAdPersonalization()` do, and
- * resolves with those not recorded.
+ * Records the person's answer about sharing their purchases for a refund request, and resolves with
+ * whether the browser stored it. It is sent as a request of its own, whatever the analytics
+ * consent, and never as an event, which a later refusal of analytics would discard. `pending` takes
+ * back the answer this device knows of; without one, there is nothing to tell Voidhash.
+ */
+const setRefundDataEffect = (answer: AnalyticsConsent) =>
+  Effect.gen(function* setRefundData() {
+    const cacheManager = yield* CacheManager;
+    const { getAdConsent, getDistinctId, queuePersonWrite, recordAdConsent } =
+      yield* IdentityManager;
+    const distinctId = getDistinctId();
+    if (
+      Option.isNone(distinctId) ||
+      (answer === "pending" && (yield* getAdConsent("$refund_data")) === "pending")
+    ) {
+      return Option.isSome(distinctId);
+    }
+    // oxlint-disable-next-line effect/prefer-option-over-null -- null is how a trait is cleared.
+    const traits = { $refund_data: answer === "pending" ? null : answer === "granted" };
+    yield* recordAdConsent(traits);
+    yield* queuePersonWrite(distinctId.value, traits);
+    return cacheManager.isStored(AD_CONSENT_KEY) && cacheManager.isStored(OUTBOX_KEY);
+  });
+
+/**
+ * Applies the person's choices: those about ads as `setAdDataSharing()` and
+ * `setAdPersonalization()` do. Resolves with the choices not recorded.
  *
- * Voidhash is not told of `pending`: a person who never answered must stay one it has no answer
- * from. Only an agreement this device knows of is taken back, as a refusal is.
+ * For the choices about ads, Voidhash is not told of `pending`: a person who never answered must
+ * stay one it has no answer from. Only an agreement this device knows of is taken back, as a
+ * refusal is.
  */
 export const setPersonConsentEffect = (choices: PersonConsent) =>
   Effect.gen(function* setPersonConsent() {
@@ -936,6 +964,12 @@ export const setPersonConsentEffect = (choices: PersonConsent) =>
       R.keys(PERSON_CHOICES).filter((choice) => choices[choice] !== undefined),
       (choice) =>
         Effect.gen(function* setPersonChoice() {
+          if (choice === "refundData") {
+            return {
+              choice,
+              isRecorded: yield* setRefundDataEffect(choices.refundData ?? "pending"),
+            };
+          }
           const trait = PERSON_CHOICES[choice];
           const isPending = choices[choice] === "pending";
           const wasGranted = (yield* getAdConsent(trait)) === "granted";

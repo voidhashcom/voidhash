@@ -64,7 +64,7 @@ Namespaces follow the API's groups: `adAccounts`, `ads`, `analytics`,
 `paymentProviderHistoryImports`, `paymentProviderProducts`, `paymentProviders`,
 `paymentSources`, `paywallLocations`, `paywalls`, `perks`, `persons`, `products`,
 `projects`, `pushNotificationConfigurations`, `pushNotifications`,
-`pushNotificationSettings`, `pushNotificationTopics`, `sandbox`,
+`pushNotificationSettings`, `pushNotificationTopics`, `refundRequests`, `sandbox`,
 `schema`, `session`, `trackingDomains`, `webhooks`. Methods are named after the
 API's operations, such as `products.list`, `products.get` and `webhooks.rotate`.
 On top of them: `entitlements`, a convenience layer over `persons` and `perks`,
@@ -658,8 +658,8 @@ either direction) and `now` (for tests).
 `subscription.renewed`, `subscription.product_changed`, `subscription.cancelled`,
 `subscription.uncancelled`, `subscription.expired`, `subscription.billing_issue`,
 `subscription.billing_recovered`, `subscription.paused`, `subscription.resumed`,
-`subscription.transferred`, `purchase.completed`, `purchase.refunded`,
-`purchase.revoked`, `purchase.transferred`, `perk_access.granted`,
+`subscription.transferred`, `purchase.completed`, `purchase.refund_requested`,
+`purchase.refunded`, `purchase.revoked`, `purchase.transferred`, `perk_access.granted`,
 `perk_access.revoked`, `credits.changed` — exported as `WEBHOOK_EVENT_TYPES`.
 
 Testing a webhook from Studio (or `webhooks.test`) sends

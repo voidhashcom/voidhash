@@ -1,0 +1,27 @@
+Set what Apple is told about a person's refund requests, whatever your policies say: grant, decline,
+grant_prorated (the unused part, subscriptions only) or none (the facts without a preference). It
+stays until 'voidhash refund preference clear'.
+
+Usage:
+  voidhash refund preference set [person] [preference] [flags]
+
+Arguments:
+  person      The person's email, distinct id (the id your app identifies them by) or id
+  preference  grant, decline, grant_prorated or none
+
+Flags:
+      --app <app>  The app to act on: its id, slug, organization/slug or name (default: this
+                   directory's app, then your default app)
+  -h, --help       Show help for this command
+      --json       Print the API objects as JSON, for scripts
+      --test       For store sandbox purchases, instead of production
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash refund preference set ada@example.com grant
+  voidhash refund preference set user-42 decline --test
