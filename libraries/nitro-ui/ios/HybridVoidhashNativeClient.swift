@@ -190,6 +190,50 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
         })
     }
 
+    func getPushPermission() throws -> any Promise<NativePushPermission> {
+        return .async(nil, Self.bridging { [core] in
+            Self.pushPermission(try await core.getPushPermission())
+        })
+    }
+
+    func requestPushPermission(openSettingsIfDenied: Bool, provisional: Bool) throws -> any Promise<NativePushPermission> {
+        return .async(nil, Self.bridging { [core] in
+            Self.pushPermission(
+                try await core.requestPushPermission(
+                    openSettingsIfDenied: openSettingsIfDenied, provisional: provisional))
+        })
+    }
+
+    func setPushEnabled(enabled: Bool) throws -> any Promise<Void> {
+        return .async(nil, Self.bridging { [core] in
+            try await core.setPushEnabled(enabled)
+        })
+    }
+
+    func isPushEnabled() throws -> any Promise<Bool> {
+        return .async(nil, Self.bridging { [core] in
+            try await core.isPushEnabled()
+        })
+    }
+
+    func setPushBadgeCount(count: Double) throws -> any Promise<Bool> {
+        return .async(nil, Self.bridging { [core] in
+            try await core.setPushBadgeCount(count)
+        })
+    }
+
+    func onPushOpened(subscriptionId: Double) throws {
+        try core.onPushOpened(subscriptionId)
+    }
+
+    func setPushForegroundHandler(handled: Bool) throws {
+        try core.setPushForegroundHandler(handled)
+    }
+
+    func answerPushForeground(requestId: Double, show: Bool) throws {
+        core.answerPushForeground(requestId, show: show)
+    }
+
     func trackAdRevenue(revenue: NativeAdRevenue) throws -> any Promise<Void> {
         let value = Self.adRevenue(revenue)
         return .async(nil, Self.bridging { [core] in

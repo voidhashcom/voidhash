@@ -39,6 +39,8 @@ namespace margelo::nitro::voidhash {
     DIAGNOSTIC      SWIFT_NAME(diagnostic) = 7,
     TRANSACTION      SWIFT_NAME(transaction) = 8,
     PURCHASEINTENT      SWIFT_NAME(purchaseintent) = 9,
+    PUSHOPENED      SWIFT_NAME(pushopened) = 10,
+    PUSHFOREGROUND      SWIFT_NAME(pushforeground) = 11,
   } CLOSED_ENUM;
 
 } // namespace margelo::nitro::voidhash
@@ -61,6 +63,8 @@ namespace margelo::nitro {
         case hashString("diagnostic"): return margelo::nitro::voidhash::NativeClientEventType::DIAGNOSTIC;
         case hashString("transaction"): return margelo::nitro::voidhash::NativeClientEventType::TRANSACTION;
         case hashString("purchaseIntent"): return margelo::nitro::voidhash::NativeClientEventType::PURCHASEINTENT;
+        case hashString("pushOpened"): return margelo::nitro::voidhash::NativeClientEventType::PUSHOPENED;
+        case hashString("pushForeground"): return margelo::nitro::voidhash::NativeClientEventType::PUSHFOREGROUND;
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert \"" + unionValue + "\" to enum NativeClientEventType - invalid value!");
       }
@@ -77,6 +81,8 @@ namespace margelo::nitro {
         case margelo::nitro::voidhash::NativeClientEventType::DIAGNOSTIC: return JSIConverter<std::string>::toJSI(runtime, "diagnostic");
         case margelo::nitro::voidhash::NativeClientEventType::TRANSACTION: return JSIConverter<std::string>::toJSI(runtime, "transaction");
         case margelo::nitro::voidhash::NativeClientEventType::PURCHASEINTENT: return JSIConverter<std::string>::toJSI(runtime, "purchaseIntent");
+        case margelo::nitro::voidhash::NativeClientEventType::PUSHOPENED: return JSIConverter<std::string>::toJSI(runtime, "pushOpened");
+        case margelo::nitro::voidhash::NativeClientEventType::PUSHFOREGROUND: return JSIConverter<std::string>::toJSI(runtime, "pushForeground");
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert NativeClientEventType to JS - invalid value: "
                                     + std::to_string(static_cast<int>(arg)) + "!");
@@ -98,6 +104,8 @@ namespace margelo::nitro {
         case hashString("diagnostic"):
         case hashString("transaction"):
         case hashString("purchaseIntent"):
+        case hashString("pushOpened"):
+        case hashString("pushForeground"):
           return true;
         default:
           return false;

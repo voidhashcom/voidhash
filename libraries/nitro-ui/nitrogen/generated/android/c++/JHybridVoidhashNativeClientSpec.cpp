@@ -37,6 +37,7 @@
 #include <NitroVoidhash/private/JNativeDeepLink.hpp>
 #include <NitroVoidhash/private/JNativeLink.hpp>
 #include <NitroVoidhash/private/JNativeTrackingAuthorizationStatus.hpp>
+#include <NitroVoidhash/private/JNativePushPermission.hpp>
 #include <NitroVoidhash/private/JNativeClientConfiguration.hpp>
 #include <NitroVoidhash/private/JCallback_Promise_std__string__std__string.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
@@ -119,6 +120,14 @@ namespace margelo::nitro::voidhash {
       clazz.registerHybridMethod("setAdPersonalization", &JHybridVoidhashNativeClientSpec::setAdPersonalization);
       clazz.registerHybridMethod("registerPushToken", &JHybridVoidhashNativeClientSpec::registerPushToken);
       clazz.registerHybridMethod("unregisterPushToken", &JHybridVoidhashNativeClientSpec::unregisterPushToken);
+      clazz.registerHybridMethod("getPushPermission", &JHybridVoidhashNativeClientSpec::getPushPermission);
+      clazz.registerHybridMethod("requestPushPermission", &JHybridVoidhashNativeClientSpec::requestPushPermission);
+      clazz.registerHybridMethod("setPushEnabled", &JHybridVoidhashNativeClientSpec::setPushEnabled);
+      clazz.registerHybridMethod("isPushEnabled", &JHybridVoidhashNativeClientSpec::isPushEnabled);
+      clazz.registerHybridMethod("setPushBadgeCount", &JHybridVoidhashNativeClientSpec::setPushBadgeCount);
+      clazz.registerHybridMethod("onPushOpened", &JHybridVoidhashNativeClientSpec::onPushOpened);
+      clazz.registerHybridMethod("setPushForegroundHandler", &JHybridVoidhashNativeClientSpec::setPushForegroundHandler);
+      clazz.registerHybridMethod("answerPushForeground", &JHybridVoidhashNativeClientSpec::answerPushForeground);
       clazz.registerHybridMethod("trackAdRevenue", &JHybridVoidhashNativeClientSpec::trackAdRevenue);
       clazz.registerHybridMethod("setEventProperties", &JHybridVoidhashNativeClientSpec::setEventProperties);
       clazz.registerHybridMethod("unsetEventProperty", &JHybridVoidhashNativeClientSpec::unsetEventProperty);
@@ -445,6 +454,43 @@ namespace margelo::nitro::voidhash {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>()>("unregisterPushToken");
     auto __result = __method(_javaPart, CxxPart::getClass());
     return __result;
+  }
+  jni::local_ref<JTypedPromise<jni::local_ref<JNativePushPermission>>> JHybridVoidhashNativeClientSpec::getPushPermission() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<JNativePushPermission>>>()>("getPushPermission");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  jni::local_ref<JTypedPromise<jni::local_ref<JNativePushPermission>>> JHybridVoidhashNativeClientSpec::requestPushPermission(jboolean openSettingsIfDenied, jboolean provisional) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<JNativePushPermission>>>(jboolean /* openSettingsIfDenied */, jboolean /* provisional */)>("requestPushPermission");
+    auto __result = __method(_javaPart, CxxPart::getClass(), openSettingsIfDenied, provisional);
+    return __result;
+  }
+  jni::local_ref<JTypedPromise<void>> JHybridVoidhashNativeClientSpec::setPushEnabled(jboolean enabled) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>(jboolean /* enabled */)>("setPushEnabled");
+    auto __result = __method(_javaPart, CxxPart::getClass(), enabled);
+    return __result;
+  }
+  jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>> JHybridVoidhashNativeClientSpec::isPushEnabled() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>>()>("isPushEnabled");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>> JHybridVoidhashNativeClientSpec::setPushBadgeCount(jdouble count) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>>(jdouble /* count */)>("setPushBadgeCount");
+    auto __result = __method(_javaPart, CxxPart::getClass(), count);
+    return __result;
+  }
+  void JHybridVoidhashNativeClientSpec::onPushOpened(jdouble subscriptionId) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* subscriptionId */)>("onPushOpened");
+    __method(_javaPart, CxxPart::getClass(), subscriptionId);
+  }
+  void JHybridVoidhashNativeClientSpec::setPushForegroundHandler(jboolean handled) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* handled */)>("setPushForegroundHandler");
+    __method(_javaPart, CxxPart::getClass(), handled);
+  }
+  void JHybridVoidhashNativeClientSpec::answerPushForeground(jdouble requestId, jboolean show) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* requestId */, jboolean /* show */)>("answerPushForeground");
+    __method(_javaPart, CxxPart::getClass(), requestId, show);
   }
   jni::local_ref<JTypedPromise<void>> JHybridVoidhashNativeClientSpec::trackAdRevenue(const jni::local_ref<JNativeAdRevenue>& revenue) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>(jni::alias_ref<JNativeAdRevenue> /* revenue */)>("trackAdRevenue");

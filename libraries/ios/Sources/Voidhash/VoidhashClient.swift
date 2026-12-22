@@ -76,6 +76,10 @@ public actor VoidhashClient {
         var lifecycleObserver: any AppLifecycleObserving = VoidhashClient.defaultLifecycleObserver
         var crashDiagnostics: any CrashDiagnosticObserving =
             VoidhashClient.defaultCrashDiagnostics
+        /// The notification settings of the device; only ``live()`` reaches the system's.
+        var pushDevice: any PushDevice = NoPushDevice()
+        /// Where notifications the system reports wait for the client; the shared one in an app.
+        var pushInbox = PushInbox()
         var backgroundTaskRunner: any BackgroundTaskRunning =
             VoidhashClient.defaultBackgroundTaskRunner
         /// Whether this process has reported `$app_opened`, whichever client did. Shared by every
@@ -121,6 +125,10 @@ public actor VoidhashClient {
             dependencies.appWasUpdated = InstallMeasurement.systemAppWasUpdated
             dependencies.linkedFlowRenderer = { FlowRendererDiscovery.linkedRenderer() }
             dependencies.observesAppStoreEvents = true
+            dependencies.pushInbox = .shared
+            #if os(iOS)
+                dependencies.pushDevice = SystemPushDevice()
+            #endif
             return dependencies
         }
     }
@@ -231,7 +239,8 @@ public actor VoidhashClient {
     private let adConsentState: AdConsentState
     private let tcfObservation: Task<Void, Never>?
     private let measurement: Measurement
-    private let push: PushRegistration
+    private let pushRegistration: PushRegistration
+    nonisolated let pushHandling: PushHandling
     private let conversions: ConversionValues
     private let conversionEvents = SerialTaskQueue()
     private var pushStart: Task<Void, Never>?
@@ -333,8 +342,6 @@ public actor VoidhashClient {
     private var lifecycleTracker = LifecycleTracker()
     private var lifecycleSubscription: (any AppLifecycleSubscription)?
     private var crashSubscription: (any CrashDiagnosticSubscription)?
-    /// The send id ``trackPushOpened(userInfo:)`` reported last.
-    private var lastPushOpenedSendId: String?
     private let lifecycleQueue = SerialTaskQueue()
     private var screenTracker: ScreenTracker
     private var manualScreenCounter = 0
@@ -702,8 +709,12 @@ public actor VoidhashClient {
         let push = PushRegistration(
             cache: installCache, api: apiClient, headers: headerFactory,
             clock: dependencies.clock, gate: gate, consent: adAttributionConsentState,
-            measuresInstalls: options.installAttribution)
-        self.push = push
+            measuresInstalls: options.installAttribution,
+            permission: { [device = dependencies.pushDevice] in await device.permission() })
+        pushRegistration = push
+        pushHandling = PushHandling(
+            device: dependencies.pushDevice, cache: installCache, clock: dependencies.clock,
+            warn: warn)
         let measurement = Measurement(
             cache: installCache, legacy: cacheManager, api: apiClient,
             headers: headerFactory, analytics: analytics, sessions: sessionManager,
@@ -920,6 +931,7 @@ public actor VoidhashClient {
             tcfObservation = nil
         }
         clientBox.set(self)
+        if options.enabled, !dependencies.embedded { dependencies.pushInbox.attach(self) }
         #if os(iOS) && DEBUG
             if options.enabled, !dependencies.embedded, publishableKey.hasPrefix("vh_pk_test_") {
                 Task { @MainActor [clientBox, previewDevice, warn] in
@@ -3838,11 +3850,11 @@ public actor VoidhashClient {
     /// }
     /// ```
     ///
-    /// The SDK does not take over the app's notification delegate, so it never sees a notification
-    /// on its own. A notification not sent through Voidhash is ignored, and so is one reported again
-    /// right after its first report. Dropped while analytics consent is not granted.
+    /// An app that hands its notifications to ``VoidhashPush`` does not need this. A notification
+    /// not sent through Voidhash is ignored, and so is one whose open was recorded before. Dropped
+    /// while analytics consent is not granted.
     public nonisolated func trackPushOpened(userInfo: [AnyHashable: Any]) {
-        guard let sendId = userInfo[PushOpened.sendIdDataKey] as? String,
+        guard let sendId = userInfo[PushOpenedEvent.sendIdDataKey] as? String,
             !sendId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         else {
             return
@@ -3854,19 +3866,32 @@ public actor VoidhashClient {
         lifecycleQueue.enqueue { await self.capturePushOpened(sendId: sendId, openedAt: openedAt) }
     }
 
+    /// Records the open and gives it to ``VoidhashPush/opened()``, each once.
+    nonisolated func pushOpened(_ push: PushOpened, openedAt: Double) {
+        lifecycleQueue.enqueue {
+            await self.capturePushOpened(sendId: push.id, openedAt: openedAt)
+            await self.writeWhenLoaded { client in
+                guard await client.pushHandling.opens.claimDelivery(push.id) else { return }
+                client.pushHandling.opened.yield(push)
+            }
+        }
+    }
+
     private func capturePushOpened(sendId: String, openedAt: Double) async {
-        guard options.enabled, sendId != lastPushOpenedSendId else {
+        guard options.enabled else {
             return
         }
-        lastPushOpenedSendId = sendId
         guard collectsAnalytics else {
             reportAnalyticsConsentSkip(operation: "trackPushOpened")
             return
         }
         warnIfNeverStarted("trackPushOpened")
-        await capture(
-            AutomaticEvents.pushOpened,
-            properties: [PushOpened.sendIdProperty: .string(sendId)], capturedAt: openedAt)
+        await writeWhenLoaded { client in
+            guard await client.pushHandling.opens.claimRecord(sendId) else { return }
+            await client.capture(
+                AutomaticEvents.pushOpened,
+                properties: [PushOpenedEvent.sendIdProperty: .string(sendId)], capturedAt: openedAt)
+        }
     }
 
     /// Sends everything queued: identify and person-trait writes, then store receipts waiting for
@@ -3978,6 +4003,7 @@ public actor VoidhashClient {
         personBroadcaster.finish()
         transactionBroadcaster.finish()
         purchaseIntentBroadcaster.finish()
+        pushHandling.opened.finish()
         for task in appStoreEvents {
             task.cancel()
         }
@@ -4021,7 +4047,7 @@ public actor VoidhashClient {
         deviceRefresh?.cancel()
         await launchWithdrawal.value
         await measurement.shutdown()
-        await push.shutdown()
+        await pushRegistration.shutdown()
         await pushStart?.value
         await deviceRefresh?.value
         await installAttributionTask?.value
@@ -5397,7 +5423,7 @@ public actor VoidhashClient {
             observeConnectivity()
         }
         startInstallAttribution()
-        pushStart = Task { [push] in await push.sync() }
+        pushStart = Task { [pushRegistration] in await pushRegistration.refresh() }
 
         let schema: RuntimeSchema
         if let currentSchema {
@@ -5696,8 +5722,8 @@ public actor VoidhashClient {
         let transitionEvent = lifecycleTracker.transition(to: state)
         if state == LifecycleTracker.active {
             deviceRefresh?.cancel()
-            deviceRefresh = Task { [push, measurement] in
-                await push.sync()
+            deviceRefresh = Task { [push = pushRegistration, measurement] in
+                await push.refresh()
                 await measurement.foreground()
             }
         }
@@ -5833,7 +5859,7 @@ public actor VoidhashClient {
     private static let inactiveClient = VoidhashStoreError(
         code: "CONFIGURATION_MISSING", message: "The client is disabled or was replaced")
 
-    private nonisolated var isShutDown: Bool {
+    nonisolated var isShutDown: Bool {
         return retirement.value
     }
 
@@ -6351,7 +6377,7 @@ public actor VoidhashClient {
                 isSamePerson: linkIsUndone
                     || IdentityStore.isAnonymous(previousDistinctId)
                         && !IdentityStore.isAnonymous(current))
-            await push.sync()
+            await pushRegistration.sync()
             await measurement.identityChanged()
         }
         if let known = intake.currentIdentity, current != known.distinctId {
@@ -7754,7 +7780,7 @@ extension VoidhashClient {
         guard !token.isEmpty, !dependencies.embedded else { return }
         await writeWhenLoaded { client in
             guard !client.dependencies.embedded else { return }
-            await client.push.set(token, provider: provider)
+            await client.pushRegistration.set(token, provider: provider)
         }
     }
 
@@ -7763,8 +7789,27 @@ extension VoidhashClient {
         guard !dependencies.embedded else { return }
         await writeWhenLoaded { client in
             guard !client.dependencies.embedded else { return }
-            await client.push.set(nil)
+            await client.pushRegistration.set(nil)
         }
+    }
+
+    /// Push notifications in the app: the permission, what a tap opens, what shows while the app is
+    /// open and the app's own switch.
+    public nonisolated var push: VoidhashPush {
+        return VoidhashPush(client: self)
+    }
+
+    func pushPermissionChanged() async {
+        await writeWhenLoaded { client in await client.pushRegistration.refresh() }
+    }
+
+    func setPushEnabled(_ enabled: Bool) async {
+        await writeWhenLoaded { client in await client.pushRegistration.setEnabled(enabled) }
+    }
+
+    func isPushEnabled() async -> Bool {
+        guard options.enabled, await loadIdentity() else { return true }
+        return await pushRegistration.isEnabled
     }
 
     /// Records a paid ad impression when analytics consent is granted. One without a network, a

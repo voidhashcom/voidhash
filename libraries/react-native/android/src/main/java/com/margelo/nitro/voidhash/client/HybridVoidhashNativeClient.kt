@@ -4,8 +4,10 @@ package com.margelo.nitro.voidhash
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
+import com.facebook.react.bridge.BaseActivityEventListener
 import com.margelo.nitro.NitroModules
 import com.margelo.nitro.core.Promise
 import com.voidhash.sdk.PlatformServices
@@ -42,6 +44,23 @@ class HybridVoidhashNativeClient internal constructor(
         platform = PlatformServices(),
         delivery = deliveryQueue("voidhash-react-native-client"),
     )
+
+    /**
+     * React Native keeps a new intent of its activity to itself: it neither calls the activity's
+     * own listeners nor `setIntent`, so a notification tapped while the app runs is read here.
+     */
+    private val newIntents = object : BaseActivityEventListener() {
+        override fun onNewIntent(intent: Intent) = this@HybridVoidhashNativeClient.onNewIntent(intent)
+    }
+
+    init {
+        NitroModules.applicationContext?.addActivityEventListener(newIntents)
+    }
+
+    override fun dispose() {
+        NitroModules.applicationContext?.removeActivityEventListener(newIntents)
+        super.dispose()
+    }
 
     override fun setEventListener(listener: (event: NativeClientEvent) -> Unit) {
         setListener(listener)

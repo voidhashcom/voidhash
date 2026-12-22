@@ -55,6 +55,7 @@
 #include <NitroVoidhash/private/NativeDeepLink-Swift.hpp>
 #include <NitroVoidhash/private/NativeLink-Swift.hpp>
 #include <NitroVoidhash/private/NativeTrackingAuthorizationStatus-Swift.hpp>
+#include <NitroVoidhash/private/NativePushPermission-Swift.hpp>
 #include <NitroModules/Callback.hpp>
 #include <NitroModules/SwiftResult.hpp>
 #include <NitroVoidhash/private/NativeClientEventType-Swift.hpp>
@@ -63,6 +64,7 @@
 #include <NitroVoidhash/private/NativeDiagnostic-Swift.hpp>
 #include <NitroVoidhash/private/NativeTransactionUpdate-Swift.hpp>
 #include <NitroVoidhash/private/NativePurchaseIntent-Swift.hpp>
+#include <NitroVoidhash/private/NativePush-Swift.hpp>
 #include <NitroVoidhash/private/NativeClientEvent-Swift.hpp>
 
 namespace margelo::nitro::voidhash::swift_bridge {
@@ -412,6 +414,24 @@ namespace margelo::nitro::voidhash::swift_bridge {
 
   void listen_Promise___NitroVoidhash__NativeTrackingAuthorizationStatus(const Promise___NitroVoidhash__NativeTrackingAuthorizationStatus& promise, std::function<void(const void* NON_NULL)> listener) {
     promise.addOnResolvedListener([listener = std::move(listener)](const ::NitroVoidhash::NativeTrackingAuthorizationStatus& value) {
+      NitroModules::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
+    });
+  }
+
+  Promise___NitroVoidhash__NativePushPermission create_Promise___NitroVoidhash__NativePushPermission() { return Promise___NitroVoidhash__NativePushPermission::pending(); }
+
+  void reject_Promise___NitroVoidhash__NativePushPermission(const Promise___NitroVoidhash__NativePushPermission& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise___NitroVoidhash__NativePushPermission(const Promise___NitroVoidhash__NativePushPermission& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise___NitroVoidhash__NativePushPermission(const Promise___NitroVoidhash__NativePushPermission& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModules::copySwiftValue<::NitroVoidhash::NativePushPermission>(value));
+  }
+
+  void listen_Promise___NitroVoidhash__NativePushPermission(const Promise___NitroVoidhash__NativePushPermission& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const ::NitroVoidhash::NativePushPermission& value) {
       NitroModules::withSwiftValue(value, [&](const void* pointer) {
         listener(pointer);
       });

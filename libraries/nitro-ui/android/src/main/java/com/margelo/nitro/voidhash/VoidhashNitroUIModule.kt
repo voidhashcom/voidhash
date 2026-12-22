@@ -8,6 +8,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ViewModelStore
 import com.margelo.nitroui.runtime.NitroActivity
 import com.margelo.nitroui.runtime.NitroActivityInitializer
+import com.voidhash.sdk.push.VoidhashPush
 import java.lang.ref.WeakReference
 import java.util.WeakHashMap
 
@@ -67,6 +68,8 @@ object VoidhashNitroUIModule : NitroActivityInitializer {
         applicationContext = activity.applicationContext
         moveToFront(activity)
         activity.addOnNewIntentListener(::incomingLink)
+        // A tap can come before JavaScript has configured the client.
+        activity.addOnNewIntentListener { VoidhashPush.onNewIntent(it) }
         launchLink(activity)
         activity.lifecycle.addObserver(
             LifecycleEventObserver { _, event ->

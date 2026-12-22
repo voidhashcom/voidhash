@@ -1042,10 +1042,9 @@ Automatic lifecycle events:
   `native_crash` or `anr`) and the running `$app_version`, and nothing from the system's record. The
   SDK installs no signal or uncaught exception handler.
 
-Report a notification the end user opened with `trackPushOpened(intent.extras)` or
-`trackPushOpened(remoteMessage.data)`. It records `$push_opened` with its
-`push_notification_send_id`, and ignores a notification Voidhash did not send. The SDK does not extend
-your messaging service, so it does not see notifications on its own.
+The SDK records `$push_opened`, with its `push_notification_send_id`, when the end user taps a
+notification Voidhash sent; see [Push notifications](#push-notifications). An app that also calls
+`trackPushOpened` does not count twice.
 
 Requests carry `x-is-backgrounded: true` while no activity of the app is started.
 
@@ -1325,6 +1324,40 @@ try {
 
 The same content always gives the same person the same link, also after they sign in. Creating a link
 needs the network. Everything in `data` can be read by whoever has the link.
+
+### Push notifications
+
+The SDK reads taps from your activities' intents. Collect them from `push.opened`: each tap comes
+once, the one that started the app however late you collect.
+
+```kotlin
+val permission = voidhash.push.requestPermission(activity, openSettingsIfDenied = true)
+voidhash.push.setForegroundHandler { message ->
+    if (message.url == null) PushPresentation.SHOW else PushPresentation.HIDE
+}
+voidhash.push.setEnabled(false) // The app's own switch, kept until you turn it on.
+
+voidhash.push.opened.collect { opened -> println("${opened.id} ${opened.url} ${opened.launchedApp}") }
+```
+
+`requestPermission` needs `android.permission.POST_NOTIFICATIONS` in your manifest for the prompt of
+Android 13 and later. Android gives a notification that arrives while the app is open to the app
+instead of showing it. Let the SDK show it, or ask your handler, by declaring its receiver:
+
+```xml
+<receiver
+    android:name="com.voidhash.sdk.push.VoidhashPushReceiver"
+    android:exported="true"
+    android:permission="com.google.android.c2dm.permission.SEND">
+    <intent-filter android:priority="999">
+        <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+    </intent-filter>
+</receiver>
+```
+
+Your own `FirebaseMessagingService` keeps every message Voidhash did not send. Without the receiver,
+call `voidhash.push.handleMessage(message.toIntent())` from its `onMessageReceived`; it answers whether
+the message was Voidhash's.
 
 ### Push tokens and ad revenue
 

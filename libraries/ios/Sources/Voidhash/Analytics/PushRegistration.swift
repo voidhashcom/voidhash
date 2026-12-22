@@ -6,6 +6,13 @@ public enum PushProvider: String, Sendable, Codable {
     case apns, fcm, expo
 }
 
+/// The app's own switch and the system's permission on this device. They outlive a removed or
+/// replaced token and the end user who set them.
+struct PushChoice: Codable, Equatable, Sendable {
+    var enabled = true
+    var permission: PushPermission?
+}
+
 actor PushRegistration {
     private struct Credential: Codable, Equatable, Sendable {
         let token: String
@@ -15,6 +22,8 @@ actor PushRegistration {
     private struct PendingRegistration: Codable, Sendable {
         let credential: Credential
         let owner: String
+        /// `nil` in a registration an earlier release left unfinished.
+        var choice: PushChoice?
     }
     private struct State: Codable, Sendable {
         var sending: PendingRegistration?
@@ -22,6 +31,9 @@ actor PushRegistration {
         var registered: Credential?
         var owner: String?
         var id: String?
+        var choice: PushChoice?
+        /// What the registration told Voidhash; `nil` when an earlier release made it.
+        var registeredChoice: PushChoice?
     }
     private struct Registration: Decodable { let pushDeviceTokenId: String }
     private let cache: CacheManager
@@ -31,6 +43,7 @@ actor PushRegistration {
     private let gate: OutboundGate
     private let consent: AdAttributionConsentState
     private let measuresInstalls: Bool
+    private let permission: @Sendable () async -> PushPermission?
     private var confirmed = false
     private var linked = false
     private let key = "push:registration"
@@ -44,7 +57,7 @@ actor PushRegistration {
     init(
         cache: CacheManager, api: VoidhashApiClient, headers: SdkHeaderFactory,
         clock: any VoidhashClock, gate: OutboundGate, consent: AdAttributionConsentState,
-        measuresInstalls: Bool
+        measuresInstalls: Bool, permission: @escaping @Sendable () async -> PushPermission?
     ) {
         self.cache = cache
         self.api = api
@@ -53,6 +66,7 @@ actor PushRegistration {
         self.gate = gate
         self.consent = consent
         self.measuresInstalls = measuresInstalls
+        self.permission = permission
     }
 
     private func load() async {
@@ -72,6 +86,37 @@ actor PushRegistration {
                 token: $0, provider: provider,
                 environment: provider == .apns ? Self.environment : nil)
         }
+        await cache.set(key, value: state)
+        await sync()
+    }
+
+    var isEnabled: Bool {
+        get async {
+            await load()
+            return state.choice?.enabled ?? true
+        }
+    }
+
+    func setEnabled(_ enabled: Bool) async {
+        await choose { $0.enabled = enabled }
+    }
+
+    /// Syncs with the permission as it is now: nothing announces a change made in Settings.
+    func refresh() async {
+        if let permission = await permission() {
+            await choose { $0.permission = permission }
+        }
+        await sync()
+    }
+
+    private func choose(_ change: (inout PushChoice) -> Void) async {
+        await load()
+        guard !closed else { return }
+        let current = state.choice ?? PushChoice()
+        var next = current
+        change(&next)
+        guard next != current else { return }
+        state.choice = next
         await cache.set(key, value: state)
         await sync()
     }
@@ -112,30 +157,40 @@ actor PushRegistration {
             do {
                 guard gate.allowsOutbound() else { throw URLError(.notConnectedToInternet) }
                 if state.sending == nil, let desired = state.desired {
+                    let choice = state.choice ?? PushChoice()
                     guard desired != state.registered || identity != state.owner
+                        || choice != state.registeredChoice
                         || (canLink && !linked && installId != nil)
                     else { return }
                     // If the response is lost, replay for this owner to recover the id for unregister.
-                    state.sending = PendingRegistration(credential: desired, owner: identity)
+                    state.sending = PendingRegistration(
+                        credential: desired, owner: identity, choice: choice)
                     await cache.set(key, value: state)
                 }
                 if let sending = state.sending {
                     let desired = sending.credential
                     guard !closed else { return }
-                    var body = [
-                        "platform": "ios", "provider": desired.provider.rawValue,
-                        "platformToken": desired.token,
+                    var body: [String: JSONValue] = [
+                        "platform": .string("ios"),
+                        "provider": .string(desired.provider.rawValue),
+                        "platformToken": .string(desired.token),
                     ]
                     if desired.provider == .apns {
-                        body["environment"] = desired.environment
-                        body["bundleId"] = headers.device.bundleId
+                        body["environment"] = desired.environment.map(JSONValue.string)
+                        body["bundleId"] = .string(headers.device.bundleId)
                     }
-                    if state.owner == sending.owner { body["previousPushDeviceTokenId"] = state.id }
+                    if let choice = sending.choice {
+                        body["enabled"] = .bool(choice.enabled)
+                        body["permission"] = (choice.permission?.rawValue).map(JSONValue.string)
+                    }
+                    if state.owner == sending.owner {
+                        body["previousPushDeviceTokenId"] = state.id.map(JSONValue.string)
+                    }
                     var requestHeaders = headers.build(distinctId: sending.owner)
                     if let installId, consent.value == .granted, sending.owner == identity,
                         desired == state.desired
                     {
-                        body["installId"] = installId
+                        body["installId"] = .string(installId)
                         requestHeaders["x-ad-attribution-consent"] = "granted"
                     }
                     let data = try await api.deviceRequest(
@@ -146,6 +201,7 @@ actor PushRegistration {
                     state.sending = nil
                     state.owner = sending.owner
                     state.registered = desired
+                    state.registeredChoice = sending.choice
                     linked = canLink && confirmed && body["installId"] != nil
                 } else if let id = state.id, let owner = state.owner {
                     do {
@@ -158,6 +214,7 @@ actor PushRegistration {
                     state.id = nil
                     state.owner = nil
                     state.registered = nil
+                    state.registeredChoice = nil
                 } else {
                     return
                 }
@@ -176,7 +233,9 @@ actor PushRegistration {
                     if let sending = state.sending {
                         state.sending = nil
                         await cache.set(key, value: state)
-                        if state.desired != sending.credential || identity != sending.owner {
+                        if state.desired != sending.credential || identity != sending.owner
+                            || state.choice ?? PushChoice() != sending.choice
+                        {
                             continue
                         }
                     }

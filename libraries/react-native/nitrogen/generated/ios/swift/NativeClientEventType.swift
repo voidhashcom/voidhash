@@ -37,6 +37,10 @@ public extension NativeClientEventType {
         self = .transaction
       case "purchaseIntent":
         self = .purchaseintent
+      case "pushOpened":
+        self = .pushopened
+      case "pushForeground":
+        self = .pushforeground
       default:
         return nil
     }
@@ -67,6 +71,10 @@ public extension NativeClientEventType {
         return "transaction"
       case .purchaseintent:
         return "purchaseIntent"
+      case .pushopened:
+        return "pushOpened"
+      case .pushforeground:
+        return "pushForeground"
     }
   }
 }

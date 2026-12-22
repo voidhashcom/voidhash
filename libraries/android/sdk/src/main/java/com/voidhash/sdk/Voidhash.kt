@@ -75,6 +75,8 @@ import com.voidhash.sdk.platform.isMainProcess
 import com.voidhash.sdk.platform.isUserUnlocked
 import com.voidhash.sdk.platform.whenStartedUnlocked
 import com.voidhash.sdk.platform.whenUserUnlocked
+import com.voidhash.sdk.push.AndroidPushDevice
+import com.voidhash.sdk.push.PushTaps
 import com.voidhash.sdk.schema.RuntimeSchema
 import com.voidhash.sdk.schema.SchemaManager
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -121,6 +123,9 @@ object Voidhash {
 
     /** Whether this process has reported `$app_opened`, whichever client did. */
     private val appOpenedInProcess = AtomicBoolean(false)
+
+    /** Whether the process showed an activity yet, across clients: a tap before that started the app. */
+    private val activityShownInProcess = AtomicBoolean(false)
 
     /**
      * The client created by the most recent [configure] call in this process; `null` after it is
@@ -467,11 +472,13 @@ object Voidhash {
         val application = (applicationContext as? Application)?.takeIf { active }
         // What stops waiting for the unlock, once a client configured before it waits for one.
         val stopAwaitingUnlock = AtomicReference<(() -> Unit)?>(null)
+        val pushTaps = PushTaps({ clientRef.get() }, activityShownInProcess)
         val lifecycleCallbacks = VoidhashActivityLifecycleCallbacks(
             clientProvider = { clientRef.get() },
             screenTracking = options.screenTracking,
             lifecycleTracker = LifecycleTracker(appOpenedInProcess),
             automaticDeepLinks = options.automaticDeepLinks,
+            pushTaps = pushTaps,
         )
 
         // The background purchase check, in a process it started, asks this client to deliver
@@ -637,6 +644,7 @@ object Voidhash {
             },
             persistMeasurement = { writer?.drain() },
             untilUnlock = untilUnlock,
+            pushDevice = if (active) AndroidPushDevice(applicationContext, pushTaps, warn) else null,
             analyticsWhilePending = options.analyticsWhilePending,
             grantConsentOnIdentify = options.grantConsentOnIdentify,
         )
@@ -652,6 +660,7 @@ object Voidhash {
 
         if (active) PlayFinishJob.register(playFinishHooks)
         application?.registerActivityLifecycleCallbacks(lifecycleCallbacks)
+        if (active) pushTaps.configuredIn { context as? Activity ?: host.currentActivity?.invoke() }
         previews?.configuredIn { context as? Activity ?: host.currentActivity?.invoke() }
         monitor?.start { becameValidated -> clientRef.get()?.onConnectivityRestored(becameValidated) }
         // A client configured before the first unlock answers through the one configured for the

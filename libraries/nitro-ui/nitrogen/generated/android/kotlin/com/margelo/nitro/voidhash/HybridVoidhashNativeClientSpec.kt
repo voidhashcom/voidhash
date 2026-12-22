@@ -254,6 +254,38 @@ abstract class HybridVoidhashNativeClientSpec: HybridObject() {
 
   @DoNotStrip
   @Keep
+  abstract fun getPushPermission(): Promise<NativePushPermission>
+
+  @DoNotStrip
+  @Keep
+  abstract fun requestPushPermission(openSettingsIfDenied: Boolean, provisional: Boolean): Promise<NativePushPermission>
+
+  @DoNotStrip
+  @Keep
+  abstract fun setPushEnabled(enabled: Boolean): Promise<Unit>
+
+  @DoNotStrip
+  @Keep
+  abstract fun isPushEnabled(): Promise<Boolean>
+
+  @DoNotStrip
+  @Keep
+  abstract fun setPushBadgeCount(count: Double): Promise<Boolean>
+
+  @DoNotStrip
+  @Keep
+  abstract fun onPushOpened(subscriptionId: Double): Unit
+
+  @DoNotStrip
+  @Keep
+  abstract fun setPushForegroundHandler(handled: Boolean): Unit
+
+  @DoNotStrip
+  @Keep
+  abstract fun answerPushForeground(requestId: Double, show: Boolean): Unit
+
+  @DoNotStrip
+  @Keep
   abstract fun trackAdRevenue(revenue: NativeAdRevenue): Promise<Unit>
 
   @DoNotStrip

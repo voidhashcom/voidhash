@@ -5,6 +5,7 @@ package com.margelo.nitro.voidhash
 import com.voidhash.sdk.VoidhashHostApi
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import androidx.annotation.Keep
 import com.android.billingclient.api.BillingClient
 import com.facebook.proguard.annotations.DoNotStrip
@@ -45,6 +46,9 @@ import com.voidhash.sdk.VoidhashPurchaseException
 import com.voidhash.sdk.WriteStatus
 import com.voidhash.sdk.analytics.AutomaticEvents
 import com.voidhash.sdk.analytics.FlushStatus
+import com.voidhash.sdk.push.PushMessage
+import com.voidhash.sdk.push.PushPermission
+import com.voidhash.sdk.push.PushPresentation
 import com.voidhash.sdk.api.FeatureFlag
 import com.voidhash.sdk.billing.GooglePlayPurchaseOptions
 import com.voidhash.sdk.billing.PurchaseFailureReason
@@ -78,12 +82,14 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executor
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import java.lang.ref.WeakReference
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
 /** Captures and screens kept before `start()`, attributed to the identity it loads. */
@@ -974,6 +980,64 @@ abstract class SdkBackedNativeClient internal constructor(
 
     override fun unregisterPushToken(): Promise<Unit> = call(ordered = true) { it.unregisterPushToken() }
 
+    // ---- Push handling ----
+
+    /** The notifications JavaScript was asked about and has not answered, by the id it answers with. */
+    private val pushQuestions = ConcurrentHashMap<Double, CompletableDeferred<Boolean>>()
+    private val lastPushQuestion = AtomicInteger()
+
+    override fun getPushPermission(): Promise<NativePushPermission> = call { it.push.getPermission().toNative() }
+
+    // Android has no quiet permission: `provisional` asks as without it.
+    override fun requestPushPermission(
+        openSettingsIfDenied: Boolean,
+        provisional: Boolean,
+    ): Promise<NativePushPermission> =
+        call { it.push.requestPermission(requireActivity(), openSettingsIfDenied).toNative() }
+
+    override fun setPushEnabled(enabled: Boolean): Promise<Unit> = call(ordered = true) { it.push.setEnabled(enabled) }
+
+    override fun isPushEnabled(): Promise<Boolean> = call(ordered = true) { it.push.isEnabled() }
+
+    override fun setPushBadgeCount(count: Double): Promise<Boolean> = call { it.push.setBadgeCount(count.toInt()) }
+
+    override fun onPushOpened(subscriptionId: Double) = observe(subscriptionId) { running, send ->
+        running.push.opened.collect {
+            val push = it.message.toNative(actionId = it.actionId, launchedApp = it.launchedApp)
+            send(event(NativeClientEventType.PUSHOPENED, subscriptionId = subscriptionId, push = push))
+        }
+    }
+
+    override fun setPushForegroundHandler(handled: Boolean) {
+        val running = synchronized(lock) { client?.takeUnless { it.isClosed } } ?: throw notInitialized()
+        if (!handled) return running.push.setForegroundHandler(null)
+        running.push.setForegroundHandler { message ->
+            val id = lastPushQuestion.incrementAndGet().toDouble()
+            val answer = CompletableDeferred<Boolean>()
+            pushQuestions[id] = answer
+            try {
+                deliver {
+                    listener?.invoke(
+                        event(NativeClientEventType.PUSHFOREGROUND, push = message.toNative(), pushRequestId = id),
+                    )
+                }
+                // The client shows the notification when JavaScript is too slow to answer.
+                if (answer.await()) PushPresentation.SHOW else PushPresentation.HIDE
+            } finally {
+                pushQuestions.remove(id)
+            }
+        }
+    }
+
+    override fun answerPushForeground(requestId: Double, show: Boolean) {
+        pushQuestions[requestId]?.complete(show)
+    }
+
+    /** Hands the client an intent the host's activity received, and reads a tapped notification from it. */
+    internal fun onNewIntent(intent: Intent) {
+        synchronized(lock) { client?.takeUnless { it.isClosed } }?.push?.handleIntent(intent)
+    }
+
     override fun trackAdRevenue(revenue: NativeAdRevenue): Promise<Unit> = call { client ->
         client.trackAdRevenue(
             AdRevenue(
@@ -1238,9 +1302,11 @@ abstract class SdkBackedNativeClient internal constructor(
         subscriptionId: Double? = null,
         attribution: NativeInstallAttribution? = null,
         deepLink: NativeDeepLink? = null,
+        push: NativePush? = null,
+        pushRequestId: Double? = null,
     ) = NativeClientEvent(
         type, identity, person, flags, schemaJson, consent, diagnostic, transaction, null,
-        subscriptionId, attribution, deepLink,
+        subscriptionId, attribution, deepLink, push, pushRequestId,
     )
 
     /**
@@ -1324,6 +1390,15 @@ private fun DeepLink.toNative() = NativeDeepLink(
     url, path, params, isDeferred, linkId, JSONObject(data).toString(),
     campaign?.let { NativeDeepLinkCampaign(it.adNetwork, it.campaignId, it.adsetId, it.adId) },
 )
+
+private fun PushPermission.toNative() = when (this) {
+    PushPermission.GRANTED -> NativePushPermission.GRANTED
+    PushPermission.DENIED -> NativePushPermission.DENIED
+    PushPermission.NOT_DETERMINED -> NativePushPermission.NOT_DETERMINED
+}
+
+private fun PushMessage.toNative(actionId: String? = null, launchedApp: Boolean = false) =
+    NativePush(id, title, body, url, JSONObject(data).toString(), actionId, launchedApp)
 
 /** The reason as `setIdentityTokenCallbacks()` names it. */
 private val IdentityTokenFailureReason.nativeName: String

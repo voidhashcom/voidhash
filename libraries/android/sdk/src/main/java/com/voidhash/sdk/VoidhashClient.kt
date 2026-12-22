@@ -91,6 +91,10 @@ import com.voidhash.sdk.flows.FLOW_HANDED_OFF_EVENT
 import com.voidhash.sdk.flows.FlowPackageStore
 import com.voidhash.sdk.flows.flowProperties
 import com.voidhash.sdk.platform.PlatformInfo
+import com.voidhash.sdk.push.PushChoice
+import com.voidhash.sdk.push.PushDevice
+import com.voidhash.sdk.push.PushOpens
+import com.voidhash.sdk.push.VoidhashPush
 import com.voidhash.sdk.schema.RuntimeSchema
 import com.voidhash.sdk.schema.SchemaManager
 import kotlin.coroutines.AbstractCoroutineContextElement
@@ -537,6 +541,7 @@ class VoidhashClient internal constructor(
      * what cannot be done before the SDK's storage is available.
      */
     private val untilUnlock: DeferredUntilUnlock? = null,
+    private val pushDevice: PushDevice? = null,
     /** See [VoidhashOptions.analyticsWhilePending]. */
     private val analyticsWhilePending: PendingAnalytics = PendingAnalytics.DROP,
     /** See [VoidhashOptions.grantConsentOnIdentify]. */
@@ -716,8 +721,6 @@ class VoidhashClient internal constructor(
     /** Whether `ANALYTICS_CONSENT_DENIED` was reported since consent was last granted. */
     private val consentDeniedReported = AtomicBoolean(false)
 
-    /** The send id [trackPushOpened] reported last. */
-    private val lastPushOpenedSendId = AtomicReference<String?>(null)
     private val screenTracker = ScreenTracker(screenTracking, clock)
     private val manualScreenCounter = AtomicInteger(0)
     private val activityScreenSuppressors = AtomicInteger(0)
@@ -802,16 +805,26 @@ class VoidhashClient internal constructor(
         InstallAttribution(if (installAttribution?.enabled == true) "pending" else "unavailable"),
     )
     private val measurementConfig = MeasurementConfig(cacheManager, apiClient, identityStore::getDistinctId, scope)
-    private val pushDevices by lazy {
+    private val pushDevices: PushDevices by lazy {
         // Registration can beat initialize and the background restore check.
         val store = installAttribution
         store?.prepare()
-        PushDevices(cacheManager, apiClient, identityStore::getDistinctId, scope, sdkClock, persistMeasurement) {
+        PushDevices(cacheManager, apiClient, identityStore::getDistinctId, scope, sdkClock, persistMeasurement, pushChoice) {
             if (store?.enabled == true && adAttributionConsentStore.isGranted && !closed.get()) {
                 store.installId().takeIf { adAttributionConsentStore.isGranted && !closed.get() }
             } else null
         }
     }
+    private val pushChoice = PushChoice(cacheManager) { pushDevices.reconcile() }
+    private val pushOpens = PushOpens(cacheManager, scope) { reportPushOpened(it) }
+    private val pushHandling = VoidhashPush(
+        enabled, closed::get, pushDevice, foreground, pushOpens, pushChoice, scope,
+        ::awaitWarmWhileLive, persistMeasurement, onWarning,
+    )
+
+    /** Push notifications in the app: the permission, taps, and what shows while it is open. */
+    val push: VoidhashPush get() = takenOverBy?.push ?: pushHandling
+
     private val linkTracker = LinkTracker(
         cacheManager, apiClient, identityStore::getDistinctId, installAttribution, measurementConfig,
         analyticsClient, sdkClock, scope,
@@ -902,6 +915,7 @@ class VoidhashClient internal constructor(
             // getting evaluations: the successor's.
             successor.mirrorFeatureFlags(flagState)
             successor.mirrorPurchaseState(personState, transactionUpdateFlow)
+            successor.pushHandling.takeHandlerOf(pushHandling)
             repeat(activityScreenSuppressors.get()) { successor.suppressActivityScreens() }
         }
         untilUnlock?.onCaptureDropped = {
@@ -3147,12 +3161,11 @@ class VoidhashClient internal constructor(
 
     /**
      * Reports that the end user opened a notification, as `$push_opened` naming its send. Call it
-     * with the data of a notification your app shows or handles itself, such as
-     * `RemoteMessage.data`. The SDK does not extend your messaging service or replace your
-     * activities, so it never sees a notification on its own.
+     * with the data of a notification your app shows itself, such as `RemoteMessage.data`. Taps on
+     * the notifications Android or [push] shows are recorded without it; see [VoidhashPush.opened].
      *
-     * A notification not sent through Voidhash is ignored, and so is one reported again right after
-     * its first report. Does nothing unless analytics consent is granted.
+     * A notification not sent through Voidhash is ignored, and so is one already recorded. Does
+     * nothing unless analytics consent is granted.
      */
     fun trackPushOpened(data: Map<String, *>?) {
         reportPushOpened(data?.get(PUSH_SEND_ID_DATA_KEY) as? String)
@@ -3175,8 +3188,6 @@ class VoidhashClient internal constructor(
 
     private fun reportPushOpened(sendId: String?) {
         if (sendId.isNullOrBlank()) return
-        // Recreating an activity reads the same intent again.
-        if (lastPushOpenedSendId.getAndSet(sendId) == sendId) return
         capture(AutomaticEvents.PUSH_OPENED, mapOf(PUSH_SEND_ID_PROPERTY to sendId))
     }
 
@@ -3223,6 +3234,19 @@ class VoidhashClient internal constructor(
             if (!whilePending && !consentStore.isGranted) {
                 if (reportDenied) reportConsentDenied("analytics.capture")
                 return false
+            }
+            // Which opens were recorded before is in the storage: one made earlier waits for it.
+            if (name == AutomaticEvents.PUSH_OPENED) {
+                if (!cacheManager.isWarm) {
+                    val copied = properties.toMap()
+                    scope.launch {
+                        cacheManager.awaitWarm()
+                        captureIfCollected(name, copied, capturedAt, reportDenied)
+                    }
+                    return true
+                }
+                val sendId = properties[PUSH_SEND_ID_PROPERTY] as? String
+                if (sendId != null && !pushOpens.claimRecord(sendId)) return false
             }
             // Until the cache has loaded, the identity to attribute the event to is unknown.
             if (whilePending || (!analyticsCaptureReady && !cacheManager.isWarm)) {
@@ -5219,6 +5243,7 @@ class VoidhashClient internal constructor(
     internal fun onAppForegrounded() {
         if (!enabled || closed.get()) return
         appInForeground = true
+        pushHandling.onForeground()
         updateRetryTimer()
         if (!initialized) {
             gate?.onNetworkChanged()

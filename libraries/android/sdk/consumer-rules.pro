@@ -14,3 +14,10 @@
 -keep,allowoptimization class com.facebook.appevents.AppEventsLogger {
     public static java.lang.String getAnonymousAppDeviceGUID(android.content.Context);
 }
+
+# A tapped notification that reaches an activity already open is read through its new-intent
+# listener, found by name: the SDK depends on no AndroidX activity.
+-keepclassmembers class androidx.activity.ComponentActivity {
+    public void addOnNewIntentListener(androidx.core.util.Consumer);
+}
+-keep interface androidx.core.util.Consumer { *; }

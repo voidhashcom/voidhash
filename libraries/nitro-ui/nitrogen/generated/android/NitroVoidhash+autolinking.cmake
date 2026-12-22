@@ -70,6 +70,8 @@ target_sources(NitroVoidhash PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JNativePurchaseOptions.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JNativePurchaseOutcome.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JNativePurchaseResult.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JNativePush.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JNativePushPermission.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JNativeRefundRequestStatus.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JNativeReportedPurchaseState.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JNativeReportedTransaction.cpp"

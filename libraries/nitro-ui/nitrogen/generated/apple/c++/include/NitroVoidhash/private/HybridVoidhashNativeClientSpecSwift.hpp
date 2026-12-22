@@ -112,6 +112,14 @@ namespace margelo::nitro::voidhash {
     Promise<void> setAdPersonalization(bool granted);
     Promise<void> registerPushToken(const swift::String& token, const swift::String& provider);
     Promise<void> unregisterPushToken();
+    Promise<::NitroVoidhash::NativePushPermission> getPushPermission();
+    Promise<::NitroVoidhash::NativePushPermission> requestPushPermission(bool openSettingsIfDenied, bool provisional);
+    Promise<void> setPushEnabled(bool enabled);
+    Promise<bool> isPushEnabled();
+    Promise<bool> setPushBadgeCount(double count);
+    void onPushOpened(double subscriptionId);
+    void setPushForegroundHandler(bool handled);
+    void answerPushForeground(double requestId, bool show);
     Promise<void> trackAdRevenue(const ::NitroVoidhash::NativeAdRevenue& revenue);
     Promise<void> setEventProperties(const swift::String& propertiesJson);
     Promise<void> unsetEventProperty(const swift::String& name);

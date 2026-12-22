@@ -241,6 +241,39 @@ await client.unsetEventProperty("plan");
 Defaults persist across launches. A value on the event wins and names starting with
 `$` are ignored. Use `clearEventProperties()` or `reset()` to remove all defaults.
 
+### Push notifications
+
+`client.push` holds the notification permission, the taps, what shows while the app is open, the
+app's own switch and the badge:
+
+```ts
+await client.push.requestPermission({ openSettingsIfDenied: true });
+const stop = client.push.onOpened(({ url, launchedApp }) => console.log(url, launchedApp));
+client.push.setForegroundHandler((message) => (message.url ? "hide" : "show"));
+await client.push.setEnabled(false); // The app's own switch, kept until you turn it on.
+await client.push.setBadgeCount(0); // iOS
+```
+
+Taps and the foreground handler need the native part: call `VoidhashPush.installDelegate()` from
+`import Voidhash` at the end of your app delegate's `application(_:didFinishLaunchingWithOptions:)`,
+and declare the receiver in `AndroidManifest.xml`:
+
+```xml
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+<receiver
+    android:name="com.voidhash.sdk.push.VoidhashPushReceiver"
+    android:exported="true"
+    android:permission="com.google.android.c2dm.permission.SEND">
+    <intent-filter android:priority="999">
+        <action android:name="com.google.android.c2dm.intent.RECEIVE" />
+    </intent-filter>
+</receiver>
+```
+
+Each tap reaches the app once, the one that started it however late you listen, and is recorded for
+you. Notifications Voidhash did not send stay with your other notification libraries.
+
 ### Register a push token
 
 After the person opts in to notifications, call `await client.registerPushToken(token, "expo")`

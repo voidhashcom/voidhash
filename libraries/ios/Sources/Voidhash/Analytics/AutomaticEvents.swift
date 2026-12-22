@@ -21,8 +21,8 @@ public enum AutomaticEvents {
     public static let signOut = "$sign_out"
     /// The user arrived on a screen (view controller, SwiftUI view, manual call).
     public static let screen = "$screen"
-    /// The user opened a notification sent through Voidhash, reported by the app through
-    /// ``VoidhashClient/trackPushOpened(userInfo:)``.
+    /// The user opened a notification sent through Voidhash, heard through ``VoidhashPush`` or
+    /// reported by the app through ``VoidhashClient/trackPushOpened(userInfo:)``.
     public static let pushOpened = "$push_opened"
     /// An `identify` earlier releases queued as an event when the backend could not confirm it.
     /// The SDK now queues identifies as person writes; an `$identify` still waiting in the queue
@@ -33,8 +33,8 @@ public enum AutomaticEvents {
     public static let set = "$set"
 }
 
-/// What ``VoidhashClient/trackPushOpened(userInfo:)`` reads and records.
-enum PushOpened {
+/// What is read of an opened notification and recorded as `$push_opened`.
+enum PushOpenedEvent {
     /// The custom data key Voidhash adds to every notification it sends, holding its send's id.
     static let sendIdDataKey = "voidhash_send_id"
     /// The `$push_opened` property naming the send.

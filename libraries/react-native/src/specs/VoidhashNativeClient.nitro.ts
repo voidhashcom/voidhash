@@ -245,7 +245,9 @@ export type NativeClientEventType =
   | "consent"
   | "diagnostic"
   | "transaction"
-  | "purchaseIntent";
+  | "purchaseIntent"
+  | "pushOpened"
+  | "pushForeground";
 
 /**
  * When StoreKit shows its messages (price increase consent, billing issues,
@@ -798,6 +800,10 @@ export interface NativeDiagnostic {
  *   another product is dropped and reported as `PRODUCT_NOT_FOUND`. Sent
  *   from `start()` on, maybe before the app added a listener to the facade,
  *   which holds them until it does.
+ * - `pushOpened` → `subscriptionId` and `push`: a tapped notification, given
+ *   once; the first subscription also gets the taps made before it.
+ * - `pushForeground` → `pushRequestId` and `push`: a notification that arrived
+ *   while the app is open, to be answered with `answerPushForeground()`.
  */
 export interface NativeClientEvent {
   readonly type: NativeClientEventType;
@@ -812,6 +818,23 @@ export interface NativeClientEvent {
   readonly subscriptionId?: number;
   readonly attribution?: NativeInstallAttribution;
   readonly deepLink?: NativeDeepLink;
+  readonly push?: NativePush;
+  readonly pushRequestId?: number;
+}
+
+/** The system's notification permission; `provisional` on iOS only. */
+export type NativePushPermission = "granted" | "provisional" | "denied" | "not_determined";
+
+/** A notification sent through Voidhash, and what its tap did (`pushOpened` only). */
+export interface NativePush {
+  readonly id: string;
+  readonly title?: string;
+  readonly body?: string;
+  readonly url?: string;
+  /** The custom data as a JSON object. */
+  readonly dataJson: string;
+  readonly actionId?: string;
+  readonly launchedApp: boolean;
 }
 
 /**
@@ -1225,6 +1248,25 @@ export interface VoidhashNativeClient extends HybridObject<{
   setAdPersonalization(granted: boolean): Promise<void>;
   registerPushToken(token: string, provider: string): Promise<void>;
   unregisterPushToken(): Promise<void>;
+  getPushPermission(): Promise<NativePushPermission>;
+  /** Asks the end user; `provisional` asks iOS for quiet delivery without a prompt. */
+  requestPushPermission(
+    openSettingsIfDenied: boolean,
+    provisional: boolean,
+  ): Promise<NativePushPermission>;
+  /** The app's own switch, kept until it is set again. */
+  setPushEnabled(enabled: boolean): Promise<void>;
+  isPushEnabled(): Promise<boolean>;
+  /** Resolves whether the system has a badge to set: never on Android. */
+  setPushBadgeCount(count: number): Promise<boolean>;
+  /** Taps as `pushOpened` events with this id until removed (`removeMeasurementListener`). */
+  onPushOpened(subscriptionId: number): void;
+  /**
+   * While `handled`, each notification that arrives while the app is open is a `pushForeground`
+   * event, to be answered with its `pushRequestId`. Unanswered for two seconds it is shown.
+   */
+  setPushForegroundHandler(handled: boolean): void;
+  answerPushForeground(requestId: number, show: boolean): void;
   trackAdRevenue(revenue: NativeAdRevenue): Promise<void>;
   setEventProperties(propertiesJson: string): Promise<void>;
   unsetEventProperty(name: string): Promise<void>;

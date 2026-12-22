@@ -109,6 +109,14 @@ namespace margelo::nitro::voidhash {
     std::shared_ptr<Promise<void>> setAdPersonalization(bool granted) override;
     std::shared_ptr<Promise<void>> registerPushToken(const std::string& token, const std::string& provider) override;
     std::shared_ptr<Promise<void>> unregisterPushToken() override;
+    std::shared_ptr<Promise<NativePushPermission>> getPushPermission() override;
+    std::shared_ptr<Promise<NativePushPermission>> requestPushPermission(bool openSettingsIfDenied, bool provisional) override;
+    std::shared_ptr<Promise<void>> setPushEnabled(bool enabled) override;
+    std::shared_ptr<Promise<bool>> isPushEnabled() override;
+    std::shared_ptr<Promise<bool>> setPushBadgeCount(double count) override;
+    void onPushOpened(double subscriptionId) override;
+    void setPushForegroundHandler(bool handled) override;
+    void answerPushForeground(double requestId, bool show) override;
     std::shared_ptr<Promise<void>> trackAdRevenue(const NativeAdRevenue& revenue) override;
     std::shared_ptr<Promise<void>> setEventProperties(const std::string& propertiesJson) override;
     std::shared_ptr<Promise<void>> unsetEventProperty(const std::string& name) override;

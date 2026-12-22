@@ -1075,10 +1075,9 @@ the queue is affected. The app, device and SDK properties (`$app_version`, `$pla
 it happened in.
 
 The native core reports `$app_crashed` from what iOS and Android record, with `crash_kind` and
-`$app_version`, unless `automaticLifecycleEvents` is `false`. Report a notification the end user
-opened with `client.trackPushOpened(data)`, passing the data your notification library hands you. It
-records `$push_opened` with its `push_notification_send_id`, and ignores a notification Voidhash did
-not send.
+`$app_version`, unless `automaticLifecycleEvents` is `false`. A notification the end user
+opened is recorded as `$push_opened` with its `push_notification_send_id`; see
+[Push notifications](#push-notifications).
 
 ### Groups
 
@@ -1329,6 +1328,28 @@ await client.unsetEventProperty("plan");
 
 Defaults persist across launches. A value on the event wins and names starting with
 `$` are ignored. Use `clearEventProperties()` or `reset()` to remove all defaults.
+
+### Push notifications
+
+`client.push` holds the notification permission, the taps, what shows while the app is open, the
+app's own switch and the badge:
+
+```ts
+await client.push.requestPermission({ openSettingsIfDenied: true });
+const stop = client.push.onOpened(({ url, launchedApp }) => console.log(url, launchedApp));
+client.push.setForegroundHandler((message) => (message.url ? "hide" : "show"));
+await client.push.setEnabled(false); // The app's own switch, kept until you turn it on.
+await client.push.setBadgeCount(0); // iOS
+```
+
+Taps and the foreground handler need the native part: `"push": true` in the Expo config plugin, or
+the [steps for an app without Expo](https://voidhash.com/docs/guides/register-push-devices). With
+`expo-notifications` installed as well, a notification Voidhash sent to a native token follows this
+handler, and Expo's `setNotificationHandler` is not asked about it. One sent to an Expo push token
+stays with `expo-notifications`: report its opens with `client.trackPushOpened(data)`.
+
+Each tap reaches the app once, the one that started it however late you listen, and is recorded for
+you. Notifications Voidhash did not send stay with your other notification libraries.
 
 ### Register a push token
 

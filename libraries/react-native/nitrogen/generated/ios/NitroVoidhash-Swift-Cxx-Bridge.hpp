@@ -92,6 +92,10 @@ namespace margelo::nitro::voidhash { struct NativePurchaseIntent; }
 namespace margelo::nitro::voidhash { enum class NativePurchaseOutcome; }
 // Forward declaration of `NativePurchaseResult` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativePurchaseResult; }
+// Forward declaration of `NativePushPermission` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativePushPermission; }
+// Forward declaration of `NativePush` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativePush; }
 // Forward declaration of `NativeRefundRequestStatus` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeRefundRequestStatus; }
 // Forward declaration of `NativeReportedPurchaseState` to properly resolve imports.
@@ -166,6 +170,8 @@ namespace NitroVoidhash { class HybridVoidhashNativeClientSpec_cxx; }
 #include "NativePurchaseIntent.hpp"
 #include "NativePurchaseOutcome.hpp"
 #include "NativePurchaseResult.hpp"
+#include "NativePush.hpp"
+#include "NativePushPermission.hpp"
 #include "NativeRefundRequestStatus.hpp"
 #include "NativeReportedPurchaseState.hpp"
 #include "NativeStore.hpp"
@@ -816,6 +822,21 @@ namespace margelo::nitro::voidhash::bridge::swift {
     return optional.has_value();
   }
   inline NativeDeepLink get_std__optional_NativeDeepLink_(const std::optional<NativeDeepLink>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::optional<NativePush>
+  /**
+   * Specialized version of `std::optional<NativePush>`.
+   */
+  using std__optional_NativePush_ = std::optional<NativePush>;
+  inline std::optional<NativePush> create_std__optional_NativePush_(const NativePush& value) noexcept {
+    return std::optional<NativePush>(value);
+  }
+  inline bool has_value_std__optional_NativePush_(const std::optional<NativePush>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline NativePush get_std__optional_NativePush_(const std::optional<NativePush>& optional) noexcept {
     return optional.value();
   }
   
@@ -1632,6 +1653,40 @@ namespace margelo::nitro::voidhash::bridge::swift {
     return Func_void_NativeTrackingAuthorizationStatus_Wrapper(std::move(value));
   }
   
+  // pragma MARK: std::shared_ptr<Promise<NativePushPermission>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<NativePushPermission>>`.
+   */
+  using std__shared_ptr_Promise_NativePushPermission__ = std::shared_ptr<Promise<NativePushPermission>>;
+  inline std::shared_ptr<Promise<NativePushPermission>> create_std__shared_ptr_Promise_NativePushPermission__() noexcept {
+    return Promise<NativePushPermission>::create();
+  }
+  inline PromiseHolder<NativePushPermission> wrap_std__shared_ptr_Promise_NativePushPermission__(std::shared_ptr<Promise<NativePushPermission>> promise) noexcept {
+    return PromiseHolder<NativePushPermission>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(NativePushPermission /* result */)>
+  /**
+   * Specialized version of `std::function<void(NativePushPermission)>`.
+   */
+  using Func_void_NativePushPermission = std::function<void(NativePushPermission /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(NativePushPermission / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_NativePushPermission_Wrapper final {
+  public:
+    explicit Func_void_NativePushPermission_Wrapper(std::function<void(NativePushPermission /* result */)>&& func): _function(std::make_unique<std::function<void(NativePushPermission /* result */)>>(std::move(func))) {}
+    inline void call(int result) const noexcept {
+      _function->operator()(static_cast<NativePushPermission>(result));
+    }
+  private:
+    std::unique_ptr<std::function<void(NativePushPermission /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_NativePushPermission create_Func_void_NativePushPermission(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_NativePushPermission_Wrapper wrap_Func_void_NativePushPermission(Func_void_NativePushPermission value) noexcept {
+    return Func_void_NativePushPermission_Wrapper(std::move(value));
+  }
+  
   // pragma MARK: std::function<std::shared_ptr<Promise<std::shared_ptr<Promise<std::string>>>>(const std::string& /* name */, const std::string& /* argsJson */)>
   /**
    * Specialized version of `std::function<std::shared_ptr<Promise<std::shared_ptr<Promise<std::string>>>>(const std::string&, const std::string&)>`.
@@ -1908,6 +1963,15 @@ namespace margelo::nitro::voidhash::bridge::swift {
   }
   inline Result_std__shared_ptr_Promise_NativeTrackingAuthorizationStatus___ create_Result_std__shared_ptr_Promise_NativeTrackingAuthorizationStatus___(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<NativePushPermission>>>
+  using Result_std__shared_ptr_Promise_NativePushPermission___ = Result<std::shared_ptr<Promise<NativePushPermission>>>;
+  inline Result_std__shared_ptr_Promise_NativePushPermission___ create_Result_std__shared_ptr_Promise_NativePushPermission___(const std::shared_ptr<Promise<NativePushPermission>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<NativePushPermission>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_NativePushPermission___ create_Result_std__shared_ptr_Promise_NativePushPermission___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<NativePushPermission>>>::withError(error);
   }
   
   // pragma MARK: Result<std::string>

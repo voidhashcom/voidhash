@@ -87,6 +87,8 @@ namespace margelo::nitro::voidhash { struct NativeDeepLinkCampaign; }
 namespace margelo::nitro::voidhash { struct NativeLink; }
 // Forward declaration of `NativeTrackingAuthorizationStatus` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeTrackingAuthorizationStatus; }
+// Forward declaration of `NativePushPermission` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativePushPermission; }
 // Forward declaration of `NativeClientConfiguration` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeClientConfiguration; }
 // Forward declaration of `NativePendingAnalytics` to properly resolve imports.
@@ -115,6 +117,8 @@ namespace margelo::nitro::voidhash { enum class NativeDiagnosticKind; }
 namespace margelo::nitro::voidhash { struct NativeTransactionUpdate; }
 // Forward declaration of `NativePurchaseIntent` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativePurchaseIntent; }
+// Forward declaration of `NativePush` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativePush; }
 // Forward declaration of `NativePurchaseOptions` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativePurchaseOptions; }
 // Forward declaration of `NativeOfferSelection` to properly resolve imports.
@@ -229,6 +233,8 @@ namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 #include "JNativeLink.hpp"
 #include "NativeTrackingAuthorizationStatus.hpp"
 #include "JNativeTrackingAuthorizationStatus.hpp"
+#include "NativePushPermission.hpp"
+#include "JNativePushPermission.hpp"
 #include "NativeClientConfiguration.hpp"
 #include "JNativeClientConfiguration.hpp"
 #include "NativePendingAnalytics.hpp"
@@ -262,6 +268,8 @@ namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 #include "JNativeTransactionUpdate.hpp"
 #include "NativePurchaseIntent.hpp"
 #include "JNativePurchaseIntent.hpp"
+#include "NativePush.hpp"
+#include "JNativePush.hpp"
 #include "NativePurchaseOptions.hpp"
 #include "JNativePurchaseOptions.hpp"
 #include "NativeOfferSelection.hpp"
@@ -1113,6 +1121,97 @@ namespace margelo::nitro::voidhash {
       });
       return __promise;
     }();
+  }
+  std::shared_ptr<Promise<NativePushPermission>> JHybridVoidhashNativeClientSpec::getPushPermission() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>()>("getPushPermission");
+    auto __result = method(_javaPart);
+    return [&]() {
+      auto __promise = Promise<NativePushPermission>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JNativePushPermission>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<NativePushPermission>> JHybridVoidhashNativeClientSpec::requestPushPermission(bool openSettingsIfDenied, bool provisional) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jboolean /* openSettingsIfDenied */, jboolean /* provisional */)>("requestPushPermission");
+    auto __result = method(_javaPart, openSettingsIfDenied, provisional);
+    return [&]() {
+      auto __promise = Promise<NativePushPermission>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JNativePushPermission>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<void>> JHybridVoidhashNativeClientSpec::setPushEnabled(bool enabled) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jboolean /* enabled */)>("setPushEnabled");
+    auto __result = method(_javaPart, enabled);
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<bool>> JHybridVoidhashNativeClientSpec::isPushEnabled() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>()>("isPushEnabled");
+    auto __result = method(_javaPart);
+    return [&]() {
+      auto __promise = Promise<bool>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<jni::JBoolean>(__boxedResult);
+        __promise->resolve(static_cast<bool>(__result->value()));
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<bool>> JHybridVoidhashNativeClientSpec::setPushBadgeCount(double count) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(double /* count */)>("setPushBadgeCount");
+    auto __result = method(_javaPart, count);
+    return [&]() {
+      auto __promise = Promise<bool>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<jni::JBoolean>(__boxedResult);
+        __promise->resolve(static_cast<bool>(__result->value()));
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  void JHybridVoidhashNativeClientSpec::onPushOpened(double subscriptionId) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(double /* subscriptionId */)>("onPushOpened");
+    method(_javaPart, subscriptionId);
+  }
+  void JHybridVoidhashNativeClientSpec::setPushForegroundHandler(bool handled) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jboolean /* handled */)>("setPushForegroundHandler");
+    method(_javaPart, handled);
+  }
+  void JHybridVoidhashNativeClientSpec::answerPushForeground(double requestId, bool show) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(double /* requestId */, jboolean /* show */)>("answerPushForeground");
+    method(_javaPart, requestId, show);
   }
   std::shared_ptr<Promise<void>> JHybridVoidhashNativeClientSpec::trackAdRevenue(const NativeAdRevenue& revenue) {
     static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<JNativeAdRevenue> /* revenue */)>("trackAdRevenue");

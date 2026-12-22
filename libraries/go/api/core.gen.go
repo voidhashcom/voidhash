@@ -2456,6 +2456,14 @@ const (
 	Server DevSessionComponentJsonEncodingOrigin = "server"
 )
 
+// Defines values for DevicePushPermission.
+const (
+	DevicePushPermissionDenied        DevicePushPermission = "denied"
+	DevicePushPermissionGranted       DevicePushPermission = "granted"
+	DevicePushPermissionNotDetermined DevicePushPermission = "not_determined"
+	DevicePushPermissionProvisional   DevicePushPermission = "provisional"
+)
+
 // Defines values for ExperimentAudiencePeople.
 const (
 	ExperimentAudiencePeopleEveryone      ExperimentAudiencePeople = "everyone"
@@ -12375,6 +12383,9 @@ type DevSessionJsonEncoding struct {
 	Url string `json:"url"`
 }
 
+// DevicePushPermission defines model for DevicePushPermission.
+type DevicePushPermission string
+
 // DuplicateAdBodyJsonEncoding defines model for DuplicateAdBodyJsonEncoding.
 type DuplicateAdBodyJsonEncoding struct {
 	// AdGroupId The ad group of the same ad account to copy it into, by the platform's id; its own unless given.
@@ -16515,11 +16526,15 @@ type RegisterDeviceBodyJsonEncoding struct {
 	// BundleId The app's bundle id, which APNs delivers to; required with `apns`, ignored with `expo`.
 	BundleId *string `json:"bundleId"`
 
+	// Enabled Whether the app's own switch lets this device receive push notifications. With `false` the device stays registered and Voidhash sends it nothing. Left out, the device keeps the choice it has, or the one of the device it replaces.
+	Enabled *bool `json:"enabled"`
+
 	// Environment The APNs environment the token belongs to: `sandbox` for development builds, `production` otherwise. Required with `apns`, ignored by FCM and Expo.
 	Environment *RegisterDeviceBodyJsonEncodingEnvironment `json:"environment"`
 
 	// InstallId Installation UUID when ad attribution consent is granted. Unknown installs are ignored.
-	InstallId *string `json:"installId"`
+	InstallId  *string               `json:"installId"`
+	Permission *DevicePushPermission `json:"permission,omitempty"`
 
 	// Platform The device's platform. Required with `apns` and `fcm`. An `expo` device may leave it out and is then stored without one; registering the same Expo push token again without it keeps the platform it has.
 	Platform *RegisterDeviceBodyJsonEncodingPlatform `json:"platform"`

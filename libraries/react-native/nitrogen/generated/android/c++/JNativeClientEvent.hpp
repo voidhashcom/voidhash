@@ -32,6 +32,7 @@
 #include "JNativePrice.hpp"
 #include "JNativePricingPhase.hpp"
 #include "JNativePurchaseIntent.hpp"
+#include "JNativePush.hpp"
 #include "JNativeStore.hpp"
 #include "JNativeTransaction.hpp"
 #include "JNativeTransactionOffer.hpp"
@@ -59,6 +60,7 @@
 #include "NativePrice.hpp"
 #include "NativePricingPhase.hpp"
 #include "NativePurchaseIntent.hpp"
+#include "NativePush.hpp"
 #include "NativeStore.hpp"
 #include "NativeTransaction.hpp"
 #include "NativeTransactionOffer.hpp"
@@ -112,6 +114,10 @@ namespace margelo::nitro::voidhash {
       jni::local_ref<JNativeInstallAttribution> attribution = this->getFieldValue(fieldAttribution);
       static const auto fieldDeepLink = clazz->getField<JNativeDeepLink>("deepLink");
       jni::local_ref<JNativeDeepLink> deepLink = this->getFieldValue(fieldDeepLink);
+      static const auto fieldPush = clazz->getField<JNativePush>("push");
+      jni::local_ref<JNativePush> push = this->getFieldValue(fieldPush);
+      static const auto fieldPushRequestId = clazz->getField<jni::JDouble>("pushRequestId");
+      jni::local_ref<jni::JDouble> pushRequestId = this->getFieldValue(fieldPushRequestId);
       return NativeClientEvent(
         type->toCpp(),
         identity != nullptr ? std::make_optional(identity->toCpp()) : std::nullopt,
@@ -124,7 +130,9 @@ namespace margelo::nitro::voidhash {
         purchaseIntent != nullptr ? std::make_optional(purchaseIntent->toCpp()) : std::nullopt,
         subscriptionId != nullptr ? std::make_optional(subscriptionId->value()) : std::nullopt,
         attribution != nullptr ? std::make_optional(attribution->toCpp()) : std::nullopt,
-        deepLink != nullptr ? std::make_optional(deepLink->toCpp()) : std::nullopt
+        deepLink != nullptr ? std::make_optional(deepLink->toCpp()) : std::nullopt,
+        push != nullptr ? std::make_optional(push->toCpp()) : std::nullopt,
+        pushRequestId != nullptr ? std::make_optional(pushRequestId->value()) : std::nullopt
       );
     }
 
@@ -134,7 +142,7 @@ namespace margelo::nitro::voidhash {
      */
     [[maybe_unused]]
     static jni::local_ref<JNativeClientEvent::javaobject> fromCpp(const NativeClientEvent& value) {
-      using JSignature = JNativeClientEvent(jni::alias_ref<JNativeClientEventType>, jni::alias_ref<JNativeIdentityChange>, jni::alias_ref<JNativePersonState>, jni::alias_ref<JNativeFeatureFlagsResult>, jni::alias_ref<jni::JString>, jni::alias_ref<JNativeAnalyticsConsent>, jni::alias_ref<JNativeDiagnostic>, jni::alias_ref<JNativeTransactionUpdate>, jni::alias_ref<JNativePurchaseIntent>, jni::alias_ref<jni::JDouble>, jni::alias_ref<JNativeInstallAttribution>, jni::alias_ref<JNativeDeepLink>);
+      using JSignature = JNativeClientEvent(jni::alias_ref<JNativeClientEventType>, jni::alias_ref<JNativeIdentityChange>, jni::alias_ref<JNativePersonState>, jni::alias_ref<JNativeFeatureFlagsResult>, jni::alias_ref<jni::JString>, jni::alias_ref<JNativeAnalyticsConsent>, jni::alias_ref<JNativeDiagnostic>, jni::alias_ref<JNativeTransactionUpdate>, jni::alias_ref<JNativePurchaseIntent>, jni::alias_ref<jni::JDouble>, jni::alias_ref<JNativeInstallAttribution>, jni::alias_ref<JNativeDeepLink>, jni::alias_ref<JNativePush>, jni::alias_ref<jni::JDouble>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
@@ -150,7 +158,9 @@ namespace margelo::nitro::voidhash {
         value.purchaseIntent.has_value() ? JNativePurchaseIntent::fromCpp(value.purchaseIntent.value()) : nullptr,
         value.subscriptionId.has_value() ? jni::JDouble::valueOf(value.subscriptionId.value()) : nullptr,
         value.attribution.has_value() ? JNativeInstallAttribution::fromCpp(value.attribution.value()) : nullptr,
-        value.deepLink.has_value() ? JNativeDeepLink::fromCpp(value.deepLink.value()) : nullptr
+        value.deepLink.has_value() ? JNativeDeepLink::fromCpp(value.deepLink.value()) : nullptr,
+        value.push.has_value() ? JNativePush::fromCpp(value.push.value()) : nullptr,
+        value.pushRequestId.has_value() ? jni::JDouble::valueOf(value.pushRequestId.value()) : nullptr
       );
     }
   };

@@ -29,6 +29,7 @@ import {
 import type {
   NativeInstallAttribution,
   NativeDeepLink,
+  NativePush,
   NativeAdAttributionConsent,
   NativeAnalyticsConsent,
   NativeClientConfiguration,
@@ -67,6 +68,7 @@ import type {
 } from "../entities/measurement";
 import type { CreateLinkOptions, VoidhashLink } from "../entities/links";
 import { decodePerson, type Person } from "../entities/person";
+import type { PushMessage, PushOpened } from "../push/push";
 import type { Product } from "../entities/product";
 import type { TransactionUpdate } from "../entities/transaction";
 import {
@@ -133,6 +135,9 @@ export interface NativeClientAdapterOptions {
   readonly onDiagnostic: (diagnostic: VoidhashDiagnostic) => void;
   readonly onAttribution?: (id: number, value: InstallAttribution) => void;
   readonly onDeepLink?: (id: number, value: DeepLink) => void;
+  readonly onPushOpened?: (id: number, value: PushOpened) => void;
+  /** Receives each notification that arrives while the app is open, once asked to. */
+  readonly onPushForeground?: (requestId: number, message: PushMessage) => void;
   /**
    * Called when the native client switched to another identity, as soon as it
    * says so: the events it is handed from here on are recorded under it.
@@ -368,6 +373,20 @@ const toAttribution = ({
 const toDeepLink = ({ dataJson, ...fields }: NativeDeepLink): DeepLink => ({
   ...fields,
   data: measurementData(dataJson),
+});
+
+const toPushMessage = ({ id, title, body, url, dataJson }: NativePush): PushMessage => ({
+  id,
+  data: measurementData(dataJson),
+  ...(title === undefined ? {} : { title }),
+  ...(body === undefined ? {} : { body }),
+  ...(url === undefined ? {} : { url }),
+});
+
+const toPushOpened = (push: NativePush): PushOpened => ({
+  ...toPushMessage(push),
+  launchedApp: push.launchedApp,
+  ...(push.actionId === undefined ? {} : { actionId: push.actionId }),
 });
 
 const PaywallValue = Schema.declare(
@@ -661,6 +680,14 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
       Match.when("deepLink", () => {
         if (event.subscriptionId !== undefined && event.deepLink)
           options.onDeepLink?.(event.subscriptionId, toDeepLink(event.deepLink));
+      }),
+      Match.when("pushOpened", () => {
+        if (event.subscriptionId !== undefined && event.push)
+          options.onPushOpened?.(event.subscriptionId, toPushOpened(event.push));
+      }),
+      Match.when("pushForeground", () => {
+        if (event.pushRequestId !== undefined && event.push)
+          options.onPushForeground?.(event.pushRequestId, toPushMessage(event.push));
       }),
       Match.when("identity", () =>
         Option.map(Option.fromUndefinedOr(event.identity), adoptIdentity),
@@ -1196,7 +1223,7 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
       call({ fallback: "FAILED_TO_GET_ATTRIBUTION" }, async () =>
         toAttribution(await native.getAttribution(ms)),
       ),
-    subscribe: (method: "onAttribution" | "onDeepLink", id: number) =>
+    subscribe: (method: "onAttribution" | "onDeepLink" | "onPushOpened", id: number) =>
       trySync(method, () => native[method](id)),
     unsubscribe: (id: number) =>
       trySync("removeMeasurementListener", () => native.removeMeasurementListener(id)),
@@ -1231,6 +1258,22 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
       ),
     unregisterPushToken: () =>
       call({ fallback: "FAILED_TO_UNREGISTER_PUSH_TOKEN" }, () => native.unregisterPushToken()),
+    getPushPermission: () =>
+      call({ fallback: "FAILED_TO_GET_PUSH_PERMISSION" }, () => native.getPushPermission()),
+    requestPushPermission: (openSettingsIfDenied: boolean, provisional: boolean) =>
+      call({ fallback: "FAILED_TO_REQUEST_PUSH_PERMISSION" }, () =>
+        native.requestPushPermission(openSettingsIfDenied, provisional),
+      ),
+    setPushEnabled: (enabled: boolean) =>
+      call({ fallback: "FAILED_TO_SET_PUSH_ENABLED" }, () => native.setPushEnabled(enabled)),
+    isPushEnabled: () =>
+      call({ fallback: "FAILED_TO_GET_PUSH_ENABLED" }, () => native.isPushEnabled()),
+    setPushBadgeCount: (count: number) =>
+      call({ fallback: "FAILED_TO_SET_BADGE_COUNT" }, () => native.setPushBadgeCount(count)),
+    setPushForegroundHandler: (handled: boolean) =>
+      trySync("push.setForegroundHandler", () => native.setPushForegroundHandler(handled)),
+    answerPushForeground: (requestId: number, show: boolean) =>
+      trySync("push.setForegroundHandler", () => native.answerPushForeground(requestId, show)),
     trackAdRevenue: (revenue: AdRevenue) =>
       call({ fallback: "FAILED_TO_TRACK_AD_REVENUE" }, () => native.trackAdRevenue(revenue)),
     setEventProperties: async (properties: Record<string, unknown>) => {

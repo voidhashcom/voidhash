@@ -25,6 +25,7 @@
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroVoidhash/private/JNativeInstallAttribution.hpp>
 #include <NitroVoidhash/private/JNativeDeepLink.hpp>
+#include <NitroVoidhash/private/JNativePush.hpp>
 
 namespace margelo::nitro::voidhash {
 
@@ -34,10 +35,10 @@ namespace margelo::nitro::voidhash {
   struct JNativeClientEvent final : public jni::JavaClass<JNativeClientEvent> {
     static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/voidhash/NativeClientEvent;";
 
-    static jni::local_ref<JNativeClientEvent> create(jni::alias_ref<JNativeClientEventType> type, jni::alias_ref<JOptional<JNativeIdentityChange>> identity, jni::alias_ref<JOptional<JNativePersonState>> person, jni::alias_ref<JOptional<JNativeFeatureFlagsResult>> flags, jni::alias_ref<JOptional<jni::JString>> schemaJson, jni::alias_ref<JOptional<JNativeAnalyticsConsent>> consent, jni::alias_ref<JOptional<JNativeDiagnostic>> diagnostic, jni::alias_ref<JOptional<JNativeTransactionUpdate>> transaction, jni::alias_ref<JOptional<JNativePurchaseIntent>> purchaseIntent, jni::alias_ref<JOptional<jni::JDouble>> subscriptionId, jni::alias_ref<JOptional<JNativeInstallAttribution>> attribution, jni::alias_ref<JOptional<JNativeDeepLink>> deepLink) {
+    static jni::local_ref<JNativeClientEvent> create(jni::alias_ref<JNativeClientEventType> type, jni::alias_ref<JOptional<JNativeIdentityChange>> identity, jni::alias_ref<JOptional<JNativePersonState>> person, jni::alias_ref<JOptional<JNativeFeatureFlagsResult>> flags, jni::alias_ref<JOptional<jni::JString>> schemaJson, jni::alias_ref<JOptional<JNativeAnalyticsConsent>> consent, jni::alias_ref<JOptional<JNativeDiagnostic>> diagnostic, jni::alias_ref<JOptional<JNativeTransactionUpdate>> transaction, jni::alias_ref<JOptional<JNativePurchaseIntent>> purchaseIntent, jni::alias_ref<JOptional<jni::JDouble>> subscriptionId, jni::alias_ref<JOptional<JNativeInstallAttribution>> attribution, jni::alias_ref<JOptional<JNativeDeepLink>> deepLink, jni::alias_ref<JOptional<JNativePush>> push, jni::alias_ref<JOptional<jni::JDouble>> pushRequestId) {
       static const auto clazz = javaClassStatic();
-      static const auto create = clazz->getStaticMethod<JNativeClientEvent(jni::alias_ref<JNativeClientEventType>, jni::alias_ref<JOptional<JNativeIdentityChange>>, jni::alias_ref<JOptional<JNativePersonState>>, jni::alias_ref<JOptional<JNativeFeatureFlagsResult>>, jni::alias_ref<JOptional<jni::JString>>, jni::alias_ref<JOptional<JNativeAnalyticsConsent>>, jni::alias_ref<JOptional<JNativeDiagnostic>>, jni::alias_ref<JOptional<JNativeTransactionUpdate>>, jni::alias_ref<JOptional<JNativePurchaseIntent>>, jni::alias_ref<JOptional<jni::JDouble>>, jni::alias_ref<JOptional<JNativeInstallAttribution>>, jni::alias_ref<JOptional<JNativeDeepLink>>)>("fromCpp");
-      return create(clazz, type, identity, person, flags, schemaJson, consent, diagnostic, transaction, purchaseIntent, subscriptionId, attribution, deepLink);
+      static const auto create = clazz->getStaticMethod<JNativeClientEvent(jni::alias_ref<JNativeClientEventType>, jni::alias_ref<JOptional<JNativeIdentityChange>>, jni::alias_ref<JOptional<JNativePersonState>>, jni::alias_ref<JOptional<JNativeFeatureFlagsResult>>, jni::alias_ref<JOptional<jni::JString>>, jni::alias_ref<JOptional<JNativeAnalyticsConsent>>, jni::alias_ref<JOptional<JNativeDiagnostic>>, jni::alias_ref<JOptional<JNativeTransactionUpdate>>, jni::alias_ref<JOptional<JNativePurchaseIntent>>, jni::alias_ref<JOptional<jni::JDouble>>, jni::alias_ref<JOptional<JNativeInstallAttribution>>, jni::alias_ref<JOptional<JNativeDeepLink>>, jni::alias_ref<JOptional<JNativePush>>, jni::alias_ref<JOptional<jni::JDouble>>)>("fromCpp");
+      return create(clazz, type, identity, person, flags, schemaJson, consent, diagnostic, transaction, purchaseIntent, subscriptionId, attribution, deepLink, push, pushRequestId);
     }
 
     jni::local_ref<JNativeClientEventType> getType() const {
@@ -97,6 +98,16 @@ namespace margelo::nitro::voidhash {
 
     jni::local_ref<JOptional<JNativeDeepLink>> getDeepLink() const {
       static const auto field = javaClassStatic()->getField<JOptional<JNativeDeepLink>>("deepLink");
+      return getFieldValue(field);
+    }
+
+    jni::local_ref<JOptional<JNativePush>> getPush() const {
+      static const auto field = javaClassStatic()->getField<JOptional<JNativePush>>("push");
+      return getFieldValue(field);
+    }
+
+    jni::local_ref<JOptional<jni::JDouble>> getPushRequestId() const {
+      static const auto field = javaClassStatic()->getField<JOptional<jni::JDouble>>("pushRequestId");
       return getFieldValue(field);
     }
   };

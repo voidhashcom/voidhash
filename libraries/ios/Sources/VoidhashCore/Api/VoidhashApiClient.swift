@@ -214,6 +214,15 @@ public final class VoidhashApiClient: Sendable {
         ).body
     }
 
+    /// ``deviceRequest(_:headers:body:)`` with a body whose values are not all text.
+    @_spi(VoidhashFlows)
+    public func deviceRequest(
+        _ path: String, headers: [String: String], body: [String: JSONValue]
+    ) async throws -> Data {
+        try await send(method: "POST", path: "/api/v1/sdk/" + path, headers: headers, body: body)
+            .body
+    }
+
     /// Whose identity token a request carries.
     private enum RequestIdentity {
         /// Nobody's: the answer is the same for everyone.

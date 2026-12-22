@@ -223,6 +223,14 @@ namespace margelo::nitro::voidhash::bridge::swift {
     };
   }
   
+  // pragma MARK: std::function<void(NativePushPermission /* result */)>
+  Func_void_NativePushPermission create_Func_void_NativePushPermission(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = NitroVoidhash::Func_void_NativePushPermission::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](NativePushPermission result) mutable -> void {
+      swiftClosure.call(static_cast<int>(result));
+    };
+  }
+  
   // pragma MARK: std::function<std::shared_ptr<Promise<std::shared_ptr<Promise<std::string>>>>(const std::string& /* name */, const std::string& /* argsJson */)>
   Func_std__shared_ptr_Promise_std__shared_ptr_Promise_std__string_____std__string_std__string create_Func_std__shared_ptr_Promise_std__shared_ptr_Promise_std__string_____std__string_std__string(void* NON_NULL swiftClosureWrapper) noexcept {
     auto swiftClosure = NitroVoidhash::Func_std__shared_ptr_Promise_std__shared_ptr_Promise_std__string_____std__string_std__string::fromUnsafe(swiftClosureWrapper);

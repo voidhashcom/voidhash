@@ -184,6 +184,50 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
         }
     }
 
+    func getPushPermission() throws -> Promise<NativePushPermission> {
+        return Self.promise { [core] in
+            Self.pushPermission(try await core.getPushPermission())
+        }
+    }
+
+    func requestPushPermission(openSettingsIfDenied: Bool, provisional: Bool) throws -> Promise<NativePushPermission> {
+        return Self.promise { [core] in
+            Self.pushPermission(
+                try await core.requestPushPermission(
+                    openSettingsIfDenied: openSettingsIfDenied, provisional: provisional))
+        }
+    }
+
+    func setPushEnabled(enabled: Bool) throws -> Promise<Void> {
+        return Self.promise { [core] in
+            try await core.setPushEnabled(enabled)
+        }
+    }
+
+    func isPushEnabled() throws -> Promise<Bool> {
+        return Self.promise { [core] in
+            try await core.isPushEnabled()
+        }
+    }
+
+    func setPushBadgeCount(count: Double) throws -> Promise<Bool> {
+        return Self.promise { [core] in
+            try await core.setPushBadgeCount(count)
+        }
+    }
+
+    func onPushOpened(subscriptionId: Double) throws {
+        try core.onPushOpened(subscriptionId)
+    }
+
+    func setPushForegroundHandler(handled: Bool) throws {
+        try core.setPushForegroundHandler(handled)
+    }
+
+    func answerPushForeground(requestId: Double, show: Bool) throws {
+        core.answerPushForeground(requestId, show: show)
+    }
+
     func trackAdRevenue(revenue: NativeAdRevenue) throws -> Promise<Void> {
         let value = Self.adRevenue(revenue)
         return Self.promise { [core] in

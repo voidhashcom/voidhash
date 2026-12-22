@@ -3222,6 +3222,8 @@ export type RegisterDeviceBodyJsonEncodingProvider = "fcm" | "apns" | "expo";
 
 export type RegisterDeviceBodyJsonEncodingEnvironmentEnum = "sandbox" | "production";
 
+export type DevicePushPermission = "granted" | "provisional" | "denied" | "not_determined";
+
 export interface RegisterDeviceBodyJsonEncoding {
   /**
    * The device's platform. Required with `apns` and `fcm`. An `expo` device may leave it out and is then stored without one; registering the same Expo push token again without it keeps the platform it has.
@@ -3251,6 +3253,14 @@ export interface RegisterDeviceBodyJsonEncoding {
    * The device-token id an earlier install of the app registered, which is removed now that it is replaced.
    */
   readonly previousPushDeviceTokenId?: string | null | undefined;
+  /**
+   * Whether the app's own switch lets this device receive push notifications. With `false` the device stays registered and Voidhash sends it nothing. Left out, the device keeps the choice it has, or the one of the device it replaces.
+   */
+  readonly enabled?: boolean | null | undefined;
+  /**
+   * The system's notification permission on the device, shown with the person's devices. Left out, the device keeps the one it has. It does not stop deliveries.
+   */
+  readonly permission?: DevicePushPermission | null | undefined;
 }
 
 export interface RegisterDeviceResponseJsonEncoding {

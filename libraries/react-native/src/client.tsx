@@ -85,6 +85,7 @@ import {
   type NativeClientAdapter,
   type NativeClientPort,
 } from "./core/native/native-client";
+import { makePush, type PushOpened, type VoidhashPush } from "./core/push/push";
 import { invalidPersonAttributes } from "./core/person-attributes";
 import { clientRunAtom, schemaAtom } from "./core/reactivity/client-state";
 import type {
@@ -982,7 +983,8 @@ export interface GooglePlayActions {
 
 type MeasurementListener =
   | { method: "onAttribution"; listener: (answer: InstallAttribution) => void }
-  | { method: "onDeepLink"; listener: (link: DeepLink) => void };
+  | { method: "onDeepLink"; listener: (link: DeepLink) => void }
+  | { method: "onPushOpened"; listener: (opened: PushOpened) => void };
 
 /**
  * The Voidhash client: the public facade over the native Voidhash client.
@@ -991,6 +993,9 @@ type MeasurementListener =
  * touches the native client and answers every read with its empty shape.
  */
 export class VoidhashClient {
+  /** Push notifications in the app: the permission, taps, and what shows while it is open. */
+  readonly push: VoidhashPush;
+  private readonly pushHandling: ReturnType<typeof makePush>;
   private readonly setup: VoidhashClientSetup;
   private readonly atomRegistry: AtomRegistry.AtomRegistry;
   private readonly namespace: string;
@@ -1088,6 +1093,20 @@ export class VoidhashClient {
     this.analyticsConsent = setup.analyticsConsent;
     this.adAttributionConsent = setup.adAttributionConsent;
     this.readOnly = setup.readOnly;
+    this.pushHandling = makePush({
+      enabled: setup.enabled,
+      native: () => (this._isInitialized ? this.native : Option.none()),
+      observeOpened: (listener) => this.observeMeasurement({ method: "onPushOpened", listener }),
+      onHandlerFailure: (error) =>
+        this.reportHostCallbackFailure("push.setForegroundHandler", error),
+      whenStarted: async (replaced, run) => {
+        const replacement = this.replacement();
+        if (Option.isSome(replacement)) return replaced(replacement.value.push);
+        const started = await this.whenInitialized();
+        return started.isErr() ? Result.err(started.error) : run(started.value);
+      },
+    });
+    this.push = this.pushHandling.push;
     const mapScreen = setup.screenTracking.mapScreen;
     this.screenTracker = createScreenTracker({
       enabled: setup.enabled && (setup.screenTracking.enabled ?? true),
@@ -1145,6 +1164,15 @@ export class VoidhashClient {
           if (!this._isInitialized) return;
           const entry = this.measurementListeners?.find((entry) => entry.id === id);
           if (entry?.method === "onDeepLink") this.notify(entry.method, [entry.listener], link);
+        },
+        onPushOpened: (id, opened) => {
+          if (!this._isInitialized) return;
+          const entry = this.measurementListeners?.find((entry) => entry.id === id);
+          if (entry?.method === "onPushOpened")
+            this.notify("push.onOpened", [entry.listener], opened);
+        },
+        onPushForeground: (requestId, message) => {
+          void this.pushHandling.onForeground(requestId, message);
         },
         onPurchaseIntent: (intent) => this.receivePurchaseIntent(intent),
         onTransaction: (update) =>
@@ -1516,6 +1544,7 @@ export class VoidhashClient {
     this.ended = false;
     this._isInitialized = true;
     this.measurementListeners?.forEach(({ method, id }) => native.value.subscribe(method, id));
+    this.pushHandling.onStarted(native.value);
     // Hooks that loaded for the previous run (an `end()` dropped what it loaded) load again.
     this.atomRegistry.update(clientRunAtom, (runs) => runs + 1);
     return Result.ok(undefined);
@@ -2961,12 +2990,11 @@ export class VoidhashClient {
 
   /**
    * Reports that the end user opened a notification, as `$push_opened` naming
-   * its send. Call it from your notification library's opened-notification
-   * handler, with the notification's data: the SDK has no notification handling
-   * of its own. A notification not sent through Voidhash is ignored, and so is
-   * one reported again right after its first report, as a handler that reads
-   * the last opened notification on every mount does. Dropped while disabled or
-   * while analytics consent is not granted. Never throws.
+   * its send. Call it from another notification library's opened-notification
+   * handler, with the notification's data; what `push.onOpened()` hears of is
+   * recorded without it. A notification not sent through Voidhash is ignored,
+   * and so is one already recorded. Dropped while disabled or while analytics
+   * consent is not granted. Never throws.
    */
   trackPushOpened(data?: Readonly<Record<string, unknown>>) {
     const sendId = data?.[PUSH_SEND_ID_DATA_KEY];

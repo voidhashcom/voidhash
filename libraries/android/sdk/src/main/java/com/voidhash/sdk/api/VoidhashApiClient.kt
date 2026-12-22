@@ -135,10 +135,11 @@ class VoidhashApiClient(
 
     internal suspend fun registerPush(
         id: String, token: String, provider: String, previous: String?, installId: String? = null,
+        enabled: Boolean = true, permission: String? = null,
     ): String {
         val payload = JSONObject().put("platform", "android").put("provider", provider)
             .put("platformToken", token).put("previousPushDeviceTokenId", previous)
-            .put("installId", installId)
+            .put("installId", installId).put("enabled", enabled).put("permission", permission)
         return requestJson(
             "POST", "/api/v1/sdk/push-devices/register", id, payload, circuit = "push:$host",
             extraHeaders = if (installId != null) mapOf("x-ad-attribution-consent" to "granted") else emptyMap(),

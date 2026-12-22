@@ -25,7 +25,9 @@ enum class NativeClientEventType(@DoNotStrip @Keep val value: Int) {
   CONSENT(6),
   DIAGNOSTIC(7),
   TRANSACTION(8),
-  PURCHASEINTENT(9);
+  PURCHASEINTENT(9),
+  PUSHOPENED(10),
+  PUSHFOREGROUND(11);
 
   companion object
 }

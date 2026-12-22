@@ -1,11 +1,13 @@
 /* oxlint-disable effect/use-path-service, effect/prefer-effect-is, effect/prefer-option-over-null, effect/no-length-comparison, effect/prefer-arr-match, typescript/unbound-method -- Expo plugins run in CommonJS and cannot import the ESM-only Effect runtime. */
 import { relative, resolve } from "node:path";
-import type { ConfigPlugin } from "expo/config-plugins";
+import type { AndroidConfig, ConfigPlugin } from "expo/config-plugins";
 import {
   CodeGenerator,
   createRunOncePlugin,
   WarningAggregator,
+  withAndroidManifest,
   withGradleProperties,
+  withMainActivity,
   withPodfile,
   withSettingsGradle,
 } from "expo/config-plugins";
@@ -20,6 +22,15 @@ export interface VoidhashPluginOptions {
   linkDomains?: string[];
   /** Declare Google's AD_ID permission. Collection also needs the client option and consent. */
   collectAdvertisingId?: boolean;
+  /**
+   * Hands notifications sent through Voidhash to `client.push`, for `push.onOpened()` and
+   * `push.setForegroundHandler()`. On iOS it adds the push capability and puts the SDK's
+   * notification delegate in front of the app's; on Android it declares the notification
+   * permission and a receiver for notifications that arrive while the app is open, and passes the
+   * main activity's new intents on, for a tap that comes before JavaScript runs. Every other
+   * notification still goes to `expo-notifications` or whichever library handles yours.
+   */
+  push?: boolean;
   /** @deprecated Paywalls are included in every build. This option is ignored. */
   renderer?: boolean | "views";
   /**
@@ -42,6 +53,93 @@ const SOURCE_PODS_PODFILE_GLOBAL = "$VoidhashNativeSdkPods";
 const PODFILE_ANCHORS = [/use_expo_modules!/, /use_native_modules!/];
 const PODFILE_BLOCK_TAG = `${pkg.name}-core-pod`;
 const SETTINGS_BLOCK_TAG = `${pkg.name}-native-sdk`;
+const MAIN_ACTIVITY_BLOCK_TAG = `${pkg.name}-push`;
+
+const PUSH_RECEIVER = "com.voidhash.sdk.push.VoidhashPushReceiver";
+
+/** Declares the SDK's receiver of notifications that arrive while the app is open, or removes it. */
+const withVoidhashPushReceiver: ConfigPlugin<boolean> = (config, enabled) =>
+  withAndroidManifest(config, (manifestConfig) => {
+    const application = manifestConfig.modResults.manifest.application?.[0];
+    if (application === undefined) return manifestConfig;
+    const others = (application.receiver ?? []).filter(
+      (receiver) => receiver.$["android:name"] !== PUSH_RECEIVER,
+    );
+    // Only Play services holds the permission, and it asks receivers by priority: this one comes
+    // before Firebase's, which has none. Expo's types leave the priority out.
+    const filter: AndroidConfig.Manifest.ManifestIntentFilter & {
+      $: { "android:priority": string };
+    } = {
+      $: { "android:priority": "999" },
+      action: [{ $: { "android:name": "com.google.android.c2dm.intent.RECEIVE" } }],
+    };
+    const declaration = {
+      $: {
+        "android:name": PUSH_RECEIVER,
+        "android:exported": "true" as const,
+        "android:permission": "com.google.android.c2dm.permission.SEND",
+      },
+      "intent-filter": [filter],
+    };
+    application.receiver = enabled ? [...others, declaration] : others;
+    return manifestConfig;
+  });
+
+/**
+ * Passes the main activity's new intents to the SDK, or stops doing so. When Android closed the app
+ * in the background, a tapped notification reaches the activity before React Native is ready, and
+ * React Native drops the intent. An `onNewIntent` the app already has gets the call as its first
+ * line; otherwise the activity gets one.
+ */
+const withVoidhashNewIntents: ConfigPlugin<boolean> = (config, enabled) =>
+  withMainActivity(config, (activityConfig) => {
+    const src = CodeGenerator.removeContents({
+      src: activityConfig.modResults.contents,
+      tag: MAIN_ACTIVITY_BLOCK_TAG,
+    }).contents;
+    activityConfig.modResults.contents = src;
+    if (!enabled) return activityConfig;
+
+    const kotlin = activityConfig.modResults.language === "kt";
+    const end = kotlin ? "" : ";";
+    const call = (intent: string) =>
+      `    com.voidhash.sdk.push.VoidhashPush.onNewIntent(${intent})${end}`;
+    const own = kotlin
+      ? /fun\s+onNewIntent\s*\(\s*(\w+)\s*:[^)]*\)\s*\{\s*$/m
+      : /void\s+onNewIntent\s*\(\s*(?:final\s+)?(?:[\w.]+\s+)(\w+)\s*\)\s*\{\s*$/m;
+    const ownIntent = own.exec(src)?.[1];
+    const method = kotlin
+      ? [
+          "  override fun onNewIntent(intent: android.content.Intent) {",
+          "    super.onNewIntent(intent)",
+          call("intent"),
+          "  }",
+        ]
+      : [
+          "  @Override",
+          "  public void onNewIntent(android.content.Intent intent) {",
+          "    super.onNewIntent(intent);",
+          call("intent"),
+          "  }",
+        ];
+    const anchor = ownIntent === undefined ? /class\s+MainActivity\b.*\{\s*$/m : own;
+    if (!anchor.test(src)) {
+      WarningAggregator.addWarningAndroid(
+        pkg.name,
+        `The main activity could not be changed, so a notification tapped after Android closed the app may be lost. Add this to it:\n${method.join("\n")}`,
+      );
+      return activityConfig;
+    }
+    activityConfig.modResults.contents = CodeGenerator.mergeContents({
+      tag: MAIN_ACTIVITY_BLOCK_TAG,
+      src,
+      newSrc: ownIntent === undefined ? method.join("\n") : call(ownIntent),
+      anchor,
+      offset: 1,
+      comment: "//",
+    }).contents;
+    return activityConfig;
+  });
 
 interface ResolvedOptions {
   /** `nativeSdk.path`, when the native SDKs are built from source. */
@@ -225,8 +323,27 @@ const withVoidhashReactNative: ConfigPlugin<VoidhashPluginOptions | void> = (con
     const permission = "com.google.android.gms.permission.AD_ID";
     if (!permissions.includes(permission)) permissions.push(permission);
   }
+  if (options?.push !== undefined) {
+    config.ios ??= {};
+    config.ios.infoPlist ??= {};
+    config.ios.infoPlist.VoidhashPushDelegate = options.push;
+  }
+  if (options?.push === true) {
+    // Xcode replaces it with "production" when it signs the app for distribution.
+    config.ios ??= {};
+    config.ios.entitlements ??= {};
+    config.ios.entitlements["aps-environment"] ??= "development";
+    config.android ??= {};
+    const permissions = (config.android.permissions ??= []);
+    const permission = "android.permission.POST_NOTIFICATIONS";
+    if (!permissions.includes(permission)) permissions.push(permission);
+  }
   const resolved = { nativeSdkPath: options?.nativeSdk?.path };
-  const native = withVoidhashSettingsGradle(withVoidhashPodfile(config, resolved), resolved);
+  const withPush =
+    options?.push === undefined
+      ? config
+      : withVoidhashNewIntents(withVoidhashPushReceiver(config, options.push), options.push);
+  const native = withVoidhashSettingsGradle(withVoidhashPodfile(withPush, resolved), resolved);
   // Remove the flag written by older versions on the next prebuild.
   return withGradleProperties(native, (gradleConfig) => {
     gradleConfig.modResults = gradleConfig.modResults.filter(

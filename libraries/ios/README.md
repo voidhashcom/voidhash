@@ -839,13 +839,45 @@ await voidhash.registerPushToken(token, provider: .apns)
 For Firebase or Expo, pass the token string with `.fcm` or `.expo`. Call
 `await voidhash.unregisterPushToken()` to stop deliveries to this device.
 
-Report a notification the end user opened from your own notification handling, since the SDK does
-not take over your notification delegate. It records `$push_opened` with its
-`push_notification_send_id`, and ignores a notification Voidhash did not send:
+Pass what your `UNUserNotificationCenterDelegate` hears to the SDK, which ignores notifications
+Voidhash did not send:
 
 ```swift
-voidhash.trackPushOpened(userInfo: response.notification.request.content.userInfo)
+nonisolated func userNotificationCenter(
+    _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+    withCompletionHandler completionHandler: @escaping () -> Void
+) {
+    VoidhashPush.didReceive(response)
+    completionHandler()
+}
+
+nonisolated func userNotificationCenter(
+    _ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+    withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+) {
+    if VoidhashPush.willPresent(notification, withCompletionHandler: completionHandler) { return }
+    completionHandler([.banner, .sound])  // Your other notifications.
+}
 ```
+
+The SDK never takes over your delegate unless you ask it to. An app without one can call
+`VoidhashPush.installDelegate()` before it finishes launching; a delegate set before keeps hearing
+about every tap. Then use `voidhash.push`:
+
+```swift
+let permission = await voidhash.push.requestPermission(openSettingsIfDenied: true)
+voidhash.push.setForegroundHandler { message in message.url == nil ? .show : .hide }
+await voidhash.push.setEnabled(false)  // The app's own switch, kept until you turn it on.
+await voidhash.push.setBadgeCount(0)
+
+for await opened in voidhash.push.opened() {
+    print(opened.id, opened.url ?? "", opened.launchedApp)
+}
+```
+
+Each tap reaches the app once, the one that started it however late you listen, and records
+`$push_opened` with its `push_notification_send_id`. An app that also calls
+`trackPushOpened(userInfo:)` does not count twice.
 
 Automatic screen tracking records a `$screen` event when a view controller of your app appears. By
 default a controller belongs to your app when its class is defined in the app's main bundle. That

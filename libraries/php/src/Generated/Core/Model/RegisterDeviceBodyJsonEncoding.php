@@ -55,6 +55,16 @@ class RegisterDeviceBodyJsonEncoding
      */
     protected $previousPushDeviceTokenId;
     /**
+     * Whether the app's own switch lets this device receive push notifications. With `false` the device stays registered and Voidhash sends it nothing. Left out, the device keeps the choice it has, or the one of the device it replaces.
+     *
+     * @var bool|null
+     */
+    protected $enabled;
+    /**
+     * @var string
+     */
+    protected $permission;
+    /**
      * The device's platform. Required with `apns` and `fcm`. An `expo` device may leave it out and is then stored without one; registering the same Expo push token again without it keeps the platform it has.
      *
      * @return string|null
@@ -206,6 +216,46 @@ class RegisterDeviceBodyJsonEncoding
     {
         $this->initialized['previousPushDeviceTokenId'] = true;
         $this->previousPushDeviceTokenId = $previousPushDeviceTokenId;
+        return $this;
+    }
+    /**
+     * Whether the app's own switch lets this device receive push notifications. With `false` the device stays registered and Voidhash sends it nothing. Left out, the device keeps the choice it has, or the one of the device it replaces.
+     *
+     * @return bool|null
+     */
+    public function getEnabled(): ?bool
+    {
+        return $this->enabled;
+    }
+    /**
+     * Whether the app's own switch lets this device receive push notifications. With `false` the device stays registered and Voidhash sends it nothing. Left out, the device keeps the choice it has, or the one of the device it replaces.
+     *
+     * @param bool|null $enabled
+     *
+     * @return self
+     */
+    public function setEnabled(?bool $enabled): self
+    {
+        $this->initialized['enabled'] = true;
+        $this->enabled = $enabled;
+        return $this;
+    }
+    /**
+     * @return string
+     */
+    public function getPermission(): string
+    {
+        return $this->permission;
+    }
+    /**
+     * @param string $permission
+     *
+     * @return self
+     */
+    public function setPermission(string $permission): self
+    {
+        $this->initialized['permission'] = true;
+        $this->permission = $permission;
         return $this;
     }
 }

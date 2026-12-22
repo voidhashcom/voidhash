@@ -114,6 +114,10 @@ namespace margelo::nitro::voidhash { struct NativePurchaseOptions; }
 namespace margelo::nitro::voidhash { enum class NativePurchaseOutcome; }
 // Forward declaration of `NativePurchaseResult` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativePurchaseResult; }
+// Forward declaration of `NativePushPermission` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativePushPermission; }
+// Forward declaration of `NativePush` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativePush; }
 // Forward declaration of `NativeRefundRequestStatus` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeRefundRequestStatus; }
 // Forward declaration of `NativeReportedPurchaseState` to properly resolve imports.
@@ -199,6 +203,8 @@ namespace margelo::nitro::voidhash { enum class NativeWriteStatus; }
 #include "NativePurchaseOptions.hpp"
 #include "NativePurchaseOutcome.hpp"
 #include "NativePurchaseResult.hpp"
+#include "NativePush.hpp"
+#include "NativePushPermission.hpp"
 #include "NativeRefundRequestStatus.hpp"
 #include "NativeReportedPurchaseState.hpp"
 #include "NativeReportedTransaction.hpp"

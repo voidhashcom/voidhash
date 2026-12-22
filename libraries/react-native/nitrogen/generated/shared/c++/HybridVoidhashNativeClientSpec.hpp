@@ -61,6 +61,8 @@ namespace margelo::nitro::voidhash { struct NativeLink; }
 namespace margelo::nitro::voidhash { struct NativeCreateLinkOptions; }
 // Forward declaration of `NativeTrackingAuthorizationStatus` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeTrackingAuthorizationStatus; }
+// Forward declaration of `NativePushPermission` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativePushPermission; }
 // Forward declaration of `NativeAdRevenue` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeAdRevenue; }
 // Forward declaration of `NativeFlowPresentation` to properly resolve imports.
@@ -96,6 +98,7 @@ namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 #include "NativeLink.hpp"
 #include "NativeCreateLinkOptions.hpp"
 #include "NativeTrackingAuthorizationStatus.hpp"
+#include "NativePushPermission.hpp"
 #include "NativeAdRevenue.hpp"
 #include "NativeFlowPresentation.hpp"
 
@@ -185,6 +188,14 @@ namespace margelo::nitro::voidhash {
       virtual std::shared_ptr<Promise<void>> setAdPersonalization(bool granted) = 0;
       virtual std::shared_ptr<Promise<void>> registerPushToken(const std::string& token, const std::string& provider) = 0;
       virtual std::shared_ptr<Promise<void>> unregisterPushToken() = 0;
+      virtual std::shared_ptr<Promise<NativePushPermission>> getPushPermission() = 0;
+      virtual std::shared_ptr<Promise<NativePushPermission>> requestPushPermission(bool openSettingsIfDenied, bool provisional) = 0;
+      virtual std::shared_ptr<Promise<void>> setPushEnabled(bool enabled) = 0;
+      virtual std::shared_ptr<Promise<bool>> isPushEnabled() = 0;
+      virtual std::shared_ptr<Promise<bool>> setPushBadgeCount(double count) = 0;
+      virtual void onPushOpened(double subscriptionId) = 0;
+      virtual void setPushForegroundHandler(bool handled) = 0;
+      virtual void answerPushForeground(double requestId, bool show) = 0;
       virtual std::shared_ptr<Promise<void>> trackAdRevenue(const NativeAdRevenue& revenue) = 0;
       virtual std::shared_ptr<Promise<void>> setEventProperties(const std::string& propertiesJson) = 0;
       virtual std::shared_ptr<Promise<void>> unsetEventProperty(const std::string& name) = 0;

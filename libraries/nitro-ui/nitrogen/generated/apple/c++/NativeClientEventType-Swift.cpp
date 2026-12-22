@@ -27,6 +27,8 @@ namespace margelo::nitro {
       case hashString("diagnostic"): return ::NitroVoidhash::NativeClientEventType::fromRawValue(7);
       case hashString("transaction"): return ::NitroVoidhash::NativeClientEventType::fromRawValue(8);
       case hashString("purchaseIntent"): return ::NitroVoidhash::NativeClientEventType::fromRawValue(9);
+      case hashString("pushOpened"): return ::NitroVoidhash::NativeClientEventType::fromRawValue(10);
+      case hashString("pushForeground"): return ::NitroVoidhash::NativeClientEventType::fromRawValue(11);
       default: [[unlikely]]
         throw std::invalid_argument("Cannot convert \"" + string + "\" to enum NativeClientEventType - invalid value!");
     }
@@ -44,6 +46,8 @@ namespace margelo::nitro {
       case 7: return createJSIString<"diagnostic">(runtime);
       case 8: return createJSIString<"transaction">(runtime);
       case 9: return createJSIString<"purchaseIntent">(runtime);
+      case 10: return createJSIString<"pushOpened">(runtime);
+      case 11: return createJSIString<"pushForeground">(runtime);
       default: [[unlikely]]
         throw std::invalid_argument("Cannot convert NativeClientEventType to JS - invalid value: " + std::to_string(value.getRawValue()) + "!");
     }
@@ -63,6 +67,8 @@ namespace margelo::nitro {
       case hashString("diagnostic"): return true;
       case hashString("transaction"): return true;
       case hashString("purchaseIntent"): return true;
+      case hashString("pushOpened"): return true;
+      case hashString("pushForeground"): return true;
       default: return false;
     }
   }

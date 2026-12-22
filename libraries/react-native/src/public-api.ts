@@ -14,6 +14,14 @@ export type * from "./core/entities/person";
 export type * from "./core/entities/links";
 export type * from "./core/entities/measurement";
 export type {
+  PushForegroundHandler,
+  PushMessage,
+  PushOpened,
+  PushPermission,
+  PushPresentation,
+  VoidhashPush,
+} from "./core/push/push";
+export type {
   IdentityTokenFailure,
   IdentityTokenFailureReason,
   VoidhashIdentityTokenProvider,

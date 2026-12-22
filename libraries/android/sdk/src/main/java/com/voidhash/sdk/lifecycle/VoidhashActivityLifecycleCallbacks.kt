@@ -8,6 +8,7 @@ import com.voidhash.sdk.ScreenTrackingOptions
 import com.voidhash.sdk.VoidhashClient
 import com.voidhash.sdk.analytics.LifecycleTracker
 import com.voidhash.sdk.analytics.activityScreenView
+import com.voidhash.sdk.push.PushTaps
 import java.util.Collections
 import java.util.WeakHashMap
 
@@ -30,6 +31,7 @@ internal class VoidhashActivityLifecycleCallbacks(
     private val screenTracking: ScreenTrackingOptions,
     private val lifecycleTracker: LifecycleTracker = LifecycleTracker(),
     private val automaticDeepLinks: Boolean = true,
+    private val pushTaps: PushTaps? = null,
     private val isFragmentActivityAvailable: () -> Boolean = ::hasFragmentActivity,
     private val postAfterResume: (Activity, Runnable) -> Unit = { activity, task ->
         activity.window?.peekDecorView()?.post(task) ?: task.run()
@@ -51,6 +53,7 @@ internal class VoidhashActivityLifecycleCallbacks(
 
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
         observeLink(activity, restored = savedInstanceState != null)
+        pushTaps?.observe(activity, restored = savedInstanceState != null, shown = false)
         if (!screenTracking.automatic || !screenTracking.fragments) return
         if (!isFragmentActivityAvailable()) return
         FragmentScreenTracking.register(activity, clientProvider) { fragmentHosts.add(activity) }
@@ -66,6 +69,8 @@ internal class VoidhashActivityLifecycleCallbacks(
 
     override fun onActivityResumed(activity: Activity) {
         observeLink(activity)
+        // Also where an activity that called `setIntent` with a new intent shows it.
+        pushTaps?.observe(activity)
         clientProvider()?.previews?.resumed(activity)
         if (!screenTracking.automatic || activity.isFinishing) return
         // Deferred: fragments resume after the activity does, and a Compose tracker attaches in
@@ -105,6 +110,7 @@ internal class VoidhashActivityLifecycleCallbacks(
     override fun onActivityDestroyed(activity: Activity) {
         clientProvider()?.previews?.destroyed(activity)
         observed.remove(activity)
+        pushTaps?.destroyed(activity)
         fragmentHosts.remove(activity)
     }
 }

@@ -176,6 +176,24 @@ extension HybridVoidhashNativeClient {
             precision: value.precision.flatMap(AdRevenue.Precision.init(rawValue:)) ?? .unknown)
     }
 
+    static func pushPermission(_ permission: PushPermission) -> NativePushPermission {
+        switch permission {
+        case .granted: return .granted
+        case .provisional: return .provisional
+        case .denied: return .denied
+        case .notDetermined: return .notDetermined
+        }
+    }
+
+    private static func push(
+        _ message: PushMessage, actionId: String? = nil, launchedApp: Bool = false
+    ) -> NativePush {
+        return NativePush(
+            id: message.id, title: message.title, body: message.body, url: message.url,
+            dataJson: VoidhashNativeClientCore.json(message.data) ?? "{}", actionId: actionId,
+            launchedApp: launchedApp)
+    }
+
     static func event(_ event: NativeClientCoreEvent) -> NativeClientEvent {
         var identity: NativeIdentityChange?
         var person: NativePersonState?
@@ -188,6 +206,8 @@ extension HybridVoidhashNativeClient {
         var subscriptionId: Double?
         var attribution: NativeInstallAttribution?
         var deepLink: NativeDeepLink?
+        var push: NativePush?
+        var pushRequestId: Double?
         let type: NativeClientEventType
         switch event {
         case .attribution(let id, let answer):
@@ -198,6 +218,15 @@ extension HybridVoidhashNativeClient {
             type = .deeplink
             subscriptionId = id
             deepLink = Self.deepLink(link)
+        case .pushOpened(let id, let opened):
+            type = .pushopened
+            subscriptionId = id
+            push = Self.push(
+                opened.message, actionId: opened.actionId, launchedApp: opened.launchedApp)
+        case .pushForeground(let id, let message):
+            type = .pushforeground
+            pushRequestId = id
+            push = Self.push(message)
         case .identity(let change):
             type = .identity
             identity = Self.identity(change)
@@ -229,6 +258,6 @@ extension HybridVoidhashNativeClient {
             type: type, identity: identity, person: person, flags: flags, schemaJson: schemaJson,
             consent: consent, diagnostic: diagnostic, transaction: transaction,
             purchaseIntent: purchaseIntent, subscriptionId: subscriptionId, attribution: attribution,
-            deepLink: deepLink)
+            deepLink: deepLink, push: push, pushRequestId: pushRequestId)
     }
 }

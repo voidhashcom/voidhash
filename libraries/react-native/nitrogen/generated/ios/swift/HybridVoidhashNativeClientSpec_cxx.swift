@@ -1206,6 +1206,134 @@ open class HybridVoidhashNativeClientSpec_cxx {
   }
   
   @inline(__always)
+  public final func getPushPermission() -> bridge.Result_std__shared_ptr_Promise_NativePushPermission___ {
+    do {
+      let __result = try self.__implementation.getPushPermission()
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_NativePushPermission__ in
+        let __promise = bridge.create_std__shared_ptr_Promise_NativePushPermission__()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_NativePushPermission__(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve(__result) })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_NativePushPermission___(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_NativePushPermission___(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func requestPushPermission(openSettingsIfDenied: Bool, provisional: Bool) -> bridge.Result_std__shared_ptr_Promise_NativePushPermission___ {
+    do {
+      let __result = try self.__implementation.requestPushPermission(openSettingsIfDenied: openSettingsIfDenied, provisional: provisional)
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_NativePushPermission__ in
+        let __promise = bridge.create_std__shared_ptr_Promise_NativePushPermission__()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_NativePushPermission__(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve(__result) })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_NativePushPermission___(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_NativePushPermission___(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func setPushEnabled(enabled: Bool) -> bridge.Result_std__shared_ptr_Promise_void___ {
+    do {
+      let __result = try self.__implementation.setPushEnabled(enabled: enabled)
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_void__ in
+        let __promise = bridge.create_std__shared_ptr_Promise_void__()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_void__(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve() })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_void___(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_void___(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func isPushEnabled() -> bridge.Result_std__shared_ptr_Promise_bool___ {
+    do {
+      let __result = try self.__implementation.isPushEnabled()
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_bool__ in
+        let __promise = bridge.create_std__shared_ptr_Promise_bool__()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_bool__(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve(__result) })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_bool___(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_bool___(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func setPushBadgeCount(count: Double) -> bridge.Result_std__shared_ptr_Promise_bool___ {
+    do {
+      let __result = try self.__implementation.setPushBadgeCount(count: count)
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_bool__ in
+        let __promise = bridge.create_std__shared_ptr_Promise_bool__()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_bool__(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve(__result) })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_bool___(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_bool___(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func onPushOpened(subscriptionId: Double) -> bridge.Result_void_ {
+    do {
+      try self.__implementation.onPushOpened(subscriptionId: subscriptionId)
+      return bridge.create_Result_void_()
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_void_(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func setPushForegroundHandler(handled: Bool) -> bridge.Result_void_ {
+    do {
+      try self.__implementation.setPushForegroundHandler(handled: handled)
+      return bridge.create_Result_void_()
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_void_(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func answerPushForeground(requestId: Double, show: Bool) -> bridge.Result_void_ {
+    do {
+      try self.__implementation.answerPushForeground(requestId: requestId, show: show)
+      return bridge.create_Result_void_()
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_void_(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
   public final func trackAdRevenue(revenue: NativeAdRevenue) -> bridge.Result_std__shared_ptr_Promise_void___ {
     do {
       let __result = try self.__implementation.trackAdRevenue(revenue: revenue)

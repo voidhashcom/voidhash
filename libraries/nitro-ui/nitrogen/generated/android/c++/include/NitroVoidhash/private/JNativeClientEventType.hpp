@@ -81,6 +81,16 @@ namespace margelo::nitro::voidhash {
           static const auto instance_PURCHASEINTENT = jni::make_global(clazz->getStaticFieldValue(field_PURCHASEINTENT));
           return instance_PURCHASEINTENT;
         }
+        case 10: {
+          static const auto field_PUSHOPENED = clazz->getStaticField<JNativeClientEventType>("PUSHOPENED");
+          static const auto instance_PUSHOPENED = jni::make_global(clazz->getStaticFieldValue(field_PUSHOPENED));
+          return instance_PUSHOPENED;
+        }
+        case 11: {
+          static const auto field_PUSHFOREGROUND = clazz->getStaticField<JNativeClientEventType>("PUSHFOREGROUND");
+          static const auto instance_PUSHFOREGROUND = jni::make_global(clazz->getStaticFieldValue(field_PUSHFOREGROUND));
+          return instance_PUSHFOREGROUND;
+        }
         default: [[unlikely]]
           throw std::invalid_argument("Invalid NativeClientEventType value: " + std::to_string(value));
       }

@@ -72,6 +72,12 @@ namespace margelo::nitro::voidhash {
         case NativeClientEventType::PURCHASEINTENT:
           static const auto fieldPURCHASEINTENT = clazz->getStaticField<JNativeClientEventType>("PURCHASEINTENT");
           return clazz->getStaticFieldValue(fieldPURCHASEINTENT);
+        case NativeClientEventType::PUSHOPENED:
+          static const auto fieldPUSHOPENED = clazz->getStaticField<JNativeClientEventType>("PUSHOPENED");
+          return clazz->getStaticFieldValue(fieldPUSHOPENED);
+        case NativeClientEventType::PUSHFOREGROUND:
+          static const auto fieldPUSHFOREGROUND = clazz->getStaticField<JNativeClientEventType>("PUSHFOREGROUND");
+          return clazz->getStaticFieldValue(fieldPUSHFOREGROUND);
         default:
           std::string stringValue = std::to_string(static_cast<int>(value));
           throw std::invalid_argument("Invalid enum value (" + stringValue + "!");

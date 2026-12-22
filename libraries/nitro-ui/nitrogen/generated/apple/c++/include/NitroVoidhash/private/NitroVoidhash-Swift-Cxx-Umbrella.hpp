@@ -78,6 +78,7 @@
 #include <NitroVoidhash/private/NativeDeepLink-Swift.hpp>
 #include <NitroVoidhash/private/NativeLink-Swift.hpp>
 #include <NitroVoidhash/private/NativeTrackingAuthorizationStatus-Swift.hpp>
+#include <NitroVoidhash/private/NativePushPermission-Swift.hpp>
 #include <NitroVoidhash/private/NativePendingAnalytics-Swift.hpp>
 #include <NitroVoidhash/private/NativeFlowRevision-Swift.hpp>
 #include <NitroVoidhash/private/NativeFlowCapability-Swift.hpp>
@@ -93,6 +94,7 @@
 #include <NitroVoidhash/private/NativeDiagnostic-Swift.hpp>
 #include <NitroVoidhash/private/NativeTransactionUpdate-Swift.hpp>
 #include <NitroVoidhash/private/NativePurchaseIntent-Swift.hpp>
+#include <NitroVoidhash/private/NativePush-Swift.hpp>
 #include <NitroVoidhash/private/NativeClientEvent-Swift.hpp>
 #include <NitroVoidhash/private/NativeOfferSelection-Swift.hpp>
 #include <NitroVoidhash/private/NativeSubscriptionReplacementMode-Swift.hpp>

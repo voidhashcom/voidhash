@@ -37,6 +37,9 @@ class RegisterDeviceBodyJsonEncodingNormalizer implements DenormalizerInterface,
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
+        if (\array_key_exists('enabled', $data) && \is_int($data['enabled'])) {
+            $data['enabled'] = (bool) $data['enabled'];
+        }
         if (\array_key_exists('platform', $data) && $data['platform'] !== null) {
             $object->setPlatform($data['platform']);
         }
@@ -73,6 +76,15 @@ class RegisterDeviceBodyJsonEncodingNormalizer implements DenormalizerInterface,
         elseif (\array_key_exists('previousPushDeviceTokenId', $data) && $data['previousPushDeviceTokenId'] === null) {
             $object->setPreviousPushDeviceTokenId(null);
         }
+        if (\array_key_exists('enabled', $data) && $data['enabled'] !== null) {
+            $object->setEnabled($data['enabled']);
+        }
+        elseif (\array_key_exists('enabled', $data) && $data['enabled'] === null) {
+            $object->setEnabled(null);
+        }
+        if (\array_key_exists('permission', $data)) {
+            $object->setPermission($data['permission']);
+        }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
@@ -94,6 +106,12 @@ class RegisterDeviceBodyJsonEncodingNormalizer implements DenormalizerInterface,
         }
         if ($data->isInitialized('previousPushDeviceTokenId')) {
             $dataArray['previousPushDeviceTokenId'] = $data->getPreviousPushDeviceTokenId();
+        }
+        if ($data->isInitialized('enabled')) {
+            $dataArray['enabled'] = $data->getEnabled();
+        }
+        if ($data->isInitialized('permission') && null !== $data->getPermission()) {
+            $dataArray['permission'] = $data->getPermission();
         }
         return $dataArray;
     }

@@ -48,6 +48,8 @@ namespace margelo::nitro::voidhash { struct NativePurchaseIntent; }
 namespace margelo::nitro::voidhash { struct NativeInstallAttribution; }
 // Forward declaration of `NativeDeepLink` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeDeepLink; }
+// Forward declaration of `NativePush` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativePush; }
 
 #include "NativeClientEventType.hpp"
 #include "NativeIdentityChange.hpp"
@@ -61,6 +63,7 @@ namespace margelo::nitro::voidhash { struct NativeDeepLink; }
 #include "NativePurchaseIntent.hpp"
 #include "NativeInstallAttribution.hpp"
 #include "NativeDeepLink.hpp"
+#include "NativePush.hpp"
 
 namespace margelo::nitro::voidhash {
 
@@ -81,10 +84,12 @@ namespace margelo::nitro::voidhash {
     std::optional<double> subscriptionId     SWIFT_PRIVATE;
     std::optional<NativeInstallAttribution> attribution     SWIFT_PRIVATE;
     std::optional<NativeDeepLink> deepLink     SWIFT_PRIVATE;
+    std::optional<NativePush> push     SWIFT_PRIVATE;
+    std::optional<double> pushRequestId     SWIFT_PRIVATE;
 
   public:
     NativeClientEvent() = default;
-    explicit NativeClientEvent(NativeClientEventType type, std::optional<NativeIdentityChange> identity, std::optional<NativePersonState> person, std::optional<NativeFeatureFlagsResult> flags, std::optional<std::string> schemaJson, std::optional<NativeAnalyticsConsent> consent, std::optional<NativeDiagnostic> diagnostic, std::optional<NativeTransactionUpdate> transaction, std::optional<NativePurchaseIntent> purchaseIntent, std::optional<double> subscriptionId, std::optional<NativeInstallAttribution> attribution, std::optional<NativeDeepLink> deepLink): type(type), identity(identity), person(person), flags(flags), schemaJson(schemaJson), consent(consent), diagnostic(diagnostic), transaction(transaction), purchaseIntent(purchaseIntent), subscriptionId(subscriptionId), attribution(attribution), deepLink(deepLink) {}
+    explicit NativeClientEvent(NativeClientEventType type, std::optional<NativeIdentityChange> identity, std::optional<NativePersonState> person, std::optional<NativeFeatureFlagsResult> flags, std::optional<std::string> schemaJson, std::optional<NativeAnalyticsConsent> consent, std::optional<NativeDiagnostic> diagnostic, std::optional<NativeTransactionUpdate> transaction, std::optional<NativePurchaseIntent> purchaseIntent, std::optional<double> subscriptionId, std::optional<NativeInstallAttribution> attribution, std::optional<NativeDeepLink> deepLink, std::optional<NativePush> push, std::optional<double> pushRequestId): type(type), identity(identity), person(person), flags(flags), schemaJson(schemaJson), consent(consent), diagnostic(diagnostic), transaction(transaction), purchaseIntent(purchaseIntent), subscriptionId(subscriptionId), attribution(attribution), deepLink(deepLink), push(push), pushRequestId(pushRequestId) {}
 
   public:
     friend bool operator==(const NativeClientEvent& lhs, const NativeClientEvent& rhs) = default;
@@ -111,7 +116,9 @@ namespace margelo::nitro {
         JSIConverter<std::optional<margelo::nitro::voidhash::NativePurchaseIntent>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "purchaseIntent"))),
         JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "subscriptionId"))),
         JSIConverter<std::optional<margelo::nitro::voidhash::NativeInstallAttribution>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "attribution"))),
-        JSIConverter<std::optional<margelo::nitro::voidhash::NativeDeepLink>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "deepLink")))
+        JSIConverter<std::optional<margelo::nitro::voidhash::NativeDeepLink>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "deepLink"))),
+        JSIConverter<std::optional<margelo::nitro::voidhash::NativePush>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "push"))),
+        JSIConverter<std::optional<double>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "pushRequestId")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::voidhash::NativeClientEvent& arg) {
@@ -128,6 +135,8 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "subscriptionId"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.subscriptionId));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "attribution"), JSIConverter<std::optional<margelo::nitro::voidhash::NativeInstallAttribution>>::toJSI(runtime, arg.attribution));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "deepLink"), JSIConverter<std::optional<margelo::nitro::voidhash::NativeDeepLink>>::toJSI(runtime, arg.deepLink));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "push"), JSIConverter<std::optional<margelo::nitro::voidhash::NativePush>>::toJSI(runtime, arg.push));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "pushRequestId"), JSIConverter<std::optional<double>>::toJSI(runtime, arg.pushRequestId));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -150,6 +159,8 @@ namespace margelo::nitro {
       if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "subscriptionId")))) return false;
       if (!JSIConverter<std::optional<margelo::nitro::voidhash::NativeInstallAttribution>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "attribution")))) return false;
       if (!JSIConverter<std::optional<margelo::nitro::voidhash::NativeDeepLink>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "deepLink")))) return false;
+      if (!JSIConverter<std::optional<margelo::nitro::voidhash::NativePush>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "push")))) return false;
+      if (!JSIConverter<std::optional<double>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "pushRequestId")))) return false;
       return true;
     }
   };

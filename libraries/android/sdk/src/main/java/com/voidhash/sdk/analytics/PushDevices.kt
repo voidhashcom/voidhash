@@ -9,6 +9,7 @@ import com.voidhash.sdk.network.FailureClass
 import com.voidhash.sdk.network.SdkClock
 import com.voidhash.sdk.network.backoffDelayMs
 import com.voidhash.sdk.network.classifyFailure
+import com.voidhash.sdk.push.PushChoice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -28,6 +29,7 @@ internal class PushDevices(
     private val scope: CoroutineScope,
     private val clock: SdkClock,
     private val persist: suspend () -> Unit,
+    private val choice: PushChoice,
     private val installId: suspend () -> String?,
 ) {
     private var worker: Job? = null
@@ -90,6 +92,8 @@ internal class PushDevices(
                     } else {
                         api.registerPush(
                             owner, token, request.getString("provider"), request.optStringOrNull("previous"), install,
+                            enabled = request.optBoolean("enabled", true),
+                            permission = request.optStringOrNull("permission"),
                         )
                     }
                 } catch (error: VoidhashException) {
@@ -154,9 +158,15 @@ internal class PushDevices(
             JSONObject().put("device", it.getString("device")).put("owner", it.getString("owner"))
         }
         val sameOwner = current?.optString("owner") == owner
+        val request = choice.addTo(
+            JSONObject().put("owner", owner).put("token", token).put("provider", provider)
+                .put("previous", if (sameOwner) current?.optString("device") else null),
+        )
         if (sameOwner && current?.optString("token") == token && current.optString("provider") == provider &&
+            // A registration made before the SDK knew them says neither, as the default does.
+            current.optBoolean("enabled", true) == request.getBoolean("enabled") &&
+            current.optStringOrNull("permission") == request.optStringOrNull("permission") &&
             (!confirmed || linked)) return null
-        return JSONObject().put("owner", owner).put("token", token).put("provider", provider)
-            .put("previous", if (sameOwner) current?.optString("device") else null)
+        return request
     }
 }

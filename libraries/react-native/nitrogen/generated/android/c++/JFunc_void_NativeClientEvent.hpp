@@ -72,6 +72,8 @@
 #include <unordered_map>
 #include "NativeDeepLinkCampaign.hpp"
 #include "JNativeDeepLinkCampaign.hpp"
+#include "NativePush.hpp"
+#include "JNativePush.hpp"
 
 namespace margelo::nitro::voidhash {
 

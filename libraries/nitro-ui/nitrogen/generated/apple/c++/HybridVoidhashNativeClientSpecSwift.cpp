@@ -551,6 +551,77 @@ namespace margelo::nitro::voidhash {
     return std::move(__result.value());
   }
 
+  Promise<::NitroVoidhash::NativePushPermission> HybridVoidhashNativeClientSpecSwift::getPushPermission() {
+    auto __result = withCxxResult<Promise<::NitroVoidhash::NativePushPermission>>([&](void* __outResult) {
+      return _swiftPart.getPushPermission(__outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  Promise<::NitroVoidhash::NativePushPermission> HybridVoidhashNativeClientSpecSwift::requestPushPermission(bool openSettingsIfDenied, bool provisional) {
+    auto __result = withCxxResult<Promise<::NitroVoidhash::NativePushPermission>>([&](void* __outResult) {
+      return _swiftPart.requestPushPermission(openSettingsIfDenied, provisional, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  Promise<void> HybridVoidhashNativeClientSpecSwift::setPushEnabled(bool enabled) {
+    auto __result = withCxxResult<Promise<void>>([&](void* __outResult) {
+      return _swiftPart.setPushEnabled(enabled, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  Promise<bool> HybridVoidhashNativeClientSpecSwift::isPushEnabled() {
+    auto __result = withCxxResult<Promise<bool>>([&](void* __outResult) {
+      return _swiftPart.isPushEnabled(__outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  Promise<bool> HybridVoidhashNativeClientSpecSwift::setPushBadgeCount(double count) {
+    auto __result = withCxxResult<Promise<bool>>([&](void* __outResult) {
+      return _swiftPart.setPushBadgeCount(count, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  void HybridVoidhashNativeClientSpecSwift::onPushOpened(double subscriptionId) {
+    auto __result = _swiftPart.onPushOpened(subscriptionId);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  void HybridVoidhashNativeClientSpecSwift::setPushForegroundHandler(bool handled) {
+    auto __result = _swiftPart.setPushForegroundHandler(handled);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  void HybridVoidhashNativeClientSpecSwift::answerPushForeground(double requestId, bool show) {
+    auto __result = _swiftPart.answerPushForeground(requestId, show);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   Promise<void> HybridVoidhashNativeClientSpecSwift::trackAdRevenue(const ::NitroVoidhash::NativeAdRevenue& revenue) {
     auto __result = withCxxResult<Promise<void>>([&](void* __outResult) {
       return _swiftPart.trackAdRevenue(revenue, __outResult);
@@ -773,6 +844,14 @@ namespace margelo::nitro::voidhash {
       clazz.registerHybridMethod("setAdPersonalization", &HybridVoidhashNativeClientSpecSwift::setAdPersonalization);
       clazz.registerHybridMethod("registerPushToken", &HybridVoidhashNativeClientSpecSwift::registerPushToken);
       clazz.registerHybridMethod("unregisterPushToken", &HybridVoidhashNativeClientSpecSwift::unregisterPushToken);
+      clazz.registerHybridMethod("getPushPermission", &HybridVoidhashNativeClientSpecSwift::getPushPermission);
+      clazz.registerHybridMethod("requestPushPermission", &HybridVoidhashNativeClientSpecSwift::requestPushPermission);
+      clazz.registerHybridMethod("setPushEnabled", &HybridVoidhashNativeClientSpecSwift::setPushEnabled);
+      clazz.registerHybridMethod("isPushEnabled", &HybridVoidhashNativeClientSpecSwift::isPushEnabled);
+      clazz.registerHybridMethod("setPushBadgeCount", &HybridVoidhashNativeClientSpecSwift::setPushBadgeCount);
+      clazz.registerHybridMethod("onPushOpened", &HybridVoidhashNativeClientSpecSwift::onPushOpened);
+      clazz.registerHybridMethod("setPushForegroundHandler", &HybridVoidhashNativeClientSpecSwift::setPushForegroundHandler);
+      clazz.registerHybridMethod("answerPushForeground", &HybridVoidhashNativeClientSpecSwift::answerPushForeground);
       clazz.registerHybridMethod("trackAdRevenue", &HybridVoidhashNativeClientSpecSwift::trackAdRevenue);
       clazz.registerHybridMethod("setEventProperties", &HybridVoidhashNativeClientSpecSwift::setEventProperties);
       clazz.registerHybridMethod("unsetEventProperty", &HybridVoidhashNativeClientSpecSwift::unsetEventProperty);

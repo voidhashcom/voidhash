@@ -22,6 +22,8 @@ public enum NativeClientEventType: Int32, CaseIterable, Sendable, CustomStringCo
   case `diagnostic` = 7
   case `transaction` = 8
   case `purchaseintent` = 9
+  case `pushopened` = 10
+  case `pushforeground` = 11
 
   public static func fromRawValue(_ value: Int32) -> Self {
     return Self(rawValue: value)!
@@ -55,6 +57,10 @@ public extension NativeClientEventType {
         self = .transaction
       case "purchaseIntent":
         self = .purchaseintent
+      case "pushOpened":
+        self = .pushopened
+      case "pushForeground":
+        self = .pushforeground
       default:
         return nil
     }
@@ -85,6 +91,10 @@ public extension NativeClientEventType {
         return "transaction"
       case .purchaseintent:
         return "purchaseIntent"
+      case .pushopened:
+        return "pushOpened"
+      case .pushforeground:
+        return "pushForeground"
     }
   }
 

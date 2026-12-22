@@ -43,6 +43,7 @@
 #include <NitroVoidhash/private/JNativeDeepLink.hpp>
 #include <NitroVoidhash/private/JNativeLink.hpp>
 #include <NitroVoidhash/private/JNativeTrackingAuthorizationStatus.hpp>
+#include <NitroVoidhash/private/JNativePushPermission.hpp>
 #include <NitroVoidhash/private/JNativeClientConfiguration.hpp>
 #include <NitroVoidhash/private/JCallback_Promise_std__string__std__string.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
@@ -164,6 +165,14 @@ namespace margelo::nitro::voidhash {
     jni::local_ref<JTypedPromise<void>> setAdPersonalization(jboolean granted);
     jni::local_ref<JTypedPromise<void>> registerPushToken(const jni::local_ref<jni::JString>& token, const jni::local_ref<jni::JString>& provider);
     jni::local_ref<JTypedPromise<void>> unregisterPushToken();
+    jni::local_ref<JTypedPromise<jni::local_ref<JNativePushPermission>>> getPushPermission();
+    jni::local_ref<JTypedPromise<jni::local_ref<JNativePushPermission>>> requestPushPermission(jboolean openSettingsIfDenied, jboolean provisional);
+    jni::local_ref<JTypedPromise<void>> setPushEnabled(jboolean enabled);
+    jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>> isPushEnabled();
+    jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>> setPushBadgeCount(jdouble count);
+    void onPushOpened(jdouble subscriptionId);
+    void setPushForegroundHandler(jboolean handled);
+    void answerPushForeground(jdouble requestId, jboolean show);
     jni::local_ref<JTypedPromise<void>> trackAdRevenue(const jni::local_ref<JNativeAdRevenue>& revenue);
     jni::local_ref<JTypedPromise<void>> setEventProperties(const jni::local_ref<jni::JString>& propertiesJson);
     jni::local_ref<JTypedPromise<void>> unsetEventProperty(const jni::local_ref<jni::JString>& name);

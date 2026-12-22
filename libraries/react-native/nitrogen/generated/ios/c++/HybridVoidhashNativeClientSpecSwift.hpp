@@ -88,6 +88,8 @@ namespace margelo::nitro::voidhash { enum class NativeAttributionStatus; }
 namespace margelo::nitro::voidhash { struct NativeDeepLink; }
 // Forward declaration of `NativeDeepLinkCampaign` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeDeepLinkCampaign; }
+// Forward declaration of `NativePush` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativePush; }
 // Forward declaration of `NativeIdentifyResult` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeIdentifyResult; }
 // Forward declaration of `NativeWriteStatus` to properly resolve imports.
@@ -142,6 +144,8 @@ namespace margelo::nitro::voidhash { struct NativeCreateLinkOptions; }
 namespace margelo::nitro::voidhash { struct NativeLinkPreview; }
 // Forward declaration of `NativeTrackingAuthorizationStatus` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeTrackingAuthorizationStatus; }
+// Forward declaration of `NativePushPermission` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativePushPermission; }
 // Forward declaration of `NativeAdRevenue` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeAdRevenue; }
 // Forward declaration of `NativeFlowPresentation` to properly resolve imports.
@@ -191,6 +195,7 @@ namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 #include "NativeAttributionStatus.hpp"
 #include "NativeDeepLink.hpp"
 #include "NativeDeepLinkCampaign.hpp"
+#include "NativePush.hpp"
 #include "NativeIdentifyResult.hpp"
 #include "NativeWriteStatus.hpp"
 #include "NativePersonWriteResult.hpp"
@@ -218,6 +223,7 @@ namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 #include "NativeCreateLinkOptions.hpp"
 #include "NativeLinkPreview.hpp"
 #include "NativeTrackingAuthorizationStatus.hpp"
+#include "NativePushPermission.hpp"
 #include "NativeAdRevenue.hpp"
 #include "NativeFlowPresentation.hpp"
 
@@ -696,6 +702,64 @@ namespace margelo::nitro::voidhash {
       }
       auto __value = std::move(__result.value());
       return __value;
+    }
+    inline std::shared_ptr<Promise<NativePushPermission>> getPushPermission() override {
+      auto __result = _swiftPart.getPushPermission();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<NativePushPermission>> requestPushPermission(bool openSettingsIfDenied, bool provisional) override {
+      auto __result = _swiftPart.requestPushPermission(std::forward<decltype(openSettingsIfDenied)>(openSettingsIfDenied), std::forward<decltype(provisional)>(provisional));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<void>> setPushEnabled(bool enabled) override {
+      auto __result = _swiftPart.setPushEnabled(std::forward<decltype(enabled)>(enabled));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<bool>> isPushEnabled() override {
+      auto __result = _swiftPart.isPushEnabled();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<bool>> setPushBadgeCount(double count) override {
+      auto __result = _swiftPart.setPushBadgeCount(std::forward<decltype(count)>(count));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline void onPushOpened(double subscriptionId) override {
+      auto __result = _swiftPart.onPushOpened(std::forward<decltype(subscriptionId)>(subscriptionId));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
+    inline void setPushForegroundHandler(bool handled) override {
+      auto __result = _swiftPart.setPushForegroundHandler(std::forward<decltype(handled)>(handled));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
+    inline void answerPushForeground(double requestId, bool show) override {
+      auto __result = _swiftPart.answerPushForeground(std::forward<decltype(requestId)>(requestId), std::forward<decltype(show)>(show));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
     }
     inline std::shared_ptr<Promise<void>> trackAdRevenue(const NativeAdRevenue& revenue) override {
       auto __result = _swiftPart.trackAdRevenue(std::forward<decltype(revenue)>(revenue));

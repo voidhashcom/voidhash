@@ -18,7 +18,7 @@ public extension NativeClientEvent {
   /**
    * Create a new instance of `NativeClientEvent`.
    */
-  init(type: NativeClientEventType, identity: NativeIdentityChange?, person: NativePersonState?, flags: NativeFeatureFlagsResult?, schemaJson: String?, consent: NativeAnalyticsConsent?, diagnostic: NativeDiagnostic?, transaction: NativeTransactionUpdate?, purchaseIntent: NativePurchaseIntent?, subscriptionId: Double?, attribution: NativeInstallAttribution?, deepLink: NativeDeepLink?) {
+  init(type: NativeClientEventType, identity: NativeIdentityChange?, person: NativePersonState?, flags: NativeFeatureFlagsResult?, schemaJson: String?, consent: NativeAnalyticsConsent?, diagnostic: NativeDiagnostic?, transaction: NativeTransactionUpdate?, purchaseIntent: NativePurchaseIntent?, subscriptionId: Double?, attribution: NativeInstallAttribution?, deepLink: NativeDeepLink?, push: NativePush?, pushRequestId: Double?) {
     self.init(type, { () -> bridge.std__optional_NativeIdentityChange_ in
       if let __unwrappedValue = identity {
         return bridge.create_std__optional_NativeIdentityChange_(__unwrappedValue)
@@ -82,6 +82,18 @@ public extension NativeClientEvent {
     }(), { () -> bridge.std__optional_NativeDeepLink_ in
       if let __unwrappedValue = deepLink {
         return bridge.create_std__optional_NativeDeepLink_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_NativePush_ in
+      if let __unwrappedValue = push {
+        return bridge.create_std__optional_NativePush_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_double_ in
+      if let __unwrappedValue = pushRequestId {
+        return bridge.create_std__optional_double_(__unwrappedValue)
       } else {
         return .init()
       }
@@ -160,5 +172,22 @@ public extension NativeClientEvent {
   @inline(__always)
   var deepLink: NativeDeepLink? {
     return self.__deepLink.value
+  }
+  
+  @inline(__always)
+  var push: NativePush? {
+    return self.__push.value
+  }
+  
+  @inline(__always)
+  var pushRequestId: Double? {
+    return { () -> Double? in
+      if bridge.has_value_std__optional_double_(self.__pushRequestId) {
+        let __unwrapped = bridge.get_std__optional_double_(self.__pushRequestId)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
   }
 }

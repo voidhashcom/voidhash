@@ -195,6 +195,9 @@ enum NativeClientCoreEvent: Sendable {
     case schema(String)
     case attribution(Double, InstallAttribution)
     case deepLink(Double, DeepLink)
+    case pushOpened(Double, PushOpened)
+    /// A notification that arrived while the app is open, waiting for ``answerPushForeground``.
+    case pushForeground(Double, PushMessage)
     case consent(AnalyticsConsent)
     case diagnostic(VoidhashDiagnostic)
     /// An element of the client's ``VoidhashClient/transactionUpdates()``.
@@ -340,6 +343,9 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
     private static let processStarted = AtomicBool(false)
     private static let initialURLClaimed = AtomicBool(false)
     private var measurementTasks: [Double: Task<Void, Never>] = [:]
+    /// Notifications JavaScript is deciding about, by the id it answers with.
+    private var pushQuestions: [Double: CheckedContinuation<PushPresentation, Never>] = [:]
+    private var lastPushQuestion: Double = 0
 
     deinit {
         for task in measurementTasks.values { task.cancel() }
@@ -1267,6 +1273,77 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
 
     func unregisterPushToken() async throws {
         try await call { await $0.unregisterPushToken() }
+    }
+
+    // MARK: - Push notifications
+
+    func getPushPermission() async throws -> PushPermission {
+        try await call { await $0.push.getPermission() }
+    }
+
+    func requestPushPermission(openSettingsIfDenied: Bool, provisional: Bool) async throws
+        -> PushPermission
+    {
+        try await call {
+            await $0.push.requestPermission(
+                openSettingsIfDenied: openSettingsIfDenied, provisional: provisional)
+        }
+    }
+
+    func setPushEnabled(_ enabled: Bool) async throws {
+        try await call { await $0.push.setEnabled(enabled) }
+    }
+
+    func isPushEnabled() async throws -> Bool {
+        try await call { await $0.push.isEnabled() }
+    }
+
+    func setPushBadgeCount(_ count: Double) async throws -> Bool {
+        guard let count = Int(exactly: count), count >= 0 else {
+            throw NativeClientError.invalidArgument("The badge count must be 0 or a whole number")
+        }
+        return try await call { client in
+            await client.push.setBadgeCount(count)
+            return true
+        }
+    }
+
+    func onPushOpened(_ id: Double) throws {
+        try observe(id, stream: { $0.push.opened() }, event: { .pushOpened(id, $0) })
+    }
+
+    func setPushForegroundHandler(_ handled: Bool) throws {
+        let client = try started()
+        guard handled else {
+            client.push.setForegroundHandler(nil)
+            return
+        }
+        client.push.setForegroundHandler { [weak self] message in
+            await self?.askPushForeground(message) ?? .show
+        }
+    }
+
+    /// The SDK cancels this once it no longer waits for the answer.
+    private func askPushForeground(_ message: PushMessage) async -> PushPresentation {
+        let id = lock.withLock { () -> Double in
+            lastPushQuestion += 1
+            return lastPushQuestion
+        }
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                lock.withLock { pushQuestions[id] = continuation }
+                deliver(.pushForeground(id, message))
+                // Cancelled before the question was kept: nothing else would answer it.
+                if Task.isCancelled { answerPushForeground(id, show: true) }
+            }
+        } onCancel: {
+            answerPushForeground(id, show: true)
+        }
+    }
+
+    func answerPushForeground(_ id: Double, show: Bool) {
+        lock.withLock { pushQuestions.removeValue(forKey: id) }?.resume(
+            returning: show ? .show : .hide)
     }
 
     func trackAdRevenue(_ revenue: AdRevenue) async throws {

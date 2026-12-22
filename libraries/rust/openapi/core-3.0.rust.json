@@ -114369,10 +114369,28 @@
             "description": "The device-token id an earlier install of the app registered, which is removed now that it is replaced.",
             "nullable": true,
             "type": "string"
+          },
+          "enabled": {
+            "description": "Whether the app's own switch lets this device receive push notifications. With `false` the device stays registered and Voidhash sends it nothing. Left out, the device keeps the choice it has, or the one of the device it replaces.",
+            "nullable": true,
+            "type": "boolean"
+          },
+          "permission": {
+            "description": "The system's notification permission on the device, shown with the person's devices. Left out, the device keeps the one it has. It does not stop deliveries.",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DevicePushPermission"
+              }
+            ]
           }
         },
         "required": ["provider", "platformToken"],
         "additionalProperties": false
+      },
+      "DevicePushPermission": {
+        "type": "string",
+        "enum": ["granted", "provisional", "denied", "not_determined"]
       },
       "Api_SchemaServiceErrorJsonEncoding": {
         "type": "object",

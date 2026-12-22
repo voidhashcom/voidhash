@@ -22,8 +22,10 @@ public struct NativeClientEvent: Equatable, Hashable, Sendable {
   public let subscriptionId: Double?
   public let attribution: NativeInstallAttribution?
   public let deepLink: NativeDeepLink?
+  public let push: NativePush?
+  public let pushRequestId: Double?
 
-  public init(type: NativeClientEventType, identity: NativeIdentityChange?, person: NativePersonState?, flags: NativeFeatureFlagsResult?, schemaJson: String?, consent: NativeAnalyticsConsent?, diagnostic: NativeDiagnostic?, transaction: NativeTransactionUpdate?, purchaseIntent: NativePurchaseIntent?, subscriptionId: Double?, attribution: NativeInstallAttribution?, deepLink: NativeDeepLink?) {
+  public init(type: NativeClientEventType, identity: NativeIdentityChange?, person: NativePersonState?, flags: NativeFeatureFlagsResult?, schemaJson: String?, consent: NativeAnalyticsConsent?, diagnostic: NativeDiagnostic?, transaction: NativeTransactionUpdate?, purchaseIntent: NativePurchaseIntent?, subscriptionId: Double?, attribution: NativeInstallAttribution?, deepLink: NativeDeepLink?, push: NativePush?, pushRequestId: Double?) {
     self.type = type
     self.identity = identity
     self.person = person
@@ -36,11 +38,13 @@ public struct NativeClientEvent: Equatable, Hashable, Sendable {
     self.subscriptionId = subscriptionId
     self.attribution = attribution
     self.deepLink = deepLink
+    self.push = push
+    self.pushRequestId = pushRequestId
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ type: NativeClientEventType, _ identity: NativeIdentityChange?, _ person: NativePersonState?, _ flags: NativeFeatureFlagsResult?, _ schemaJson: String?, _ consent: NativeAnalyticsConsent?, _ diagnostic: NativeDiagnostic?, _ transaction: NativeTransactionUpdate?, _ purchaseIntent: NativePurchaseIntent?, _ subscriptionId: Double?, _ attribution: NativeInstallAttribution?, _ deepLink: NativeDeepLink?) -> Self {
-    return Self(type: type, identity: identity, person: person, flags: flags, schemaJson: schemaJson, consent: consent, diagnostic: diagnostic, transaction: transaction, purchaseIntent: purchaseIntent, subscriptionId: subscriptionId, attribution: attribution, deepLink: deepLink)
+  public static func init_cxx(_ type: NativeClientEventType, _ identity: NativeIdentityChange?, _ person: NativePersonState?, _ flags: NativeFeatureFlagsResult?, _ schemaJson: String?, _ consent: NativeAnalyticsConsent?, _ diagnostic: NativeDiagnostic?, _ transaction: NativeTransactionUpdate?, _ purchaseIntent: NativePurchaseIntent?, _ subscriptionId: Double?, _ attribution: NativeInstallAttribution?, _ deepLink: NativeDeepLink?, _ push: NativePush?, _ pushRequestId: Double?) -> Self {
+    return Self(type: type, identity: identity, person: person, flags: flags, schemaJson: schemaJson, consent: consent, diagnostic: diagnostic, transaction: transaction, purchaseIntent: purchaseIntent, subscriptionId: subscriptionId, attribution: attribution, deepLink: deepLink, push: push, pushRequestId: pushRequestId)
   }
 
   @_spi(NitroCxx)
@@ -101,5 +105,15 @@ public struct NativeClientEvent: Equatable, Hashable, Sendable {
   @_spi(NitroCxx)
   public borrowing func getDeepLink_cxx() -> NativeDeepLink? {
     return self.deepLink
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getPush_cxx() -> NativePush? {
+    return self.push
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getPushRequestId_cxx() -> Double? {
+    return self.pushRequestId
   }
 }

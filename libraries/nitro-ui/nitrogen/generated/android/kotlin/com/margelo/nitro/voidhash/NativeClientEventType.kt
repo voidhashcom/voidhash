@@ -25,7 +25,9 @@ enum class NativeClientEventType(@DoNotStrip @Keep val value: Int) {
   CONSENT(6),
   DIAGNOSTIC(7),
   TRANSACTION(8),
-  PURCHASEINTENT(9);
+  PURCHASEINTENT(9),
+  PUSHOPENED(10),
+  PUSHFOREGROUND(11);
 
   /**
    * Get the String value this NativeClientEventType represents.
@@ -43,6 +45,8 @@ enum class NativeClientEventType(@DoNotStrip @Keep val value: Int) {
         DIAGNOSTIC -> "diagnostic"
         TRANSACTION -> "transaction"
         PURCHASEINTENT -> "purchaseIntent"
+        PUSHOPENED -> "pushOpened"
+        PUSHFOREGROUND -> "pushForeground"
       }
 
   override fun toString(): String = stringValue
@@ -64,6 +68,8 @@ enum class NativeClientEventType(@DoNotStrip @Keep val value: Int) {
         "diagnostic" -> DIAGNOSTIC
         "transaction" -> TRANSACTION
         "purchaseIntent" -> PURCHASEINTENT
+        "pushOpened" -> PUSHOPENED
+        "pushForeground" -> PUSHFOREGROUND
         else -> null
       }
   }

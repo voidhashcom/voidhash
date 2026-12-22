@@ -71,6 +71,14 @@ public protocol HybridVoidhashNativeClientSpec_protocol: HybridVoidhashNativeCli
   func setAdPersonalization(granted: Bool) throws -> any Promise<Void>
   func registerPushToken(token: String, provider: String) throws -> any Promise<Void>
   func unregisterPushToken() throws -> any Promise<Void>
+  func getPushPermission() throws -> any Promise<NativePushPermission>
+  func requestPushPermission(openSettingsIfDenied: Bool, provisional: Bool) throws -> any Promise<NativePushPermission>
+  func setPushEnabled(enabled: Bool) throws -> any Promise<Void>
+  func isPushEnabled() throws -> any Promise<Bool>
+  func setPushBadgeCount(count: Double) throws -> any Promise<Bool>
+  func onPushOpened(subscriptionId: Double) throws -> Void
+  func setPushForegroundHandler(handled: Bool) throws -> Void
+  func answerPushForeground(requestId: Double, show: Bool) throws -> Void
   func trackAdRevenue(revenue: NativeAdRevenue) throws -> any Promise<Void>
   func setEventProperties(propertiesJson: String) throws -> any Promise<Void>
   func unsetEventProperty(name: String) throws -> any Promise<Void>

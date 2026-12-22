@@ -69,6 +69,14 @@ namespace margelo::nitro::voidhash {
       prototype.registerHybridMethod("setAdPersonalization", &HybridVoidhashNativeClientSpec::setAdPersonalization);
       prototype.registerHybridMethod("registerPushToken", &HybridVoidhashNativeClientSpec::registerPushToken);
       prototype.registerHybridMethod("unregisterPushToken", &HybridVoidhashNativeClientSpec::unregisterPushToken);
+      prototype.registerHybridMethod("getPushPermission", &HybridVoidhashNativeClientSpec::getPushPermission);
+      prototype.registerHybridMethod("requestPushPermission", &HybridVoidhashNativeClientSpec::requestPushPermission);
+      prototype.registerHybridMethod("setPushEnabled", &HybridVoidhashNativeClientSpec::setPushEnabled);
+      prototype.registerHybridMethod("isPushEnabled", &HybridVoidhashNativeClientSpec::isPushEnabled);
+      prototype.registerHybridMethod("setPushBadgeCount", &HybridVoidhashNativeClientSpec::setPushBadgeCount);
+      prototype.registerHybridMethod("onPushOpened", &HybridVoidhashNativeClientSpec::onPushOpened);
+      prototype.registerHybridMethod("setPushForegroundHandler", &HybridVoidhashNativeClientSpec::setPushForegroundHandler);
+      prototype.registerHybridMethod("answerPushForeground", &HybridVoidhashNativeClientSpec::answerPushForeground);
       prototype.registerHybridMethod("trackAdRevenue", &HybridVoidhashNativeClientSpec::trackAdRevenue);
       prototype.registerHybridMethod("setEventProperties", &HybridVoidhashNativeClientSpec::setEventProperties);
       prototype.registerHybridMethod("unsetEventProperty", &HybridVoidhashNativeClientSpec::unsetEventProperty);
