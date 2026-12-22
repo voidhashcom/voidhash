@@ -2727,6 +2727,55 @@ public actor VoidhashClient {
         return try await setPersonAttributesState(attributes).person
     }
 
+    /// Changes the current person's attributes by what they hold: adds to numbers, changes lists,
+    /// and sets or removes attributes. The whole call applies or none of it, and once, however
+    /// often it has to be sent.
+    ///
+    /// Returns once the call is on disk. It is then sent in the background, after the writes before
+    /// it, for the person who was current when it was made, also after a sign-out or an app
+    /// restart, and whatever the analytics consent.
+    ///
+    /// - Throws: ``VoidhashStoreError`` with `INVALID_ARGUMENT` for a call Voidhash could apply to
+    ///   nobody, such as one naming an attribute twice, and with `PERSON_QUEUE_FULL` while 500 calls
+    ///   wait to be sent. A call that does not fit what the person holds, such as adding to a number
+    ///   where they have text, is dropped when it is sent, with the `PERSON_WRITE_REJECTED`
+    ///   diagnostic.
+    public func updatePerson(_ operations: PersonOperations) async throws {
+        if let mistake = operations.mistake {
+            throw VoidhashStoreError.invalidArgument(mistake)
+        }
+        guard options.enabled else {
+            return
+        }
+        switch await writeRoute() {
+        case .direct:
+            break
+        case .forward(let successor):
+            return try await successor.updatePerson(operations)
+        case .retired:
+            // Appended to the file it handed over, for the next client over it to send.
+            guard stateLoaded.value else {
+                return
+            }
+        case .held:
+            holdUntilStateLoads { client in try? await client.updatePerson(operations) }
+            return
+        }
+        let isQueued = try await identityChanges.submit { () async -> Bool in
+            let distinctId = await self.identityStore.getDistinctId()
+            return await self.personWrites.enqueueOperations(
+                operations.json, id: UUID().uuidString, for: distinctId)
+        }.value
+        guard isQueued else {
+            throw VoidhashStoreError(
+                code: "PERSON_QUEUE_FULL",
+                message:
+                    "\(PersonWriteOutbox.maxQueuedOperations) person updates are waiting to be sent, so this one was not made"
+            )
+        }
+        kickPersonWriteDrain()
+    }
+
     /// Starts over as a fresh visitor: signs the identified person out, exactly as ``signOut()``
     /// does, and when nobody is signed in replaces the anonymous identity with a new one. Made
     /// for shared devices, a guest's "start over" and tests; an app whose own session ended
@@ -5059,6 +5108,9 @@ public actor VoidhashClient {
     }
 
     private func deliverQueuedTraits(_ write: PersonWrite) async throws {
+        if let operations = write.operations {
+            return try await deliverQueuedOperations(operations, of: write)
+        }
         // A withdrawal takes a queued agreement to ad data sharing out of the queue; one it could
         // not reach, claimed for a send or on a store not yet readable, is not sent without
         // consent either. Returning settles a write that holds nothing else.
@@ -5078,6 +5130,27 @@ public actor VoidhashClient {
             try await apiClient.setPersonTraits(
                 headers: headerFactory.build(distinctId: write.target),
                 body: SdkPersonTraitsBody(attributes: traits))
+        }
+        guard await identityStore.getDistinctId() == write.target else {
+            return
+        }
+        await cachePerson(person, distinctId: write.target)
+    }
+
+    private func deliverQueuedOperations(_ operations: JSONValue, of write: PersonWrite)
+        async throws
+    {
+        personWriteGenerations[write.target, default: 0] += 1
+        defer { personWriteGenerations[write.target, default: 0] += 1 }
+        let timestamp = clock.now()
+        let body = SdkPersonOperationsBody(
+            operations: operations, operationId: write.operationId ?? "",
+            // The clock may have gone back since.
+            operationAgeMs: Int64(max(0, timestamp - (write.queuedAt ?? timestamp))))
+        let person = try await guarded("person.update", drainsPersonWrites: false) {
+            [apiClient, headerFactory] in
+            try await apiClient.updatePerson(
+                headers: headerFactory.build(distinctId: write.target), body: body)
         }
         guard await identityStore.getDistinctId() == write.target else {
             return

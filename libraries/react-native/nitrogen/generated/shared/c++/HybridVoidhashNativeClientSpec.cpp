@@ -30,6 +30,7 @@ namespace margelo::nitro::voidhash {
       prototype.registerHybridMethod("resetGroups", &HybridVoidhashNativeClientSpec::resetGroups);
       prototype.registerHybridMethod("getGroups", &HybridVoidhashNativeClientSpec::getGroups);
       prototype.registerHybridMethod("setPersonAttributes", &HybridVoidhashNativeClientSpec::setPersonAttributes);
+      prototype.registerHybridMethod("updatePerson", &HybridVoidhashNativeClientSpec::updatePerson);
       prototype.registerHybridMethod("setPersonAttributesState", &HybridVoidhashNativeClientSpec::setPersonAttributesState);
       prototype.registerHybridMethod("getPersonState", &HybridVoidhashNativeClientSpec::getPersonState);
       prototype.registerHybridMethod("resetPersonCache", &HybridVoidhashNativeClientSpec::resetPersonCache);

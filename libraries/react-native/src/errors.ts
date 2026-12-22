@@ -13,6 +13,10 @@ export const VOIDHASH_ERROR_CODES = [
   "FAILED_TO_GET_CURRENT_PERSON",
   "FAILED_TO_SET_PERSON_ATTRIBUTES",
   "FAILED_TO_SET_PERSON_ATTRIBUTES_SYNC",
+  /** An `updatePerson()` call could not be queued on the device, or this native build has no `updatePerson()`. */
+  "FAILED_TO_UPDATE_PERSON",
+  /** 500 `updatePerson()` calls wait for Voidhash to be reached; this one was not queued. */
+  "PERSON_QUEUE_FULL",
   "FAILED_TO_RESET_PERSON_CACHE",
   "FAILED_TO_GET_DISTINCT_ID",
   "FAILED_TO_IDENTIFY",

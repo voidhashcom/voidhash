@@ -115,6 +115,63 @@ func (s *PersonsService) SetAttributes(ctx context.Context, params SetPersonAttr
 	return updated, err
 }
 
+// PersonOperations is the input for [PersonsService.Update]: changes to a
+// person's attributes by what they hold, applied together or not at all. Each
+// attribute can be named once in the whole call.
+type PersonOperations struct {
+	// Set sets attributes, whatever they hold. "email" and "name" set the
+	// person's own.
+	Set map[string]any `json:"set,omitempty"`
+	// SetOnce sets attributes only while the person has no value for them.
+	SetOnce map[string]any `json:"setOnce,omitempty"`
+	// Increment adds to numbers; a negative amount subtracts. A number the
+	// person does not have starts at 0.
+	Increment map[string]float64 `json:"increment,omitempty"`
+	// AddToList adds values to lists, skipping those a list holds already.
+	AddToList map[string][]string `json:"addToList,omitempty"`
+	// RemoveFromList removes values from lists.
+	RemoveFromList map[string][]string `json:"removeFromList,omitempty"`
+	// Unset removes attributes.
+	Unset []string `json:"unset,omitempty"`
+	// OperationID names the change, so sending it again within 90 days changes
+	// nothing more. Without one every call counts.
+	OperationID string `json:"-"`
+}
+
+// Update changes the attributes of the person with the given distinct id by
+// what they hold, creating the person when the distinct id is new.
+//
+// Every call counts, so set OperationID before you retry one. A change that
+// does not fit, such as adding to a number where the person has text, fails
+// with a 400 [*APIError] whose Code is "operations_refused".
+func (s *PersonsService) Update(ctx context.Context, distinctID string, operations PersonOperations) (*Person, error) {
+	body, err := json.Marshal(struct {
+		Operations  PersonOperations `json:"operations"`
+		OperationID string           `json:"operationId,omitempty"`
+	}{operations, operations.OperationID})
+	if err != nil {
+		return nil, fmt.Errorf("voidhash: encoding person operations: %w", err)
+	}
+	projectID, err := s.client.project(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	person, err := s.GetByDistinctID(ctx, distinctID)
+	if IsNotFound(err) {
+		person, err = s.Create(ctx, CreatePersonParams{DistinctId: distinctID})
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	updated := &Person{}
+	err = s.client.call(updated, func() (*http.Response, error) {
+		return s.client.core.PersonsUpdateWithBody(ctx, projectID, person.Id, "application/json", bytes.NewReader(body))
+	})
+	return updated, err
+}
+
 // GetByDistinctID fetches one person by their distinct id. A distinct id with
 // no person fails with a 404 [*APIError] whose Code is "person_not_found".
 func (s *PersonsService) GetByDistinctID(ctx context.Context, distinctID string) (*Person, error) {

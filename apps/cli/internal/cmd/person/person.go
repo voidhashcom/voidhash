@@ -182,20 +182,58 @@ func parseAttributes(flag string, pairs []string) (map[string]any, error) {
 	return attributes, nil
 }
 
-// newEdit creates `voidhash person edit <person> [--email] [--name] [--set key=value]… [--set-once key=value]…`.
+// parseIncrements reads key=number pairs, or fails naming the one without a number.
+func parseIncrements(pairs []string) (map[string]any, error) {
+	increments, err := parseAttributes("--increment", pairs)
+	if err != nil {
+		return nil, err
+	}
+	for key, value := range increments {
+		if _, ok := value.(json.Number); !ok {
+			return nil, cli.Usagef("--increment takes key=number; %s has none.", key).
+				WithHint("Such as: --increment workouts=1, or --increment credits=-5 to subtract")
+		}
+	}
+	return increments, nil
+}
+
+// parseListValues reads key=value pairs as the text values to add to or
+// remove from each list, or fails naming the malformed pair.
+func parseListValues(flag string, pairs []string) (map[string][]string, error) {
+	lists := map[string][]string{}
+	for _, pair := range pairs {
+		key, value, ok := strings.Cut(pair, "=")
+		if !ok || key == "" || value == "" {
+			return nil, cli.Usagef("%s takes key=value; %q lacks one of them.", flag, pair).
+				WithHint("Such as: " + flag + " topics=yoga")
+		}
+		lists[key] = append(lists[key], value)
+	}
+	return lists, nil
+}
+
+// newEdit creates `voidhash person edit <person> [--email] [--name] [--set key=value]… [--set-once key=value]…
+// [--increment key=number]… [--add-to-list key=value]… [--remove-from-list key=value]… [--unset key]…`.
 func newEdit(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "edit",
 		Short: "Change a person's email, name or attributes.",
-		Long:  "Change a person's email, name or attributes. Your app's SDK may overwrite them the next time it sets them: the newest write wins.",
+		Long: `Change a person's email, name or attributes. Your app's SDK may overwrite them the next time it sets them: the newest write wins.
+
+--increment adds to a number, --add-to-list and --remove-from-list change a list, and --unset removes an attribute. With any of them, everything in the command applies together or not at all, and each attribute can be named by one flag only.`,
 		Example: `voidhash person edit user-42 --email ada@example.com
-voidhash person edit ada@example.com --set plan=team --set seats=5 --set-once referrer=newsletter`,
+voidhash person edit ada@example.com --set plan=team --set seats=5 --set-once referrer=newsletter
+voidhash person edit user-42 --increment credits=50 --add-to-list topics=yoga --unset trial_notes`,
 	}
 	cli.SetArgs(cmd, personArg)
 	email := cmd.Flags().String("email", "", "Their new email")
 	name := cmd.Flags().String("name", "", "Their new name")
 	set := cli.AddStringsFlag(cmd, "set", "", "An attribute to set, as `key=value` (numbers, true, false and null as such)")
 	setOnce := cli.AddStringsFlag(cmd, "set-once", "", "An attribute to set only when they have none yet, as `key=value`")
+	increment := cli.AddStringsFlag(cmd, "increment", "", "A number to add to, as `key=number`; a negative one subtracts")
+	addToList := cli.AddStringsFlag(cmd, "add-to-list", "", "A value to add to a list, as `key=value`, unless the list has it already")
+	removeFromList := cli.AddStringsFlag(cmd, "remove-from-list", "", "A value to remove from a list, as `key=value`")
+	unset := cli.AddStringsFlag(cmd, "unset", "", "The `key` of an attribute to remove")
 	project := cli.AddProjectFlag(cmd)
 	output := cli.AddOutputFlags(cmd)
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
@@ -221,8 +259,52 @@ voidhash person edit ada@example.com --set plan=team --set seats=5 --set-once re
 				return err
 			}
 		}
+		operations := map[string]any{}
+		if len(*increment) > 0 {
+			if operations["increment"], err = parseIncrements(*increment); err != nil {
+				return err
+			}
+		}
+		if len(*addToList) > 0 {
+			if operations["addToList"], err = parseListValues("--add-to-list", *addToList); err != nil {
+				return err
+			}
+		}
+		if len(*removeFromList) > 0 {
+			if operations["removeFromList"], err = parseListValues("--remove-from-list", *removeFromList); err != nil {
+				return err
+			}
+		}
+		if len(*unset) > 0 {
+			operations["unset"] = *unset
+		}
+		if len(operations) > 0 {
+			// The API takes operations on their own, with the email and name among
+			// the attributes they set.
+			attributes, _ := body["traits"].(map[string]any)
+			if attributes == nil {
+				attributes = map[string]any{}
+			}
+			for _, field := range []string{"email", "name"} {
+				value, given := body[field]
+				if !given {
+					continue
+				}
+				if _, twice := attributes[field]; twice {
+					return cli.Usagef("--%s and --set %s= both change their %s.", field, field, field).WithHint("Keep one of them.")
+				}
+				attributes[field] = value
+			}
+			if len(attributes) > 0 {
+				operations["set"] = attributes
+			}
+			if once, given := body["setOnce"]; given {
+				operations["setOnce"] = once
+			}
+			body = map[string]any{"operations": operations}
+		}
 		if len(body) == 0 {
-			return cli.Usagef("Nothing to change.").WithHint("Pass --email, --name, --set key=value or --set-once key=value.")
+			return cli.Usagef("Nothing to change.").WithHint("Pass --email, --name, --set key=value, --set-once key=value, --increment key=number, --add-to-list key=value, --remove-from-list key=value or --unset key.")
 		}
 		target, err := app.ResolveProject(ctx, *project)
 		if err != nil {

@@ -69,6 +69,21 @@ class SdkSyncPersonAttributesBodyJsonEncodingNormalizer implements DenormalizerI
         elseif (\array_key_exists('clientEventId', $data) && $data['clientEventId'] === null) {
             $object->setClientEventId(null);
         }
+        if (\array_key_exists('operations', $data)) {
+            $object->setOperations($this->denormalizer->denormalize($data['operations'], \Voidhash\Generated\Core\Model\PersonOperationsJsonEncoding::class, 'json', $context));
+        }
+        if (\array_key_exists('operationId', $data) && $data['operationId'] !== null) {
+            $object->setOperationId($data['operationId']);
+        }
+        elseif (\array_key_exists('operationId', $data) && $data['operationId'] === null) {
+            $object->setOperationId(null);
+        }
+        if (\array_key_exists('operationAgeMs', $data) && $data['operationAgeMs'] !== null) {
+            $object->setOperationAgeMs($data['operationAgeMs']);
+        }
+        elseif (\array_key_exists('operationAgeMs', $data) && $data['operationAgeMs'] === null) {
+            $object->setOperationAgeMs(null);
+        }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
@@ -96,6 +111,15 @@ class SdkSyncPersonAttributesBodyJsonEncodingNormalizer implements DenormalizerI
         }
         if ($data->isInitialized('clientEventId')) {
             $dataArray['clientEventId'] = $data->getClientEventId();
+        }
+        if ($data->isInitialized('operations') && null !== $data->getOperations()) {
+            $dataArray['operations'] = $this->normalizer->normalize($data->getOperations(), 'json', $context);
+        }
+        if ($data->isInitialized('operationId')) {
+            $dataArray['operationId'] = $data->getOperationId();
+        }
+        if ($data->isInitialized('operationAgeMs')) {
+            $dataArray['operationAgeMs'] = $data->getOperationAgeMs();
         }
         return $dataArray;
     }

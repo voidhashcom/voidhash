@@ -307,6 +307,24 @@ class VoidhashApiClient(
         }
     }
 
+    /**
+     * Applies [operations], the JSON of an `updatePerson` call made [ageMs] ago, and returns the
+     * person they left. Sent again under the same [operationId], they change nothing more.
+     */
+    suspend fun updatePerson(
+        distinctId: String,
+        operations: String,
+        operationId: String,
+        ageMs: Long,
+    ): VoidhashPerson {
+        val path = "/api/v1/sdk/person/traits"
+        val payload = JSONObject()
+            .put("operations", JSONObject(operations))
+            .put("operationId", operationId)
+            .put("operationAgeMs", ageMs)
+        return requestJson("POST", path, distinctId, payload) { json -> decodePerson(json, path) }
+    }
+
     /** Evaluates feature flags; an empty [keys] list evaluates every flag. */
     suspend fun evaluateFlags(distinctId: String, keys: List<String>): List<FeatureFlag> {
         val path = "/api/v1/sdk/evaluate-flags"

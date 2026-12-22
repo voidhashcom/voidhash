@@ -47210,13 +47210,14 @@
                   "$ref": "#/components/schemas/ApiError"
                 },
                 "examples": {
-                  "invalid_body": {
-                    "summary": "invalid_body",
+                  "operations_refused": {
+                    "summary": "operations_refused",
                     "value": {
                       "error": {
                         "type": "invalid_request",
-                        "code": "invalid_body",
-                        "message": "The request body is invalid: Expected object"
+                        "code": "operations_refused",
+                        "message": "\"plan\" holds text, so it cannot be incremented. Set it to a number first.",
+                        "param": "operations"
                       }
                     }
                   }
@@ -47302,6 +47303,29 @@
               }
             }
           },
+          "409": {
+            "description": "`conflict`: the current state forbids it, or it already exists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "operation_id_reused": {
+                    "summary": "operation_id_reused",
+                    "value": {
+                      "error": {
+                        "type": "conflict",
+                        "code": "operation_id_reused",
+                        "message": "This operationId was already used for another person.",
+                        "param": "operationId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
             "content": {
@@ -47325,7 +47349,7 @@
             }
           }
         },
-        "description": "Changes a person's email, name or traits. The newest write of a trait in `traits` wins; a trait in `setOnce` is kept only when the person has none yet. Fails with `not_found` (`person_not_found`) for an unknown or erased person.",
+        "description": "Changes a person's email, name or traits. The newest write of a trait in `traits` wins; a trait in `setOnce` is kept only when the person has none yet. `operations` change traits by what they hold: they add to numbers, add to and remove from lists, and remove traits, all of them or none. Fails with `not_found` (`person_not_found`) for an unknown or erased person, `invalid_request` (`operations_refused`) for `operations` that break a limit, are sent with another field or do not fit what the person holds, such as adding to a number where they have text, and `conflict` (`operation_id_reused`) for an `operationId` already used for another person.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -47333,14 +47357,18 @@
                 "$ref": "#/components/schemas/UpdatePersonBodyJsonEncoding"
               },
               "example": {
-                "email": "ada@example.com",
-                "traits": {
-                  "plan": "pro",
-                  "seats": 3
+                "operations": {
+                  "set": {
+                    "plan": "pro"
+                  },
+                  "increment": {
+                    "ordersPlaced": 1
+                  },
+                  "addToList": {
+                    "favoriteTopics": ["yoga"]
+                  }
                 },
-                "setOnce": {
-                  "signupSource": "ios"
-                }
+                "operationId": "order_8231"
               }
             }
           },
@@ -60012,7 +60040,7 @@
             }
           }
         },
-        "description": "Writes the email, name and traits of the person `x-distinct-id` names, and returns the person. A retried write with the same `clientEventId` is applied once.",
+        "description": "Writes the email, name and traits of the person `x-distinct-id` names, or applies `operations` to them, and returns the person. A retried write with the same `clientEventId`, or `operations` with the same `operationId`, are applied once. Fails with `Api/SdkValidationError` for `operations` that break a limit or do not fit what the person holds, and changes nothing then.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -119015,9 +119043,113 @@
             "description": "A stable id the SDK gives this write, so a retried or echoed copy of it is applied only once.",
             "nullable": true,
             "type": "string"
+          },
+          "operations": {
+            "description": "Changes that depend on what the person holds, such as adding to a number. Sent on their own, without `email`, `name`, `traits` or `setOnce`, and with an `operationId`.",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonOperationsJsonEncoding"
+              }
+            ]
+          },
+          "operationId": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Names these `operations`, so they are applied once however often the request is repeated. Made by the SDK before it first sends them, and remembered for 90 days."
+          },
+          "operationAgeMs": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "How long ago the `operations` were made, in milliseconds, when they waited on the device; 0 without it. After 60 days they are refused."
           }
         },
         "additionalProperties": false
+      },
+      "PersonOperationsJsonEncoding": {
+        "type": "object",
+        "properties": {
+          "set": {
+            "description": "Attributes to set, whatever they hold. `email` and `name` set the person's own. Text can have 1,024 characters.",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonAttributeValues"
+              }
+            ]
+          },
+          "setOnce": {
+            "description": "Attributes to set only while the person has no value for them.",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonAttributeValues"
+              }
+            ]
+          },
+          "increment": {
+            "description": "Numbers to add to, with how much to add; a negative amount subtracts. An attribute the person does not have starts at 0. Refused when it holds anything but a number.",
+            "nullable": true,
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "description": "How much to add."
+            }
+          },
+          "addToList": {
+            "description": "Lists to add text values to. A value the list holds already is not added again, and a list the person does not have is started. A list holds up to 200 values of 256 characters. Refused when the attribute holds anything but a list.",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonListValues"
+              }
+            ]
+          },
+          "removeFromList": {
+            "description": "Lists to remove text values from. A value the list does not hold is skipped. Refused when the attribute holds anything but a list.",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonListValues"
+              }
+            ]
+          },
+          "unset": {
+            "description": "Names of attributes to remove.",
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "description": "Changes to a person's attributes, applied together or not at all. Each attribute can be named once in the whole call, up to 100 of them. Names have 1 to 128 characters and cannot start with `$`.",
+        "example": {
+          "set": {
+            "plan": "pro"
+          },
+          "increment": {
+            "workoutsCompleted": 1
+          },
+          "addToList": {
+            "favoriteTopics": ["yoga"]
+          }
+        }
+      },
+      "PersonListValues": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "description": "Text values by the name of the list they belong to."
       },
       "PersonAttributeValues": {
         "description": "Arbitrary JSON value."
@@ -121247,6 +121379,23 @@
                 "$ref": "#/components/schemas/PersonAttributeValues"
               }
             ]
+          },
+          "operations": {
+            "description": "Changes that depend on what the person holds, such as adding to a number. Send them on their own, without `email`, `name`, `traits` or `setOnce`.",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonOperationsJsonEncoding"
+              }
+            ]
+          },
+          "operationId": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Names these `operations`, so sending the request again within 90 days changes nothing more. Without it every request counts. Ids are kept per project.",
+            "example": "order_8231_loyalty"
           }
         },
         "additionalProperties": false,
@@ -122293,7 +122442,7 @@
       },
       "FeatureFlagConditionOperator": {
         "type": "string",
-        "enum": ["in", "not_in", "gte", "lt", "is_set", "is_not_set"],
+        "enum": ["in", "not_in", "contains", "not_contains", "gte", "lt", "is_set", "is_not_set"],
         "description": "How the value is compared. `in` holds when it is one of `values`, ignoring case; `not_in` when it is not, or there is no value. `gte` and `lt` compare a version or a number with the one value given, part by part, so `2.10` is newer than `2.9`; they hold for neither when the value is missing or not a version. `is_set` and `is_not_set` ask whether there is a value at all."
       },
       "FeatureFlagConditionAttribute": {

@@ -32,6 +32,7 @@ public protocol HybridVoidhashNativeClientSpec_protocol: HybridVoidhashNativeCli
   func resetGroups() throws -> any Promise<Void>
   func getGroups() throws -> Dictionary<String, String>
   func setPersonAttributes(attributesJson: String) throws -> any Promise<Void>
+  func updatePerson(operationsJson: String) throws -> any Promise<Void>
   func setPersonAttributesState(attributesJson: String) throws -> any Promise<NativePersonWriteResult>
   func getPersonState(forceFetch: Bool) throws -> any Promise<NativePersonState>
   func resetPersonCache() throws -> any Promise<Void>

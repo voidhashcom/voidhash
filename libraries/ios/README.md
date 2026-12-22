@@ -655,6 +655,8 @@ let isPro = person?.hasActivePerk("pro") ?? false
 
 try await voidhash.identify(externalUserId: "user_123", email: "ada@example.com", name: "Ada")
 try await voidhash.setPersonAttributes(["plan": .string("pro"), "seats": .number(3)])
+try await voidhash.updatePerson(
+    PersonOperations(increment: ["workouts": 1], addToList: ["topics": ["yoga"]]))
 
 let distinctId = await voidhash.getDistinctId()
 await voidhash.signOut()  // when someone is signed in: starts a fresh anonymous identity
@@ -668,6 +670,15 @@ does nothing while the identity is anonymous: no `$sign_out` event, no new anony
 groups stay. `reset()` does exactly what `signOut()` does for someone signed in, and for an anonymous
 visitor starts a fresh one, with a new anonymous id and session and no `$sign_out`, for an app that wants a new
 visitor.
+
+`updatePerson(_:)` changes attributes by what the person has: it adds to numbers, adds to and removes
+from lists of text, sets attributes, also only once, and removes them. The call applies whole or not at
+all. It is on disk when `updatePerson` returns, and is sent in the order made, with the traits written
+before and after it, for the person who was current then. It carries an id made with it, so sending it
+again after a lost answer or a relaunch never counts it twice. A call the API would refuse whoever it
+is for throws `INVALID_ARGUMENT`; one that does not fit what the person has is dropped with
+`PERSON_WRITE_REJECTED`, as is one that could not be sent for 60 days. Up to 500 calls wait; the next
+throws `PERSON_QUEUE_FULL`.
 
 `hasActivePerk(_:)` takes the perk slug you set in Studio. It matches each grant's `perkSlug`
 (`perkId` is the perk's internal id, not its slug) and counts the grants Voidhash reports as

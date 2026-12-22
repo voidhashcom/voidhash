@@ -615,6 +615,23 @@ public struct SdkPersonTraitsBody: Codable, Sendable, Equatable {
     }
 }
 
+/// Body of `POST /api/v1/sdk/person/traits` for one `updatePerson` call. Sent again under the same
+/// ``operationId``, it changes nothing more.
+public struct SdkPersonOperationsBody: Codable, Sendable, Equatable {
+    /// What to change, as the API takes it.
+    public let operations: JSONValue
+    /// Names the call, made with it.
+    public let operationId: String
+    /// How long ago the call was made, in milliseconds.
+    public let operationAgeMs: Int64
+
+    public init(operations: JSONValue, operationId: String, operationAgeMs: Int64) {
+        self.operations = operations
+        self.operationId = operationId
+        self.operationAgeMs = operationAgeMs
+    }
+}
+
 /// Body of `POST /api/v1/sdk/evaluate-flags`.
 public struct SdkEvaluateFlagsBody: Codable, Sendable, Equatable {
     /// On-device attribution while the server is still processing the install.

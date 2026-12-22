@@ -38,7 +38,7 @@ Start it once in the browser, with `voidhash.initialize()` or by rendering `Void
 imported in code rendered on a server.
 
 You don't need to wait for the client to start before using it. In a browser, `capture()`,
-`page()`, `identify()`, `signOut()`, `reset()`, `setPersonAttributes()`, `setAdDataSharing()`,
+`page()`, `identify()`, `signOut()`, `reset()`, `setPersonAttributes()`, `updatePerson()`, `setAdDataSharing()`,
 `setAdPersonalization()`, `setConsent()`, `setEventProperties()`, `unsetEventProperty()`, `clearEventProperties()`,
 `group()`, `setGroups()` and `resetGroups()` called before `initialize()` wait for it, then run in
 the order they were called; the `analytics` and `adAttribution` choices of `setConsent()` apply at

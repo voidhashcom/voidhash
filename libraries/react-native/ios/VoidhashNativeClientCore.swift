@@ -759,6 +759,14 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
         return ordered.submit { try await self.performSetPersonAttributes(attributesJson) }
     }
 
+    func updatePerson(_ operationsJson: String) -> Task<Void, any Error> {
+        return ordered.submit {
+            try await self.call { client in
+                try await client.updatePerson(PersonOperations(json: operationsJson))
+            }
+        }
+    }
+
     /// Puts the end user in a group, in call order with identity changes: a `group` made right
     /// after an un-awaited `reset()` belongs to the identity the reset switched to.
     func group(type: String, key: String, propertiesJson: String?) -> Task<Void, any Error> {

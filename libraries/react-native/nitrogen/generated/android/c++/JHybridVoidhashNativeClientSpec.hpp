@@ -70,6 +70,7 @@ namespace margelo::nitro::voidhash {
     std::shared_ptr<Promise<void>> resetGroups() override;
     std::unordered_map<std::string, std::string> getGroups() override;
     std::shared_ptr<Promise<void>> setPersonAttributes(const std::string& attributesJson) override;
+    std::shared_ptr<Promise<void>> updatePerson(const std::string& operationsJson) override;
     std::shared_ptr<Promise<NativePersonWriteResult>> setPersonAttributesState(const std::string& attributesJson) override;
     std::shared_ptr<Promise<NativePersonState>> getPersonState(bool forceFetch) override;
     std::shared_ptr<Promise<void>> resetPersonCache() override;

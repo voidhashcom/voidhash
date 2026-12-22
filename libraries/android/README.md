@@ -911,6 +911,9 @@ whenever transaction values are available.
 voidhash.getDistinctId()
 voidhash.identify(externalUserId = "user-123", email = "a@b.co", name = "Ada")
 voidhash.setPersonAttributes(mapOf("plan" to "pro"))
+voidhash.updatePerson(
+    PersonOperations(increment = mapOf("workouts" to 1), addToList = mapOf("topics" to listOf("yoga"))),
+)
 val person = voidhash.getCurrentPerson(forceFetch = true)
 val hasPremium = person?.hasActivePerk("premium") == true // the perk slug from Studio
 voidhash.signOut()
@@ -941,6 +944,15 @@ wrote it, and caches it. A map with nothing to send sends and queues nothing; it
 otherwise.
 Attributes are what your app says about the person, so they are written whatever the analytics
 consent; agreeing to [ad data sharing or personalization](#ad-data-sharing) needs it.
+
+`updatePerson` changes attributes by what the person has: it adds to numbers, adds to and removes
+from lists of text, sets attributes, also only once, and removes them. The call applies whole or not at
+all. It is on disk when `updatePerson` returns, and is sent in the order made, with the traits written
+before and after it, for the person who was current then. It carries an id made with it, so sending it
+again after a lost answer or a restart never counts it twice. A call the API would refuse whoever it is
+for throws `INVALID_ARGUMENT`; one that does not fit what the person has is dropped with
+`PERSON_WRITE_REJECTED`, as is one that could not be sent for 60 days. Up to 500 calls wait; the next
+throws `PERSON_QUEUE_FULL`.
 
 `identify` can be called whenever your app learns who the user is, such as on every launch.
 Repeating it for the current user with the same email and name as the last time sends nothing,

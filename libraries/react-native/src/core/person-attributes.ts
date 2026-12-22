@@ -4,10 +4,30 @@ import * as P from "effect/Predicate";
 import * as R from "effect/Record";
 
 import { InvalidArgumentError } from "../errors";
+import type { PersonOperations } from "./facade-types";
 
 /** A value a person trait can hold. The person API stores flat scalars only. */
 // oxlint-disable-next-line effect/prefer-option-over-null -- a JSON trait value; `null` clears the trait.
 type TraitValue = string | number | boolean | null;
+
+/**
+ * Why `operations` cannot be handed to the native SDK, or `None` when they can. It checks the rest;
+ * a number JSON cannot hold would reach it as `null`, which sets the attribute to nothing.
+ */
+export const invalidPersonOperations = ({
+  set,
+  setOnce,
+}: PersonOperations): Option.Option<InvalidArgumentError> =>
+  Option.map(
+    Arr.findFirst(
+      [...R.toEntries(set ?? {}), ...R.toEntries(setOnce ?? {})],
+      ([, value]) => P.isNumber(value) && !Number.isFinite(value),
+    ),
+    ([name]) =>
+      new InvalidArgumentError(
+        `The value of "${name}" must be text, a finite number, a boolean or null.`,
+      ),
+  );
 
 const isTraitValue = (value: unknown): value is TraitValue =>
   value === null || P.isString(value) || P.isNumber(value) || P.isBoolean(value);

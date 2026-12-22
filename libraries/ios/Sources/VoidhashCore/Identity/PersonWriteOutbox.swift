@@ -9,6 +9,10 @@ public enum PersonWriteKind: String, Codable, Sendable {
     /// Takes one person's agreement to sharing with ad platforms back, on the same endpoint.
     /// Analytics consent neither blocks nor discards it, and it carries nothing else.
     case adDataSharingRevocation
+    /// One `updatePerson` call, on the same endpoint. Each is a write of its own, never merged with
+    /// another, and sent under the ``PersonWrite/operationId`` it was made with, so the backend
+    /// applies it once.
+    case operations
 }
 
 /// One write against the person record, kept until the backend applies it.
@@ -34,11 +38,19 @@ public struct PersonWrite: Codable, Sendable, Equatable {
     /// only while it still carries the sequence that was sent, so data merged in while the
     /// request was in flight is never lost.
     public var sequence: Int
-    /// Millisecond epoch a revocation was first queued, which its lifetime counts from.
+    /// Millisecond epoch a revocation was first queued or an `updatePerson` call made, which its
+    /// lifetime counts from.
     public var queuedAt: Double?
     /// Whether a revocation waits out ``availableAt`` because Voidhash has no such person yet,
     /// which asking sooner would not change, rather than because of a failure.
     public var waitsForPerson: Bool?
+    /// What an `updatePerson` call asks for, as the API takes it.
+    public var operations: JSONValue?
+    /// Names an `updatePerson` call for the backend, which applies it once.
+    public var operationId: String?
+    /// The `updatePerson` call that was queued last when a traits write was: the traits must not be
+    /// merged into ones queued before that call.
+    public var after: String?
 
     /// The person trait that holds the agreement to sharing with ad platforms.
     public static let adDataSharingTrait = "$ad_data_sharing"
@@ -74,22 +86,35 @@ public struct PersonWrite: Codable, Sendable, Equatable {
             sequence: 0, queuedAt: queuedAt)
     }
 
-    /// Identifies the write for merging. Traits merge per person. An identify merges only with one
-    /// linking the same alias onto the same target: two aliases of one user are two merges the
-    /// backend has to make, and collapsing them would orphan the older alias's purchases. The
-    /// alias is length-prefixed because distinct ids may themselves contain colons.
+    /// An `updatePerson` call for the person `target`, made at `queuedAt`.
+    static func operations(
+        _ operations: JSONValue, id: String, for target: String, queuedAt: Double
+    ) -> PersonWrite {
+        return PersonWrite(
+            kind: .operations, target: target, alias: nil, email: nil, name: nil, traits: [:],
+            attempts: 0, availableAt: queuedAt, sequence: 0, queuedAt: queuedAt,
+            operations: operations, operationId: id)
+    }
+
+    /// Identifies the write for merging. Traits merge per person, up to the next `updatePerson`
+    /// call. An identify merges only with one linking the same alias onto the same target: two
+    /// aliases of one user are two merges the backend has to make, and collapsing them would orphan
+    /// the older alias's purchases. The alias is length-prefixed because distinct ids may
+    /// themselves contain colons.
     var key: String {
         switch kind {
         case .identify:
             let alias = alias ?? ""
             return "identify:\(alias.utf8.count):\(alias):\(target)"
         case .traits:
-            return "traits:\(target)"
+            return after.map { "traits-after:\($0):\(target)" } ?? "traits:\(target)"
         case .adDataSharingRevocation:
             if traits[Self.adPersonalizationTrait] != nil {
                 return "ad-personalization-revocation:\(target)"
             }
             return "ad-data-sharing-revocation:\(target)"
+        case .operations:
+            return "operations:\(operationId ?? "")"
         }
     }
 }
@@ -135,6 +160,10 @@ public struct PersonWriteDrainResult: Sendable, Equatable {
 /// link or traits for its person, whom Voidhash may not have until those arrive. It is dropped
 /// when Voidhash has still no such person 48 hours after it was first queued, and only then: an
 /// outage must not leave sharing on.
+///
+/// An `updatePerson` call depends on what the person holds, so it and the traits around it reach
+/// the backend in the order they were made: while one waits, the traits and calls after it wait
+/// too. It is dropped once it is 60 days old, as the backend would refuse it.
 public actor PersonWriteOutbox {
     /// Delivers one write, throwing what the request failed with.
     public typealias Send = @Sendable (PersonWrite) async throws -> Void
@@ -145,6 +174,10 @@ public actor PersonWriteOutbox {
     /// waited so far, as most people who decline never had a person: about 15 requests over its
     /// lifetime at most.
     public static let revocationMinWaitMilliseconds: Double = 30_000
+    /// How long after it was made the backend still takes an `updatePerson` call.
+    static let operationsLifetimeMilliseconds: Double = 60 * 24 * 60 * 60 * 1000
+    /// `updatePerson` calls kept while Voidhash cannot be reached. Past it a new one is refused.
+    public static let maxQueuedOperations = 500
 
     /// Where the outbox is in handing its file over to a replacement, see ``retire()``.
     private enum Lifecycle {
@@ -173,6 +206,12 @@ public actor PersonWriteOutbox {
     /// Writes their caller is sending itself; a drain leaves them, and the traits behind them,
     /// alone until the caller settles them.
     private var claimedKeys: Set<String> = []
+    /// Traits writes the backend last had no person for. They may wait for good, so they do not
+    /// hold back the `updatePerson` calls made after them.
+    private var keysWithoutPerson: Set<String> = []
+    /// `updatePerson` calls that wait for their person's identity token. They hold back that
+    /// person's writes only: someone who signed out may never get a token here again.
+    private var keysAwaitingToken: Set<String> = []
     private var activeEnqueues = 0
     private var enqueueWaiters: [CheckedContinuation<Void, Never>] = []
     /// Millisecond epoch before which the server asked, through `Retry-After`, to be sent nothing.
@@ -220,11 +259,11 @@ public actor PersonWriteOutbox {
     ///   ``release(_:after:)``, or `nil` when the drain delivers it.
     public func enqueueClaimingIfFirst(_ write: PersonWrite) async -> PersonWrite? {
         let target = write.target
-        // A revocation goes after every other write for its person anyway, and may wait for days.
+        let awaitingToken = keysAwaitingToken
         let result = await enqueue(
             write,
-            claimIf: { records in
-                !records.contains { $0.target == target && $0.kind != .adDataSharingRevocation }
+            claimIf: {
+                !PersonWriteOutbox.holdsWrite(for: target, in: $0, awaitingToken: awaitingToken)
             })
         return result.claimed ? result.queued : nil
     }
@@ -236,6 +275,10 @@ public actor PersonWriteOutbox {
         defer { finishEnqueue() }
         await loadIfNeeded()
         await persistIfNeeded()
+        var write = write
+        if write.kind == .traits {
+            write.after = records.last { $0.kind == .operations }?.operationId
+        }
         let claim = shouldClaim(records)
         let index = records.firstIndex { $0.key == write.key }
         var queued = index.map { PersonWriteOutbox.merge(records[$0], into: write) } ?? write
@@ -251,19 +294,31 @@ public actor PersonWriteOutbox {
         if claim {
             claimedKeys.insert(queued.key)
         }
-        if storeReadFailed || lifecycle == .retired {
-            // The file cannot be rewritten without seeing it, and after retirement it belongs to
-            // the replacement, but appending is safe either way: a load keeps the last line per
-            // key.
-            if let line = PersonWriteOutbox.encodeLine(queued),
-                !(await store.append([line]))
-            {
-                needsPersist = true
-            }
-        } else {
-            await persist()
-        }
+        await persist(adding: queued)
         return (queued, claim)
+    }
+
+    /// Queues an `updatePerson` call for the person `target`, with `operations` as the API takes
+    /// them, and persists it before returning.
+    ///
+    /// - Returns: `false`, queuing nothing, while ``maxQueuedOperations`` wait already: dropping an
+    ///   older one would lose what it counted.
+    public func enqueueOperations(
+        _ operations: JSONValue, id: String, for target: String
+    ) async -> Bool {
+        activeEnqueues += 1
+        defer { finishEnqueue() }
+        await loadIfNeeded()
+        await persistIfNeeded()
+        guard records.filter({ $0.kind == .operations }).count < Self.maxQueuedOperations else {
+            return false
+        }
+        lastSequence += 1
+        var write = PersonWrite.operations(operations, id: id, for: target, queuedAt: clock.now())
+        write.sequence = lastSequence
+        records.append(write)
+        await persist(adding: write)
+        return true
     }
 
     /// Queues taking the agreement of the person `target` back, due immediately, and persists it
@@ -293,14 +348,8 @@ public actor PersonWriteOutbox {
             revocation.sequence = lastSequence
             records.append(revocation)
         }
-        if storeReadFailed || lifecycle == .retired {
-            if !isQueued, let line = PersonWriteOutbox.encodeLine(revocation),
-                !(await store.append([line]))
-            {
-                needsPersist = true
-            }
-        } else {
-            await persist()
+        if !isQueued || !(storeReadFailed || lifecycle == .retired) {
+            await persist(adding: revocation)
         }
     }
 
@@ -366,11 +415,24 @@ public actor PersonWriteOutbox {
         return records.first { $0.kind == .identify && $0.target == target }
     }
 
-    /// Whether a write describing `target` is queued: an identify linking onto it, or traits for
-    /// it. A new write for that person has to queue behind it.
+    /// Whether a write describing `target` is queued: an identify linking onto it, traits for it,
+    /// or any `updatePerson` call, whose person an identify may have made this one. A new write for
+    /// that person has to queue behind it.
     public func hasPendingWrite(for target: String) async -> Bool {
         await loadIfNeeded()
-        return records.contains { $0.target == target && $0.kind != .adDataSharingRevocation }
+        return PersonWriteOutbox.holdsWrite(
+            for: target, in: records, awaitingToken: keysAwaitingToken)
+    }
+
+    /// A revocation goes after every other write for its person anyway, and may wait for days, so
+    /// it does not count. Nor does an `updatePerson` call waiting for someone else's identity token.
+    private static func holdsWrite(
+        for target: String, in records: [PersonWrite], awaitingToken: Set<String>
+    ) -> Bool {
+        return records.contains {
+            ($0.kind == .operations && !awaitingToken.contains($0.key))
+                || ($0.target == target && $0.kind != .adDataSharingRevocation)
+        }
     }
 
     /// Whether a write could be sent now: one is due and nobody is sending it already.
@@ -385,22 +447,78 @@ public actor PersonWriteOutbox {
     /// could send is queued, or the store cannot be read: a drain sends nothing until a load
     /// succeeds, which a foreground, connectivity coming back or a flush retries.
     ///
-    /// Traits waiting for an identify of their person are covered by that identify's time.
+    /// Traits and `updatePerson` calls waiting for a write before them are covered by its time.
     public func nextAttemptAt() async -> Double? {
         await loadIfNeeded()
         guard !storeReadFailed, lifecycle == .active else {
             return nil
         }
         let timestamp = clock.now()
-        let identifyTargets = Set(records.filter { $0.kind == .identify }.map(\.target))
-        return
-            records
-            .filter { write in
-                !claimedKeys.contains(write.key) && !waitsForSentTraits(write)
-                    && (write.kind == .identify || !identifyTargets.contains(write.target))
+        var held = HeldWrites()
+        var earliest: Double?
+        for write in inDrainOrder() {
+            if !held.holds(write), !claimedKeys.contains(write.key), !waitsForSentTraits(write) {
+                let attemptAt = isDue(write, now: timestamp) ? timestamp : write.availableAt
+                earliest = min(earliest ?? attemptAt, attemptAt)
             }
-            .map { isDue($0, now: timestamp) ? timestamp : $0.availableAt }
-            .min()
+            held.insert(
+                write, withoutPerson: keysWithoutPerson, awaitingToken: keysAwaitingToken)
+        }
+        return earliest
+    }
+
+    /// Identifies first, then traits and `updatePerson` calls as made, then revocations.
+    private func inDrainOrder() -> [PersonWrite] {
+        return records.filter { $0.kind == .identify }
+            + records.filter { $0.kind == .traits || $0.kind == .operations }
+            + records.filter { $0.kind == .adDataSharingRevocation }
+    }
+
+    /// The writes of one pass over the queue that stay queued, holding back those that must not
+    /// overtake them.
+    private struct HeldWrites {
+        private var identifyTargets: Set<String> = []
+        private var traitsTargets: Set<String> = []
+        private var hasOperations = false
+        private var operationsTargets: Set<String> = []
+
+        mutating func insert(
+            _ write: PersonWrite, withoutPerson: Set<String>, awaitingToken: Set<String>
+        ) {
+            switch write.kind {
+            case .identify:
+                identifyTargets.insert(write.target)
+            case .traits:
+                if !withoutPerson.contains(write.key) {
+                    traitsTargets.insert(write.target)
+                }
+            case .operations:
+                if awaitingToken.contains(write.key) {
+                    operationsTargets.insert(write.target)
+                } else {
+                    hasOperations = true
+                }
+            case .adDataSharingRevocation:
+                break
+            }
+        }
+
+        /// Whether `write` has to wait for one of the held writes.
+        func holds(_ write: PersonWrite) -> Bool {
+            switch write.kind {
+            case .identify:
+                return false
+            case .traits:
+                return hasOperations || operationsTargets.contains(write.target)
+                    || identifyTargets.contains(write.target)
+            case .operations:
+                return hasOperations || operationsTargets.contains(write.target)
+                    || identifyTargets.contains(write.target)
+                    || traitsTargets.contains(write.target)
+            case .adDataSharingRevocation:
+                return identifyTargets.contains(write.target)
+            }
+        }
     }
 
     /// Every queued write, in queue order.
@@ -518,33 +636,35 @@ public actor PersonWriteOutbox {
 
         let timestamp = clock.now()
         let backoffEndingsAtStart = backoffEndings
-        let queued =
-            records.filter { $0.kind == .identify } + records.filter { $0.kind == .traits }
-            + records.filter { $0.kind == .adDataSharingRevocation }
-        var awaitingIdentify: Set<String> = []
+        var held = HeldWrites()
         var delivered = 0
         var stoppedByRefusal = false
         var rejectedIdentifyTargets: Set<String> = []
         var mutated = false
-        for write in queued {
+        for write in inDrainOrder() {
             if claimedKeys.contains(write.key) || waitsForSentTraits(write)
-                || !isDue(write, now: timestamp)
-                || (write.kind != .identify && awaitingIdentify.contains(write.target))
+                || !isDue(write, now: timestamp) || held.holds(write)
             {
-                if write.kind == .identify {
-                    awaitingIdentify.insert(write.target)
-                }
+                held.insert(
+                    write, withoutPerson: keysWithoutPerson, awaitingToken: keysAwaitingToken)
                 continue
             }
             // Send what is queued now: a merge since the pass started makes it newer.
             guard let record = records.first(where: { $0.key == write.key }) else {
                 continue
             }
+            if record.kind == .operations,
+                timestamp - (record.queuedAt ?? timestamp) > Self.operationsLifetimeMilliseconds
+            {
+                reject(record, reason: "it could not be sent for 60 days")
+                mutated = true
+                continue
+            }
             do {
                 switch record.kind {
                 case .identify:
                     try await identify(record)
-                case .traits, .adDataSharingRevocation:
+                case .traits, .adDataSharingRevocation, .operations:
                     try await setTraits(record)
                 }
                 removeSent(record)
@@ -560,8 +680,22 @@ public actor PersonWriteOutbox {
                 break
             } catch {
                 mutated = true
+                if (error as? VoidhashApiError)?.tag == VoidhashApiError.personNotFoundTag {
+                    keysWithoutPerson.insert(record.key)
+                } else {
+                    keysWithoutPerson.remove(record.key)
+                }
+                if record.kind == .operations,
+                    (error as? VoidhashApiError)?.isAwaitingIdentityToken == true
+                {
+                    keysAwaitingToken.insert(record.key)
+                } else {
+                    keysAwaitingToken.remove(record.key)
+                }
                 if isRejection(error, of: record) {
-                    reject(record, error: error)
+                    reject(
+                        record, reason: "\(error)",
+                        httpStatus: (error as? VoidhashApiError)?.statusCode)
                     if record.kind == .identify {
                         rejectedIdentifyTargets.insert(record.target)
                     }
@@ -569,9 +703,8 @@ public actor PersonWriteOutbox {
                     postpone(
                         record, after: error,
                         predatingBackoffEnd: backoffEndings != backoffEndingsAtStart)
-                    if record.kind == .identify {
-                        awaitingIdentify.insert(record.target)
-                    }
+                    held.insert(
+                        record, withoutPerson: keysWithoutPerson, awaitingToken: keysAwaitingToken)
                 }
             }
         }
@@ -587,7 +720,8 @@ public actor PersonWriteOutbox {
     /// Whether `error` is the API's verdict that `write` can never apply as sent.
     ///
     /// A request that could not even be built is one too. "No such person" is not one for
-    /// traits, whose person can still be created.
+    /// traits, whose person can still be created; the backend creates the person of an
+    /// `updatePerson` call itself.
     private func isRejection(_ error: any Error, of write: PersonWrite) -> Bool {
         guard let apiError = error as? VoidhashApiError else {
             return false
@@ -596,7 +730,8 @@ public actor PersonWriteOutbox {
             return true
         }
         return apiError.isVerdict
-            && !(write.kind != .identify && apiError.tag == VoidhashApiError.personNotFoundTag)
+            && !((write.kind == .traits || write.kind == .adDataSharingRevocation)
+                && apiError.tag == VoidhashApiError.personNotFoundTag)
     }
 
     /// Whether `write` is due at `now`. A revocation waiting for its person legitimately waits for
@@ -609,22 +744,21 @@ public actor PersonWriteOutbox {
             : NetworkPolicy.isDue(write.availableAt, now: now)
     }
 
-    /// Whether `write` is a revocation whose person has traits being sent by their caller: an
-    /// agreement among them has to land first.
+    /// Whether `write` is a revocation or an `updatePerson` call whose person has traits being sent
+    /// by their caller, which have to land first.
     private func waitsForSentTraits(_ write: PersonWrite) -> Bool {
-        return write.kind == .adDataSharingRevocation
+        return (write.kind == .adDataSharingRevocation || write.kind == .operations)
             && claimedKeys.contains(PersonWrite.traits([:], for: write.target).key)
     }
 
-    private func reject(_ write: PersonWrite, error: any Error) {
+    private func reject(_ write: PersonWrite, reason: String, httpStatus: Int? = nil) {
         guard removeSent(write) else {
             return
         }
-        let apiError = error as? VoidhashApiError
         diagnostics.emit(
             .eviction, code: "PERSON_WRITE_REJECTED", operation: "person.drain",
-            httpStatus: apiError?.statusCode,
-            message: "Dropped a queued \(write.kind.rawValue) write for \(write.target): \(error)")
+            httpStatus: httpStatus,
+            message: "Dropped a queued \(write.kind.rawValue) write for \(write.target): \(reason)")
     }
 
     /// Removes what `sent` carried from the queue. The write is removed outright only while it
@@ -659,7 +793,7 @@ public actor PersonWriteOutbox {
             }
             records.remove(at: index)
             return true
-        case .adDataSharingRevocation:
+        case .adDataSharingRevocation, .operations:
             records.remove(at: index)
             return true
         }
@@ -722,7 +856,7 @@ public actor PersonWriteOutbox {
         case .identify:
             merged.email = newer.email ?? older.email
             merged.name = newer.name ?? older.name
-        case .adDataSharingRevocation:
+        case .adDataSharingRevocation, .operations:
             break
         }
         return merged
@@ -766,7 +900,13 @@ public actor PersonWriteOutbox {
         // Writes queued in memory after a failed read are newer than the file. A merged write gets
         // a new sequence, so a send of the in-memory one still in flight cannot settle away what
         // came from disk.
-        for live in records {
+        let lastOperation = persisted.last { $0.kind == .operations }?.operationId
+        for queued in records {
+            var live = queued
+            // Traits queued before the file could be read were made after every call in it.
+            if live.kind == .traits, live.after == nil, !claimedKeys.contains(live.key) {
+                live.after = lastOperation
+            }
             if let index = persisted.firstIndex(where: { $0.key == live.key }) {
                 lastSequence += 1
                 var merged = PersonWriteOutbox.merge(persisted[index], into: live)
@@ -789,6 +929,19 @@ public actor PersonWriteOutbox {
         }
         let lines = records.compactMap(PersonWriteOutbox.encodeLine)
         needsPersist = !(await store.replace(with: lines))
+    }
+
+    /// Writes `write`, just queued. The file cannot be rewritten without seeing it, and after
+    /// retirement it belongs to the replacement, but appending is safe either way: a load keeps the
+    /// last line per key.
+    private func persist(adding write: PersonWrite) async {
+        guard storeReadFailed || lifecycle == .retired else {
+            await persist()
+            return
+        }
+        if let line = PersonWriteOutbox.encodeLine(write), !(await store.append([line])) {
+            needsPersist = true
+        }
     }
 
     private func persistIfNeeded() async {

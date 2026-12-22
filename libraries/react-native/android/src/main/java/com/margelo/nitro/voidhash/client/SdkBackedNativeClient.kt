@@ -33,6 +33,7 @@ import com.voidhash.sdk.HostSettings
 import com.voidhash.sdk.IdentityTokenFailureReason
 import com.voidhash.sdk.LinkPreview
 import com.voidhash.sdk.PendingAnalytics
+import com.voidhash.sdk.PersonOperations
 import com.voidhash.sdk.PersonState
 import com.voidhash.sdk.PlatformServices
 import com.voidhash.sdk.ScreenTrackingOptions
@@ -624,6 +625,10 @@ abstract class SdkBackedNativeClient internal constructor(
     override fun setPersonAttributes(attributesJson: String): Promise<Unit> = call(ordered = true) { client ->
         // Resolves once queued for the identity in effect; the network is not waited on.
         client.queuePersonAttributes(attributes(attributesJson), null, null)
+    }
+
+    override fun updatePerson(operationsJson: String): Promise<Unit> = call(ordered = true) { client ->
+        client.updatePerson(PersonOperations.fromJson(operationsJson))
     }
 
     override fun setPersonAttributesState(attributesJson: String): Promise<NativePersonWriteResult> = call(ordered = true) { client ->

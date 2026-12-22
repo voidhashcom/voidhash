@@ -146,6 +146,113 @@ impl PersonAttributes {
     }
 }
 
+/// Changes to a person's attributes for `client.persons().update`, applied
+/// together or not at all. Each attribute can be named once in the whole call.
+///
+/// ```
+/// let operations = voidhash::PersonOperations::new()
+///     .set("plan", "pro")
+///     .increment("workouts_completed", 1)
+///     .add_to_list("favorite_topics", ["yoga"])
+///     .unset("trial_notes")
+///     .operation_id("order_8231");
+/// ```
+#[derive(Clone, Debug, Default, serde::Serialize)]
+pub struct PersonOperations {
+    /// Attributes to set, whatever they hold. `email` and `name` set the
+    /// person's own.
+    #[serde(skip_serializing_if = "serde_json::Map::is_empty")]
+    pub set: serde_json::Map<String, serde_json::Value>,
+    /// Attributes to set only while the person has no value for them.
+    #[serde(rename = "setOnce", skip_serializing_if = "serde_json::Map::is_empty")]
+    pub set_once: serde_json::Map<String, serde_json::Value>,
+    /// Numbers to add to, with how much to add. A missing one starts at 0.
+    #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub increment: std::collections::BTreeMap<String, f64>,
+    /// Lists to add values to, unless the list holds them already.
+    #[serde(
+        rename = "addToList",
+        skip_serializing_if = "std::collections::BTreeMap::is_empty"
+    )]
+    pub add_to_list: std::collections::BTreeMap<String, Vec<String>>,
+    /// Lists to remove values from.
+    #[serde(
+        rename = "removeFromList",
+        skip_serializing_if = "std::collections::BTreeMap::is_empty"
+    )]
+    pub remove_from_list: std::collections::BTreeMap<String, Vec<String>>,
+    /// Names of attributes to remove.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub unset: Vec<String>,
+    /// Names this change, so sending it again within 90 days changes nothing
+    /// more. Without one every call counts.
+    #[serde(skip)]
+    pub operation_id: Option<String>,
+}
+
+impl PersonOperations {
+    /// Creates a change that does nothing yet.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Sets one attribute, whatever it holds.
+    pub fn set(mut self, name: impl Into<String>, value: impl Into<serde_json::Value>) -> Self {
+        self.set.insert(name.into(), value.into());
+        self
+    }
+
+    /// Sets one attribute only while the person has no value for it.
+    pub fn set_once(
+        mut self,
+        name: impl Into<String>,
+        value: impl Into<serde_json::Value>,
+    ) -> Self {
+        self.set_once.insert(name.into(), value.into());
+        self
+    }
+
+    /// Adds to a number; a negative amount subtracts.
+    pub fn increment(mut self, name: impl Into<String>, by: impl Into<f64>) -> Self {
+        self.increment.insert(name.into(), by.into());
+        self
+    }
+
+    /// Adds values to a list, skipping those it holds already.
+    pub fn add_to_list<V: Into<String>>(
+        mut self,
+        name: impl Into<String>,
+        values: impl IntoIterator<Item = V>,
+    ) -> Self {
+        self.add_to_list
+            .insert(name.into(), values.into_iter().map(Into::into).collect());
+        self
+    }
+
+    /// Removes values from a list.
+    pub fn remove_from_list<V: Into<String>>(
+        mut self,
+        name: impl Into<String>,
+        values: impl IntoIterator<Item = V>,
+    ) -> Self {
+        self.remove_from_list
+            .insert(name.into(), values.into_iter().map(Into::into).collect());
+        self
+    }
+
+    /// Removes an attribute.
+    pub fn unset(mut self, name: impl Into<String>) -> Self {
+        self.unset.push(name.into());
+        self
+    }
+
+    /// Names this change, so a retry of it changes nothing more.
+    pub fn operation_id(mut self, id: impl Into<String>) -> Self {
+        self.operation_id = Some(id.into());
+        self
+    }
+}
+
 /// A single analytics capture for [`VoidhashClient::event_capture`].
 ///
 /// Build one with [`Event::new`] and refine it with the chained setters:

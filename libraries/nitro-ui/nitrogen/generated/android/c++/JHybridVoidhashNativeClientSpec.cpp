@@ -82,6 +82,7 @@ namespace margelo::nitro::voidhash {
       clazz.registerHybridMethod("resetGroups", &JHybridVoidhashNativeClientSpec::resetGroups);
       clazz.registerHybridMethod("getGroups", &JHybridVoidhashNativeClientSpec::getGroups);
       clazz.registerHybridMethod("setPersonAttributes", &JHybridVoidhashNativeClientSpec::setPersonAttributes);
+      clazz.registerHybridMethod("updatePerson", &JHybridVoidhashNativeClientSpec::updatePerson);
       clazz.registerHybridMethod("setPersonAttributesState", &JHybridVoidhashNativeClientSpec::setPersonAttributesState);
       clazz.registerHybridMethod("getPersonState", &JHybridVoidhashNativeClientSpec::getPersonState);
       clazz.registerHybridMethod("resetPersonCache", &JHybridVoidhashNativeClientSpec::resetPersonCache);
@@ -264,6 +265,11 @@ namespace margelo::nitro::voidhash {
   jni::local_ref<JTypedPromise<void>> JHybridVoidhashNativeClientSpec::setPersonAttributes(const jni::local_ref<jni::JString>& attributesJson) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>(jni::alias_ref<jni::JString> /* attributesJson */)>("setPersonAttributes");
     auto __result = __method(_javaPart, CxxPart::getClass(), attributesJson);
+    return __result;
+  }
+  jni::local_ref<JTypedPromise<void>> JHybridVoidhashNativeClientSpec::updatePerson(const jni::local_ref<jni::JString>& operationsJson) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>(jni::alias_ref<jni::JString> /* operationsJson */)>("updatePerson");
+    auto __result = __method(_javaPart, CxxPart::getClass(), operationsJson);
     return __result;
   }
   jni::local_ref<JTypedPromise<jni::local_ref<JNativePersonWriteResult>>> JHybridVoidhashNativeClientSpec::setPersonAttributesState(const jni::local_ref<jni::JString>& attributesJson) {

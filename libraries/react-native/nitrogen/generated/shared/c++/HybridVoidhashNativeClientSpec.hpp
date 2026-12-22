@@ -152,6 +152,7 @@ namespace margelo::nitro::voidhash {
       virtual std::shared_ptr<Promise<void>> resetGroups() = 0;
       virtual std::unordered_map<std::string, std::string> getGroups() = 0;
       virtual std::shared_ptr<Promise<void>> setPersonAttributes(const std::string& attributesJson) = 0;
+      virtual std::shared_ptr<Promise<void>> updatePerson(const std::string& operationsJson) = 0;
       virtual std::shared_ptr<Promise<NativePersonWriteResult>> setPersonAttributesState(const std::string& attributesJson) = 0;
       virtual std::shared_ptr<Promise<NativePersonState>> getPersonState(bool forceFetch) = 0;
       virtual std::shared_ptr<Promise<void>> resetPersonCache() = 0;

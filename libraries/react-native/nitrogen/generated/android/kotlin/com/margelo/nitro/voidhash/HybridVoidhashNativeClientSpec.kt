@@ -106,6 +106,10 @@ abstract class HybridVoidhashNativeClientSpec: HybridObject() {
   
   @DoNotStrip
   @Keep
+  abstract fun updatePerson(operationsJson: String): Promise<Unit>
+  
+  @DoNotStrip
+  @Keep
   abstract fun setPersonAttributesState(attributesJson: String): Promise<NativePersonWriteResult>
   
   @DoNotStrip

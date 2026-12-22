@@ -63,6 +63,15 @@ class UpdatePersonBodyJsonEncodingNormalizer implements DenormalizerInterface, N
             }
             $object->setSetOnce($values_1);
         }
+        if (\array_key_exists('operations', $data)) {
+            $object->setOperations($this->denormalizer->denormalize($data['operations'], \Voidhash\Generated\Core\Model\PersonOperationsJsonEncoding::class, 'json', $context));
+        }
+        if (\array_key_exists('operationId', $data) && $data['operationId'] !== null) {
+            $object->setOperationId($data['operationId']);
+        }
+        elseif (\array_key_exists('operationId', $data) && $data['operationId'] === null) {
+            $object->setOperationId(null);
+        }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
@@ -87,6 +96,12 @@ class UpdatePersonBodyJsonEncodingNormalizer implements DenormalizerInterface, N
                 $values_1[$key_1] = $value_1;
             }
             $dataArray['setOnce'] = $values_1;
+        }
+        if ($data->isInitialized('operations') && null !== $data->getOperations()) {
+            $dataArray['operations'] = $this->normalizer->normalize($data->getOperations(), 'json', $context);
+        }
+        if ($data->isInitialized('operationId')) {
+            $dataArray['operationId'] = $data->getOperationId();
         }
         return $dataArray;
     }

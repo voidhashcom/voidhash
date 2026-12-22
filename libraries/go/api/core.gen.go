@@ -2583,12 +2583,14 @@ const (
 
 // Defines values for FeatureFlagConditionOperator.
 const (
-	FeatureFlagConditionOperatorGte      FeatureFlagConditionOperator = "gte"
-	FeatureFlagConditionOperatorIn       FeatureFlagConditionOperator = "in"
-	FeatureFlagConditionOperatorIsNotSet FeatureFlagConditionOperator = "is_not_set"
-	FeatureFlagConditionOperatorIsSet    FeatureFlagConditionOperator = "is_set"
-	FeatureFlagConditionOperatorLt       FeatureFlagConditionOperator = "lt"
-	FeatureFlagConditionOperatorNotIn    FeatureFlagConditionOperator = "not_in"
+	FeatureFlagConditionOperatorContains    FeatureFlagConditionOperator = "contains"
+	FeatureFlagConditionOperatorGte         FeatureFlagConditionOperator = "gte"
+	FeatureFlagConditionOperatorIn          FeatureFlagConditionOperator = "in"
+	FeatureFlagConditionOperatorIsNotSet    FeatureFlagConditionOperator = "is_not_set"
+	FeatureFlagConditionOperatorIsSet       FeatureFlagConditionOperator = "is_set"
+	FeatureFlagConditionOperatorLt          FeatureFlagConditionOperator = "lt"
+	FeatureFlagConditionOperatorNotContains FeatureFlagConditionOperator = "not_contains"
+	FeatureFlagConditionOperatorNotIn       FeatureFlagConditionOperator = "not_in"
 )
 
 // Defines values for FeatureFlagEnvironmentName.
@@ -15885,6 +15887,30 @@ type PersonJsonEncoding struct {
 	ProjectId string `json:"projectId"`
 }
 
+// PersonListValues Text values by the name of the list they belong to.
+type PersonListValues map[string][]string
+
+// PersonOperationsJsonEncoding Changes to a person's attributes, applied together or not at all. Each attribute can be named once in the whole call, up to 100 of them. Names have 1 to 128 characters and cannot start with `$`.
+type PersonOperationsJsonEncoding struct {
+	// AddToList Text values by the name of the list they belong to.
+	AddToList *PersonListValues `json:"addToList,omitempty"`
+
+	// Increment Numbers to add to, with how much to add; a negative amount subtracts. An attribute the person does not have starts at 0. Refused when it holds anything but a number.
+	Increment *map[string]float32 `json:"increment"`
+
+	// RemoveFromList Text values by the name of the list they belong to.
+	RemoveFromList *PersonListValues `json:"removeFromList,omitempty"`
+
+	// Set A person's traits: names mapped to a string, number, boolean or null.
+	Set *PersonAttributeValues `json:"set,omitempty"`
+
+	// SetOnce A person's traits: names mapped to a string, number, boolean or null.
+	SetOnce *PersonAttributeValues `json:"setOnce,omitempty"`
+
+	// Unset Names of attributes to remove.
+	Unset *[]string `json:"unset"`
+}
+
 // PersonPurchaseJsonEncoding defines model for PersonPurchaseJsonEncoding.
 type PersonPurchaseJsonEncoding struct {
 	// CreatedAt When the purchase was made, as an ISO 8601 timestamp.
@@ -18334,6 +18360,15 @@ type SdkSyncPersonAttributesBodyJsonEncoding struct {
 	// Name The person's name.
 	Name *string `json:"name"`
 
+	// OperationAgeMs How long ago the `operations` were made, in milliseconds, when they waited on the device; 0 without it. After 60 days they are refused.
+	OperationAgeMs *int `json:"operationAgeMs"`
+
+	// OperationId Names these `operations`, so they are applied once however often the request is repeated. Made by the SDK before it first sends them, and remembered for 90 days.
+	OperationId *string `json:"operationId"`
+
+	// Operations Changes to a person's attributes, applied together or not at all. Each attribute can be named once in the whole call, up to 100 of them. Names have 1 to 128 characters and cannot start with `$`.
+	Operations *PersonOperationsJsonEncoding `json:"operations,omitempty"`
+
 	// SetOnce A person's traits: names mapped to a string, number, boolean or null.
 	SetOnce *PersonAttributeValues `json:"setOnce,omitempty"`
 
@@ -19204,6 +19239,12 @@ type UpdatePersonBodyJsonEncoding struct {
 
 	// Name The new name.
 	Name *string `json:"name"`
+
+	// OperationId Names these `operations`, so sending the request again within 90 days changes nothing more. Without it every request counts. Ids are kept per project.
+	OperationId *string `json:"operationId"`
+
+	// Operations Changes to a person's attributes, applied together or not at all. Each attribute can be named once in the whole call, up to 100 of them. Names have 1 to 128 characters and cannot start with `$`.
+	Operations *PersonOperationsJsonEncoding `json:"operations,omitempty"`
 
 	// SetOnce A person's traits: names mapped to a string, number, boolean or null.
 	SetOnce *PersonAttributeValues `json:"setOnce,omitempty"`
@@ -80715,6 +80756,7 @@ type PersonsUpdateResponse struct {
 	JSON401      *UnauthenticatedErrorJsonEncoding
 	JSON403      *PermissionDeniedErrorJsonEncoding
 	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
 	JSON500      *InternalErrorJsonEncoding
 }
 
@@ -113052,6 +113094,13 @@ func ParsePersonsUpdateResponse(rsp *http.Response) (*PersonsUpdateResponse, err
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest InternalErrorJsonEncoding

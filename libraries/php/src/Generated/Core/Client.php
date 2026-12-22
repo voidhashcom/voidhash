@@ -3928,7 +3928,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PersonsGet($projectId, $personId), $fetch);
     }
     /**
-     * Changes a person's email, name or traits. The newest write of a trait in `traits` wins; a trait in `setOnce` is kept only when the person has none yet. Fails with `not_found` (`person_not_found`) for an unknown or erased person.
+     * Changes a person's email, name or traits. The newest write of a trait in `traits` wins; a trait in `setOnce` is kept only when the person has none yet. `operations` change traits by what they hold: they add to numbers, add to and remove from lists, and remove traits, all of them or none. Fails with `not_found` (`person_not_found`) for an unknown or erased person, `invalid_request` (`operations_refused`) for `operations` that break a limit, are sent with another field or do not fit what the person holds, such as adding to a number where they have text, and `conflict` (`operation_id_reused`) for an `operationId` already used for another person.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $personId The person's id, `person_...`. The id of a person merged into another names the person they were merged into.
      * @param \Voidhash\Generated\Core\Model\UpdatePersonBodyJsonEncoding $requestBody
@@ -3937,6 +3937,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
      * @throws \Voidhash\Generated\Core\Exception\PersonsUpdateUnauthorizedException
      * @throws \Voidhash\Generated\Core\Exception\PersonsUpdateForbiddenException
      * @throws \Voidhash\Generated\Core\Exception\PersonsUpdateNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\PersonsUpdateConflictException
      * @throws \Voidhash\Generated\Core\Exception\PersonsUpdateInternalServerErrorException
      *
      * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PersonJsonEncoding : \Psr\Http\Message\ResponseInterface)
@@ -5119,7 +5120,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SdkIdentifyPerson($requestBody, $headerParameters), $fetch);
     }
     /**
-     * Writes the email, name and traits of the person `x-distinct-id` names, and returns the person. A retried write with the same `clientEventId` is applied once.
+     * Writes the email, name and traits of the person `x-distinct-id` names, or applies `operations` to them, and returns the person. A retried write with the same `clientEventId`, or `operations` with the same `operationId`, are applied once. Fails with `Api/SdkValidationError` for `operations` that break a limit or do not fit what the person holds, and changes nothing then.
      * @param \Voidhash\Generated\Core\Model\SdkSyncPersonAttributesBodyJsonEncoding $requestBody
      * @param array{
      *    "x-distinct-id": string, //The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.

@@ -97,12 +97,18 @@ carrying one of these codes:
   `FAILED_TO_SHOW_IN_APP_MESSAGES`, `FAILED_TO_QUERY_PURCHASES`, `FAILED_TO_CHECK_FEATURE_SUPPORT`
   (Google Play): the store action failed, with the store's code in the message.
 
+- `PERSON_QUEUE_FULL`: 500 `updatePerson()` calls already wait for Voidhash to be reached, so this one
+  was not kept. Nothing queued before it was lost.
+- `FAILED_TO_UPDATE_PERSON`: an `updatePerson()` call could not be kept on the device, or the native
+  build was made with a version of the SDK that has no `updatePerson()`; rebuild the app.
+
 ### Argument Errors
 
 - `INVALID_ARGUMENT`: A method or option received a value it can never work with — a blank distinct
   id passed to `identify()`/`identifySync()`, a person attribute that is not a string, number,
   boolean or `null` (a nested object or an array) passed to `setPersonAttributes()` or
-  `setPersonAttributesSync()`, a group type or key `group()` cannot keep (see the README's
+  `setPersonAttributesSync()`, an `updatePerson()` call that is empty, too large, names an attribute
+  twice or adds something that is not a number or a list of text, a group type or key `group()` cannot keep (see the README's
   Groups section), a `replacing` option of `purchase()` that names no product or an
   unknown mode, or (on Android) one whose product is not a subscription or is the product being
   bought, a `quantity` other than 1 for anything but an App Store consumable, an `offer` that names
@@ -249,7 +255,9 @@ error channel. Diagnostics carry a `kind` (`transport`, `eviction`, `breaker`, `
   `syncPurchases()`. Reported once per receipt.
 - `PERSON_WRITE_REJECTED` — a queued `identify()` link or person-attribute update was dropped
   because the Voidhash API refused it with a verdict re-sending cannot change (a tagged `4xx`, such
-  as a validation error or an anonymous ID already linked to another user). Reported once per write.
+  as a validation error or an anonymous ID already linked to another user), or an `updatePerson()` call
+  was dropped because it does not fit what the person has, such as adding to an attribute that is text,
+  or because it could not be sent for 60 days. Reported once per write.
 - `ANALYTICS_EVENT_DROPPED` — an event was evicted because the queue reached its 1000-event cap; the
   ingest API refused it with a verdict re-sending cannot change (a refused batch is split until only
   the refused events are dropped); its properties could not be copied at capture (more than

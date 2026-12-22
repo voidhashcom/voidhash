@@ -172,6 +172,16 @@ namespace margelo::nitro::voidhash {
     return std::move(__result.value());
   }
 
+  Promise<void> HybridVoidhashNativeClientSpecSwift::updatePerson(const swift::String& operationsJson) {
+    auto __result = withCxxResult<Promise<void>>([&](void* __outResult) {
+      return _swiftPart.updatePerson(operationsJson, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   Promise<::NitroVoidhash::NativePersonWriteResult> HybridVoidhashNativeClientSpecSwift::setPersonAttributesState(const swift::String& attributesJson) {
     auto __result = withCxxResult<Promise<::NitroVoidhash::NativePersonWriteResult>>([&](void* __outResult) {
       return _swiftPart.setPersonAttributesState(attributesJson, __outResult);
@@ -825,6 +835,7 @@ namespace margelo::nitro::voidhash {
       clazz.registerHybridMethod("resetGroups", &HybridVoidhashNativeClientSpecSwift::resetGroups);
       clazz.registerHybridMethod("getGroups", &HybridVoidhashNativeClientSpecSwift::getGroups);
       clazz.registerHybridMethod("setPersonAttributes", &HybridVoidhashNativeClientSpecSwift::setPersonAttributes);
+      clazz.registerHybridMethod("updatePerson", &HybridVoidhashNativeClientSpecSwift::updatePerson);
       clazz.registerHybridMethod("setPersonAttributesState", &HybridVoidhashNativeClientSpecSwift::setPersonAttributesState);
       clazz.registerHybridMethod("getPersonState", &HybridVoidhashNativeClientSpecSwift::getPersonState);
       clazz.registerHybridMethod("resetPersonCache", &HybridVoidhashNativeClientSpecSwift::resetPersonCache);

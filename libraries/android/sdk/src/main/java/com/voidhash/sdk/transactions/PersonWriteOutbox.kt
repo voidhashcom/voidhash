@@ -40,6 +40,12 @@ enum class PersonWriteKind {
      * Analytics consent neither blocks nor discards it, and it carries nothing else.
      */
     AD_DATA_SHARING_REVOCATION,
+
+    /**
+     * One `updatePerson` call. Each is a write of its own, never merged with another, and sent
+     * under the [PersonWrite.operationId] it was made with, so the backend applies it once.
+     */
+    OPERATIONS,
 }
 
 /** The person trait that holds the agreement to sharing with ad platforms. */
@@ -55,6 +61,12 @@ internal const val REVOCATION_LIFETIME_MS = 48 * 60 * 60 * 1000L
  * so far, as most people who decline never had a person: about 15 requests over its lifetime at most.
  */
 internal const val REVOCATION_MIN_WAIT_MS = 30_000L
+
+/** How long after it was made the backend still takes an `updatePerson` call. */
+internal const val OPERATIONS_LIFETIME_MS = 60 * 24 * 60 * 60 * 1000L
+
+/** `updatePerson` calls kept while Voidhash cannot be reached. Past it a new one is refused. */
+internal const val MAX_QUEUED_OPERATIONS = 500
 
 /**
  * Whether [value] is a trait value the person API accepts: a string, a number, a boolean or
@@ -73,7 +85,12 @@ fun isScalarTraitValue(value: Any?): Boolean =
  * @property revision changes every time the write is queued or merged into. A send settles the
  *   queued record only while it still carries the revision that was sent, so a write merged in
  *   while the request was in flight is never lost.
- * @property queuedAt when a revocation was first queued, which its lifetime counts from.
+ * @property queuedAt when a revocation was first queued or an `updatePerson` call made, which its
+ *   lifetime counts from.
+ * @property operations what an `updatePerson` call asks for, as the JSON the API takes.
+ * @property operationId names an `updatePerson` call for the backend, which applies it once.
+ * @property after the `updatePerson` call that was queued last when a traits write was: the traits
+ *   must not be merged into ones queued before that call.
  */
 data class PersonWrite(
     val kind: PersonWriteKind,
@@ -86,21 +103,26 @@ data class PersonWrite(
     val availableAt: Long = 0L,
     val revision: Long = 0L,
     val queuedAt: Long? = null,
+    val operations: String? = null,
+    val operationId: String? = null,
+    val after: String? = null,
 ) {
     /** The person the write ends up describing: an identify's target, or the traits' own id. */
     val target: String get() = externalUserId ?: distinctId
 
     /**
-     * Identifies the write for merging. Traits merge per person. An identify merges only with
-     * one linking the same alias onto the same target: two aliases of one user are two merges
-     * the backend has to make, and collapsing them would orphan the older alias's purchases.
+     * Identifies the write for merging. Traits merge per person, up to the next `updatePerson`
+     * call. An identify merges only with one linking the same alias onto the same target: two
+     * aliases of one user are two merges the backend has to make, and collapsing them would orphan
+     * the older alias's purchases.
      * The alias is length-prefixed because distinct ids may themselves contain colons.
      */
     val key: String
         get() = when (kind) {
             PersonWriteKind.IDENTIFY -> "IDENTIFY:${distinctId.length}:$distinctId:$target"
-            PersonWriteKind.TRAITS -> "TRAITS:$distinctId"
+            PersonWriteKind.TRAITS -> if (after == null) "TRAITS:$distinctId" else "TRAITS_AFTER:$after:$distinctId"
             PersonWriteKind.AD_DATA_SHARING_REVOCATION -> "AD_DATA_SHARING_REVOCATION:${traits.keys.singleOrNull()}:$distinctId"
+            PersonWriteKind.OPERATIONS -> "OPERATIONS:$operationId"
         }
 
     @VoidhashHostApi
@@ -115,6 +137,9 @@ data class PersonWrite(
         put("revision", revision)
         put("traits", sanitizeJsonObject(traits))
         queuedAt?.let { put("queuedAt", it) }
+        operations?.let { put("operations", it) }
+        operationId?.let { put("operationId", it) }
+        after?.let { put("after", it) }
     }.toString()
 
     @VoidhashHostApi
@@ -138,6 +163,9 @@ data class PersonWrite(
                 // Records written before revisions existed read as 0.
                 revision = json.optLong("revision"),
                 queuedAt = if (json.has("queuedAt")) json.optLong("queuedAt") else null,
+                operations = json.optStringOrNullField("operations"),
+                operationId = json.optStringOrNullField("operationId"),
+                after = json.optStringOrNullField("after"),
             )
         }
 
@@ -160,7 +188,7 @@ fun mergePersonWrites(older: PersonWrite, newer: PersonWrite): PersonWrite = whe
         email = newer.email ?: older.email,
         name = newer.name ?: older.name,
     )
-    PersonWriteKind.AD_DATA_SHARING_REVOCATION -> newer
+    PersonWriteKind.AD_DATA_SHARING_REVOCATION, PersonWriteKind.OPERATIONS -> newer
 }
 
 /**
@@ -178,6 +206,10 @@ fun mergePersonWrites(older: PersonWrite, newer: PersonWrite): PersonWrite = whe
  * link or traits for its person, whom Voidhash may not have until those arrive. It is dropped when
  * Voidhash has still no such person 48 hours after it was first queued, and only then: an outage
  * must not leave sharing on.
+ *
+ * An `updatePerson` call depends on what the person holds, so it and the traits writes around it
+ * reach the backend in the order they were made: while one waits, the traits writes and calls after
+ * it wait too. It is dropped once it is [OPERATIONS_LIFETIME_MS] old, as the backend would refuse it.
  */
 class PersonWriteOutbox(
     private val store: RecordStore = InMemoryRecordStore(),
@@ -194,6 +226,19 @@ class PersonWriteOutbox(
      * a write a direct send is delivering nor settles one before the direct sender learns how.
      */
     private val directSends = HashMap<String, Int>()
+
+    /**
+     * Keys of traits writes the backend last had no person for; guarded by [records]. They may wait
+     * for good, so they do not hold back the `updatePerson` calls made after them.
+     */
+    private val withoutPerson = HashSet<String>()
+
+    /**
+     * Keys of `updatePerson` calls that wait for their person's identity token; guarded by
+     * [records]. They hold back that person's writes only: someone who signed out may never get a
+     * token here again.
+     */
+    private val awaitingToken = HashSet<String>()
 
     /** The last revision handed out; guarded by [records]. */
     private var lastRevision = 0L
@@ -227,6 +272,12 @@ class PersonWriteOutbox(
         synchronized(records) {
             // Revisions handed out from here on must not collide with ones already on disk.
             fromDisk.forEach { lastRevision = maxOf(lastRevision, it.revision) }
+            // Traits queued while the load was in flight were made after every call on disk.
+            for ((index, write) in records.withIndex()) {
+                if (write.kind == PersonWriteKind.TRAITS && write.after == null && write.key !in directSends) {
+                    records[index] = write.copy(after = lastOperation(fromDisk))
+                }
+            }
             // A write queued while the load was in flight is newer and takes precedence where
             // both carry a value. The merged record gets a new revision, so a send of the live
             // write that is still in flight cannot settle away what came from disk.
@@ -261,6 +312,13 @@ class PersonWriteOutbox(
         return write.copy(traits = remaining)
     }
 
+    /**
+     * The id of the last `updatePerson` call among [writes], for whomever: an identify can make two
+     * ids one person.
+     */
+    private fun lastOperation(writes: List<PersonWrite>): String? =
+        writes.lastOrNull { it.kind == PersonWriteKind.OPERATIONS }?.operationId
+
     /** Writes still waiting to reach the backend. */
     val pending: Int get() = synchronized(records) { records.size }
 
@@ -281,30 +339,73 @@ class PersonWriteOutbox(
 
     /**
      * Whether a write for the person [distinctId] is still queued: an identify linking onto it,
-     * or traits for it. A new write for that person has to queue behind them. A revocation does
-     * not count: it goes after every other write for its person anyway, and may wait for days.
+     * traits for it, or any `updatePerson` call, whose person an identify may have made this one,
+     * unless it waits for the identity token of someone else. A new write for that person has to queue behind them. A revocation does not count: it goes
+     * after every other write for its person anyway, and may wait for days.
      */
     internal suspend fun hasPendingWriteFor(distinctId: String): Boolean {
         restored.await()
         return synchronized(records) {
-            records.any { it.target == distinctId && it.kind != PersonWriteKind.AD_DATA_SHARING_REVOCATION }
+            records.any {
+                it.kind == PersonWriteKind.OPERATIONS && it.key !in awaitingToken ||
+                    it.target == distinctId && it.kind != PersonWriteKind.AD_DATA_SHARING_REVOCATION
+            }
         }
     }
 
     /**
-     * Whether [drain] would send a write at wall-clock time [now]: a due identify, or due traits
-     * whose person has no identify still backing off. Reads memory only, so the retry timer can
-     * ask on every tick.
+     * Whether [drain] would send a write at wall-clock time [now]. Reads memory only, so the retry
+     * timer can ask on every tick.
      */
     fun hasDue(now: Long): Boolean = synchronized(records) {
-        val waiting = records
-            .filter { it.kind == PersonWriteKind.IDENTIFY && !isDue(it.availableAt, now, MAX_QUEUE_BACKOFF_MS) }
-            .mapTo(HashSet()) { it.target }
-        records.any { write ->
-            write.key !in directSends &&
+        val pass = Pass(now)
+        inDrainOrder().any(pass::admits)
+    }
+
+    /** Identifies first, then traits writes and `updatePerson` calls as made, then revocations. */
+    private fun inDrainOrder(): List<PersonWrite> = records.sortedBy {
+        when (it.kind) {
+            PersonWriteKind.IDENTIFY -> 0
+            PersonWriteKind.TRAITS, PersonWriteKind.OPERATIONS -> 1
+            PersonWriteKind.AD_DATA_SHARING_REVOCATION -> 2
+        }
+    }
+
+    /**
+     * What one pass over the queue at [now] may send, asked for each write in turn: a write that
+     * stays queued holds back those that must not overtake it. Must be used under the [records] lock.
+     */
+    private inner class Pass(private val now: Long) {
+        private val awaitingIdentify = HashSet<String>()
+        private val traitsHeld = HashSet<String>()
+        private var operationsHeld = false
+        private val operationsHeldFor = HashSet<String>()
+
+        /** Whether [write] can be sent now; one that cannot is held. */
+        fun admits(write: PersonWrite): Boolean {
+            val admitted = isWriteDue(write, now) &&
+                write.key !in directSends &&
                 !waitsForSentTraits(write) &&
-                isWriteDue(write, now) &&
-                !(write.kind != PersonWriteKind.IDENTIFY && write.target in waiting)
+                (write.kind == PersonWriteKind.IDENTIFY || write.target !in awaitingIdentify) &&
+                when (write.kind) {
+                    PersonWriteKind.TRAITS -> !operationsHeld && write.distinctId !in operationsHeldFor
+                    PersonWriteKind.OPERATIONS ->
+                        !operationsHeld && write.distinctId !in operationsHeldFor && write.distinctId !in traitsHeld
+                    PersonWriteKind.IDENTIFY, PersonWriteKind.AD_DATA_SHARING_REVOCATION -> true
+                }
+            if (!admitted) hold(write)
+            return admitted
+        }
+
+        /** Notes that [write] stays queued. */
+        fun hold(write: PersonWrite) {
+            when (write.kind) {
+                PersonWriteKind.IDENTIFY -> awaitingIdentify.add(write.target)
+                PersonWriteKind.TRAITS -> if (write.key !in withoutPerson) traitsHeld.add(write.distinctId)
+                PersonWriteKind.OPERATIONS ->
+                    if (write.key in awaitingToken) operationsHeldFor.add(write.distinctId) else operationsHeld = true
+                PersonWriteKind.AD_DATA_SHARING_REVOCATION -> Unit
+            }
         }
     }
 
@@ -319,11 +420,11 @@ class PersonWriteOutbox(
     )
 
     /**
-     * Whether [write] is a revocation whose person has traits being sent by their caller: an
-     * agreement among them has to land first. Must hold the [records] lock.
+     * Whether [write] is a revocation or an `updatePerson` call whose person has traits being sent
+     * by their caller, which have to land first. Must hold the [records] lock.
      */
     private fun waitsForSentTraits(write: PersonWrite): Boolean =
-        write.kind == PersonWriteKind.AD_DATA_SHARING_REVOCATION &&
+        (write.kind == PersonWriteKind.AD_DATA_SHARING_REVOCATION || write.kind == PersonWriteKind.OPERATIONS) &&
             "TRAITS:${write.distinctId}" in directSends
 
     /**
@@ -338,8 +439,13 @@ class PersonWriteOutbox(
      */
     suspend fun enqueue(write: PersonWrite, directSend: Boolean = false): PersonWrite {
         val queued = synchronized(records) {
-            val index = records.indexOfFirst { it.key == write.key }
-            val merged = if (index < 0) write else mergePersonWrites(records[index], write)
+            val placed = if (write.kind == PersonWriteKind.TRAITS) {
+                write.copy(after = lastOperation(records))
+            } else {
+                write
+            }
+            val index = records.indexOfFirst { it.key == placed.key }
+            val merged = if (index < 0) placed else mergePersonWrites(records[index], placed)
             val stamped = merged.copy(availableAt = clock.now(), revision = ++lastRevision)
             if (index < 0) records.add(stamped) else records[index] = stamped
             if (directSend) directSends[stamped.key] = (directSends[stamped.key] ?: 0) + 1
@@ -347,6 +453,30 @@ class PersonWriteOutbox(
         }
         persistAndAwait(queued)
         return queued
+    }
+
+    /**
+     * Queues an `updatePerson` call for the person [distinctId], with [operations] as the JSON the
+     * API takes, and persists it before returning. Returns `false`, queuing nothing, while
+     * [MAX_QUEUED_OPERATIONS] wait already: dropping an older one would lose what it counted.
+     */
+    internal suspend fun enqueueOperations(distinctId: String, operationId: String, operations: String): Boolean {
+        restored.await()
+        val queued = synchronized(records) {
+            if (records.count { it.kind == PersonWriteKind.OPERATIONS } >= MAX_QUEUED_OPERATIONS) return false
+            val now = clock.now()
+            PersonWrite(
+                kind = PersonWriteKind.OPERATIONS,
+                distinctId = distinctId,
+                availableAt = now,
+                revision = ++lastRevision,
+                queuedAt = now,
+                operations = operations,
+                operationId = operationId,
+            ).also { records.add(it) }
+        }
+        persistAndAwait(queued)
+        return true
     }
 
     /**
@@ -427,7 +557,8 @@ class PersonWriteOutbox(
      * the person. Any other verdict drops the write with a diagnostic: the same payload will be
      * refused again. Transient failures postpone with backoff and keep the record; an
      * authentication pause or an open circuit stops the drain without spending an attempt.
-     * Revocations go last, sent through [setTraits]; see the class documentation.
+     * Revocations go last, sent through [setTraits], and `updatePerson` calls between the traits
+     * writes made before and after them, also through [setTraits]; see the class documentation.
      */
     suspend fun drain(
         identify: suspend (PersonWrite) -> VoidhashPerson?,
@@ -438,28 +569,23 @@ class PersonWriteOutbox(
             restored.await()
             reloadAfterFailedRead()
             val now = clock.now()
-            val inOrder = synchronized(records) { records.sortedBy { it.kind.ordinal } }
-            val awaitingIdentify = HashSet<String>()
+            val inOrder = synchronized(records) { inDrainOrder() }
+            val pass = Pass(now)
             var changed = false
 
             for (queued in inOrder) {
-                // A person write is only ever postponed by the queue backoff or a `Retry-After`,
-                // neither of which exceeds the ceiling.
-                val due = isWriteDue(queued, now) &&
-                    synchronized(records) { queued.key !in directSends && !waitsForSentTraits(queued) }
-                if (!due || queued.kind != PersonWriteKind.IDENTIFY && queued.target in awaitingIdentify) {
-                    if (queued.kind == PersonWriteKind.IDENTIFY) awaitingIdentify.add(queued.target)
-                    continue
-                }
+                if (!synchronized(records) { pass.admits(queued) }) continue
                 // Send what is queued now: a merge since the pass started makes it newer.
                 val record = synchronized(records) {
                     records.firstOrNull { it.key == queued.key }
                 } ?: continue
+                if (record.kind == PersonWriteKind.OPERATIONS && now - (record.queuedAt ?: now) > OPERATIONS_LIFETIME_MS) {
+                    discardInMemory(record, "it could not be sent for 60 days")
+                    changed = true
+                    continue
+                }
                 try {
-                    when (record.kind) {
-                        PersonWriteKind.IDENTIFY -> identify(record)
-                        PersonWriteKind.TRAITS, PersonWriteKind.AD_DATA_SHARING_REVOCATION -> setTraits(record)
-                    }
+                    if (record.kind == PersonWriteKind.IDENTIFY) identify(record) else setTraits(record)
                     synchronized(records) { removeSent(record) }
                 } catch (error: CancellationException) {
                     throw error
@@ -469,19 +595,27 @@ class PersonWriteOutbox(
                 } catch (error: Throwable) {
                     val failure = classifyFailure(error)
                     if (failure == FailureClass.AUTH) break
-                    if (failure == FailureClass.TRANSIENT ||
-                        record.kind != PersonWriteKind.IDENTIFY && isPersonNotFound(error)
-                    ) {
+                    // The backend creates the person of an `updatePerson` call, so having none is its verdict.
+                    val lacksPerson = isPersonNotFound(error) &&
+                        (record.kind == PersonWriteKind.TRAITS || record.kind == PersonWriteKind.AD_DATA_SHARING_REVOCATION)
+                    val awaitsToken = (error as? VoidhashApiException)?.isAwaitingIdentityToken == true
+                    synchronized(records) {
+                        if (lacksPerson) withoutPerson.add(record.key) else withoutPerson.remove(record.key)
+                        if (awaitsToken && record.kind == PersonWriteKind.OPERATIONS) {
+                            awaitingToken.add(record.key)
+                        } else {
+                            awaitingToken.remove(record.key)
+                        }
+                    }
+                    if (failure == FailureClass.TRANSIENT || lacksPerson) {
                         onWarning("Failed to apply a queued person write: ${error.message}")
-                        if (record.kind == PersonWriteKind.AD_DATA_SHARING_REVOCATION &&
-                            (isPersonNotFound(error) || (error as? VoidhashApiException)?.isAwaitingIdentityToken == true)
-                        ) {
+                        if (record.kind == PersonWriteKind.AD_DATA_SHARING_REVOCATION && (lacksPerson || awaitsToken)) {
                             // Without an identity token Voidhash applies it, but does not say so.
                             waitForPerson(record)
                         } else {
                             postpone(record, error)
                         }
-                        if (record.kind == PersonWriteKind.IDENTIFY) awaitingIdentify.add(record.target)
+                        synchronized(records) { pass.hold(record) }
                     } else {
                         discardInMemory(
                             record,
@@ -594,7 +728,7 @@ class PersonWriteOutbox(
                 if (live.email != sent.email || live.name != sent.name) return false
                 records.removeAt(index)
             }
-            PersonWriteKind.AD_DATA_SHARING_REVOCATION -> records.removeAt(index)
+            PersonWriteKind.AD_DATA_SHARING_REVOCATION, PersonWriteKind.OPERATIONS -> records.removeAt(index)
         }
         return true
     }

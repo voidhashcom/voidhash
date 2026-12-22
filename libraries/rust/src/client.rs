@@ -465,6 +465,8 @@ impl PersonsApi<'_> {
             name: params.name.clone(),
             traits: params.traits.clone().map(attribute_values),
             set_once: params.set_once.clone().map(attribute_values),
+            operations: None,
+            operation_id: None,
         };
 
         let project_id = self.client.project_id().await?;
@@ -472,6 +474,48 @@ impl PersonsApi<'_> {
             .client
             .core
             .persons_update(project_id, &person.id, &body)
+            .await?
+            .into_inner())
+    }
+
+    /// Changes a person's attributes by what they hold: adds to numbers,
+    /// changes lists and removes attributes. The whole call applies or none of
+    /// it, and an unknown distinct id creates a person.
+    ///
+    /// Every call counts, so give it an
+    /// [`operation_id`](crate::PersonOperations::operation_id) before you
+    /// retry one. Fails with the code `operations_refused` when a change does
+    /// not fit, such as adding to a number where the person has text.
+    pub async fn update(
+        &self,
+        distinct_id: &str,
+        operations: &crate::PersonOperations,
+    ) -> Result<types::PersonJsonEncoding, Error> {
+        let body: types::UpdatePersonBodyJsonEncoding = serde_json::from_value(serde_json::json!({
+            "operations": operations,
+            "operationId": operations.operation_id,
+        }))
+        .map_err(|error| Error::Request(format!("invalid person operations: {error}")))?;
+        let person_id = match self.get_by_distinct_id(distinct_id).await {
+            Ok(person) => person.id,
+            Err(error) if error.is_not_found() => {
+                self.create(&types::CreatePersonBodyJsonEncoding {
+                    distinct_id: distinct_id
+                        .parse()
+                        .map_err(|error| Error::Request(format!("invalid distinct id: {error}")))?,
+                    email: None,
+                    name: None,
+                })
+                .await?
+                .id
+            }
+            Err(error) => return Err(error),
+        };
+        let project_id = self.client.project_id().await?;
+        Ok(self
+            .client
+            .core
+            .persons_update(project_id, &person_id, &body)
             .await?
             .into_inner())
     }

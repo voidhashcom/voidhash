@@ -127,6 +127,7 @@ namespace margelo::nitro::voidhash {
     jni::local_ref<JTypedPromise<void>> resetGroups();
     jni::local_ref<jni::JMap<jni::JString, jni::JString>> getGroups();
     jni::local_ref<JTypedPromise<void>> setPersonAttributes(const jni::local_ref<jni::JString>& attributesJson);
+    jni::local_ref<JTypedPromise<void>> updatePerson(const jni::local_ref<jni::JString>& operationsJson);
     jni::local_ref<JTypedPromise<jni::local_ref<JNativePersonWriteResult>>> setPersonAttributesState(const jni::local_ref<jni::JString>& attributesJson);
     jni::local_ref<JTypedPromise<jni::local_ref<JNativePersonState>>> getPersonState(jboolean forceFetch);
     jni::local_ref<JTypedPromise<void>> resetPersonCache();

@@ -26,6 +26,12 @@ export type {
   PaymentSourceSubscriptionInput,
   VoidhashPaymentSourceEffectHandle,
 } from "./payment-sources";
+export type {
+  VoidhashPersonAttributeValue,
+  VoidhashPersonOperations,
+  VoidhashUpdatePersonEffect,
+  VoidhashUpdatePersonOptions,
+} from "./person-operations";
 export type { VoidhashNodeClientOptions } from "./types";
 // The webhook helpers are Effect-free by design, so both entrypoints ship the
 // same implementation.

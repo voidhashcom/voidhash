@@ -83,6 +83,7 @@ import type {
   GroupProperties,
   Groups,
   PersonAttributes,
+  PersonOperations,
   ResolvedPaywall,
   SdkFeatureFlag,
 } from "../facade-types";
@@ -312,6 +313,10 @@ const FAILURES = {
   setPersonAttributesSync: {
     fallback: "FAILED_TO_SET_PERSON_ATTRIBUTES_SYNC",
     passThrough: ["INVALID_ARGUMENT", "READ_ONLY_PURCHASE_NOT_ALLOWED"],
+  },
+  updatePerson: {
+    fallback: "FAILED_TO_UPDATE_PERSON",
+    passThrough: ["INVALID_ARGUMENT", "PERSON_QUEUE_FULL"],
   },
   showManageSubscriptions: { fallback: "FAILED_TO_SHOW_MANAGE_SUBSCRIPTIONS" },
   shutdown: { fallback: "FAILED_TO_END_VOIDHASH_CLIENT" },
@@ -1091,6 +1096,32 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
       const encoded = encodeAttributes(attributes);
       if (encoded.isErr()) return Result.err(encoded.error);
       return call(FAILURES.setPersonAttributes, () => native.setPersonAttributes(encoded.value));
+    },
+
+    updatePerson: (operations: PersonOperations): Promise<Result<void, VoidhashError>> => {
+      // An app updated over the air can run on a binary built before the method existed.
+      if (!P.isFunction(native.updatePerson)) {
+        return Promise.resolve(
+          Result.err(
+            new VoidhashError(
+              "FAILED_TO_UPDATE_PERSON",
+              "FAILED_TO_UPDATE_PERSON: this build of the app has no updatePerson(). Rebuild the app with the installed Voidhash SDK.",
+            ),
+          ),
+        );
+      }
+      return Option.match(EffectResult.getSuccess(encodeJson(operations)), {
+        onNone: () =>
+          Promise.resolve(
+            Result.err(
+              new VoidhashError(
+                "INVALID_ARGUMENT",
+                "INVALID_ARGUMENT: person operations must be values JSON can hold",
+              ),
+            ),
+          ),
+        onSome: (json) => call(FAILURES.updatePerson, () => native.updatePerson(json)),
+      });
     },
 
     setPersonAttributesSync: async (

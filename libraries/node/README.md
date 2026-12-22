@@ -145,6 +145,20 @@ const person = data[0];
 Write to a person with `persons.update({ params: { personId }, payload })`,
 which sets `email`, `name`, `traits` and `setOnce`.
 
+`updatePerson` changes attributes by what the person has. All of a call applies, or none of it:
+
+```ts
+await voidhash.updatePerson("user_123", {
+  increment: { credits: 5 },
+  addToList: { topics: ["yoga"] },
+  unset: ["trial_reason"],
+});
+```
+
+It takes the distinct id your app passed to `identify()`, and creates the person when Voidhash has none.
+To send a call again, after a timeout or from a queue, pass the same `operationId` both times: it then
+counts once.
+
 `Person` is intentionally thin: it identifies the user, it does not describe
 what they have paid for.
 

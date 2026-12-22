@@ -1367,6 +1367,41 @@ export interface SdkSyncPersonAttributesParams {
   readonly "x-storefront"?: string | undefined;
 }
 
+/**
+ * Text values by the name of the list they belong to.
+ */
+export type PersonListValues = Record<string, unknown>;
+
+/**
+ * Changes to a person's attributes, applied together or not at all. Each attribute can be named once in the whole call, up to 100 of them. Names have 1 to 128 characters and cannot start with `$`.
+ */
+export interface PersonOperationsJsonEncoding {
+  /**
+   * Attributes to set, whatever they hold. `email` and `name` set the person's own. Text can have 1,024 characters.
+   */
+  readonly set?: PersonAttributeValues | null | undefined;
+  /**
+   * Attributes to set only while the person has no value for them.
+   */
+  readonly setOnce?: PersonAttributeValues | null | undefined;
+  /**
+   * Numbers to add to, with how much to add; a negative amount subtracts. An attribute the person does not have starts at 0. Refused when it holds anything but a number.
+   */
+  readonly increment?: Record<string, unknown> | null | undefined;
+  /**
+   * Lists to add text values to. A value the list holds already is not added again, and a list the person does not have is started. A list holds up to 200 values of 256 characters. Refused when the attribute holds anything but a list.
+   */
+  readonly addToList?: PersonListValues | null | undefined;
+  /**
+   * Lists to remove text values from. A value the list does not hold is skipped. Refused when the attribute holds anything but a list.
+   */
+  readonly removeFromList?: PersonListValues | null | undefined;
+  /**
+   * Names of attributes to remove.
+   */
+  readonly unset?: ReadonlyArray<string> | null | undefined;
+}
+
 export interface SdkSyncPersonAttributesBodyJsonEncoding {
   /**
    * The person's email address.
@@ -1388,6 +1423,12 @@ export interface SdkSyncPersonAttributesBodyJsonEncoding {
    * A stable id the SDK gives this write, so a retried or echoed copy of it is applied only once.
    */
   readonly clientEventId?: string | null | undefined;
+  /**
+   * Changes that depend on what the person holds, such as adding to a number. Sent on their own, without `email`, `name`, `traits` or `setOnce`, and with an `operationId`.
+   */
+  readonly operations?: PersonOperationsJsonEncoding | null | undefined;
+  readonly operationId?: string | null | undefined;
+  readonly operationAgeMs?: number | null | undefined;
 }
 
 export type SdkSyncPersonAttributes400 =
@@ -5297,7 +5338,7 @@ export interface VoidhashSdkClient {
     | VoidhashSdkClientError<"SdkIdentifyPerson500", SdkIdentifyPerson500>
   >;
   /**
-   * Writes the email, name and traits of the person `x-distinct-id` names, and returns the person. A retried write with the same `clientEventId` is applied once.
+   * Writes the email, name and traits of the person `x-distinct-id` names, or applies `operations` to them, and returns the person. A retried write with the same `clientEventId`, or `operations` with the same `operationId`, are applied once. Fails with `Api/SdkValidationError` for `operations` that break a limit or do not fit what the person holds, and changes nothing then.
    */
   readonly sdkSyncPersonAttributes: (options: {
     readonly params: SdkSyncPersonAttributesParams;

@@ -1,6 +1,10 @@
 Change a person's email, name or attributes. Your app's SDK may overwrite them the next time it sets
 them: the newest write wins.
 
+--increment adds to a number, --add-to-list and --remove-from-list change a list, and --unset
+removes an attribute. With any of them, everything in the command applies together or not at all,
+and each attribute can be named by one flag only.
+
 Usage:
   voidhash person edit [person] [flags]
 
@@ -8,17 +12,23 @@ Arguments:
   person  The person's email, distinct id (the id your app identifies them by) or id
 
 Flags:
-      --app <app>             The app to act on: its id, slug, organization/slug or name (default:
-                              this directory's app, then your default app)
-      --email <email>         Their new email
-  -h, --help                  Show help for this command
-      --json                  Print the API objects as JSON, for scripts
-      --name <name>           Their new name
-  -q, --quiet                 Print only ids, one per line
-      --set <key=value>       An attribute to set, as key=value (numbers, true, false and null as
-                              such) (can be repeated)
-      --set-once <key=value>  An attribute to set only when they have none yet, as key=value (can be
-                              repeated)
+      --add-to-list <key=value>       A value to add to a list, as key=value, unless the list has it
+                                      already (can be repeated)
+      --app <app>                     The app to act on: its id, slug, organization/slug or name
+                                      (default: this directory's app, then your default app)
+      --email <email>                 Their new email
+  -h, --help                          Show help for this command
+      --increment <key=number>        A number to add to, as key=number; a negative one subtracts
+                                      (can be repeated)
+      --json                          Print the API objects as JSON, for scripts
+      --name <name>                   Their new name
+  -q, --quiet                         Print only ids, one per line
+      --remove-from-list <key=value>  A value to remove from a list, as key=value (can be repeated)
+      --set <key=value>               An attribute to set, as key=value (numbers, true, false and
+                                      null as such) (can be repeated)
+      --set-once <key=value>          An attribute to set only when they have none yet, as key=value
+                                      (can be repeated)
+      --unset <key>                   The key of an attribute to remove (can be repeated)
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error
@@ -29,3 +39,4 @@ Global flags:
 Examples:
   voidhash person edit user-42 --email ada@example.com
   voidhash person edit ada@example.com --set plan=team --set seats=5 --set-once referrer=newsletter
+  voidhash person edit user-42 --increment credits=50 --add-to-list topics=yoga --unset trial_notes

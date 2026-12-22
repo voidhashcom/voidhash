@@ -25,6 +25,7 @@ export const METHODS_BEFORE_INITIALIZE = [
   "setPersonAttributes",
   "signOut",
   "track",
+  "updatePerson",
 ] as const satisfies ReadonlyArray<keyof VoidhashWebClient>;
 
 export type MethodBeforeInitialize = (typeof METHODS_BEFORE_INITIALIZE)[number];

@@ -14,7 +14,7 @@ import * as Str from "effect/String";
 import type { SdkCreateLinkInput } from "@voidhash/generated-clients";
 
 import { mapSequential } from "../sequential";
-import type { AnalyticsConsent, VoidhashTraits } from "../../types";
+import type { AnalyticsConsent, VoidhashPersonOperations, VoidhashTraits } from "../../types";
 import {
   AD_DATA_SHARING_REVOCATIONS_KEY,
   AnalyticsConsentState,
@@ -51,6 +51,14 @@ import { SdkConfiguration } from "../sdk-configuration";
 import { isJsonObject, isStringArray, isStringRecord } from "../json";
 import { ANONYMOUS_DISTINCT_ID_PREFIX, isAnonymousDistinctId } from "./anonymous-id";
 import { IdentityTokens } from "./identity-tokens";
+import {
+  isPersonWrite,
+  MAX_PERSON_WRITES,
+  nextPersonWriteKey,
+  PERSON_WRITE_LIFETIME_MS,
+  PERSON_WRITE_PREFIX,
+  type PersonWrite,
+} from "./person-operations";
 import { type PersonTraits, isPersonTraits, toPersonTraits } from "./person-traits";
 import {
   deleteSharedAnonymousId,
@@ -107,6 +115,7 @@ const OUTBOX_KEY = "identity:outbox";
 const LEGACY_TRAITS_PREFIX = "identity:traits:";
 const DELIVERY_SINGLE_FLIGHT_KEY = "identity:outbox";
 const REVOCATION_OPERATION = "person.revokeAdDataSharing";
+const UPDATE_OPERATION = "person.update";
 /**
  * Set once this device has put its anonymous id in the shared cookie or taken one
  * from it. Kept with the identity, so it lasts as long as the id does, withdrawals
@@ -527,16 +536,106 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
    * analytics events are not, stored and retried like a link, and merged into a
    * link or write already queued for that person. Only a withdrawal can
    * change either ad preference here. Does nothing when no attribute is left.
+   * After an `updatePerson()` call still queued, it waits behind it.
    */
   const queuePersonWrite = (distinctId: string, attributes: Readonly<Record<string, unknown>>) =>
     Effect.gen(function* queuePersonWrite() {
       const profile = profileOf(permittedTraits("pending", attributes));
       if (!hasProfile(profile)) return;
-      yield* appendToOutbox(
-        { alias: distinctId, distinctId, id: platform.randomId(), ...profile },
-        { hasFreshAlias: true },
-      );
+      if (Arr.isReadonlyArrayNonEmpty(yield* personWriteKeys())) {
+        yield* storePersonWrite({ distinctId, profile });
+      } else {
+        yield* appendToOutbox(
+          { alias: distinctId, distinctId, id: platform.randomId(), ...profile },
+          { hasFreshAlias: true },
+        );
+      }
       yield* deliverInBackground();
+    });
+
+  /** The storage keys of every tab's writes that are sent in the order made, in that order. */
+  const personWriteKeys = () =>
+    Effect.map(cacheManager.getCacheKeys(), (keys) =>
+      Arr.sort(
+        Arr.filter(keys, (key) => key.startsWith(PERSON_WRITE_PREFIX)),
+        Str.Order,
+      ),
+    );
+
+  /** Forgets the key of a write another tab delivered meanwhile, or that does not decode. */
+  const readPersonWrite = (key: string) =>
+    Effect.gen(function* readPersonWrite() {
+      const stored = Option.getOrUndefined(
+        yield* cacheManager.get<unknown>(key, { refresh: true }),
+      )?.value;
+      if (isPersonWrite(stored)) return stored;
+      yield* cacheManager.delete(key);
+      return undefined;
+    });
+
+  /** The oldest write of someone who is not in `unsigned`, from the `index`th on. */
+  const nextPersonWrite = (
+    unsigned: ReadonlyArray<string>,
+    index = 0,
+  ): Effect.Effect<Option.Option<{ readonly key: string; readonly write: PersonWrite }>> =>
+    Effect.gen(function* findPersonWrite() {
+      const key = (yield* personWriteKeys())[index];
+      if (key === undefined) return Option.none();
+      const write = yield* readPersonWrite(key);
+      // One that does not decode is gone now, so the next has taken its place.
+      if (!write) return yield* nextPersonWrite(unsigned, index);
+      return unsigned.includes(write.distinctId)
+        ? yield* nextPersonWrite(unsigned, index + 1)
+        : Option.some({ key, write });
+    });
+
+  const storePersonWrite = (write: Pick<PersonWrite, "distinctId" | "operations" | "profile">) =>
+    Effect.gen(function* storePersonWrite() {
+      const keys = yield* personWriteKeys();
+      if (keys.length >= MAX_PERSON_WRITES) {
+        return yield* Effect.fail(
+          `${MAX_PERSON_WRITES} person updates are waiting to be sent, so this one was not made.`,
+        );
+      }
+      const queuedAt = yield* Clock.currentTimeMillis;
+      const id = platform.randomId();
+      yield* cacheManager.set(nextPersonWriteKey(keys, queuedAt, id), { ...write, id, queuedAt });
+    });
+
+  /** Queues changes to the current person by what they hold; see `updatePerson()` of the client. */
+  const updatePerson = (operations: VoidhashPersonOperations) =>
+    Effect.gen(function* updatePerson() {
+      if (Option.isNone(currentDistinctId)) {
+        return yield* Effect.die("Distinct id has not been initialized.");
+      }
+      yield* storePersonWrite({ distinctId: currentDistinctId.value, operations });
+      yield* deliverInBackground();
+    });
+
+  /** Sends one write under the id it was made with. A call too old for Voidhash to take is dropped. */
+  const deliverPersonWrite = ({ distinctId, id, operations, profile, queuedAt }: PersonWrite) =>
+    Effect.gen(function* deliverPersonWrite() {
+      // The clock may have gone back since.
+      const operationAgeMs = Math.max(0, (yield* Clock.currentTimeMillis) - queuedAt);
+      if (operations && operationAgeMs > PERSON_WRITE_LIFETIME_MS) {
+        yield* diagnostics.report({
+          code: "IDENTITY_WRITE_DROPPED",
+          kind: "eviction",
+          message: "An updatePerson() call was dropped: it could not be sent for 60 days.",
+          operation: UPDATE_OPERATION,
+          retryable: false,
+        });
+        return "refused";
+      }
+      return yield* attemptDelivery(
+        UPDATE_OPERATION,
+        apiClient.sdk.syncPersonAttributes({
+          headers: buildHeaders(distinctId),
+          payload: operations
+            ? { operations, operationId: id, operationAgeMs }
+            : { ...profile, clientEventId: id },
+        }),
+      );
     });
 
   /** Reads the revocations from storage: other tabs and earlier pages add to them. */
@@ -656,7 +755,9 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
         kind: "transport",
         message: retryable
           ? "An identity write could not be delivered; it stays queued and is retried."
-          : "Voidhash refused an identity write, so it was dropped. The device keeps its identity.",
+          : operation === UPDATE_OPERATION && isJsonObject(body) && P.isString(body.message)
+            ? `Voidhash refused an updatePerson() call, so it was dropped: ${body.message}`
+            : "Voidhash refused an identity write, so it was dropped. The device keeps its identity.",
         operation,
         retryable,
       });
@@ -741,11 +842,12 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
    * One pass over what is queued, read again before each write, so writes other
    * tabs or a concurrent call queued meanwhile are sent in the same pass. Links
    * go first: a revocation names an id a link may have to create or merge. A link
-   * that must be retried holds back the links after it, but not the revocations,
+   * that must be retried holds back the links and `updatePerson()` calls after it, and one of
+   * those the calls after it, but not the revocations,
    * as one that keeps failing must not leave sharing on: at worst, Voidhash
-   * has no such person yet, and the revocation waits for that. A link that waits
-   * for its user's identity token holds back that user's links only, as someone
-   * who signed out may never get one here again.
+   * has no such person yet, and the revocation waits for that. A link or a call
+   * that waits for its user's identity token holds back that user's only, as
+   * someone who signed out may never get one here again.
    */
   const deliverRemaining = (unsigned: ReadonlyArray<string> = []): Effect.Effect<number> =>
     Effect.gen(function* deliverRemainingEntries() {
@@ -764,10 +866,29 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
           return yield* deliverRemaining(unsigned);
         }
       }
-      if (Option.isSome(link) || Arr.isReadonlyArrayNonEmpty(unsigned)) yield* scheduleRetry();
+      const update = Option.isNone(link) ? yield* nextPersonWrite(unsigned) : Option.none();
+      if (Option.isSome(update)) {
+        const { key, write } = update.value;
+        const outcome = yield* deliverPersonWrite(write);
+        if (outcome === "unsigned") {
+          return yield* deliverRemaining([...unsigned, write.distinctId]);
+        }
+        if (outcome !== "retry") {
+          yield* cacheManager.delete(key);
+          failedAttempts = 0;
+          return yield* deliverRemaining(unsigned);
+        }
+      }
+      if (Option.isSome(link) || Option.isSome(update) || Arr.isReadonlyArrayNonEmpty(unsigned)) {
+        yield* scheduleRetry();
+      }
       yield* deliverDueRevocations();
       if (Option.isNone(retryFiber)) failedAttempts = 0;
-      return Arr.length(yield* readOutbox()) + Arr.length(yield* readRevocations());
+      return (
+        Arr.length(yield* readOutbox()) +
+        Arr.length(yield* personWriteKeys()) +
+        Arr.length(yield* readRevocations())
+      );
     });
 
   /**
@@ -1348,6 +1469,7 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
     storeGroupDigests,
     syncFromStorage,
     syncGroupsFromStorage,
+    updatePerson,
   };
 });
 

@@ -28,6 +28,25 @@ export type VoidhashPersonAttributes = {
   readonly name?: string;
 } & Readonly<Record<string, VoidhashTraitValue>>;
 
+/**
+ * Changes to a person's attributes by what they hold, for `updatePerson`. They apply together or
+ * not at all, and each attribute can be named once in the whole call.
+ */
+export interface VoidhashPersonOperations {
+  /** Attributes to set, whatever they hold. `email` and `name` set the person's own. */
+  readonly set?: Readonly<Record<string, VoidhashTraitValue>>;
+  /** Attributes to set only while the person has no value for them. */
+  readonly setOnce?: Readonly<Record<string, VoidhashTraitValue>>;
+  /** Numbers to add to; a negative amount subtracts. A missing number starts at 0. */
+  readonly increment?: Readonly<Record<string, number>>;
+  /** Lists to add text values to, unless the list holds them already. */
+  readonly addToList?: Readonly<Record<string, ReadonlyArray<string>>>;
+  /** Lists to remove text values from. */
+  readonly removeFromList?: Readonly<Record<string, ReadonlyArray<string>>>;
+  /** Names of attributes to remove. */
+  readonly unset?: ReadonlyArray<string>;
+}
+
 /** The person behind the current distinct id, as Voidhash stores it. */
 export interface VoidhashPerson {
   readonly distinctId: string;

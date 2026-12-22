@@ -752,6 +752,8 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\SdkSyncPersonAttributesBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkSyncPersonAttributesBodyJsonEncodingNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\PersonOperationsJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\PersonOperationsJsonEncodingNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\ApiSdkPersonAlreadyIdentifiedErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkPersonAlreadyIdentifiedErrorJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\SdkIdentifyBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkIdentifyBodyJsonEncodingNormalizer::class,
@@ -2233,6 +2235,7 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\SdkPurchaseHistoryEntryJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\SdkEntitlementGrantJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\SdkSyncPersonAttributesBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\PersonOperationsJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ApiSdkPersonAlreadyIdentifiedErrorJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\SdkIdentifyBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\SdkInstallAttribution::class => false,

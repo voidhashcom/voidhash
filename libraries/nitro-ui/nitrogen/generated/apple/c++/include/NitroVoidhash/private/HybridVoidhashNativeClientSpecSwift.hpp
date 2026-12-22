@@ -73,6 +73,7 @@ namespace margelo::nitro::voidhash {
     Promise<void> resetGroups();
     ::NitroVoidhash::Record_swift__String_swift__String getGroups();
     Promise<void> setPersonAttributes(const swift::String& attributesJson);
+    Promise<void> updatePerson(const swift::String& operationsJson);
     Promise<::NitroVoidhash::NativePersonWriteResult> setPersonAttributesState(const swift::String& attributesJson);
     Promise<::NitroVoidhash::NativePersonState> getPersonState(bool forceFetch);
     Promise<void> resetPersonCache();

@@ -56,6 +56,7 @@ import {
   setPersonAttributesSyncEffect,
   setPersonConsentEffect,
   setTopicEffect,
+  updatePersonEffect,
   settleProvisionalLeaveEffect,
   signOutEffect,
   startAnalyticsEffect,
@@ -94,6 +95,7 @@ import {
   LEGACY_ANONYMOUS_DISTINCT_ID_PREFIX,
 } from "./core/identity/anonymous-id";
 import { DISTINCT_ID_KEY, GROUPS_KEY, IdentityManager } from "./core/identity/identity-manager";
+import { personOperationsMistake } from "./core/identity/person-operations";
 import type { MethodBeforeInitialize } from "./methods-before-initialize";
 import type {
   AdAttributionConsent,
@@ -116,6 +118,7 @@ import type {
   VoidhashLink,
   VoidhashPerson,
   VoidhashPersonAttributes,
+  VoidhashPersonOperations,
   VoidhashTrackOptions,
   VoidhashTraits,
   VoidhashDiagnostic,
@@ -736,6 +739,39 @@ export class VoidhashWebClient {
       "setPersonAttributes",
       setPersonAttributesEffect(attributes),
       "FAILED_TO_SET_PERSON_ATTRIBUTES",
+    );
+  }
+
+  /**
+   * Changes the current person's attributes by what they hold: adds to numbers, changes lists,
+   * and sets or removes attributes. The whole call applies or none of it, and once, however often
+   * it has to be sent.
+   *
+   * ```ts
+   * await voidhash.updatePerson({
+   *   setOnce: { firstRecipe: "pasta" },
+   *   increment: { recipesCooked: 1 },
+   *   addToList: { cuisines: ["italian"] },
+   * });
+   * ```
+   *
+   * Resolves once the call is stored on the device. It is then sent in the background, after the
+   * calls before it, for the person who was current when it was made, also after `signOut()` or a
+   * page load. Like `setPersonAttributes()`, it is sent whatever the analytics consent, and does
+   * nothing while `pauseAnalytics()` is in effect.
+   *
+   * Rejects with a {@link VoidhashInvalidArgumentError} for a call Voidhash could apply to nobody,
+   * such as one naming an attribute twice. A call that does not fit what the person holds, such as
+   * adding to a number where they have text, is dropped when it is sent, with the
+   * `IDENTITY_WRITE_REFUSED` diagnostic.
+   */
+  updatePerson(operations: VoidhashPersonOperations): Promise<void> {
+    const mistake = this.#isInert ? undefined : personOperationsMistake(operations);
+    if (mistake) return Promise.reject(new VoidhashInvalidArgumentError(mistake));
+    return this.#orderedWrite(
+      "updatePerson",
+      updatePersonEffect(operations),
+      "FAILED_TO_UPDATE_PERSON",
     );
   }
 

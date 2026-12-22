@@ -1016,6 +1016,13 @@ export interface VoidhashNativeClient extends HybridObject<{
    */
   setPersonAttributes(attributesJson: string): Promise<void>;
   /**
+   * Queues one `updatePerson()` call for the current person without waiting on
+   * the network, whatever the analytics consent: `{ set?, setOnce?, increment?,
+   * addToList?, removeFromList?, unset? }` as JSON. Refuses one the server would
+   * refuse whatever the person holds. Runs in call order with identity changes.
+   */
+  updatePerson(operationsJson: string): Promise<void>;
+  /**
    * Writes person attributes and reports whether the server confirmed them,
    * whatever the analytics consent and in observer mode too; see
    * {@link NativeWriteStatus} for `skipped`. A confirmed write's `person`

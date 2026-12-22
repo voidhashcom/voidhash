@@ -22,13 +22,17 @@ var conditionOperators = []struct{ typed, op string }{
 	{"not in", "not_in"},
 	{"not_in", "not_in"},
 	{"in", "in"},
+	{"does not contain", "not_contains"},
+	{"not contains", "not_contains"},
+	{"not_contains", "not_contains"},
+	{"contains", "contains"},
 	{">=", "gte"},
 	{"gte", "gte"},
 	{"<", "lt"},
 	{"lt", "lt"},
 }
 
-const WhenHint = "Write it as '<what> <how> [<values>]': what is platform, app_version, os_version, country, locale or trait:<key>; how is in, not in, >=, <, is set or is not set; values are separated by commas. Such as 'country in DE,AT', 'app_version >= 2.4' or 'trait:beta is set'."
+const WhenHint = "Write it as '<what> <how> [<values>]': what is platform, app_version, os_version, country, locale or trait:<key>; how is in, not in, contains, not contains (for a trait that is text or a list), >=, <, is set or is not set; values are separated by commas. Such as 'country in DE,AT', 'app_version >= 2.4', 'trait:topics contains yoga' or 'trait:beta is set'."
 
 // ParseCondition reads a --when condition, such as "country in DE,AT" or
 // "trait:plan is set". Only its shape is read here; the API says what a
@@ -113,6 +117,10 @@ func DescribeCondition(condition Condition) string {
 		return subject + " is " + strings.Join(condition.Values, " or ")
 	case "not_in":
 		return subject + " is not " + strings.Join(condition.Values, " or ")
+	case "contains":
+		return subject + " contains " + strings.Join(condition.Values, " or ")
+	case "not_contains":
+		return subject + " does not contain " + strings.Join(condition.Values, " or ")
 	case "gte":
 		return subject + " is " + first + " or newer"
 	case "lt":

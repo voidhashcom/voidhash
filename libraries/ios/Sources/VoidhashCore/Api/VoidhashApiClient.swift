@@ -90,6 +90,15 @@ public final class VoidhashApiClient: Sendable {
         return try decode(SdkPerson.self, from: data)
     }
 
+    /// `POST /api/v1/sdk/person/traits`, for one `updatePerson` call.
+    public func updatePerson(headers: [String: String], body: SdkPersonOperationsBody) async throws
+        -> SdkPerson
+    {
+        let data = try await send(
+            method: "POST", path: "/api/v1/sdk/person/traits", headers: headers, body: body)
+        return try decode(SdkPerson.self, from: data)
+    }
+
     /// A targeting hint is only ever built while the end user agrees to attribution.
     private func attributed(_ headers: [String: String], _ hint: [String: JSONValue]?)
         -> [String: String]

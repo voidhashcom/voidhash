@@ -857,6 +857,22 @@ the run (at most six hours) and reported once as `TRANSACTION_REJECTED`. Receipt
 toward a circuit of their own, so a store Voidhash cannot verify never holds back entitlement, flag
 or schema reads.
 
+`updatePerson()` changes attributes by what the person has: it adds to numbers, adds to and removes
+from lists of text, sets attributes, also only once, and removes them, all of it or none.
+
+```ts
+await voidhash.updatePerson({
+  increment: { workouts: 1 },
+  addToList: { topics: ["yoga"] },
+});
+```
+
+It resolves once the call is on disk. Each call carries an id made with it, so sending it again after
+a lost answer or a restart never counts it twice, and it is sent in the order made, for the person who
+was current then. One that does not fit what the person has, or could not be sent for 60 days, is
+dropped with `PERSON_WRITE_REJECTED`. It needs a native build made with a version of the SDK that has
+it; an older one answers `FAILED_TO_UPDATE_PERSON`.
+
 `identify()` and `setPersonAttributes()` write to a person-write outbox of their own, stored before
 the first request. When the server cannot confirm an `identify()`, the device keeps the new identity
 and the link from the previous anonymous ID is sent once the API can be reached again: at the next
@@ -989,7 +1005,7 @@ createVoidhashClient("vh_pk_...", {
 ```
 
 Swallowed (warn, return `Result.ok`): `init()`, `end()`, `identify(...)`, `reset()`, `signOut()`,
-`setPersonAttributes(...)`, `restorePurchases()` (answering `null`), `syncPurchases()`,
+`setPersonAttributes(...)`, `updatePerson(...)`, `restorePurchases()` (answering `null`), `syncPurchases()`,
 `showManageSubscriptions()`, `presentCodeRedemption()`. `flush()` is no longer among them: it answers with delivery counts,
 so a failure has to reach the caller.
 

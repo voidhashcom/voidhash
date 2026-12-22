@@ -25,6 +25,7 @@ import type {
   VoidhashEventContext,
   VoidhashGroupProperties,
   VoidhashPersonAttributes,
+  VoidhashPersonOperations,
   VoidhashTrackOptions,
   VoidhashTraits,
 } from "./types";
@@ -746,6 +747,18 @@ export const setPersonAttributesEffect = (attributes: VoidhashPersonAttributes, 
       { $set, $process_person_profile: true },
       { personWrite: true },
     );
+  });
+
+/**
+ * Queues changes to the current person by what they hold, whatever the analytics consent, as
+ * {@link setPersonAttributesEffect} writes attributes. Always a write of its own, as an event
+ * can be sampled or discarded. Nothing is written while the app paused analytics.
+ */
+export const updatePersonEffect = (operations: VoidhashPersonOperations) =>
+  Effect.gen(function* updatePerson() {
+    const consent = yield* AnalyticsConsentState;
+    const identityManager = yield* IdentityManager;
+    if (!consent.isPaused()) yield* identityManager.updatePerson(operations);
   });
 
 /**

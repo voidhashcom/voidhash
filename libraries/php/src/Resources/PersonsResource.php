@@ -7,6 +7,7 @@ use Voidhash\Generated\Core\Client;
 use Voidhash\Generated\Core\Model\CreatePersonBodyJsonEncoding;
 use Voidhash\Generated\Core\Model\PersonEntitlementJsonEncoding;
 use Voidhash\Generated\Core\Model\PersonJsonEncoding;
+use Voidhash\Generated\Core\Model\PersonOperationsJsonEncoding;
 use Voidhash\Generated\Core\Model\UpdatePersonBodyJsonEncoding;
 use Voidhash\Internal\PageCollector;
 use Voidhash\Internal\ProjectScope;
@@ -100,6 +101,57 @@ final class PersonsResource
         }
 
         return $this->core->personsUpdate($projectId, $person->getId(), $update) ?? throw ApiException::unexpectedResponse();
+    }
+
+    /**
+     * Changes the attributes of the person with the given distinct id by what
+     * they hold, creating the person when the distinct id is new. The whole
+     * call applies or none of it, and each attribute can be named once in it.
+     *
+     * - `set` sets attributes, whatever they hold; `email` and `name` set the person's own.
+     * - `setOnce` sets them only while the person has no value for them.
+     * - `increment` adds to numbers; a number the person does not have starts at 0.
+     * - `addToList` and `removeFromList` change lists of text.
+     * - `unset` removes attributes.
+     *
+     * Every call counts, so name it with `$operationId` before you retry it:
+     * the same id changes nothing more for 90 days.
+     *
+     * @param array{
+     *   set?: array<string, string|int|float|bool|null>,
+     *   setOnce?: array<string, string|int|float|bool|null>,
+     *   increment?: array<string, int|float>,
+     *   addToList?: array<string, list<string>>,
+     *   removeFromList?: array<string, list<string>>,
+     *   unset?: list<string>
+     * } $operations
+     *
+     * @throws ApiException with code `operations_refused` for a change that does not fit, such as
+     *   adding to a number where the person has text
+     */
+    public function update(string $distinctId, array $operations, ?string $operationId = null): PersonJsonEncoding
+    {
+        $change = new PersonOperationsJsonEncoding();
+        foreach ($operations as $kind => $values) {
+            match ($kind) {
+                'set' => $change->setSet($values),
+                'setOnce' => $change->setSetOnce($values),
+                'increment' => $change->setIncrement($values),
+                'addToList' => $change->setAddToList($values),
+                'removeFromList' => $change->setRemoveFromList($values),
+                'unset' => $change->setUnset($values),
+                default => throw new \InvalidArgumentException("There is no person operation \"{$kind}\"."),
+            };
+        }
+        $update = (new UpdatePersonBodyJsonEncoding())->setOperations($change);
+        if ($operationId !== null) {
+            $update->setOperationId($operationId);
+        }
+
+        $person = $this->getByDistinctId($distinctId)
+            ?? $this->create((new CreatePersonBodyJsonEncoding())->setDistinctId($distinctId));
+
+        return $this->core->personsUpdate($this->project->id(), $person->getId(), $update) ?? throw ApiException::unexpectedResponse();
     }
 
     /**

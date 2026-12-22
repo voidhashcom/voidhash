@@ -332,6 +332,11 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
         return .async(nil, Self.bridging { try await writing.value })
     }
 
+    func updatePerson(operationsJson: String) throws -> any Promise<Void> {
+        let writing = core.updatePerson(operationsJson)
+        return .async(nil, Self.bridging { try await writing.value })
+    }
+
     func setPersonAttributesState(attributesJson: String) throws
         -> any Promise<NativePersonWriteResult>
     {

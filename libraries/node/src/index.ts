@@ -22,6 +22,11 @@ export type {
   PaymentSourceRefundTransactionOptions,
   PaymentSourceSubscriptionInput,
 } from "./payment-sources";
+export type {
+  VoidhashPersonAttributeValue,
+  VoidhashPersonOperations,
+  VoidhashUpdatePersonOptions,
+} from "./person-operations";
 export {
   createVoidhashSdk,
   type VoidhashNodeClient,

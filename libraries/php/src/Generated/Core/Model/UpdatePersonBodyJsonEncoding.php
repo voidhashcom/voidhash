@@ -37,6 +37,18 @@ class UpdatePersonBodyJsonEncoding
      */
     protected $setOnce;
     /**
+     * Changes to a person's attributes, applied together or not at all. Each attribute can be named once in the whole call, up to 100 of them. Names have 1 to 128 characters and cannot start with `$`.
+     *
+     * @var PersonOperationsJsonEncoding
+     */
+    protected $operations;
+    /**
+     * Names these `operations`, so sending the request again within 90 days changes nothing more. Without it every request counts. Ids are kept per project.
+     *
+     * @var string|null
+     */
+    protected $operationId;
+    /**
      * The new email address.
      *
      * @return string|null
@@ -122,6 +134,50 @@ class UpdatePersonBodyJsonEncoding
     {
         $this->initialized['setOnce'] = true;
         $this->setOnce = $setOnce;
+        return $this;
+    }
+    /**
+     * Changes to a person's attributes, applied together or not at all. Each attribute can be named once in the whole call, up to 100 of them. Names have 1 to 128 characters and cannot start with `$`.
+     *
+     * @return PersonOperationsJsonEncoding
+     */
+    public function getOperations(): PersonOperationsJsonEncoding
+    {
+        return $this->operations;
+    }
+    /**
+     * Changes to a person's attributes, applied together or not at all. Each attribute can be named once in the whole call, up to 100 of them. Names have 1 to 128 characters and cannot start with `$`.
+     *
+     * @param PersonOperationsJsonEncoding $operations
+     *
+     * @return self
+     */
+    public function setOperations(PersonOperationsJsonEncoding $operations): self
+    {
+        $this->initialized['operations'] = true;
+        $this->operations = $operations;
+        return $this;
+    }
+    /**
+     * Names these `operations`, so sending the request again within 90 days changes nothing more. Without it every request counts. Ids are kept per project.
+     *
+     * @return string|null
+     */
+    public function getOperationId(): ?string
+    {
+        return $this->operationId;
+    }
+    /**
+     * Names these `operations`, so sending the request again within 90 days changes nothing more. Without it every request counts. Ids are kept per project.
+     *
+     * @param string|null $operationId
+     *
+     * @return self
+     */
+    public function setOperationId(?string $operationId): self
+    {
+        $this->initialized['operationId'] = true;
+        $this->operationId = $operationId;
         return $this;
     }
 }

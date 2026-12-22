@@ -5,6 +5,7 @@ import type { VoidhashNodeClientOptions } from "./types";
 import { makeEntitlements, type VoidhashEntitlementsEffectNamespace } from "./entitlements";
 import { makeEventCapture, type VoidhashEventCaptureEffectNamespace } from "./event-capture";
 import { makePaymentSource, type VoidhashPaymentSourceEffectHandle } from "./payment-sources";
+import { makeUpdatePerson, type VoidhashUpdatePersonEffect } from "./person-operations";
 import { type FilterSdkGroup, filterSdkGroup } from "./internal/filter-sdk-group";
 import {
   makeGeneratedClients,
@@ -14,6 +15,7 @@ import {
 export type VoidhashNodeEffectClient = FilterSdkGroup<GeneratedVoidhashNodeEffectClient> & {
   readonly entitlements: VoidhashEntitlementsEffectNamespace;
   readonly eventCapture: VoidhashEventCaptureEffectNamespace;
+  readonly updatePerson: VoidhashUpdatePersonEffect;
   /**
    * Records payments and subscription state for a payment source Voidhash
    * does not integrate natively, identified by its payment provider id.
@@ -36,5 +38,6 @@ export const createVoidhashSdk = (options: VoidhashNodeClientOptions): VoidhashN
     entitlements: makeEntitlements(client),
     eventCapture: makeEventCapture(generated.eventCapture, options.publishableKey),
     paymentSource: makePaymentSource(client.paymentSources),
+    updatePerson: makeUpdatePerson(client),
   };
 };

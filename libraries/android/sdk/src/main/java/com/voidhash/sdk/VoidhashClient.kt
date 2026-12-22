@@ -76,6 +76,7 @@ import com.voidhash.sdk.storage.sanitizeJsonObject
 import com.voidhash.sdk.transactions.AD_AGREEMENTS
 import com.voidhash.sdk.transactions.PERSONALIZATION_TRAIT
 import com.voidhash.sdk.transactions.AD_DATA_SHARING_TRAIT
+import com.voidhash.sdk.transactions.MAX_QUEUED_OPERATIONS
 import com.voidhash.sdk.transactions.PersonWrite
 import com.voidhash.sdk.transactions.PersonWriteKind
 import com.voidhash.sdk.transactions.PersonWriteOutbox
@@ -1443,7 +1444,19 @@ class VoidhashClient internal constructor(
                         throw error
                     }
                 },
-                setTraits = { write ->
+                setTraits = setTraits@{ write ->
+                    if (write.kind == PersonWriteKind.OPERATIONS) {
+                        val epoch = identityEpoch.get()
+                        val person = apiClient.updatePerson(
+                            write.distinctId,
+                            operations = write.operations.orEmpty(),
+                            operationId = write.operationId.orEmpty(),
+                            // The clock may have gone back since.
+                            ageMs = maxOf(0L, sdkClock.now() - (write.queuedAt ?: sdkClock.now())),
+                        )
+                        cachePersonIfCurrent(write.distinctId, epoch, person)
+                        return@setTraits
+                    }
                     // An agreement to ad data sharing queued before consent was withdrawn is not
                     // sent; the rest of the write is, and so is a revocation.
                     val traits = if (write.kind == PersonWriteKind.TRAITS) consentedTraits(write.traits) else write.traits
@@ -2744,6 +2757,47 @@ class VoidhashClient internal constructor(
         awaitWarmWhileLive()
         settleManualPreferences(profile.traits)
         enqueuePersonAttributes(profile.traits, identityStore.getDistinctId(), profile.email, profile.name)
+    }
+
+    /**
+     * Changes the current person's attributes by what they hold: adds to numbers, changes lists, and
+     * sets or removes attributes. The whole call applies or none of it, and once, however often it
+     * has to be sent.
+     *
+     * Returns once the call is on disk. It is then sent in the background, after the writes before
+     * it, for the person who was current when it was made, also after a sign-out or an app restart,
+     * and whatever the analytics consent. An inert client does nothing.
+     *
+     * Throws `INVALID_ARGUMENT` for a call Voidhash could apply to nobody, such as one naming an
+     * attribute twice, and `PERSON_QUEUE_FULL` while 500 calls wait to be sent. A call that does not
+     * fit what the person holds, such as adding to a number where they have text, is dropped when it
+     * is sent, with the `PERSON_WRITE_REJECTED` diagnostic.
+     */
+    suspend fun updatePerson(operations: PersonOperations) {
+        operations.mistake()?.let { throw VoidhashException("INVALID_ARGUMENT", it) }
+        if (untilUnlock != null) {
+            return when (val admission = untilUnlock.admit { it.updatePerson(operations) }) {
+                is DeferredUntilUnlock.Admission.Live -> admission.client.updatePerson(operations)
+                DeferredUntilUnlock.Admission.Held -> Unit
+                DeferredUntilUnlock.Admission.Refused -> throw deviceLocked("keep another person write")
+            }
+        }
+        if (!enabled) return
+        if (closed.get()) throw clientShutDown()
+        awaitHeldCalls()
+        awaitWarmWhileLive()
+        val distinctId = identityStore.getDistinctId()
+        val isQueued = withContext(NonCancellable) {
+            personWrites.enqueueOperations(distinctId, java.util.UUID.randomUUID().toString(), operations.toJson().toString())
+        }
+        if (!isQueued) {
+            throw VoidhashException(
+                "PERSON_QUEUE_FULL",
+                "$MAX_QUEUED_OPERATIONS person updates are waiting to be sent, so this one was not made",
+            )
+        }
+        // Joins a drain in flight, as [enqueuePersonAttributes] does.
+        scope.launch { runQuietly("drain the person writes") { drainOutbox(joinRunning = true) } }
     }
 
     private suspend fun enqueuePersonAttributes(

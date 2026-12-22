@@ -400,6 +400,14 @@ namespace margelo::nitro::voidhash {
       auto __value = std::move(__result.value());
       return __value;
     }
+    inline std::shared_ptr<Promise<void>> updatePerson(const std::string& operationsJson) override {
+      auto __result = _swiftPart.updatePerson(operationsJson);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
     inline std::shared_ptr<Promise<NativePersonWriteResult>> setPersonAttributesState(const std::string& attributesJson) override {
       auto __result = _swiftPart.setPersonAttributesState(attributesJson);
       if (__result.hasError()) [[unlikely]] {

@@ -69,6 +69,7 @@ import type {
   GroupPropertyValue,
   Groups,
   PersonAttributes,
+  PersonOperations,
   ResolvedPaywall,
 } from "./core/facade-types";
 import type { Topic } from "./core/push-topics";
@@ -87,7 +88,7 @@ import {
   type NativeClientPort,
 } from "./core/native/native-client";
 import { makePush, type PushOpened, type VoidhashPush } from "./core/push/push";
-import { invalidPersonAttributes } from "./core/person-attributes";
+import { invalidPersonAttributes, invalidPersonOperations } from "./core/person-attributes";
 import { clientRunAtom, schemaAtom } from "./core/reactivity/client-state";
 import type {
   FeatureFlagKey,
@@ -135,6 +136,7 @@ export type {
   GroupPropertyValue,
   Groups,
   PersonAttributes,
+  PersonOperations,
   ResolvedPaywall,
 };
 
@@ -2232,6 +2234,36 @@ export class VoidhashClient {
         "setPersonAttributes",
         await started.value.setPersonAttributes(attributes),
       );
+    });
+  }
+
+  /**
+   * Changes the current person's attributes by what they hold: adds to numbers,
+   * changes lists, and sets or removes attributes. The whole call applies or
+   * none of it, and once, however often it has to be sent.
+   *
+   * It resolves once the call is stored on the device, and is then sent in the
+   * background, for the person who was current when it was made, also after a
+   * sign-out or an app restart, and whatever the analytics consent. A call no
+   * person could take, such as one naming an attribute twice, is an
+   * `INVALID_ARGUMENT` error; with 500 calls waiting to be sent, it is
+   * `PERSON_QUEUE_FULL`. One that does not fit what the person holds, such as
+   * adding to a number where they have text, is dropped when it is sent, with
+   * the `PERSON_WRITE_REJECTED` diagnostic.
+   *
+   * Waits for initialization and runs in call order with identity changes, as
+   * {@link setPersonAttributes} does.
+   */
+  async updatePerson(operations: PersonOperations): Promise<Result<void, VoidhashError>> {
+    if (!this.setup.enabled) return Result.ok(undefined);
+    const invalid = invalidPersonOperations(operations);
+    if (Option.isSome(invalid)) return Result.err(invalid.value);
+    const replacement = this.replacement();
+    if (Option.isSome(replacement)) return replacement.value.updatePerson(operations);
+    return this.enqueueInIdentityOrder(async () => {
+      const started = this.started();
+      if (started.isErr()) return this.swallowed("updatePerson", Result.err(started.error));
+      return this.swallowed("updatePerson", await started.value.updatePerson(operations));
     });
   }
 
