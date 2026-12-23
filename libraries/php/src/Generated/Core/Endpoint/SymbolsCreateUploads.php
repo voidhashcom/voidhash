@@ -6,7 +6,7 @@ class SymbolsCreateUploads extends \Voidhash\Generated\Core\Runtime\Client\BaseE
 {
     protected $projectId;
     /**
-     * Starts uploading up to 100 files. Each answer is the file as it is stored already, or the request that sends it straight to storage; send those, then create the files from the uploads. The files are the tables `voidhash symbols upload` makes from source maps, dSYMs and R8 mappings, so most people use that command. Fails with `invalid_request` (`invalid_symbol_file`) for a file no stack could be matched with, `conflict` (`symbol_limit_reached`) when the project would hold more symbols than it may, `rate_limited` (`symbol_upload_rate_limited`), and `unavailable` (`file_storage_unavailable`).
+     * Starts uploading up to 100 files. Each answer is the file as it is stored already, or the request that sends it straight to storage; send those, then create the files from the uploads. The files are the tables `voidhash symbols upload` makes from source maps, dSYMs and R8 mappings, so most people use that command. Fails with `invalid_request` (`invalid_symbol_file`) for a file no stack could be matched with, `conflict` (`symbol_limit_reached`) when the project would hold more symbols than it may, `conflict` (`unfinished_upload_limit_reached`) when too many of its uploads were started and not finished, `rate_limited` (`symbol_upload_rate_limited`), and `unavailable` (`file_storage_unavailable`).
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param \Voidhash\Generated\Core\Model\CreateSymbolUploadsBodyJsonEncoding $requestBody
      */
