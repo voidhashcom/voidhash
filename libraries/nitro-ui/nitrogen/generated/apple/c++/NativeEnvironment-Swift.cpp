@@ -17,8 +17,8 @@ namespace margelo::nitro {
   ::NitroVoidhash::NativeEnvironment JSIConverter<::NitroVoidhash::NativeEnvironment>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     const auto string = value.asString(runtime).utf8(runtime);
     switch (hashString(string)) {
-      case hashString("development"): return ::NitroVoidhash::NativeEnvironment::fromRawValue(0);
-      case hashString("unknown"): return ::NitroVoidhash::NativeEnvironment::fromRawValue(1);
+      case hashString("unknown"): return ::NitroVoidhash::NativeEnvironment::fromRawValue(0);
+      case hashString("development"): return ::NitroVoidhash::NativeEnvironment::fromRawValue(1);
       case hashString("production"): return ::NitroVoidhash::NativeEnvironment::fromRawValue(2);
       case hashString("sandbox"): return ::NitroVoidhash::NativeEnvironment::fromRawValue(3);
       case hashString("xcode"): return ::NitroVoidhash::NativeEnvironment::fromRawValue(4);
@@ -29,8 +29,8 @@ namespace margelo::nitro {
 
   jsi::Value JSIConverter<::NitroVoidhash::NativeEnvironment>::toJSI(jsi::Runtime& runtime, const ::NitroVoidhash::NativeEnvironment& value) {
     switch (value.getRawValue()) {
-      case 0: return createJSIString<"development">(runtime);
-      case 1: return createJSIString<"unknown">(runtime);
+      case 0: return createJSIString<"unknown">(runtime);
+      case 1: return createJSIString<"development">(runtime);
       case 2: return createJSIString<"production">(runtime);
       case 3: return createJSIString<"sandbox">(runtime);
       case 4: return createJSIString<"xcode">(runtime);
@@ -43,8 +43,8 @@ namespace margelo::nitro {
     if (!value.isString()) return false;
     const auto string = value.getString(runtime).utf8(runtime);
     switch (hashString(string)) {
-      case hashString("development"): return true;
       case hashString("unknown"): return true;
+      case hashString("development"): return true;
       case hashString("production"): return true;
       case hashString("sandbox"): return true;
       case hashString("xcode"): return true;

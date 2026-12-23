@@ -72,8 +72,16 @@
 #include <unordered_map>
 #include "NativeDeepLinkCampaign.hpp"
 #include "JNativeDeepLinkCampaign.hpp"
+#include "NativeReengagement.hpp"
+#include "JNativeReengagement.hpp"
+#include "NativeRedemption.hpp"
+#include "JNativeRedemption.hpp"
 #include "NativePush.hpp"
 #include "JNativePush.hpp"
+#include "NativeInboxMessage.hpp"
+#include "JNativeInboxMessage.hpp"
+#include "NativeInboxAction.hpp"
+#include "JNativeInboxAction.hpp"
 
 namespace margelo::nitro::voidhash {
 

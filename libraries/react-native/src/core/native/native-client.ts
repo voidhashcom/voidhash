@@ -20,6 +20,7 @@ import type {
   SetPersonAttributesResult,
 } from "../../client";
 import {
+  InvalidArgumentError,
   NotInitializedError,
   VOIDHASH_ERROR_CODES,
   VoidhashError,
@@ -29,6 +30,8 @@ import {
 import type {
   NativeInstallAttribution,
   NativeDeepLink,
+  NativeRedemption,
+  NativeInboxMessage,
   NativePush,
   NativeAdAttributionConsent,
   NativeAnalyticsConsent,
@@ -43,6 +46,7 @@ import type {
   NativePersonState,
   NativePersonWriteResult,
   NativePurchaseOptions,
+  NativeReferralCodeAnswer,
   NativeReportedTransaction,
   NativeStorefront,
   VoidhashNativeClient,
@@ -65,9 +69,13 @@ import type {
   AdRevenue,
   PushProvider,
   ConversionValue,
+  ConversionValueOptions,
 } from "../entities/measurement";
 import type { CreateLinkOptions, VoidhashLink } from "../entities/links";
+import type { Referral, ReferralCodeAnswer } from "../entities/referrals";
 import { decodePerson, type Person } from "../entities/person";
+import type { RedemptionResult } from "../entities/redemptions";
+import type { InboxMessage } from "../inbox/inbox";
 import type { PushMessage, PushOpened } from "../push/push";
 import type { Product } from "../entities/product";
 import type { TransactionUpdate } from "../entities/transaction";
@@ -79,6 +87,8 @@ import {
   type PresentFlowOptions,
 } from "../flows/flows";
 import type {
+  FeatureFlagContext,
+  FeatureFlagDefault,
   FeatureFlagsResult,
   GroupProperties,
   Groups,
@@ -88,8 +98,10 @@ import type {
   SdkFeatureFlag,
 } from "../facade-types";
 import {
+  analyticsConsentAtom,
   currentPersonAtom,
   currentPersonFreshnessAtom,
+  decodeFeatureFlagKeys,
   featureFlagsByKeyAtom,
   identityEpochAtom,
   NO_PRODUCTS,
@@ -138,7 +150,9 @@ export interface NativeClientAdapterOptions {
   readonly onDiagnostic: (diagnostic: VoidhashDiagnostic) => void;
   readonly onAttribution?: (id: number, value: InstallAttribution) => void;
   readonly onDeepLink?: (id: number, value: DeepLink) => void;
+  readonly onRedemption?: (id: number, value: RedemptionResult) => void;
   readonly onPushOpened?: (id: number, value: PushOpened) => void;
+  readonly onInboxMessages?: (id: number, value: ReadonlyArray<InboxMessage>) => void;
   /** Receives each notification that arrives while the app is open, once asked to. */
   readonly onPushForeground?: (requestId: number, message: PushMessage) => void;
   /**
@@ -221,6 +235,15 @@ export const toVoidhashError = (error: unknown, codes: FailureCodes): VoidhashEr
   });
 };
 
+/** What came of a referral code, as the native client names it and as apps read it. */
+const REFERRAL_CODE_ANSWERS = {
+  already_referred: "alreadyReferred",
+  applied: "applied",
+  not_new: "notNew",
+  own_code: "ownCode",
+  unknown: "unknown",
+} as const satisfies Record<NativeReferralCodeAnswer, ReferralCodeAnswer>;
+
 /** What every facade method below reports, keyed by the method. */
 const FAILURES = {
   appStoreAppTransaction: {
@@ -254,9 +277,27 @@ const FAILURES = {
       LINK_RATE_LIMITED: "rateLimited",
     },
   },
+  getReferral: {
+    fallback: "FAILED_TO_GET_REFERRAL",
+    passThrough: ["INVALID_ARGUMENT"],
+    reasons: {
+      REFERRAL_ARCHIVED: "archived",
+      REFERRAL_NO_DESTINATION: "noDestination",
+      REFERRAL_OFFLINE: "offline",
+      REFERRAL_PROGRAM_NOT_FOUND: "programNotFound",
+      REFERRAL_RATE_LIMITED: "rateLimited",
+    },
+  },
+  applyReferralCode: {
+    fallback: "FAILED_TO_APPLY_REFERRAL_CODE",
+    passThrough: ["INVALID_ARGUMENT"],
+    reasons: { REFERRAL_OFFLINE: "offline", REFERRAL_RATE_LIMITED: "rateLimited" },
+  },
+  redeem: { fallback: "FAILED_TO_REDEEM_LINK", reasons: { NETWORK_ERROR: "offline" } },
   dismissFlow: { fallback: "FLOW_PRESENTATION_FAILED" },
   updateFlowInput: { fallback: "FLOW_PRESENTATION_FAILED" },
   flush: { fallback: "FAILED_TO_FLUSH_ANALYTICS" },
+  flushBeforeExit: { fallback: "FAILED_TO_FLUSH_ANALYTICS" },
   getCurrentPerson: {
     fallback: "FAILED_TO_GET_CURRENT_PERSON",
     passThrough: ["AUTHENTICATION_FAILED"],
@@ -307,6 +348,11 @@ const FAILURES = {
   setAdAttributionConsent: { fallback: "FAILED_TO_SET_AD_ATTRIBUTION_CONSENT" },
   setAnalyticsConsent: { fallback: "FAILED_TO_SET_ANALYTICS_CONSENT" },
   setConsent: { fallback: "FAILED_TO_SET_CONSENT", passThrough: ["INVALID_ARGUMENT"] },
+  overrideFeatureFlag: {
+    fallback: "FAILED_TO_OVERRIDE_FEATURE_FLAG",
+    passThrough: ["INVALID_ARGUMENT"],
+  },
+  setFlagContext: { fallback: "FAILED_TO_SET_FLAG_CONTEXT", passThrough: ["INVALID_ARGUMENT"] },
   setPersonAttributes: {
     fallback: "FAILED_TO_SET_PERSON_ATTRIBUTES",
     passThrough: ["INVALID_ARGUMENT"],
@@ -325,6 +371,13 @@ const FAILURES = {
   start: { fallback: "FAILED_TO_INITIALIZE_VOIDHASH_CLIENT", notStarted: false },
   syncPurchases: { fallback: "FAILED_TO_SYNC_PURCHASES" },
 } as const satisfies Record<string, FailureCodes>;
+
+/** An app updated over the air runs on a binary built before `method` existed. */
+const missingFromBinary = (code: VoidhashErrorCode, method: string) =>
+  new VoidhashError(
+    code,
+    `${code}: this build of the app has no ${method}(). Rebuild the app with the installed Voidhash SDK.`,
+  );
 
 /**
  * Runs one native call and answers it as the facade does: `Ok` with the
@@ -382,6 +435,28 @@ const toDeepLink = ({ dataJson, ...fields }: NativeDeepLink): DeepLink => ({
   data: measurementData(dataJson),
 });
 
+/** `None` for a redeemed purchase whose person this version cannot read. */
+const toRedemption = (native: NativeRedemption): Option.Option<RedemptionResult> =>
+  Match.value(native.status).pipe(
+    Match.when("redeemed", () =>
+      Option.map(personOf(native), (person): RedemptionResult => ({
+        status: "redeemed",
+        person,
+        answers: measurementData(native.answersJson ?? "{}"),
+      })),
+    ),
+    Match.when("expired", () =>
+      Option.some<RedemptionResult>({
+        status: "expired",
+        ...(native.maskedEmail === undefined ? {} : { maskedEmail: native.maskedEmail }),
+      }),
+    ),
+    Match.whenOr("alreadyRedeemed", "belongsToAnotherPerson", (status) =>
+      Option.some<RedemptionResult>({ status }),
+    ),
+    Match.orElse(() => Option.some<RedemptionResult>({ status: "invalid" })),
+  );
+
 const toPushMessage = ({ id, title, body, url, dataJson }: NativePush): PushMessage => ({
   id,
   data: measurementData(dataJson),
@@ -394,6 +469,24 @@ const toPushOpened = (push: NativePush): PushOpened => ({
   ...toPushMessage(push),
   launchedApp: push.launchedApp,
   ...(push.actionId === undefined ? {} : { actionId: push.actionId }),
+});
+
+const toInboxMessage = ({
+  imageUrl,
+  url,
+  dataJson,
+  actions,
+  ...fields
+}: NativeInboxMessage): InboxMessage => ({
+  ...fields,
+  data: measurementData(dataJson),
+  actions: actions.map((action) => ({
+    id: action.id,
+    title: action.title,
+    ...(action.url === undefined ? {} : { url: action.url }),
+  })),
+  ...(imageUrl === undefined ? {} : { imageUrl }),
+  ...(url === undefined ? {} : { url }),
 });
 
 const AnswerValue = Schema.declare(
@@ -656,6 +749,26 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
     }));
   };
 
+  const readFlags = (flagKeys?: ReadonlyArray<string>) =>
+    call(FAILURES.getFeatureFlags, async () => {
+      const result = await native.getFeatureFlags(
+        flagKeys === undefined ? undefined : [...flagKeys],
+      );
+      publishFlags(result, normalizeFeatureFlagKeys(flagKeys));
+      return toFlags(result);
+    });
+
+  /**
+   * Reads again the flags hooks show by key, after a call that changed what flags read as: the
+   * native client announces the evaluation of every flag, which is another entry.
+   */
+  const rereadPublishedSubsets = () =>
+    Promise.all(
+      R.keys(atomRegistry.get(featureFlagsByKeyAtom))
+        .filter((signature) => signature !== "all")
+        .map((signature) => readFlags(decodeFeatureFlagKeys(signature))),
+    );
+
   /**
    * Adopts the identity the native client switched to. A switch clears the
    * person and every flag evaluation and counts in `identityEpochAtom`, so
@@ -729,9 +842,20 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
         if (event.subscriptionId !== undefined && event.deepLink)
           options.onDeepLink?.(event.subscriptionId, toDeepLink(event.deepLink));
       }),
+      Match.when("redemption", () => {
+        const { redemption, subscriptionId } = event;
+        if (subscriptionId !== undefined && redemption)
+          Option.map(toRedemption(redemption), (result) =>
+            options.onRedemption?.(subscriptionId, result),
+          );
+      }),
       Match.when("pushOpened", () => {
         if (event.subscriptionId !== undefined && event.push)
           options.onPushOpened?.(event.subscriptionId, toPushOpened(event.push));
+      }),
+      Match.when("inbox", () => {
+        if (event.subscriptionId !== undefined && event.inbox)
+          options.onInboxMessages?.(event.subscriptionId, event.inbox.map(toInboxMessage));
       }),
       Match.when("pushForeground", () => {
         if (event.pushRequestId !== undefined && event.push)
@@ -750,9 +874,10 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
         Option.map(Option.fromUndefinedOr(event.schemaJson), publishSchema),
       ),
       Match.when("consent", () =>
-        Option.map(Option.fromUndefinedOr(event.consent), (consent) =>
-          options.onAnalyticsConsentChanged?.(consent),
-        ),
+        Option.map(Option.fromUndefinedOr(event.consent), (consent) => {
+          options.onAnalyticsConsentChanged?.(consent);
+          atomRegistry.set(analyticsConsentAtom, Option.some(consent));
+        }),
       ),
       Match.when("diagnostic", () =>
         Option.map(Option.fromUndefinedOr(event.diagnostic), (diagnostic) => {
@@ -947,13 +1072,16 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
   const takesCaptureTime =
     P.isFunction(Reflect.get(native, "captureAt")) && P.isFunction(Reflect.get(native, "screenAt"));
 
+  // Absent from a binary built before errors, which may lose the event of one that ends the app.
+  const waitsForFatal = P.isFunction(Reflect.get(native, "captureFatal"));
+
   /**
    * Queues an encoded event (or screen) through a synchronous native call,
    * at `capturedAt` for one the facade held back. A native call that throws
    * is reported: capturing never throws.
    */
   const sendEvent = (
-    operation: "capture" | "screen",
+    operation: "capture" | "captureFatal" | "screen",
     name: string,
     propertiesJson: string,
     capturedAt: Option.Option<number>,
@@ -964,15 +1092,17 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
         else native.screenAt(name, propertiesJson, capturedAt.value);
         return;
       }
-      if (operation === "capture") native.capture(name, propertiesJson);
-      else native.screen(name, propertiesJson);
+      if (operation === "screen") native.screen(name, propertiesJson);
+      else if (operation === "captureFatal" && waitsForFatal)
+        native.captureFatal(name, propertiesJson);
+      else native.capture(name, propertiesJson);
     });
     if (EffectResult.isFailure(sent)) {
       report({
         code: "ANALYTICS_EVENT_DROPPED",
         kind: "eviction",
         message: `Dropped "${name}": ${readNativeError(sent.failure).message}`,
-        operation,
+        operation: operation === "screen" ? "screen" : "capture",
         retryable: false,
       });
     }
@@ -1127,12 +1257,7 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
       // An app updated over the air can run on a binary built before the method existed.
       if (!P.isFunction(native.updatePerson)) {
         return Promise.resolve(
-          Result.err(
-            new VoidhashError(
-              "FAILED_TO_UPDATE_PERSON",
-              "FAILED_TO_UPDATE_PERSON: this build of the app has no updatePerson(). Rebuild the app with the installed Voidhash SDK.",
-            ),
-          ),
+          Result.err(missingFromBinary("FAILED_TO_UPDATE_PERSON", "updatePerson")),
         );
       }
       return Option.match(EffectResult.getSuccess(encodeJson(operations)), {
@@ -1184,14 +1309,64 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
      * Evaluates flags and stores the answer under the keys asked for, which
      * is where the hook that asked reads it, whatever the native side echoes.
      */
-    getFeatureFlags: (flagKeys?: ReadonlyArray<string>) =>
-      call(FAILURES.getFeatureFlags, async () => {
-        const result = await native.getFeatureFlags(
-          flagKeys === undefined ? undefined : [...flagKeys],
+    getFeatureFlags: readFlags,
+
+    /**
+     * Counts the current person in the A/B test that decides `flagKey`; the
+     * native client reports each exposure once. A binary built before this
+     * member counts them as it fetches the flags. Never throws.
+     */
+    recordExposure: (flagKey: string) => {
+      if (!P.isFunction(Reflect.get(native, "recordExposure"))) return;
+      const recorded = EffectResult.try(() => native.recordExposure(flagKey));
+      if (EffectResult.isFailure(recorded)) {
+        report({
+          code: "ANALYTICS_EVENT_DROPPED",
+          kind: "eviction",
+          message: `Dropped the exposure of "${flagKey}": ${readNativeError(recorded.failure).message}`,
+          operation: "recordExposure",
+          retryable: false,
+        });
+      }
+    },
+
+    /** Evaluates flags with `context` from now on, see `VoidhashClient.setFlagContext`. */
+    setFlagContext: async (context: FeatureFlagContext): Promise<Result<void, VoidhashError>> => {
+      if (!P.isFunction(Reflect.get(native, "setFlagContext"))) {
+        return Result.err(missingFromBinary("FAILED_TO_SET_FLAG_CONTEXT", "setFlagContext"));
+      }
+      const json = encodeJson(context);
+      if (EffectResult.isFailure(json)) {
+        return Result.err(new InvalidArgumentError("A flag context must be an object."));
+      }
+      const applied = await call(FAILURES.setFlagContext, () =>
+        native.setFlagContext(json.success),
+      );
+      if (applied.isOk()) await rereadPublishedSubsets();
+      return applied;
+    },
+
+    /** Makes a flag read as `value`, see `VoidhashClient.overrideFeatureFlag`. */
+    overrideFeatureFlag: async (
+      key: string,
+      // oxlint-disable-next-line effect/prefer-option-over-null -- the facade's "remove the override".
+      value: FeatureFlagDefault | null,
+    ): Promise<Result<void, VoidhashError>> => {
+      if (!P.isFunction(Reflect.get(native, "overrideFeatureFlag"))) {
+        return Result.err(
+          missingFromBinary("FAILED_TO_OVERRIDE_FEATURE_FLAG", "overrideFeatureFlag"),
         );
-        publishFlags(result, normalizeFeatureFlagKeys(flagKeys));
-        return toFlags(result);
-      }),
+      }
+      const json = encodeJson(value);
+      if (EffectResult.isFailure(json)) {
+        return Result.err(new InvalidArgumentError("A flag's payload must be JSON."));
+      }
+      const applied = await call(FAILURES.overrideFeatureFlag, () =>
+        native.overrideFeatureFlag(key, value === null ? undefined : json.success),
+      );
+      if (applied.isOk()) await rereadPublishedSubsets();
+      return applied;
+    },
 
     getFlowForLocation: async (location: string) => {
       const identity = MutableRef.get(currentIdentity);
@@ -1305,8 +1480,10 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
       call({ fallback: "FAILED_TO_GET_ATTRIBUTION" }, async () =>
         toAttribution(await native.getAttribution(ms)),
       ),
-    subscribe: (method: "onAttribution" | "onDeepLink" | "onPushOpened", id: number) =>
-      trySync(method, () => native[method](id)),
+    subscribe: (
+      method: "onAttribution" | "onDeepLink" | "onRedemption" | "onPushOpened" | "onInboxMessages",
+      id: number,
+    ) => trySync(method, () => native[method](id)),
     unsubscribe: (id: number) =>
       trySync("removeMeasurementListener", () => native.removeMeasurementListener(id)),
     claimInitialURL: () =>
@@ -1318,8 +1495,40 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
       call({ fallback: "FAILED_TO_HANDLE_DEEP_LINK" }, async () =>
         toDeepLink(await native.handleDeepLink(url)),
       ),
+    redeem: async (url: string): Promise<Result<RedemptionResult, VoidhashError>> => {
+      const answer = await call(FAILURES.redeem, () => native.redeem(url));
+      if (answer.isErr()) return Result.err(answer.error);
+      return Option.match(toRedemption(answer.value), {
+        onNone: () =>
+          Result.err(
+            new VoidhashError(
+              "FAILED_TO_REDEEM_LINK",
+              "FAILED_TO_REDEEM_LINK: the native SDK answered without the person",
+            ),
+          ),
+        onSome: (redemption) => Result.ok(redemption),
+      });
+    },
     createLink: (link: CreateLinkOptions): Promise<Result<VoidhashLink, VoidhashError>> =>
       call(FAILURES.createLink, () => native.createLink({ ...link, data: { ...link.data } })),
+    getReferral: (program: string): Promise<Result<Referral, VoidhashError>> =>
+      call(FAILURES.getReferral, async () => {
+        const { rewards, ...referral } = await native.getReferral(program);
+        return {
+          ...referral,
+          rewards: rewards.map(({ availableAt, ...reward }) =>
+            availableAt === undefined
+              ? reward
+              : // oxlint-disable-next-line effect/use-clock-service -- parses a timestamp the server sent; no clock is read.
+                { ...reward, availableAt: Date.parse(availableAt) },
+          ),
+        };
+      }),
+    applyReferralCode: (code: string): Promise<Result<ReferralCodeAnswer, VoidhashError>> =>
+      call(
+        FAILURES.applyReferralCode,
+        async () => REFERRAL_CODE_ANSWERS[await native.applyReferralCode(code)],
+      ),
     getTrackingAuthorizationStatus: () =>
       call({ fallback: "FAILED_TO_GET_TRACKING_AUTHORIZATION_STATUS" }, () =>
         native.getTrackingAuthorizationStatus(),
@@ -1342,6 +1551,15 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
       call({ fallback: "FAILED_TO_UNREGISTER_PUSH_TOKEN" }, () => native.unregisterPushToken()),
     getTopics: topics.getTopics,
     setTopic: topics.setTopic,
+    getInboxMessages: () =>
+      call({ fallback: "FAILED_TO_GET_INBOX", passThrough: ["AUTHENTICATION_FAILED"] }, async () =>
+        (await native.getInboxMessages()).map(toInboxMessage),
+      ),
+    markInboxMessageRead: (messageId: string) =>
+      call({ fallback: "FAILED_TO_CHANGE_INBOX" }, () => native.markInboxMessageRead(messageId)),
+    markInboxRead: () => call({ fallback: "FAILED_TO_CHANGE_INBOX" }, () => native.markInboxRead()),
+    deleteInboxMessage: (messageId: string) =>
+      call({ fallback: "FAILED_TO_CHANGE_INBOX" }, () => native.deleteInboxMessage(messageId)),
     getPushPermission: () =>
       call({ fallback: "FAILED_TO_GET_PUSH_PERMISSION" }, () => native.getPushPermission()),
     requestPushPermission: (openSettingsIfDenied: boolean, provisional: boolean) =>
@@ -1360,22 +1578,28 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
       trySync("push.setForegroundHandler", () => native.answerPushForeground(requestId, show)),
     trackAdRevenue: (revenue: AdRevenue) =>
       call({ fallback: "FAILED_TO_TRACK_AD_REVENUE" }, () => native.trackAdRevenue(revenue)),
-    setEventProperties: async (properties: Record<string, unknown>) => {
+    setEventProperties: async (properties: Record<string, unknown>, once: boolean) => {
       const encoded = encodeEvent("setEventProperties", "event defaults", properties);
       if (Option.isNone(encoded)) return Result.ok(undefined);
       return call({ fallback: "FAILED_TO_SET_EVENT_PROPERTIES" }, () =>
-        native.setEventProperties(encoded.value),
+        native.setEventProperties(once ? `{"$set_once":${encoded.value}}` : encoded.value),
       );
     },
     unsetEventProperty: (name: string) =>
       call({ fallback: "FAILED_TO_SET_EVENT_PROPERTIES" }, () => native.unsetEventProperty(name)),
     clearEventProperties: () =>
       call({ fallback: "FAILED_TO_SET_EVENT_PROPERTIES" }, () => native.clearEventProperties()),
-    updateConversionValue: (fine: number, coarse: ConversionValue, lockWindow: boolean) =>
+    updateConversionValue: (
+      fine: number,
+      coarse: ConversionValue,
+      { lockWindow = false, target, tag }: ConversionValueOptions,
+    ) =>
       call(
         { fallback: "FAILED_TO_UPDATE_CONVERSION_VALUE", passThrough: ["INVALID_ARGUMENT"] },
         async () =>
-          (await native.updateConversionValue(fine, coarse, lockWindow)) === "not_applicable"
+          (await (target === "reengagement"
+            ? native.updateReengagementConversionValue(fine, coarse, lockWindow, tag)
+            : native.updateConversionValue(fine, coarse, lockWindow))) === "not_applicable"
             ? ("not_applicable" as const)
             : ("submitted" as const),
       ),
@@ -1404,6 +1628,10 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
     },
 
     flush: async () => (await call(FAILURES.flush, () => native.flush())).map(toFlushResult),
+    flushBeforeExit: async (timeoutMs: number) =>
+      (await call(FAILURES.flushBeforeExit, () => native.flushBeforeExit(timeoutMs))).map(
+        (pending) => ({ pending }),
+      ),
 
     /** The active session id, or `undefined` when there is none. */
     // oxlint-disable-next-line effect/prefer-option-over-null -- mirrors the facade's `getSessionId()` answer.
@@ -1415,9 +1643,19 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
         ),
       ),
 
-    capture: (eventName: string, properties: Record<string, unknown> = {}) =>
+    /** Queues an event, at `capturedAt` for one the app says happened then. */
+    capture: (
+      eventName: string,
+      properties: Record<string, unknown> = {},
+      capturedAt: Option.Option<number> = Option.none(),
+    ) =>
       Option.map(encodeEvent("capture", eventName, properties), (json) =>
-        sendEvent("capture", eventName, json, Option.none()),
+        sendEvent("capture", eventName, json, capturedAt),
+      ),
+    /** `capture` that returns once the event is stored, for an error the app does not survive. */
+    captureFatal: (eventName: string, properties: Record<string, unknown>) =>
+      Option.map(encodeEvent("capture", eventName, properties), (json) =>
+        sendEvent("captureFatal", eventName, json, Option.none()),
       ),
     screen: (name: string, properties: Record<string, unknown> = {}) =>
       Option.map(encodeEvent("screen", name, properties), (json) =>

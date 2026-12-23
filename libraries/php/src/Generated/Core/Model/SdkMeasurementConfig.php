@@ -31,6 +31,12 @@ class SdkMeasurementConfig
      */
     protected $linkHosts;
     /**
+     * Credit for links that bring back people who already have the app.
+     *
+     * @var ReengagementSettings
+     */
+    protected $reengagement;
+    /**
      * Sources the SDK must skip, up to five. Empty by default.
      *
      * @return list<string>
@@ -94,6 +100,28 @@ class SdkMeasurementConfig
     {
         $this->initialized['linkHosts'] = true;
         $this->linkHosts = $linkHosts;
+        return $this;
+    }
+    /**
+     * Credit for links that bring back people who already have the app.
+     *
+     * @return ReengagementSettings
+     */
+    public function getReengagement(): ReengagementSettings
+    {
+        return $this->reengagement;
+    }
+    /**
+     * Credit for links that bring back people who already have the app.
+     *
+     * @param ReengagementSettings $reengagement
+     *
+     * @return self
+     */
+    public function setReengagement(ReengagementSettings $reengagement): self
+    {
+        $this->initialized['reengagement'] = true;
+        $this->reengagement = $reengagement;
         return $this;
     }
 }

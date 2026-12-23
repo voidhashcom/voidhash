@@ -37,6 +37,15 @@ class CreatePushNotificationBodyJsonEncodingNormalizer implements DenormalizerIn
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
+        if (\array_key_exists('relevanceScore', $data) && \is_int($data['relevanceScore'])) {
+            $data['relevanceScore'] = (float) $data['relevanceScore'];
+        }
+        if (\array_key_exists('saveToInbox', $data) && \is_int($data['saveToInbox'])) {
+            $data['saveToInbox'] = (bool) $data['saveToInbox'];
+        }
+        if (\array_key_exists('isInboxOnly', $data) && \is_int($data['isInboxOnly'])) {
+            $data['isInboxOnly'] = (bool) $data['isInboxOnly'];
+        }
         if (\array_key_exists('isTransactional', $data) && \is_int($data['isTransactional'])) {
             $data['isTransactional'] = (bool) $data['isTransactional'];
         }
@@ -60,18 +69,89 @@ class CreatePushNotificationBodyJsonEncodingNormalizer implements DenormalizerIn
         elseif (\array_key_exists('distinctIds', $data) && $data['distinctIds'] === null) {
             $object->setDistinctIds(null);
         }
+        if (\array_key_exists('cohortId', $data) && $data['cohortId'] !== null) {
+            $object->setCohortId($data['cohortId']);
+        }
+        elseif (\array_key_exists('cohortId', $data) && $data['cohortId'] === null) {
+            $object->setCohortId(null);
+        }
+        if (\array_key_exists('sendAt', $data) && $data['sendAt'] !== null) {
+            $object->setSendAt($data['sendAt']);
+        }
+        elseif (\array_key_exists('sendAt', $data) && $data['sendAt'] === null) {
+            $object->setSendAt(null);
+        }
         if (\array_key_exists('title', $data)) {
             $object->setTitle($data['title']);
         }
         if (\array_key_exists('body', $data)) {
             $object->setBody($data['body']);
         }
-        if (\array_key_exists('data', $data) && $data['data'] !== null) {
-            $values_2 = new \ArrayObject([], \ArrayObject::ARRAY_AS_PROPS);
-            foreach ($data['data'] as $key => $value_2) {
-                $values_2[$key] = $value_2;
+        if (\array_key_exists('subtitle', $data) && $data['subtitle'] !== null) {
+            $object->setSubtitle($data['subtitle']);
+        }
+        elseif (\array_key_exists('subtitle', $data) && $data['subtitle'] === null) {
+            $object->setSubtitle(null);
+        }
+        if (\array_key_exists('imageUrl', $data) && $data['imageUrl'] !== null) {
+            $object->setImageUrl($data['imageUrl']);
+        }
+        elseif (\array_key_exists('imageUrl', $data) && $data['imageUrl'] === null) {
+            $object->setImageUrl(null);
+        }
+        if (\array_key_exists('url', $data) && $data['url'] !== null) {
+            $object->setUrl($data['url']);
+        }
+        elseif (\array_key_exists('url', $data) && $data['url'] === null) {
+            $object->setUrl(null);
+        }
+        if (\array_key_exists('actions', $data) && $data['actions'] !== null) {
+            $values_2 = [];
+            foreach ($data['actions'] as $value_2) {
+                $values_2[] = $this->denormalizer->denormalize($value_2, \Voidhash\Generated\Core\Model\PushNotificationAction::class, 'json', $context);
             }
-            $object->setData($values_2);
+            $object->setActions($values_2);
+        }
+        elseif (\array_key_exists('actions', $data) && $data['actions'] === null) {
+            $object->setActions(null);
+        }
+        if (\array_key_exists('threadId', $data) && $data['threadId'] !== null) {
+            $object->setThreadId($data['threadId']);
+        }
+        elseif (\array_key_exists('threadId', $data) && $data['threadId'] === null) {
+            $object->setThreadId(null);
+        }
+        if (\array_key_exists('interruptionLevel', $data)) {
+            $object->setInterruptionLevel($data['interruptionLevel']);
+        }
+        if (\array_key_exists('relevanceScore', $data) && $data['relevanceScore'] !== null) {
+            $object->setRelevanceScore($data['relevanceScore']);
+        }
+        elseif (\array_key_exists('relevanceScore', $data) && $data['relevanceScore'] === null) {
+            $object->setRelevanceScore(null);
+        }
+        if (\array_key_exists('badgeIncrement', $data) && $data['badgeIncrement'] !== null) {
+            $object->setBadgeIncrement($data['badgeIncrement']);
+        }
+        elseif (\array_key_exists('badgeIncrement', $data) && $data['badgeIncrement'] === null) {
+            $object->setBadgeIncrement(null);
+        }
+        if (\array_key_exists('localized', $data) && $data['localized'] !== null) {
+            $values_3 = new \ArrayObject([], \ArrayObject::ARRAY_AS_PROPS);
+            foreach ($data['localized'] as $key => $value_3) {
+                $values_3[$key] = $this->denormalizer->denormalize($value_3, \Voidhash\Generated\Core\Model\PushNotificationText::class, 'json', $context);
+            }
+            $object->setLocalized($values_3);
+        }
+        elseif (\array_key_exists('localized', $data) && $data['localized'] === null) {
+            $object->setLocalized(null);
+        }
+        if (\array_key_exists('data', $data) && $data['data'] !== null) {
+            $values_4 = new \ArrayObject([], \ArrayObject::ARRAY_AS_PROPS);
+            foreach ($data['data'] as $key_1 => $value_4) {
+                $values_4[$key_1] = $value_4;
+            }
+            $object->setData($values_4);
         }
         elseif (\array_key_exists('data', $data) && $data['data'] === null) {
             $object->setData(null);
@@ -118,6 +198,24 @@ class CreatePushNotificationBodyJsonEncodingNormalizer implements DenormalizerIn
         elseif (\array_key_exists('topicId', $data) && $data['topicId'] === null) {
             $object->setTopicId(null);
         }
+        if (\array_key_exists('saveToInbox', $data) && $data['saveToInbox'] !== null) {
+            $object->setSaveToInbox($data['saveToInbox']);
+        }
+        elseif (\array_key_exists('saveToInbox', $data) && $data['saveToInbox'] === null) {
+            $object->setSaveToInbox(null);
+        }
+        if (\array_key_exists('inboxExpiresAt', $data) && $data['inboxExpiresAt'] !== null) {
+            $object->setInboxExpiresAt($data['inboxExpiresAt']);
+        }
+        elseif (\array_key_exists('inboxExpiresAt', $data) && $data['inboxExpiresAt'] === null) {
+            $object->setInboxExpiresAt(null);
+        }
+        if (\array_key_exists('isInboxOnly', $data) && $data['isInboxOnly'] !== null) {
+            $object->setIsInboxOnly($data['isInboxOnly']);
+        }
+        elseif (\array_key_exists('isInboxOnly', $data) && $data['isInboxOnly'] === null) {
+            $object->setIsInboxOnly(null);
+        }
         if (\array_key_exists('isTransactional', $data) && $data['isTransactional'] !== null) {
             $object->setIsTransactional($data['isTransactional']);
         }
@@ -143,14 +241,55 @@ class CreatePushNotificationBodyJsonEncodingNormalizer implements DenormalizerIn
             }
             $dataArray['distinctIds'] = $values_1;
         }
+        if ($data->isInitialized('cohortId')) {
+            $dataArray['cohortId'] = $data->getCohortId();
+        }
+        if ($data->isInitialized('sendAt')) {
+            $dataArray['sendAt'] = $data->getSendAt();
+        }
         $dataArray['title'] = $data->getTitle();
         $dataArray['body'] = $data->getBody();
-        if ($data->isInitialized('data')) {
+        if ($data->isInitialized('subtitle')) {
+            $dataArray['subtitle'] = $data->getSubtitle();
+        }
+        if ($data->isInitialized('imageUrl')) {
+            $dataArray['imageUrl'] = $data->getImageUrl();
+        }
+        if ($data->isInitialized('url')) {
+            $dataArray['url'] = $data->getUrl();
+        }
+        if ($data->isInitialized('actions')) {
             $values_2 = [];
-            foreach ($data->getData() as $key => $value_2) {
-                $values_2[$key] = $value_2;
+            foreach ($data->getActions() as $value_2) {
+                $values_2[] = $this->normalizer->normalize($value_2, 'json', $context);
             }
-            $dataArray['data'] = $values_2;
+            $dataArray['actions'] = $values_2;
+        }
+        if ($data->isInitialized('threadId')) {
+            $dataArray['threadId'] = $data->getThreadId();
+        }
+        if ($data->isInitialized('interruptionLevel') && null !== $data->getInterruptionLevel()) {
+            $dataArray['interruptionLevel'] = $data->getInterruptionLevel();
+        }
+        if ($data->isInitialized('relevanceScore')) {
+            $dataArray['relevanceScore'] = $data->getRelevanceScore();
+        }
+        if ($data->isInitialized('badgeIncrement')) {
+            $dataArray['badgeIncrement'] = $data->getBadgeIncrement();
+        }
+        if ($data->isInitialized('localized')) {
+            $values_3 = [];
+            foreach ($data->getLocalized() as $key => $value_3) {
+                $values_3[$key] = $this->normalizer->normalize($value_3, 'json', $context);
+            }
+            $dataArray['localized'] = $values_3;
+        }
+        if ($data->isInitialized('data')) {
+            $values_4 = [];
+            foreach ($data->getData() as $key_1 => $value_4) {
+                $values_4[$key_1] = $value_4;
+            }
+            $dataArray['data'] = $values_4;
         }
         if ($data->isInitialized('sound')) {
             $dataArray['sound'] = $data->getSound();
@@ -172,6 +311,15 @@ class CreatePushNotificationBodyJsonEncodingNormalizer implements DenormalizerIn
         }
         if ($data->isInitialized('topicId')) {
             $dataArray['topicId'] = $data->getTopicId();
+        }
+        if ($data->isInitialized('saveToInbox')) {
+            $dataArray['saveToInbox'] = $data->getSaveToInbox();
+        }
+        if ($data->isInitialized('inboxExpiresAt')) {
+            $dataArray['inboxExpiresAt'] = $data->getInboxExpiresAt();
+        }
+        if ($data->isInitialized('isInboxOnly')) {
+            $dataArray['isInboxOnly'] = $data->getIsInboxOnly();
         }
         if ($data->isInitialized('isTransactional')) {
             $dataArray['isTransactional'] = $data->getIsTransactional();

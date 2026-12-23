@@ -59,7 +59,24 @@ type TypeTarget struct {
 	// the package follows from the path below a java or kotlin source
 	// directory.
 	Package string `json:"package,omitempty"`
+	// Events is what the file says about the app's analytics events: one of
+	// [EventModes]. Empty means [EventsOn].
+	Events string `json:"events,omitempty"`
 }
+
+// The modes a "types" entry can type the app's events in.
+const (
+	// EventsOn types the events the app has sent, and accepts others.
+	EventsOn = "on"
+	// EventsOff leaves events out of the file.
+	EventsOff = "off"
+	// EventsStrict refuses events and properties that are not typed. Only
+	// TypeScript can: the other SDKs take an event's name as text.
+	EventsStrict = "strict"
+)
+
+// EventModes lists the values of a "types" entry's "events".
+var EventModes = []string{EventsOn, EventsOff, EventsStrict}
 
 // Config is a directory's configuration.
 type Config struct {
@@ -200,8 +217,8 @@ func parseTypes(raw json.RawMessage) ([]TypeTarget, error) {
 			return nil, fmt.Errorf(`has a %s that is not an object: write it as {"language": "swift", "output": "<path>"}`, where)
 		}
 		for _, key := range sortedKeys(entry) {
-			if key != "language" && key != "output" && key != "package" {
-				return nil, fmt.Errorf(`has the unknown key %q in %s: an entry has "language", "output" and, for kotlin, "package"`, key, where)
+			if key != "language" && key != "output" && key != "package" && key != "events" {
+				return nil, fmt.Errorf(`has the unknown key %q in %s: an entry has "language", "output", "events" and, for kotlin, "package"`, key, where)
 			}
 		}
 		var target TypeTarget
@@ -217,6 +234,14 @@ func parseTypes(raw json.RawMessage) ([]TypeTarget, error) {
 			}
 			if target.Language != Kotlin {
 				return nil, fmt.Errorf(`has a %s with a "package", which only kotlin files declare: remove it`, where)
+			}
+		}
+		if rawEvents, ok := entry["events"]; ok {
+			if err := json.Unmarshal(rawEvents, &target.Events); err != nil || !slices.Contains(EventModes, target.Events) {
+				return nil, fmt.Errorf(`has a %s without a known "events": use "on", "off" or, for typescript, "strict"`, where)
+			}
+			if target.Events == EventsStrict && target.Language != TypeScript {
+				return nil, fmt.Errorf(`has a %s with strict "events", which only typescript files can have: use "on" or "off"`, where)
 			}
 		}
 		clean := filepath.Clean(target.Output)

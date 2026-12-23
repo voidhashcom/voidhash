@@ -1,7 +1,10 @@
 package com.voidhash.sdk.api
 
+import com.voidhash.sdk.Referral
+import com.voidhash.sdk.ReferralCodeAnswer
 import com.voidhash.sdk.VoidhashApiException
 import com.voidhash.sdk.VoidhashException
+import com.voidhash.sdk.RedemptionResult
 import com.voidhash.sdk.VoidhashLink
 import com.voidhash.sdk.VoidhashNetworkException
 import com.voidhash.sdk.diagnostics.DiagnosticEmitter
@@ -9,6 +12,8 @@ import com.voidhash.sdk.diagnostics.VoidhashDiagnosticKind
 import com.voidhash.sdk.identity.IDENTITY_TOKEN_HEADER
 import com.voidhash.sdk.identity.IdentityTokens
 import com.voidhash.sdk.identity.identityTokenRefusal
+import com.voidhash.sdk.inbox.InboxMessage
+import com.voidhash.sdk.inbox.decodeInbox
 import com.voidhash.sdk.network.FailureClass
 import com.voidhash.sdk.network.OutboundGate
 import com.voidhash.sdk.network.PERSON_NOT_FOUND_TAG
@@ -21,6 +26,9 @@ import com.voidhash.sdk.network.parseApiErrorTag
 import com.voidhash.sdk.network.parseRetryAfterMs
 import com.voidhash.sdk.flows.FlowEngineCapabilities
 import com.voidhash.sdk.linkOf
+import com.voidhash.sdk.referralCodeAnswerOf
+import com.voidhash.sdk.referralOf
+import com.voidhash.sdk.redemptionOf
 import com.voidhash.sdk.push.Topic
 import com.voidhash.sdk.push.decodeTopics
 import com.voidhash.sdk.storage.sanitizeJsonObject
@@ -96,6 +104,9 @@ class VoidhashApiClient(
     /** Whether the end user agrees to attribution, told to the server with each purchase. */
     internal var isAttributionGranted: () -> Boolean = { false }
 
+    /** The id that stays on the device when the app is reinstalled, sent only with referrals. */
+    internal var referralDeviceId: () -> String? = { null }
+
     internal suspend fun measurementConfig(id: String): JSONObject =
         requestJson("GET", "/api/v1/sdk/measurement-config", id, null, circuit = "measurement:$host", person = null) {
             if (it?.optJSONArray("disabledSources") == null || it.optJSONArray("linkHosts") == null) {
@@ -113,28 +124,65 @@ class VoidhashApiClient(
             it
         }
 
-    internal suspend fun link(
-        id: String,
-        installId: String,
-        token: String?,
-        url: String?,
-        consent: Boolean = true,
-    ): JSONObject? {
-        val payload = JSONObject().put("installId", installId).put("token", token).put("url", url)
-        val operation = if (token == null) "resolve" else "claim"
-        return requestJson("POST", "/api/v1/sdk/links/$operation", id, payload, circuit = "measurement:$host",
-            // Resolving a link answers the same to everyone; claiming one credits the person.
-            person = id.takeIf { token != null },
-            extraHeaders = if (consent) mapOf("x-ad-attribution-consent" to "granted") else emptyMap()) {
+    internal suspend fun claimLink(id: String, installId: String, token: String): JSONObject? =
+        requestJson("POST", "/api/v1/sdk/links/claim", id,
+            // A claimed link may be an invitation, which counts once for a device.
+            JSONObject().put("installId", installId).put("token", token).put("deviceId", referralDeviceId()),
+            circuit = "measurement:$host",
+            extraHeaders = mapOf("x-ad-attribution-consent" to "granted")) {
             if (it == null || !it.has("link")) throw malformed(200, "Missing link answer")
             it.optJSONObject("link")
         }
+
+    /**
+     * The `link` a short link stands for and the `reengagement` it earned. [open] says how long ago it
+     * was opened. The answer opens a screen, so with [waitsForToken] unset the app is not asked for
+     * an identity token: without one Voidhash credits only the person the install was recorded for.
+     */
+    internal suspend fun resolveLink(
+        id: String, installId: String, url: String, open: JSONObject, consent: Boolean = true,
+        waitsForToken: Boolean = false,
+    ): JSONObject =
+        requestJson("POST", "/api/v1/sdk/links/resolve", id,
+            JSONObject(open.toString()).put("installId", installId).put("url", url), circuit = "measurement:$host",
+            isTokenOptional = true, asksForToken = waitsForToken,
+            extraHeaders = if (consent) mapOf("x-ad-attribution-consent" to "granted") else emptyMap()) {
+            it?.takeIf { answer -> answer.has("link") } ?: throw malformed(200, "Missing link answer")
+        }
+
+    /** Tells Voidhash that an ad's own link, with these [campaign] parameters, opened the app. */
+    internal suspend fun reportOpenedAd(id: String, installId: String, campaign: JSONObject?, open: JSONObject) {
+        requestJson("POST", "/api/v1/sdk/links/open", id,
+            JSONObject(open.toString()).put("installId", installId).put("campaign", campaign ?: JSONObject()),
+            circuit = "measurement:$host", isTokenOptional = true,
+            extraHeaders = mapOf("x-ad-attribution-consent" to "granted")) { Unit }
     }
 
     /** Its own circuit: a limit on new links must not hold up anything else. */
     internal suspend fun createLink(id: String, payload: JSONObject): VoidhashLink =
         requestJson("POST", "/api/v1/sdk/links/", id, payload, circuit = "links:$host") {
             linkOf(it) ?: throw malformed(200, "Missing link")
+        }
+
+    internal suspend fun referral(id: String, program: String): Referral {
+        val payload = JSONObject().put("program", program).put("deviceId", referralDeviceId())
+        return requestJson("POST", "/api/v1/sdk/referral", id, payload, circuit = "referral:$host") {
+            referralOf(it) ?: throw malformed(200, "Missing referral")
+        }
+    }
+
+    /** Its own circuit: a limit on entering codes must not hold up anything else. */
+    internal suspend fun applyReferralCode(id: String, code: String): ReferralCodeAnswer {
+        val payload = JSONObject().put("code", code).put("deviceId", referralDeviceId())
+        return requestJson("POST", "/api/v1/sdk/referral/apply", id, payload, circuit = "referral-code:$host") {
+            referralCodeAnswerOf(it) ?: throw malformed(200, "Missing referral answer")
+        }
+    }
+
+    /** Its own circuit, as for [createLink]. */
+    internal suspend fun redeem(id: String, url: String): RedemptionResult =
+        requestJson("POST", "/api/v1/sdk/links/redeem", id, JSONObject().put("url", url), circuit = "redemptions:$host") {
+            it?.let(::redemptionOf) ?: throw malformed(200, "Missing redemption status")
         }
 
     internal suspend fun registerPush(
@@ -168,6 +216,17 @@ class VoidhashApiClient(
         val path = "/api/v1/sdk/push-topics/" + URLEncoder.encode(topicId, "UTF-8").replace("+", "%20")
         val payload = JSONObject().put("isSubscribed", isSubscribed).put("chosenAt", chosenAt)
         requestJson("PUT", path, id, payload, circuit = "push:$host") { Unit }
+    }
+
+    /** Its own circuit, like links: an inbox that fails must not hold up anything else. */
+    internal suspend fun listInbox(id: String): List<InboxMessage> =
+        requestJson("GET", "/api/v1/sdk/inbox/messages", id, null, circuit = "inbox:$host") {
+            decodeInbox(it) ?: throw malformed(200, "Missing inbox messages")
+        }
+
+    internal suspend fun changeInbox(id: String, readIds: List<String>, deletedIds: List<String>) {
+        val payload = JSONObject().put("readIds", JSONArray(readIds)).put("deletedIds", JSONArray(deletedIds))
+        requestJson("POST", "/api/v1/sdk/inbox/changes", id, payload, circuit = "inbox:$host", emptyBodyIsNull = true) { Unit }
     }
 
     /**
@@ -349,13 +408,29 @@ class VoidhashApiClient(
         return requestJson("POST", path, distinctId, payload) { json -> decodePerson(json, path) }
     }
 
-    /** Evaluates feature flags; an empty [keys] list evaluates every flag. */
-    suspend fun evaluateFlags(distinctId: String, keys: List<String>): List<FeatureFlag> {
+    /**
+     * Evaluates feature flags; an empty [keys] list evaluates every flag. The caller reports the
+     * flags the app reads, so an A/B test that counts reads counts nobody for this request;
+     * without [reportsExposure] every such test counts [distinctId] here. [context] are attributes
+     * to evaluate with before the stored ones.
+     */
+    suspend fun evaluateFlags(
+        distinctId: String,
+        keys: List<String>,
+        reportsExposure: Boolean = true,
+        context: Map<String, Any?> = emptyMap(),
+    ): List<FeatureFlag> {
         val path = "/api/v1/sdk/evaluate-flags"
         val payload = JSONObject().apply {
             put("attribution", targetingAttribution(distinctId))
+            if (reportsExposure) put("reportsExposure", true)
             if (keys.isNotEmpty()) {
                 put("flagKeys", JSONArray(keys))
+            }
+            if (context.isNotEmpty()) {
+                val traits = JSONObject()
+                context.forEach { (name, value) -> traits.put(name, value ?: JSONObject.NULL) }
+                put("context", JSONObject().put("traits", traits))
             }
         }
         return requestJson("POST", path, distinctId, payload) { json ->
@@ -368,7 +443,7 @@ class VoidhashApiClient(
                     enabled = flag.optBoolean("enabled"),
                     variantKey = flag.optStringOrNull("variantKey"),
                     payload = flag.opt("payload").takeUnless { it === JSONObject.NULL },
-                )
+                ).also { it.exposure = FlagExposure.fromJson(flag.optJSONObject("exposure")) }
             }
         }
     }
@@ -455,7 +530,7 @@ class VoidhashApiClient(
      * [decode] gets `null` for the JSON `null`, and for an empty body only with [emptyBodyIsNull]:
      * without it an empty 2xx is not an answer. [person] is whose identity token the request needs,
      * `null` when its answer is the same for everyone, and [isTokenOptional] says that Voidhash also
-     * answers it without one.
+     * answers it without one. With [asksForToken] unset only a token already held is sent.
      */
     private suspend fun <T> requestJson(
         method: String,
@@ -469,6 +544,7 @@ class VoidhashApiClient(
         emptyBodyIsNull: Boolean = false,
         person: String? = distinctId,
         isTokenOptional: Boolean = false,
+        asksForToken: Boolean = true,
         decode: (JSONObject?) -> T,
     ): T {
         val once: suspend (String?) -> T = { token ->
@@ -481,7 +557,7 @@ class VoidhashApiClient(
         val tokens = identityTokens
         if (tokens == null || person == null) return once(null)
         // A probe asks only whether the key is accepted, and a request the gate refuses needs no token.
-        val ask = !authenticationProbe && gate?.isBlocked(circuit) != true
+        val ask = asksForToken && !authenticationProbe && gate?.isBlocked(circuit) != true
         return tokens.send(person, isTokenOptional, ask, once)
     }
 

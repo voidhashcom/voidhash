@@ -78,7 +78,7 @@
     "build": "tsx build.ts",
     "typecheck": "tsrs --noEmit",
     "test": "vp test run -c vitest.unit.mts && pnpm run size && pnpm run test:types",
-    "test:types": "tsrs --noEmit -p tests/types/tsconfig.json && tsrs --noEmit -p tests/types/untyped/tsconfig.json",
+    "test:types": "tsrs --noEmit -p tests/types/tsconfig.json && tsrs --noEmit -p tests/types/untyped/tsconfig.json && tsrs --noEmit -p tests/types/events/tsconfig.json && tsrs --noEmit -p tests/types/strict-events/tsconfig.json",
     "test:watch": "vp test -c vitest.unit.mts",
     "size": "tsx build.ts && size-limit",
     "test:flows": "tsx build.ts && vp test run -c vitest.flows.mts"

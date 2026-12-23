@@ -187,6 +187,9 @@ public actor AnalyticsClient {
     private let makeEventId: @Sendable () -> String
     private let debug: Bool
     private let warn: VoidhashWarningHandler
+    private let beforeSend: BeforeSendLane?
+    /// Applied to the events the SDK records itself, before ``beforeSend``.
+    private let nativeEvents: VoidhashNativeEventFilter?
 
     private let store: any RecordStore
     private let diagnostics: DiagnosticEmitter
@@ -217,6 +220,9 @@ public actor AnalyticsClient {
     private var appendTask: Task<Bool, Never>?
     private var unpersistedCount = 0
     private var nextSequence = 0
+    /// Counts the withdrawals of analytics consent; an event captured before one is never queued
+    /// after it.
+    private var withdrawals = 0
     /// Whether the in-memory queue has diverged from the file in a way an append cannot fix
     /// (a send removed events, a postponement moved them, an eviction dropped the head). While
     /// clear and nothing is unpersisted, the file already holds the queue and the periodic
@@ -268,6 +274,9 @@ public actor AnalyticsClient {
     ///   - diagnostics: Receives eviction, transport and auth diagnostics.
     ///   - debug: Whether to print verbose diagnostics. Dropped batches warn either way.
     ///   - warn: Receives the dropped-batch diagnostics.
+    ///   - beforeSend: See ``VoidhashOptions/beforeSend``.
+    ///   - beforeSendWaitMilliseconds: Longest a flush or a persist waits for `beforeSend`.
+    ///   - nativeEvents: Which of the events the SDK records itself are kept; every one by default.
     public init(
         publishableKey: String,
         ingestUrl: URL,
@@ -288,8 +297,16 @@ public actor AnalyticsClient {
         diagnostics: DiagnosticEmitter = DiagnosticEmitter(nil),
         identityTokens: IdentityTokens? = nil,
         debug: Bool = false,
-        warn: @escaping VoidhashWarningHandler = VoidhashWarnings.standard
+        warn: @escaping VoidhashWarningHandler = VoidhashWarnings.standard,
+        beforeSend: VoidhashBeforeSend? = nil,
+        beforeSendWaitMilliseconds: Double = 2000,
+        nativeEvents: VoidhashNativeEventFilter? = nil
     ) {
+        self.beforeSend = beforeSend.map {
+            BeforeSendLane(
+                hook: $0, waitMilliseconds: beforeSendWaitMilliseconds, diagnostics: diagnostics)
+        }
+        self.nativeEvents = nativeEvents
         self.publishableKey = publishableKey
         self.ingestUrl = ingestUrl
         self.session = session
@@ -381,12 +398,12 @@ public actor AnalyticsClient {
         if eventDefaults == nil, analyticsConsent() == .granted { eventDefaults = stored ?? [:] }
     }
 
-    func setEventProperties(_ values: [String: JSONValue]) async {
+    func setEventProperties(_ values: [String: JSONValue], once: Bool = false) async {
         await loadEventDefaults()
         guard analyticsConsent() == .granted else { return }
         let safe = JSONValue.replacingNonFiniteNumbers(in: values.filter { !$0.key.hasPrefix("$") })
             .properties
-        eventDefaults = (eventDefaults ?? [:]).merging(safe) { _, value in value }
+        eventDefaults = (eventDefaults ?? [:]).merging(safe) { set, value in once ? set : value }
         await propertyCache?.set(propertyKey, value: eventDefaults ?? [:])
     }
 
@@ -452,10 +469,14 @@ public actor AnalyticsClient {
     ///   - groups: Likewise for the end user's groups.
     ///   - appVersion: The `$app_version` of an event an earlier release made, which a later one
     ///     reports; `nil` takes the running version.
+    ///   - appBuild: Likewise for `$app_build`.
+    ///   - fromHost: Whether the wrapping host recorded the event, whose own the filter of native
+    ///     events is not about.
     func capture(
         _ eventName: String, properties: [String: JSONValue], capturedAt: Double,
         distinctId stampedDistinctId: String? = nil, sessionId stampedSessionId: String? = nil,
-        groups stampedGroups: [String: String]? = nil, appVersion: String? = nil
+        groups stampedGroups: [String: String]? = nil, appVersion: String? = nil,
+        appBuild: String? = nil, fromHost: Bool = false
     ) async {
         guard analyticsConsent() == .granted else {
             return
@@ -471,6 +492,20 @@ public actor AnalyticsClient {
             warn(message)
             return
         }
+        // A group's own description is group state, like a person attribute, and a flag's read is
+        // what an A/B test counts by: neither is a hook's or filter's to change or stop.
+        let isInternal =
+            normalized == AnalyticsClient.groupIdentifyEvent
+            || normalized == FlagExposureLedger.event
+        if let beforeSend, !isInternal, BeforeSendLane.isInsideHook {
+            beforeSend.reportCaptureInsideHook(normalized)
+            return
+        }
+        let filter = fromHost || isInternal ? nil : nativeEvents
+        guard filter?.keeps(normalized) != false else {
+            return
+        }
+        let withdrawalsAtCapture = withdrawals
 
         let sanitized = JSONValue.replacingNonFiniteNumbers(in: properties)
         if !sanitized.nonFiniteKeyPaths.isEmpty {
@@ -495,6 +530,9 @@ public actor AnalyticsClient {
         }
         if let appVersion, !appVersion.isEmpty {
             properties["$app_version"] = .string(appVersion)
+        }
+        if let appBuild, !appBuild.isEmpty {
+            properties["$app_build"] = .string(appBuild)
         }
 
         // Consent can be withdrawn while the capture waits on the load or the providers; the event
@@ -526,6 +564,9 @@ public actor AnalyticsClient {
             }
             properties[AnalyticsClient.groupsProperty] = .object(merged)
         }
+        if let filter {
+            properties = filter.filter(properties, standard: standardProperties)
+        }
         nextSequence += 1
         let event = QueuedEvent(
             id: makeEventId(),
@@ -538,9 +579,33 @@ public actor AnalyticsClient {
             availableAt: 0,
             sequence: nextSequence
         )
+        guard let beforeSend, !isInternal else {
+            await enqueue(event)
+            return
+        }
+        beforeSend.submit(event, capturedAt: capturedAt) { kept in
+            await self.enqueueKept(kept, withdrawalsAtCapture: withdrawalsAtCapture)
+        }
+    }
+
+    /// Queues what the app's ``VoidhashOptions/beforeSend`` kept, unless analytics consent was
+    /// withdrawn since the event was captured.
+    private func enqueueKept(_ event: QueuedEvent, withdrawalsAtCapture: Int) async {
+        guard analyticsConsent() == .granted, withdrawals == withdrawalsAtCapture else {
+            return
+        }
+        var event = event
+        // The hook may have taken a while: the campaign goes if its consent went meanwhile.
+        if let attributionConsent, attributionConsent.value != .granted {
+            Self.removeCampaign(from: &event)
+        }
+        await enqueue(event)
+    }
+
+    private func enqueue(_ event: QueuedEvent) async {
         if let conversions, attributionConsent?.value == .granted {
-            conversionEvents.enqueue { [properties] in
-                await conversions.capture(normalized, properties: properties)
+            conversionEvents.enqueue {
+                await conversions.capture(event.name, properties: event.properties)
             }
         }
         queue.append(event)
@@ -627,7 +692,7 @@ public actor AnalyticsClient {
     /// batch in flight.
     public func queueLength() async -> Int {
         await loadQueueIfNeeded()
-        return queue.count + inFlightBatch.count
+        return queue.count + inFlightBatch.count + (beforeSend?.count ?? 0)
     }
 
     /// Snapshot of the events not acknowledged yet, the batch in flight included, in capture
@@ -678,6 +743,7 @@ public actor AnalyticsClient {
         if storeReadFailed, NetworkPolicy.isDue(reloadAllowedAt, now: now()) {
             await performQueueLoad()
         }
+        await beforeSend?.waitForSubmitted()
         await appendPendingEvents()
 
         guard lifecycle == .active else {
@@ -697,6 +763,12 @@ public actor AnalyticsClient {
         var batch = takeDueBatch()
         var batchesSent = 0
         while !batch.isEmpty {
+            // Only ever false for a queue in an App Group, see ``HandoverRecordStore``.
+            guard await store.keepOwnership() else {
+                queue = Array(queue.suffix(unpersistedCount))
+                await performQueueLoad()
+                break
+            }
             batchesSent += 1
             inFlightBatch = batch
             let outcome = await processBatch(batch)
@@ -726,6 +798,25 @@ public actor AnalyticsClient {
         return FlushStatus(flushed: flushed, pending: queue.count, lastError: lastError)
     }
 
+    /// Queues events another process of the app captured, as lines of its queue, behind this one's.
+    /// Returns whether they are stored here; without consent they are dropped, like any event.
+    func takeIn(_ lines: [String]) async -> Bool {
+        await loadQueueIfNeeded()
+        guard analyticsConsent() == .granted else { return true }
+        let known = Set((queue + inFlightBatch).map(\.id))
+        let decoder = JSONDecoder()
+        for line in lines {
+            guard var event = try? decoder.decode(QueuedEvent.self, from: Data(line.utf8)),
+                !known.contains(event.id)
+            else { continue }
+            nextSequence += 1
+            event.sequence = nextSequence
+            queue.append(event)
+            unpersistedCount += 1
+        }
+        return await persist()
+    }
+
     /// Makes every event postponed by the SDK's own backoff due now, for a caller with fresh
     /// evidence that the backend may be reachable again (a flush, a foreground, connectivity
     /// coming back). Events the server asked to hold back through `Retry-After` stay held until
@@ -745,10 +836,32 @@ public actor AnalyticsClient {
     ///
     /// Buffered captures are appended; a queue whose last rewrite failed is rewritten.
     ///
+    /// An event the app's ``VoidhashOptions/beforeSend`` has not seen yet is waited for, briefly.
+    ///
     /// - Returns: Whether every event queued when it was called is in the store. On `false` the
     ///   events stay queued in memory, and a later write carries them.
     @discardableResult
     public func persist() async -> Bool {
+        await beforeSend?.waitForSubmitted()
+        return await writeThrough()
+    }
+
+    /// Runs `action` once every event captured before this call was dropped or is in the store:
+    /// before it returns, unless the app's ``VoidhashOptions/beforeSend`` has to see them first.
+    func afterPersisting(_ action: @escaping @Sendable () async -> Void) async {
+        guard let beforeSend else {
+            await writeThrough()
+            await action()
+            return
+        }
+        beforeSend.afterSubmitted {
+            await self.writeThrough()
+            await action()
+        }
+    }
+
+    @discardableResult
+    private func writeThrough() async -> Bool {
         persistTask?.cancel()
         persistTask = nil
         let written: Bool
@@ -787,6 +900,8 @@ public actor AnalyticsClient {
     /// A flush in flight is cancelled and awaited first, so it cannot put its batch back or write
     /// it to the store afterwards. A retired client leaves the store to its replacement.
     public func discardQueuedEvents() async {
+        withdrawals += 1
+        beforeSend?.discard()
         persistTask?.cancel()
         persistTask = nil
         if let running = inFlightFlush {
@@ -1384,8 +1499,11 @@ public actor AnalyticsClient {
         var properties = properties
         var sessionId = ""
         if analyticsConsent() == .granted {
-            await loadEventDefaults()
-            properties.merge(eventDefaults ?? [:]) { own, _ in own }
+            // The app's hook does not see this event, so it holds nothing the hook would clean.
+            if beforeSend == nil {
+                await loadEventDefaults()
+                properties.merge(eventDefaults ?? [:]) { own, _ in own }
+            }
             properties.merge(standardProperties) { _, standard in standard }
             let groups = groupsProvider()
             if !groups.isEmpty {

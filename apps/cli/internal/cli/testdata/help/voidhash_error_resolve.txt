@@ -1,0 +1,27 @@
+Mark an error as fixed. It opens again by itself when an app version newer than the fixed one has
+it. Without --version the fixed version is the newest that had the error so far.
+
+Usage:
+  voidhash error resolve <error> [flags]
+
+Arguments:
+  error  The error's id, error_..., from 'voidhash error list'
+
+Flags:
+      --app <app>          The app to act on: its id, slug, organization/slug or name (default: this
+                           directory's app, then your default app)
+  -h, --help               Show help for this command
+      --json               Print the API objects as JSON, for scripts
+      --test               Errors sent with a test key, instead of production; a secret key always
+                           reads its own environment
+      --version <version>  The app version that fixes it
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash error resolve error_u3Yk0mVq2sB8xWc1ZrT5dA
+  voidhash error resolve error_u3Yk0mVq2sB8xWc1ZrT5dA --version 2.4.1

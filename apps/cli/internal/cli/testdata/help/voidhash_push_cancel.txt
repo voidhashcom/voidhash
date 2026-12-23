@@ -1,0 +1,26 @@
+Call off a push notification that is still scheduled, so nobody gets it. One that is being sent or
+was sent cannot be called off. Without an id it asks which of the scheduled ones, on a terminal.
+
+Usage:
+  voidhash push cancel [push] [flags]
+
+Arguments:
+  push  The push notification's id, as 'voidhash push list --status scheduled' shows
+
+Flags:
+      --app <app>  The app to act on: its id, slug, organization/slug or name (default: this
+                   directory's app, then your default app)
+  -h, --help       Show help for this command
+      --json       Print the API objects as JSON, for scripts
+  -q, --quiet      Print only ids, one per line
+  -y, --yes        Make the change without asking for confirmation
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash push list --status scheduled
+  voidhash push cancel push_123 --yes

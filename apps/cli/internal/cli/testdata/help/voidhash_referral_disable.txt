@@ -1,0 +1,25 @@
+Turn a referral program off: its links and codes stop working, and friends who already joined earn
+nothing new. Rewards that already wait are still given. Asks first; --yes skips that.
+
+Usage:
+  voidhash referral disable [program] [flags]
+
+Arguments:
+  program  The program's key, name or id
+
+Flags:
+      --app <app>  The app to act on: its id, slug, organization/slug or name (default: this
+                   directory's app, then your default app)
+  -h, --help       Show help for this command
+      --json       Print the API objects as JSON, for scripts
+  -q, --quiet      Print only ids, one per line
+  -y, --yes        Make the change without asking for confirmation
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash referral disable friends --yes

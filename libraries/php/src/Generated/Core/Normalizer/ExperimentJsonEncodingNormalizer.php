@@ -113,6 +113,9 @@ class ExperimentJsonEncodingNormalizer implements DenormalizerInterface, Normali
         if (\array_key_exists('audience', $data)) {
             $object->setAudience($this->denormalizer->denormalize($data['audience'], \Voidhash\Generated\Core\Model\ExperimentAudienceJsonEncoding::class, 'json', $context));
         }
+        if (\array_key_exists('flagExposure', $data)) {
+            $object->setFlagExposure($data['flagExposure']);
+        }
         if (\array_key_exists('startedAt', $data) && $data['startedAt'] !== null) {
             $object->setStartedAt($data['startedAt']);
         }
@@ -179,6 +182,7 @@ class ExperimentJsonEncodingNormalizer implements DenormalizerInterface, Normali
         $dataArray['featureFlagId'] = $data->getFeatureFlagId();
         $dataArray['isArchived'] = $data->getIsArchived();
         $dataArray['audience'] = $this->normalizer->normalize($data->getAudience(), 'json', $context);
+        $dataArray['flagExposure'] = $data->getFlagExposure();
         $dataArray['startedAt'] = $data->getStartedAt();
         $dataArray['firstStartedAt'] = $data->getFirstStartedAt();
         $dataArray['endedAt'] = $data->getEndedAt();

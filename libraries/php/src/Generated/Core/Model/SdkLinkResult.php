@@ -13,11 +13,33 @@ class SdkLinkResult
         return array_key_exists($property, $this->initialized);
     }
     /**
+     * @var Objects9
+     */
+    protected $reengagement;
+    /**
      * The active link or null when unavailable.
      *
      * @var SdkLinkResultLink|null
      */
     protected $link;
+    /**
+     * @return Objects9
+     */
+    public function getReengagement(): Objects9
+    {
+        return $this->reengagement;
+    }
+    /**
+     * @param Objects9 $reengagement
+     *
+     * @return self
+     */
+    public function setReengagement(Objects9 $reengagement): self
+    {
+        $this->initialized['reengagement'] = true;
+        $this->reengagement = $reengagement;
+        return $this;
+    }
     /**
      * The active link or null when unavailable.
      *

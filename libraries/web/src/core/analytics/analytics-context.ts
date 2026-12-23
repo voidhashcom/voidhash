@@ -8,7 +8,6 @@ import * as Result from "effect/Result";
 
 import type { EventContextField } from "@voidhash/generated-clients/event-capture";
 
-import type { VoidhashTrackOptions } from "../../types";
 import { BrowserPlatformProvider } from "../platform/browser-platform-provider";
 import type { AnalyticsRequestEvent } from "./contracts";
 
@@ -94,7 +93,7 @@ export const createAnalyticsEvent = Effect.fnUntraced(function* createAnalyticsE
   eventName: string,
   context: Record<string, unknown>,
   properties?: Record<string, unknown>,
-  options?: VoidhashTrackOptions,
+  options?: { readonly eventId?: string; readonly sessionId?: string; readonly timestamp?: string },
   includeDevice = true,
 ) {
   const timestamp =

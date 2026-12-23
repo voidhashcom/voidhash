@@ -177,11 +177,18 @@ Each `types` entry has a `language` (`typescript`, `swift` or `kotlin`) and an
 `package`; otherwise the package follows from the path below a `java` or
 `kotlin` source directory, and a file outside one declares no package.
 
-| Language     | What the file holds                                                                                                                                    |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `typescript` | A declaration file that types the product, location and perk slugs the React Native SDK takes.                                                         |
-| `swift`      | The enums `VoidhashProductSlug`, `VoidhashLocationSlug` and `VoidhashPerkSlug`, with a case per slug. Pass a case's `rawValue` to the SDK.             |
-| `kotlin`     | The enum classes `VoidhashProductSlug`, `VoidhashLocationSlug` and `VoidhashPerkSlug`, with a constant per slug. Pass a constant's `value` to the SDK. |
+| Language     | What the file holds                                                                                                                                                                                                                     |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `typescript` | A declaration file that types the product, location and perk slugs the React Native SDK takes.                                                                                                                                          |
+| `swift`      | The enums `VoidhashProductSlug`, `VoidhashLocationSlug`, `VoidhashPerkSlug` and `VoidhashFlagKey`, with a case per slug or key, and `VoidhashFlagValue`, with each flag's text values. Pass a case's `rawValue` to the SDK.             |
+| `kotlin`     | The enum classes `VoidhashProductSlug`, `VoidhashLocationSlug`, `VoidhashPerkSlug` and `VoidhashFlagKey`, with a constant per slug or key, and `VoidhashFlagValue`, with each flag's text values. Pass a constant's `value` to the SDK. |
+
+The files also type the analytics events your app sent in the last 90 days, with
+the types found on their properties: in the declaration file for TypeScript, and
+in a second file beside it for Swift (`VoidhashTypes+Events.swift`) and Kotlin
+(`VoidhashTypesEvents.kt`), with a function per event. Set `"events"` on an entry
+to `"off"` to leave them out, or, for TypeScript, to `"strict"` to refuse events
+and properties that are not listed.
 
 A slug that is not a name in the language is spelled as one: `pro-monthly` is
 `proMonthly` in Swift and `PRO_MONTHLY` in Kotlin.
@@ -267,12 +274,15 @@ on, read from the `package.json` in the current directory:
 - `@voidhash/react-native`: product, perk and location slugs, each
   product by its type, and feature flag keys and variant values.
 - `@voidhash/web`: feature flag keys and variant values.
+- Both: the analytics events the app has sent and their properties.
 
 Without either dependency (or a `package.json`), it types `@voidhash/react-native`.
 Flag keys leave archived flags out, and a flag's variant values are the text
 values its variants have. `--watch` regenerates when the schema or the flags
-change; it checks the flags every 30 seconds at most. `types check` compares only products, perks and locations, so
-regenerate after changing flags. A flag or variant added since the file was
+change; it checks the flags every 30 seconds at most and the events every 2 minutes.
+`types check` compares products, perks and locations, and fails when production
+received an event the file lacks. It doesn't compare flags, so regenerate after
+changing them. A flag or variant added since the file was
 generated is not in its types, so keep a fallback branch for other values.
 
 ## Context, output and exit codes

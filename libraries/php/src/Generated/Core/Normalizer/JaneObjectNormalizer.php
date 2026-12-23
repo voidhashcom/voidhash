@@ -264,19 +264,23 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\CreateAdCampaignBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreateAdCampaignBodyJsonEncodingNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\AdConversionMapping::class => \Voidhash\Generated\Core\Normalizer\AdConversionMappingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\UpdateAdConversionMappingBody::class => \Voidhash\Generated\Core\Normalizer\UpdateAdConversionMappingBodyNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\CreateAdConversionMappingBody::class => \Voidhash\Generated\Core\Normalizer\CreateAdConversionMappingBodyNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\AdConversionDestination::class => \Voidhash\Generated\Core\Normalizer\AdConversionDestinationNormalizer::class,
         
         \Voidhash\Generated\Core\Model\AdConversionEventsItem::class => \Voidhash\Generated\Core\Normalizer\AdConversionEventsItemNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\ApiSdkValidationErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkValidationErrorJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ApiSdkIdentityTokenRequiredErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkIdentityTokenRequiredErrorJsonEncodingNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\ApiAuthServiceErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiAuthServiceErrorJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\ApiSdkServiceErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkServiceErrorJsonEncodingNormalizer::class,
-        
-        \Voidhash\Generated\Core\Model\ApiSdkRateLimitedErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkRateLimitedErrorJsonEncodingNormalizer::class,
-        
-        \Voidhash\Generated\Core\Model\ApiSdkLinkDestinationMissingErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkLinkDestinationMissingErrorJsonEncodingNormalizer::class,
-        
-        \Voidhash\Generated\Core\Model\ApiSdkLinkArchivedErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkLinkArchivedErrorJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\ApiSdkIdentityTokenInvalidErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkIdentityTokenInvalidErrorJsonEncodingNormalizer::class,
         
@@ -284,15 +288,43 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\ApiAuthenticationErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiAuthenticationErrorJsonEncodingNormalizer::class,
         
-        \Voidhash\Generated\Core\Model\ApiSdkIdentityTokenRequiredErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkIdentityTokenRequiredErrorJsonEncodingNormalizer::class,
+        \Voidhash\Generated\Core\Model\ApiSdkRateLimitedErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkRateLimitedErrorJsonEncodingNormalizer::class,
         
-        \Voidhash\Generated\Core\Model\ApiSdkValidationErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkValidationErrorJsonEncodingNormalizer::class,
+        \Voidhash\Generated\Core\Model\SdkRedemptionResult::class => \Voidhash\Generated\Core\Normalizer\SdkRedemptionResultNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkPersonJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkPersonJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkPersonJsonEncodingEntitlements::class => \Voidhash\Generated\Core\Normalizer\SdkPersonJsonEncodingEntitlementsNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkPersonJsonEncodingPurchases::class => \Voidhash\Generated\Core\Normalizer\SdkPersonJsonEncodingPurchasesNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkPersonJsonEncodingSnapshotContext::class => \Voidhash\Generated\Core\Normalizer\SdkPersonJsonEncodingSnapshotContextNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkPersonJsonEncodingSubscriptions::class => \Voidhash\Generated\Core\Normalizer\SdkPersonJsonEncodingSubscriptionsNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkSubscriptionHistoryEntryJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkSubscriptionHistoryEntryJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkSubscriptionJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkSubscriptionJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkSubscriptionPendingPriceJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkSubscriptionPendingPriceJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkPurchaseHistoryEntryJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkPurchaseHistoryEntryJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkEntitlementGrantJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkEntitlementGrantJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ApiSdkLinkDestinationMissingErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkLinkDestinationMissingErrorJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ApiSdkLinkArchivedErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkLinkArchivedErrorJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\SdkCreatedLink::class => \Voidhash\Generated\Core\Normalizer\SdkCreatedLinkNormalizer::class,
         
         \Voidhash\Generated\Core\Model\SdkCreateLinkInput::class => \Voidhash\Generated\Core\Normalizer\SdkCreateLinkInputNormalizer::class,
         
         \Voidhash\Generated\Core\Model\AttributionLinkPreview::class => \Voidhash\Generated\Core\Normalizer\AttributionLinkPreviewNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkLinkOpenResult::class => \Voidhash\Generated\Core\Normalizer\SdkLinkOpenResultNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\Objects9::class => \Voidhash\Generated\Core\Normalizer\Objects9Normalizer::class,
         
         \Voidhash\Generated\Core\Model\SdkLinkResult::class => \Voidhash\Generated\Core\Normalizer\SdkLinkResultNormalizer::class,
         
@@ -311,6 +343,8 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         \Voidhash\Generated\Core\Model\AttributionSettings::class => \Voidhash\Generated\Core\Normalizer\AttributionSettingsNormalizer::class,
         
         \Voidhash\Generated\Core\Model\AttributionSettingsConversionValues::class => \Voidhash\Generated\Core\Normalizer\AttributionSettingsConversionValuesNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ReengagementSettings::class => \Voidhash\Generated\Core\Normalizer\ReengagementSettingsNormalizer::class,
         
         \Voidhash\Generated\Core\Model\AttributionConversionRule::class => \Voidhash\Generated\Core\Normalizer\AttributionConversionRuleNormalizer::class,
         
@@ -610,6 +644,30 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\AvatarImageBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\AvatarImageBodyJsonEncodingNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\SdkChangeInboxBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkChangeInboxBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkInboxResponseJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkInboxResponseJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkInboxMessageJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkInboxMessageJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\PushNotificationAction::class => \Voidhash\Generated\Core\Normalizer\PushNotificationActionNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkReferralCodeResultJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkReferralCodeResultJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkApplyReferralCodeBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkApplyReferralCodeBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ApiSdkReferralProgramNotFoundErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkReferralProgramNotFoundErrorJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkReferralJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkReferralJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkReferralRewardJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkReferralRewardJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkReferralBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkReferralBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkReportPushDeliveriesBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkReportPushDeliveriesBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SdkPushDeliveryJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkPushDeliveryJsonEncodingNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\ApiPushTopicNotFoundErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiPushTopicNotFoundErrorJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\SdkPushTopicJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkPushTopicJsonEncodingNormalizer::class,
@@ -710,7 +768,11 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\SdkFeatureFlagResultJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkFeatureFlagResultJsonEncodingNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\SdkFeatureFlagExposure::class => \Voidhash\Generated\Core\Normalizer\SdkFeatureFlagExposureNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\EvaluateFeatureFlagsBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\EvaluateFeatureFlagsBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\EvaluateFeatureFlagsBodyJsonEncodingContext::class => \Voidhash\Generated\Core\Normalizer\EvaluateFeatureFlagsBodyJsonEncodingContextNormalizer::class,
         
         \Voidhash\Generated\Core\Model\SdkDevelopmentPurchaseResponseJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkDevelopmentPurchaseResponseJsonEncodingNormalizer::class,
         
@@ -734,26 +796,6 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\ApiSdkPersonNotFoundErrorJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ApiSdkPersonNotFoundErrorJsonEncodingNormalizer::class,
         
-        \Voidhash\Generated\Core\Model\SdkPersonJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkPersonJsonEncodingNormalizer::class,
-        
-        \Voidhash\Generated\Core\Model\SdkPersonJsonEncodingEntitlements::class => \Voidhash\Generated\Core\Normalizer\SdkPersonJsonEncodingEntitlementsNormalizer::class,
-        
-        \Voidhash\Generated\Core\Model\SdkPersonJsonEncodingPurchases::class => \Voidhash\Generated\Core\Normalizer\SdkPersonJsonEncodingPurchasesNormalizer::class,
-        
-        \Voidhash\Generated\Core\Model\SdkPersonJsonEncodingSnapshotContext::class => \Voidhash\Generated\Core\Normalizer\SdkPersonJsonEncodingSnapshotContextNormalizer::class,
-        
-        \Voidhash\Generated\Core\Model\SdkPersonJsonEncodingSubscriptions::class => \Voidhash\Generated\Core\Normalizer\SdkPersonJsonEncodingSubscriptionsNormalizer::class,
-        
-        \Voidhash\Generated\Core\Model\SdkSubscriptionHistoryEntryJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkSubscriptionHistoryEntryJsonEncodingNormalizer::class,
-        
-        \Voidhash\Generated\Core\Model\SdkSubscriptionJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkSubscriptionJsonEncodingNormalizer::class,
-        
-        \Voidhash\Generated\Core\Model\SdkSubscriptionPendingPriceJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkSubscriptionPendingPriceJsonEncodingNormalizer::class,
-        
-        \Voidhash\Generated\Core\Model\SdkPurchaseHistoryEntryJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkPurchaseHistoryEntryJsonEncodingNormalizer::class,
-        
-        \Voidhash\Generated\Core\Model\SdkEntitlementGrantJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkEntitlementGrantJsonEncodingNormalizer::class,
-        
         \Voidhash\Generated\Core\Model\SdkSyncPersonAttributesBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SdkSyncPersonAttributesBodyJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\PersonOperationsJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\PersonOperationsJsonEncodingNormalizer::class,
@@ -769,6 +811,12 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         \Voidhash\Generated\Core\Model\SdkMeasurementConfigConversionValues::class => \Voidhash\Generated\Core\Normalizer\SdkMeasurementConfigConversionValuesNormalizer::class,
         
         \Voidhash\Generated\Core\Model\ConversionValueRule::class => \Voidhash\Generated\Core\Normalizer\ConversionValueRuleNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SchemaEventsJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SchemaEventsJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SchemaEventJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SchemaEventJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SchemaEventPropertyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SchemaEventPropertyJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\SchemaVersionJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SchemaVersionJsonEncodingNormalizer::class,
         
@@ -811,6 +859,30 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         \Voidhash\Generated\Core\Model\UpdateRefundSettingsBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\UpdateRefundSettingsBodyJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\RefundRequest::class => \Voidhash\Generated\Core\Normalizer\RefundRequestNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\Redemption::class => \Voidhash\Generated\Core\Normalizer\RedemptionNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\RedemptionLink::class => \Voidhash\Generated\Core\Normalizer\RedemptionLinkNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\CreateRedemptionBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreateRedemptionBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ReferralJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ReferralJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ReferralRewardJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ReferralRewardJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ReferralPerson::class => \Voidhash\Generated\Core\Normalizer\ReferralPersonNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ReferralProgramResultsJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ReferralProgramResultsJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ReferralProgramJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ReferralProgramJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ReferralRewardTermsJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ReferralRewardTermsJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\UpdateReferralProgramBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\UpdateReferralProgramBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ReferralRewardInput::class => \Voidhash\Generated\Core\Normalizer\ReferralRewardInputNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\CreateReferralProgramBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreateReferralProgramBodyJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\PushNotificationTopicJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\PushNotificationTopicJsonEncodingNormalizer::class,
         
@@ -1072,13 +1144,15 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\CreateOrganizationBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreateOrganizationBodyJsonEncodingNormalizer::class,
         
-        \Voidhash\Generated\Core\Model\PushNotificationDeliveryJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\PushNotificationDeliveryJsonEncodingNormalizer::class,
-        
         \Voidhash\Generated\Core\Model\PushNotificationJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\PushNotificationJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\PushNotificationDeliveryJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\PushNotificationDeliveryJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\AcceptedPushNotificationJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\AcceptedPushNotificationJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\CreatePushNotificationBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreatePushNotificationBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\PushNotificationText::class => \Voidhash\Generated\Core\Normalizer\PushNotificationTextNormalizer::class,
         
         \Voidhash\Generated\Core\Model\CustomEventSettingJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CustomEventSettingJsonEncodingNormalizer::class,
         
@@ -1234,6 +1308,52 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\CreateApiKeyBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreateApiKeyBodyJsonEncodingNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\SymbolUploadResults::class => \Voidhash\Generated\Core\Normalizer\SymbolUploadResultsNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SymbolUploadResult::class => \Voidhash\Generated\Core\Normalizer\SymbolUploadResultNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SymbolFileJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\SymbolFileJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\CreateSymbolFilesBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreateSymbolFilesBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SymbolUploads::class => \Voidhash\Generated\Core\Normalizer\SymbolUploadsNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SymbolUpload::class => \Voidhash\Generated\Core\Normalizer\SymbolUploadNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\SymbolUploadTransfer::class => \Voidhash\Generated\Core\Normalizer\SymbolUploadTransferNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\CreateSymbolUploadsBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreateSymbolUploadsBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\NewSymbolFileJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\NewSymbolFileJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ErrorIssueTrailEvent::class => \Voidhash\Generated\Core\Normalizer\ErrorIssueTrailEventNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ErrorIssueOccurrence::class => \Voidhash\Generated\Core\Normalizer\ErrorIssueOccurrenceNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ErrorIssueSymbols::class => \Voidhash\Generated\Core\Normalizer\ErrorIssueSymbolsNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ErrorIssueMissingSymbols::class => \Voidhash\Generated\Core\Normalizer\ErrorIssueMissingSymbolsNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ErrorIssueCause::class => \Voidhash\Generated\Core\Normalizer\ErrorIssueCauseNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ErrorIssueFrame::class => \Voidhash\Generated\Core\Normalizer\ErrorIssueFrameNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ErrorIssueCompiledFrame::class => \Voidhash\Generated\Core\Normalizer\ErrorIssueCompiledFrameNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ErrorIssue::class => \Voidhash\Generated\Core\Normalizer\ErrorIssueNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\UpdateErrorIssueBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\UpdateErrorIssueBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ErrorIssueDetail::class => \Voidhash\Generated\Core\Normalizer\ErrorIssueDetailNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ErrorIssueDay::class => \Voidhash\Generated\Core\Normalizer\ErrorIssueDayNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ErrorIssueSystem::class => \Voidhash\Generated\Core\Normalizer\ErrorIssueSystemNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ErrorIssueDevice::class => \Voidhash\Generated\Core\Normalizer\ErrorIssueDeviceNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ErrorIssueVersion::class => \Voidhash\Generated\Core\Normalizer\ErrorIssueVersionNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\AnalyticsGroupPersonJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\AnalyticsGroupPersonJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\AnalyticsGroupJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\AnalyticsGroupJsonEncodingNormalizer::class,
@@ -1383,6 +1503,14 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         \Voidhash\Generated\Core\Model\TrackingHealthResultJsonEncodingHandoff::class => \Voidhash\Generated\Core\Normalizer\TrackingHealthResultJsonEncodingHandoffNormalizer::class,
         
         \Voidhash\Generated\Core\Model\SdkVersionSeen::class => \Voidhash\Generated\Core\Normalizer\SdkVersionSeenNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ReengagementReportResultJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ReengagementReportResultJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ReengagementReportResultJsonEncodingTotals::class => \Voidhash\Generated\Core\Normalizer\ReengagementReportResultJsonEncodingTotalsNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ReengagementGroup::class => \Voidhash\Generated\Core\Normalizer\ReengagementGroupNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ReengagementReportBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\ReengagementReportBodyJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\AcquisitionCohortsResultJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\AcquisitionCohortsResultJsonEncodingNormalizer::class,
         
@@ -1602,6 +1730,14 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAnalyticsGroupsGroupIdPeopleGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdAnalyticsGroupsGroupIdPeopleGetResponse200Normalizer::class,
         
+        \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdErrorsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdErrorsGetResponse200Normalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdErrorsErrorIdOccurrencesGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdErrorsErrorIdOccurrencesGetResponse200Normalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdErrorsErrorIdOccurrencesOccurrenceIdTrailGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdErrorsErrorIdOccurrencesOccurrenceIdTrailGetResponse200Normalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdSymbolsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdSymbolsGetResponse200Normalizer::class,
+        
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdApiKeysGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdApiKeysGetResponse200Normalizer::class,
         
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdCreditCurrenciesGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdCreditCurrenciesGetResponse200Normalizer::class,
@@ -1688,6 +1824,12 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPushNotificationTopicsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdPushNotificationTopicsGetResponse200Normalizer::class,
         
+        \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdReferralProgramsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdReferralProgramsGetResponse200Normalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdReferralsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdReferralsGetResponse200Normalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdRedemptionsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdRedemptionsGetResponse200Normalizer::class,
+        
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdRefundRequestsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdRefundRequestsGetResponse200Normalizer::class,
         
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdWebhooksGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdWebhooksGetResponse200Normalizer::class,
@@ -1736,6 +1878,8 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAttributionSettingsPatchBodyConversionValues::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdAttributionSettingsPatchBodyConversionValuesNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAttributionSettingsPatchBodyReengagement::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdAttributionSettingsPatchBodyReengagementNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAttributionInstallsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdAttributionInstallsGetResponse200Normalizer::class,
         
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAttributionLinksGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdAttributionLinksGetResponse200Normalizer::class,
@@ -1756,11 +1900,17 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\ApiV1SdkLinksClaimPostBody::class => \Voidhash\Generated\Core\Normalizer\ApiV1SdkLinksClaimPostBodyNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\ApiV1SdkLinksOpenPostBody::class => \Voidhash\Generated\Core\Normalizer\ApiV1SdkLinksOpenPostBodyNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ApiV1SdkLinksRedeemPostBody::class => \Voidhash\Generated\Core\Normalizer\ApiV1SdkLinksRedeemPostBodyNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdConversionDestinationsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdAdConversionDestinationsGetResponse200Normalizer::class,
         
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdConversionDestinationsDestinationKeyPutBody::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdAdConversionDestinationsDestinationKeyPutBodyNormalizer::class,
         
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdConversionDestinationsDestinationIdTestPostBody::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdAdConversionDestinationsDestinationIdTestPostBodyNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdConversionMappingsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdAdConversionMappingsGetResponse200Normalizer::class,
         
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdsCampaignsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdAdsCampaignsGetResponse200Normalizer::class,
         
@@ -1935,21 +2085,37 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\DuplicateAdCampaignBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\UpdateAdCampaignBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\CreateAdCampaignBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\AdConversionMapping::class => false,
+            \Voidhash\Generated\Core\Model\UpdateAdConversionMappingBody::class => false,
+            \Voidhash\Generated\Core\Model\CreateAdConversionMappingBody::class => false,
             \Voidhash\Generated\Core\Model\AdConversionDestination::class => false,
             \Voidhash\Generated\Core\Model\AdConversionEventsItem::class => false,
+            \Voidhash\Generated\Core\Model\ApiSdkValidationErrorJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ApiSdkIdentityTokenRequiredErrorJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ApiAuthServiceErrorJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ApiSdkServiceErrorJsonEncoding::class => false,
-            \Voidhash\Generated\Core\Model\ApiSdkRateLimitedErrorJsonEncoding::class => false,
-            \Voidhash\Generated\Core\Model\ApiSdkLinkDestinationMissingErrorJsonEncoding::class => false,
-            \Voidhash\Generated\Core\Model\ApiSdkLinkArchivedErrorJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ApiSdkIdentityTokenInvalidErrorJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ApiNotAuthenticatedErrorJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ApiAuthenticationErrorJsonEncoding::class => false,
-            \Voidhash\Generated\Core\Model\ApiSdkIdentityTokenRequiredErrorJsonEncoding::class => false,
-            \Voidhash\Generated\Core\Model\ApiSdkValidationErrorJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ApiSdkRateLimitedErrorJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SdkRedemptionResult::class => false,
+            \Voidhash\Generated\Core\Model\SdkPersonJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SdkPersonJsonEncodingEntitlements::class => false,
+            \Voidhash\Generated\Core\Model\SdkPersonJsonEncodingPurchases::class => false,
+            \Voidhash\Generated\Core\Model\SdkPersonJsonEncodingSnapshotContext::class => false,
+            \Voidhash\Generated\Core\Model\SdkPersonJsonEncodingSubscriptions::class => false,
+            \Voidhash\Generated\Core\Model\SdkSubscriptionHistoryEntryJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SdkSubscriptionJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SdkSubscriptionPendingPriceJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SdkPurchaseHistoryEntryJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SdkEntitlementGrantJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ApiSdkLinkDestinationMissingErrorJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ApiSdkLinkArchivedErrorJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\SdkCreatedLink::class => false,
             \Voidhash\Generated\Core\Model\SdkCreateLinkInput::class => false,
             \Voidhash\Generated\Core\Model\AttributionLinkPreview::class => false,
+            \Voidhash\Generated\Core\Model\SdkLinkOpenResult::class => false,
+            \Voidhash\Generated\Core\Model\Objects9::class => false,
             \Voidhash\Generated\Core\Model\SdkLinkResult::class => false,
             \Voidhash\Generated\Core\Model\SdkLinkResultLink::class => false,
             \Voidhash\Generated\Core\Model\AttributionLinkQrCode::class => false,
@@ -1959,6 +2125,7 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\AppInstall::class => false,
             \Voidhash\Generated\Core\Model\AttributionSettings::class => false,
             \Voidhash\Generated\Core\Model\AttributionSettingsConversionValues::class => false,
+            \Voidhash\Generated\Core\Model\ReengagementSettings::class => false,
             \Voidhash\Generated\Core\Model\AttributionConversionRule::class => false,
             \Voidhash\Generated\Core\Model\TrackingDomainJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\TrackingDomainDnsRecordJsonEncoding::class => false,
@@ -2108,6 +2275,18 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\CreateWebhookBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\MeJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\AvatarImageBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SdkChangeInboxBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SdkInboxResponseJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SdkInboxMessageJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\PushNotificationAction::class => false,
+            \Voidhash\Generated\Core\Model\SdkReferralCodeResultJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SdkApplyReferralCodeBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ApiSdkReferralProgramNotFoundErrorJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SdkReferralJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SdkReferralRewardJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SdkReferralBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SdkReportPushDeliveriesBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SdkPushDeliveryJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ApiPushTopicNotFoundErrorJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\SdkPushTopicJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\SdkSetPushTopicBodyJsonEncoding::class => false,
@@ -2158,7 +2337,9 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\SdkStartFlowPreviewBody::class => false,
             \Voidhash\Generated\Core\Model\SdkFeatureFlagsResponseJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\SdkFeatureFlagResultJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SdkFeatureFlagExposure::class => false,
             \Voidhash\Generated\Core\Model\EvaluateFeatureFlagsBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\EvaluateFeatureFlagsBodyJsonEncodingContext::class => false,
             \Voidhash\Generated\Core\Model\SdkDevelopmentPurchaseResponseJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\SdkDevelopmentPurchaseBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ApiSdkPromotionalOfferUnavailableErrorJsonEncoding::class => false,
@@ -2170,16 +2351,6 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\SdkPurchasePaywallContext::class => false,
             \Voidhash\Generated\Core\Model\SdkSyncIosTransactionBody::class => false,
             \Voidhash\Generated\Core\Model\ApiSdkPersonNotFoundErrorJsonEncoding::class => false,
-            \Voidhash\Generated\Core\Model\SdkPersonJsonEncoding::class => false,
-            \Voidhash\Generated\Core\Model\SdkPersonJsonEncodingEntitlements::class => false,
-            \Voidhash\Generated\Core\Model\SdkPersonJsonEncodingPurchases::class => false,
-            \Voidhash\Generated\Core\Model\SdkPersonJsonEncodingSnapshotContext::class => false,
-            \Voidhash\Generated\Core\Model\SdkPersonJsonEncodingSubscriptions::class => false,
-            \Voidhash\Generated\Core\Model\SdkSubscriptionHistoryEntryJsonEncoding::class => false,
-            \Voidhash\Generated\Core\Model\SdkSubscriptionJsonEncoding::class => false,
-            \Voidhash\Generated\Core\Model\SdkSubscriptionPendingPriceJsonEncoding::class => false,
-            \Voidhash\Generated\Core\Model\SdkPurchaseHistoryEntryJsonEncoding::class => false,
-            \Voidhash\Generated\Core\Model\SdkEntitlementGrantJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\SdkSyncPersonAttributesBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\PersonOperationsJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ApiSdkPersonAlreadyIdentifiedErrorJsonEncoding::class => false,
@@ -2188,6 +2359,9 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\SdkMeasurementConfig::class => false,
             \Voidhash\Generated\Core\Model\SdkMeasurementConfigConversionValues::class => false,
             \Voidhash\Generated\Core\Model\ConversionValueRule::class => false,
+            \Voidhash\Generated\Core\Model\SchemaEventsJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SchemaEventJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SchemaEventPropertyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\SchemaVersionJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\ProjectSchemaResponseJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\SchemaProductJsonEncoding::class => false,
@@ -2209,6 +2383,18 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\RefundPolicyRange::class => false,
             \Voidhash\Generated\Core\Model\UpdateRefundSettingsBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\RefundRequest::class => false,
+            \Voidhash\Generated\Core\Model\Redemption::class => false,
+            \Voidhash\Generated\Core\Model\RedemptionLink::class => false,
+            \Voidhash\Generated\Core\Model\CreateRedemptionBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ReferralJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ReferralRewardJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ReferralPerson::class => false,
+            \Voidhash\Generated\Core\Model\ReferralProgramResultsJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ReferralProgramJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ReferralRewardTermsJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\UpdateReferralProgramBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ReferralRewardInput::class => false,
+            \Voidhash\Generated\Core\Model\CreateReferralProgramBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\PushNotificationTopicJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\UpdatePushNotificationTopicBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\CreatePushNotificationTopicBodyJsonEncoding::class => false,
@@ -2339,10 +2525,11 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\UpdateOrganizationSettingsBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\UpdateOrganizationBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\CreateOrganizationBodyJsonEncoding::class => false,
-            \Voidhash\Generated\Core\Model\PushNotificationDeliveryJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\PushNotificationJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\PushNotificationDeliveryJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\AcceptedPushNotificationJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\CreatePushNotificationBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\PushNotificationText::class => false,
             \Voidhash\Generated\Core\Model\CustomEventSettingJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\UpsertCustomEventBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\BuiltinEventSettingJsonEncoding::class => false,
@@ -2420,6 +2607,29 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\ApiKeyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\UpdateApiKeyBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\CreateApiKeyBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SymbolUploadResults::class => false,
+            \Voidhash\Generated\Core\Model\SymbolUploadResult::class => false,
+            \Voidhash\Generated\Core\Model\SymbolFileJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\CreateSymbolFilesBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\SymbolUploads::class => false,
+            \Voidhash\Generated\Core\Model\SymbolUpload::class => false,
+            \Voidhash\Generated\Core\Model\SymbolUploadTransfer::class => false,
+            \Voidhash\Generated\Core\Model\CreateSymbolUploadsBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\NewSymbolFileJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ErrorIssueTrailEvent::class => false,
+            \Voidhash\Generated\Core\Model\ErrorIssueOccurrence::class => false,
+            \Voidhash\Generated\Core\Model\ErrorIssueSymbols::class => false,
+            \Voidhash\Generated\Core\Model\ErrorIssueMissingSymbols::class => false,
+            \Voidhash\Generated\Core\Model\ErrorIssueCause::class => false,
+            \Voidhash\Generated\Core\Model\ErrorIssueFrame::class => false,
+            \Voidhash\Generated\Core\Model\ErrorIssueCompiledFrame::class => false,
+            \Voidhash\Generated\Core\Model\ErrorIssue::class => false,
+            \Voidhash\Generated\Core\Model\UpdateErrorIssueBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ErrorIssueDetail::class => false,
+            \Voidhash\Generated\Core\Model\ErrorIssueDay::class => false,
+            \Voidhash\Generated\Core\Model\ErrorIssueSystem::class => false,
+            \Voidhash\Generated\Core\Model\ErrorIssueDevice::class => false,
+            \Voidhash\Generated\Core\Model\ErrorIssueVersion::class => false,
             \Voidhash\Generated\Core\Model\AnalyticsGroupPersonJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\AnalyticsGroupJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\UpdateAnalyticsGroupBodyJsonEncoding::class => false,
@@ -2495,6 +2705,10 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\TrackingHealthResultJsonEncodingAppsItem::class => false,
             \Voidhash\Generated\Core\Model\TrackingHealthResultJsonEncodingHandoff::class => false,
             \Voidhash\Generated\Core\Model\SdkVersionSeen::class => false,
+            \Voidhash\Generated\Core\Model\ReengagementReportResultJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\ReengagementReportResultJsonEncodingTotals::class => false,
+            \Voidhash\Generated\Core\Model\ReengagementGroup::class => false,
+            \Voidhash\Generated\Core\Model\ReengagementReportBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\AcquisitionCohortsResultJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\AcquisitionCohortsResultJsonEncodingGroupsItem::class => false,
             \Voidhash\Generated\Core\Model\AcquisitionProjectionModel::class => false,
@@ -2604,6 +2818,10 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAnalyticsGroupTypesGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAnalyticsGroupsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAnalyticsGroupsGroupIdPeopleGetResponse200::class => false,
+            \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdErrorsGetResponse200::class => false,
+            \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdErrorsErrorIdOccurrencesGetResponse200::class => false,
+            \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdErrorsErrorIdOccurrencesOccurrenceIdTrailGetResponse200::class => false,
+            \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdSymbolsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdApiKeysGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdCreditCurrenciesGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdCreditTransactionsGetResponse200::class => false,
@@ -2647,6 +2865,9 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\ApiV1OrganizationsOrganizationIdProjectsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPushNotificationConfigurationsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPushNotificationTopicsGetResponse200::class => false,
+            \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdReferralProgramsGetResponse200::class => false,
+            \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdReferralsGetResponse200::class => false,
+            \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdRedemptionsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdRefundRequestsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdWebhooksGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdWebhooksWebhookIdDeliveriesGetResponse200::class => false,
@@ -2671,6 +2892,7 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdTrackingDomainsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAttributionSettingsPatchBody::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAttributionSettingsPatchBodyConversionValues::class => false,
+            \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAttributionSettingsPatchBodyReengagement::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAttributionInstallsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAttributionLinksGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAttributionLinksPostBody::class => false,
@@ -2681,9 +2903,12 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdApplePostbacksReportsPostbacksPostResponse200DataItemMeaningsItem::class => false,
             \Voidhash\Generated\Core\Model\ApiV1SdkLinksResolvePostBody::class => false,
             \Voidhash\Generated\Core\Model\ApiV1SdkLinksClaimPostBody::class => false,
+            \Voidhash\Generated\Core\Model\ApiV1SdkLinksOpenPostBody::class => false,
+            \Voidhash\Generated\Core\Model\ApiV1SdkLinksRedeemPostBody::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdConversionDestinationsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdConversionDestinationsDestinationKeyPutBody::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdConversionDestinationsDestinationIdTestPostBody::class => false,
+            \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdConversionMappingsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdsCampaignsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdsAdGroupsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdsAdsGetResponse200::class => false,

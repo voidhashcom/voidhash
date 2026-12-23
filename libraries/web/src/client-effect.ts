@@ -18,6 +18,7 @@ import {
 import type {
   AnalyticsConsent,
   AnalyticsFlushStatus,
+  FeatureFlagContext,
   ResolvedVoidhashConfig,
   VoidhashClientOptions,
   VoidhashConsent,
@@ -26,7 +27,6 @@ import type {
   VoidhashGroupProperties,
   VoidhashPersonAttributes,
   VoidhashPersonOperations,
-  VoidhashTrackOptions,
   VoidhashTraits,
 } from "./types";
 import {
@@ -56,7 +56,11 @@ import {
   writeTouchState,
 } from "./core/analytics/attribution";
 import { normalizeAnalyticsRecord } from "./core/analytics/analytics-context";
-import { AnalyticsService, makeAnalyticsService } from "./core/analytics/analytics-service";
+import {
+  AnalyticsService,
+  type EnqueueOptions,
+  makeAnalyticsService,
+} from "./core/analytics/analytics-service";
 import { CacheAdapter } from "./core/caching/cache-adapter";
 import { CacheManager, makeCacheManager } from "./core/caching/cache-manager";
 import { makeBrowserCacheAdapter } from "./core/caching/adapters/browser-cache-adapter";
@@ -65,7 +69,9 @@ import { Diagnostics, makeDiagnostics } from "./core/diagnostics";
 import { type EventBus, EventBusProvider } from "./core/event-bus";
 import {
   FeatureFlagService,
+  isFlagDefaults,
   makeFeatureFlagService,
+  toFlagEntry,
 } from "./core/feature-flags/feature-flag-service";
 import { isAnonymousDistinctId } from "./core/identity/anonymous-id";
 import {
@@ -80,7 +86,7 @@ import {
 } from "./core/identity/identity-manager";
 import { IdentityTokens, makeIdentityTokens } from "./core/identity/identity-tokens";
 import { toPersonTraits } from "./core/identity/person-traits";
-import { isBooleanRecord, isJsonObject, isStringRecord, parseJson } from "./core/json";
+import { isJsonObject, isStringRecord, parseJson } from "./core/json";
 import {
   ApiClient,
   errorBodyOf,
@@ -93,6 +99,7 @@ import { CircuitBreaker, makeCircuitBreaker } from "./core/networking/circuit-br
 import { HttpTransport, makeHttpTransport } from "./core/networking/http";
 import { isVoidhashError } from "./core/networking/network-policy";
 import { SingleFlight, makeSingleFlight } from "./core/networking/single-flight";
+import { InboxService, makeInboxService } from "./core/inbox/inbox-service";
 import { PushTopicService, makePushTopicService } from "./core/push-topics/push-topic-service";
 import { PlatformProvider, browserPlatformProvider } from "./core/platform/platform-provider";
 import { DEFAULT_BASE_URL } from "./core/constants";
@@ -156,9 +163,9 @@ export const resolveVoidhashConfig = (options: VoidhashClientOptions): ResolvedV
   }
   const capturePageViews = options.analytics?.capturePageViews ?? true;
   const flagDefaults: unknown = options.featureFlags?.defaults ?? {};
-  if (!isBooleanRecord(flagDefaults)) {
+  if (!isFlagDefaults(flagDefaults)) {
     throw new VoidhashConfigurationError(
-      "featureFlags.defaults must map flag keys to true or false.",
+      'featureFlags.defaults must map flag keys to true, false or a variant, such as { variantKey: "short" }.',
     );
   }
   const analyticsConsentSource = options.analyticsConsentSource ?? "sdk";
@@ -190,6 +197,16 @@ export const resolveVoidhashConfig = (options: VoidhashClientOptions): ResolvedV
   }
   if (onIdentityTokenFailure !== undefined && !P.isFunction(onIdentityTokenFailure)) {
     throw new VoidhashConfigurationError("onIdentityTokenFailure must be a function.");
+  }
+
+  const { captureUnhandled = false, ignore = [] } = options.errors ?? {};
+  if (!P.isBoolean(captureUnhandled) && !["errors", "rejections"].includes(captureUnhandled)) {
+    throw new VoidhashConfigurationError(
+      'errors.captureUnhandled must be true, false, "errors" or "rejections".',
+    );
+  }
+  if (!Array.isArray(ignore) || !ignore.every((rule) => P.isString(rule) || P.isRegExp(rule))) {
+    throw new VoidhashConfigurationError("errors.ignore must be a list of texts and expressions.");
   }
 
   assertPositiveInteger("analytics.maxBatchSize", maxBatchSize);
@@ -232,12 +249,16 @@ export const resolveVoidhashConfig = (options: VoidhashClientOptions): ResolvedV
     analyticsConsentSource,
     analyticsWhilePending,
     baseUrl,
+    errors: { captureUnhandled, ignore: [...ignore] },
     tcfConsent: options.tcfConsent === true,
     grantConsentOnIdentify: options.grantConsentOnIdentify === true,
     crossSubdomainIdentity: options.crossSubdomainIdentity ?? false,
     featureFlags: {
-      defaults: { ...flagDefaults },
+      defaults: new Map(
+        Object.entries(flagDefaults).map(([key, value]) => [key, toFlagEntry(key, value)]),
+      ),
       maxWaitMs,
+      overrides: new Map(),
       persist: options.featureFlags?.persist ?? true,
       prefetchOnInit: options.featureFlags?.prefetchOnInit ?? false,
       refreshOnOnline: options.featureFlags?.refreshOnOnline ?? true,
@@ -270,6 +291,7 @@ export type SdkServices =
   | HttpTransport
   | IdentityManager
   | IdentityTokens
+  | InboxService
   | PlatformProvider
   | PushTopicService
   | SdkConfiguration
@@ -327,7 +349,12 @@ const buildServices = (
     PushTopicService,
     build(makePushTopicService(), Context.add(flags, Scope.Scope, scope)),
   );
-  return Context.add(pushTopics, AnalyticsService, build(makeAnalyticsService(), pushTopics));
+  const inbox = Context.add(
+    pushTopics,
+    InboxService,
+    build(makeInboxService(), Context.add(pushTopics, Scope.Scope, scope)),
+  );
+  return Context.add(inbox, AnalyticsService, build(makeAnalyticsService(), inbox));
 };
 
 /**
@@ -382,6 +409,7 @@ export const initializeEffect = (initialDistinctId?: string) =>
     const distinctId = yield* identityManager.initialize(initialDistinctId);
     // Choices an earlier page could not deliver.
     yield* retryTopicChoicesEffect();
+    yield* followInboxEffect();
     return distinctId;
   });
 
@@ -1091,7 +1119,7 @@ export const createLinkEffect = ({
 export const trackEffect = (
   eventName: string,
   properties?: Record<string, unknown>,
-  options?: VoidhashTrackOptions,
+  options?: EnqueueOptions,
 ) =>
   Effect.gen(function* track() {
     const analyticsService = yield* AnalyticsService;
@@ -1099,8 +1127,8 @@ export const trackEffect = (
   });
 
 /** Update the defaults separately from the properties already queued on earlier events. */
-export const eventPropertiesEffect = (update?: Record<string, unknown> | string) =>
-  Effect.flatMap(AnalyticsService, (service) => service.setEventProperties(update));
+export const eventPropertiesEffect = (update?: Record<string, unknown> | string, once = false) =>
+  Effect.flatMap(AnalyticsService, (service) => service.setEventProperties(update, once));
 
 /** Records the end user's analytics consent and applies it immediately. */
 export const setAnalyticsConsentEffect = (consent: AnalyticsConsent, attribution = false) =>
@@ -1173,6 +1201,15 @@ export const getFeatureFlagsEffect = (keys?: ReadonlyArray<string>) =>
 
 export const refreshFeatureFlagsEffect = (keys?: ReadonlyArray<string>) =>
   Effect.flatMap(FeatureFlagService, (service) => service.refreshFeatureFlags(keys));
+
+export const applyFlagContextEffect = (given: FeatureFlagContext) =>
+  Effect.flatMap(FeatureFlagService, (service) => service.applyContext(given));
+
+export const announceOverridesEffect = () =>
+  Effect.flatMap(FeatureFlagService, (service) => service.announceOverrides());
+
+export const evaluateForContextEffect = () =>
+  Effect.flatMap(FeatureFlagService, (service) => service.evaluateForContext());
 
 /**
  * Prepares the transport for a fresh attempt after a foreground or
@@ -1257,6 +1294,12 @@ export const setTopicEffect = (topicId: string, isSubscribed: boolean) =>
 /** Delivers the stored topic choices now, without waiting for the network. */
 export const retryTopicChoicesEffect = () =>
   Effect.flatMap(PushTopicService, (service) => service.retryNow());
+
+/** Shows, keeps and asks for the inbox of the person now in effect, and nobody else's. */
+export const followInboxEffect = () => Effect.flatMap(InboxService, (service) => service.follow());
+
+/** Delivers what was read and deleted in the inbox, and refreshes one the page shows. */
+export const resumeInboxEffect = () => Effect.flatMap(InboxService, (service) => service.resume());
 
 /** Retries queued identity writes now, after a connectivity or visibility change. */
 export const retryIdentityEffect = () =>

@@ -11,6 +11,12 @@ import * as P from "effect/Predicate";
 import * as R from "effect/Record";
 import * as Str from "effect/String";
 
+import {
+  ERROR_EVENT,
+  makeErrorReporter,
+  type VoidhashCaptureErrorOptions as SharedCaptureErrorOptions,
+} from "./error-reporter";
+
 type EffectError<TEffect> =
   TEffect extends Effect.Effect<infer _Success, infer Error, infer _Requirements> ? Error : never;
 
@@ -69,6 +75,25 @@ export type VoidhashGroupIdentify = {
   readonly uuid?: string;
 };
 
+/** What `captureError` can say about an error beyond the error itself. */
+export interface VoidhashCaptureErrorOptions extends SharedCaptureErrorOptions {
+  /** The person it happened to, as your app identifies them. Without one it counts for nobody. */
+  readonly distinctId?: string;
+  /**
+   * The release of your backend that runs, such as `"2.4.0"`. Studio lists an error's versions by
+   * it, and a resolved error opens again when it comes back in a newer one.
+   */
+  readonly appVersion?: string;
+}
+
+const notReported = (reason: unknown): Effect.Effect<VoidhashCaptureResult> =>
+  Effect.logDebug("Could not report an error", reason).pipe(
+    Effect.as({ accepted: 0, rejected: 0 }),
+  );
+
+/** The distinct id of an error nobody is named for. It makes no person. */
+const UNKNOWN_PERSON = "vh_anon_unknown";
+
 export interface VoidhashEventCaptureEffectNamespace {
   /** Posts one event to the ingestion API. */
   readonly capture: (
@@ -89,6 +114,19 @@ export interface VoidhashEventCaptureEffectNamespace {
   readonly groupIdentify: (
     group: VoidhashGroupIdentify,
   ) => Effect.Effect<VoidhashCaptureResult, CaptureError>;
+  /**
+   * Reports an error your code caught, as an `$error` event that Voidhash groups into issues: what
+   * was thrown, its stack and up to three causes. Credentials, email addresses and similar are
+   * removed from its texts before they are sent.
+   *
+   * It never fails, so it can stand in any `catch`: an error that could not be sent is answered
+   * with nothing accepted. One that repeats is sent five times and then once a minute by each
+   * client, with a count of those left out, which are answered the same way.
+   */
+  readonly captureError: (
+    error: unknown,
+    options?: VoidhashCaptureErrorOptions,
+  ) => Effect.Effect<VoidhashCaptureResult>;
 }
 
 /**
@@ -160,6 +198,32 @@ export const makeEventCapture = (
     token: Option.getOrUndefined(presentedToken(publishableKey)),
   };
 
+  const capture: VoidhashEventCaptureEffectNamespace["capture"] = (event) =>
+    Effect.gen(function* () {
+      const sentAt = yield* DateTime.now;
+
+      return yield* client.eventCaptureCapture({
+        payload: {
+          ...prepareEvent(event),
+          sent_at: DateTime.formatIso(sentAt),
+          ...tokenPatch,
+        },
+      });
+    });
+
+  const described: Array<Record<string, unknown>> = [];
+  let nowMillis = 0;
+  const reporter = makeErrorReporter({
+    now: () => nowMillis,
+    send: (properties) => described.push(properties),
+  });
+  /** The properties of the `$error` event for `error`, or none when it is left out. */
+  const describeError = (error: unknown, options: SharedCaptureErrorOptions, now: number) => {
+    nowMillis = now;
+    reporter.report(error, options);
+    return Option.fromUndefinedOr(described.pop());
+  };
+
   return {
     batch: (events) =>
       Effect.gen(function* () {
@@ -177,18 +241,30 @@ export const makeEventCapture = (
           },
         });
       }),
-    capture: (event) =>
+    capture,
+    captureError: (
+      error,
+      { appVersion, distinctId, ...options }: VoidhashCaptureErrorOptions = {},
+    ) =>
       Effect.gen(function* () {
-        const sentAt = yield* DateTime.now;
-
-        return yield* client.eventCaptureCapture({
-          payload: {
-            ...prepareEvent(event),
-            sent_at: DateTime.formatIso(sentAt),
-            ...tokenPatch,
+        const now = yield* DateTime.now;
+        const properties = describeError(error, options, DateTime.toEpochMillis(now));
+        if (Option.isNone(properties)) return { accepted: 0, rejected: 0 };
+        return yield* capture({
+          distinctId: distinctId ?? UNKNOWN_PERSON,
+          event: ERROR_EVENT,
+          properties: {
+            ...properties.value,
+            ...(appVersion !== undefined && { $app_version: appVersion }),
+            ...(distinctId === undefined && { $process_person_profile: false }),
           },
+          timestamp: DateTime.formatIso(now),
         });
-      }),
+      }).pipe(
+        // The error it reports is the one to hear of, not that reporting it failed as well.
+        Effect.catch(notReported),
+        Effect.catchDefect(notReported),
+      ),
     groupIdentify: (group) =>
       Effect.gen(function* () {
         const sentAt = DateTime.formatIso(yield* DateTime.now);

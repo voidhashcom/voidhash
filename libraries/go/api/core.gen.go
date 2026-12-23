@@ -1868,6 +1868,11 @@ const (
 	ApiSdkRateLimitedError ApiSdkRateLimitedErrorJsonEncodingTag = "Api/SdkRateLimitedError"
 )
 
+// Defines values for ApiSdkReferralProgramNotFoundErrorJsonEncodingTag.
+const (
+	ApiSdkReferralProgramNotFoundError ApiSdkReferralProgramNotFoundErrorJsonEncodingTag = "Api/SdkReferralProgramNotFoundError"
+)
+
 // Defines values for ApiSdkServiceErrorJsonEncodingTag.
 const (
 	ApiSdkServiceError ApiSdkServiceErrorJsonEncodingTag = "Api/SdkServiceError"
@@ -2345,16 +2350,20 @@ const (
 // Defines values for CreateWebhookBodyJsonEncodingEvents.
 const (
 	CreateWebhookBodyJsonEncodingEventsCreditsChanged               CreateWebhookBodyJsonEncodingEvents = "credits.changed"
+	CreateWebhookBodyJsonEncodingEventsInstallationAttributed       CreateWebhookBodyJsonEncodingEvents = "installation.attributed"
 	CreateWebhookBodyJsonEncodingEventsPerkAccessGranted            CreateWebhookBodyJsonEncodingEvents = "perk_access.granted"
 	CreateWebhookBodyJsonEncodingEventsPerkAccessRevoked            CreateWebhookBodyJsonEncodingEvents = "perk_access.revoked"
 	CreateWebhookBodyJsonEncodingEventsPersonCreated                CreateWebhookBodyJsonEncodingEvents = "person.created"
 	CreateWebhookBodyJsonEncodingEventsPersonDeleted                CreateWebhookBodyJsonEncodingEvents = "person.deleted"
 	CreateWebhookBodyJsonEncodingEventsPersonUpdated                CreateWebhookBodyJsonEncodingEvents = "person.updated"
 	CreateWebhookBodyJsonEncodingEventsPurchaseCompleted            CreateWebhookBodyJsonEncodingEvents = "purchase.completed"
+	CreateWebhookBodyJsonEncodingEventsPurchaseRedeemed             CreateWebhookBodyJsonEncodingEvents = "purchase.redeemed"
+	CreateWebhookBodyJsonEncodingEventsPurchaseRedemptionExpired    CreateWebhookBodyJsonEncodingEvents = "purchase.redemption_expired"
 	CreateWebhookBodyJsonEncodingEventsPurchaseRefundRequested      CreateWebhookBodyJsonEncodingEvents = "purchase.refund_requested"
 	CreateWebhookBodyJsonEncodingEventsPurchaseRefunded             CreateWebhookBodyJsonEncodingEvents = "purchase.refunded"
 	CreateWebhookBodyJsonEncodingEventsPurchaseRevoked              CreateWebhookBodyJsonEncodingEvents = "purchase.revoked"
 	CreateWebhookBodyJsonEncodingEventsPurchaseTransferred          CreateWebhookBodyJsonEncodingEvents = "purchase.transferred"
+	CreateWebhookBodyJsonEncodingEventsReferralRewarded             CreateWebhookBodyJsonEncodingEvents = "referral.rewarded"
 	CreateWebhookBodyJsonEncodingEventsSubscriptionBillingIssue     CreateWebhookBodyJsonEncodingEvents = "subscription.billing_issue"
 	CreateWebhookBodyJsonEncodingEventsSubscriptionBillingRecovered CreateWebhookBodyJsonEncodingEvents = "subscription.billing_recovered"
 	CreateWebhookBodyJsonEncodingEventsSubscriptionCancelled        CreateWebhookBodyJsonEncodingEvents = "subscription.cancelled"
@@ -2407,6 +2416,7 @@ const (
 	CreditTransactionJsonEncodingSourceCreditTransactionSourceManual         CreditTransactionJsonEncodingSource = "manual"
 	CreditTransactionJsonEncodingSourceCreditTransactionSourceMerge          CreditTransactionJsonEncodingSource = "merge"
 	CreditTransactionJsonEncodingSourceCreditTransactionSourcePurchase       CreditTransactionJsonEncodingSource = "purchase"
+	CreditTransactionJsonEncodingSourceCreditTransactionSourceReferral       CreditTransactionJsonEncodingSource = "referral"
 	CreditTransactionJsonEncodingSourceCreditTransactionSourceRefund         CreditTransactionJsonEncodingSource = "refund"
 	CreditTransactionJsonEncodingSourceCreditTransactionSourceRefundReversal CreditTransactionJsonEncodingSource = "refund_reversal"
 	CreditTransactionJsonEncodingSourceCreditTransactionSourceRenewal        CreditTransactionJsonEncodingSource = "renewal"
@@ -2428,6 +2438,7 @@ const (
 	CreditTransactionSourceCreditTransactionSourceManual         CreditTransactionSource = "manual"
 	CreditTransactionSourceCreditTransactionSourceMerge          CreditTransactionSource = "merge"
 	CreditTransactionSourceCreditTransactionSourcePurchase       CreditTransactionSource = "purchase"
+	CreditTransactionSourceCreditTransactionSourceReferral       CreditTransactionSource = "referral"
 	CreditTransactionSourceCreditTransactionSourceRefund         CreditTransactionSource = "refund"
 	CreditTransactionSourceCreditTransactionSourceRefundReversal CreditTransactionSource = "refund_reversal"
 	CreditTransactionSourceCreditTransactionSourceRenewal        CreditTransactionSource = "renewal"
@@ -2443,11 +2454,66 @@ const (
 	DevicePushPermissionProvisional   DevicePushPermission = "provisional"
 )
 
+// Defines values for ErrorIssueEnvironment.
+const (
+	ErrorIssueEnvironmentProduction ErrorIssueEnvironment = "production"
+	ErrorIssueEnvironmentTest       ErrorIssueEnvironment = "test"
+)
+
+// Defines values for ErrorIssueDetailEnvironment.
+const (
+	ErrorIssueDetailEnvironmentProduction ErrorIssueDetailEnvironment = "production"
+	ErrorIssueDetailEnvironmentTest       ErrorIssueDetailEnvironment = "test"
+)
+
+// Defines values for ErrorIssueLevel.
+const (
+	ErrorIssueLevelError   ErrorIssueLevel = "error"
+	ErrorIssueLevelFatal   ErrorIssueLevel = "fatal"
+	ErrorIssueLevelWarning ErrorIssueLevel = "warning"
+)
+
+// Defines values for ErrorIssueMechanism.
+const (
+	ErrorIssueMechanismCrashReport        ErrorIssueMechanism = "crash_report"
+	ErrorIssueMechanismErrorBoundary      ErrorIssueMechanism = "error_boundary"
+	ErrorIssueMechanismReported           ErrorIssueMechanism = "reported"
+	ErrorIssueMechanismUnhandledError     ErrorIssueMechanism = "unhandled_error"
+	ErrorIssueMechanismUnhandledRejection ErrorIssueMechanism = "unhandled_rejection"
+)
+
+// Defines values for ErrorIssueMissingSymbolsKind.
+const (
+	ErrorIssueMissingSymbolsKindAndroid    ErrorIssueMissingSymbolsKind = "android"
+	ErrorIssueMissingSymbolsKindApple      ErrorIssueMissingSymbolsKind = "apple"
+	ErrorIssueMissingSymbolsKindJavascript ErrorIssueMissingSymbolsKind = "javascript"
+)
+
+// Defines values for ErrorIssueStatus.
+const (
+	ErrorIssueStatusIgnored  ErrorIssueStatus = "ignored"
+	ErrorIssueStatusOpen     ErrorIssueStatus = "open"
+	ErrorIssueStatusResolved ErrorIssueStatus = "resolved"
+)
+
+// Defines values for ErrorIssueSymbolsStatus.
+const (
+	ErrorIssueSymbolsStatusComplete    ErrorIssueSymbolsStatus = "complete"
+	ErrorIssueSymbolsStatusMissing     ErrorIssueSymbolsStatus = "missing"
+	ErrorIssueSymbolsStatusUnavailable ErrorIssueSymbolsStatus = "unavailable"
+)
+
 // Defines values for ExperimentAudiencePeople.
 const (
 	ExperimentAudiencePeopleEveryone      ExperimentAudiencePeople = "everyone"
 	ExperimentAudiencePeopleNewSinceStart ExperimentAudiencePeople = "new_since_start"
 	ExperimentAudiencePeopleNewWithinDays ExperimentAudiencePeople = "new_within_days"
+)
+
+// Defines values for ExperimentFlagExposure.
+const (
+	ExperimentFlagExposureFetch ExperimentFlagExposure = "fetch"
+	ExperimentFlagExposureRead  ExperimentFlagExposure = "read"
 )
 
 // Defines values for ExperimentRollOut.
@@ -2581,6 +2647,13 @@ const (
 	FeatureFlagEvaluationReasonNoIdentity FeatureFlagEvaluationReason = "no_identity"
 	FeatureFlagEvaluationReasonOverride   FeatureFlagEvaluationReason = "override"
 	FeatureFlagEvaluationReasonRule       FeatureFlagEvaluationReason = "rule"
+)
+
+// Defines values for FeatureFlagEvaluationTraits2.
+const (
+	FeatureFlagEvaluationTraits2Infinity      FeatureFlagEvaluationTraits2 = "Infinity"
+	FeatureFlagEvaluationTraits2MinusInfinity FeatureFlagEvaluationTraits2 = "-Infinity"
+	FeatureFlagEvaluationTraits2NaN           FeatureFlagEvaluationTraits2 = "NaN"
 )
 
 // Defines values for FeatureFlagIdentityType.
@@ -2968,6 +3041,14 @@ const (
 	KeyUnreadable MetaMeasurementSettingsJsonEncodingInstallReferrerLastError = "key_unreadable"
 )
 
+// Defines values for NewSymbolFileJsonEncodingPlatform.
+const (
+	NewSymbolFileJsonEncodingPlatformAndroid NewSymbolFileJsonEncodingPlatform = "android"
+	NewSymbolFileJsonEncodingPlatformIos     NewSymbolFileJsonEncodingPlatform = "ios"
+	NewSymbolFileJsonEncodingPlatformNode    NewSymbolFileJsonEncodingPlatform = "node"
+	NewSymbolFileJsonEncodingPlatformWeb     NewSymbolFileJsonEncodingPlatform = "web"
+)
+
 // Defines values for NotFoundErrorJsonEncodingErrorType.
 const (
 	NotFoundErrorJsonEncodingErrorTypeNotFound NotFoundErrorJsonEncodingErrorType = "not_found"
@@ -3297,6 +3378,21 @@ const (
 	PushNotificationDeliveryStatusUnsubscribed PushNotificationDeliveryStatus = "unsubscribed"
 )
 
+// Defines values for PushNotificationInterruptionLevel.
+const (
+	PushNotificationInterruptionLevelActive        PushNotificationInterruptionLevel = "active"
+	PushNotificationInterruptionLevelPassive       PushNotificationInterruptionLevel = "passive"
+	PushNotificationInterruptionLevelTimeSensitive PushNotificationInterruptionLevel = "time_sensitive"
+)
+
+// Defines values for PushNotificationJsonEncodingStopReason.
+const (
+	PushNotificationJsonEncodingStopReasonCohortDeleted     PushNotificationJsonEncodingStopReason = "cohort_deleted"
+	PushNotificationJsonEncodingStopReasonCohortUnavailable PushNotificationJsonEncodingStopReason = "cohort_unavailable"
+	PushNotificationJsonEncodingStopReasonMessageErased     PushNotificationJsonEncodingStopReason = "message_erased"
+	PushNotificationJsonEncodingStopReasonTooLate           PushNotificationJsonEncodingStopReason = "too_late"
+)
+
 // Defines values for PushNotificationProviderType.
 const (
 	PushNotificationProviderTypeApns PushNotificationProviderType = "apns"
@@ -3306,6 +3402,7 @@ const (
 
 // Defines values for PushNotificationStatus.
 const (
+	PushNotificationStatusCancelled     PushNotificationStatus = "cancelled"
 	PushNotificationStatusFailed        PushNotificationStatus = "failed"
 	PushNotificationStatusHeld          PushNotificationStatus = "held"
 	PushNotificationStatusInProgress    PushNotificationStatus = "in_progress"
@@ -3313,6 +3410,7 @@ const (
 	PushNotificationStatusNotSent       PushNotificationStatus = "not_sent"
 	PushNotificationStatusPartialFailed PushNotificationStatus = "partial_failed"
 	PushNotificationStatusPending       PushNotificationStatus = "pending"
+	PushNotificationStatusScheduled     PushNotificationStatus = "scheduled"
 	PushNotificationStatusSucceeded     PushNotificationStatus = "succeeded"
 )
 
@@ -3340,6 +3438,103 @@ const (
 const (
 	RecordPaymentSourceTransactionBodyTypeCharge RecordPaymentSourceTransactionBodyType = "charge"
 	RecordPaymentSourceTransactionBodyTypeRefund RecordPaymentSourceTransactionBodyType = "refund"
+)
+
+// Defines values for RedemptionEnvironment.
+const (
+	RedemptionEnvironmentProduction RedemptionEnvironment = "production"
+	RedemptionEnvironmentSandbox    RedemptionEnvironment = "sandbox"
+	RedemptionEnvironmentTest       RedemptionEnvironment = "test"
+)
+
+// Defines values for RedemptionStatus.
+const (
+	RedemptionStatusRedeemed RedemptionStatus = "redeemed"
+	RedemptionStatusWaiting  RedemptionStatus = "waiting"
+)
+
+// Defines values for ReengagementReportBodyJsonEncodingEnvironment.
+const (
+	ReengagementReportBodyJsonEncodingEnvironmentProduction ReengagementReportBodyJsonEncodingEnvironment = "production"
+	ReengagementReportBodyJsonEncodingEnvironmentSandbox    ReengagementReportBodyJsonEncodingEnvironment = "sandbox"
+	ReengagementReportBodyJsonEncodingEnvironmentTest       ReengagementReportBodyJsonEncodingEnvironment = "test"
+)
+
+// Defines values for ReengagementReportBodyJsonEncodingGroupBy.
+const (
+	ReengagementReportBodyJsonEncodingGroupByCampaign ReengagementReportBodyJsonEncodingGroupBy = "campaign"
+	ReengagementReportBodyJsonEncodingGroupByLink     ReengagementReportBodyJsonEncodingGroupBy = "link"
+)
+
+// Defines values for ReengagementReportResultJsonEncodingEnvironment.
+const (
+	ReengagementReportResultJsonEncodingEnvironmentProduction ReengagementReportResultJsonEncodingEnvironment = "production"
+	ReengagementReportResultJsonEncodingEnvironmentSandbox    ReengagementReportResultJsonEncodingEnvironment = "sandbox"
+	ReengagementReportResultJsonEncodingEnvironmentTest       ReengagementReportResultJsonEncodingEnvironment = "test"
+)
+
+// Defines values for ReengagementReportResultJsonEncodingGroupBy.
+const (
+	ReengagementReportResultJsonEncodingGroupByCampaign ReengagementReportResultJsonEncodingGroupBy = "campaign"
+	ReengagementReportResultJsonEncodingGroupByLink     ReengagementReportResultJsonEncodingGroupBy = "link"
+)
+
+// Defines values for ReferralJsonEncodingChannel.
+const (
+	ReferralJsonEncodingChannelCode ReferralJsonEncodingChannel = "code"
+	ReferralJsonEncodingChannelLink ReferralJsonEncodingChannel = "link"
+)
+
+// Defines values for ReferralJsonEncodingEnvironment.
+const (
+	ReferralJsonEncodingEnvironmentProduction ReferralJsonEncodingEnvironment = "production"
+	ReferralJsonEncodingEnvironmentTest       ReferralJsonEncodingEnvironment = "test"
+)
+
+// Defines values for ReferralJsonEncodingVoidReason.
+const (
+	ReferralJsonEncodingVoidReasonAlreadyReferred ReferralJsonEncodingVoidReason = "already_referred"
+	ReferralJsonEncodingVoidReasonFriendErased    ReferralJsonEncodingVoidReason = "friend_erased"
+	ReferralJsonEncodingVoidReasonNotNew          ReferralJsonEncodingVoidReason = "not_new"
+	ReferralJsonEncodingVoidReasonSelfReferral    ReferralJsonEncodingVoidReason = "self_referral"
+)
+
+// Defines values for ReferralRewardJsonEncodingCancelReason.
+const (
+	ReferralRewardJsonEncodingCancelReasonMonthlyLimit      ReferralRewardJsonEncodingCancelReason = "monthly_limit"
+	ReferralRewardJsonEncodingCancelReasonNotPaid           ReferralRewardJsonEncodingCancelReason = "not_paid"
+	ReferralRewardJsonEncodingCancelReasonPersonErased      ReferralRewardJsonEncodingCancelReason = "person_erased"
+	ReferralRewardJsonEncodingCancelReasonProgramDisabled   ReferralRewardJsonEncodingCancelReason = "program_disabled"
+	ReferralRewardJsonEncodingCancelReasonReferralVoided    ReferralRewardJsonEncodingCancelReason = "referral_voided"
+	ReferralRewardJsonEncodingCancelReasonRefunded          ReferralRewardJsonEncodingCancelReason = "refunded"
+	ReferralRewardJsonEncodingCancelReasonRewardUnavailable ReferralRewardJsonEncodingCancelReason = "reward_unavailable"
+	ReferralRewardJsonEncodingCancelReasonTeam              ReferralRewardJsonEncodingCancelReason = "team"
+)
+
+// Defines values for ReferralRewardJsonEncodingSide.
+const (
+	ReferralRewardJsonEncodingSideReferralSideFriend  ReferralRewardJsonEncodingSide = "friend"
+	ReferralRewardJsonEncodingSideReferralSideInviter ReferralRewardJsonEncodingSide = "inviter"
+)
+
+// Defines values for ReferralRewardJsonEncodingStatus.
+const (
+	ReferralRewardJsonEncodingStatusCancelled ReferralRewardJsonEncodingStatus = "cancelled"
+	ReferralRewardJsonEncodingStatusGranted   ReferralRewardJsonEncodingStatus = "granted"
+	ReferralRewardJsonEncodingStatusWaiting   ReferralRewardJsonEncodingStatus = "waiting"
+)
+
+// Defines values for ReferralSide.
+const (
+	ReferralSideReferralSideFriend  ReferralSide = "friend"
+	ReferralSideReferralSideInviter ReferralSide = "inviter"
+)
+
+// Defines values for ReferralTrigger.
+const (
+	ReferralTriggerFirstPurchase ReferralTrigger = "first_purchase"
+	ReferralTriggerInstalled     ReferralTrigger = "installed"
+	ReferralTriggerTrialStarted  ReferralTrigger = "trial_started"
 )
 
 // Defines values for RefundAnswering.
@@ -3455,6 +3650,15 @@ const (
 const (
 	SandboxSubscriptionJsonEncodingStatusActive   SandboxSubscriptionJsonEncodingStatus = "active"
 	SandboxSubscriptionJsonEncodingStatusCanceled SandboxSubscriptionJsonEncodingStatus = "canceled"
+)
+
+// Defines values for SchemaEventPropertyJsonEncodingTypes.
+const (
+	SchemaEventPropertyJsonEncodingTypesArray   SchemaEventPropertyJsonEncodingTypes = "array"
+	SchemaEventPropertyJsonEncodingTypesBoolean SchemaEventPropertyJsonEncodingTypes = "boolean"
+	SchemaEventPropertyJsonEncodingTypesNumber  SchemaEventPropertyJsonEncodingTypes = "number"
+	SchemaEventPropertyJsonEncodingTypesObject  SchemaEventPropertyJsonEncodingTypes = "object"
+	SchemaEventPropertyJsonEncodingTypesString  SchemaEventPropertyJsonEncodingTypes = "string"
 )
 
 // Defines values for SchemaNativeEnumTypeKind.
@@ -3593,6 +3797,37 @@ const (
 	SdkPurchaseHistoryEntryJsonEncodingTypeConsumable   SdkPurchaseHistoryEntryJsonEncodingType = "consumable"
 	SdkPurchaseHistoryEntryJsonEncodingTypeOneTime      SdkPurchaseHistoryEntryJsonEncodingType = "one_time"
 	SdkPurchaseHistoryEntryJsonEncodingTypeSubscription SdkPurchaseHistoryEntryJsonEncodingType = "subscription"
+)
+
+// Defines values for SdkRedemptionResultStatus.
+const (
+	SdkRedemptionResultStatusAlreadyRedeemed        SdkRedemptionResultStatus = "alreadyRedeemed"
+	SdkRedemptionResultStatusBelongsToAnotherPerson SdkRedemptionResultStatus = "belongsToAnotherPerson"
+	SdkRedemptionResultStatusExpired                SdkRedemptionResultStatus = "expired"
+	SdkRedemptionResultStatusInvalid                SdkRedemptionResultStatus = "invalid"
+	SdkRedemptionResultStatusRedeemed               SdkRedemptionResultStatus = "redeemed"
+)
+
+// Defines values for SdkReferralCodeResultJsonEncodingStatus.
+const (
+	SdkReferralCodeResultJsonEncodingStatusAlreadyReferred SdkReferralCodeResultJsonEncodingStatus = "already_referred"
+	SdkReferralCodeResultJsonEncodingStatusApplied         SdkReferralCodeResultJsonEncodingStatus = "applied"
+	SdkReferralCodeResultJsonEncodingStatusNotNew          SdkReferralCodeResultJsonEncodingStatus = "not_new"
+	SdkReferralCodeResultJsonEncodingStatusOwnCode         SdkReferralCodeResultJsonEncodingStatus = "own_code"
+	SdkReferralCodeResultJsonEncodingStatusUnknown         SdkReferralCodeResultJsonEncodingStatus = "unknown"
+)
+
+// Defines values for SdkReferralRewardJsonEncodingSide.
+const (
+	ReferralSideFriend  SdkReferralRewardJsonEncodingSide = "friend"
+	ReferralSideInviter SdkReferralRewardJsonEncodingSide = "inviter"
+)
+
+// Defines values for SdkReferralRewardJsonEncodingStatus.
+const (
+	SdkReferralRewardJsonEncodingStatusCancelled SdkReferralRewardJsonEncodingStatus = "cancelled"
+	SdkReferralRewardJsonEncodingStatusGranted   SdkReferralRewardJsonEncodingStatus = "granted"
+	SdkReferralRewardJsonEncodingStatusWaiting   SdkReferralRewardJsonEncodingStatus = "waiting"
 )
 
 // Defines values for SdkResolvedPaywallJsonEncodingLocationInterfaceRevision1.
@@ -3879,6 +4114,20 @@ const (
 	SubscriptionReasonMentioned SubscriptionReason = "mentioned"
 )
 
+// Defines values for SymbolFileKind.
+const (
+	SymbolFileKindAndroid    SymbolFileKind = "android"
+	SymbolFileKindApple      SymbolFileKind = "apple"
+	SymbolFileKindJavascript SymbolFileKind = "javascript"
+)
+
+// Defines values for SymbolUploadResultStatus.
+const (
+	SymbolUploadResultStatusPending SymbolUploadResultStatus = "pending"
+	SymbolUploadResultStatusRefused SymbolUploadResultStatus = "refused"
+	SymbolUploadResultStatusStored  SymbolUploadResultStatus = "stored"
+)
+
 // Defines values for TrackingDomainDnsRecordJsonEncodingPurpose.
 const (
 	Certificate TrackingDomainDnsRecordJsonEncodingPurpose = "certificate"
@@ -3931,16 +4180,20 @@ const (
 // Defines values for UpdateWebhookBodyJsonEncodingEvents.
 const (
 	UpdateWebhookBodyJsonEncodingEventsCreditsChanged               UpdateWebhookBodyJsonEncodingEvents = "credits.changed"
+	UpdateWebhookBodyJsonEncodingEventsInstallationAttributed       UpdateWebhookBodyJsonEncodingEvents = "installation.attributed"
 	UpdateWebhookBodyJsonEncodingEventsPerkAccessGranted            UpdateWebhookBodyJsonEncodingEvents = "perk_access.granted"
 	UpdateWebhookBodyJsonEncodingEventsPerkAccessRevoked            UpdateWebhookBodyJsonEncodingEvents = "perk_access.revoked"
 	UpdateWebhookBodyJsonEncodingEventsPersonCreated                UpdateWebhookBodyJsonEncodingEvents = "person.created"
 	UpdateWebhookBodyJsonEncodingEventsPersonDeleted                UpdateWebhookBodyJsonEncodingEvents = "person.deleted"
 	UpdateWebhookBodyJsonEncodingEventsPersonUpdated                UpdateWebhookBodyJsonEncodingEvents = "person.updated"
 	UpdateWebhookBodyJsonEncodingEventsPurchaseCompleted            UpdateWebhookBodyJsonEncodingEvents = "purchase.completed"
+	UpdateWebhookBodyJsonEncodingEventsPurchaseRedeemed             UpdateWebhookBodyJsonEncodingEvents = "purchase.redeemed"
+	UpdateWebhookBodyJsonEncodingEventsPurchaseRedemptionExpired    UpdateWebhookBodyJsonEncodingEvents = "purchase.redemption_expired"
 	UpdateWebhookBodyJsonEncodingEventsPurchaseRefundRequested      UpdateWebhookBodyJsonEncodingEvents = "purchase.refund_requested"
 	UpdateWebhookBodyJsonEncodingEventsPurchaseRefunded             UpdateWebhookBodyJsonEncodingEvents = "purchase.refunded"
 	UpdateWebhookBodyJsonEncodingEventsPurchaseRevoked              UpdateWebhookBodyJsonEncodingEvents = "purchase.revoked"
 	UpdateWebhookBodyJsonEncodingEventsPurchaseTransferred          UpdateWebhookBodyJsonEncodingEvents = "purchase.transferred"
+	UpdateWebhookBodyJsonEncodingEventsReferralRewarded             UpdateWebhookBodyJsonEncodingEvents = "referral.rewarded"
 	UpdateWebhookBodyJsonEncodingEventsSubscriptionBillingIssue     UpdateWebhookBodyJsonEncodingEvents = "subscription.billing_issue"
 	UpdateWebhookBodyJsonEncodingEventsSubscriptionBillingRecovered UpdateWebhookBodyJsonEncodingEvents = "subscription.billing_recovered"
 	UpdateWebhookBodyJsonEncodingEventsSubscriptionCancelled        UpdateWebhookBodyJsonEncodingEvents = "subscription.cancelled"
@@ -4057,6 +4310,20 @@ const (
 const (
 	BoardsListTasksParamsIsArchivedFalse BoardsListTasksParamsIsArchived = "false"
 	BoardsListTasksParamsIsArchivedTrue  BoardsListTasksParamsIsArchived = "true"
+)
+
+// Defines values for ErrorIssuesListParamsStatus.
+const (
+	ErrorIssuesListParamsStatusIgnored  ErrorIssuesListParamsStatus = "ignored"
+	ErrorIssuesListParamsStatusOpen     ErrorIssuesListParamsStatus = "open"
+	ErrorIssuesListParamsStatusResolved ErrorIssuesListParamsStatus = "resolved"
+)
+
+// Defines values for ErrorIssuesListParamsSort.
+const (
+	ErrorIssuesListParamsSortLastSeen    ErrorIssuesListParamsSort = "last_seen"
+	ErrorIssuesListParamsSortOccurrences ErrorIssuesListParamsSort = "occurrences"
+	ErrorIssuesListParamsSortPeople      ErrorIssuesListParamsSort = "people"
 )
 
 // Defines values for ExperimentsListParamsIsArchived.
@@ -4400,6 +4667,82 @@ const (
 	SdkIdentifyPersonParamsXSdkWeb         SdkIdentifyPersonParamsXSdk = "web"
 )
 
+// Defines values for SdkChangeInboxParamsXDistinctIdEncoding.
+const (
+	SdkChangeInboxParamsXDistinctIdEncodingPercent SdkChangeInboxParamsXDistinctIdEncoding = "percent"
+)
+
+// Defines values for SdkChangeInboxParamsXIsBackgrounded.
+const (
+	SdkChangeInboxParamsXIsBackgroundedFalse SdkChangeInboxParamsXIsBackgrounded = "false"
+	SdkChangeInboxParamsXIsBackgroundedTrue  SdkChangeInboxParamsXIsBackgrounded = "true"
+)
+
+// Defines values for SdkChangeInboxParamsXIsDebugBuild.
+const (
+	SdkChangeInboxParamsXIsDebugBuildFalse SdkChangeInboxParamsXIsDebugBuild = "false"
+	SdkChangeInboxParamsXIsDebugBuildTrue  SdkChangeInboxParamsXIsDebugBuild = "true"
+)
+
+// Defines values for SdkChangeInboxParamsXObserverMode.
+const (
+	SdkChangeInboxParamsXObserverModeFalse SdkChangeInboxParamsXObserverMode = "false"
+	SdkChangeInboxParamsXObserverModeTrue  SdkChangeInboxParamsXObserverMode = "true"
+)
+
+// Defines values for SdkChangeInboxParamsXPlatformFlavor.
+const (
+	SdkChangeInboxParamsXPlatformFlavorBrowser SdkChangeInboxParamsXPlatformFlavor = "browser"
+	SdkChangeInboxParamsXPlatformFlavorNative  SdkChangeInboxParamsXPlatformFlavor = "native"
+)
+
+// Defines values for SdkChangeInboxParamsXSdk.
+const (
+	SdkChangeInboxParamsXSdkAndroid     SdkChangeInboxParamsXSdk = "android"
+	SdkChangeInboxParamsXSdkIos         SdkChangeInboxParamsXSdk = "ios"
+	SdkChangeInboxParamsXSdkNitroUi     SdkChangeInboxParamsXSdk = "nitro-ui"
+	SdkChangeInboxParamsXSdkReactNative SdkChangeInboxParamsXSdk = "react-native"
+	SdkChangeInboxParamsXSdkWeb         SdkChangeInboxParamsXSdk = "web"
+)
+
+// Defines values for SdkListInboxMessagesParamsXDistinctIdEncoding.
+const (
+	SdkListInboxMessagesParamsXDistinctIdEncodingPercent SdkListInboxMessagesParamsXDistinctIdEncoding = "percent"
+)
+
+// Defines values for SdkListInboxMessagesParamsXIsBackgrounded.
+const (
+	SdkListInboxMessagesParamsXIsBackgroundedFalse SdkListInboxMessagesParamsXIsBackgrounded = "false"
+	SdkListInboxMessagesParamsXIsBackgroundedTrue  SdkListInboxMessagesParamsXIsBackgrounded = "true"
+)
+
+// Defines values for SdkListInboxMessagesParamsXIsDebugBuild.
+const (
+	SdkListInboxMessagesParamsXIsDebugBuildFalse SdkListInboxMessagesParamsXIsDebugBuild = "false"
+	SdkListInboxMessagesParamsXIsDebugBuildTrue  SdkListInboxMessagesParamsXIsDebugBuild = "true"
+)
+
+// Defines values for SdkListInboxMessagesParamsXObserverMode.
+const (
+	SdkListInboxMessagesParamsXObserverModeFalse SdkListInboxMessagesParamsXObserverMode = "false"
+	SdkListInboxMessagesParamsXObserverModeTrue  SdkListInboxMessagesParamsXObserverMode = "true"
+)
+
+// Defines values for SdkListInboxMessagesParamsXPlatformFlavor.
+const (
+	SdkListInboxMessagesParamsXPlatformFlavorBrowser SdkListInboxMessagesParamsXPlatformFlavor = "browser"
+	SdkListInboxMessagesParamsXPlatformFlavorNative  SdkListInboxMessagesParamsXPlatformFlavor = "native"
+)
+
+// Defines values for SdkListInboxMessagesParamsXSdk.
+const (
+	SdkListInboxMessagesParamsXSdkAndroid     SdkListInboxMessagesParamsXSdk = "android"
+	SdkListInboxMessagesParamsXSdkIos         SdkListInboxMessagesParamsXSdk = "ios"
+	SdkListInboxMessagesParamsXSdkNitroUi     SdkListInboxMessagesParamsXSdk = "nitro-ui"
+	SdkListInboxMessagesParamsXSdkReactNative SdkListInboxMessagesParamsXSdk = "react-native"
+	SdkListInboxMessagesParamsXSdkWeb         SdkListInboxMessagesParamsXSdk = "web"
+)
+
 // Defines values for SdkLinksCreateParamsXDistinctIdEncoding.
 const (
 	SdkLinksCreateParamsXDistinctIdEncodingPercent SdkLinksCreateParamsXDistinctIdEncoding = "percent"
@@ -4474,6 +4817,82 @@ const (
 	SdkLinksClaimParamsXSdkNitroUi     SdkLinksClaimParamsXSdk = "nitro-ui"
 	SdkLinksClaimParamsXSdkReactNative SdkLinksClaimParamsXSdk = "react-native"
 	SdkLinksClaimParamsXSdkWeb         SdkLinksClaimParamsXSdk = "web"
+)
+
+// Defines values for SdkLinksOpenParamsXDistinctIdEncoding.
+const (
+	SdkLinksOpenParamsXDistinctIdEncodingPercent SdkLinksOpenParamsXDistinctIdEncoding = "percent"
+)
+
+// Defines values for SdkLinksOpenParamsXIsBackgrounded.
+const (
+	SdkLinksOpenParamsXIsBackgroundedFalse SdkLinksOpenParamsXIsBackgrounded = "false"
+	SdkLinksOpenParamsXIsBackgroundedTrue  SdkLinksOpenParamsXIsBackgrounded = "true"
+)
+
+// Defines values for SdkLinksOpenParamsXIsDebugBuild.
+const (
+	SdkLinksOpenParamsXIsDebugBuildFalse SdkLinksOpenParamsXIsDebugBuild = "false"
+	SdkLinksOpenParamsXIsDebugBuildTrue  SdkLinksOpenParamsXIsDebugBuild = "true"
+)
+
+// Defines values for SdkLinksOpenParamsXObserverMode.
+const (
+	SdkLinksOpenParamsXObserverModeFalse SdkLinksOpenParamsXObserverMode = "false"
+	SdkLinksOpenParamsXObserverModeTrue  SdkLinksOpenParamsXObserverMode = "true"
+)
+
+// Defines values for SdkLinksOpenParamsXPlatformFlavor.
+const (
+	SdkLinksOpenParamsXPlatformFlavorBrowser SdkLinksOpenParamsXPlatformFlavor = "browser"
+	SdkLinksOpenParamsXPlatformFlavorNative  SdkLinksOpenParamsXPlatformFlavor = "native"
+)
+
+// Defines values for SdkLinksOpenParamsXSdk.
+const (
+	SdkLinksOpenParamsXSdkAndroid     SdkLinksOpenParamsXSdk = "android"
+	SdkLinksOpenParamsXSdkIos         SdkLinksOpenParamsXSdk = "ios"
+	SdkLinksOpenParamsXSdkNitroUi     SdkLinksOpenParamsXSdk = "nitro-ui"
+	SdkLinksOpenParamsXSdkReactNative SdkLinksOpenParamsXSdk = "react-native"
+	SdkLinksOpenParamsXSdkWeb         SdkLinksOpenParamsXSdk = "web"
+)
+
+// Defines values for SdkLinksRedeemParamsXDistinctIdEncoding.
+const (
+	SdkLinksRedeemParamsXDistinctIdEncodingPercent SdkLinksRedeemParamsXDistinctIdEncoding = "percent"
+)
+
+// Defines values for SdkLinksRedeemParamsXIsBackgrounded.
+const (
+	SdkLinksRedeemParamsXIsBackgroundedFalse SdkLinksRedeemParamsXIsBackgrounded = "false"
+	SdkLinksRedeemParamsXIsBackgroundedTrue  SdkLinksRedeemParamsXIsBackgrounded = "true"
+)
+
+// Defines values for SdkLinksRedeemParamsXIsDebugBuild.
+const (
+	SdkLinksRedeemParamsXIsDebugBuildFalse SdkLinksRedeemParamsXIsDebugBuild = "false"
+	SdkLinksRedeemParamsXIsDebugBuildTrue  SdkLinksRedeemParamsXIsDebugBuild = "true"
+)
+
+// Defines values for SdkLinksRedeemParamsXObserverMode.
+const (
+	SdkLinksRedeemParamsXObserverModeFalse SdkLinksRedeemParamsXObserverMode = "false"
+	SdkLinksRedeemParamsXObserverModeTrue  SdkLinksRedeemParamsXObserverMode = "true"
+)
+
+// Defines values for SdkLinksRedeemParamsXPlatformFlavor.
+const (
+	SdkLinksRedeemParamsXPlatformFlavorBrowser SdkLinksRedeemParamsXPlatformFlavor = "browser"
+	SdkLinksRedeemParamsXPlatformFlavorNative  SdkLinksRedeemParamsXPlatformFlavor = "native"
+)
+
+// Defines values for SdkLinksRedeemParamsXSdk.
+const (
+	SdkLinksRedeemParamsXSdkAndroid     SdkLinksRedeemParamsXSdk = "android"
+	SdkLinksRedeemParamsXSdkIos         SdkLinksRedeemParamsXSdk = "ios"
+	SdkLinksRedeemParamsXSdkNitroUi     SdkLinksRedeemParamsXSdk = "nitro-ui"
+	SdkLinksRedeemParamsXSdkReactNative SdkLinksRedeemParamsXSdk = "react-native"
+	SdkLinksRedeemParamsXSdkWeb         SdkLinksRedeemParamsXSdk = "web"
 )
 
 // Defines values for SdkLinksResolveParamsXDistinctIdEncoding.
@@ -4856,6 +5275,82 @@ const (
 	SdkSetPushTopicParamsXSdkWeb         SdkSetPushTopicParamsXSdk = "web"
 )
 
+// Defines values for SdkGetReferralParamsXDistinctIdEncoding.
+const (
+	SdkGetReferralParamsXDistinctIdEncodingPercent SdkGetReferralParamsXDistinctIdEncoding = "percent"
+)
+
+// Defines values for SdkGetReferralParamsXIsBackgrounded.
+const (
+	SdkGetReferralParamsXIsBackgroundedFalse SdkGetReferralParamsXIsBackgrounded = "false"
+	SdkGetReferralParamsXIsBackgroundedTrue  SdkGetReferralParamsXIsBackgrounded = "true"
+)
+
+// Defines values for SdkGetReferralParamsXIsDebugBuild.
+const (
+	SdkGetReferralParamsXIsDebugBuildFalse SdkGetReferralParamsXIsDebugBuild = "false"
+	SdkGetReferralParamsXIsDebugBuildTrue  SdkGetReferralParamsXIsDebugBuild = "true"
+)
+
+// Defines values for SdkGetReferralParamsXObserverMode.
+const (
+	SdkGetReferralParamsXObserverModeFalse SdkGetReferralParamsXObserverMode = "false"
+	SdkGetReferralParamsXObserverModeTrue  SdkGetReferralParamsXObserverMode = "true"
+)
+
+// Defines values for SdkGetReferralParamsXPlatformFlavor.
+const (
+	SdkGetReferralParamsXPlatformFlavorBrowser SdkGetReferralParamsXPlatformFlavor = "browser"
+	SdkGetReferralParamsXPlatformFlavorNative  SdkGetReferralParamsXPlatformFlavor = "native"
+)
+
+// Defines values for SdkGetReferralParamsXSdk.
+const (
+	SdkGetReferralParamsXSdkAndroid     SdkGetReferralParamsXSdk = "android"
+	SdkGetReferralParamsXSdkIos         SdkGetReferralParamsXSdk = "ios"
+	SdkGetReferralParamsXSdkNitroUi     SdkGetReferralParamsXSdk = "nitro-ui"
+	SdkGetReferralParamsXSdkReactNative SdkGetReferralParamsXSdk = "react-native"
+	SdkGetReferralParamsXSdkWeb         SdkGetReferralParamsXSdk = "web"
+)
+
+// Defines values for SdkApplyReferralCodeParamsXDistinctIdEncoding.
+const (
+	SdkApplyReferralCodeParamsXDistinctIdEncodingPercent SdkApplyReferralCodeParamsXDistinctIdEncoding = "percent"
+)
+
+// Defines values for SdkApplyReferralCodeParamsXIsBackgrounded.
+const (
+	SdkApplyReferralCodeParamsXIsBackgroundedFalse SdkApplyReferralCodeParamsXIsBackgrounded = "false"
+	SdkApplyReferralCodeParamsXIsBackgroundedTrue  SdkApplyReferralCodeParamsXIsBackgrounded = "true"
+)
+
+// Defines values for SdkApplyReferralCodeParamsXIsDebugBuild.
+const (
+	SdkApplyReferralCodeParamsXIsDebugBuildFalse SdkApplyReferralCodeParamsXIsDebugBuild = "false"
+	SdkApplyReferralCodeParamsXIsDebugBuildTrue  SdkApplyReferralCodeParamsXIsDebugBuild = "true"
+)
+
+// Defines values for SdkApplyReferralCodeParamsXObserverMode.
+const (
+	SdkApplyReferralCodeParamsXObserverModeFalse SdkApplyReferralCodeParamsXObserverMode = "false"
+	SdkApplyReferralCodeParamsXObserverModeTrue  SdkApplyReferralCodeParamsXObserverMode = "true"
+)
+
+// Defines values for SdkApplyReferralCodeParamsXPlatformFlavor.
+const (
+	SdkApplyReferralCodeParamsXPlatformFlavorBrowser SdkApplyReferralCodeParamsXPlatformFlavor = "browser"
+	SdkApplyReferralCodeParamsXPlatformFlavorNative  SdkApplyReferralCodeParamsXPlatformFlavor = "native"
+)
+
+// Defines values for SdkApplyReferralCodeParamsXSdk.
+const (
+	SdkApplyReferralCodeParamsXSdkAndroid     SdkApplyReferralCodeParamsXSdk = "android"
+	SdkApplyReferralCodeParamsXSdkIos         SdkApplyReferralCodeParamsXSdk = "ios"
+	SdkApplyReferralCodeParamsXSdkNitroUi     SdkApplyReferralCodeParamsXSdk = "nitro-ui"
+	SdkApplyReferralCodeParamsXSdkReactNative SdkApplyReferralCodeParamsXSdk = "react-native"
+	SdkApplyReferralCodeParamsXSdkWeb         SdkApplyReferralCodeParamsXSdk = "web"
+)
+
 // Defines values for SdkResolvePaywallParamsXDistinctIdEncoding.
 const (
 	SdkResolvePaywallParamsXDistinctIdEncodingPercent SdkResolvePaywallParamsXDistinctIdEncoding = "percent"
@@ -4957,7 +5452,16 @@ type AcceptedPushNotificationJsonEncoding struct {
 	// Id The push notification's id, `push_send_...`.
 	Id string `json:"id"`
 
-	// Status Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device. `held` means the rest waits for people's quiet hours to end, and `not_sent` that limits, topics or a wait that took too long kept it from every device. Devices it was kept from don't count as failed. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
+	// InboxCount People it was put in the inbox of. It stays when they delete the message or it expires.
+	InboxCount int `json:"inboxCount"`
+
+	// InboxExpiresAt Until when it is in people's inbox, as an ISO 8601 timestamp; null when it isn't saved to it.
+	InboxExpiresAt *string `json:"inboxExpiresAt"`
+
+	// ScheduledFor When it goes out, or went, as an ISO 8601 timestamp; null for one sent to named persons right away.
+	ScheduledFor *string `json:"scheduledFor"`
+
+	// Status Where a push notification's deliveries stand: `scheduled` until its time comes or `cancelled` when it was called off before, `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when the push service took it for every device, `failed` when it took it for none or the send ended early (`stopReason`), `partial_failed` when it took it for some, or `no_recipients` when it reached no device. One that reached people only in their inbox is `succeeded`. `held` means the rest waits for people's quiet hours to end, and `not_sent` that limits, topics or a wait that took too long kept it from every device. Devices it was kept from don't count as failed. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
 	Status PushNotificationStatus `json:"status"`
 
 	// UnresolvedDistinctIds The requested distinct ids that named no person; nothing was sent for them.
@@ -5975,7 +6479,7 @@ type AdCampaignJsonEncoding struct {
 	CreatedAt *string `json:"createdAt"`
 
 	// DeliveryReasons Why it delivers the way it does, blocking reasons first; empty when nothing holds it back.
-	DeliveryReasons Arrays4 `json:"deliveryReasons"`
+	DeliveryReasons Arrays7 `json:"deliveryReasons"`
 
 	// DeliveryStatus Whether an object delivers: `delivering`; `learning` or `learning_limited` (running, still learning or unable to finish learning); `not_delivering` (on, but stopped by an issue, or none of its children deliver); `in_review` or `rejected` (the platform's ad review); `paused`; `off_by_parent` (on, but a parent is off); `scheduled` or `ended` (before its start or after its end, removed objects included); `account_issue` (the ad account cannot deliver); `unknown` (only in the answer to a change that was made but could not be read back, see the reason `not_read_back`).
 	DeliveryStatus AdDeliveryStatus `json:"deliveryStatus"`
@@ -6109,6 +6613,54 @@ type AdConversionEvents = []struct {
 // AdConversionLocation Where an ad group's conversions happen: on a `website` or in an `app`.
 type AdConversionLocation string
 
+// AdConversionMapping One of the project's own events, sent to an ad network as a conversion.
+type AdConversionMapping struct {
+	// ActivePlatforms The app platforms, ios or android, whose conversion destination for this network is enabled. Nothing is sent while it is empty.
+	ActivePlatforms []string `json:"activePlatforms"`
+
+	// CountsByReason The last seven days' events that were not sent, by reason, such as no_ad_data_sharing, value_missing or daily_limit.
+	CountsByReason map[string]int `json:"countsByReason"`
+
+	// CountsByStatus The last seven days' events by status: a destination's statuses, and skipped for events that were never due to be sent.
+	CountsByStatus map[string]int `json:"countsByStatus"`
+
+	// CreatedAt ISO 8601 creation time.
+	CreatedAt string `json:"createdAt"`
+
+	// Currency The ISO 4217 currency of every event's value, such as USD, or null when currencyProperty names it or no value is sent.
+	Currency *string `json:"currency"`
+
+	// CurrencyProperty The event property that holds the value's ISO 4217 currency, or null when currency sets it or no value is sent.
+	CurrencyProperty *string `json:"currencyProperty"`
+
+	// EnabledAt ISO 8601 time the mapping was last turned on, or null while it is off. Events from before it are not sent.
+	EnabledAt *string `json:"enabledAt"`
+
+	// Event The exact name of an event your app or server captures, up to 200 characters. Events beginning with $ can't be mapped.
+	Event string `json:"event"`
+
+	// Id The mapping's id, beginning with acmap_.
+	Id string `json:"id"`
+
+	// IsEnabled Whether to send new events. Turning a mapping on starts from now, and earlier events are never sent.
+	IsEnabled bool `json:"isEnabled"`
+
+	// Network The ad network to send it to: meta, google or tiktok.
+	Network string `json:"network"`
+
+	// ProjectId The project that owns the mapping.
+	ProjectId string `json:"projectId"`
+
+	// SendAs The network's name for the event, such as CompleteRegistration for Meta, or a name of your own with 2 to 50 letters, digits, spaces, hyphens or underscores (64 for Google). Names that installs and store purchases are sent under are refused.
+	SendAs string `json:"sendAs"`
+
+	// UpdatedAt ISO 8601 time of the last change.
+	UpdatedAt string `json:"updatedAt"`
+
+	// ValueProperty The event property that holds its value, a number in major units such as 4.99, or null to send no value. An event without a usable value is not sent.
+	ValueProperty *string `json:"valueProperty"`
+}
+
 // AdCreativeInput What an ad shows.
 type AdCreativeInput struct {
 	// CallToAction The button an ad shows.
@@ -6226,7 +6778,7 @@ type AdGroupJsonEncoding struct {
 	CreatedAt *string `json:"createdAt"`
 
 	// DeliveryReasons Why it delivers the way it does, blocking reasons first; empty when nothing holds it back.
-	DeliveryReasons Arrays4 `json:"deliveryReasons"`
+	DeliveryReasons Arrays7 `json:"deliveryReasons"`
 
 	// DeliveryStatus Whether an object delivers: `delivering`; `learning` or `learning_limited` (running, still learning or unable to finish learning); `not_delivering` (on, but stopped by an issue, or none of its children deliver); `in_review` or `rejected` (the platform's ad review); `paused`; `off_by_parent` (on, but a parent is off); `scheduled` or `ended` (before its start or after its end, removed objects included); `account_issue` (the ad account cannot deliver); `unknown` (only in the answer to a change that was made but could not be read back, see the reason `not_read_back`).
 	DeliveryStatus AdDeliveryStatus `json:"deliveryStatus"`
@@ -6337,7 +6889,7 @@ type AdJsonEncoding struct {
 	CreativeId *string `json:"creativeId"`
 
 	// DeliveryReasons Why it delivers the way it does, blocking reasons first; empty when nothing holds it back.
-	DeliveryReasons Arrays4 `json:"deliveryReasons"`
+	DeliveryReasons Arrays7 `json:"deliveryReasons"`
 
 	// DeliveryStatus Whether an object delivers: `delivering`; `learning` or `learning_limited` (running, still learning or unable to finish learning); `not_delivering` (on, but stopped by an issue, or none of its children deliver); `in_review` or `rejected` (the platform's ad review); `paused`; `off_by_parent` (on, but a parent is off); `scheduled` or `ended` (before its start or after its end, removed objects included); `account_issue` (the ad account cannot deliver); `unknown` (only in the answer to a change that was made but could not be read back, see the reason `not_read_back`).
 	DeliveryStatus AdDeliveryStatus `json:"deliveryStatus"`
@@ -6668,7 +7220,7 @@ type AdsChangesReportJsonEncoding struct {
 	Until string `json:"until"`
 
 	// Warnings Caveats about how complete or comparable the numbers are; empty when there are none.
-	Warnings Arrays5 `json:"warnings"`
+	Warnings Arrays8 `json:"warnings"`
 }
 
 // AdsCohortValue The report's `metric` on one day since acquisition.
@@ -6821,7 +7373,7 @@ type AdsCohortsReportJsonEncoding struct {
 	Unit AdsCohortsReportJsonEncodingUnit `json:"unit"`
 
 	// Warnings Caveats about how complete or comparable the numbers are; empty when there are none.
-	Warnings Arrays5 `json:"warnings"`
+	Warnings Arrays8 `json:"warnings"`
 }
 
 // AdsCohortsReportJsonEncodingEnvironment Environment measured purchases were read from: `production`, `sandbox` (store sandboxes such as TestFlight) or `test` (simulated purchases).
@@ -7040,7 +7592,7 @@ type AdsCreativesReportJsonEncoding struct {
 	To string `json:"to"`
 
 	// Warnings Caveats about how complete or comparable the numbers are; empty when there are none.
-	Warnings Arrays5 `json:"warnings"`
+	Warnings Arrays8 `json:"warnings"`
 }
 
 // AdsCreativesReportJsonEncodingEnvironment Environment measured purchases were read from: `production`, `sandbox` (store sandboxes such as TestFlight) or `test` (simulated purchases).
@@ -7106,7 +7658,7 @@ type AdsDeliveryChange struct {
 	Clicks int `json:"clicks"`
 
 	// Conversions Change in conversions, by kind.
-	Conversions Arrays7 `json:"conversions"`
+	Conversions Arrays10 `json:"conversions"`
 
 	// Currency ISO 4217 code of the amounts, the ad account's.
 	Currency string `json:"currency"`
@@ -7130,7 +7682,7 @@ type AdsDeliveryChange struct {
 	ReadAt string `json:"readAt"`
 
 	// Results Change in results, by type. Results of different types are never added.
-	Results Arrays6 `json:"results"`
+	Results Arrays9 `json:"results"`
 
 	// Spend Change in spend, in minor units of `currency`; negative where lowered.
 	Spend int `json:"spend"`
@@ -7448,7 +8000,7 @@ type AdsPerformanceReportJsonEncoding struct {
 	} `json:"unallocated"`
 
 	// Warnings Caveats about how complete or comparable the numbers are; empty when there are none.
-	Warnings Arrays5 `json:"warnings"`
+	Warnings Arrays8 `json:"warnings"`
 }
 
 // AdsPerformanceReportJsonEncodingEnvironment Environment measured purchases were read from: `production`, `sandbox` (store sandboxes such as TestFlight) or `test` (simulated purchases).
@@ -7756,7 +8308,7 @@ type AdsRevision struct {
 	Clicks int `json:"clicks"`
 
 	// Conversions Change in conversions, by kind.
-	Conversions Arrays7 `json:"conversions"`
+	Conversions Arrays10 `json:"conversions"`
 
 	// Currency ISO 4217 code of the amounts, the ad account's.
 	Currency string `json:"currency"`
@@ -7783,7 +8335,7 @@ type AdsRevision struct {
 	ReadAt string `json:"readAt"`
 
 	// Results Change in results, by type. Results of different types are never added.
-	Results Arrays6 `json:"results"`
+	Results Arrays9 `json:"results"`
 
 	// Spend Change in spend, in minor units of `currency`; negative where lowered.
 	Spend int `json:"spend"`
@@ -10092,6 +10644,18 @@ type ApiSdkRateLimitedErrorJsonEncoding struct {
 // ApiSdkRateLimitedErrorJsonEncodingTag The error's machine-readable code. Branch on it, never on the message.
 type ApiSdkRateLimitedErrorJsonEncodingTag string
 
+// ApiSdkReferralProgramNotFoundErrorJsonEncoding defines model for Api_SdkReferralProgramNotFoundErrorJsonEncoding.
+type ApiSdkReferralProgramNotFoundErrorJsonEncoding struct {
+	// UnderscoreTag The error's machine-readable code. Branch on it, never on the message.
+	UnderscoreTag ApiSdkReferralProgramNotFoundErrorJsonEncodingTag `json:"_tag"`
+
+	// Message What went wrong, written for a developer reading logs. It can change, so do not parse it.
+	Message string `json:"message"`
+}
+
+// ApiSdkReferralProgramNotFoundErrorJsonEncodingTag The error's machine-readable code. Branch on it, never on the message.
+type ApiSdkReferralProgramNotFoundErrorJsonEncodingTag string
+
 // ApiSdkServiceErrorJsonEncoding defines model for Api_SdkServiceErrorJsonEncoding.
 type ApiSdkServiceErrorJsonEncoding struct {
 	// UnderscoreTag The error's machine-readable code. Branch on it, never on the message.
@@ -10223,26 +10787,35 @@ type AppInstallDebug_Sources_Answer_AdditionalProperties struct {
 // AppInstallDebugSourcesSource The source the SDK asked.
 type AppInstallDebugSourcesSource string
 
-// Arrays defines model for Arrays_.
+// Arrays The platforms that had it in the days read, such as `ios`.
 type Arrays = []string
 
-// Arrays2 defines model for Arrays_2.
-type Arrays2 = []string
+// Arrays10 Change in conversions, by kind.
+type Arrays10 = []AdsConversionChange
 
-// Arrays3 The events the webhook receives.
-type Arrays3 = []string
+// Arrays2 The stack, innermost call first; empty when the platform gave none. Calls that uploaded symbols translate name the function, file and line in the source, and `compiled` what the build that ran called them. Those without a `function` have no symbols, so they name the binary and the offset instead.
+type Arrays2 = []ErrorIssueFrame
 
-// Arrays4 Why it delivers the way it does, blocking reasons first; empty when nothing holds it back.
-type Arrays4 = []AdDeliveryReason
+// Arrays3 What caused the error, the nearest cause first.
+type Arrays3 = []ErrorIssueCause
 
-// Arrays5 Caveats about how complete or comparable the numbers are; empty when there are none.
-type Arrays5 = []AdsReportWarning
+// Arrays4 defines model for Arrays_4.
+type Arrays4 = []string
 
-// Arrays6 Change in results, by type. Results of different types are never added.
-type Arrays6 = []AdsResultChange
+// Arrays5 defines model for Arrays_5.
+type Arrays5 = []string
 
-// Arrays7 Change in conversions, by kind.
-type Arrays7 = []AdsConversionChange
+// Arrays6 The events the webhook receives.
+type Arrays6 = []string
+
+// Arrays7 Why it delivers the way it does, blocking reasons first; empty when nothing holds it back.
+type Arrays7 = []AdDeliveryReason
+
+// Arrays8 Caveats about how complete or comparable the numbers are; empty when there are none.
+type Arrays8 = []AdsReportWarning
+
+// Arrays9 Change in results, by type. Results of different types are never added.
+type Arrays9 = []AdsResultChange
 
 // AssetJsonEncoding defines model for AssetJsonEncoding.
 type AssetJsonEncoding struct {
@@ -10378,6 +10951,9 @@ type AttributionLink struct {
 	// ProjectId The project that owns the link.
 	ProjectId string `json:"projectId"`
 
+	// ReengagementCount Number of times in the last 90 days the link brought back someone who already had the app.
+	ReengagementCount int `json:"reengagementCount"`
+
 	// Url Shareable URL on the project's oldest active tracking domain, or the shared API host.
 	Url string `json:"url"`
 
@@ -10443,6 +11019,9 @@ type AttributionSettings struct {
 
 	// ProjectId The project the settings belong to.
 	ProjectId string `json:"projectId"`
+
+	// Reengagement Credit for links that bring back people who already have the app.
+	Reengagement ReengagementSettings `json:"reengagement"`
 }
 
 // AuditLogEntryJsonEncoding defines model for AuditLogEntryJsonEncoding.
@@ -11545,6 +12124,30 @@ type CreateAdCampaignBodyJsonEncoding struct {
 	Status *AdStatusInput `json:"status,omitempty"`
 }
 
+// CreateAdConversionMappingBody defines model for CreateAdConversionMappingBody.
+type CreateAdConversionMappingBody struct {
+	// Currency The ISO 4217 currency of every event's value, such as USD, or null when currencyProperty names it or no value is sent.
+	Currency *string `json:"currency"`
+
+	// CurrencyProperty The event property that holds the value's ISO 4217 currency, or null when currency sets it or no value is sent.
+	CurrencyProperty *string `json:"currencyProperty"`
+
+	// Event The exact name of an event your app or server captures, up to 200 characters. Events beginning with $ can't be mapped.
+	Event string `json:"event"`
+
+	// IsEnabled Whether to send new events. Turning a mapping on starts from now, and earlier events are never sent.
+	IsEnabled *bool `json:"isEnabled"`
+
+	// Network The ad network to send it to: meta, google or tiktok.
+	Network string `json:"network"`
+
+	// SendAs The network's name for the event, such as CompleteRegistration for Meta, or a name of your own with 2 to 50 letters, digits, spaces, hyphens or underscores (64 for Google). Names that installs and store purchases are sent under are refused.
+	SendAs string `json:"sendAs"`
+
+	// ValueProperty The event property that holds its value, a number in major units such as 4.99, or null to send no value. An event without a usable value is not sent.
+	ValueProperty *string `json:"valueProperty"`
+}
+
 // CreateAdGroupBodyJsonEncoding defines model for CreateAdGroupBodyJsonEncoding.
 type CreateAdGroupBodyJsonEncoding struct {
 	// App The app whose installs or events an ad group counts.
@@ -11710,8 +12313,8 @@ type CreateApiKeyBodyJsonEncoding struct {
 	ExpiresAt *string `json:"expiresAt"`
 
 	// Name What the key is for, 1 to 255 characters.
-	Name   string  `json:"name"`
-	Scopes *Arrays `json:"scopes,omitempty"`
+	Name   string   `json:"name"`
+	Scopes *Arrays4 `json:"scopes,omitempty"`
 }
 
 // CreateAssetBodyJsonEncoding defines model for CreateAssetBodyJsonEncoding.
@@ -12054,14 +12657,23 @@ type CreateProjectBodyJsonEncoding struct {
 
 // CreatePushNotificationBodyJsonEncoding defines model for CreatePushNotificationBodyJsonEncoding.
 type CreatePushNotificationBodyJsonEncoding struct {
+	// Actions Up to 3 buttons under it. On Apple devices they need the SDK's notification extension in the app.
+	Actions *[]PushNotificationAction `json:"actions"`
+
 	// Badge The number to show on the app icon on Apple devices.
 	Badge *int `json:"badge"`
+
+	// BadgeIncrement Raises the number on the app icon by this much, 1 to 100, instead of setting it with `badge`. Apple devices only, for apps that use the SDK's notification extension and App Group.
+	BadgeIncrement *int `json:"badgeIncrement"`
 
 	// Body The notification's text.
 	Body string `json:"body"`
 
 	// ChannelId The Android notification channel to post it in.
 	ChannelId *string `json:"channelId"`
+
+	// CohortId The analytics cohort to notify, instead of `personIds` and `distinctIds`. It goes out in the background within a minute or at `sendAt`, to the people who are in the cohort then.
+	CohortId *string `json:"cohortId"`
 
 	// CollapseId Notifications with the same collapse id replace each other on a device.
 	CollapseId *string `json:"collapseId"`
@@ -12072,17 +12684,47 @@ type CreatePushNotificationBodyJsonEncoding struct {
 	// DistinctIds Distinct ids of persons to notify; ones that name no person are reported in `unresolvedDistinctIds`, not refused.
 	DistinctIds *[]string `json:"distinctIds"`
 
+	// ImageUrl The `https` address of a JPEG, PNG or GIF to show in it, best under 1 MB. On Apple devices it needs the SDK's notification extension in the app. When it can't be loaded in time, the notification shows without it.
+	ImageUrl *string `json:"imageUrl"`
+
+	// InboxExpiresAt When it leaves the inbox, as an ISO 8601 timestamp, at most 90 days after it goes out. Defaults to 30 days after. Only for a message in the inbox.
+	InboxExpiresAt *string `json:"inboxExpiresAt"`
+
+	// InterruptionLevel How loudly an Apple device announces it: `passive` adds it to the list without a sound, `active` is the usual, and `time_sensitive` shows it through a Focus, for apps with Apple's Time Sensitive Notifications capability. Android ignores it.
+	InterruptionLevel *PushNotificationInterruptionLevel `json:"interruptionLevel,omitempty"`
+
+	// IsInboxOnly Whether it goes only to the inbox, without `saveToInbox`: no device is notified, no push service is needed, and it counts toward no limit. Defaults to `false`.
+	IsInboxOnly *bool `json:"isInboxOnly"`
+
 	// IsTransactional Whether it is about something the person did or must know, such as a receipt or a sign-in code. It then goes out at once whatever the project's limits, quiet hours and topics say, and counts toward no limit. Defaults to `false`.
 	IsTransactional *bool `json:"isTransactional"`
 
-	// PersonIds Ids of persons to notify on every device they registered; at least one of `personIds` and `distinctIds` is required.
+	// Localized The words by language, keyed by a tag such as `pt` or `pt-BR`, at most 50. A device in `pt-BR` gets `pt-BR`, or else `pt`, or else the push's own title and text, and so does a device whose language is unknown.
+	Localized *map[string]PushNotificationText `json:"localized"`
+
+	// PersonIds Ids of persons to notify on every device they registered. `personIds`, `distinctIds` or a `cohortId` is required.
 	PersonIds *[]string `json:"personIds"`
 
 	// Priority `high` asks the push service to deliver at once; `default` lets it deliver when it saves the device power. Defaults to `default`.
 	Priority *CreatePushNotificationBodyJsonEncodingPriority `json:"priority"`
 
+	// RelevanceScore How much it matters among the app's other notifications in an Apple device's summary, from 0 to 1.
+	RelevanceScore *float32 `json:"relevanceScore"`
+
+	// SaveToInbox Whether to put it in the in-app inbox of everyone it is for too, also of people without a device or who don't allow notifications. Limits and quiet hours don't apply to the inbox; topics do. Defaults to `false`.
+	SaveToInbox *bool `json:"saveToInbox"`
+
+	// SendAt When to send it, as an ISO 8601 timestamp, at most 90 days ahead; it goes out within a minute of it. Who it reaches, their devices, limits and quiet hours are read then. Cancel it until then with `POST .../push-notifications/{pushNotificationId}/cancel`. A time in the past, like none, sends it right away.
+	SendAt *string `json:"sendAt"`
+
 	// Sound The sound to play, such as `default`.
 	Sound *string `json:"sound"`
+
+	// Subtitle A second line under the title on Apple devices, at most 200 characters.
+	Subtitle *string `json:"subtitle"`
+
+	// ThreadId Apple devices group notifications with the same thread id; at most 64 characters.
+	ThreadId *string `json:"threadId"`
 
 	// Title The notification's title.
 	Title string `json:"title"`
@@ -12092,6 +12734,9 @@ type CreatePushNotificationBodyJsonEncoding struct {
 
 	// TtlSeconds How many seconds the push service keeps trying to deliver it to a device registered with APNs or Expo. FCM uses the configuration's `androidTtl` instead.
 	TtlSeconds *int `json:"ttlSeconds"`
+
+	// Url The address the app is given when the notification is tapped, a web address or one of the app's own. The SDK hands it to the app and doesn't open it. It arrives as `url` in the push's data, over a `url` in `data`.
+	Url *string `json:"url"`
 }
 
 // CreatePushNotificationBodyJsonEncodingPriority `high` asks the push service to deliver at once; `default` lets it deliver when it saves the device power. Defaults to `default`.
@@ -12113,6 +12758,48 @@ type CreatePushNotificationTopicBodyJsonEncoding struct {
 
 	// Name The topic's name, as people see it in your app's settings; at most 100 characters.
 	Name string `json:"name"`
+}
+
+// CreateRedemptionBodyJsonEncoding defines model for CreateRedemptionBodyJsonEncoding.
+type CreateRedemptionBodyJsonEncoding struct {
+	// Answers A JSON object to hand to the app that redeems the link, such as the answers of a web quiz. At most 8 KB. Whoever redeems the link can read it.
+	Answers *map[string]interface{} `json:"answers"`
+
+	// Email The buyer's email address. Voidhash sends no email: it is what webhooks hand back to your server, so it can send a new link when one expired. The app only ever sees a masked form.
+	Email *string `json:"email"`
+
+	// IsReissue Makes a link for a session that was already redeemed, which moves the purchase once more. Only for a buyer you have verified, such as one who lost their phone.
+	IsReissue *bool `json:"isReissue"`
+
+	// StripeCheckoutSessionId The paid Checkout Session of your own Stripe account, `cs_live_...` or `cs_test_...`.
+	StripeCheckoutSessionId string `json:"stripeCheckoutSessionId"`
+}
+
+// CreateReferralProgramBodyJsonEncoding defines model for CreateReferralProgramBodyJsonEncoding.
+type CreateReferralProgramBodyJsonEncoding struct {
+	FriendReward  *ReferralRewardInput `json:"friendReward,omitempty"`
+	InviterReward *ReferralRewardInput `json:"inviterReward,omitempty"`
+
+	// IsEnabled Whether the program takes friends right away; false by default.
+	IsEnabled *bool `json:"isEnabled"`
+
+	// Key How your app names the program: a lowercase letter, then up to 63 lowercase letters, digits, dashes and underscores. It cannot change later.
+	Key string `json:"key"`
+
+	// LinkPath The path the invite link opens in the app, beginning with a single slash, up to 1024 characters; `/` by default.
+	LinkPath *string `json:"linkPath"`
+
+	// MonthlyLimit The most rewards one person gets for inviting in a calendar month (UTC), from 1 to 10000. Leave it out, or send null, for no limit.
+	MonthlyLimit *int `json:"monthlyLimit"`
+
+	// Name The program's name, as your team sees it.
+	Name string `json:"name"`
+
+	// Trigger What a friend does to earn the rewards: joins with the link or code (`installed`), starts a free trial or buys without one (`trial_started`), or pays for the first time (`first_purchase`). Joining is something the app reports, so it proves the least; the other two are purchases Voidhash verified with the store.
+	Trigger ReferralTrigger `json:"trigger"`
+
+	// WaitingDays How many days a reward waits after the friend earned it, from 0 to 365; 14 by default. A refund in that time cancels it; one after it takes nothing back.
+	WaitingDays *int `json:"waitingDays"`
 }
 
 // CreateReportInsightBodyJsonEncoding defines model for CreateReportInsightBodyJsonEncoding.
@@ -12144,6 +12831,18 @@ type CreateSandboxActionBodyJsonEncodingAction string
 
 // CreateSandboxActionBodyJsonEncodingTargetType Whether `targetId` names a `purchase` or a `subscription`.
 type CreateSandboxActionBodyJsonEncodingTargetType string
+
+// CreateSymbolFilesBodyJsonEncoding defines model for CreateSymbolFilesBodyJsonEncoding.
+type CreateSymbolFilesBodyJsonEncoding struct {
+	// UploadIds The uploads whose files have been sent to storage, 1 to 100.
+	UploadIds []string `json:"uploadIds"`
+}
+
+// CreateSymbolUploadsBodyJsonEncoding defines model for CreateSymbolUploadsBodyJsonEncoding.
+type CreateSymbolUploadsBodyJsonEncoding struct {
+	// Files The files to upload, 1 to 100.
+	Files []NewSymbolFileJsonEncoding `json:"files"`
+}
 
 // CreateTrackingDomainBodyJsonEncoding defines model for CreateTrackingDomainBodyJsonEncoding.
 type CreateTrackingDomainBodyJsonEncoding struct {
@@ -12258,7 +12957,7 @@ type CreditTransactionJsonEncoding struct {
 	// Reference Your own id of what the change was for, such as a job; null when none was given.
 	Reference *string `json:"reference"`
 
-	// Source What made the change: a product's `purchase`, `renewal` or `trial`; a `refund` of one, or its reversal (`refund_reversal`); a `transfer` of the purchase between persons; the credits' `expiry`; an `erasure` of the person; your server (`api`) or your team (`manual`).
+	// Source What made the change: a product's `purchase`, `renewal` or `trial`; a `refund` of one, or its reversal (`refund_reversal`); a `transfer` of the purchase between persons; the credits' `expiry`; an `erasure` of the person; a `referral` reward; your server (`api`) or your team (`manual`).
 	Source CreditTransactionJsonEncodingSource `json:"source"`
 
 	// SubscriptionId The subscription whose credits it changed, or null.
@@ -12292,7 +12991,7 @@ type CreditTransactionResultJsonEncoding struct {
 // CreditTransactionResultJsonEncodingStatus `applied` when the change was made; `insufficient_balance` when the person has too few credits of some currency, and nothing changed.
 type CreditTransactionResultJsonEncodingStatus string
 
-// CreditTransactionSource What changed the credits: a product's `purchase`, its `renewal` or a `trial`; a `refund` of one, or its reversal (`refund_reversal`); a `transfer` of the purchase between persons; the credits' `expiry`; an `erasure` of the person; your server (`api`) or a member of your team (`manual`). `merge` is only announced by webhook, when two persons become one and their balances add up.
+// CreditTransactionSource What changed the credits: a product's `purchase`, its `renewal` or a `trial`; a `refund` of one, or its reversal (`refund_reversal`); a `transfer` of the purchase between persons; the credits' `expiry`; an `erasure` of the person; a `referral` reward, or one taken back; your server (`api`) or a member of your team (`manual`). `merge` is only announced by webhook, when two persons become one and their balances add up.
 type CreditTransactionSource string
 
 // CustomEventSettingJsonEncoding defines model for CustomEventSettingJsonEncoding.
@@ -12352,6 +13051,396 @@ type DuplicateFlowBodyJsonEncoding struct {
 	Slug *string `json:"slug"`
 }
 
+// ErrorIssue An error of an app: every occurrence that comes from the same place.
+type ErrorIssue struct {
+	// Environment The environment of the key the app sent it with.
+	Environment ErrorIssueEnvironment `json:"environment"`
+
+	// FirstSeenAt When it first happened, however long ago.
+	FirstSeenAt string `json:"firstSeenAt"`
+
+	// Id The error's id, `error_...`. The same error of one app and environment always has the same id.
+	Id string `json:"id"`
+
+	// LastSeenAt When it last happened.
+	LastSeenAt string `json:"lastSeenAt"`
+
+	// LatestVersion The app version of its latest occurrence.
+	LatestVersion *string `json:"latestVersion"`
+
+	// Level How bad it was: `warning`, `error`, or `fatal` when it ended the app.
+	Level ErrorIssueLevel `json:"level"`
+
+	// Mechanism How the SDK learned of it: the app `reported` it with `captureError`; nothing handled the error (`unhandled_error`) or the promise rejection (`unhandled_rejection`); an `error_boundary` caught it while rendering; or the operating system recorded a crash (`crash_report`).
+	Mechanism ErrorIssueMechanism `json:"mechanism"`
+
+	// Message The latest message, without the credentials and personal data Voidhash recognised in it.
+	Message string `json:"message"`
+
+	// Occurrences How often it happened in the days read, counting those the limits left out: an estimate once an error happens very often.
+	Occurrences int `json:"occurrences"`
+
+	// People How many people had it in the days read. Errors of nobody known, such as a server's, count none.
+	People int `json:"people"`
+
+	// Platforms The platforms that had it in the days read, such as `ios`.
+	Platforms Arrays `json:"platforms"`
+
+	// ProjectId The project whose app had it.
+	ProjectId string `json:"projectId"`
+
+	// ReopenedAt When it opened again by itself; null when it has not since the last decision.
+	ReopenedAt *string `json:"reopenedAt"`
+
+	// ReopenedVersion The app version that opened it again.
+	ReopenedVersion *string `json:"reopenedVersion"`
+
+	// ResolvedAt When it was resolved; null when it is not.
+	ResolvedAt *string `json:"resolvedAt"`
+
+	// ResolvedVersion The app version it was resolved in: a newer version that has it opens it again. Null when no version was known.
+	ResolvedVersion *string `json:"resolvedVersion"`
+
+	// Status What was decided about the error: `open` until someone decides; `resolved`, which opens again by itself when a newer version of the app has the error; or `ignored`, which stays until someone changes it.
+	Status ErrorIssueStatus `json:"status"`
+
+	// Type The error's type, such as `TypeError`.
+	Type string `json:"type"`
+}
+
+// ErrorIssueEnvironment The environment of the key the app sent it with.
+type ErrorIssueEnvironment string
+
+// ErrorIssueCause An error that led to another.
+type ErrorIssueCause struct {
+	// Frames The cause's stack, innermost call first.
+	Frames []ErrorIssueFrame `json:"frames"`
+
+	// Message The cause's message.
+	Message string `json:"message"`
+
+	// Type The cause's type.
+	Type string `json:"type"`
+}
+
+// ErrorIssueCompiledFrame The call as the build that ran named it. Only on a call that uploaded symbols translated; calls the compiler inlined into one have the same.
+type ErrorIssueCompiledFrame struct {
+	// Column The column in `line`.
+	Column *int `json:"column"`
+
+	// File The file, as the build that ran names it.
+	File *string `json:"file"`
+
+	// Function The function called; absent without symbols.
+	Function *string `json:"function"`
+
+	// Image The native binary the call was in.
+	Image *string `json:"image"`
+
+	// ImageId The id of that binary's build: its UUID on iOS, its build id on Android. For a script, the debug id it was given.
+	ImageId *string `json:"imageId"`
+
+	// Line The line in `file`.
+	Line *int `json:"line"`
+
+	// Module The class or package it belongs to.
+	Module *string `json:"module"`
+
+	// Offset Where in the binary the call was, in bytes.
+	Offset *int `json:"offset"`
+}
+
+// ErrorIssueDay An error's occurrences of one day.
+type ErrorIssueDay struct {
+	// Date The day, in UTC.
+	Date string `json:"date"`
+
+	// Occurrences How often it happened that day.
+	Occurrences int `json:"occurrences"`
+}
+
+// ErrorIssueDetail An error with the stack of its latest occurrence and who it affected.
+type ErrorIssueDetail struct {
+	// Causes What caused the error, the nearest cause first.
+	Causes Arrays3 `json:"causes"`
+
+	// Days Every day read, oldest first.
+	Days []ErrorIssueDay `json:"days"`
+
+	// Devices The devices or browsers that had it, the most occurrences first, at most 20.
+	Devices []ErrorIssueDevice `json:"devices"`
+
+	// Environment The environment of the key the app sent it with.
+	Environment ErrorIssueDetailEnvironment `json:"environment"`
+
+	// FirstSeenAt When it first happened, however long ago.
+	FirstSeenAt string `json:"firstSeenAt"`
+
+	// Frames The stack, innermost call first; empty when the platform gave none. Calls that uploaded symbols translate name the function, file and line in the source, and `compiled` what the build that ran called them. Those without a `function` have no symbols, so they name the binary and the offset instead.
+	Frames Arrays2 `json:"frames"`
+
+	// FramesOmitted Calls left out of a stack too deep to show whole.
+	FramesOmitted int `json:"framesOmitted"`
+
+	// Id The error's id, `error_...`. The same error of one app and environment always has the same id.
+	Id string `json:"id"`
+
+	// IsSymbolicated Whether the stack can be read as it is: false when calls of the app's own code have no name, or the names a minifier gave them.
+	IsSymbolicated bool `json:"isSymbolicated"`
+
+	// LastSeenAt When it last happened.
+	LastSeenAt string `json:"lastSeenAt"`
+
+	// LatestVersion The app version of its latest occurrence.
+	LatestVersion *string `json:"latestVersion"`
+
+	// Level How bad it was: `warning`, `error`, or `fatal` when it ended the app.
+	Level ErrorIssueLevel `json:"level"`
+
+	// Mechanism How the SDK learned of it: the app `reported` it with `captureError`; nothing handled the error (`unhandled_error`) or the promise rejection (`unhandled_rejection`); an `error_boundary` caught it while rendering; or the operating system recorded a crash (`crash_report`).
+	Mechanism ErrorIssueMechanism `json:"mechanism"`
+
+	// Message The latest message, without the credentials and personal data Voidhash recognised in it.
+	Message string `json:"message"`
+
+	// Occurrences How often it happened in the days read, counting those the limits left out: an estimate once an error happens very often.
+	Occurrences int `json:"occurrences"`
+
+	// People How many people had it in the days read. Errors of nobody known, such as a server's, count none.
+	People int `json:"people"`
+
+	// PeopleInTrial Of `people`, those who were in a free trial when it last happened to them. It says who was affected, not that the error cost a conversion.
+	PeopleInTrial int `json:"peopleInTrial"`
+
+	// PeoplePaying Of `people`, those who had a paid subscription running, or a one-time purchase that was not refunded, when it last happened to them.
+	PeoplePaying int `json:"peoplePaying"`
+
+	// Platforms The platforms that had it in the days read, such as `ios`.
+	Platforms Arrays `json:"platforms"`
+
+	// ProjectId The project whose app had it.
+	ProjectId string `json:"projectId"`
+
+	// ReopenedAt When it opened again by itself; null when it has not since the last decision.
+	ReopenedAt *string `json:"reopenedAt"`
+
+	// ReopenedVersion The app version that opened it again.
+	ReopenedVersion *string `json:"reopenedVersion"`
+
+	// ResolvedAt When it was resolved; null when it is not.
+	ResolvedAt *string `json:"resolvedAt"`
+
+	// ResolvedVersion The app version it was resolved in: a newer version that has it opens it again. Null when no version was known.
+	ResolvedVersion *string `json:"resolvedVersion"`
+
+	// Status What was decided about the error: `open` until someone decides; `resolved`, which opens again by itself when a newer version of the app has the error; or `ignored`, which stays until someone changes it.
+	Status ErrorIssueStatus `json:"status"`
+
+	// Symbols Whether uploaded symbols could translate the stack.
+	Symbols ErrorIssueSymbols `json:"symbols"`
+
+	// Systems The operating systems that had it, the most occurrences first, at most 20.
+	Systems []ErrorIssueSystem `json:"systems"`
+
+	// Type The error's type, such as `TypeError`.
+	Type string `json:"type"`
+
+	// Versions The app versions that had it, the most occurrences first, at most 20.
+	Versions []ErrorIssueVersion `json:"versions"`
+}
+
+// ErrorIssueDetailEnvironment The environment of the key the app sent it with.
+type ErrorIssueDetailEnvironment string
+
+// ErrorIssueDevice An error's occurrences of one device or browser.
+type ErrorIssueDevice struct {
+	// Name The device or browser; empty when unknown.
+	Name string `json:"name"`
+
+	// Occurrences How often it happened there.
+	Occurrences int `json:"occurrences"`
+
+	// People How many people had it there.
+	People int `json:"people"`
+}
+
+// ErrorIssueFrame One call of a stack.
+type ErrorIssueFrame struct {
+	// Column The column in `line`.
+	Column *int `json:"column"`
+
+	// Compiled The call as the build that ran named it. Only on a call that uploaded symbols translated; calls the compiler inlined into one have the same.
+	Compiled *ErrorIssueCompiledFrame `json:"compiled,omitempty"`
+
+	// File The file, as the build that ran names it.
+	File *string `json:"file"`
+
+	// Function The function called; absent without symbols.
+	Function *string `json:"function"`
+
+	// Image The native binary the call was in.
+	Image *string `json:"image"`
+
+	// ImageId The id of that binary's build: its UUID on iOS, its build id on Android. For a script, the debug id it was given.
+	ImageId *string `json:"imageId"`
+
+	// IsInApp Whether the app's own code made the call, rather than a library or the system.
+	IsInApp bool `json:"isInApp"`
+
+	// Line The line in `file`.
+	Line *int `json:"line"`
+
+	// Module The class or package it belongs to.
+	Module *string `json:"module"`
+
+	// Offset Where in the binary the call was, in bytes.
+	Offset *int `json:"offset"`
+}
+
+// ErrorIssueLevel How bad it was: `warning`, `error`, or `fatal` when it ended the app.
+type ErrorIssueLevel string
+
+// ErrorIssueMechanism How the SDK learned of it: the app `reported` it with `captureError`; nothing handled the error (`unhandled_error`) or the promise rejection (`unhandled_rejection`); an `error_boundary` caught it while rendering; or the operating system recorded a crash (`crash_report`).
+type ErrorIssueMechanism string
+
+// ErrorIssueMissingSymbols Symbols a stack needs that were not uploaded.
+type ErrorIssueMissingSymbols struct {
+	// Command The command that uploads it. The paths in it are where builds usually leave the files.
+	Command string `json:"command"`
+
+	// Kind What to upload: a source map (`javascript`), a dSYM (`apple`) or an R8 mapping (`android`).
+	Kind ErrorIssueMissingSymbolsKind `json:"kind"`
+
+	// Name The script, binary or app version it is missing for.
+	Name string `json:"name"`
+}
+
+// ErrorIssueMissingSymbolsKind What to upload: a source map (`javascript`), a dSYM (`apple`) or an R8 mapping (`android`).
+type ErrorIssueMissingSymbolsKind string
+
+// ErrorIssueOccurrence One time an error happened.
+type ErrorIssueOccurrence struct {
+	// AppBuild The app's build number.
+	AppBuild *string `json:"appBuild"`
+
+	// AppVersion The app version that had it.
+	AppVersion *string `json:"appVersion"`
+
+	// Causes What caused the error, the nearest cause first.
+	Causes Arrays3 `json:"causes"`
+
+	// Device The device or browser.
+	Device *string `json:"device"`
+
+	// DistinctId The distinct id it was reported for; null when it was nobody's.
+	DistinctId *string `json:"distinctId"`
+
+	// Frames The stack, innermost call first; empty when the platform gave none. Calls that uploaded symbols translate name the function, file and line in the source, and `compiled` what the build that ran called them. Those without a `function` have no symbols, so they name the binary and the offset instead.
+	Frames Arrays2 `json:"frames"`
+
+	// FramesOmitted Calls left out of a stack too deep to show whole.
+	FramesOmitted int `json:"framesOmitted"`
+
+	// Id The id of the event that reported it.
+	Id string `json:"id"`
+
+	// IsSymbolicated Whether the stack can be read as it is: false when calls of the app's own code have no name, or the names a minifier gave them.
+	IsSymbolicated bool `json:"isSymbolicated"`
+
+	// IssueId The error it is an occurrence of.
+	IssueId string `json:"issueId"`
+
+	// Level How bad it was: `warning`, `error`, or `fatal` when it ended the app.
+	Level ErrorIssueLevel `json:"level"`
+
+	// Mechanism How the SDK learned of it: the app `reported` it with `captureError`; nothing handled the error (`unhandled_error`) or the promise rejection (`unhandled_rejection`); an `error_boundary` caught it while rendering; or the operating system recorded a crash (`crash_report`).
+	Mechanism ErrorIssueMechanism `json:"mechanism"`
+
+	// Message The message this time.
+	Message string `json:"message"`
+
+	// OccurredAt When it happened. A crash is reported at the next launch, so this can be earlier than its event.
+	OccurredAt string `json:"occurredAt"`
+
+	// PersonId The person who had it; null for someone anonymous, for a server's error, and for a crash that could have been of several people.
+	PersonId *string `json:"personId"`
+
+	// Platform The platform.
+	Platform *string `json:"platform"`
+
+	// Properties The properties the app sent with it.
+	Properties map[string]interface{} `json:"properties"`
+
+	// Represents How many occurrences this one stands for, where the limits left others out.
+	Represents int `json:"represents"`
+
+	// Symbols Whether uploaded symbols could translate the stack.
+	Symbols ErrorIssueSymbols `json:"symbols"`
+
+	// System The operating system with its version.
+	System *string `json:"system"`
+
+	// Type The error's type.
+	Type string `json:"type"`
+
+	// UpdateId The over-the-air update that ran, when the app uses them.
+	UpdateId *string `json:"updateId"`
+}
+
+// ErrorIssueStatus What was decided about the error: `open` until someone decides; `resolved`, which opens again by itself when a newer version of the app has the error; or `ignored`, which stays until someone changes it.
+type ErrorIssueStatus string
+
+// ErrorIssueSymbols Whether uploaded symbols could translate the stack.
+type ErrorIssueSymbols struct {
+	// Missing The symbols that were not uploaded; empty unless `missing`.
+	Missing []ErrorIssueMissingSymbols `json:"missing"`
+
+	// Status `complete` when every call of the app's code says where it is in the source, or none needs symbols; `missing` when symbols that would say more were not uploaded; `unavailable` when they could not be read right now, so the stack is as the build that ran named it.
+	Status ErrorIssueSymbolsStatus `json:"status"`
+}
+
+// ErrorIssueSymbolsStatus `complete` when every call of the app's code says where it is in the source, or none needs symbols; `missing` when symbols that would say more were not uploaded; `unavailable` when they could not be read right now, so the stack is as the build that ran named it.
+type ErrorIssueSymbolsStatus string
+
+// ErrorIssueSystem An error's occurrences of one operating system.
+type ErrorIssueSystem struct {
+	// Name The operating system; empty when unknown.
+	Name string `json:"name"`
+
+	// Occurrences How often it happened there.
+	Occurrences int `json:"occurrences"`
+
+	// People How many people had it there.
+	People int `json:"people"`
+}
+
+// ErrorIssueTrailEvent Something the person did before the error.
+type ErrorIssueTrailEvent struct {
+	// Id The event's id.
+	Id string `json:"id"`
+
+	// Name The event's name, such as `$screen`.
+	Name string `json:"name"`
+
+	// OccurredAt When it happened.
+	OccurredAt string `json:"occurredAt"`
+
+	// Properties The event's properties, without those every event carries.
+	Properties map[string]interface{} `json:"properties"`
+}
+
+// ErrorIssueVersion An error's occurrences of one app version.
+type ErrorIssueVersion struct {
+	// Name The app version; empty when unknown.
+	Name string `json:"name"`
+
+	// Occurrences How often it happened there.
+	Occurrences int `json:"occurrences"`
+
+	// People How many people had it there.
+	People int `json:"people"`
+}
+
 // EvaluateAnalyticsCohortBodyJsonEncoding defines model for EvaluateAnalyticsCohortBodyJsonEncoding.
 type EvaluateAnalyticsCohortBodyJsonEncoding struct {
 	// Definition Who a dynamic cohort holds, worked out whenever it is read.
@@ -12366,8 +13455,16 @@ type EvaluateFeatureFlagsBodyJsonEncoding struct {
 	// Attribution The device's attribution for targeting until the person's stored traits are available.
 	Attribution *SdkAttributionInput `json:"attribution,omitempty"`
 
+	// Context What the app knows of the person that Voidhash may not have stored yet, such as an answer they just gave. It decides which rules of flags and which audiences of A/B tests match in this evaluation, and nothing else.
+	Context *struct {
+		Traits *FeatureFlagEvaluationTraits `json:"traits,omitempty"`
+	} `json:"context"`
+
 	// FlagKeys The keys of the flags to evaluate; absent or empty evaluates every flag of the project. Unknown keys are left out of the answer.
 	FlagKeys *[]string `json:"flagKeys"`
+
+	// ReportsExposure Whether the SDK reports reading a flag that an A/B test sets, by sending the flag's `exposure.token` as the `exposureToken` property of a `$feature_flag_read` event when the app reads that flag. When true, a test that counts people as they read its flags records nothing for this request and answers an `exposure` with each of them. When absent or false, and for every other test, the person is counted by this request.
+	ReportsExposure *bool `json:"reportsExposure"`
 }
 
 // EvaluateProjectFeatureFlagsBodyJsonEncoding defines model for EvaluateProjectFeatureFlagsBodyJsonEncoding.
@@ -12385,6 +13482,9 @@ type EvaluateProjectFeatureFlagsBodyJsonEncoding struct {
 
 	// ExternalIds The end user's external ids, for overrides and rules that name them.
 	ExternalIds *[]string `json:"externalIds"`
+
+	// IsExposureRecorded Whether the evaluation counts the end user in the running experiments that set one of the flags, which is the default. Send `false` to read flags ahead of time, such as to preload them: the end user is still placed in an arm, but results count them only once their app reads a flag, or your server evaluates it again without `false`.
+	IsExposureRecorded *bool `json:"isExposureRecorded"`
 
 	// IsPreview Whether to only look: `true` says what the end user would get without placing them in an arm of a running experiment that sets one of the flags. Omitted or `false`, the evaluation counts as the end user's own, as your server's does when it decides what to serve them.
 	IsPreview *bool `json:"isPreview"`
@@ -12506,6 +13606,9 @@ type ExperimentAudienceJsonEncoding struct {
 // ExperimentAudiencePeople Which end users the experiment may enroll by when they were first seen: `everyone`; `new_since_start`, those first seen at or after the experiment first started; or `new_within_days`, those first seen fewer than `newWithinDays` days before it first assigns them an arm. An end user Voidhash knows nothing of yet counts as new.
 type ExperimentAudiencePeople string
 
+// ExperimentFlagExposure When the feature flags an experiment's arms set count an end user: `read` once their app reads one of the flags, which new experiments do, or `fetch` as soon as the app is answered with them, read or not. An app whose SDK can't report reads counts at the fetch either way. It says nothing about paywall locations, which count when a paywall is shown.
+type ExperimentFlagExposure string
+
 // ExperimentFlagValue The value an arm gives one feature flag while the experiment runs.
 type ExperimentFlagValue struct {
 	// FeatureFlagId The feature flag, `ff_...`: one of the project's own, not archived.
@@ -12537,6 +13640,9 @@ type ExperimentJsonEncoding struct {
 
 	// FirstStartedAt When the experiment first started, as an ISO 8601 timestamp, kept across pauses; null while it is a draft. An audience of `new_since_start` counts from then.
 	FirstStartedAt *string `json:"firstStartedAt"`
+
+	// FlagExposure When the feature flags an experiment's arms set count an end user: `read` once their app reads one of the flags, which new experiments do, or `fetch` as soon as the app is answered with them, read or not. An app whose SDK can't report reads counts at the fetch either way. It says nothing about paywall locations, which count when a paywall is shown.
+	FlagExposure ExperimentFlagExposure `json:"flagExposure"`
 
 	// Hypothesis What you expect to happen, and why; null when it has none.
 	Hypothesis *string `json:"hypothesis"`
@@ -12594,6 +13700,9 @@ type ExperimentPlacement struct {
 type ExperimentResultsJsonEncoding struct {
 	// ExperimentId The experiment, `exp_...`.
 	ExperimentId string `json:"experimentId"`
+
+	// ExposuresAtFetch For an experiment whose `flagExposure` is `read`, how many of the end users in `variants` were counted as their app fetched its flags instead, because its SDK version can't report reads. They may never have reached what the experiment changes, which makes a real difference look smaller. Null for an experiment that counts at the fetch.
+	ExposuresAtFetch *int `json:"exposuresAtFetch"`
 
 	// ExposuresLeftOut How many end users who were shown an arm are counted in no arm's numbers: the experiment's audience takes only new end users, and they turned out not to be new, such as a visitor who signed in to an account first seen before the experiment started. 0 for an experiment whose audience takes everyone.
 	ExposuresLeftOut int `json:"exposuresLeftOut"`
@@ -12892,7 +14001,8 @@ type FeatureFlagEvaluationContext struct {
 	OsVersion *string `json:"osVersion"`
 
 	// Platform The platform the app runs on: `ios`, `android` or `web`.
-	Platform *string `json:"platform"`
+	Platform *string                      `json:"platform"`
+	Traits   *FeatureFlagEvaluationTraits `json:"traits,omitempty"`
 }
 
 // FeatureFlagEvaluationJsonEncoding defines model for FeatureFlagEvaluationJsonEncoding.
@@ -12921,6 +14031,26 @@ type FeatureFlagEvaluationJsonEncoding struct {
 
 // FeatureFlagEvaluationReason Why the flag evaluated as it did: `disabled`, the environment's switch is off; `override`, an override fixed it; `experiment`, a running A/B test set it for the end user's arm; `rule`, the rule named in `ruleId` matched the end user; `default`, no rule did and the fallthrough decided; `no_identity`, there was no person or distinct id to place them in a share by.
 type FeatureFlagEvaluationReason string
+
+// FeatureFlagEvaluationTraits defines model for FeatureFlagEvaluationTraits.
+type FeatureFlagEvaluationTraits map[string]*FeatureFlagEvaluationTraits_AdditionalProperties
+
+// FeatureFlagEvaluationTraits0 defines model for .
+type FeatureFlagEvaluationTraits0 = string
+
+// FeatureFlagEvaluationTraits1 defines model for .
+type FeatureFlagEvaluationTraits1 = float32
+
+// FeatureFlagEvaluationTraits2 defines model for FeatureFlagEvaluationTraits.2.
+type FeatureFlagEvaluationTraits2 string
+
+// FeatureFlagEvaluationTraits3 defines model for .
+type FeatureFlagEvaluationTraits3 = bool
+
+// FeatureFlagEvaluationTraits_AdditionalProperties defines model for FeatureFlagEvaluationTraits.AdditionalProperties.
+type FeatureFlagEvaluationTraits_AdditionalProperties struct {
+	union json.RawMessage
+}
 
 // FeatureFlagEvaluationsJsonEncoding defines model for FeatureFlagEvaluationsJsonEncoding.
 type FeatureFlagEvaluationsJsonEncoding struct {
@@ -14601,6 +15731,42 @@ type MovePaymentProviderProductMappingBodyJsonEncoding struct {
 	ProductId string `json:"productId"`
 }
 
+// NewSymbolFileJsonEncoding defines model for NewSymbolFileJsonEncoding.
+type NewSymbolFileJsonEncoding struct {
+	// AppBuild The app's build number it belongs to.
+	AppBuild *string `json:"appBuild"`
+
+	// AppVersion The app version it belongs to.
+	AppVersion *string `json:"appVersion"`
+
+	// ContentHash The SHA-256 of the file, in hexadecimal, which tells what is stored already.
+	ContentHash string `json:"contentHash"`
+
+	// ImageId What the frames of a stack carry: a binary's UUID, the map id R8 writes, or a script's debug id, in lower case without dashes.
+	ImageId *string `json:"imageId"`
+
+	// IsNameUnique Whether a script's name changes with its content, as with a hash in it, so its name alone finds it.
+	IsNameUnique *bool `json:"isNameUnique"`
+
+	// Kind What the file translates: scripts (`javascript`), native code for Apple platforms (`apple`) or names R8 shortened (`android`).
+	Kind SymbolFileKind `json:"kind"`
+
+	// Name What it was made from: a script's path in the build, a binary with its architecture, or the mapping's file name.
+	Name string `json:"name"`
+
+	// Platform The platform it belongs to: `ios`, `android`, `web` or `node`.
+	Platform *NewSymbolFileJsonEncodingPlatform `json:"platform"`
+
+	// SizeBytes Its exact size in bytes, up to 104857600 (100 MB). Storage takes no other.
+	SizeBytes int `json:"sizeBytes"`
+
+	// UpdateId The over-the-air update it belongs to.
+	UpdateId *string `json:"updateId"`
+}
+
+// NewSymbolFileJsonEncodingPlatform The platform it belongs to: `ios`, `android`, `web` or `node`.
+type NewSymbolFileJsonEncodingPlatform string
+
 // NotFoundErrorJsonEncoding defines model for NotFoundErrorJsonEncoding.
 type NotFoundErrorJsonEncoding struct {
 	// Error The error: `type` is `not_found`, and `code` says why. Codes name what is missing, such as `project_not_found`, `organization_not_found` or `product_not_found`.
@@ -14714,6 +15880,15 @@ type Objects4 = map[string]interface{}
 
 // Objects6 The run's variables, by id, as they stand now.
 type Objects6 = map[string]interface{}
+
+// Objects9 defines model for Objects_9.
+type Objects9 struct {
+	// Campaign The campaign's name, else its id, or null when the link names none.
+	Campaign *string `json:"campaign"`
+
+	// CreditedUntil ISO 8601 time until which trials and purchases are credited to the link.
+	CreditedUntil string `json:"creditedUntil"`
+}
 
 // OrganizationInvitationJsonEncoding defines model for OrganizationInvitationJsonEncoding.
 type OrganizationInvitationJsonEncoding struct {
@@ -15772,6 +16947,21 @@ type ProjectSetup struct {
 	Version int `json:"version"`
 }
 
+// PushNotificationAction defines model for PushNotificationAction.
+type PushNotificationAction struct {
+	// Id What the app is told was pressed: 1 to 64 letters, digits, dashes or underscores, unique within the push.
+	Id string `json:"id"`
+
+	// IsDestructive Whether it does something that can't be undone; Apple devices show it in red. Defaults to `false`.
+	IsDestructive *bool `json:"isDestructive"`
+
+	// Title The button's text, at most 40 characters.
+	Title string `json:"title"`
+
+	// Url The address the app is given when it is pressed, instead of the push's `url`.
+	Url *string `json:"url"`
+}
+
 // PushNotificationConfigurationJsonEncoding defines model for PushNotificationConfigurationJsonEncoding.
 type PushNotificationConfigurationJsonEncoding struct {
 	// Configuration The non-secret settings. FCM: `projectId`, `androidPriority`, `androidTtl`, `apnsPriority` and `hasServiceAccountJson`. APNs: `teamId`, `keyId`, `bundleId`, `environment` (`production` or `sandbox`) and `hasPrivateKey`. Expo: `hasAccessToken`.
@@ -15813,6 +17003,9 @@ type PushNotificationDeliveryJsonEncoding struct {
 	// CreatedAt When the delivery was queued, as an ISO 8601 timestamp.
 	CreatedAt string `json:"createdAt"`
 
+	// DeliveredAt When the device says it got it, as an ISO 8601 timestamp; null while it hasn't said so, which some devices never can.
+	DeliveredAt *string `json:"deliveredAt"`
+
 	// DropReason Why a `dropped` delivery did not go out: `expired` when its `ttlSeconds` end before the quiet hours do, `held_too_long` after a day, `signed_out` when the person signed out of the device, `person_deleted` when they were deleted or erased, or `message_erased` when its message was erased with another person. Null for the others.
 	DropReason *PushNotificationDeliveryJsonEncodingDropReason `json:"dropReason"`
 
@@ -15850,16 +17043,25 @@ type PushNotificationDeliveryJsonEncodingDropReason string
 // PushNotificationDeliveryStatus Where the delivery to one device stands: `pending` before its first attempt, `in_progress` during one, `succeeded` when the push service accepted it, `failed` (retried later unless the push service refused it for good, such as for an unregistered device), or `exhausted` when its retries ran out or the push service refused the message as too large. A delivery that did not go out is `held` until the person's quiet hours end (`heldUntil`), `capped` when the person had reached a limit, `unsubscribed` when they are not subscribed to the topic, or `dropped` when it was held and could not go out later (`dropReason`). A `succeeded` delivery to a device registered with Expo becomes `failed` when Expo's receipt, read about 15 minutes after Expo accepted it and again at about an hour if Expo had none yet, reports an error; it is not sent again. A message too large is therefore `exhausted` when Expo refuses it at once, but `failed` when Expo's receipt reports it.
 type PushNotificationDeliveryStatus string
 
+// PushNotificationInterruptionLevel How loudly an Apple device announces it: `passive` adds it to the list without a sound, `active` is the usual, and `time_sensitive` shows it through a Focus, for apps with Apple's Time Sensitive Notifications capability. Android ignores it.
+type PushNotificationInterruptionLevel string
+
 // PushNotificationJsonEncoding defines model for PushNotificationJsonEncoding.
 type PushNotificationJsonEncoding struct {
 	// CappedCount Devices it did not go to because the person had reached a limit.
 	CappedCount int `json:"cappedCount"`
+
+	// CohortId The cohort it is for; null for named persons.
+	CohortId *string `json:"cohortId"`
 
 	// CompletedAt When every delivery settled, as an ISO 8601 timestamp; null while deliveries continue. When an Expo receipt later fails a delivery, it moves to that time.
 	CompletedAt *string `json:"completedAt"`
 
 	// CreatedAt When the push notification was sent, as an ISO 8601 timestamp.
 	CreatedAt string `json:"createdAt"`
+
+	// DeliveredCount Devices that told Voidhash they got it, usually fewer than got it: a device reports only with a recent SDK, on Apple devices with the notification extension and App Group, and only when the person agreed to analytics. It can rise for days, as devices come online.
+	DeliveredCount int `json:"deliveredCount"`
 
 	// DeviceCount How many devices it goes to: the recipients' devices of an enabled push service, each counted once.
 	DeviceCount int `json:"deviceCount"`
@@ -15882,6 +17084,18 @@ type PushNotificationJsonEncoding struct {
 	// IdempotencyKey The `Idempotency-Key` header the send was made with; null without one.
 	IdempotencyKey *string `json:"idempotencyKey"`
 
+	// InboxCount People it was put in the inbox of. It stays when they delete the message or it expires.
+	InboxCount int `json:"inboxCount"`
+
+	// InboxExpiresAt Until when it is in people's inbox, as an ISO 8601 timestamp; null when it isn't saved to it.
+	InboxExpiresAt *string `json:"inboxExpiresAt"`
+
+	// InboxReadCount People who read it in their inbox, on any of their devices. A read counts within a minute or two.
+	InboxReadCount int `json:"inboxReadCount"`
+
+	// IsInboxOnly Whether it went only to people's inbox, with no push to their devices.
+	IsInboxOnly bool `json:"isInboxOnly"`
+
 	// IsMessagePurged Whether the message was erased, as it is when a person it was sent to is erased.
 	IsMessagePurged bool `json:"isMessagePurged"`
 
@@ -15897,13 +17111,19 @@ type PushNotificationJsonEncoding struct {
 	// RequestedPersonCount How many person ids the send named in `personIds`.
 	RequestedPersonCount int `json:"requestedPersonCount"`
 
+	// ScheduledFor When it goes out, or went, as an ISO 8601 timestamp; null for one sent to named persons right away.
+	ScheduledFor *string `json:"scheduledFor"`
+
 	// SkippedCount Devices left out because the project has not enabled their push service.
 	SkippedCount int `json:"skippedCount"`
 
-	// Status Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device. `held` means the rest waits for people's quiet hours to end, and `not_sent` that limits, topics or a wait that took too long kept it from every device. Devices it was kept from don't count as failed. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
+	// Status Where a push notification's deliveries stand: `scheduled` until its time comes or `cancelled` when it was called off before, `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when the push service took it for every device, `failed` when it took it for none or the send ended early (`stopReason`), `partial_failed` when it took it for some, or `no_recipients` when it reached no device. One that reached people only in their inbox is `succeeded`. `held` means the rest waits for people's quiet hours to end, and `not_sent` that limits, topics or a wait that took too long kept it from every device. Devices it was kept from don't count as failed. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
 	Status PushNotificationStatus `json:"status"`
 
-	// SucceededCount Devices it was delivered to: the push service accepted it. For a device registered with Expo, Expo's receipt, read about 15 minutes later and again at about an hour, can still turn a delivery to `failed`, so this count can go down and `failedCount` up after `completedAt`.
+	// StopReason Why it ended before everyone it was for was reached: `cohort_deleted`, `cohort_unavailable` when who is in the cohort can't be worked out, `message_erased` when it was erased with a person it was written to, or `too_late` when it could not go out for too long after its time. Null otherwise.
+	StopReason *PushNotificationJsonEncodingStopReason `json:"stopReason"`
+
+	// SucceededCount Devices the push service accepted it for; `deliveredCount` says how many reported it. For a device registered with Expo, Expo's receipt, read about 15 minutes later and again at about an hour, can still turn a delivery to `failed`, so this count can go down and `failedCount` up after `completedAt`.
 	SucceededCount int `json:"succeededCount"`
 
 	// TopicId The topic it is about; null for none.
@@ -15915,6 +17135,9 @@ type PushNotificationJsonEncoding struct {
 	// UnsubscribedCount Devices it did not go to because the person is not subscribed to its topic.
 	UnsubscribedCount int `json:"unsubscribedCount"`
 }
+
+// PushNotificationJsonEncodingStopReason Why it ended before everyone it was for was reached: `cohort_deleted`, `cohort_unavailable` when who is in the cohort can't be worked out, `message_erased` when it was erased with a person it was written to, or `too_late` when it could not go out for too long after its time. Null otherwise.
+type PushNotificationJsonEncodingStopReason string
 
 // PushNotificationLimit defines model for PushNotificationLimit.
 type PushNotificationLimit struct {
@@ -15953,8 +17176,20 @@ type PushNotificationSettingsJsonEncoding struct {
 	UnknownTimezone PushNotificationUnknownTimezone `json:"unknownTimezone"`
 }
 
-// PushNotificationStatus Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device. `held` means the rest waits for people's quiet hours to end, and `not_sent` that limits, topics or a wait that took too long kept it from every device. Devices it was kept from don't count as failed. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
+// PushNotificationStatus Where a push notification's deliveries stand: `scheduled` until its time comes or `cancelled` when it was called off before, `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when the push service took it for every device, `failed` when it took it for none or the send ended early (`stopReason`), `partial_failed` when it took it for some, or `no_recipients` when it reached no device. One that reached people only in their inbox is `succeeded`. `held` means the rest waits for people's quiet hours to end, and `not_sent` that limits, topics or a wait that took too long kept it from every device. Devices it was kept from don't count as failed. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
 type PushNotificationStatus string
+
+// PushNotificationText defines model for PushNotificationText.
+type PushNotificationText struct {
+	// Body The text in this language.
+	Body string `json:"body"`
+
+	// Subtitle The subtitle in this language. Without one there is no subtitle in it, whatever the push's own.
+	Subtitle *string `json:"subtitle"`
+
+	// Title The title in this language.
+	Title string `json:"title"`
+}
 
 // PushNotificationTopicJsonEncoding defines model for PushNotificationTopicJsonEncoding.
 type PushNotificationTopicJsonEncoding struct {
@@ -16170,6 +17405,388 @@ type RecordPaymentSourceTransactionBody struct {
 
 // RecordPaymentSourceTransactionBodyType `charge` for a payment, `refund` for money returned on a recorded charge.
 type RecordPaymentSourceTransactionBodyType string
+
+// Redemption A web purchase to redeem in the app, and who redeemed it.
+type Redemption struct {
+	// BuyerDistinctId The buyer's distinct id; null once their data was erased.
+	BuyerDistinctId *string `json:"buyerDistinctId"`
+
+	// BuyerPersonId Who had the purchase when the last link was made, `person_...`.
+	BuyerPersonId string `json:"buyerPersonId"`
+
+	// CreatedAt When the first link was made, as an ISO 8601 timestamp.
+	CreatedAt string `json:"createdAt"`
+
+	// Email The address given when the link was made; null without one, and from 30 days after the redemption.
+	Email *string `json:"email"`
+
+	// Environment `production` for a purchase in Stripe's live mode, `test` for one in its test mode.
+	Environment RedemptionEnvironment `json:"environment"`
+
+	// Id The redemption's id, `redemption_...`.
+	Id string `json:"id"`
+
+	// LinkExpiresAt When the newest link stops working, as an ISO 8601 timestamp; null once links are forgotten, 30 days after they expire.
+	LinkExpiresAt *string `json:"linkExpiresAt"`
+
+	// ProductId The product bought, `prod_...`; the first one of a payment for several.
+	ProductId string `json:"productId"`
+
+	// ProductName The product's name; null when the product is gone.
+	ProductName *string `json:"productName"`
+
+	// RedeemedAt When it was redeemed, as an ISO 8601 timestamp; null until someone does.
+	RedeemedAt *string `json:"redeemedAt"`
+
+	// RedeemedByDistinctId The distinct id of the person who redeemed it; null until someone does and once their data was erased.
+	RedeemedByDistinctId *string `json:"redeemedByDistinctId"`
+
+	// RedeemedByPersonId Who redeemed it in the app, `person_...`; null until someone does.
+	RedeemedByPersonId *string `json:"redeemedByPersonId"`
+
+	// Status Whether someone redeemed it in the app, or nobody has yet (`waiting`).
+	Status RedemptionStatus `json:"status"`
+
+	// StripeCheckoutSessionId The Stripe Checkout Session that was paid, `cs_...`.
+	StripeCheckoutSessionId string `json:"stripeCheckoutSessionId"`
+}
+
+// RedemptionEnvironment `production` for a purchase in Stripe's live mode, `test` for one in its test mode.
+type RedemptionEnvironment string
+
+// RedemptionStatus Whether someone redeemed it in the app, or nobody has yet (`waiting`).
+type RedemptionStatus string
+
+// RedemptionLink A one-time link that hands a web purchase to the person who opens it in the app.
+type RedemptionLink struct {
+	// ExpiresAt When the link stops working, an hour after it was made.
+	ExpiresAt string `json:"expiresAt"`
+
+	// Id The redemption's id, `redemption_...`.
+	Id string `json:"id"`
+
+	// RedeemUrl The one-time link. Show it as a button or a QR code, or send it to the buyer. It isn't stored, so it can't be read again.
+	RedeemUrl string `json:"redeemUrl"`
+}
+
+// ReengagementGroup defines model for ReengagementGroup.
+type ReengagementGroup struct {
+	// CampaignId The ad platform's id of the campaign, by `campaign`, when the link carried it.
+	CampaignId *string `json:"campaignId"`
+
+	// CampaignName The campaign's name, by `campaign`: as synced from the ad platform, else as the link says. All campaign fields are null on the row of links that carry none.
+	CampaignName *string `json:"campaignName"`
+
+	// GrossRevenue Credited purchases, in integer minor units of the report currency, such as cents.
+	GrossRevenue int `json:"grossRevenue"`
+
+	// LinkId The attribution link, by `link`. Null by `campaign`, and on the row of ads that open the app with a link of their own.
+	LinkId *string `json:"linkId"`
+
+	// LinkName The link's name.
+	LinkName *string `json:"linkName"`
+
+	// NetRevenue `grossRevenue - refunds`, in integer minor units of the report currency, such as cents. It may also count for the campaign that brought the install.
+	NetRevenue int `json:"netRevenue"`
+
+	// Network The ad network, by `campaign`, such as `meta`. Null for a campaign that is no ad.
+	Network *string `json:"network"`
+
+	// Opens Times a link brought someone back. The same link opened again within half an hour counts once.
+	Opens int `json:"opens"`
+
+	// PayingPeople People who made a credited purchase; a refunded payer still counts.
+	PayingPeople int `json:"payingPeople"`
+
+	// People People brought back.
+	People int `json:"people"`
+
+	// Refunds Refunds of credited purchases, net of reversed refunds, in integer minor units of the report currency, such as cents.
+	Refunds int `json:"refunds"`
+
+	// TrialStarters People who started a credited trial.
+	TrialStarters int `json:"trialStarters"`
+}
+
+// ReengagementReportBodyJsonEncoding defines model for ReengagementReportBodyJsonEncoding.
+type ReengagementReportBodyJsonEncoding struct {
+	// Currency The ISO 4217 code money is reported in. Amounts in another currency are converted at each day's exchange rate. Defaults to `USD`.
+	Currency *string `json:"currency"`
+
+	// Environment The environment whose purchases count: `production` (the default), `sandbox` or `test`. Opened links come from production keys, or from test keys for `test`.
+	Environment *ReengagementReportBodyJsonEncodingEnvironment `json:"environment"`
+
+	// From The first day a link was opened, `YYYY-MM-DD`, in the report time zone.
+	From string `json:"from"`
+
+	// GroupBy One row per `link`, or per `campaign` the links and ads carried.
+	GroupBy ReengagementReportBodyJsonEncodingGroupBy `json:"groupBy"`
+
+	// Timezone The IANA time zone that sets day boundaries, such as the ad account's. Offsets such as `+01:00` are rejected. Defaults to `UTC`.
+	Timezone *string `json:"timezone"`
+
+	// To The last day a link was opened, inclusive, `YYYY-MM-DD`. The range spans at most 366 days.
+	To string `json:"to"`
+}
+
+// ReengagementReportBodyJsonEncodingEnvironment The environment whose purchases count: `production` (the default), `sandbox` or `test`. Opened links come from production keys, or from test keys for `test`.
+type ReengagementReportBodyJsonEncodingEnvironment string
+
+// ReengagementReportBodyJsonEncodingGroupBy One row per `link`, or per `campaign` the links and ads carried.
+type ReengagementReportBodyJsonEncodingGroupBy string
+
+// ReengagementReportResultJsonEncoding defines model for ReengagementReportResultJsonEncoding.
+type ReengagementReportResultJsonEncoding struct {
+	// Currency The ISO 4217 code of the money.
+	Currency string `json:"currency"`
+
+	// Environment The environment whose purchases count.
+	Environment ReengagementReportResultJsonEncodingEnvironment `json:"environment"`
+
+	// From The first day a link was opened, `YYYY-MM-DD`.
+	From string `json:"from"`
+
+	// GroupBy What the rows group by.
+	GroupBy ReengagementReportResultJsonEncodingGroupBy `json:"groupBy"`
+
+	// Groups The 500 rows that earned most, most net revenue first.
+	Groups []ReengagementGroup `json:"groups"`
+
+	// IsTruncated Whether rows past the first 500 were left out. The totals count them.
+	IsTruncated bool `json:"isTruncated"`
+
+	// ProjectId The project the report covers.
+	ProjectId string `json:"projectId"`
+
+	// Timezone The time zone of the days.
+	Timezone string `json:"timezone"`
+
+	// To The last day a link was opened, inclusive, `YYYY-MM-DD`.
+	To string `json:"to"`
+
+	// Totals All links together, each person counted once.
+	Totals struct {
+		// GrossRevenue Credited purchases, in integer minor units of the report currency, such as cents.
+		GrossRevenue int `json:"grossRevenue"`
+
+		// NetRevenue `grossRevenue - refunds`, in integer minor units of the report currency, such as cents. It may also count for the campaign that brought the install.
+		NetRevenue int `json:"netRevenue"`
+
+		// Opens Times a link brought someone back. The same link opened again within half an hour counts once.
+		Opens int `json:"opens"`
+
+		// PayingPeople People who made a credited purchase; a refunded payer still counts.
+		PayingPeople int `json:"payingPeople"`
+
+		// People People brought back.
+		People int `json:"people"`
+
+		// Refunds Refunds of credited purchases, net of reversed refunds, in integer minor units of the report currency, such as cents.
+		Refunds int `json:"refunds"`
+
+		// TrialStarters People who started a credited trial.
+		TrialStarters int `json:"trialStarters"`
+	} `json:"totals"`
+}
+
+// ReengagementReportResultJsonEncodingEnvironment The environment whose purchases count.
+type ReengagementReportResultJsonEncodingEnvironment string
+
+// ReengagementReportResultJsonEncodingGroupBy What the rows group by.
+type ReengagementReportResultJsonEncodingGroupBy string
+
+// ReengagementSettings Credit for links that bring back people who already have the app.
+type ReengagementSettings struct {
+	// IgnoreActiveWithinDays Do not count someone who used the app within this many days, 1 to 365, as brought back. Null, the default, counts everyone who already had the app.
+	IgnoreActiveWithinDays *int `json:"ignoreActiveWithinDays"`
+
+	// WindowDays Days for which trials and purchases are credited to a link that brought someone back to the app, 1 to 90. 30 by default.
+	WindowDays int `json:"windowDays"`
+}
+
+// ReferralJsonEncoding defines model for ReferralJsonEncoding.
+type ReferralJsonEncoding struct {
+	// Channel How the friend joined: with the invite `link`, or by typing the `code`.
+	Channel ReferralJsonEncodingChannel `json:"channel"`
+
+	// Environment `production`, or `test` for a friend who joined with a test key. Purchases in a store's sandbox and simulated ones count in `test` only.
+	Environment ReferralJsonEncodingEnvironment `json:"environment"`
+	Friend      ReferralPerson                  `json:"friend"`
+
+	// Id The referral's id, `referral_...`.
+	Id       string         `json:"id"`
+	Inviter  ReferralPerson `json:"inviter"`
+	JoinedAt string         `json:"joinedAt"`
+
+	// ProgramId The program, `ref_prog_...`.
+	ProgramId string `json:"programId"`
+
+	// ProgramKey The key of that program.
+	ProgramKey string `json:"programKey"`
+
+	// Rewards What each of the two gets, once the friend did what the program asks for.
+	Rewards []ReferralRewardJsonEncoding `json:"rewards"`
+
+	// Trigger What a friend does to earn the rewards: joins with the link or code (`installed`), starts a free trial or buys without one (`trial_started`), or pays for the first time (`first_purchase`). Joining is something the app reports, so it proves the least; the other two are purchases Voidhash verified with the store.
+	Trigger ReferralTrigger `json:"trigger"`
+
+	// TriggeredAt When the friend did what the program asks for, or null while they have not.
+	TriggeredAt *string `json:"triggeredAt"`
+
+	// VoidReason Why the referral does not count: the friend turned out to be the person who invited them, or to use their device or purchase (`self_referral`); had been invited before (`already_referred`); had used or bought the app before (`not_new`); or was erased first (`friend_erased`). Null while it counts.
+	VoidReason *ReferralJsonEncodingVoidReason `json:"voidReason"`
+}
+
+// ReferralJsonEncodingChannel How the friend joined: with the invite `link`, or by typing the `code`.
+type ReferralJsonEncodingChannel string
+
+// ReferralJsonEncodingEnvironment `production`, or `test` for a friend who joined with a test key. Purchases in a store's sandbox and simulated ones count in `test` only.
+type ReferralJsonEncodingEnvironment string
+
+// ReferralJsonEncodingVoidReason Why the referral does not count: the friend turned out to be the person who invited them, or to use their device or purchase (`self_referral`); had been invited before (`already_referred`); had used or bought the app before (`not_new`); or was erased first (`friend_erased`). Null while it counts.
+type ReferralJsonEncodingVoidReason string
+
+// ReferralPerson defines model for ReferralPerson.
+type ReferralPerson struct {
+	// DistinctId A distinct id of the person, such as your own user id, or null.
+	DistinctId *string `json:"distinctId"`
+
+	// PersonId The person's id, `person_...`.
+	PersonId string `json:"personId"`
+}
+
+// ReferralProgramJsonEncoding defines model for ReferralProgramJsonEncoding.
+type ReferralProgramJsonEncoding struct {
+	// CreatedAt When the program was created, as an ISO 8601 timestamp.
+	CreatedAt    string                          `json:"createdAt"`
+	FriendReward ReferralRewardTermsJsonEncoding `json:"friendReward"`
+
+	// Id The program's id, `ref_prog_...`.
+	Id            string                          `json:"id"`
+	InviterReward ReferralRewardTermsJsonEncoding `json:"inviterReward"`
+
+	// IsEnabled Whether the program takes friends. Turning it off stops new friends and new rewards; a reward already waiting is still given.
+	IsEnabled bool `json:"isEnabled"`
+
+	// Key How your app names the program, unique in the project. It never changes.
+	Key string `json:"key"`
+
+	// LinkPath The path the invite link opens in the app, beginning with a single slash, up to 1024 characters.
+	LinkPath string `json:"linkPath"`
+
+	// MonthlyLimit The most rewards one person gets for inviting in a calendar month (UTC), counted by when the friend earned them; null for no limit. The friend is rewarded all the same.
+	MonthlyLimit *int `json:"monthlyLimit"`
+
+	// Name The program's name, as your team sees it.
+	Name string `json:"name"`
+
+	// ProjectId The project the program belongs to.
+	ProjectId string `json:"projectId"`
+
+	// Trigger What a friend does to earn the rewards: joins with the link or code (`installed`), starts a free trial or buys without one (`trial_started`), or pays for the first time (`first_purchase`). Joining is something the app reports, so it proves the least; the other two are purchases Voidhash verified with the store.
+	Trigger ReferralTrigger `json:"trigger"`
+
+	// UpdatedAt When the program was last changed, as an ISO 8601 timestamp.
+	UpdatedAt string `json:"updatedAt"`
+
+	// WaitingDays How many days a reward waits after the friend earned it, from 0 to 365. A refund in that time cancels it; one after it takes nothing back.
+	WaitingDays int `json:"waitingDays"`
+}
+
+// ReferralProgramResultsJsonEncoding defines model for ReferralProgramResultsJsonEncoding.
+type ReferralProgramResultsJsonEncoding struct {
+	// CancelledRewardCount How many rewards were cancelled.
+	CancelledRewardCount int `json:"cancelledRewardCount"`
+
+	// ConvertedCount How many of them did what the program asks for.
+	ConvertedCount int `json:"convertedCount"`
+
+	// GrantedRewardCount How many rewards were given.
+	GrantedRewardCount int `json:"grantedRewardCount"`
+
+	// JoinedCount How many friends joined and count.
+	JoinedCount int `json:"joinedCount"`
+
+	// NotCountedCount How many joined but do not count, because they turned out to be the person who invited them, invited before, or not new.
+	NotCountedCount int `json:"notCountedCount"`
+
+	// SharerCount How many people have an invitation, because your app asked for it.
+	SharerCount int `json:"sharerCount"`
+
+	// WaitingRewardCount How many rewards wait to be given.
+	WaitingRewardCount int `json:"waitingRewardCount"`
+}
+
+// ReferralRewardInput defines model for ReferralRewardInput.
+type ReferralRewardInput struct {
+	// Credits How many credits to give, by currency code: 1 to 20 currencies, each a whole number from 1 to 1000000000. Send this or `perkId`.
+	Credits *map[string]int `json:"credits"`
+
+	// Days How many days of the perk to give, from 1 to 3650.
+	Days *int `json:"days"`
+
+	// PerkId The perk to give, `perk_...`, together with `days`. Send this or `credits`.
+	PerkId *string `json:"perkId"`
+}
+
+// ReferralRewardJsonEncoding defines model for ReferralRewardJsonEncoding.
+type ReferralRewardJsonEncoding struct {
+	AvailableAt string `json:"availableAt"`
+
+	// CancelReason Why it was cancelled: the friend's purchase was `refunded` or revoked, or turned out `not_paid`; the person had reached the `monthly_limit`; the friend earned it while the program was off (`program_disabled`); its perk or currency is gone (`reward_unavailable`); the person's data was erased (`person_erased`); the referral does not count (`referral_voided`); or your `team` cancelled it. Null unless cancelled.
+	CancelReason *ReferralRewardJsonEncodingCancelReason `json:"cancelReason"`
+
+	// CancelledAt When it was cancelled, as an ISO 8601 timestamp, or null.
+	CancelledAt *string `json:"cancelledAt"`
+
+	// Credits How many credits it gives, by currency code; null for a perk.
+	Credits *map[string]int `json:"credits"`
+
+	// Days How many days of the perk; null for credits. They are added after the days a person already has from earlier referral rewards or grants.
+	Days *int `json:"days"`
+
+	// GrantedAt When it was given, as an ISO 8601 timestamp, or null.
+	GrantedAt *string `json:"grantedAt"`
+
+	// Id The reward's id, `ref_reward_...`.
+	Id string `json:"id"`
+
+	// PerkId The perk it gives, `perk_...`; null for credits.
+	PerkId *string `json:"perkId"`
+
+	// Side Who gets it: the person who invited (`inviter`) or the `friend`.
+	Side ReferralRewardJsonEncodingSide `json:"side"`
+
+	// Status `waiting` until its waiting period is over, then `granted`, or `cancelled` and never given.
+	Status ReferralRewardJsonEncodingStatus `json:"status"`
+}
+
+// ReferralRewardJsonEncodingCancelReason Why it was cancelled: the friend's purchase was `refunded` or revoked, or turned out `not_paid`; the person had reached the `monthly_limit`; the friend earned it while the program was off (`program_disabled`); its perk or currency is gone (`reward_unavailable`); the person's data was erased (`person_erased`); the referral does not count (`referral_voided`); or your `team` cancelled it. Null unless cancelled.
+type ReferralRewardJsonEncodingCancelReason string
+
+// ReferralRewardJsonEncodingSide defines model for ReferralRewardJsonEncoding.Side.
+type ReferralRewardJsonEncodingSide string
+
+// ReferralRewardJsonEncodingStatus `waiting` until its waiting period is over, then `granted`, or `cancelled` and never given.
+type ReferralRewardJsonEncodingStatus string
+
+// ReferralRewardTermsJsonEncoding defines model for ReferralRewardTermsJsonEncoding.
+type ReferralRewardTermsJsonEncoding struct {
+	// Credits How many credits it gives, by currency code; null for a perk.
+	Credits *map[string]int `json:"credits"`
+
+	// Days How many days of the perk; null for credits. They are added after the days a person already has from earlier referral rewards or grants.
+	Days *int `json:"days"`
+
+	// PerkId The perk it gives, `perk_...`; null for credits.
+	PerkId *string `json:"perkId"`
+}
+
+// ReferralSide Whose reward it is: the `inviter`, who shared the invitation, or the `friend` who joined with it.
+type ReferralSide string
+
+// ReferralTrigger What a friend does to earn the rewards: joins with the link or code (`installed`), starts a free trial or buys without one (`trial_started`), or pays for the first time (`first_purchase`). Joining is something the app reports, so it proves the least; the other two are purchases Voidhash verified with the store.
+type ReferralTrigger string
 
 // RefreshDeviceBodyJsonEncoding defines model for RefreshDeviceBodyJsonEncoding.
 type RefreshDeviceBodyJsonEncoding struct {
@@ -16598,6 +18215,39 @@ type SandboxSubscriptionJsonEncoding struct {
 // SandboxSubscriptionJsonEncodingStatus `active` until the subscription ends; `canceled` once it expired or was revoked.
 type SandboxSubscriptionJsonEncodingStatus string
 
+// SchemaEventJsonEncoding defines model for SchemaEventJsonEncoding.
+type SchemaEventJsonEncoding struct {
+	// IsInProduction Whether production received it, rather than only the test environment.
+	IsInProduction bool `json:"isInProduction"`
+
+	// Name The event's name, as apps capture it.
+	Name string `json:"name"`
+
+	// Properties The properties found in a sample of its latest events, by name, at most 100: the most common ones. Names that start with `$` are left out. One sent rarely may be missing.
+	Properties []SchemaEventPropertyJsonEncoding `json:"properties"`
+}
+
+// SchemaEventPropertyJsonEncoding defines model for SchemaEventPropertyJsonEncoding.
+type SchemaEventPropertyJsonEncoding struct {
+	// Name The property's name.
+	Name string `json:"name"`
+
+	// Types The JSON types its values had, several when apps send it as more than one. Empty when it was only ever `null`.
+	Types []SchemaEventPropertyJsonEncodingTypes `json:"types"`
+}
+
+// SchemaEventPropertyJsonEncodingTypes defines model for SchemaEventPropertyJsonEncoding.Types.
+type SchemaEventPropertyJsonEncodingTypes string
+
+// SchemaEventsJsonEncoding defines model for SchemaEventsJsonEncoding.
+type SchemaEventsJsonEncoding struct {
+	// Events The events received in the last 90 days, by name, at most 500: the most sent ones. Voidhash's own, whose names start with `$`, are left out.
+	Events []SchemaEventJsonEncoding `json:"events"`
+
+	// HasMoreEvents Whether the project sent more than 500 different events, so some are left out.
+	HasMoreEvents bool `json:"hasMoreEvents"`
+}
+
 // SchemaLocationJsonEncoding defines model for SchemaLocationJsonEncoding.
 type SchemaLocationJsonEncoding struct {
 	// Description What the location is for; null when not set.
@@ -16772,6 +18422,15 @@ type SchemaVersionJsonEncoding struct {
 	Version string `json:"version"`
 }
 
+// SdkApplyReferralCodeBodyJsonEncoding defines model for SdkApplyReferralCodeBodyJsonEncoding.
+type SdkApplyReferralCodeBodyJsonEncoding struct {
+	// Code The code as the person typed it; case, spaces and dashes don't matter.
+	Code string `json:"code"`
+
+	// DeviceId An id the device keeps when the app is reinstalled, used only to tell a second account on one device from another person.
+	DeviceId *string `json:"deviceId"`
+}
+
 // SdkAttributionInput The device's attribution for targeting until the person's stored traits are available.
 type SdkAttributionInput struct {
 	// AdId The ad's platform id, or null.
@@ -16795,6 +18454,15 @@ type SdkAttributionInput struct {
 
 // SdkAttributionInputStatus The installation's attribution status.
 type SdkAttributionInputStatus string
+
+// SdkChangeInboxBodyJsonEncoding defines model for SdkChangeInboxBodyJsonEncoding.
+type SdkChangeInboxBodyJsonEncoding struct {
+	// DeletedIds Ids of messages the person deleted, at most 200. They never come back.
+	DeletedIds *[]string `json:"deletedIds"`
+
+	// ReadIds Ids of messages the person read, at most 200.
+	ReadIds *[]string `json:"readIds"`
+}
 
 // SdkCreateLinkInput defines model for SdkCreateLinkInput.
 type SdkCreateLinkInput struct {
@@ -16899,10 +18567,20 @@ type SdkEntitlementGrantJsonEncodingSource string
 // SdkEntitlementGrantJsonEncodingStatus `active` while the person has access, `expired` once it ended.
 type SdkEntitlementGrantJsonEncodingStatus string
 
+// SdkFeatureFlagExposure defines model for SdkFeatureFlagExposure.
+type SdkFeatureFlagExposure struct {
+	// Id Opaque; the same for as long as the same test gives the person the same variant. An app needs to report it once per person.
+	Id string `json:"id"`
+
+	// Token Opaque; send it unchanged as the `exposureToken` property of a `$feature_flag_read` event, dated when the app read the flag. Sending it again, later or offline is safe: the person is counted once, at their first read. It expires 30 days after the answer.
+	Token string `json:"token"`
+}
+
 // SdkFeatureFlagResultJsonEncoding defines model for SdkFeatureFlagResultJsonEncoding.
 type SdkFeatureFlagResultJsonEncoding struct {
 	// Enabled Whether the flag is on for the person.
-	Enabled bool `json:"enabled"`
+	Enabled  bool                    `json:"enabled"`
+	Exposure *SdkFeatureFlagExposure `json:"exposure,omitempty"`
 
 	// Key The flag's key.
 	Key string `json:"key"`
@@ -17065,6 +18743,41 @@ type SdkIdentifyBodyJsonEncoding struct {
 	Traits *PersonAttributeValues `json:"traits,omitempty"`
 }
 
+// SdkInboxMessageJsonEncoding defines model for SdkInboxMessageJsonEncoding.
+type SdkInboxMessageJsonEncoding struct {
+	// Actions Its buttons, in the order they were written.
+	Actions []PushNotificationAction `json:"actions"`
+
+	// Body The text, in the language of `x-client-locale` when it was written in it.
+	Body string `json:"body"`
+
+	// Data Its custom data, as it was sent; `{}` without any.
+	Data      map[string]interface{} `json:"data"`
+	ExpiresAt string                 `json:"expiresAt"`
+
+	// Id The message's id, `push_send_...`: that of the push it was saved by.
+	Id string `json:"id"`
+
+	// ImageUrl The `https` address of its image; null without one.
+	ImageUrl *string `json:"imageUrl"`
+
+	// IsRead Whether the person read it, on any of their devices.
+	IsRead bool   `json:"isRead"`
+	SentAt string `json:"sentAt"`
+
+	// Title The title, in the language of `x-client-locale` when it was written in it.
+	Title string `json:"title"`
+
+	// Url What opening it leads to: a web address or one of the app's own. Null without one.
+	Url *string `json:"url"`
+}
+
+// SdkInboxResponseJsonEncoding defines model for SdkInboxResponseJsonEncoding.
+type SdkInboxResponseJsonEncoding struct {
+	// Messages The person's messages that are neither deleted nor expired, the newest first, at most 100.
+	Messages []SdkInboxMessageJsonEncoding `json:"messages"`
+}
+
 // SdkInstallAttribution defines model for SdkInstallAttribution.
 type SdkInstallAttribution struct {
 	// AdId The ad's platform id, or null.
@@ -17116,6 +18829,11 @@ type SdkInstallAttributionKind string
 // SdkInstallAttributionStatus The installation's attribution status.
 type SdkInstallAttributionStatus string
 
+// SdkLinkOpenResult defines model for SdkLinkOpenResult.
+type SdkLinkOpenResult struct {
+	Reengagement Objects9 `json:"reengagement"`
+}
+
 // SdkLinkResult defines model for SdkLinkResult.
 type SdkLinkResult struct {
 	// Link The active link or null when unavailable.
@@ -17138,6 +18856,7 @@ type SdkLinkResult struct {
 		// Id The attribution link id.
 		Id string `json:"id"`
 	} `json:"link"`
+	Reengagement Objects9 `json:"reengagement"`
 }
 
 // SdkMeasurementConfig The project's current SDK measurement settings.
@@ -17156,6 +18875,9 @@ type SdkMeasurementConfig struct {
 
 	// LinkHosts Hosts on which the app can recognize its attribution links.
 	LinkHosts AttributionLinkHosts `json:"linkHosts"`
+
+	// Reengagement Credit for links that bring back people who already have the app.
+	Reengagement ReengagementSettings `json:"reengagement"`
 }
 
 // SdkPersonJsonEncoding defines model for SdkPersonJsonEncoding.
@@ -17326,6 +19048,15 @@ type SdkPurchasePaywallContext struct {
 	Source *string `json:"source"`
 }
 
+// SdkPushDeliveryJsonEncoding defines model for SdkPushDeliveryJsonEncoding.
+type SdkPushDeliveryJsonEncoding struct {
+	// DeliveredAt When the device got it, as an ISO 8601 timestamp. A time before the push or after the server's is moved between them; the default is now.
+	DeliveredAt *string `json:"deliveredAt"`
+
+	// Id The delivery's id, from the push's data.
+	Id string `json:"id"`
+}
+
 // SdkPushTopicJsonEncoding defines model for SdkPushTopicJsonEncoding.
 type SdkPushTopicJsonEncoding struct {
 	// Description What the topic's pushes are about, for people choosing; null without one.
@@ -17345,6 +19076,88 @@ type SdkPushTopicJsonEncoding struct {
 type SdkPushTopicsResponseJsonEncoding struct {
 	// Topics The topics to offer, in the order they were created.
 	Topics []SdkPushTopicJsonEncoding `json:"topics"`
+}
+
+// SdkRedemptionResult defines model for SdkRedemptionResult.
+type SdkRedemptionResult struct {
+	// Answers What your server attached to the link; null unless redeemed.
+	Answers *map[string]interface{} `json:"answers"`
+
+	// MaskedEmail The buyer's email address with all but its first letters hidden, such as `a•••@e•••.com`; null unless expired and known.
+	MaskedEmail *string               `json:"maskedEmail"`
+	Person      SdkPersonJsonEncoding `json:"person"`
+
+	// Status `redeemed`: the purchase is the person's now, or already was. `expired`: the link is older than an hour. `alreadyRedeemed`: someone else redeemed it. `belongsToAnotherPerson`: the buyer signed in to an account, which keeps the purchase. `invalid`: the project has no such link, or nothing is left of the purchase.
+	Status SdkRedemptionResultStatus `json:"status"`
+}
+
+// SdkRedemptionResultStatus `redeemed`: the purchase is the person's now, or already was. `expired`: the link is older than an hour. `alreadyRedeemed`: someone else redeemed it. `belongsToAnotherPerson`: the buyer signed in to an account, which keeps the purchase. `invalid`: the project has no such link, or nothing is left of the purchase.
+type SdkRedemptionResultStatus string
+
+// SdkReferralBodyJsonEncoding defines model for SdkReferralBodyJsonEncoding.
+type SdkReferralBodyJsonEncoding struct {
+	// DeviceId An id the device keeps when the app is reinstalled, used only to tell a second account on one device from another person.
+	DeviceId *string `json:"deviceId"`
+
+	// Program The program's key.
+	Program string `json:"program"`
+}
+
+// SdkReferralCodeResultJsonEncoding defines model for SdkReferralCodeResultJsonEncoding.
+type SdkReferralCodeResultJsonEncoding struct {
+	// Status `applied`: they joined, now or with the same code before. `unknown`: nobody has this code, or its program is off. `own_code`: it is their own, or was made on this device. `already_referred`: they, or someone on this device, joined with another invitation. `not_new`: they used or bought the app before.
+	Status SdkReferralCodeResultJsonEncodingStatus `json:"status"`
+}
+
+// SdkReferralCodeResultJsonEncodingStatus `applied`: they joined, now or with the same code before. `unknown`: nobody has this code, or its program is off. `own_code`: it is their own, or was made on this device. `already_referred`: they, or someone on this device, joined with another invitation. `not_new`: they used or bought the app before.
+type SdkReferralCodeResultJsonEncodingStatus string
+
+// SdkReferralJsonEncoding defines model for SdkReferralJsonEncoding.
+type SdkReferralJsonEncoding struct {
+	// Code The code a friend can type instead, in three groups of three.
+	Code string `json:"code"`
+
+	// InvitedCount How many friends joined with it and count. Nothing here says who they are.
+	InvitedCount int `json:"invitedCount"`
+
+	// Rewards The person's own rewards in the program, for inviting and for joining, newest first, at most 50.
+	Rewards []SdkReferralRewardJsonEncoding `json:"rewards"`
+
+	// Url The invite link to share.
+	Url string `json:"url"`
+}
+
+// SdkReferralRewardJsonEncoding defines model for SdkReferralRewardJsonEncoding.
+type SdkReferralRewardJsonEncoding struct {
+	// AvailableAt When a waiting reward is given, as an ISO 8601 timestamp; null for any other.
+	AvailableAt *string `json:"availableAt"`
+
+	// Credits How many credits it gives, by currency code; null for a perk.
+	Credits *map[string]int `json:"credits"`
+
+	// Id The reward's id, `ref_reward_...`.
+	Id string `json:"id"`
+
+	// Perk The slug of the perk it gives; null for credits, and for a perk deleted since.
+	Perk *string `json:"perk"`
+
+	// Side Whether they get it for inviting (`inviter`) or for joining (`friend`).
+	Side SdkReferralRewardJsonEncodingSide `json:"side"`
+
+	// Status `waiting` until its waiting period is over, then `granted`, or `cancelled` and never given.
+	Status SdkReferralRewardJsonEncodingStatus `json:"status"`
+}
+
+// SdkReferralRewardJsonEncodingSide defines model for SdkReferralRewardJsonEncoding.Side.
+type SdkReferralRewardJsonEncodingSide string
+
+// SdkReferralRewardJsonEncodingStatus `waiting` until its waiting period is over, then `granted`, or `cancelled` and never given.
+type SdkReferralRewardJsonEncodingStatus string
+
+// SdkReportPushDeliveriesBodyJsonEncoding defines model for SdkReportPushDeliveriesBodyJsonEncoding.
+type SdkReportPushDeliveriesBodyJsonEncoding struct {
+	// Deliveries The push notifications the device got, 1 to 100.
+	Deliveries []SdkPushDeliveryJsonEncoding `json:"deliveries"`
 }
 
 // SdkResolvePaywallBodyJsonEncoding defines model for SdkResolvePaywallBodyJsonEncoding.
@@ -18179,6 +19992,102 @@ type SubscriptionJsonEncoding struct {
 // SubscriptionReason defines model for SubscriptionReason.
 type SubscriptionReason string
 
+// SymbolFileJsonEncoding defines model for SymbolFileJsonEncoding.
+type SymbolFileJsonEncoding struct {
+	// AppBuild The app's build number it belongs to.
+	AppBuild *string `json:"appBuild"`
+
+	// AppVersion The app version it belongs to.
+	AppVersion *string `json:"appVersion"`
+
+	// CreatedAt When it was uploaded, as an ISO 8601 timestamp.
+	CreatedAt string `json:"createdAt"`
+
+	// ExpiresAt When it is deleted unless it is uploaded again, as an ISO 8601 timestamp.
+	ExpiresAt string `json:"expiresAt"`
+
+	// Id The file's id, `sym_...`.
+	Id string `json:"id"`
+
+	// ImageId What the frames of a stack carry: a binary's UUID, the map id R8 writes, or a script's debug id, in lower case without dashes.
+	ImageId *string `json:"imageId"`
+
+	// IsNameUnique Whether a script's name changes with its content, as with a hash in it, so its name alone finds it.
+	IsNameUnique bool `json:"isNameUnique"`
+
+	// Kind What the file translates: scripts (`javascript`), native code for Apple platforms (`apple`) or names R8 shortened (`android`).
+	Kind SymbolFileKind `json:"kind"`
+
+	// Name What it was made from: a script's path in the build, a binary with its architecture, or the mapping's file name.
+	Name string `json:"name"`
+
+	// Platform The platform it belongs to: `ios`, `android`, `web` or `node`.
+	Platform *string `json:"platform"`
+
+	// ProjectId The project it was uploaded to.
+	ProjectId string `json:"projectId"`
+
+	// SizeBytes Its size in bytes.
+	SizeBytes int `json:"sizeBytes"`
+
+	// UpdateId The over-the-air update it belongs to.
+	UpdateId *string `json:"updateId"`
+}
+
+// SymbolFileKind What the file translates: scripts (`javascript`), native code for Apple platforms (`apple`) or names R8 shortened (`android`).
+type SymbolFileKind string
+
+// SymbolUpload One file to upload: stored already, or how to send it.
+type SymbolUpload struct {
+	SymbolFile SymbolFileJsonEncoding `json:"symbolFile"`
+
+	// Upload The request that sends a file to storage.
+	Upload SymbolUploadTransfer `json:"upload"`
+}
+
+// SymbolUploadResult What became of one upload.
+type SymbolUploadResult struct {
+	// Message Why it is not stored; null when it is.
+	Message *string `json:"message"`
+
+	// Status `stored`; `pending` while the file has not reached storage or is still being checked, so ask again; or `refused`, and `message` says why.
+	Status     SymbolUploadResultStatus `json:"status"`
+	SymbolFile SymbolFileJsonEncoding   `json:"symbolFile"`
+
+	// UploadId The upload.
+	UploadId string `json:"uploadId"`
+}
+
+// SymbolUploadResultStatus `stored`; `pending` while the file has not reached storage or is still being checked, so ask again; or `refused`, and `message` says why.
+type SymbolUploadResultStatus string
+
+// SymbolUploadResults What became of the uploads.
+type SymbolUploadResults struct {
+	// Data One for each upload of the request, in its order.
+	Data []SymbolUploadResult `json:"data"`
+}
+
+// SymbolUploadTransfer The request that sends a file to storage.
+type SymbolUploadTransfer struct {
+	// ExpiresAt When the URL stops working, as an ISO 8601 timestamp.
+	ExpiresAt string `json:"expiresAt"`
+
+	// Headers The headers to send, exactly as they are, besides `content-length`, which must be the size given.
+	Headers map[string]string `json:"headers"`
+
+	// Id The upload's id, `upload_...`, which finishing it takes.
+	Id string `json:"id"`
+
+	// Url Where to send the file's bytes, as the body of a `PUT` request. The URL carries its own short-lived permission: send no Voidhash credential to it, and keep it to yourself.
+	Url string `json:"url"`
+}
+
+// SymbolUploads The uploads started.
+type SymbolUploads struct {
+	// Data One for each file of the request, in its order.
+	Data []SymbolUpload `json:"data"`
+}
+
 // TestAutomationBodyJsonEncoding defines model for TestAutomationBodyJsonEncoding.
 type TestAutomationBodyJsonEncoding struct {
 	// AssumedVariants Answers to assume, to try a path this person wouldn't take: by a flag's key or an A/B test's id, a variant, an arm, or `on` or `off` for a flag.
@@ -18398,6 +20307,24 @@ type UpdateAdCampaignBodyJsonEncoding struct {
 	Status *AdStatusInput `json:"status,omitempty"`
 }
 
+// UpdateAdConversionMappingBody defines model for UpdateAdConversionMappingBody.
+type UpdateAdConversionMappingBody struct {
+	// Currency The ISO 4217 currency of every event's value, such as USD, or null when currencyProperty names it or no value is sent.
+	Currency *string `json:"currency"`
+
+	// CurrencyProperty The event property that holds the value's ISO 4217 currency, or null when currency sets it or no value is sent.
+	CurrencyProperty *string `json:"currencyProperty"`
+
+	// IsEnabled Whether to send new events. Turning a mapping on starts from now, and earlier events are never sent.
+	IsEnabled *bool `json:"isEnabled"`
+
+	// SendAs The network's name for the event, such as CompleteRegistration for Meta, or a name of your own with 2 to 50 letters, digits, spaces, hyphens or underscores (64 for Google). Names that installs and store purchases are sent under are refused.
+	SendAs *string `json:"sendAs"`
+
+	// ValueProperty The event property that holds its value, a number in major units such as 4.99, or null to send no value. An event without a usable value is not sent.
+	ValueProperty *string `json:"valueProperty"`
+}
+
 // UpdateAdGroupBodyJsonEncoding defines model for UpdateAdGroupBodyJsonEncoding.
 type UpdateAdGroupBodyJsonEncoding struct {
 	// BidAmount The new bid cap or target cost, in minor units of the account's currency. Left out, it stays as it is.
@@ -18550,7 +20477,7 @@ type UpdateAnalyticsGroupTypeBodyJsonEncoding struct {
 
 // UpdateApiKeyBodyJsonEncoding defines model for UpdateApiKeyBodyJsonEncoding.
 type UpdateApiKeyBodyJsonEncoding struct {
-	Scopes *Arrays `json:"scopes,omitempty"`
+	Scopes *Arrays4 `json:"scopes,omitempty"`
 }
 
 // UpdateAutomationBodyJsonEncoding defines model for UpdateAutomationBodyJsonEncoding.
@@ -18619,6 +20546,15 @@ type UpdateCreditCurrencyBodyJsonEncoding struct {
 	Name *string `json:"name"`
 }
 
+// UpdateErrorIssueBodyJsonEncoding defines model for UpdateErrorIssueBodyJsonEncoding.
+type UpdateErrorIssueBodyJsonEncoding struct {
+	// Status What was decided about the error: `open` until someone decides; `resolved`, which opens again by itself when a newer version of the app has the error; or `ignored`, which stays until someone changes it.
+	Status ErrorIssueStatus `json:"status"`
+
+	// Version With `resolved`, the app version that fixes it: only a newer one that has it opens it again. Without it, the newest version that had it so far.
+	Version *string `json:"version"`
+}
+
 // UpdateExperimentBodyJsonEncoding defines model for UpdateExperimentBodyJsonEncoding.
 type UpdateExperimentBodyJsonEncoding struct {
 	// Audience Who the experiment may enroll, replacing the audience it had. While it is a draft any audience can be set; once it has started only `enrollmentPercentage` can change, and only upward.
@@ -18626,6 +20562,9 @@ type UpdateExperimentBodyJsonEncoding struct {
 
 	// Description The new description; null clears it.
 	Description *string `json:"description"`
+
+	// FlagExposure When the feature flags an experiment's arms set count an end user: `read` once their app reads one of the flags, which new experiments do, or `fetch` as soon as the app is answered with them, read or not. An app whose SDK can't report reads counts at the fetch either way. It says nothing about paywall locations, which count when a paywall is shown.
+	FlagExposure *ExperimentFlagExposure `json:"flagExposure,omitempty"`
 
 	// Hypothesis The new hypothesis; null clears it.
 	Hypothesis *string `json:"hypothesis"`
@@ -18858,6 +20797,30 @@ type UpdatePushNotificationTopicBodyJsonEncoding struct {
 
 	// Name The new name, at most 100 characters.
 	Name *string `json:"name"`
+}
+
+// UpdateReferralProgramBodyJsonEncoding defines model for UpdateReferralProgramBodyJsonEncoding.
+type UpdateReferralProgramBodyJsonEncoding struct {
+	FriendReward  *ReferralRewardInput `json:"friendReward,omitempty"`
+	InviterReward *ReferralRewardInput `json:"inviterReward,omitempty"`
+
+	// IsEnabled Whether the program takes friends. A reward already waiting is still given.
+	IsEnabled *bool `json:"isEnabled"`
+
+	// LinkPath The path invite links open in the app, beginning with a single slash.
+	LinkPath *string `json:"linkPath"`
+
+	// MonthlyLimit The most rewards one person gets for inviting in a calendar month, 1 to 10000, or null for no limit. It applies to every reward from now on.
+	MonthlyLimit *int `json:"monthlyLimit"`
+
+	// Name The new name.
+	Name *string `json:"name"`
+
+	// Trigger What a friend does to earn the rewards: joins with the link or code (`installed`), starts a free trial or buys without one (`trial_started`), or pays for the first time (`first_purchase`). Joining is something the app reports, so it proves the least; the other two are purchases Voidhash verified with the store.
+	Trigger *ReferralTrigger `json:"trigger,omitempty"`
+
+	// WaitingDays How many days the rewards of friends who join from now on wait, 0 to 365.
+	WaitingDays *int `json:"waitingDays"`
 }
 
 // UpdateRefundSettingsBodyJsonEncoding defines model for UpdateRefundSettingsBodyJsonEncoding.
@@ -19214,7 +21177,7 @@ type WebhookJsonEncoding struct {
 	Environment IntegrationEnvironment `json:"environment"`
 
 	// Events The events the webhook receives.
-	Events Arrays3 `json:"events"`
+	Events Arrays6 `json:"events"`
 
 	// Id The webhook's id, `wh_ep_...`.
 	Id string `json:"id"`
@@ -19253,7 +21216,7 @@ type WebhookWithSecretJsonEncoding struct {
 	Environment IntegrationEnvironment `json:"environment"`
 
 	// Events The events the webhook receives.
-	Events Arrays3 `json:"events"`
+	Events Arrays6 `json:"events"`
 
 	// Id The webhook's id, `wh_ep_...`.
 	Id string `json:"id"`
@@ -19397,6 +21360,21 @@ type AdConversionDestinationsUpsertJSONBody struct {
 
 	// IsEnabled Whether to deliver new events. Turning delivery on starts from now.
 	IsEnabled bool `json:"isEnabled"`
+}
+
+// AdConversionMappingsListParams defines parameters for AdConversionMappingsList.
+type AdConversionMappingsListParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// AdConversionMappingsCreateParams defines parameters for AdConversionMappingsCreate.
+type AdConversionMappingsCreateParams struct {
+	// IdempotencyKey A unique retry key of up to 255 characters. A retry returns the mapping the first request created.
+	IdempotencyKey *string `json:"idempotency-key,omitempty"`
 }
 
 // AdAccountsListParams defines parameters for AdAccountsList.
@@ -19845,6 +21823,15 @@ type AttributionUpdateSettingsJSONBody struct {
 
 	// IsUninstallEstimateEnabled Check inactive production push tokens daily for estimated uninstalls. Off by default. Ordinary push deliveries can also report unregistered tokens.
 	IsUninstallEstimateEnabled *bool `json:"isUninstallEstimateEnabled"`
+
+	// Reengagement Changes to the credit for bringing people back. Omitted fields keep their values.
+	Reengagement *struct {
+		// IgnoreActiveWithinDays Do not count someone who used the app within this many days, 1 to 365, as brought back. Null, the default, counts everyone who already had the app.
+		IgnoreActiveWithinDays *int `json:"ignoreActiveWithinDays"`
+
+		// WindowDays Days for which trials and purchases are credited to a link that brought someone back to the app, 1 to 90. 30 by default.
+		WindowDays *int `json:"windowDays"`
+	} `json:"reengagement"`
 }
 
 // AuditLogListParams defines parameters for AuditLogList.
@@ -19992,6 +21979,60 @@ type CreditsListTransactionsParams struct {
 type CreditsCreateTransactionParams struct {
 	// IdempotencyKey Names this change, so sending the request again answers what it did instead of changing the credits again. Use one key per thing you charge or give for, such as the job's id. Keys are kept per project and environment.
 	IdempotencyKey string `json:"idempotency-key"`
+}
+
+// ErrorIssuesListParams defines parameters for ErrorIssuesList.
+type ErrorIssuesListParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Status Only errors with this status; every one without it.
+	Status *ErrorIssuesListParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+
+	// Sort What comes first: the latest (`last_seen`, the default), the most frequent (`occurrences`) or the ones most people had (`people`).
+	Sort *ErrorIssuesListParamsSort `form:"sort,omitempty" json:"sort,omitempty"`
+
+	// Version Only what happened in this app version, such as `2.4.0`.
+	Version *string `form:"version,omitempty" json:"version,omitempty"`
+
+	// Platform Only what happened on this platform, such as `ios`, `android` or `web`.
+	Platform *string `form:"platform,omitempty" json:"platform,omitempty"`
+
+	// Days How many days to read, ending today in UTC, from 1 to 90. Defaults to 14.
+	Days *int `form:"days,omitempty" json:"days,omitempty"`
+}
+
+// ErrorIssuesListParamsStatus defines parameters for ErrorIssuesList.
+type ErrorIssuesListParamsStatus string
+
+// ErrorIssuesListParamsSort defines parameters for ErrorIssuesList.
+type ErrorIssuesListParamsSort string
+
+// ErrorIssuesGetParams defines parameters for ErrorIssuesGet.
+type ErrorIssuesGetParams struct {
+	// Days How many days to read, ending today in UTC, from 1 to 90. Defaults to 14.
+	Days *int `form:"days,omitempty" json:"days,omitempty"`
+}
+
+// ErrorIssuesListOccurrencesParams defines parameters for ErrorIssuesListOccurrences.
+type ErrorIssuesListOccurrencesParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ErrorIssuesListTrailParams defines parameters for ErrorIssuesListTrail.
+type ErrorIssuesListTrailParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
 // EventsListParams defines parameters for EventsList.
@@ -20567,6 +22608,9 @@ type PushNotificationsListParams struct {
 
 	// Limit How many items to return, from 1 to 100. Defaults to 50.
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Status Only push notifications in this state, such as `scheduled`.
+	Status *PushNotificationStatus `form:"status,omitempty" json:"status,omitempty"`
 }
 
 // PushNotificationsCreateParams defines parameters for PushNotificationsCreate.
@@ -20585,6 +22629,51 @@ type PushNotificationsListDeliveriesParams struct {
 
 	// Status Only deliveries in this state, such as `failed` or `exhausted`.
 	Status *PushNotificationDeliveryStatus `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// RedemptionsListParams defines parameters for RedemptionsList.
+type RedemptionsListParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// PersonId Only what this person bought or redeemed, by their id.
+	PersonId *string `form:"personId,omitempty" json:"personId,omitempty"`
+
+	// DistinctId Only what this person bought or redeemed, by a distinct id.
+	DistinctId *string `form:"distinctId,omitempty" json:"distinctId,omitempty"`
+
+	// StripeCheckoutSessionId Only those of this Stripe Checkout Session.
+	StripeCheckoutSessionId *string `form:"stripeCheckoutSessionId,omitempty" json:"stripeCheckoutSessionId,omitempty"`
+}
+
+// ReferralsListProgramsParams defines parameters for ReferralsListPrograms.
+type ReferralsListProgramsParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// ReferralsListParams defines parameters for ReferralsList.
+type ReferralsListParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// ReferralProgramId Only referrals of this program, `ref_prog_...`.
+	ReferralProgramId *string `form:"referralProgramId,omitempty" json:"referralProgramId,omitempty"`
+
+	// PersonId Only referrals this person takes part in, as inviter or friend. Send this or `distinctId`.
+	PersonId *string `form:"personId,omitempty" json:"personId,omitempty"`
+
+	// DistinctId Only referrals of the person with this distinct id, such as your own user id. Send this or `personId`.
+	DistinctId *string `form:"distinctId,omitempty" json:"distinctId,omitempty"`
 }
 
 // RefundRequestsListParams defines parameters for RefundRequestsList.
@@ -20647,6 +22736,21 @@ type SubscriptionsListParams struct {
 	Limit       *int   `form:"limit,omitempty" json:"limit,omitempty"`
 	SubjectType string `form:"subjectType" json:"subjectType"`
 	SubjectId   string `form:"subjectId" json:"subjectId"`
+}
+
+// SymbolsListParams defines parameters for SymbolsList.
+type SymbolsListParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Kind Only files of this kind: `javascript`, `apple` or `android`.
+	Kind *SymbolFileKind `form:"kind,omitempty" json:"kind,omitempty"`
+
+	// AppVersion Only files of this app version, such as `2.4.0`.
+	AppVersion *string `form:"appVersion,omitempty" json:"appVersion,omitempty"`
 }
 
 // TrackingDomainsListParams defines parameters for TrackingDomainsList.
@@ -21183,6 +23287,174 @@ type SdkIdentifyPersonParamsXPlatformFlavor string
 // SdkIdentifyPersonParamsXSdk defines parameters for SdkIdentifyPerson.
 type SdkIdentifyPersonParamsXSdk string
 
+// SdkChangeInboxParams defines parameters for SdkChangeInbox.
+type SdkChangeInboxParams struct {
+	// XDistinctId The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+	XDistinctId string `json:"x-distinct-id"`
+
+	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+	XDistinctIdEncoding *SdkChangeInboxParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
+
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
+
+	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+	XPublishableKey string `json:"x-publishable-key"`
+
+	// XClientBundleId The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+	XClientBundleId string `json:"x-client-bundle-id"`
+
+	// XClientLocale The end user's most preferred locale, such as `en-US`.
+	XClientLocale *string `json:"x-client-locale,omitempty"`
+
+	// XClientVersion The app's version, such as `2.4.1`.
+	XClientVersion *string `json:"x-client-version,omitempty"`
+
+	// XIsBackgrounded `true` when the app sent the request from the background, otherwise `false`.
+	XIsBackgrounded SdkChangeInboxParamsXIsBackgrounded `json:"x-is-backgrounded"`
+
+	// XIsDebugBuild `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+	XIsDebugBuild SdkChangeInboxParamsXIsDebugBuild `json:"x-is-debug-build"`
+
+	// XNonce A random id, new for every request, such as a lowercase UUID.
+	XNonce *string `json:"x-nonce,omitempty"`
+
+	// XObserverMode `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+	XObserverMode SdkChangeInboxParamsXObserverMode `json:"x-observer-mode"`
+
+	// XPlatform The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+	XPlatform string `json:"x-platform"`
+
+	// XPlatformBrand The device's manufacturer, such as `Apple` or `Google`.
+	XPlatformBrand *string `json:"x-platform-brand,omitempty"`
+
+	// XPlatformDevice The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+	XPlatformDevice *string `json:"x-platform-device,omitempty"`
+
+	// XPlatformFlavor `native` in an app, `browser` in a web page.
+	XPlatformFlavor SdkChangeInboxParamsXPlatformFlavor `json:"x-platform-flavor"`
+
+	// XPlatformFlavorVersion The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+	XPlatformFlavorVersion *string `json:"x-platform-flavor-version,omitempty"`
+
+	// XPlatformVersion The operating system's version, such as `17.4`; in a browser, its user agent.
+	XPlatformVersion *string `json:"x-platform-version,omitempty"`
+
+	// XPreferredLocales The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+	XPreferredLocales *string `json:"x-preferred-locales,omitempty"`
+
+	// XSdk The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+	XSdk SdkChangeInboxParamsXSdk `json:"x-sdk"`
+
+	// XSdkVersion The version of the SDK making the request, such as `1.4.0`.
+	XSdkVersion string `json:"x-sdk-version"`
+
+	// XStorefront The app store storefront (country) the end user buys from, when the SDK knows it.
+	XStorefront *string `json:"x-storefront,omitempty"`
+}
+
+// SdkChangeInboxParamsXDistinctIdEncoding defines parameters for SdkChangeInbox.
+type SdkChangeInboxParamsXDistinctIdEncoding string
+
+// SdkChangeInboxParamsXIsBackgrounded defines parameters for SdkChangeInbox.
+type SdkChangeInboxParamsXIsBackgrounded string
+
+// SdkChangeInboxParamsXIsDebugBuild defines parameters for SdkChangeInbox.
+type SdkChangeInboxParamsXIsDebugBuild string
+
+// SdkChangeInboxParamsXObserverMode defines parameters for SdkChangeInbox.
+type SdkChangeInboxParamsXObserverMode string
+
+// SdkChangeInboxParamsXPlatformFlavor defines parameters for SdkChangeInbox.
+type SdkChangeInboxParamsXPlatformFlavor string
+
+// SdkChangeInboxParamsXSdk defines parameters for SdkChangeInbox.
+type SdkChangeInboxParamsXSdk string
+
+// SdkListInboxMessagesParams defines parameters for SdkListInboxMessages.
+type SdkListInboxMessagesParams struct {
+	// XDistinctId The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+	XDistinctId string `json:"x-distinct-id"`
+
+	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+	XDistinctIdEncoding *SdkListInboxMessagesParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
+
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
+
+	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+	XPublishableKey string `json:"x-publishable-key"`
+
+	// XClientBundleId The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+	XClientBundleId string `json:"x-client-bundle-id"`
+
+	// XClientLocale The end user's most preferred locale, such as `en-US`.
+	XClientLocale *string `json:"x-client-locale,omitempty"`
+
+	// XClientVersion The app's version, such as `2.4.1`.
+	XClientVersion *string `json:"x-client-version,omitempty"`
+
+	// XIsBackgrounded `true` when the app sent the request from the background, otherwise `false`.
+	XIsBackgrounded SdkListInboxMessagesParamsXIsBackgrounded `json:"x-is-backgrounded"`
+
+	// XIsDebugBuild `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+	XIsDebugBuild SdkListInboxMessagesParamsXIsDebugBuild `json:"x-is-debug-build"`
+
+	// XNonce A random id, new for every request, such as a lowercase UUID.
+	XNonce *string `json:"x-nonce,omitempty"`
+
+	// XObserverMode `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+	XObserverMode SdkListInboxMessagesParamsXObserverMode `json:"x-observer-mode"`
+
+	// XPlatform The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+	XPlatform string `json:"x-platform"`
+
+	// XPlatformBrand The device's manufacturer, such as `Apple` or `Google`.
+	XPlatformBrand *string `json:"x-platform-brand,omitempty"`
+
+	// XPlatformDevice The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+	XPlatformDevice *string `json:"x-platform-device,omitempty"`
+
+	// XPlatformFlavor `native` in an app, `browser` in a web page.
+	XPlatformFlavor SdkListInboxMessagesParamsXPlatformFlavor `json:"x-platform-flavor"`
+
+	// XPlatformFlavorVersion The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+	XPlatformFlavorVersion *string `json:"x-platform-flavor-version,omitempty"`
+
+	// XPlatformVersion The operating system's version, such as `17.4`; in a browser, its user agent.
+	XPlatformVersion *string `json:"x-platform-version,omitempty"`
+
+	// XPreferredLocales The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+	XPreferredLocales *string `json:"x-preferred-locales,omitempty"`
+
+	// XSdk The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+	XSdk SdkListInboxMessagesParamsXSdk `json:"x-sdk"`
+
+	// XSdkVersion The version of the SDK making the request, such as `1.4.0`.
+	XSdkVersion string `json:"x-sdk-version"`
+
+	// XStorefront The app store storefront (country) the end user buys from, when the SDK knows it.
+	XStorefront *string `json:"x-storefront,omitempty"`
+}
+
+// SdkListInboxMessagesParamsXDistinctIdEncoding defines parameters for SdkListInboxMessages.
+type SdkListInboxMessagesParamsXDistinctIdEncoding string
+
+// SdkListInboxMessagesParamsXIsBackgrounded defines parameters for SdkListInboxMessages.
+type SdkListInboxMessagesParamsXIsBackgrounded string
+
+// SdkListInboxMessagesParamsXIsDebugBuild defines parameters for SdkListInboxMessages.
+type SdkListInboxMessagesParamsXIsDebugBuild string
+
+// SdkListInboxMessagesParamsXObserverMode defines parameters for SdkListInboxMessages.
+type SdkListInboxMessagesParamsXObserverMode string
+
+// SdkListInboxMessagesParamsXPlatformFlavor defines parameters for SdkListInboxMessages.
+type SdkListInboxMessagesParamsXPlatformFlavor string
+
+// SdkListInboxMessagesParamsXSdk defines parameters for SdkListInboxMessages.
+type SdkListInboxMessagesParamsXSdk string
+
 // SdkLinksCreateParams defines parameters for SdkLinksCreate.
 type SdkLinksCreateParams struct {
 	// XDistinctId The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
@@ -21269,8 +23541,17 @@ type SdkLinksCreateParamsXSdk string
 
 // SdkLinksClaimJSONBody defines parameters for SdkLinksClaim.
 type SdkLinksClaimJSONBody struct {
+	// DeviceId An id the device keeps when the app is reinstalled, used only to tell a second account on one device from another person when the link is a referral's.
+	DeviceId *string `json:"deviceId"`
+
+	// IdleMs Milliseconds between the person last using the app and opening the link. Needed by projects that ignore recently active people.
+	IdleMs *int `json:"idleMs"`
+
 	// InstallId The UUID of this installation.
 	InstallId openapi_types.UUID `json:"installId"`
+
+	// OpenedAgoMs Milliseconds since the link was opened, for one reported later. Now when omitted. More than 90 days earn no credit.
+	OpenedAgoMs *int `json:"openedAgoMs"`
 
 	// Token The opaque token from vh_click or the open page.
 	Token string `json:"token"`
@@ -21363,10 +23644,208 @@ type SdkLinksClaimParamsXPlatformFlavor string
 // SdkLinksClaimParamsXSdk defines parameters for SdkLinksClaim.
 type SdkLinksClaimParamsXSdk string
 
-// SdkLinksResolveJSONBody defines parameters for SdkLinksResolve.
-type SdkLinksResolveJSONBody struct {
+// SdkLinksOpenJSONBody defines parameters for SdkLinksOpen.
+type SdkLinksOpenJSONBody struct {
+	// Campaign The campaign parameters of the address, such as utm_campaign, ad_network and ad_campaign_id.
+	Campaign map[string]string `json:"campaign"`
+
+	// IdleMs Milliseconds between the person last using the app and opening the link. Needed by projects that ignore recently active people.
+	IdleMs *int `json:"idleMs"`
+
 	// InstallId The UUID of this installation.
 	InstallId openapi_types.UUID `json:"installId"`
+
+	// OpenedAgoMs Milliseconds since the link was opened, for one reported later. Now when omitted. More than 90 days earn no credit.
+	OpenedAgoMs *int `json:"openedAgoMs"`
+}
+
+// SdkLinksOpenParams defines parameters for SdkLinksOpen.
+type SdkLinksOpenParams struct {
+	// XDistinctId The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+	XDistinctId string `json:"x-distinct-id"`
+
+	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+	XDistinctIdEncoding *SdkLinksOpenParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
+
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
+
+	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+	XPublishableKey string `json:"x-publishable-key"`
+
+	// XClientBundleId The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+	XClientBundleId string `json:"x-client-bundle-id"`
+
+	// XClientLocale The end user's most preferred locale, such as `en-US`.
+	XClientLocale *string `json:"x-client-locale,omitempty"`
+
+	// XClientVersion The app's version, such as `2.4.1`.
+	XClientVersion *string `json:"x-client-version,omitempty"`
+
+	// XIsBackgrounded `true` when the app sent the request from the background, otherwise `false`.
+	XIsBackgrounded SdkLinksOpenParamsXIsBackgrounded `json:"x-is-backgrounded"`
+
+	// XIsDebugBuild `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+	XIsDebugBuild SdkLinksOpenParamsXIsDebugBuild `json:"x-is-debug-build"`
+
+	// XNonce A random id, new for every request, such as a lowercase UUID.
+	XNonce *string `json:"x-nonce,omitempty"`
+
+	// XObserverMode `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+	XObserverMode SdkLinksOpenParamsXObserverMode `json:"x-observer-mode"`
+
+	// XPlatform The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+	XPlatform string `json:"x-platform"`
+
+	// XPlatformBrand The device's manufacturer, such as `Apple` or `Google`.
+	XPlatformBrand *string `json:"x-platform-brand,omitempty"`
+
+	// XPlatformDevice The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+	XPlatformDevice *string `json:"x-platform-device,omitempty"`
+
+	// XPlatformFlavor `native` in an app, `browser` in a web page.
+	XPlatformFlavor SdkLinksOpenParamsXPlatformFlavor `json:"x-platform-flavor"`
+
+	// XPlatformFlavorVersion The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+	XPlatformFlavorVersion *string `json:"x-platform-flavor-version,omitempty"`
+
+	// XPlatformVersion The operating system's version, such as `17.4`; in a browser, its user agent.
+	XPlatformVersion *string `json:"x-platform-version,omitempty"`
+
+	// XPreferredLocales The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+	XPreferredLocales *string `json:"x-preferred-locales,omitempty"`
+
+	// XSdk The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+	XSdk SdkLinksOpenParamsXSdk `json:"x-sdk"`
+
+	// XSdkVersion The version of the SDK making the request, such as `1.4.0`.
+	XSdkVersion string `json:"x-sdk-version"`
+
+	// XStorefront The app store storefront (country) the end user buys from, when the SDK knows it.
+	XStorefront *string `json:"x-storefront,omitempty"`
+
+	// XAdAttributionConsent Only granted allows campaign data and deferred link claims.
+	XAdAttributionConsent *string `json:"x-ad-attribution-consent,omitempty"`
+}
+
+// SdkLinksOpenParamsXDistinctIdEncoding defines parameters for SdkLinksOpen.
+type SdkLinksOpenParamsXDistinctIdEncoding string
+
+// SdkLinksOpenParamsXIsBackgrounded defines parameters for SdkLinksOpen.
+type SdkLinksOpenParamsXIsBackgrounded string
+
+// SdkLinksOpenParamsXIsDebugBuild defines parameters for SdkLinksOpen.
+type SdkLinksOpenParamsXIsDebugBuild string
+
+// SdkLinksOpenParamsXObserverMode defines parameters for SdkLinksOpen.
+type SdkLinksOpenParamsXObserverMode string
+
+// SdkLinksOpenParamsXPlatformFlavor defines parameters for SdkLinksOpen.
+type SdkLinksOpenParamsXPlatformFlavor string
+
+// SdkLinksOpenParamsXSdk defines parameters for SdkLinksOpen.
+type SdkLinksOpenParamsXSdk string
+
+// SdkLinksRedeemJSONBody defines parameters for SdkLinksRedeem.
+type SdkLinksRedeemJSONBody struct {
+	// Url The redemption link, without anything after its path.
+	Url string `json:"url"`
+}
+
+// SdkLinksRedeemParams defines parameters for SdkLinksRedeem.
+type SdkLinksRedeemParams struct {
+	// XDistinctId The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+	XDistinctId string `json:"x-distinct-id"`
+
+	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+	XDistinctIdEncoding *SdkLinksRedeemParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
+
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
+
+	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+	XPublishableKey string `json:"x-publishable-key"`
+
+	// XClientBundleId The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+	XClientBundleId string `json:"x-client-bundle-id"`
+
+	// XClientLocale The end user's most preferred locale, such as `en-US`.
+	XClientLocale *string `json:"x-client-locale,omitempty"`
+
+	// XClientVersion The app's version, such as `2.4.1`.
+	XClientVersion *string `json:"x-client-version,omitempty"`
+
+	// XIsBackgrounded `true` when the app sent the request from the background, otherwise `false`.
+	XIsBackgrounded SdkLinksRedeemParamsXIsBackgrounded `json:"x-is-backgrounded"`
+
+	// XIsDebugBuild `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+	XIsDebugBuild SdkLinksRedeemParamsXIsDebugBuild `json:"x-is-debug-build"`
+
+	// XNonce A random id, new for every request, such as a lowercase UUID.
+	XNonce *string `json:"x-nonce,omitempty"`
+
+	// XObserverMode `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+	XObserverMode SdkLinksRedeemParamsXObserverMode `json:"x-observer-mode"`
+
+	// XPlatform The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+	XPlatform string `json:"x-platform"`
+
+	// XPlatformBrand The device's manufacturer, such as `Apple` or `Google`.
+	XPlatformBrand *string `json:"x-platform-brand,omitempty"`
+
+	// XPlatformDevice The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+	XPlatformDevice *string `json:"x-platform-device,omitempty"`
+
+	// XPlatformFlavor `native` in an app, `browser` in a web page.
+	XPlatformFlavor SdkLinksRedeemParamsXPlatformFlavor `json:"x-platform-flavor"`
+
+	// XPlatformFlavorVersion The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+	XPlatformFlavorVersion *string `json:"x-platform-flavor-version,omitempty"`
+
+	// XPlatformVersion The operating system's version, such as `17.4`; in a browser, its user agent.
+	XPlatformVersion *string `json:"x-platform-version,omitempty"`
+
+	// XPreferredLocales The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+	XPreferredLocales *string `json:"x-preferred-locales,omitempty"`
+
+	// XSdk The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+	XSdk SdkLinksRedeemParamsXSdk `json:"x-sdk"`
+
+	// XSdkVersion The version of the SDK making the request, such as `1.4.0`.
+	XSdkVersion string `json:"x-sdk-version"`
+
+	// XStorefront The app store storefront (country) the end user buys from, when the SDK knows it.
+	XStorefront *string `json:"x-storefront,omitempty"`
+}
+
+// SdkLinksRedeemParamsXDistinctIdEncoding defines parameters for SdkLinksRedeem.
+type SdkLinksRedeemParamsXDistinctIdEncoding string
+
+// SdkLinksRedeemParamsXIsBackgrounded defines parameters for SdkLinksRedeem.
+type SdkLinksRedeemParamsXIsBackgrounded string
+
+// SdkLinksRedeemParamsXIsDebugBuild defines parameters for SdkLinksRedeem.
+type SdkLinksRedeemParamsXIsDebugBuild string
+
+// SdkLinksRedeemParamsXObserverMode defines parameters for SdkLinksRedeem.
+type SdkLinksRedeemParamsXObserverMode string
+
+// SdkLinksRedeemParamsXPlatformFlavor defines parameters for SdkLinksRedeem.
+type SdkLinksRedeemParamsXPlatformFlavor string
+
+// SdkLinksRedeemParamsXSdk defines parameters for SdkLinksRedeem.
+type SdkLinksRedeemParamsXSdk string
+
+// SdkLinksResolveJSONBody defines parameters for SdkLinksResolve.
+type SdkLinksResolveJSONBody struct {
+	// IdleMs Milliseconds between the person last using the app and opening the link. Needed by projects that ignore recently active people.
+	IdleMs *int `json:"idleMs"`
+
+	// InstallId The UUID of this installation.
+	InstallId openapi_types.UUID `json:"installId"`
+
+	// OpenedAgoMs Milliseconds since the link was opened, for one reported later. Now when omitted. More than 90 days earn no credit.
+	OpenedAgoMs *int `json:"openedAgoMs"`
 
 	// Url The short link, limited to its origin, path and campaign fields.
 	Url string `json:"url"`
@@ -22047,6 +24526,72 @@ type SdkUnregisterDeviceParamsXPlatformFlavor string
 // SdkUnregisterDeviceParamsXSdk defines parameters for SdkUnregisterDevice.
 type SdkUnregisterDeviceParamsXSdk string
 
+// SdkReportPushDeliveriesParams defines parameters for SdkReportPushDeliveries.
+type SdkReportPushDeliveriesParams struct {
+	// XDistinctId The end user's distinct id, or a delivery's id where the caller doesn't know it, as a notification extension doesn't. A report is about the device's deliveries, so nothing is looked up or stored for it.
+	XDistinctId string `json:"x-distinct-id"`
+
+	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+	XDistinctIdEncoding *string `json:"x-distinct-id-encoding,omitempty"`
+
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
+
+	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+	XPublishableKey string `json:"x-publishable-key"`
+
+	// XClientBundleId The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+	XClientBundleId *string `json:"x-client-bundle-id,omitempty"`
+
+	// XClientLocale The end user's most preferred locale, such as `en-US`.
+	XClientLocale *string `json:"x-client-locale,omitempty"`
+
+	// XClientVersion The app's version, such as `2.4.1`.
+	XClientVersion *string `json:"x-client-version,omitempty"`
+
+	// XIsBackgrounded `true` when the app sent the request from the background, otherwise `false`.
+	XIsBackgrounded *string `json:"x-is-backgrounded,omitempty"`
+
+	// XIsDebugBuild `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+	XIsDebugBuild *string `json:"x-is-debug-build,omitempty"`
+
+	// XNonce A random id, new for every request, such as a lowercase UUID.
+	XNonce *string `json:"x-nonce,omitempty"`
+
+	// XObserverMode `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+	XObserverMode *string `json:"x-observer-mode,omitempty"`
+
+	// XPlatform The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+	XPlatform *string `json:"x-platform,omitempty"`
+
+	// XPlatformBrand The device's manufacturer, such as `Apple` or `Google`.
+	XPlatformBrand *string `json:"x-platform-brand,omitempty"`
+
+	// XPlatformDevice The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+	XPlatformDevice *string `json:"x-platform-device,omitempty"`
+
+	// XPlatformFlavor `native` in an app, `browser` in a web page.
+	XPlatformFlavor *string `json:"x-platform-flavor,omitempty"`
+
+	// XPlatformFlavorVersion The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+	XPlatformFlavorVersion *string `json:"x-platform-flavor-version,omitempty"`
+
+	// XPlatformVersion The operating system's version, such as `17.4`; in a browser, its user agent.
+	XPlatformVersion *string `json:"x-platform-version,omitempty"`
+
+	// XPreferredLocales The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+	XPreferredLocales *string `json:"x-preferred-locales,omitempty"`
+
+	// XSdk The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+	XSdk *string `json:"x-sdk,omitempty"`
+
+	// XSdkVersion The version of the SDK making the request, such as `1.4.0`.
+	XSdkVersion *string `json:"x-sdk-version,omitempty"`
+
+	// XStorefront The app store storefront (country) the end user buys from, when the SDK knows it.
+	XStorefront *string `json:"x-storefront,omitempty"`
+}
+
 // SdkListPushTopicsParams defines parameters for SdkListPushTopics.
 type SdkListPushTopicsParams struct {
 	// XDistinctId The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
@@ -22214,6 +24759,174 @@ type SdkSetPushTopicParamsXPlatformFlavor string
 
 // SdkSetPushTopicParamsXSdk defines parameters for SdkSetPushTopic.
 type SdkSetPushTopicParamsXSdk string
+
+// SdkGetReferralParams defines parameters for SdkGetReferral.
+type SdkGetReferralParams struct {
+	// XDistinctId The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+	XDistinctId string `json:"x-distinct-id"`
+
+	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+	XDistinctIdEncoding *SdkGetReferralParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
+
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
+
+	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+	XPublishableKey string `json:"x-publishable-key"`
+
+	// XClientBundleId The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+	XClientBundleId string `json:"x-client-bundle-id"`
+
+	// XClientLocale The end user's most preferred locale, such as `en-US`.
+	XClientLocale *string `json:"x-client-locale,omitempty"`
+
+	// XClientVersion The app's version, such as `2.4.1`.
+	XClientVersion *string `json:"x-client-version,omitempty"`
+
+	// XIsBackgrounded `true` when the app sent the request from the background, otherwise `false`.
+	XIsBackgrounded SdkGetReferralParamsXIsBackgrounded `json:"x-is-backgrounded"`
+
+	// XIsDebugBuild `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+	XIsDebugBuild SdkGetReferralParamsXIsDebugBuild `json:"x-is-debug-build"`
+
+	// XNonce A random id, new for every request, such as a lowercase UUID.
+	XNonce *string `json:"x-nonce,omitempty"`
+
+	// XObserverMode `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+	XObserverMode SdkGetReferralParamsXObserverMode `json:"x-observer-mode"`
+
+	// XPlatform The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+	XPlatform string `json:"x-platform"`
+
+	// XPlatformBrand The device's manufacturer, such as `Apple` or `Google`.
+	XPlatformBrand *string `json:"x-platform-brand,omitempty"`
+
+	// XPlatformDevice The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+	XPlatformDevice *string `json:"x-platform-device,omitempty"`
+
+	// XPlatformFlavor `native` in an app, `browser` in a web page.
+	XPlatformFlavor SdkGetReferralParamsXPlatformFlavor `json:"x-platform-flavor"`
+
+	// XPlatformFlavorVersion The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+	XPlatformFlavorVersion *string `json:"x-platform-flavor-version,omitempty"`
+
+	// XPlatformVersion The operating system's version, such as `17.4`; in a browser, its user agent.
+	XPlatformVersion *string `json:"x-platform-version,omitempty"`
+
+	// XPreferredLocales The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+	XPreferredLocales *string `json:"x-preferred-locales,omitempty"`
+
+	// XSdk The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+	XSdk SdkGetReferralParamsXSdk `json:"x-sdk"`
+
+	// XSdkVersion The version of the SDK making the request, such as `1.4.0`.
+	XSdkVersion string `json:"x-sdk-version"`
+
+	// XStorefront The app store storefront (country) the end user buys from, when the SDK knows it.
+	XStorefront *string `json:"x-storefront,omitempty"`
+}
+
+// SdkGetReferralParamsXDistinctIdEncoding defines parameters for SdkGetReferral.
+type SdkGetReferralParamsXDistinctIdEncoding string
+
+// SdkGetReferralParamsXIsBackgrounded defines parameters for SdkGetReferral.
+type SdkGetReferralParamsXIsBackgrounded string
+
+// SdkGetReferralParamsXIsDebugBuild defines parameters for SdkGetReferral.
+type SdkGetReferralParamsXIsDebugBuild string
+
+// SdkGetReferralParamsXObserverMode defines parameters for SdkGetReferral.
+type SdkGetReferralParamsXObserverMode string
+
+// SdkGetReferralParamsXPlatformFlavor defines parameters for SdkGetReferral.
+type SdkGetReferralParamsXPlatformFlavor string
+
+// SdkGetReferralParamsXSdk defines parameters for SdkGetReferral.
+type SdkGetReferralParamsXSdk string
+
+// SdkApplyReferralCodeParams defines parameters for SdkApplyReferralCode.
+type SdkApplyReferralCodeParams struct {
+	// XDistinctId The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+	XDistinctId string `json:"x-distinct-id"`
+
+	// XDistinctIdEncoding `percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+	XDistinctIdEncoding *SdkApplyReferralCodeParamsXDistinctIdEncoding `json:"x-distinct-id-encoding,omitempty"`
+
+	// XIdentityToken The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+	XIdentityToken *string `json:"x-identity-token,omitempty"`
+
+	// XPublishableKey The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+	XPublishableKey string `json:"x-publishable-key"`
+
+	// XClientBundleId The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+	XClientBundleId string `json:"x-client-bundle-id"`
+
+	// XClientLocale The end user's most preferred locale, such as `en-US`.
+	XClientLocale *string `json:"x-client-locale,omitempty"`
+
+	// XClientVersion The app's version, such as `2.4.1`.
+	XClientVersion *string `json:"x-client-version,omitempty"`
+
+	// XIsBackgrounded `true` when the app sent the request from the background, otherwise `false`.
+	XIsBackgrounded SdkApplyReferralCodeParamsXIsBackgrounded `json:"x-is-backgrounded"`
+
+	// XIsDebugBuild `true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+	XIsDebugBuild SdkApplyReferralCodeParamsXIsDebugBuild `json:"x-is-debug-build"`
+
+	// XNonce A random id, new for every request, such as a lowercase UUID.
+	XNonce *string `json:"x-nonce,omitempty"`
+
+	// XObserverMode `true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+	XObserverMode SdkApplyReferralCodeParamsXObserverMode `json:"x-observer-mode"`
+
+	// XPlatform The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+	XPlatform string `json:"x-platform"`
+
+	// XPlatformBrand The device's manufacturer, such as `Apple` or `Google`.
+	XPlatformBrand *string `json:"x-platform-brand,omitempty"`
+
+	// XPlatformDevice The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+	XPlatformDevice *string `json:"x-platform-device,omitempty"`
+
+	// XPlatformFlavor `native` in an app, `browser` in a web page.
+	XPlatformFlavor SdkApplyReferralCodeParamsXPlatformFlavor `json:"x-platform-flavor"`
+
+	// XPlatformFlavorVersion The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+	XPlatformFlavorVersion *string `json:"x-platform-flavor-version,omitempty"`
+
+	// XPlatformVersion The operating system's version, such as `17.4`; in a browser, its user agent.
+	XPlatformVersion *string `json:"x-platform-version,omitempty"`
+
+	// XPreferredLocales The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+	XPreferredLocales *string `json:"x-preferred-locales,omitempty"`
+
+	// XSdk The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+	XSdk SdkApplyReferralCodeParamsXSdk `json:"x-sdk"`
+
+	// XSdkVersion The version of the SDK making the request, such as `1.4.0`.
+	XSdkVersion string `json:"x-sdk-version"`
+
+	// XStorefront The app store storefront (country) the end user buys from, when the SDK knows it.
+	XStorefront *string `json:"x-storefront,omitempty"`
+}
+
+// SdkApplyReferralCodeParamsXDistinctIdEncoding defines parameters for SdkApplyReferralCode.
+type SdkApplyReferralCodeParamsXDistinctIdEncoding string
+
+// SdkApplyReferralCodeParamsXIsBackgrounded defines parameters for SdkApplyReferralCode.
+type SdkApplyReferralCodeParamsXIsBackgrounded string
+
+// SdkApplyReferralCodeParamsXIsDebugBuild defines parameters for SdkApplyReferralCode.
+type SdkApplyReferralCodeParamsXIsDebugBuild string
+
+// SdkApplyReferralCodeParamsXObserverMode defines parameters for SdkApplyReferralCode.
+type SdkApplyReferralCodeParamsXObserverMode string
+
+// SdkApplyReferralCodeParamsXPlatformFlavor defines parameters for SdkApplyReferralCode.
+type SdkApplyReferralCodeParamsXPlatformFlavor string
+
+// SdkApplyReferralCodeParamsXSdk defines parameters for SdkApplyReferralCode.
+type SdkApplyReferralCodeParamsXSdk string
 
 // SdkResolvePaywallParams defines parameters for SdkResolvePaywall.
 type SdkResolvePaywallParams struct {
@@ -22535,6 +25248,12 @@ type AdConversionDestinationsTestJSONRequestBody AdConversionDestinationsTestJSO
 // AdConversionDestinationsUpsertJSONRequestBody defines body for AdConversionDestinationsUpsert for application/json ContentType.
 type AdConversionDestinationsUpsertJSONRequestBody AdConversionDestinationsUpsertJSONBody
 
+// AdConversionMappingsCreateJSONRequestBody defines body for AdConversionMappingsCreate for application/json ContentType.
+type AdConversionMappingsCreateJSONRequestBody = CreateAdConversionMappingBody
+
+// AdConversionMappingsUpdateJSONRequestBody defines body for AdConversionMappingsUpdate for application/json ContentType.
+type AdConversionMappingsUpdateJSONRequestBody = UpdateAdConversionMappingBody
+
 // AdAccountsCreateJSONRequestBody defines body for AdAccountsCreate for application/json ContentType.
 type AdAccountsCreateJSONRequestBody = ConnectAdAccountBodyJsonEncoding
 
@@ -22655,6 +25374,9 @@ type AnalyticsReportMetricActorsJSONRequestBody = MetricActorsReportBodyJsonEnco
 // AnalyticsReportMetricsJSONRequestBody defines body for AnalyticsReportMetrics for application/json ContentType.
 type AnalyticsReportMetricsJSONRequestBody = MetricsReportBodyJsonEncoding
 
+// AnalyticsReportReengagementJSONRequestBody defines body for AnalyticsReportReengagement for application/json ContentType.
+type AnalyticsReportReengagementJSONRequestBody = ReengagementReportBodyJsonEncoding
+
 // VoidqlExplainJSONRequestBody defines body for VoidqlExplain for application/json ContentType.
 type VoidqlExplainJSONRequestBody = VoidQlExplainBodyJsonEncoding
 
@@ -22738,6 +25460,9 @@ type CreditsCreateTransactionJSONRequestBody = CreateCreditTransactionBodyJsonEn
 
 // PersonsCreateErasureJSONRequestBody defines body for PersonsCreateErasure for application/json ContentType.
 type PersonsCreateErasureJSONRequestBody = CreatePersonErasureBodyJsonEncoding
+
+// ErrorIssuesUpdateJSONRequestBody defines body for ErrorIssuesUpdate for application/json ContentType.
+type ErrorIssuesUpdateJSONRequestBody = UpdateErrorIssueBodyJsonEncoding
 
 // ExperimentsCreateJSONRequestBody defines body for ExperimentsCreate for application/json ContentType.
 type ExperimentsCreateJSONRequestBody = CreateExperimentBodyJsonEncoding
@@ -22919,6 +25644,15 @@ type PushNotificationTopicsUpdateJSONRequestBody = UpdatePushNotificationTopicBo
 // PushNotificationsCreateJSONRequestBody defines body for PushNotificationsCreate for application/json ContentType.
 type PushNotificationsCreateJSONRequestBody = CreatePushNotificationBodyJsonEncoding
 
+// RedemptionsCreateJSONRequestBody defines body for RedemptionsCreate for application/json ContentType.
+type RedemptionsCreateJSONRequestBody = CreateRedemptionBodyJsonEncoding
+
+// ReferralsCreateProgramJSONRequestBody defines body for ReferralsCreateProgram for application/json ContentType.
+type ReferralsCreateProgramJSONRequestBody = CreateReferralProgramBodyJsonEncoding
+
+// ReferralsUpdateProgramJSONRequestBody defines body for ReferralsUpdateProgram for application/json ContentType.
+type ReferralsUpdateProgramJSONRequestBody = UpdateReferralProgramBodyJsonEncoding
+
 // RefundRequestsSetPreferenceJSONRequestBody defines body for RefundRequestsSetPreference for application/json ContentType.
 type RefundRequestsSetPreferenceJSONRequestBody = SetRefundPreferenceBodyJsonEncoding
 
@@ -22946,6 +25680,12 @@ type ProjectsUpdateSettingsJSONRequestBody = UpdateProjectSettingsBodyJsonEncodi
 // ProjectsStartSetupRequestJSONRequestBody defines body for ProjectsStartSetupRequest for application/json ContentType.
 type ProjectsStartSetupRequestJSONRequestBody = SetupRequest
 
+// SymbolsCreateJSONRequestBody defines body for SymbolsCreate for application/json ContentType.
+type SymbolsCreateJSONRequestBody = CreateSymbolFilesBodyJsonEncoding
+
+// SymbolsCreateUploadsJSONRequestBody defines body for SymbolsCreateUploads for application/json ContentType.
+type SymbolsCreateUploadsJSONRequestBody = CreateSymbolUploadsBodyJsonEncoding
+
 // TrackingDomainsCreateJSONRequestBody defines body for TrackingDomainsCreate for application/json ContentType.
 type TrackingDomainsCreateJSONRequestBody = CreateTrackingDomainBodyJsonEncoding
 
@@ -22970,11 +25710,20 @@ type SdkPollFlowPreviewJSONRequestBody = SdkPollFlowPreviewBody
 // SdkIdentifyPersonJSONRequestBody defines body for SdkIdentifyPerson for application/json ContentType.
 type SdkIdentifyPersonJSONRequestBody = SdkIdentifyBodyJsonEncoding
 
+// SdkChangeInboxJSONRequestBody defines body for SdkChangeInbox for application/json ContentType.
+type SdkChangeInboxJSONRequestBody = SdkChangeInboxBodyJsonEncoding
+
 // SdkLinksCreateJSONRequestBody defines body for SdkLinksCreate for application/json ContentType.
 type SdkLinksCreateJSONRequestBody = SdkCreateLinkInput
 
 // SdkLinksClaimJSONRequestBody defines body for SdkLinksClaim for application/json ContentType.
 type SdkLinksClaimJSONRequestBody SdkLinksClaimJSONBody
+
+// SdkLinksOpenJSONRequestBody defines body for SdkLinksOpen for application/json ContentType.
+type SdkLinksOpenJSONRequestBody SdkLinksOpenJSONBody
+
+// SdkLinksRedeemJSONRequestBody defines body for SdkLinksRedeem for application/json ContentType.
+type SdkLinksRedeemJSONRequestBody SdkLinksRedeemJSONBody
 
 // SdkLinksResolveJSONRequestBody defines body for SdkLinksResolve for application/json ContentType.
 type SdkLinksResolveJSONRequestBody SdkLinksResolveJSONBody
@@ -22994,8 +25743,17 @@ type SdkRegisterDeviceJSONRequestBody = RegisterDeviceBodyJsonEncoding
 // SdkUnregisterDeviceJSONRequestBody defines body for SdkUnregisterDevice for application/json ContentType.
 type SdkUnregisterDeviceJSONRequestBody = UnregisterDeviceBodyJsonEncoding
 
+// SdkReportPushDeliveriesJSONRequestBody defines body for SdkReportPushDeliveries for application/json ContentType.
+type SdkReportPushDeliveriesJSONRequestBody = SdkReportPushDeliveriesBodyJsonEncoding
+
 // SdkSetPushTopicJSONRequestBody defines body for SdkSetPushTopic for application/json ContentType.
 type SdkSetPushTopicJSONRequestBody = SdkSetPushTopicBodyJsonEncoding
+
+// SdkGetReferralJSONRequestBody defines body for SdkGetReferral for application/json ContentType.
+type SdkGetReferralJSONRequestBody = SdkReferralBodyJsonEncoding
+
+// SdkApplyReferralCodeJSONRequestBody defines body for SdkApplyReferralCode for application/json ContentType.
+type SdkApplyReferralCodeJSONRequestBody = SdkApplyReferralCodeBodyJsonEncoding
 
 // SdkResolvePaywallJSONRequestBody defines body for SdkResolvePaywall for application/json ContentType.
 type SdkResolvePaywallJSONRequestBody = SdkResolvePaywallBodyJsonEncoding
@@ -26017,6 +28775,120 @@ func (t *ExploreFilter_Dimension) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsFeatureFlagEvaluationTraits0 returns the union data inside the FeatureFlagEvaluationTraits_AdditionalProperties as a FeatureFlagEvaluationTraits0
+func (t FeatureFlagEvaluationTraits_AdditionalProperties) AsFeatureFlagEvaluationTraits0() (FeatureFlagEvaluationTraits0, error) {
+	var body FeatureFlagEvaluationTraits0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromFeatureFlagEvaluationTraits0 overwrites any union data inside the FeatureFlagEvaluationTraits_AdditionalProperties as the provided FeatureFlagEvaluationTraits0
+func (t *FeatureFlagEvaluationTraits_AdditionalProperties) FromFeatureFlagEvaluationTraits0(v FeatureFlagEvaluationTraits0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeFeatureFlagEvaluationTraits0 performs a merge with any union data inside the FeatureFlagEvaluationTraits_AdditionalProperties, using the provided FeatureFlagEvaluationTraits0
+func (t *FeatureFlagEvaluationTraits_AdditionalProperties) MergeFeatureFlagEvaluationTraits0(v FeatureFlagEvaluationTraits0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsFeatureFlagEvaluationTraits1 returns the union data inside the FeatureFlagEvaluationTraits_AdditionalProperties as a FeatureFlagEvaluationTraits1
+func (t FeatureFlagEvaluationTraits_AdditionalProperties) AsFeatureFlagEvaluationTraits1() (FeatureFlagEvaluationTraits1, error) {
+	var body FeatureFlagEvaluationTraits1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromFeatureFlagEvaluationTraits1 overwrites any union data inside the FeatureFlagEvaluationTraits_AdditionalProperties as the provided FeatureFlagEvaluationTraits1
+func (t *FeatureFlagEvaluationTraits_AdditionalProperties) FromFeatureFlagEvaluationTraits1(v FeatureFlagEvaluationTraits1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeFeatureFlagEvaluationTraits1 performs a merge with any union data inside the FeatureFlagEvaluationTraits_AdditionalProperties, using the provided FeatureFlagEvaluationTraits1
+func (t *FeatureFlagEvaluationTraits_AdditionalProperties) MergeFeatureFlagEvaluationTraits1(v FeatureFlagEvaluationTraits1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsFeatureFlagEvaluationTraits2 returns the union data inside the FeatureFlagEvaluationTraits_AdditionalProperties as a FeatureFlagEvaluationTraits2
+func (t FeatureFlagEvaluationTraits_AdditionalProperties) AsFeatureFlagEvaluationTraits2() (FeatureFlagEvaluationTraits2, error) {
+	var body FeatureFlagEvaluationTraits2
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromFeatureFlagEvaluationTraits2 overwrites any union data inside the FeatureFlagEvaluationTraits_AdditionalProperties as the provided FeatureFlagEvaluationTraits2
+func (t *FeatureFlagEvaluationTraits_AdditionalProperties) FromFeatureFlagEvaluationTraits2(v FeatureFlagEvaluationTraits2) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeFeatureFlagEvaluationTraits2 performs a merge with any union data inside the FeatureFlagEvaluationTraits_AdditionalProperties, using the provided FeatureFlagEvaluationTraits2
+func (t *FeatureFlagEvaluationTraits_AdditionalProperties) MergeFeatureFlagEvaluationTraits2(v FeatureFlagEvaluationTraits2) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsFeatureFlagEvaluationTraits3 returns the union data inside the FeatureFlagEvaluationTraits_AdditionalProperties as a FeatureFlagEvaluationTraits3
+func (t FeatureFlagEvaluationTraits_AdditionalProperties) AsFeatureFlagEvaluationTraits3() (FeatureFlagEvaluationTraits3, error) {
+	var body FeatureFlagEvaluationTraits3
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromFeatureFlagEvaluationTraits3 overwrites any union data inside the FeatureFlagEvaluationTraits_AdditionalProperties as the provided FeatureFlagEvaluationTraits3
+func (t *FeatureFlagEvaluationTraits_AdditionalProperties) FromFeatureFlagEvaluationTraits3(v FeatureFlagEvaluationTraits3) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeFeatureFlagEvaluationTraits3 performs a merge with any union data inside the FeatureFlagEvaluationTraits_AdditionalProperties, using the provided FeatureFlagEvaluationTraits3
+func (t *FeatureFlagEvaluationTraits_AdditionalProperties) MergeFeatureFlagEvaluationTraits3(v FeatureFlagEvaluationTraits3) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t FeatureFlagEvaluationTraits_AdditionalProperties) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *FeatureFlagEvaluationTraits_AdditionalProperties) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsInsightInputActor0 returns the union data inside the InsightInput_Actor as a InsightInputActor0
 func (t InsightInput_Actor) AsInsightInputActor0() (InsightInputActor0, error) {
 	var body InsightInputActor0
@@ -26619,22 +29491,22 @@ func (t *LocationInterfaceInputDefault) MergeLocationInterfaceInputDefault2(v Lo
 	return err
 }
 
-// AsArrays2 returns the union data inside the LocationInterfaceInputDefault as a Arrays2
-func (t LocationInterfaceInputDefault) AsArrays2() (Arrays2, error) {
-	var body Arrays2
+// AsArrays5 returns the union data inside the LocationInterfaceInputDefault as a Arrays5
+func (t LocationInterfaceInputDefault) AsArrays5() (Arrays5, error) {
+	var body Arrays5
 	err := json.Unmarshal(t.union, &body)
 	return body, err
 }
 
-// FromArrays2 overwrites any union data inside the LocationInterfaceInputDefault as the provided Arrays2
-func (t *LocationInterfaceInputDefault) FromArrays2(v Arrays2) error {
+// FromArrays5 overwrites any union data inside the LocationInterfaceInputDefault as the provided Arrays5
+func (t *LocationInterfaceInputDefault) FromArrays5(v Arrays5) error {
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
 }
 
-// MergeArrays2 performs a merge with any union data inside the LocationInterfaceInputDefault, using the provided Arrays2
-func (t *LocationInterfaceInputDefault) MergeArrays2(v Arrays2) error {
+// MergeArrays5 performs a merge with any union data inside the LocationInterfaceInputDefault, using the provided Arrays5
+func (t *LocationInterfaceInputDefault) MergeArrays5(v Arrays5) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -26733,22 +29605,22 @@ func (t *LocationInterfaceOutput_Default) MergeLocationInterfaceOutputDefault2(v
 	return err
 }
 
-// AsArrays2 returns the union data inside the LocationInterfaceOutput_Default as a Arrays2
-func (t LocationInterfaceOutput_Default) AsArrays2() (Arrays2, error) {
-	var body Arrays2
+// AsArrays5 returns the union data inside the LocationInterfaceOutput_Default as a Arrays5
+func (t LocationInterfaceOutput_Default) AsArrays5() (Arrays5, error) {
+	var body Arrays5
 	err := json.Unmarshal(t.union, &body)
 	return body, err
 }
 
-// FromArrays2 overwrites any union data inside the LocationInterfaceOutput_Default as the provided Arrays2
-func (t *LocationInterfaceOutput_Default) FromArrays2(v Arrays2) error {
+// FromArrays5 overwrites any union data inside the LocationInterfaceOutput_Default as the provided Arrays5
+func (t *LocationInterfaceOutput_Default) FromArrays5(v Arrays5) error {
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
 }
 
-// MergeArrays2 performs a merge with any union data inside the LocationInterfaceOutput_Default, using the provided Arrays2
-func (t *LocationInterfaceOutput_Default) MergeArrays2(v Arrays2) error {
+// MergeArrays5 performs a merge with any union data inside the LocationInterfaceOutput_Default, using the provided Arrays5
+func (t *LocationInterfaceOutput_Default) MergeArrays5(v Arrays5) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -26847,22 +29719,22 @@ func (t *LocationInterfaceOutputDraft_Default) MergeLocationInterfaceOutputDraft
 	return err
 }
 
-// AsArrays2 returns the union data inside the LocationInterfaceOutputDraft_Default as a Arrays2
-func (t LocationInterfaceOutputDraft_Default) AsArrays2() (Arrays2, error) {
-	var body Arrays2
+// AsArrays5 returns the union data inside the LocationInterfaceOutputDraft_Default as a Arrays5
+func (t LocationInterfaceOutputDraft_Default) AsArrays5() (Arrays5, error) {
+	var body Arrays5
 	err := json.Unmarshal(t.union, &body)
 	return body, err
 }
 
-// FromArrays2 overwrites any union data inside the LocationInterfaceOutputDraft_Default as the provided Arrays2
-func (t *LocationInterfaceOutputDraft_Default) FromArrays2(v Arrays2) error {
+// FromArrays5 overwrites any union data inside the LocationInterfaceOutputDraft_Default as the provided Arrays5
+func (t *LocationInterfaceOutputDraft_Default) FromArrays5(v Arrays5) error {
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
 }
 
-// MergeArrays2 performs a merge with any union data inside the LocationInterfaceOutputDraft_Default, using the provided Arrays2
-func (t *LocationInterfaceOutputDraft_Default) MergeArrays2(v Arrays2) error {
+// MergeArrays5 performs a merge with any union data inside the LocationInterfaceOutputDraft_Default, using the provided Arrays5
+func (t *LocationInterfaceOutputDraft_Default) MergeArrays5(v Arrays5) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -28264,6 +31136,25 @@ type ClientInterface interface {
 
 	AdConversionDestinationsUpsert(ctx context.Context, projectId string, destinationKey string, body AdConversionDestinationsUpsertJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// AdConversionMappingsList request
+	AdConversionMappingsList(ctx context.Context, projectId string, params *AdConversionMappingsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdConversionMappingsCreateWithBody request with any body
+	AdConversionMappingsCreateWithBody(ctx context.Context, projectId string, params *AdConversionMappingsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AdConversionMappingsCreate(ctx context.Context, projectId string, params *AdConversionMappingsCreateParams, body AdConversionMappingsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdConversionMappingsDelete request
+	AdConversionMappingsDelete(ctx context.Context, projectId string, mappingId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdConversionMappingsGet request
+	AdConversionMappingsGet(ctx context.Context, projectId string, mappingId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdConversionMappingsUpdateWithBody request with any body
+	AdConversionMappingsUpdateWithBody(ctx context.Context, projectId string, mappingId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AdConversionMappingsUpdate(ctx context.Context, projectId string, mappingId string, body AdConversionMappingsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// AdAccountsList request
 	AdAccountsList(ctx context.Context, projectId string, params *AdAccountsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -28608,6 +31499,11 @@ type ClientInterface interface {
 
 	AnalyticsReportMetrics(ctx context.Context, projectId string, body AnalyticsReportMetricsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// AnalyticsReportReengagementWithBody request with any body
+	AnalyticsReportReengagementWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AnalyticsReportReengagement(ctx context.Context, projectId string, body AnalyticsReportReengagementJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// AnalyticsReportTrackingHealth request
 	AnalyticsReportTrackingHealth(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -28903,6 +31799,23 @@ type ClientInterface interface {
 
 	// PersonsGetErasure request
 	PersonsGetErasure(ctx context.Context, projectId string, erasureId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ErrorIssuesList request
+	ErrorIssuesList(ctx context.Context, projectId string, params *ErrorIssuesListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ErrorIssuesGet request
+	ErrorIssuesGet(ctx context.Context, projectId string, errorId string, params *ErrorIssuesGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ErrorIssuesUpdateWithBody request with any body
+	ErrorIssuesUpdateWithBody(ctx context.Context, projectId string, errorId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	ErrorIssuesUpdate(ctx context.Context, projectId string, errorId string, body ErrorIssuesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ErrorIssuesListOccurrences request
+	ErrorIssuesListOccurrences(ctx context.Context, projectId string, errorId string, params *ErrorIssuesListOccurrencesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ErrorIssuesListTrail request
+	ErrorIssuesListTrail(ctx context.Context, projectId string, errorId string, occurrenceId string, params *ErrorIssuesListTrailParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// EventsList request
 	EventsList(ctx context.Context, projectId string, params *EventsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -29510,8 +32423,47 @@ type ClientInterface interface {
 
 	PushNotificationsCreate(ctx context.Context, projectId string, params *PushNotificationsCreateParams, body PushNotificationsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// PushNotificationsCancel request
+	PushNotificationsCancel(ctx context.Context, projectId string, pushNotificationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// PushNotificationsListDeliveries request
 	PushNotificationsListDeliveries(ctx context.Context, projectId string, pushNotificationId string, params *PushNotificationsListDeliveriesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RedemptionsList request
+	RedemptionsList(ctx context.Context, projectId string, params *RedemptionsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RedemptionsCreateWithBody request with any body
+	RedemptionsCreateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	RedemptionsCreate(ctx context.Context, projectId string, body RedemptionsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RedemptionsGet request
+	RedemptionsGet(ctx context.Context, projectId string, redemptionId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReferralsListPrograms request
+	ReferralsListPrograms(ctx context.Context, projectId string, params *ReferralsListProgramsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReferralsCreateProgramWithBody request with any body
+	ReferralsCreateProgramWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	ReferralsCreateProgram(ctx context.Context, projectId string, body ReferralsCreateProgramJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReferralsGetProgram request
+	ReferralsGetProgram(ctx context.Context, projectId string, referralProgramId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReferralsUpdateProgramWithBody request with any body
+	ReferralsUpdateProgramWithBody(ctx context.Context, projectId string, referralProgramId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	ReferralsUpdateProgram(ctx context.Context, projectId string, referralProgramId string, body ReferralsUpdateProgramJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReferralsGetProgramResults request
+	ReferralsGetProgramResults(ctx context.Context, projectId string, referralProgramId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReferralsCancelReward request
+	ReferralsCancelReward(ctx context.Context, projectId string, referralRewardId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReferralsList request
+	ReferralsList(ctx context.Context, projectId string, params *ReferralsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// RefundRequestsList request
 	RefundRequestsList(ctx context.Context, projectId string, params *RefundRequestsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -29578,6 +32530,9 @@ type ClientInterface interface {
 	// SchemaGet request
 	SchemaGet(ctx context.Context, projectId string, params *SchemaGetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// SchemaGetEvents request
+	SchemaGetEvents(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// SchemaGetVersion request
 	SchemaGetVersion(ctx context.Context, projectId string, params *SchemaGetVersionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -29605,6 +32560,22 @@ type ClientInterface interface {
 
 	// SubscriptionsAdd request
 	SubscriptionsAdd(ctx context.Context, projectId string, subjectType string, subjectId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SymbolsList request
+	SymbolsList(ctx context.Context, projectId string, params *SymbolsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SymbolsCreateWithBody request with any body
+	SymbolsCreateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	SymbolsCreate(ctx context.Context, projectId string, body SymbolsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SymbolsCreateUploadsWithBody request with any body
+	SymbolsCreateUploadsWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	SymbolsCreateUploads(ctx context.Context, projectId string, body SymbolsCreateUploadsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SymbolsDelete request
+	SymbolsDelete(ctx context.Context, projectId string, symbolFileId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// TrackingDomainsList request
 	TrackingDomainsList(ctx context.Context, projectId string, params *TrackingDomainsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -29685,6 +32656,14 @@ type ClientInterface interface {
 
 	SdkIdentifyPerson(ctx context.Context, params *SdkIdentifyPersonParams, body SdkIdentifyPersonJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// SdkChangeInboxWithBody request with any body
+	SdkChangeInboxWithBody(ctx context.Context, params *SdkChangeInboxParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	SdkChangeInbox(ctx context.Context, params *SdkChangeInboxParams, body SdkChangeInboxJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SdkListInboxMessages request
+	SdkListInboxMessages(ctx context.Context, params *SdkListInboxMessagesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// SdkLinksCreateWithBody request with any body
 	SdkLinksCreateWithBody(ctx context.Context, params *SdkLinksCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -29694,6 +32673,16 @@ type ClientInterface interface {
 	SdkLinksClaimWithBody(ctx context.Context, params *SdkLinksClaimParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	SdkLinksClaim(ctx context.Context, params *SdkLinksClaimParams, body SdkLinksClaimJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SdkLinksOpenWithBody request with any body
+	SdkLinksOpenWithBody(ctx context.Context, params *SdkLinksOpenParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	SdkLinksOpen(ctx context.Context, params *SdkLinksOpenParams, body SdkLinksOpenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SdkLinksRedeemWithBody request with any body
+	SdkLinksRedeemWithBody(ctx context.Context, params *SdkLinksRedeemParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	SdkLinksRedeem(ctx context.Context, params *SdkLinksRedeemParams, body SdkLinksRedeemJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SdkLinksResolveWithBody request with any body
 	SdkLinksResolveWithBody(ctx context.Context, params *SdkLinksResolveParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -29731,6 +32720,11 @@ type ClientInterface interface {
 
 	SdkUnregisterDevice(ctx context.Context, params *SdkUnregisterDeviceParams, body SdkUnregisterDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// SdkReportPushDeliveriesWithBody request with any body
+	SdkReportPushDeliveriesWithBody(ctx context.Context, params *SdkReportPushDeliveriesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	SdkReportPushDeliveries(ctx context.Context, params *SdkReportPushDeliveriesParams, body SdkReportPushDeliveriesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// SdkListPushTopics request
 	SdkListPushTopics(ctx context.Context, params *SdkListPushTopicsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -29738,6 +32732,16 @@ type ClientInterface interface {
 	SdkSetPushTopicWithBody(ctx context.Context, topicId string, params *SdkSetPushTopicParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	SdkSetPushTopic(ctx context.Context, topicId string, params *SdkSetPushTopicParams, body SdkSetPushTopicJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SdkGetReferralWithBody request with any body
+	SdkGetReferralWithBody(ctx context.Context, params *SdkGetReferralParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	SdkGetReferral(ctx context.Context, params *SdkGetReferralParams, body SdkGetReferralJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SdkApplyReferralCodeWithBody request with any body
+	SdkApplyReferralCodeWithBody(ctx context.Context, params *SdkApplyReferralCodeParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	SdkApplyReferralCode(ctx context.Context, params *SdkApplyReferralCodeParams, body SdkApplyReferralCodeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SdkResolvePaywallWithBody request with any body
 	SdkResolvePaywallWithBody(ctx context.Context, params *SdkResolvePaywallParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -30457,6 +33461,90 @@ func (c *Client) AdConversionDestinationsUpsertWithBody(ctx context.Context, pro
 
 func (c *Client) AdConversionDestinationsUpsert(ctx context.Context, projectId string, destinationKey string, body AdConversionDestinationsUpsertJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAdConversionDestinationsUpsertRequest(c.Server, projectId, destinationKey, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdConversionMappingsList(ctx context.Context, projectId string, params *AdConversionMappingsListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdConversionMappingsListRequest(c.Server, projectId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdConversionMappingsCreateWithBody(ctx context.Context, projectId string, params *AdConversionMappingsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdConversionMappingsCreateRequestWithBody(c.Server, projectId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdConversionMappingsCreate(ctx context.Context, projectId string, params *AdConversionMappingsCreateParams, body AdConversionMappingsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdConversionMappingsCreateRequest(c.Server, projectId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdConversionMappingsDelete(ctx context.Context, projectId string, mappingId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdConversionMappingsDeleteRequest(c.Server, projectId, mappingId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdConversionMappingsGet(ctx context.Context, projectId string, mappingId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdConversionMappingsGetRequest(c.Server, projectId, mappingId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdConversionMappingsUpdateWithBody(ctx context.Context, projectId string, mappingId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdConversionMappingsUpdateRequestWithBody(c.Server, projectId, mappingId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdConversionMappingsUpdate(ctx context.Context, projectId string, mappingId string, body AdConversionMappingsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdConversionMappingsUpdateRequest(c.Server, projectId, mappingId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -32003,6 +35091,30 @@ func (c *Client) AnalyticsReportMetrics(ctx context.Context, projectId string, b
 	return c.Client.Do(req)
 }
 
+func (c *Client) AnalyticsReportReengagementWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAnalyticsReportReengagementRequestWithBody(c.Server, projectId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AnalyticsReportReengagement(ctx context.Context, projectId string, body AnalyticsReportReengagementJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAnalyticsReportReengagementRequest(c.Server, projectId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) AnalyticsReportTrackingHealth(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAnalyticsReportTrackingHealthRequest(c.Server, projectId)
 	if err != nil {
@@ -33289,6 +36401,78 @@ func (c *Client) PersonsCreateErasure(ctx context.Context, projectId string, bod
 
 func (c *Client) PersonsGetErasure(ctx context.Context, projectId string, erasureId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPersonsGetErasureRequest(c.Server, projectId, erasureId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ErrorIssuesList(ctx context.Context, projectId string, params *ErrorIssuesListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewErrorIssuesListRequest(c.Server, projectId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ErrorIssuesGet(ctx context.Context, projectId string, errorId string, params *ErrorIssuesGetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewErrorIssuesGetRequest(c.Server, projectId, errorId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ErrorIssuesUpdateWithBody(ctx context.Context, projectId string, errorId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewErrorIssuesUpdateRequestWithBody(c.Server, projectId, errorId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ErrorIssuesUpdate(ctx context.Context, projectId string, errorId string, body ErrorIssuesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewErrorIssuesUpdateRequest(c.Server, projectId, errorId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ErrorIssuesListOccurrences(ctx context.Context, projectId string, errorId string, params *ErrorIssuesListOccurrencesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewErrorIssuesListOccurrencesRequest(c.Server, projectId, errorId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ErrorIssuesListTrail(ctx context.Context, projectId string, errorId string, occurrenceId string, params *ErrorIssuesListTrailParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewErrorIssuesListTrailRequest(c.Server, projectId, errorId, occurrenceId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -35963,8 +39147,176 @@ func (c *Client) PushNotificationsCreate(ctx context.Context, projectId string, 
 	return c.Client.Do(req)
 }
 
+func (c *Client) PushNotificationsCancel(ctx context.Context, projectId string, pushNotificationId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPushNotificationsCancelRequest(c.Server, projectId, pushNotificationId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) PushNotificationsListDeliveries(ctx context.Context, projectId string, pushNotificationId string, params *PushNotificationsListDeliveriesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPushNotificationsListDeliveriesRequest(c.Server, projectId, pushNotificationId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) RedemptionsList(ctx context.Context, projectId string, params *RedemptionsListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRedemptionsListRequest(c.Server, projectId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) RedemptionsCreateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRedemptionsCreateRequestWithBody(c.Server, projectId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) RedemptionsCreate(ctx context.Context, projectId string, body RedemptionsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRedemptionsCreateRequest(c.Server, projectId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) RedemptionsGet(ctx context.Context, projectId string, redemptionId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRedemptionsGetRequest(c.Server, projectId, redemptionId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ReferralsListPrograms(ctx context.Context, projectId string, params *ReferralsListProgramsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReferralsListProgramsRequest(c.Server, projectId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ReferralsCreateProgramWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReferralsCreateProgramRequestWithBody(c.Server, projectId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ReferralsCreateProgram(ctx context.Context, projectId string, body ReferralsCreateProgramJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReferralsCreateProgramRequest(c.Server, projectId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ReferralsGetProgram(ctx context.Context, projectId string, referralProgramId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReferralsGetProgramRequest(c.Server, projectId, referralProgramId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ReferralsUpdateProgramWithBody(ctx context.Context, projectId string, referralProgramId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReferralsUpdateProgramRequestWithBody(c.Server, projectId, referralProgramId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ReferralsUpdateProgram(ctx context.Context, projectId string, referralProgramId string, body ReferralsUpdateProgramJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReferralsUpdateProgramRequest(c.Server, projectId, referralProgramId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ReferralsGetProgramResults(ctx context.Context, projectId string, referralProgramId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReferralsGetProgramResultsRequest(c.Server, projectId, referralProgramId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ReferralsCancelReward(ctx context.Context, projectId string, referralRewardId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReferralsCancelRewardRequest(c.Server, projectId, referralRewardId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ReferralsList(ctx context.Context, projectId string, params *ReferralsListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewReferralsListRequest(c.Server, projectId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -36263,6 +39615,18 @@ func (c *Client) SchemaGet(ctx context.Context, projectId string, params *Schema
 	return c.Client.Do(req)
 }
 
+func (c *Client) SchemaGetEvents(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSchemaGetEventsRequest(c.Server, projectId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) SchemaGetVersion(ctx context.Context, projectId string, params *SchemaGetVersionParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSchemaGetVersionRequest(c.Server, projectId, params)
 	if err != nil {
@@ -36373,6 +39737,78 @@ func (c *Client) SubscriptionsRemove(ctx context.Context, projectId string, subj
 
 func (c *Client) SubscriptionsAdd(ctx context.Context, projectId string, subjectType string, subjectId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSubscriptionsAddRequest(c.Server, projectId, subjectType, subjectId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SymbolsList(ctx context.Context, projectId string, params *SymbolsListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSymbolsListRequest(c.Server, projectId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SymbolsCreateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSymbolsCreateRequestWithBody(c.Server, projectId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SymbolsCreate(ctx context.Context, projectId string, body SymbolsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSymbolsCreateRequest(c.Server, projectId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SymbolsCreateUploadsWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSymbolsCreateUploadsRequestWithBody(c.Server, projectId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SymbolsCreateUploads(ctx context.Context, projectId string, body SymbolsCreateUploadsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSymbolsCreateUploadsRequest(c.Server, projectId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SymbolsDelete(ctx context.Context, projectId string, symbolFileId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSymbolsDeleteRequest(c.Server, projectId, symbolFileId)
 	if err != nil {
 		return nil, err
 	}
@@ -36731,6 +40167,42 @@ func (c *Client) SdkIdentifyPerson(ctx context.Context, params *SdkIdentifyPerso
 	return c.Client.Do(req)
 }
 
+func (c *Client) SdkChangeInboxWithBody(ctx context.Context, params *SdkChangeInboxParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSdkChangeInboxRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SdkChangeInbox(ctx context.Context, params *SdkChangeInboxParams, body SdkChangeInboxJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSdkChangeInboxRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SdkListInboxMessages(ctx context.Context, params *SdkListInboxMessagesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSdkListInboxMessagesRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) SdkLinksCreateWithBody(ctx context.Context, params *SdkLinksCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSdkLinksCreateRequestWithBody(c.Server, params, contentType, body)
 	if err != nil {
@@ -36769,6 +40241,54 @@ func (c *Client) SdkLinksClaimWithBody(ctx context.Context, params *SdkLinksClai
 
 func (c *Client) SdkLinksClaim(ctx context.Context, params *SdkLinksClaimParams, body SdkLinksClaimJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSdkLinksClaimRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SdkLinksOpenWithBody(ctx context.Context, params *SdkLinksOpenParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSdkLinksOpenRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SdkLinksOpen(ctx context.Context, params *SdkLinksOpenParams, body SdkLinksOpenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSdkLinksOpenRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SdkLinksRedeemWithBody(ctx context.Context, params *SdkLinksRedeemParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSdkLinksRedeemRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SdkLinksRedeem(ctx context.Context, params *SdkLinksRedeemParams, body SdkLinksRedeemJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSdkLinksRedeemRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -36947,6 +40467,30 @@ func (c *Client) SdkUnregisterDevice(ctx context.Context, params *SdkUnregisterD
 	return c.Client.Do(req)
 }
 
+func (c *Client) SdkReportPushDeliveriesWithBody(ctx context.Context, params *SdkReportPushDeliveriesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSdkReportPushDeliveriesRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SdkReportPushDeliveries(ctx context.Context, params *SdkReportPushDeliveriesParams, body SdkReportPushDeliveriesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSdkReportPushDeliveriesRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) SdkListPushTopics(ctx context.Context, params *SdkListPushTopicsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSdkListPushTopicsRequest(c.Server, params)
 	if err != nil {
@@ -36973,6 +40517,54 @@ func (c *Client) SdkSetPushTopicWithBody(ctx context.Context, topicId string, pa
 
 func (c *Client) SdkSetPushTopic(ctx context.Context, topicId string, params *SdkSetPushTopicParams, body SdkSetPushTopicJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSdkSetPushTopicRequest(c.Server, topicId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SdkGetReferralWithBody(ctx context.Context, params *SdkGetReferralParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSdkGetReferralRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SdkGetReferral(ctx context.Context, params *SdkGetReferralParams, body SdkGetReferralJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSdkGetReferralRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SdkApplyReferralCodeWithBody(ctx context.Context, params *SdkApplyReferralCodeParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSdkApplyReferralCodeRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) SdkApplyReferralCode(ctx context.Context, params *SdkApplyReferralCodeParams, body SdkApplyReferralCodeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSdkApplyReferralCodeRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -39117,6 +42709,276 @@ func NewAdConversionDestinationsUpsertRequestWithBody(server string, projectId s
 	}
 
 	req, err := http.NewRequest("PUT", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAdConversionMappingsListRequest generates requests for AdConversionMappingsList
+func NewAdConversionMappingsListRequest(server string, projectId string, params *AdConversionMappingsListParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ad-conversion-mappings", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAdConversionMappingsCreateRequest calls the generic AdConversionMappingsCreate builder with application/json body
+func NewAdConversionMappingsCreateRequest(server string, projectId string, params *AdConversionMappingsCreateParams, body AdConversionMappingsCreateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAdConversionMappingsCreateRequestWithBody(server, projectId, params, "application/json", bodyReader)
+}
+
+// NewAdConversionMappingsCreateRequestWithBody generates requests for AdConversionMappingsCreate with any type of body
+func NewAdConversionMappingsCreateRequestWithBody(server string, projectId string, params *AdConversionMappingsCreateParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ad-conversion-mappings", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.IdempotencyKey != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithLocation("simple", false, "idempotency-key", runtime.ParamLocationHeader, *params.IdempotencyKey)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("idempotency-key", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewAdConversionMappingsDeleteRequest generates requests for AdConversionMappingsDelete
+func NewAdConversionMappingsDeleteRequest(server string, projectId string, mappingId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "mappingId", runtime.ParamLocationPath, mappingId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ad-conversion-mappings/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAdConversionMappingsGetRequest generates requests for AdConversionMappingsGet
+func NewAdConversionMappingsGetRequest(server string, projectId string, mappingId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "mappingId", runtime.ParamLocationPath, mappingId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ad-conversion-mappings/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAdConversionMappingsUpdateRequest calls the generic AdConversionMappingsUpdate builder with application/json body
+func NewAdConversionMappingsUpdateRequest(server string, projectId string, mappingId string, body AdConversionMappingsUpdateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAdConversionMappingsUpdateRequestWithBody(server, projectId, mappingId, "application/json", bodyReader)
+}
+
+// NewAdConversionMappingsUpdateRequestWithBody generates requests for AdConversionMappingsUpdate with any type of body
+func NewAdConversionMappingsUpdateRequestWithBody(server string, projectId string, mappingId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "mappingId", runtime.ParamLocationPath, mappingId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ad-conversion-mappings/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
@@ -44067,6 +47929,53 @@ func NewAnalyticsReportMetricsRequestWithBody(server string, projectId string, c
 	return req, nil
 }
 
+// NewAnalyticsReportReengagementRequest calls the generic AnalyticsReportReengagement builder with application/json body
+func NewAnalyticsReportReengagementRequest(server string, projectId string, body AnalyticsReportReengagementJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAnalyticsReportReengagementRequestWithBody(server, projectId, "application/json", bodyReader)
+}
+
+// NewAnalyticsReportReengagementRequestWithBody generates requests for AnalyticsReportReengagement with any type of body
+func NewAnalyticsReportReengagementRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/analytics/reports/reengagement", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewAnalyticsReportTrackingHealthRequest generates requests for AnalyticsReportTrackingHealth
 func NewAnalyticsReportTrackingHealthRequest(server string, projectId string) (*http.Request, error) {
 	var err error
@@ -48655,6 +52564,440 @@ func NewPersonsGetErasureRequest(server string, projectId string, erasureId stri
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewErrorIssuesListRequest generates requests for ErrorIssuesList
+func NewErrorIssuesListRequest(server string, projectId string, params *ErrorIssuesListParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/errors", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Status != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "status", runtime.ParamLocationQuery, *params.Status); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Sort != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "sort", runtime.ParamLocationQuery, *params.Sort); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Version != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "version", runtime.ParamLocationQuery, *params.Version); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Platform != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "platform", runtime.ParamLocationQuery, *params.Platform); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Days != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "days", runtime.ParamLocationQuery, *params.Days); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewErrorIssuesGetRequest generates requests for ErrorIssuesGet
+func NewErrorIssuesGetRequest(server string, projectId string, errorId string, params *ErrorIssuesGetParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "errorId", runtime.ParamLocationPath, errorId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/errors/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Days != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "days", runtime.ParamLocationQuery, *params.Days); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewErrorIssuesUpdateRequest calls the generic ErrorIssuesUpdate builder with application/json body
+func NewErrorIssuesUpdateRequest(server string, projectId string, errorId string, body ErrorIssuesUpdateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewErrorIssuesUpdateRequestWithBody(server, projectId, errorId, "application/json", bodyReader)
+}
+
+// NewErrorIssuesUpdateRequestWithBody generates requests for ErrorIssuesUpdate with any type of body
+func NewErrorIssuesUpdateRequestWithBody(server string, projectId string, errorId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "errorId", runtime.ParamLocationPath, errorId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/errors/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewErrorIssuesListOccurrencesRequest generates requests for ErrorIssuesListOccurrences
+func NewErrorIssuesListOccurrencesRequest(server string, projectId string, errorId string, params *ErrorIssuesListOccurrencesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "errorId", runtime.ParamLocationPath, errorId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/errors/%s/occurrences", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewErrorIssuesListTrailRequest generates requests for ErrorIssuesListTrail
+func NewErrorIssuesListTrailRequest(server string, projectId string, errorId string, occurrenceId string, params *ErrorIssuesListTrailParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "errorId", runtime.ParamLocationPath, errorId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "occurrenceId", runtime.ParamLocationPath, occurrenceId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/errors/%s/occurrences/%s/trail", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("GET", queryURL.String(), nil)
@@ -58346,6 +62689,22 @@ func NewPushNotificationsListRequest(server string, projectId string, params *Pu
 
 		}
 
+		if params.Status != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "status", runtime.ParamLocationQuery, *params.Status); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
 		queryURL.RawQuery = queryValues.Encode()
 	}
 
@@ -58414,6 +62773,47 @@ func NewPushNotificationsCreateRequestWithBody(server string, projectId string, 
 			req.Header.Set("idempotency-key", headerParam0)
 		}
 
+	}
+
+	return req, nil
+}
+
+// NewPushNotificationsCancelRequest generates requests for PushNotificationsCancel
+func NewPushNotificationsCancelRequest(server string, projectId string, pushNotificationId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "pushNotificationId", runtime.ParamLocationPath, pushNotificationId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/push-notifications/%s/cancel", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
 	}
 
 	return req, nil
@@ -58490,6 +62890,630 @@ func NewPushNotificationsListDeliveriesRequest(server string, projectId string, 
 		if params.Status != nil {
 
 			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "status", runtime.ParamLocationQuery, *params.Status); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRedemptionsListRequest generates requests for RedemptionsList
+func NewRedemptionsListRequest(server string, projectId string, params *RedemptionsListParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/redemptions", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.PersonId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "personId", runtime.ParamLocationQuery, *params.PersonId); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.DistinctId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "distinctId", runtime.ParamLocationQuery, *params.DistinctId); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.StripeCheckoutSessionId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "stripeCheckoutSessionId", runtime.ParamLocationQuery, *params.StripeCheckoutSessionId); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRedemptionsCreateRequest calls the generic RedemptionsCreate builder with application/json body
+func NewRedemptionsCreateRequest(server string, projectId string, body RedemptionsCreateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRedemptionsCreateRequestWithBody(server, projectId, "application/json", bodyReader)
+}
+
+// NewRedemptionsCreateRequestWithBody generates requests for RedemptionsCreate with any type of body
+func NewRedemptionsCreateRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/redemptions", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewRedemptionsGetRequest generates requests for RedemptionsGet
+func NewRedemptionsGetRequest(server string, projectId string, redemptionId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "redemptionId", runtime.ParamLocationPath, redemptionId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/redemptions/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewReferralsListProgramsRequest generates requests for ReferralsListPrograms
+func NewReferralsListProgramsRequest(server string, projectId string, params *ReferralsListProgramsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/referral-programs", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewReferralsCreateProgramRequest calls the generic ReferralsCreateProgram builder with application/json body
+func NewReferralsCreateProgramRequest(server string, projectId string, body ReferralsCreateProgramJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewReferralsCreateProgramRequestWithBody(server, projectId, "application/json", bodyReader)
+}
+
+// NewReferralsCreateProgramRequestWithBody generates requests for ReferralsCreateProgram with any type of body
+func NewReferralsCreateProgramRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/referral-programs", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewReferralsGetProgramRequest generates requests for ReferralsGetProgram
+func NewReferralsGetProgramRequest(server string, projectId string, referralProgramId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "referralProgramId", runtime.ParamLocationPath, referralProgramId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/referral-programs/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewReferralsUpdateProgramRequest calls the generic ReferralsUpdateProgram builder with application/json body
+func NewReferralsUpdateProgramRequest(server string, projectId string, referralProgramId string, body ReferralsUpdateProgramJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewReferralsUpdateProgramRequestWithBody(server, projectId, referralProgramId, "application/json", bodyReader)
+}
+
+// NewReferralsUpdateProgramRequestWithBody generates requests for ReferralsUpdateProgram with any type of body
+func NewReferralsUpdateProgramRequestWithBody(server string, projectId string, referralProgramId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "referralProgramId", runtime.ParamLocationPath, referralProgramId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/referral-programs/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewReferralsGetProgramResultsRequest generates requests for ReferralsGetProgramResults
+func NewReferralsGetProgramResultsRequest(server string, projectId string, referralProgramId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "referralProgramId", runtime.ParamLocationPath, referralProgramId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/referral-programs/%s/results", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewReferralsCancelRewardRequest generates requests for ReferralsCancelReward
+func NewReferralsCancelRewardRequest(server string, projectId string, referralRewardId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "referralRewardId", runtime.ParamLocationPath, referralRewardId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/referral-rewards/%s/cancel", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewReferralsListRequest generates requests for ReferralsList
+func NewReferralsListRequest(server string, projectId string, params *ReferralsListParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/referrals", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.ReferralProgramId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "referralProgramId", runtime.ParamLocationQuery, *params.ReferralProgramId); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.PersonId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "personId", runtime.ParamLocationQuery, *params.PersonId); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.DistinctId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "distinctId", runtime.ParamLocationQuery, *params.DistinctId); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
@@ -59411,6 +64435,40 @@ func NewSchemaGetRequest(server string, projectId string, params *SchemaGetParam
 	return req, nil
 }
 
+// NewSchemaGetEventsRequest generates requests for SchemaGetEvents
+func NewSchemaGetEventsRequest(server string, projectId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/schema/events", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewSchemaGetVersionRequest generates requests for SchemaGetVersion
 func NewSchemaGetVersionRequest(server string, projectId string, params *SchemaGetVersionParams) (*http.Request, error) {
 	var err error
@@ -59807,6 +64865,245 @@ func NewSubscriptionsAddRequest(server string, projectId string, subjectType str
 	}
 
 	req, err := http.NewRequest("PUT", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSymbolsListRequest generates requests for SymbolsList
+func NewSymbolsListRequest(server string, projectId string, params *SymbolsListParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/symbols", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Kind != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "kind", runtime.ParamLocationQuery, *params.Kind); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.AppVersion != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "appVersion", runtime.ParamLocationQuery, *params.AppVersion); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSymbolsCreateRequest calls the generic SymbolsCreate builder with application/json body
+func NewSymbolsCreateRequest(server string, projectId string, body SymbolsCreateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSymbolsCreateRequestWithBody(server, projectId, "application/json", bodyReader)
+}
+
+// NewSymbolsCreateRequestWithBody generates requests for SymbolsCreate with any type of body
+func NewSymbolsCreateRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/symbols", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewSymbolsCreateUploadsRequest calls the generic SymbolsCreateUploads builder with application/json body
+func NewSymbolsCreateUploadsRequest(server string, projectId string, body SymbolsCreateUploadsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSymbolsCreateUploadsRequestWithBody(server, projectId, "application/json", bodyReader)
+}
+
+// NewSymbolsCreateUploadsRequestWithBody generates requests for SymbolsCreateUploads with any type of body
+func NewSymbolsCreateUploadsRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/symbols/uploads", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewSymbolsDeleteRequest generates requests for SymbolsDelete
+func NewSymbolsDeleteRequest(server string, projectId string, symbolFileId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "symbolFileId", runtime.ParamLocationPath, symbolFileId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/symbols/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -62089,6 +67386,503 @@ func NewSdkIdentifyPersonRequestWithBody(server string, params *SdkIdentifyPerso
 	return req, nil
 }
 
+// NewSdkChangeInboxRequest calls the generic SdkChangeInbox builder with application/json body
+func NewSdkChangeInboxRequest(server string, params *SdkChangeInboxParams, body SdkChangeInboxJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSdkChangeInboxRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewSdkChangeInboxRequestWithBody generates requests for SdkChangeInbox with any type of body
+func NewSdkChangeInboxRequestWithBody(server string, params *SdkChangeInboxParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/sdk/inbox/changes")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithLocation("simple", false, "x-distinct-id", runtime.ParamLocationHeader, params.XDistinctId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-distinct-id", headerParam0)
+
+		if params.XDistinctIdEncoding != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithLocation("simple", false, "x-distinct-id-encoding", runtime.ParamLocationHeader, *params.XDistinctIdEncoding)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-distinct-id-encoding", headerParam1)
+		}
+
+		if params.XIdentityToken != nil {
+			var headerParam2 string
+
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
+		}
+
+		var headerParam3 string
+
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
+
+		if params.XClientLocale != nil {
+			var headerParam5 string
+
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-client-locale", headerParam5)
+		}
+
+		if params.XClientVersion != nil {
+			var headerParam6 string
+
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-client-version", headerParam6)
+		}
+
+		var headerParam7 string
+
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
+
+		if params.XNonce != nil {
+			var headerParam9 string
+
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-nonce", headerParam9)
+		}
+
+		var headerParam10 string
+
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
+
+		if params.XPlatformBrand != nil {
+			var headerParam12 string
+
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-brand", headerParam12)
+		}
+
+		if params.XPlatformDevice != nil {
+			var headerParam13 string
+
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-device", headerParam13)
+		}
+
+		var headerParam14 string
+
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform-flavor", headerParam14)
+
+		if params.XPlatformFlavorVersion != nil {
+			var headerParam15 string
+
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-flavor-version", headerParam15)
+		}
+
+		if params.XPlatformVersion != nil {
+			var headerParam16 string
+
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-version", headerParam16)
+		}
+
+		if params.XPreferredLocales != nil {
+			var headerParam17 string
+
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-preferred-locales", headerParam17)
+		}
+
+		var headerParam18 string
+
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
+
+		if params.XStorefront != nil {
+			var headerParam20 string
+
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-storefront", headerParam20)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewSdkListInboxMessagesRequest generates requests for SdkListInboxMessages
+func NewSdkListInboxMessagesRequest(server string, params *SdkListInboxMessagesParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/sdk/inbox/messages")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithLocation("simple", false, "x-distinct-id", runtime.ParamLocationHeader, params.XDistinctId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-distinct-id", headerParam0)
+
+		if params.XDistinctIdEncoding != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithLocation("simple", false, "x-distinct-id-encoding", runtime.ParamLocationHeader, *params.XDistinctIdEncoding)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-distinct-id-encoding", headerParam1)
+		}
+
+		if params.XIdentityToken != nil {
+			var headerParam2 string
+
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
+		}
+
+		var headerParam3 string
+
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
+
+		if params.XClientLocale != nil {
+			var headerParam5 string
+
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-client-locale", headerParam5)
+		}
+
+		if params.XClientVersion != nil {
+			var headerParam6 string
+
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-client-version", headerParam6)
+		}
+
+		var headerParam7 string
+
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
+
+		if params.XNonce != nil {
+			var headerParam9 string
+
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-nonce", headerParam9)
+		}
+
+		var headerParam10 string
+
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
+
+		if params.XPlatformBrand != nil {
+			var headerParam12 string
+
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-brand", headerParam12)
+		}
+
+		if params.XPlatformDevice != nil {
+			var headerParam13 string
+
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-device", headerParam13)
+		}
+
+		var headerParam14 string
+
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform-flavor", headerParam14)
+
+		if params.XPlatformFlavorVersion != nil {
+			var headerParam15 string
+
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-flavor-version", headerParam15)
+		}
+
+		if params.XPlatformVersion != nil {
+			var headerParam16 string
+
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-version", headerParam16)
+		}
+
+		if params.XPreferredLocales != nil {
+			var headerParam17 string
+
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-preferred-locales", headerParam17)
+		}
+
+		var headerParam18 string
+
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
+
+		if params.XStorefront != nil {
+			var headerParam20 string
+
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-storefront", headerParam20)
+		}
+
+	}
+
+	return req, nil
+}
+
 // NewSdkLinksCreateRequest calls the generic SdkLinksCreate builder with application/json body
 func NewSdkLinksCreateRequest(server string, params *SdkLinksCreateParams, body SdkLinksCreateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -62603,6 +68397,527 @@ func NewSdkLinksClaimRequestWithBody(server string, params *SdkLinksClaimParams,
 			}
 
 			req.Header.Set("x-ad-attribution-consent", headerParam21)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewSdkLinksOpenRequest calls the generic SdkLinksOpen builder with application/json body
+func NewSdkLinksOpenRequest(server string, params *SdkLinksOpenParams, body SdkLinksOpenJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSdkLinksOpenRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewSdkLinksOpenRequestWithBody generates requests for SdkLinksOpen with any type of body
+func NewSdkLinksOpenRequestWithBody(server string, params *SdkLinksOpenParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/sdk/links/open")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithLocation("simple", false, "x-distinct-id", runtime.ParamLocationHeader, params.XDistinctId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-distinct-id", headerParam0)
+
+		if params.XDistinctIdEncoding != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithLocation("simple", false, "x-distinct-id-encoding", runtime.ParamLocationHeader, *params.XDistinctIdEncoding)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-distinct-id-encoding", headerParam1)
+		}
+
+		if params.XIdentityToken != nil {
+			var headerParam2 string
+
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
+		}
+
+		var headerParam3 string
+
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
+
+		if params.XClientLocale != nil {
+			var headerParam5 string
+
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-client-locale", headerParam5)
+		}
+
+		if params.XClientVersion != nil {
+			var headerParam6 string
+
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-client-version", headerParam6)
+		}
+
+		var headerParam7 string
+
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
+
+		if params.XNonce != nil {
+			var headerParam9 string
+
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-nonce", headerParam9)
+		}
+
+		var headerParam10 string
+
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
+
+		if params.XPlatformBrand != nil {
+			var headerParam12 string
+
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-brand", headerParam12)
+		}
+
+		if params.XPlatformDevice != nil {
+			var headerParam13 string
+
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-device", headerParam13)
+		}
+
+		var headerParam14 string
+
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform-flavor", headerParam14)
+
+		if params.XPlatformFlavorVersion != nil {
+			var headerParam15 string
+
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-flavor-version", headerParam15)
+		}
+
+		if params.XPlatformVersion != nil {
+			var headerParam16 string
+
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-version", headerParam16)
+		}
+
+		if params.XPreferredLocales != nil {
+			var headerParam17 string
+
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-preferred-locales", headerParam17)
+		}
+
+		var headerParam18 string
+
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
+
+		if params.XStorefront != nil {
+			var headerParam20 string
+
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-storefront", headerParam20)
+		}
+
+		if params.XAdAttributionConsent != nil {
+			var headerParam21 string
+
+			headerParam21, err = runtime.StyleParamWithLocation("simple", false, "x-ad-attribution-consent", runtime.ParamLocationHeader, *params.XAdAttributionConsent)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-ad-attribution-consent", headerParam21)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewSdkLinksRedeemRequest calls the generic SdkLinksRedeem builder with application/json body
+func NewSdkLinksRedeemRequest(server string, params *SdkLinksRedeemParams, body SdkLinksRedeemJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSdkLinksRedeemRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewSdkLinksRedeemRequestWithBody generates requests for SdkLinksRedeem with any type of body
+func NewSdkLinksRedeemRequestWithBody(server string, params *SdkLinksRedeemParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/sdk/links/redeem")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithLocation("simple", false, "x-distinct-id", runtime.ParamLocationHeader, params.XDistinctId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-distinct-id", headerParam0)
+
+		if params.XDistinctIdEncoding != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithLocation("simple", false, "x-distinct-id-encoding", runtime.ParamLocationHeader, *params.XDistinctIdEncoding)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-distinct-id-encoding", headerParam1)
+		}
+
+		if params.XIdentityToken != nil {
+			var headerParam2 string
+
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
+		}
+
+		var headerParam3 string
+
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
+
+		if params.XClientLocale != nil {
+			var headerParam5 string
+
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-client-locale", headerParam5)
+		}
+
+		if params.XClientVersion != nil {
+			var headerParam6 string
+
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-client-version", headerParam6)
+		}
+
+		var headerParam7 string
+
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
+
+		if params.XNonce != nil {
+			var headerParam9 string
+
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-nonce", headerParam9)
+		}
+
+		var headerParam10 string
+
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
+
+		if params.XPlatformBrand != nil {
+			var headerParam12 string
+
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-brand", headerParam12)
+		}
+
+		if params.XPlatformDevice != nil {
+			var headerParam13 string
+
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-device", headerParam13)
+		}
+
+		var headerParam14 string
+
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform-flavor", headerParam14)
+
+		if params.XPlatformFlavorVersion != nil {
+			var headerParam15 string
+
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-flavor-version", headerParam15)
+		}
+
+		if params.XPlatformVersion != nil {
+			var headerParam16 string
+
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-version", headerParam16)
+		}
+
+		if params.XPreferredLocales != nil {
+			var headerParam17 string
+
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-preferred-locales", headerParam17)
+		}
+
+		var headerParam18 string
+
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
+
+		if params.XStorefront != nil {
+			var headerParam20 string
+
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-storefront", headerParam20)
 		}
 
 	}
@@ -64635,6 +70950,277 @@ func NewSdkUnregisterDeviceRequestWithBody(server string, params *SdkUnregisterD
 	return req, nil
 }
 
+// NewSdkReportPushDeliveriesRequest calls the generic SdkReportPushDeliveries builder with application/json body
+func NewSdkReportPushDeliveriesRequest(server string, params *SdkReportPushDeliveriesParams, body SdkReportPushDeliveriesJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSdkReportPushDeliveriesRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewSdkReportPushDeliveriesRequestWithBody generates requests for SdkReportPushDeliveries with any type of body
+func NewSdkReportPushDeliveriesRequestWithBody(server string, params *SdkReportPushDeliveriesParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/sdk/push-notifications/delivered")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithLocation("simple", false, "x-distinct-id", runtime.ParamLocationHeader, params.XDistinctId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-distinct-id", headerParam0)
+
+		if params.XDistinctIdEncoding != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithLocation("simple", false, "x-distinct-id-encoding", runtime.ParamLocationHeader, *params.XDistinctIdEncoding)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-distinct-id-encoding", headerParam1)
+		}
+
+		if params.XIdentityToken != nil {
+			var headerParam2 string
+
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
+		}
+
+		var headerParam3 string
+
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		if params.XClientBundleId != nil {
+			var headerParam4 string
+
+			headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, *params.XClientBundleId)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-client-bundle-id", headerParam4)
+		}
+
+		if params.XClientLocale != nil {
+			var headerParam5 string
+
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-client-locale", headerParam5)
+		}
+
+		if params.XClientVersion != nil {
+			var headerParam6 string
+
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-client-version", headerParam6)
+		}
+
+		if params.XIsBackgrounded != nil {
+			var headerParam7 string
+
+			headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, *params.XIsBackgrounded)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-is-backgrounded", headerParam7)
+		}
+
+		if params.XIsDebugBuild != nil {
+			var headerParam8 string
+
+			headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, *params.XIsDebugBuild)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-is-debug-build", headerParam8)
+		}
+
+		if params.XNonce != nil {
+			var headerParam9 string
+
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-nonce", headerParam9)
+		}
+
+		if params.XObserverMode != nil {
+			var headerParam10 string
+
+			headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, *params.XObserverMode)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-observer-mode", headerParam10)
+		}
+
+		if params.XPlatform != nil {
+			var headerParam11 string
+
+			headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, *params.XPlatform)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform", headerParam11)
+		}
+
+		if params.XPlatformBrand != nil {
+			var headerParam12 string
+
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-brand", headerParam12)
+		}
+
+		if params.XPlatformDevice != nil {
+			var headerParam13 string
+
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-device", headerParam13)
+		}
+
+		if params.XPlatformFlavor != nil {
+			var headerParam14 string
+
+			headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, *params.XPlatformFlavor)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-flavor", headerParam14)
+		}
+
+		if params.XPlatformFlavorVersion != nil {
+			var headerParam15 string
+
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-flavor-version", headerParam15)
+		}
+
+		if params.XPlatformVersion != nil {
+			var headerParam16 string
+
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-version", headerParam16)
+		}
+
+		if params.XPreferredLocales != nil {
+			var headerParam17 string
+
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-preferred-locales", headerParam17)
+		}
+
+		if params.XSdk != nil {
+			var headerParam18 string
+
+			headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, *params.XSdk)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-sdk", headerParam18)
+		}
+
+		if params.XSdkVersion != nil {
+			var headerParam19 string
+
+			headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, *params.XSdkVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-sdk-version", headerParam19)
+		}
+
+		if params.XStorefront != nil {
+			var headerParam20 string
+
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-storefront", headerParam20)
+		}
+
+	}
+
+	return req, nil
+}
+
 // NewSdkListPushTopicsRequest generates requests for SdkListPushTopics
 func NewSdkListPushTopicsRequest(server string, params *SdkListPushTopicsParams) (*http.Request, error) {
 	var err error
@@ -64915,6 +71501,516 @@ func NewSdkSetPushTopicRequestWithBody(server string, topicId string, params *Sd
 	}
 
 	req, err := http.NewRequest("PUT", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithLocation("simple", false, "x-distinct-id", runtime.ParamLocationHeader, params.XDistinctId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-distinct-id", headerParam0)
+
+		if params.XDistinctIdEncoding != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithLocation("simple", false, "x-distinct-id-encoding", runtime.ParamLocationHeader, *params.XDistinctIdEncoding)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-distinct-id-encoding", headerParam1)
+		}
+
+		if params.XIdentityToken != nil {
+			var headerParam2 string
+
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
+		}
+
+		var headerParam3 string
+
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
+
+		if params.XClientLocale != nil {
+			var headerParam5 string
+
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-client-locale", headerParam5)
+		}
+
+		if params.XClientVersion != nil {
+			var headerParam6 string
+
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-client-version", headerParam6)
+		}
+
+		var headerParam7 string
+
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
+
+		if params.XNonce != nil {
+			var headerParam9 string
+
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-nonce", headerParam9)
+		}
+
+		var headerParam10 string
+
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
+
+		if params.XPlatformBrand != nil {
+			var headerParam12 string
+
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-brand", headerParam12)
+		}
+
+		if params.XPlatformDevice != nil {
+			var headerParam13 string
+
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-device", headerParam13)
+		}
+
+		var headerParam14 string
+
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform-flavor", headerParam14)
+
+		if params.XPlatformFlavorVersion != nil {
+			var headerParam15 string
+
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-flavor-version", headerParam15)
+		}
+
+		if params.XPlatformVersion != nil {
+			var headerParam16 string
+
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-version", headerParam16)
+		}
+
+		if params.XPreferredLocales != nil {
+			var headerParam17 string
+
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-preferred-locales", headerParam17)
+		}
+
+		var headerParam18 string
+
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
+
+		if params.XStorefront != nil {
+			var headerParam20 string
+
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-storefront", headerParam20)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewSdkGetReferralRequest calls the generic SdkGetReferral builder with application/json body
+func NewSdkGetReferralRequest(server string, params *SdkGetReferralParams, body SdkGetReferralJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSdkGetReferralRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewSdkGetReferralRequestWithBody generates requests for SdkGetReferral with any type of body
+func NewSdkGetReferralRequestWithBody(server string, params *SdkGetReferralParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/sdk/referral")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithLocation("simple", false, "x-distinct-id", runtime.ParamLocationHeader, params.XDistinctId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-distinct-id", headerParam0)
+
+		if params.XDistinctIdEncoding != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithLocation("simple", false, "x-distinct-id-encoding", runtime.ParamLocationHeader, *params.XDistinctIdEncoding)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-distinct-id-encoding", headerParam1)
+		}
+
+		if params.XIdentityToken != nil {
+			var headerParam2 string
+
+			headerParam2, err = runtime.StyleParamWithLocation("simple", false, "x-identity-token", runtime.ParamLocationHeader, *params.XIdentityToken)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-identity-token", headerParam2)
+		}
+
+		var headerParam3 string
+
+		headerParam3, err = runtime.StyleParamWithLocation("simple", false, "x-publishable-key", runtime.ParamLocationHeader, params.XPublishableKey)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-publishable-key", headerParam3)
+
+		var headerParam4 string
+
+		headerParam4, err = runtime.StyleParamWithLocation("simple", false, "x-client-bundle-id", runtime.ParamLocationHeader, params.XClientBundleId)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-client-bundle-id", headerParam4)
+
+		if params.XClientLocale != nil {
+			var headerParam5 string
+
+			headerParam5, err = runtime.StyleParamWithLocation("simple", false, "x-client-locale", runtime.ParamLocationHeader, *params.XClientLocale)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-client-locale", headerParam5)
+		}
+
+		if params.XClientVersion != nil {
+			var headerParam6 string
+
+			headerParam6, err = runtime.StyleParamWithLocation("simple", false, "x-client-version", runtime.ParamLocationHeader, *params.XClientVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-client-version", headerParam6)
+		}
+
+		var headerParam7 string
+
+		headerParam7, err = runtime.StyleParamWithLocation("simple", false, "x-is-backgrounded", runtime.ParamLocationHeader, params.XIsBackgrounded)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-backgrounded", headerParam7)
+
+		var headerParam8 string
+
+		headerParam8, err = runtime.StyleParamWithLocation("simple", false, "x-is-debug-build", runtime.ParamLocationHeader, params.XIsDebugBuild)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-is-debug-build", headerParam8)
+
+		if params.XNonce != nil {
+			var headerParam9 string
+
+			headerParam9, err = runtime.StyleParamWithLocation("simple", false, "x-nonce", runtime.ParamLocationHeader, *params.XNonce)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-nonce", headerParam9)
+		}
+
+		var headerParam10 string
+
+		headerParam10, err = runtime.StyleParamWithLocation("simple", false, "x-observer-mode", runtime.ParamLocationHeader, params.XObserverMode)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-observer-mode", headerParam10)
+
+		var headerParam11 string
+
+		headerParam11, err = runtime.StyleParamWithLocation("simple", false, "x-platform", runtime.ParamLocationHeader, params.XPlatform)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform", headerParam11)
+
+		if params.XPlatformBrand != nil {
+			var headerParam12 string
+
+			headerParam12, err = runtime.StyleParamWithLocation("simple", false, "x-platform-brand", runtime.ParamLocationHeader, *params.XPlatformBrand)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-brand", headerParam12)
+		}
+
+		if params.XPlatformDevice != nil {
+			var headerParam13 string
+
+			headerParam13, err = runtime.StyleParamWithLocation("simple", false, "x-platform-device", runtime.ParamLocationHeader, *params.XPlatformDevice)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-device", headerParam13)
+		}
+
+		var headerParam14 string
+
+		headerParam14, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor", runtime.ParamLocationHeader, params.XPlatformFlavor)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-platform-flavor", headerParam14)
+
+		if params.XPlatformFlavorVersion != nil {
+			var headerParam15 string
+
+			headerParam15, err = runtime.StyleParamWithLocation("simple", false, "x-platform-flavor-version", runtime.ParamLocationHeader, *params.XPlatformFlavorVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-flavor-version", headerParam15)
+		}
+
+		if params.XPlatformVersion != nil {
+			var headerParam16 string
+
+			headerParam16, err = runtime.StyleParamWithLocation("simple", false, "x-platform-version", runtime.ParamLocationHeader, *params.XPlatformVersion)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-platform-version", headerParam16)
+		}
+
+		if params.XPreferredLocales != nil {
+			var headerParam17 string
+
+			headerParam17, err = runtime.StyleParamWithLocation("simple", false, "x-preferred-locales", runtime.ParamLocationHeader, *params.XPreferredLocales)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-preferred-locales", headerParam17)
+		}
+
+		var headerParam18 string
+
+		headerParam18, err = runtime.StyleParamWithLocation("simple", false, "x-sdk", runtime.ParamLocationHeader, params.XSdk)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk", headerParam18)
+
+		var headerParam19 string
+
+		headerParam19, err = runtime.StyleParamWithLocation("simple", false, "x-sdk-version", runtime.ParamLocationHeader, params.XSdkVersion)
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("x-sdk-version", headerParam19)
+
+		if params.XStorefront != nil {
+			var headerParam20 string
+
+			headerParam20, err = runtime.StyleParamWithLocation("simple", false, "x-storefront", runtime.ParamLocationHeader, *params.XStorefront)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-storefront", headerParam20)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewSdkApplyReferralCodeRequest calls the generic SdkApplyReferralCode builder with application/json body
+func NewSdkApplyReferralCodeRequest(server string, params *SdkApplyReferralCodeParams, body SdkApplyReferralCodeJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewSdkApplyReferralCodeRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewSdkApplyReferralCodeRequestWithBody generates requests for SdkApplyReferralCode with any type of body
+func NewSdkApplyReferralCodeRequestWithBody(server string, params *SdkApplyReferralCodeParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/sdk/referral/apply")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
@@ -66261,6 +73357,25 @@ type ClientWithResponsesInterface interface {
 
 	AdConversionDestinationsUpsertWithResponse(ctx context.Context, projectId string, destinationKey string, body AdConversionDestinationsUpsertJSONRequestBody, reqEditors ...RequestEditorFn) (*AdConversionDestinationsUpsertResponse, error)
 
+	// AdConversionMappingsListWithResponse request
+	AdConversionMappingsListWithResponse(ctx context.Context, projectId string, params *AdConversionMappingsListParams, reqEditors ...RequestEditorFn) (*AdConversionMappingsListResponse, error)
+
+	// AdConversionMappingsCreateWithBodyWithResponse request with any body
+	AdConversionMappingsCreateWithBodyWithResponse(ctx context.Context, projectId string, params *AdConversionMappingsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdConversionMappingsCreateResponse, error)
+
+	AdConversionMappingsCreateWithResponse(ctx context.Context, projectId string, params *AdConversionMappingsCreateParams, body AdConversionMappingsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*AdConversionMappingsCreateResponse, error)
+
+	// AdConversionMappingsDeleteWithResponse request
+	AdConversionMappingsDeleteWithResponse(ctx context.Context, projectId string, mappingId string, reqEditors ...RequestEditorFn) (*AdConversionMappingsDeleteResponse, error)
+
+	// AdConversionMappingsGetWithResponse request
+	AdConversionMappingsGetWithResponse(ctx context.Context, projectId string, mappingId string, reqEditors ...RequestEditorFn) (*AdConversionMappingsGetResponse, error)
+
+	// AdConversionMappingsUpdateWithBodyWithResponse request with any body
+	AdConversionMappingsUpdateWithBodyWithResponse(ctx context.Context, projectId string, mappingId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdConversionMappingsUpdateResponse, error)
+
+	AdConversionMappingsUpdateWithResponse(ctx context.Context, projectId string, mappingId string, body AdConversionMappingsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*AdConversionMappingsUpdateResponse, error)
+
 	// AdAccountsListWithResponse request
 	AdAccountsListWithResponse(ctx context.Context, projectId string, params *AdAccountsListParams, reqEditors ...RequestEditorFn) (*AdAccountsListResponse, error)
 
@@ -66605,6 +73720,11 @@ type ClientWithResponsesInterface interface {
 
 	AnalyticsReportMetricsWithResponse(ctx context.Context, projectId string, body AnalyticsReportMetricsJSONRequestBody, reqEditors ...RequestEditorFn) (*AnalyticsReportMetricsResponse, error)
 
+	// AnalyticsReportReengagementWithBodyWithResponse request with any body
+	AnalyticsReportReengagementWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AnalyticsReportReengagementResponse, error)
+
+	AnalyticsReportReengagementWithResponse(ctx context.Context, projectId string, body AnalyticsReportReengagementJSONRequestBody, reqEditors ...RequestEditorFn) (*AnalyticsReportReengagementResponse, error)
+
 	// AnalyticsReportTrackingHealthWithResponse request
 	AnalyticsReportTrackingHealthWithResponse(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*AnalyticsReportTrackingHealthResponse, error)
 
@@ -66900,6 +74020,23 @@ type ClientWithResponsesInterface interface {
 
 	// PersonsGetErasureWithResponse request
 	PersonsGetErasureWithResponse(ctx context.Context, projectId string, erasureId string, reqEditors ...RequestEditorFn) (*PersonsGetErasureResponse, error)
+
+	// ErrorIssuesListWithResponse request
+	ErrorIssuesListWithResponse(ctx context.Context, projectId string, params *ErrorIssuesListParams, reqEditors ...RequestEditorFn) (*ErrorIssuesListResponse, error)
+
+	// ErrorIssuesGetWithResponse request
+	ErrorIssuesGetWithResponse(ctx context.Context, projectId string, errorId string, params *ErrorIssuesGetParams, reqEditors ...RequestEditorFn) (*ErrorIssuesGetResponse, error)
+
+	// ErrorIssuesUpdateWithBodyWithResponse request with any body
+	ErrorIssuesUpdateWithBodyWithResponse(ctx context.Context, projectId string, errorId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ErrorIssuesUpdateResponse, error)
+
+	ErrorIssuesUpdateWithResponse(ctx context.Context, projectId string, errorId string, body ErrorIssuesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*ErrorIssuesUpdateResponse, error)
+
+	// ErrorIssuesListOccurrencesWithResponse request
+	ErrorIssuesListOccurrencesWithResponse(ctx context.Context, projectId string, errorId string, params *ErrorIssuesListOccurrencesParams, reqEditors ...RequestEditorFn) (*ErrorIssuesListOccurrencesResponse, error)
+
+	// ErrorIssuesListTrailWithResponse request
+	ErrorIssuesListTrailWithResponse(ctx context.Context, projectId string, errorId string, occurrenceId string, params *ErrorIssuesListTrailParams, reqEditors ...RequestEditorFn) (*ErrorIssuesListTrailResponse, error)
 
 	// EventsListWithResponse request
 	EventsListWithResponse(ctx context.Context, projectId string, params *EventsListParams, reqEditors ...RequestEditorFn) (*EventsListResponse, error)
@@ -67507,8 +74644,47 @@ type ClientWithResponsesInterface interface {
 
 	PushNotificationsCreateWithResponse(ctx context.Context, projectId string, params *PushNotificationsCreateParams, body PushNotificationsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*PushNotificationsCreateResponse, error)
 
+	// PushNotificationsCancelWithResponse request
+	PushNotificationsCancelWithResponse(ctx context.Context, projectId string, pushNotificationId string, reqEditors ...RequestEditorFn) (*PushNotificationsCancelResponse, error)
+
 	// PushNotificationsListDeliveriesWithResponse request
 	PushNotificationsListDeliveriesWithResponse(ctx context.Context, projectId string, pushNotificationId string, params *PushNotificationsListDeliveriesParams, reqEditors ...RequestEditorFn) (*PushNotificationsListDeliveriesResponse, error)
+
+	// RedemptionsListWithResponse request
+	RedemptionsListWithResponse(ctx context.Context, projectId string, params *RedemptionsListParams, reqEditors ...RequestEditorFn) (*RedemptionsListResponse, error)
+
+	// RedemptionsCreateWithBodyWithResponse request with any body
+	RedemptionsCreateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RedemptionsCreateResponse, error)
+
+	RedemptionsCreateWithResponse(ctx context.Context, projectId string, body RedemptionsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*RedemptionsCreateResponse, error)
+
+	// RedemptionsGetWithResponse request
+	RedemptionsGetWithResponse(ctx context.Context, projectId string, redemptionId string, reqEditors ...RequestEditorFn) (*RedemptionsGetResponse, error)
+
+	// ReferralsListProgramsWithResponse request
+	ReferralsListProgramsWithResponse(ctx context.Context, projectId string, params *ReferralsListProgramsParams, reqEditors ...RequestEditorFn) (*ReferralsListProgramsResponse, error)
+
+	// ReferralsCreateProgramWithBodyWithResponse request with any body
+	ReferralsCreateProgramWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReferralsCreateProgramResponse, error)
+
+	ReferralsCreateProgramWithResponse(ctx context.Context, projectId string, body ReferralsCreateProgramJSONRequestBody, reqEditors ...RequestEditorFn) (*ReferralsCreateProgramResponse, error)
+
+	// ReferralsGetProgramWithResponse request
+	ReferralsGetProgramWithResponse(ctx context.Context, projectId string, referralProgramId string, reqEditors ...RequestEditorFn) (*ReferralsGetProgramResponse, error)
+
+	// ReferralsUpdateProgramWithBodyWithResponse request with any body
+	ReferralsUpdateProgramWithBodyWithResponse(ctx context.Context, projectId string, referralProgramId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReferralsUpdateProgramResponse, error)
+
+	ReferralsUpdateProgramWithResponse(ctx context.Context, projectId string, referralProgramId string, body ReferralsUpdateProgramJSONRequestBody, reqEditors ...RequestEditorFn) (*ReferralsUpdateProgramResponse, error)
+
+	// ReferralsGetProgramResultsWithResponse request
+	ReferralsGetProgramResultsWithResponse(ctx context.Context, projectId string, referralProgramId string, reqEditors ...RequestEditorFn) (*ReferralsGetProgramResultsResponse, error)
+
+	// ReferralsCancelRewardWithResponse request
+	ReferralsCancelRewardWithResponse(ctx context.Context, projectId string, referralRewardId string, reqEditors ...RequestEditorFn) (*ReferralsCancelRewardResponse, error)
+
+	// ReferralsListWithResponse request
+	ReferralsListWithResponse(ctx context.Context, projectId string, params *ReferralsListParams, reqEditors ...RequestEditorFn) (*ReferralsListResponse, error)
 
 	// RefundRequestsListWithResponse request
 	RefundRequestsListWithResponse(ctx context.Context, projectId string, params *RefundRequestsListParams, reqEditors ...RequestEditorFn) (*RefundRequestsListResponse, error)
@@ -67575,6 +74751,9 @@ type ClientWithResponsesInterface interface {
 	// SchemaGetWithResponse request
 	SchemaGetWithResponse(ctx context.Context, projectId string, params *SchemaGetParams, reqEditors ...RequestEditorFn) (*SchemaGetResponse, error)
 
+	// SchemaGetEventsWithResponse request
+	SchemaGetEventsWithResponse(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*SchemaGetEventsResponse, error)
+
 	// SchemaGetVersionWithResponse request
 	SchemaGetVersionWithResponse(ctx context.Context, projectId string, params *SchemaGetVersionParams, reqEditors ...RequestEditorFn) (*SchemaGetVersionResponse, error)
 
@@ -67602,6 +74781,22 @@ type ClientWithResponsesInterface interface {
 
 	// SubscriptionsAddWithResponse request
 	SubscriptionsAddWithResponse(ctx context.Context, projectId string, subjectType string, subjectId string, reqEditors ...RequestEditorFn) (*SubscriptionsAddResponse, error)
+
+	// SymbolsListWithResponse request
+	SymbolsListWithResponse(ctx context.Context, projectId string, params *SymbolsListParams, reqEditors ...RequestEditorFn) (*SymbolsListResponse, error)
+
+	// SymbolsCreateWithBodyWithResponse request with any body
+	SymbolsCreateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SymbolsCreateResponse, error)
+
+	SymbolsCreateWithResponse(ctx context.Context, projectId string, body SymbolsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*SymbolsCreateResponse, error)
+
+	// SymbolsCreateUploadsWithBodyWithResponse request with any body
+	SymbolsCreateUploadsWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SymbolsCreateUploadsResponse, error)
+
+	SymbolsCreateUploadsWithResponse(ctx context.Context, projectId string, body SymbolsCreateUploadsJSONRequestBody, reqEditors ...RequestEditorFn) (*SymbolsCreateUploadsResponse, error)
+
+	// SymbolsDeleteWithResponse request
+	SymbolsDeleteWithResponse(ctx context.Context, projectId string, symbolFileId string, reqEditors ...RequestEditorFn) (*SymbolsDeleteResponse, error)
 
 	// TrackingDomainsListWithResponse request
 	TrackingDomainsListWithResponse(ctx context.Context, projectId string, params *TrackingDomainsListParams, reqEditors ...RequestEditorFn) (*TrackingDomainsListResponse, error)
@@ -67682,6 +74877,14 @@ type ClientWithResponsesInterface interface {
 
 	SdkIdentifyPersonWithResponse(ctx context.Context, params *SdkIdentifyPersonParams, body SdkIdentifyPersonJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkIdentifyPersonResponse, error)
 
+	// SdkChangeInboxWithBodyWithResponse request with any body
+	SdkChangeInboxWithBodyWithResponse(ctx context.Context, params *SdkChangeInboxParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkChangeInboxResponse, error)
+
+	SdkChangeInboxWithResponse(ctx context.Context, params *SdkChangeInboxParams, body SdkChangeInboxJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkChangeInboxResponse, error)
+
+	// SdkListInboxMessagesWithResponse request
+	SdkListInboxMessagesWithResponse(ctx context.Context, params *SdkListInboxMessagesParams, reqEditors ...RequestEditorFn) (*SdkListInboxMessagesResponse, error)
+
 	// SdkLinksCreateWithBodyWithResponse request with any body
 	SdkLinksCreateWithBodyWithResponse(ctx context.Context, params *SdkLinksCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkLinksCreateResponse, error)
 
@@ -67691,6 +74894,16 @@ type ClientWithResponsesInterface interface {
 	SdkLinksClaimWithBodyWithResponse(ctx context.Context, params *SdkLinksClaimParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkLinksClaimResponse, error)
 
 	SdkLinksClaimWithResponse(ctx context.Context, params *SdkLinksClaimParams, body SdkLinksClaimJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkLinksClaimResponse, error)
+
+	// SdkLinksOpenWithBodyWithResponse request with any body
+	SdkLinksOpenWithBodyWithResponse(ctx context.Context, params *SdkLinksOpenParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkLinksOpenResponse, error)
+
+	SdkLinksOpenWithResponse(ctx context.Context, params *SdkLinksOpenParams, body SdkLinksOpenJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkLinksOpenResponse, error)
+
+	// SdkLinksRedeemWithBodyWithResponse request with any body
+	SdkLinksRedeemWithBodyWithResponse(ctx context.Context, params *SdkLinksRedeemParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkLinksRedeemResponse, error)
+
+	SdkLinksRedeemWithResponse(ctx context.Context, params *SdkLinksRedeemParams, body SdkLinksRedeemJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkLinksRedeemResponse, error)
 
 	// SdkLinksResolveWithBodyWithResponse request with any body
 	SdkLinksResolveWithBodyWithResponse(ctx context.Context, params *SdkLinksResolveParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkLinksResolveResponse, error)
@@ -67728,6 +74941,11 @@ type ClientWithResponsesInterface interface {
 
 	SdkUnregisterDeviceWithResponse(ctx context.Context, params *SdkUnregisterDeviceParams, body SdkUnregisterDeviceJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkUnregisterDeviceResponse, error)
 
+	// SdkReportPushDeliveriesWithBodyWithResponse request with any body
+	SdkReportPushDeliveriesWithBodyWithResponse(ctx context.Context, params *SdkReportPushDeliveriesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkReportPushDeliveriesResponse, error)
+
+	SdkReportPushDeliveriesWithResponse(ctx context.Context, params *SdkReportPushDeliveriesParams, body SdkReportPushDeliveriesJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkReportPushDeliveriesResponse, error)
+
 	// SdkListPushTopicsWithResponse request
 	SdkListPushTopicsWithResponse(ctx context.Context, params *SdkListPushTopicsParams, reqEditors ...RequestEditorFn) (*SdkListPushTopicsResponse, error)
 
@@ -67735,6 +74953,16 @@ type ClientWithResponsesInterface interface {
 	SdkSetPushTopicWithBodyWithResponse(ctx context.Context, topicId string, params *SdkSetPushTopicParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkSetPushTopicResponse, error)
 
 	SdkSetPushTopicWithResponse(ctx context.Context, topicId string, params *SdkSetPushTopicParams, body SdkSetPushTopicJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkSetPushTopicResponse, error)
+
+	// SdkGetReferralWithBodyWithResponse request with any body
+	SdkGetReferralWithBodyWithResponse(ctx context.Context, params *SdkGetReferralParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkGetReferralResponse, error)
+
+	SdkGetReferralWithResponse(ctx context.Context, params *SdkGetReferralParams, body SdkGetReferralJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkGetReferralResponse, error)
+
+	// SdkApplyReferralCodeWithBodyWithResponse request with any body
+	SdkApplyReferralCodeWithBodyWithResponse(ctx context.Context, params *SdkApplyReferralCodeParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkApplyReferralCodeResponse, error)
+
+	SdkApplyReferralCodeWithResponse(ctx context.Context, params *SdkApplyReferralCodeParams, body SdkApplyReferralCodeJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkApplyReferralCodeResponse, error)
 
 	// SdkResolvePaywallWithBodyWithResponse request with any body
 	SdkResolvePaywallWithBodyWithResponse(ctx context.Context, params *SdkResolvePaywallParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkResolvePaywallResponse, error)
@@ -68932,6 +76160,147 @@ func (r AdConversionDestinationsUpsertResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r AdConversionDestinationsUpsertResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdConversionMappingsListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []AdConversionMapping `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdConversionMappingsListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdConversionMappingsListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdConversionMappingsCreateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *AdConversionMapping
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdConversionMappingsCreateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdConversionMappingsCreateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdConversionMappingsDeleteResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdConversionMappingsDeleteResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdConversionMappingsDeleteResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdConversionMappingsGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AdConversionMapping
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdConversionMappingsGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdConversionMappingsGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdConversionMappingsUpdateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AdConversionMapping
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdConversionMappingsUpdateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdConversionMappingsUpdateResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -71445,6 +78814,33 @@ func (r AnalyticsReportMetricsResponse) StatusCode() int {
 	return 0
 }
 
+type AnalyticsReportReengagementResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ReengagementReportResultJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AnalyticsReportReengagementResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AnalyticsReportReengagementResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type AnalyticsReportTrackingHealthResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -73774,6 +81170,159 @@ func (r PersonsGetErasureResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r PersonsGetErasureResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ErrorIssuesListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []ErrorIssue `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r ErrorIssuesListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ErrorIssuesListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ErrorIssuesGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ErrorIssueDetail
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r ErrorIssuesGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ErrorIssuesGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ErrorIssuesUpdateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ErrorIssue
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r ErrorIssuesUpdateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ErrorIssuesUpdateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ErrorIssuesListOccurrencesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []ErrorIssueOccurrence `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r ErrorIssuesListOccurrencesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ErrorIssuesListOccurrencesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ErrorIssuesListTrailResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []ErrorIssueTrailEvent `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r ErrorIssuesListTrailResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ErrorIssuesListTrailResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -78487,6 +86036,34 @@ func (r PushNotificationsCreateResponse) StatusCode() int {
 	return 0
 }
 
+type PushNotificationsCancelResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *PushNotificationJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r PushNotificationsCancelResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PushNotificationsCancelResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type PushNotificationsListDeliveriesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -78514,6 +86091,299 @@ func (r PushNotificationsListDeliveriesResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r PushNotificationsListDeliveriesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type RedemptionsListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []Redemption `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r RedemptionsListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RedemptionsListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type RedemptionsCreateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *RedemptionLink
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON429      *RateLimitedErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+	JSON503      *UnavailableErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r RedemptionsCreateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RedemptionsCreateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type RedemptionsGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *Redemption
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r RedemptionsGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RedemptionsGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ReferralsListProgramsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []ReferralProgramJsonEncoding `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r ReferralsListProgramsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ReferralsListProgramsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ReferralsCreateProgramResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *ReferralProgramJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r ReferralsCreateProgramResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ReferralsCreateProgramResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ReferralsGetProgramResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ReferralProgramJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r ReferralsGetProgramResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ReferralsGetProgramResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ReferralsUpdateProgramResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ReferralProgramJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r ReferralsUpdateProgramResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ReferralsUpdateProgramResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ReferralsGetProgramResultsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ReferralProgramResultsJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r ReferralsGetProgramResultsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ReferralsGetProgramResultsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ReferralsCancelRewardResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ReferralJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r ReferralsCancelRewardResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ReferralsCancelRewardResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ReferralsListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []ReferralJsonEncoding `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r ReferralsListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ReferralsListResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -78991,6 +86861,33 @@ func (r SchemaGetResponse) StatusCode() int {
 	return 0
 }
 
+type SchemaGetEventsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *SchemaEventsJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r SchemaGetEventsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SchemaGetEventsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type SchemaGetVersionResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -79211,6 +87108,124 @@ func (r SubscriptionsAddResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r SubscriptionsAddResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type SymbolsListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []SymbolFileJsonEncoding `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r SymbolsListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SymbolsListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type SymbolsCreateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *SymbolUploadResults
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+	JSON503      *UnavailableErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r SymbolsCreateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SymbolsCreateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type SymbolsCreateUploadsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *SymbolUploads
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON429      *RateLimitedErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+	JSON503      *UnavailableErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r SymbolsCreateUploadsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SymbolsCreateUploadsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type SymbolsDeleteResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r SymbolsDeleteResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SymbolsDeleteResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -79836,6 +87851,69 @@ func (r SdkIdentifyPersonResponse) StatusCode() int {
 	return 0
 }
 
+type SdkChangeInboxResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
+		union json.RawMessage
+	}
+	JSON429 *ApiSdkRateLimitedErrorJsonEncoding
+	JSON500 *struct {
+		union json.RawMessage
+	}
+}
+
+// Status returns HTTPResponse.Status
+func (r SdkChangeInboxResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SdkChangeInboxResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type SdkListInboxMessagesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *SdkInboxResponseJsonEncoding
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
+		union json.RawMessage
+	}
+	JSON429 *ApiSdkRateLimitedErrorJsonEncoding
+	JSON500 *struct {
+		union json.RawMessage
+	}
+}
+
+// Status returns HTTPResponse.Status
+func (r SdkListInboxMessagesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SdkListInboxMessagesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type SdkLinksCreateResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -79897,6 +87975,70 @@ func (r SdkLinksClaimResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r SdkLinksClaimResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type SdkLinksOpenResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *SdkLinkOpenResult
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
+		union json.RawMessage
+	}
+	JSON429 *ApiSdkRateLimitedErrorJsonEncoding
+	JSON500 *struct {
+		union json.RawMessage
+	}
+}
+
+// Status returns HTTPResponse.Status
+func (r SdkLinksOpenResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SdkLinksOpenResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type SdkLinksRedeemResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *SdkRedemptionResult
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
+		union json.RawMessage
+	}
+	JSON429 *ApiSdkRateLimitedErrorJsonEncoding
+	JSON500 *struct {
+		union json.RawMessage
+	}
+}
+
+// Status returns HTTPResponse.Status
+func (r SdkLinksRedeemResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SdkLinksRedeemResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -80166,6 +88308,37 @@ func (r SdkUnregisterDeviceResponse) StatusCode() int {
 	return 0
 }
 
+type SdkReportPushDeliveriesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
+		union json.RawMessage
+	}
+	JSON429 *ApiSdkRateLimitedErrorJsonEncoding
+	JSON500 *struct {
+		union json.RawMessage
+	}
+}
+
+// Status returns HTTPResponse.Status
+func (r SdkReportPushDeliveriesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SdkReportPushDeliveriesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type SdkListPushTopicsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -80225,6 +88398,74 @@ func (r SdkSetPushTopicResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r SdkSetPushTopicResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type SdkGetReferralResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *SdkReferralJsonEncoding
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
+		union json.RawMessage
+	}
+	JSON404 *ApiSdkReferralProgramNotFoundErrorJsonEncoding
+	JSON422 *struct {
+		union json.RawMessage
+	}
+	JSON429 *ApiSdkRateLimitedErrorJsonEncoding
+	JSON500 *struct {
+		union json.RawMessage
+	}
+}
+
+// Status returns HTTPResponse.Status
+func (r SdkGetReferralResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SdkGetReferralResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type SdkApplyReferralCodeResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *SdkReferralCodeResultJsonEncoding
+	JSON400      *struct {
+		union json.RawMessage
+	}
+	JSON401 *struct {
+		union json.RawMessage
+	}
+	JSON429 *ApiSdkRateLimitedErrorJsonEncoding
+	JSON500 *struct {
+		union json.RawMessage
+	}
+}
+
+// Status returns HTTPResponse.Status
+func (r SdkApplyReferralCodeResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SdkApplyReferralCodeResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -80890,6 +89131,67 @@ func (c *ClientWithResponses) AdConversionDestinationsUpsertWithResponse(ctx con
 		return nil, err
 	}
 	return ParseAdConversionDestinationsUpsertResponse(rsp)
+}
+
+// AdConversionMappingsListWithResponse request returning *AdConversionMappingsListResponse
+func (c *ClientWithResponses) AdConversionMappingsListWithResponse(ctx context.Context, projectId string, params *AdConversionMappingsListParams, reqEditors ...RequestEditorFn) (*AdConversionMappingsListResponse, error) {
+	rsp, err := c.AdConversionMappingsList(ctx, projectId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdConversionMappingsListResponse(rsp)
+}
+
+// AdConversionMappingsCreateWithBodyWithResponse request with arbitrary body returning *AdConversionMappingsCreateResponse
+func (c *ClientWithResponses) AdConversionMappingsCreateWithBodyWithResponse(ctx context.Context, projectId string, params *AdConversionMappingsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdConversionMappingsCreateResponse, error) {
+	rsp, err := c.AdConversionMappingsCreateWithBody(ctx, projectId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdConversionMappingsCreateResponse(rsp)
+}
+
+func (c *ClientWithResponses) AdConversionMappingsCreateWithResponse(ctx context.Context, projectId string, params *AdConversionMappingsCreateParams, body AdConversionMappingsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*AdConversionMappingsCreateResponse, error) {
+	rsp, err := c.AdConversionMappingsCreate(ctx, projectId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdConversionMappingsCreateResponse(rsp)
+}
+
+// AdConversionMappingsDeleteWithResponse request returning *AdConversionMappingsDeleteResponse
+func (c *ClientWithResponses) AdConversionMappingsDeleteWithResponse(ctx context.Context, projectId string, mappingId string, reqEditors ...RequestEditorFn) (*AdConversionMappingsDeleteResponse, error) {
+	rsp, err := c.AdConversionMappingsDelete(ctx, projectId, mappingId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdConversionMappingsDeleteResponse(rsp)
+}
+
+// AdConversionMappingsGetWithResponse request returning *AdConversionMappingsGetResponse
+func (c *ClientWithResponses) AdConversionMappingsGetWithResponse(ctx context.Context, projectId string, mappingId string, reqEditors ...RequestEditorFn) (*AdConversionMappingsGetResponse, error) {
+	rsp, err := c.AdConversionMappingsGet(ctx, projectId, mappingId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdConversionMappingsGetResponse(rsp)
+}
+
+// AdConversionMappingsUpdateWithBodyWithResponse request with arbitrary body returning *AdConversionMappingsUpdateResponse
+func (c *ClientWithResponses) AdConversionMappingsUpdateWithBodyWithResponse(ctx context.Context, projectId string, mappingId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdConversionMappingsUpdateResponse, error) {
+	rsp, err := c.AdConversionMappingsUpdateWithBody(ctx, projectId, mappingId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdConversionMappingsUpdateResponse(rsp)
+}
+
+func (c *ClientWithResponses) AdConversionMappingsUpdateWithResponse(ctx context.Context, projectId string, mappingId string, body AdConversionMappingsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*AdConversionMappingsUpdateResponse, error) {
+	rsp, err := c.AdConversionMappingsUpdate(ctx, projectId, mappingId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdConversionMappingsUpdateResponse(rsp)
 }
 
 // AdAccountsListWithResponse request returning *AdAccountsListResponse
@@ -82004,6 +90306,23 @@ func (c *ClientWithResponses) AnalyticsReportMetricsWithResponse(ctx context.Con
 	return ParseAnalyticsReportMetricsResponse(rsp)
 }
 
+// AnalyticsReportReengagementWithBodyWithResponse request with arbitrary body returning *AnalyticsReportReengagementResponse
+func (c *ClientWithResponses) AnalyticsReportReengagementWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AnalyticsReportReengagementResponse, error) {
+	rsp, err := c.AnalyticsReportReengagementWithBody(ctx, projectId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAnalyticsReportReengagementResponse(rsp)
+}
+
+func (c *ClientWithResponses) AnalyticsReportReengagementWithResponse(ctx context.Context, projectId string, body AnalyticsReportReengagementJSONRequestBody, reqEditors ...RequestEditorFn) (*AnalyticsReportReengagementResponse, error) {
+	rsp, err := c.AnalyticsReportReengagement(ctx, projectId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAnalyticsReportReengagementResponse(rsp)
+}
+
 // AnalyticsReportTrackingHealthWithResponse request returning *AnalyticsReportTrackingHealthResponse
 func (c *ClientWithResponses) AnalyticsReportTrackingHealthWithResponse(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*AnalyticsReportTrackingHealthResponse, error) {
 	rsp, err := c.AnalyticsReportTrackingHealth(ctx, projectId, reqEditors...)
@@ -82946,6 +91265,59 @@ func (c *ClientWithResponses) PersonsGetErasureWithResponse(ctx context.Context,
 		return nil, err
 	}
 	return ParsePersonsGetErasureResponse(rsp)
+}
+
+// ErrorIssuesListWithResponse request returning *ErrorIssuesListResponse
+func (c *ClientWithResponses) ErrorIssuesListWithResponse(ctx context.Context, projectId string, params *ErrorIssuesListParams, reqEditors ...RequestEditorFn) (*ErrorIssuesListResponse, error) {
+	rsp, err := c.ErrorIssuesList(ctx, projectId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseErrorIssuesListResponse(rsp)
+}
+
+// ErrorIssuesGetWithResponse request returning *ErrorIssuesGetResponse
+func (c *ClientWithResponses) ErrorIssuesGetWithResponse(ctx context.Context, projectId string, errorId string, params *ErrorIssuesGetParams, reqEditors ...RequestEditorFn) (*ErrorIssuesGetResponse, error) {
+	rsp, err := c.ErrorIssuesGet(ctx, projectId, errorId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseErrorIssuesGetResponse(rsp)
+}
+
+// ErrorIssuesUpdateWithBodyWithResponse request with arbitrary body returning *ErrorIssuesUpdateResponse
+func (c *ClientWithResponses) ErrorIssuesUpdateWithBodyWithResponse(ctx context.Context, projectId string, errorId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ErrorIssuesUpdateResponse, error) {
+	rsp, err := c.ErrorIssuesUpdateWithBody(ctx, projectId, errorId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseErrorIssuesUpdateResponse(rsp)
+}
+
+func (c *ClientWithResponses) ErrorIssuesUpdateWithResponse(ctx context.Context, projectId string, errorId string, body ErrorIssuesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*ErrorIssuesUpdateResponse, error) {
+	rsp, err := c.ErrorIssuesUpdate(ctx, projectId, errorId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseErrorIssuesUpdateResponse(rsp)
+}
+
+// ErrorIssuesListOccurrencesWithResponse request returning *ErrorIssuesListOccurrencesResponse
+func (c *ClientWithResponses) ErrorIssuesListOccurrencesWithResponse(ctx context.Context, projectId string, errorId string, params *ErrorIssuesListOccurrencesParams, reqEditors ...RequestEditorFn) (*ErrorIssuesListOccurrencesResponse, error) {
+	rsp, err := c.ErrorIssuesListOccurrences(ctx, projectId, errorId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseErrorIssuesListOccurrencesResponse(rsp)
+}
+
+// ErrorIssuesListTrailWithResponse request returning *ErrorIssuesListTrailResponse
+func (c *ClientWithResponses) ErrorIssuesListTrailWithResponse(ctx context.Context, projectId string, errorId string, occurrenceId string, params *ErrorIssuesListTrailParams, reqEditors ...RequestEditorFn) (*ErrorIssuesListTrailResponse, error) {
+	rsp, err := c.ErrorIssuesListTrail(ctx, projectId, errorId, occurrenceId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseErrorIssuesListTrailResponse(rsp)
 }
 
 // EventsListWithResponse request returning *EventsListResponse
@@ -84886,6 +93258,15 @@ func (c *ClientWithResponses) PushNotificationsCreateWithResponse(ctx context.Co
 	return ParsePushNotificationsCreateResponse(rsp)
 }
 
+// PushNotificationsCancelWithResponse request returning *PushNotificationsCancelResponse
+func (c *ClientWithResponses) PushNotificationsCancelWithResponse(ctx context.Context, projectId string, pushNotificationId string, reqEditors ...RequestEditorFn) (*PushNotificationsCancelResponse, error) {
+	rsp, err := c.PushNotificationsCancel(ctx, projectId, pushNotificationId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePushNotificationsCancelResponse(rsp)
+}
+
 // PushNotificationsListDeliveriesWithResponse request returning *PushNotificationsListDeliveriesResponse
 func (c *ClientWithResponses) PushNotificationsListDeliveriesWithResponse(ctx context.Context, projectId string, pushNotificationId string, params *PushNotificationsListDeliveriesParams, reqEditors ...RequestEditorFn) (*PushNotificationsListDeliveriesResponse, error) {
 	rsp, err := c.PushNotificationsListDeliveries(ctx, projectId, pushNotificationId, params, reqEditors...)
@@ -84893,6 +93274,120 @@ func (c *ClientWithResponses) PushNotificationsListDeliveriesWithResponse(ctx co
 		return nil, err
 	}
 	return ParsePushNotificationsListDeliveriesResponse(rsp)
+}
+
+// RedemptionsListWithResponse request returning *RedemptionsListResponse
+func (c *ClientWithResponses) RedemptionsListWithResponse(ctx context.Context, projectId string, params *RedemptionsListParams, reqEditors ...RequestEditorFn) (*RedemptionsListResponse, error) {
+	rsp, err := c.RedemptionsList(ctx, projectId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRedemptionsListResponse(rsp)
+}
+
+// RedemptionsCreateWithBodyWithResponse request with arbitrary body returning *RedemptionsCreateResponse
+func (c *ClientWithResponses) RedemptionsCreateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RedemptionsCreateResponse, error) {
+	rsp, err := c.RedemptionsCreateWithBody(ctx, projectId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRedemptionsCreateResponse(rsp)
+}
+
+func (c *ClientWithResponses) RedemptionsCreateWithResponse(ctx context.Context, projectId string, body RedemptionsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*RedemptionsCreateResponse, error) {
+	rsp, err := c.RedemptionsCreate(ctx, projectId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRedemptionsCreateResponse(rsp)
+}
+
+// RedemptionsGetWithResponse request returning *RedemptionsGetResponse
+func (c *ClientWithResponses) RedemptionsGetWithResponse(ctx context.Context, projectId string, redemptionId string, reqEditors ...RequestEditorFn) (*RedemptionsGetResponse, error) {
+	rsp, err := c.RedemptionsGet(ctx, projectId, redemptionId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRedemptionsGetResponse(rsp)
+}
+
+// ReferralsListProgramsWithResponse request returning *ReferralsListProgramsResponse
+func (c *ClientWithResponses) ReferralsListProgramsWithResponse(ctx context.Context, projectId string, params *ReferralsListProgramsParams, reqEditors ...RequestEditorFn) (*ReferralsListProgramsResponse, error) {
+	rsp, err := c.ReferralsListPrograms(ctx, projectId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReferralsListProgramsResponse(rsp)
+}
+
+// ReferralsCreateProgramWithBodyWithResponse request with arbitrary body returning *ReferralsCreateProgramResponse
+func (c *ClientWithResponses) ReferralsCreateProgramWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReferralsCreateProgramResponse, error) {
+	rsp, err := c.ReferralsCreateProgramWithBody(ctx, projectId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReferralsCreateProgramResponse(rsp)
+}
+
+func (c *ClientWithResponses) ReferralsCreateProgramWithResponse(ctx context.Context, projectId string, body ReferralsCreateProgramJSONRequestBody, reqEditors ...RequestEditorFn) (*ReferralsCreateProgramResponse, error) {
+	rsp, err := c.ReferralsCreateProgram(ctx, projectId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReferralsCreateProgramResponse(rsp)
+}
+
+// ReferralsGetProgramWithResponse request returning *ReferralsGetProgramResponse
+func (c *ClientWithResponses) ReferralsGetProgramWithResponse(ctx context.Context, projectId string, referralProgramId string, reqEditors ...RequestEditorFn) (*ReferralsGetProgramResponse, error) {
+	rsp, err := c.ReferralsGetProgram(ctx, projectId, referralProgramId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReferralsGetProgramResponse(rsp)
+}
+
+// ReferralsUpdateProgramWithBodyWithResponse request with arbitrary body returning *ReferralsUpdateProgramResponse
+func (c *ClientWithResponses) ReferralsUpdateProgramWithBodyWithResponse(ctx context.Context, projectId string, referralProgramId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ReferralsUpdateProgramResponse, error) {
+	rsp, err := c.ReferralsUpdateProgramWithBody(ctx, projectId, referralProgramId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReferralsUpdateProgramResponse(rsp)
+}
+
+func (c *ClientWithResponses) ReferralsUpdateProgramWithResponse(ctx context.Context, projectId string, referralProgramId string, body ReferralsUpdateProgramJSONRequestBody, reqEditors ...RequestEditorFn) (*ReferralsUpdateProgramResponse, error) {
+	rsp, err := c.ReferralsUpdateProgram(ctx, projectId, referralProgramId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReferralsUpdateProgramResponse(rsp)
+}
+
+// ReferralsGetProgramResultsWithResponse request returning *ReferralsGetProgramResultsResponse
+func (c *ClientWithResponses) ReferralsGetProgramResultsWithResponse(ctx context.Context, projectId string, referralProgramId string, reqEditors ...RequestEditorFn) (*ReferralsGetProgramResultsResponse, error) {
+	rsp, err := c.ReferralsGetProgramResults(ctx, projectId, referralProgramId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReferralsGetProgramResultsResponse(rsp)
+}
+
+// ReferralsCancelRewardWithResponse request returning *ReferralsCancelRewardResponse
+func (c *ClientWithResponses) ReferralsCancelRewardWithResponse(ctx context.Context, projectId string, referralRewardId string, reqEditors ...RequestEditorFn) (*ReferralsCancelRewardResponse, error) {
+	rsp, err := c.ReferralsCancelReward(ctx, projectId, referralRewardId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReferralsCancelRewardResponse(rsp)
+}
+
+// ReferralsListWithResponse request returning *ReferralsListResponse
+func (c *ClientWithResponses) ReferralsListWithResponse(ctx context.Context, projectId string, params *ReferralsListParams, reqEditors ...RequestEditorFn) (*ReferralsListResponse, error) {
+	rsp, err := c.ReferralsList(ctx, projectId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseReferralsListResponse(rsp)
 }
 
 // RefundRequestsListWithResponse request returning *RefundRequestsListResponse
@@ -85104,6 +93599,15 @@ func (c *ClientWithResponses) SchemaGetWithResponse(ctx context.Context, project
 	return ParseSchemaGetResponse(rsp)
 }
 
+// SchemaGetEventsWithResponse request returning *SchemaGetEventsResponse
+func (c *ClientWithResponses) SchemaGetEventsWithResponse(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*SchemaGetEventsResponse, error) {
+	rsp, err := c.SchemaGetEvents(ctx, projectId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSchemaGetEventsResponse(rsp)
+}
+
 // SchemaGetVersionWithResponse request returning *SchemaGetVersionResponse
 func (c *ClientWithResponses) SchemaGetVersionWithResponse(ctx context.Context, projectId string, params *SchemaGetVersionParams, reqEditors ...RequestEditorFn) (*SchemaGetVersionResponse, error) {
 	rsp, err := c.SchemaGetVersion(ctx, projectId, params, reqEditors...)
@@ -85190,6 +93694,58 @@ func (c *ClientWithResponses) SubscriptionsAddWithResponse(ctx context.Context, 
 		return nil, err
 	}
 	return ParseSubscriptionsAddResponse(rsp)
+}
+
+// SymbolsListWithResponse request returning *SymbolsListResponse
+func (c *ClientWithResponses) SymbolsListWithResponse(ctx context.Context, projectId string, params *SymbolsListParams, reqEditors ...RequestEditorFn) (*SymbolsListResponse, error) {
+	rsp, err := c.SymbolsList(ctx, projectId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSymbolsListResponse(rsp)
+}
+
+// SymbolsCreateWithBodyWithResponse request with arbitrary body returning *SymbolsCreateResponse
+func (c *ClientWithResponses) SymbolsCreateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SymbolsCreateResponse, error) {
+	rsp, err := c.SymbolsCreateWithBody(ctx, projectId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSymbolsCreateResponse(rsp)
+}
+
+func (c *ClientWithResponses) SymbolsCreateWithResponse(ctx context.Context, projectId string, body SymbolsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*SymbolsCreateResponse, error) {
+	rsp, err := c.SymbolsCreate(ctx, projectId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSymbolsCreateResponse(rsp)
+}
+
+// SymbolsCreateUploadsWithBodyWithResponse request with arbitrary body returning *SymbolsCreateUploadsResponse
+func (c *ClientWithResponses) SymbolsCreateUploadsWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SymbolsCreateUploadsResponse, error) {
+	rsp, err := c.SymbolsCreateUploadsWithBody(ctx, projectId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSymbolsCreateUploadsResponse(rsp)
+}
+
+func (c *ClientWithResponses) SymbolsCreateUploadsWithResponse(ctx context.Context, projectId string, body SymbolsCreateUploadsJSONRequestBody, reqEditors ...RequestEditorFn) (*SymbolsCreateUploadsResponse, error) {
+	rsp, err := c.SymbolsCreateUploads(ctx, projectId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSymbolsCreateUploadsResponse(rsp)
+}
+
+// SymbolsDeleteWithResponse request returning *SymbolsDeleteResponse
+func (c *ClientWithResponses) SymbolsDeleteWithResponse(ctx context.Context, projectId string, symbolFileId string, reqEditors ...RequestEditorFn) (*SymbolsDeleteResponse, error) {
+	rsp, err := c.SymbolsDelete(ctx, projectId, symbolFileId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSymbolsDeleteResponse(rsp)
 }
 
 // TrackingDomainsListWithResponse request returning *TrackingDomainsListResponse
@@ -85445,6 +94001,32 @@ func (c *ClientWithResponses) SdkIdentifyPersonWithResponse(ctx context.Context,
 	return ParseSdkIdentifyPersonResponse(rsp)
 }
 
+// SdkChangeInboxWithBodyWithResponse request with arbitrary body returning *SdkChangeInboxResponse
+func (c *ClientWithResponses) SdkChangeInboxWithBodyWithResponse(ctx context.Context, params *SdkChangeInboxParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkChangeInboxResponse, error) {
+	rsp, err := c.SdkChangeInboxWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSdkChangeInboxResponse(rsp)
+}
+
+func (c *ClientWithResponses) SdkChangeInboxWithResponse(ctx context.Context, params *SdkChangeInboxParams, body SdkChangeInboxJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkChangeInboxResponse, error) {
+	rsp, err := c.SdkChangeInbox(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSdkChangeInboxResponse(rsp)
+}
+
+// SdkListInboxMessagesWithResponse request returning *SdkListInboxMessagesResponse
+func (c *ClientWithResponses) SdkListInboxMessagesWithResponse(ctx context.Context, params *SdkListInboxMessagesParams, reqEditors ...RequestEditorFn) (*SdkListInboxMessagesResponse, error) {
+	rsp, err := c.SdkListInboxMessages(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSdkListInboxMessagesResponse(rsp)
+}
+
 // SdkLinksCreateWithBodyWithResponse request with arbitrary body returning *SdkLinksCreateResponse
 func (c *ClientWithResponses) SdkLinksCreateWithBodyWithResponse(ctx context.Context, params *SdkLinksCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkLinksCreateResponse, error) {
 	rsp, err := c.SdkLinksCreateWithBody(ctx, params, contentType, body, reqEditors...)
@@ -85477,6 +94059,40 @@ func (c *ClientWithResponses) SdkLinksClaimWithResponse(ctx context.Context, par
 		return nil, err
 	}
 	return ParseSdkLinksClaimResponse(rsp)
+}
+
+// SdkLinksOpenWithBodyWithResponse request with arbitrary body returning *SdkLinksOpenResponse
+func (c *ClientWithResponses) SdkLinksOpenWithBodyWithResponse(ctx context.Context, params *SdkLinksOpenParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkLinksOpenResponse, error) {
+	rsp, err := c.SdkLinksOpenWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSdkLinksOpenResponse(rsp)
+}
+
+func (c *ClientWithResponses) SdkLinksOpenWithResponse(ctx context.Context, params *SdkLinksOpenParams, body SdkLinksOpenJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkLinksOpenResponse, error) {
+	rsp, err := c.SdkLinksOpen(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSdkLinksOpenResponse(rsp)
+}
+
+// SdkLinksRedeemWithBodyWithResponse request with arbitrary body returning *SdkLinksRedeemResponse
+func (c *ClientWithResponses) SdkLinksRedeemWithBodyWithResponse(ctx context.Context, params *SdkLinksRedeemParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkLinksRedeemResponse, error) {
+	rsp, err := c.SdkLinksRedeemWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSdkLinksRedeemResponse(rsp)
+}
+
+func (c *ClientWithResponses) SdkLinksRedeemWithResponse(ctx context.Context, params *SdkLinksRedeemParams, body SdkLinksRedeemJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkLinksRedeemResponse, error) {
+	rsp, err := c.SdkLinksRedeem(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSdkLinksRedeemResponse(rsp)
 }
 
 // SdkLinksResolveWithBodyWithResponse request with arbitrary body returning *SdkLinksResolveResponse
@@ -85599,6 +94215,23 @@ func (c *ClientWithResponses) SdkUnregisterDeviceWithResponse(ctx context.Contex
 	return ParseSdkUnregisterDeviceResponse(rsp)
 }
 
+// SdkReportPushDeliveriesWithBodyWithResponse request with arbitrary body returning *SdkReportPushDeliveriesResponse
+func (c *ClientWithResponses) SdkReportPushDeliveriesWithBodyWithResponse(ctx context.Context, params *SdkReportPushDeliveriesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkReportPushDeliveriesResponse, error) {
+	rsp, err := c.SdkReportPushDeliveriesWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSdkReportPushDeliveriesResponse(rsp)
+}
+
+func (c *ClientWithResponses) SdkReportPushDeliveriesWithResponse(ctx context.Context, params *SdkReportPushDeliveriesParams, body SdkReportPushDeliveriesJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkReportPushDeliveriesResponse, error) {
+	rsp, err := c.SdkReportPushDeliveries(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSdkReportPushDeliveriesResponse(rsp)
+}
+
 // SdkListPushTopicsWithResponse request returning *SdkListPushTopicsResponse
 func (c *ClientWithResponses) SdkListPushTopicsWithResponse(ctx context.Context, params *SdkListPushTopicsParams, reqEditors ...RequestEditorFn) (*SdkListPushTopicsResponse, error) {
 	rsp, err := c.SdkListPushTopics(ctx, params, reqEditors...)
@@ -85623,6 +94256,40 @@ func (c *ClientWithResponses) SdkSetPushTopicWithResponse(ctx context.Context, t
 		return nil, err
 	}
 	return ParseSdkSetPushTopicResponse(rsp)
+}
+
+// SdkGetReferralWithBodyWithResponse request with arbitrary body returning *SdkGetReferralResponse
+func (c *ClientWithResponses) SdkGetReferralWithBodyWithResponse(ctx context.Context, params *SdkGetReferralParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkGetReferralResponse, error) {
+	rsp, err := c.SdkGetReferralWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSdkGetReferralResponse(rsp)
+}
+
+func (c *ClientWithResponses) SdkGetReferralWithResponse(ctx context.Context, params *SdkGetReferralParams, body SdkGetReferralJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkGetReferralResponse, error) {
+	rsp, err := c.SdkGetReferral(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSdkGetReferralResponse(rsp)
+}
+
+// SdkApplyReferralCodeWithBodyWithResponse request with arbitrary body returning *SdkApplyReferralCodeResponse
+func (c *ClientWithResponses) SdkApplyReferralCodeWithBodyWithResponse(ctx context.Context, params *SdkApplyReferralCodeParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SdkApplyReferralCodeResponse, error) {
+	rsp, err := c.SdkApplyReferralCodeWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSdkApplyReferralCodeResponse(rsp)
+}
+
+func (c *ClientWithResponses) SdkApplyReferralCodeWithResponse(ctx context.Context, params *SdkApplyReferralCodeParams, body SdkApplyReferralCodeJSONRequestBody, reqEditors ...RequestEditorFn) (*SdkApplyReferralCodeResponse, error) {
+	rsp, err := c.SdkApplyReferralCode(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSdkApplyReferralCodeResponse(rsp)
 }
 
 // SdkResolvePaywallWithBodyWithResponse request with arbitrary body returning *SdkResolvePaywallResponse
@@ -88283,6 +96950,317 @@ func ParseAdConversionDestinationsUpsertResponse(rsp *http.Response) (*AdConvers
 			return nil, err
 		}
 		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdConversionMappingsListResponse parses an HTTP response from a AdConversionMappingsListWithResponse call
+func ParseAdConversionMappingsListResponse(rsp *http.Response) (*AdConversionMappingsListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdConversionMappingsListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []AdConversionMapping `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdConversionMappingsCreateResponse parses an HTTP response from a AdConversionMappingsCreateWithResponse call
+func ParseAdConversionMappingsCreateResponse(rsp *http.Response) (*AdConversionMappingsCreateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdConversionMappingsCreateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest AdConversionMapping
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdConversionMappingsDeleteResponse parses an HTTP response from a AdConversionMappingsDeleteWithResponse call
+func ParseAdConversionMappingsDeleteResponse(rsp *http.Response) (*AdConversionMappingsDeleteResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdConversionMappingsDeleteResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdConversionMappingsGetResponse parses an HTTP response from a AdConversionMappingsGetWithResponse call
+func ParseAdConversionMappingsGetResponse(rsp *http.Response) (*AdConversionMappingsGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdConversionMappingsGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdConversionMapping
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdConversionMappingsUpdateResponse parses an HTTP response from a AdConversionMappingsUpdateWithResponse call
+func ParseAdConversionMappingsUpdateResponse(rsp *http.Response) (*AdConversionMappingsUpdateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdConversionMappingsUpdateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdConversionMapping
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest InternalErrorJsonEncoding
@@ -94113,6 +103091,67 @@ func ParseAnalyticsReportMetricsResponse(rsp *http.Response) (*AnalyticsReportMe
 	return response, nil
 }
 
+// ParseAnalyticsReportReengagementResponse parses an HTTP response from a AnalyticsReportReengagementWithResponse call
+func ParseAnalyticsReportReengagementResponse(rsp *http.Response) (*AnalyticsReportReengagementResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AnalyticsReportReengagementResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ReengagementReportResultJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseAnalyticsReportTrackingHealthResponse parses an HTTP response from a AnalyticsReportTrackingHealthWithResponse call
 func ParseAnalyticsReportTrackingHealthResponse(rsp *http.Response) (*AnalyticsReportTrackingHealthResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -99417,6 +108456,329 @@ func ParsePersonsGetErasureResponse(rsp *http.Response) (*PersonsGetErasureRespo
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest PersonErasureJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseErrorIssuesListResponse parses an HTTP response from a ErrorIssuesListWithResponse call
+func ParseErrorIssuesListResponse(rsp *http.Response) (*ErrorIssuesListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ErrorIssuesListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []ErrorIssue `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseErrorIssuesGetResponse parses an HTTP response from a ErrorIssuesGetWithResponse call
+func ParseErrorIssuesGetResponse(rsp *http.Response) (*ErrorIssuesGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ErrorIssuesGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ErrorIssueDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseErrorIssuesUpdateResponse parses an HTTP response from a ErrorIssuesUpdateWithResponse call
+func ParseErrorIssuesUpdateResponse(rsp *http.Response) (*ErrorIssuesUpdateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ErrorIssuesUpdateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ErrorIssue
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseErrorIssuesListOccurrencesResponse parses an HTTP response from a ErrorIssuesListOccurrencesWithResponse call
+func ParseErrorIssuesListOccurrencesResponse(rsp *http.Response) (*ErrorIssuesListOccurrencesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ErrorIssuesListOccurrencesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []ErrorIssueOccurrence `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseErrorIssuesListTrailResponse parses an HTTP response from a ErrorIssuesListTrailWithResponse call
+func ParseErrorIssuesListTrailResponse(rsp *http.Response) (*ErrorIssuesListTrailResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ErrorIssuesListTrailResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []ErrorIssueTrailEvent `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -110163,6 +119525,74 @@ func ParsePushNotificationsCreateResponse(rsp *http.Response) (*PushNotification
 	return response, nil
 }
 
+// ParsePushNotificationsCancelResponse parses an HTTP response from a PushNotificationsCancelWithResponse call
+func ParsePushNotificationsCancelResponse(rsp *http.Response) (*PushNotificationsCancelResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PushNotificationsCancelResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PushNotificationJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParsePushNotificationsListDeliveriesResponse parses an HTTP response from a PushNotificationsListDeliveriesWithResponse call
 func ParsePushNotificationsListDeliveriesResponse(rsp *http.Response) (*PushNotificationsListDeliveriesResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -110181,6 +119611,669 @@ func ParsePushNotificationsListDeliveriesResponse(rsp *http.Response) (*PushNoti
 		var dest struct {
 			// Data The items on this page, in list order.
 			Data []PushNotificationDeliveryJsonEncoding `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRedemptionsListResponse parses an HTTP response from a RedemptionsListWithResponse call
+func ParseRedemptionsListResponse(rsp *http.Response) (*RedemptionsListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RedemptionsListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []Redemption `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRedemptionsCreateResponse parses an HTTP response from a RedemptionsCreateWithResponse call
+func ParseRedemptionsCreateResponse(rsp *http.Response) (*RedemptionsCreateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RedemptionsCreateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest RedemptionLink
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest UnavailableErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRedemptionsGetResponse parses an HTTP response from a RedemptionsGetWithResponse call
+func ParseRedemptionsGetResponse(rsp *http.Response) (*RedemptionsGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RedemptionsGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Redemption
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseReferralsListProgramsResponse parses an HTTP response from a ReferralsListProgramsWithResponse call
+func ParseReferralsListProgramsResponse(rsp *http.Response) (*ReferralsListProgramsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ReferralsListProgramsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []ReferralProgramJsonEncoding `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseReferralsCreateProgramResponse parses an HTTP response from a ReferralsCreateProgramWithResponse call
+func ParseReferralsCreateProgramResponse(rsp *http.Response) (*ReferralsCreateProgramResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ReferralsCreateProgramResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest ReferralProgramJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseReferralsGetProgramResponse parses an HTTP response from a ReferralsGetProgramWithResponse call
+func ParseReferralsGetProgramResponse(rsp *http.Response) (*ReferralsGetProgramResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ReferralsGetProgramResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ReferralProgramJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseReferralsUpdateProgramResponse parses an HTTP response from a ReferralsUpdateProgramWithResponse call
+func ParseReferralsUpdateProgramResponse(rsp *http.Response) (*ReferralsUpdateProgramResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ReferralsUpdateProgramResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ReferralProgramJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseReferralsGetProgramResultsResponse parses an HTTP response from a ReferralsGetProgramResultsWithResponse call
+func ParseReferralsGetProgramResultsResponse(rsp *http.Response) (*ReferralsGetProgramResultsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ReferralsGetProgramResultsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ReferralProgramResultsJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseReferralsCancelRewardResponse parses an HTTP response from a ReferralsCancelRewardWithResponse call
+func ParseReferralsCancelRewardResponse(rsp *http.Response) (*ReferralsCancelRewardResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ReferralsCancelRewardResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ReferralJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseReferralsListResponse parses an HTTP response from a ReferralsListWithResponse call
+func ParseReferralsListResponse(rsp *http.Response) (*ReferralsListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ReferralsListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []ReferralJsonEncoding `json:"data"`
 
 			// PageInfo Where this page ends.
 			PageInfo PageInfo `json:"pageInfo"`
@@ -111315,6 +121408,67 @@ func ParseSchemaGetResponse(rsp *http.Response) (*SchemaGetResponse, error) {
 	return response, nil
 }
 
+// ParseSchemaGetEventsResponse parses an HTTP response from a SchemaGetEventsWithResponse call
+func ParseSchemaGetEventsResponse(rsp *http.Response) (*SchemaGetEventsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SchemaGetEventsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SchemaEventsJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseSchemaGetVersionResponse parses an HTTP response from a SchemaGetVersionWithResponse call
 func ParseSchemaGetVersionResponse(rsp *http.Response) (*SchemaGetVersionResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -111831,6 +121985,284 @@ func ParseSubscriptionsAddResponse(rsp *http.Response) (*SubscriptionsAddRespons
 			return nil, err
 		}
 		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSymbolsListResponse parses an HTTP response from a SymbolsListWithResponse call
+func ParseSymbolsListResponse(rsp *http.Response) (*SymbolsListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SymbolsListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []SymbolFileJsonEncoding `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSymbolsCreateResponse parses an HTTP response from a SymbolsCreateWithResponse call
+func ParseSymbolsCreateResponse(rsp *http.Response) (*SymbolsCreateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SymbolsCreateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest SymbolUploadResults
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest UnavailableErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSymbolsCreateUploadsResponse parses an HTTP response from a SymbolsCreateUploadsWithResponse call
+func ParseSymbolsCreateUploadsResponse(rsp *http.Response) (*SymbolsCreateUploadsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SymbolsCreateUploadsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest SymbolUploads
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest UnavailableErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSymbolsDeleteResponse parses an HTTP response from a SymbolsDeleteWithResponse call
+func ParseSymbolsDeleteResponse(rsp *http.Response) (*SymbolsDeleteResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SymbolsDeleteResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
 
 	}
 
@@ -113158,6 +123590,119 @@ func ParseSdkIdentifyPersonResponse(rsp *http.Response) (*SdkIdentifyPersonRespo
 	return response, nil
 }
 
+// ParseSdkChangeInboxResponse parses an HTTP response from a SdkChangeInboxWithResponse call
+func ParseSdkChangeInboxResponse(rsp *http.Response) (*SdkChangeInboxResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SdkChangeInboxResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ApiSdkRateLimitedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSdkListInboxMessagesResponse parses an HTTP response from a SdkListInboxMessagesWithResponse call
+func ParseSdkListInboxMessagesResponse(rsp *http.Response) (*SdkListInboxMessagesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SdkListInboxMessagesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SdkInboxResponseJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ApiSdkRateLimitedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseSdkLinksCreateResponse parses an HTTP response from a SdkLinksCreateWithResponse call
 func ParseSdkLinksCreateResponse(rsp *http.Response) (*SdkLinksCreateResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -113243,6 +123788,126 @@ func ParseSdkLinksClaimResponse(rsp *http.Response) (*SdkLinksClaimResponse, err
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest SdkLinkResult
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ApiSdkRateLimitedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSdkLinksOpenResponse parses an HTTP response from a SdkLinksOpenWithResponse call
+func ParseSdkLinksOpenResponse(rsp *http.Response) (*SdkLinksOpenResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SdkLinksOpenResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SdkLinkOpenResult
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ApiSdkRateLimitedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSdkLinksRedeemResponse parses an HTTP response from a SdkLinksRedeemWithResponse call
+func ParseSdkLinksRedeemResponse(rsp *http.Response) (*SdkLinksRedeemResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SdkLinksRedeemResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SdkRedemptionResult
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -113816,6 +124481,59 @@ func ParseSdkUnregisterDeviceResponse(rsp *http.Response) (*SdkUnregisterDeviceR
 	return response, nil
 }
 
+// ParseSdkReportPushDeliveriesResponse parses an HTTP response from a SdkReportPushDeliveriesWithResponse call
+func ParseSdkReportPushDeliveriesResponse(rsp *http.Response) (*SdkReportPushDeliveriesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SdkReportPushDeliveriesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ApiSdkRateLimitedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseSdkListPushTopicsResponse parses an HTTP response from a SdkListPushTopicsWithResponse call
 func ParseSdkListPushTopicsResponse(rsp *http.Response) (*SdkListPushTopicsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -113921,6 +124639,142 @@ func ParseSdkSetPushTopicResponse(rsp *http.Response) (*SdkSetPushTopicResponse,
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ApiSdkRateLimitedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSdkGetReferralResponse parses an HTTP response from a SdkGetReferralWithResponse call
+func ParseSdkGetReferralResponse(rsp *http.Response) (*SdkGetReferralResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SdkGetReferralResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SdkReferralJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ApiSdkReferralProgramNotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ApiSdkRateLimitedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSdkApplyReferralCodeResponse parses an HTTP response from a SdkApplyReferralCodeWithResponse call
+func ParseSdkApplyReferralCodeResponse(rsp *http.Response) (*SdkApplyReferralCodeResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SdkApplyReferralCodeResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SdkReferralCodeResultJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest struct {
+			union json.RawMessage
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest ApiSdkRateLimitedErrorJsonEncoding

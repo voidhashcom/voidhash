@@ -43,6 +43,10 @@ class FeatureFlagEvaluationContext
      */
     protected $locale;
     /**
+     * @var array<string, mixed>
+     */
+    protected $traits;
+    /**
      * The platform the app runs on: `ios`, `android` or `web`.
      *
      * @return string|null
@@ -150,6 +154,24 @@ class FeatureFlagEvaluationContext
     {
         $this->initialized['locale'] = true;
         $this->locale = $locale;
+        return $this;
+    }
+    /**
+     * @return array<string, mixed>
+     */
+    public function getTraits(): iterable
+    {
+        return $this->traits;
+    }
+    /**
+     * @param array<string, mixed> $traits
+     *
+     * @return self
+     */
+    public function setTraits(iterable $traits): self
+    {
+        $this->initialized['traits'] = true;
+        $this->traits = $traits;
         return $this;
     }
 }

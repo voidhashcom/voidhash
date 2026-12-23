@@ -637,9 +637,33 @@ public struct SdkEvaluateFlagsBody: Codable, Sendable, Equatable {
     /// On-device attribution while the server is still processing the install.
     public var attribution: [String: JSONValue]?
     public let flagKeys: [String]?
+    /// `true` when the caller reports the flags the app reads, so an A/B test that counts reads
+    /// counts nobody for this request.
+    public var reportsExposure: Bool?
+    /// What the app knows of the person that Voidhash may not have stored, for this evaluation.
+    public var context: Context?
+
+    public struct Context: Codable, Sendable, Equatable {
+        public let traits: [String: JSONValue]
+
+        public init(traits: [String: JSONValue]) {
+            self.traits = traits
+        }
+    }
 
     public init(flagKeys: [String]? = nil) {
         self.flagKeys = flagKeys
+    }
+}
+
+/// An A/B test's arm the server gave the end user: its id, and the token that proves it.
+public struct SdkFeatureFlagExposure: Codable, Sendable, Equatable {
+    public let id: String
+    public let token: String
+
+    /// The token is new with every evaluation, so it makes no difference between two.
+    public static func == (left: SdkFeatureFlagExposure, right: SdkFeatureFlagExposure) -> Bool {
+        return left.id == right.id
     }
 }
 
@@ -652,6 +676,9 @@ public struct SdkFeatureFlagResult: Codable, Sendable, Equatable {
     /// use. `nil` when the flag has no payload, and for results cached by an SDK version that did
     /// not keep payloads yet.
     public let payload: JSONValue?
+    /// Set while an A/B test decides the flag and counts people once the app reads it: what the
+    /// SDK reports for `getFeatureFlag(_:)` and `recordExposure(_:)`. Your app has no use for it.
+    public private(set) var exposure: SdkFeatureFlagExposure?
 
     /// A flag result, as the backend reports one or as the SDK answers for a flag's configured
     /// default (the `featureFlags.defaults` option), which carries no variant and no payload.
@@ -668,6 +695,7 @@ public struct SdkFeatureFlagResult: Codable, Sendable, Equatable {
         try container.encode(key, forKey: .key)
         try container.encode(variantKey, forKey: .variantKey)
         try container.encodeIfPresent(payload, forKey: .payload)
+        try container.encodeIfPresent(exposure, forKey: .exposure)
     }
 }
 

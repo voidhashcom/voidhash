@@ -27,12 +27,20 @@ type (
 	CreditTransaction = api.CreditTransactionJsonEncoding
 	// CreditTransactionResult is what became of a requested change of credits.
 	CreditTransactionResult = api.CreditTransactionResultJsonEncoding
+	// ReferralProgram is what people get for inviting friends.
+	ReferralProgram = api.ReferralProgramJsonEncoding
+	// Referral is a friend who joined with someone's invitation.
+	Referral = api.ReferralJsonEncoding
+	// ReferralReward is what one of the two people of a referral gets.
+	ReferralReward = api.ReferralRewardJsonEncoding
 	// Location is a location where an app can present a flow.
 	Location = api.LocationJsonEncoding
 	// ProjectSchema is the full runtime schema of a project.
 	ProjectSchema = api.ProjectSchemaResponseJsonEncoding
 	// SchemaVersion identifies the current schema revision.
 	SchemaVersion = api.SchemaVersionJsonEncoding
+	// SchemaEvents is the events a project's apps send, with the types of their properties.
+	SchemaEvents = api.SchemaEventsJsonEncoding
 	// User is the signed-in person a CLI key acts for.
 	User = api.MeJsonEncoding
 	// EntitlementGrant is a perk a person can use now.
@@ -51,6 +59,9 @@ type (
 	// SendNotificationResponse acknowledges a push notification whose
 	// deliveries continue in the background.
 	SendNotificationResponse = api.AcceptedPushNotificationJsonEncoding
+	// SentNotification is a push notification sent or scheduled before, with
+	// how its deliveries stand.
+	SentNotification = api.PushNotificationJsonEncoding
 	// PaymentSourceTransaction is a recorded payment source transaction:
 	// applied, or pending with a PendingReason.
 	PaymentSourceTransaction = api.PaymentSourceTransaction
@@ -66,6 +77,11 @@ type (
 	// PersonRefundPreference is what was set for one person's refund
 	// requests; its Preference is nil when the project's policies decide.
 	PersonRefundPreference = api.PersonRefundPreference
+	// RedemptionLink is a one-time link that hands a web purchase to the
+	// person who opens it in the app.
+	RedemptionLink = api.RedemptionLink
+	// Redemption is a web purchase to redeem in the app, and who redeemed it.
+	Redemption = api.Redemption
 
 	// CreateAPIKeyParams is the body for [APIKeysService.Create].
 	CreateAPIKeyParams = api.CreateApiKeyBodyJsonEncoding
@@ -76,6 +92,9 @@ type (
 	// ListCreditTransactionsParams names the person and the page for
 	// [CreditsService.Transactions].
 	ListCreditTransactionsParams = api.CreditsListTransactionsParams
+	// ListReferralsParams names the program or the person, and the page, for
+	// [ReferralsService.List].
+	ListReferralsParams = api.ReferralsListParams
 	// CreateOrganizationParams is the body for [OrganizationsService.Create].
 	CreateOrganizationParams = api.CreateOrganizationBodyJsonEncoding
 	// CreateProjectParams is the body for [ProjectsService.Create].

@@ -9,6 +9,9 @@ let package = Package(
     products: [
         .library(name: "VoidhashCore", targets: ["VoidhashCore"]),
         .library(name: "Voidhash", targets: ["Voidhash", "VoidhashUI"]),
+        // For an app's Notification Service Extension: it needs nothing of the others.
+        .library(
+            name: "VoidhashNotificationService", targets: ["VoidhashNotificationService"]),
     ],
     targets: [
         .target(
@@ -20,6 +23,10 @@ let package = Package(
             name: "Voidhash",
             dependencies: ["VoidhashCore"],
             path: "libraries/ios/Sources/Voidhash"
+        ),
+        .target(
+            name: "VoidhashNotificationService",
+            path: "libraries/ios/Sources/VoidhashNotificationService"
         ),
     ]
 )

@@ -8,6 +8,8 @@ use Voidhash\Generated\EventCapture\Model\CaptureAcceptedResponse;
 use Voidhash\Generated\EventCapture\Model\CaptureEvent;
 use Voidhash\Generated\EventCapture\Model\IV1BatchPostBody;
 use Voidhash\Generated\EventCapture\Model\IV1CapturePostBody;
+use Voidhash\Internal\ErrorLimiter;
+use Voidhash\Internal\ErrorReport;
 
 /**
  * Analytics ingestion.
@@ -35,13 +37,26 @@ use Voidhash\Generated\EventCapture\Model\IV1CapturePostBody;
  *   timestamp?: \DateTimeInterface,
  *   uuid?: string
  * }
+ * @phpstan-type CaptureErrorOptions array{
+ *   distinctId?: string,
+ *   properties?: array<string, mixed>,
+ *   level?: 'warning'|'error'|'fatal',
+ *   fingerprint?: string,
+ *   appVersion?: string
+ * }
  */
 final class EventCaptureResource
 {
+    /** The distinct id of an error nobody is named for. It makes no person. */
+    private const UNKNOWN_PERSON = 'vh_anon_unknown';
+
+    private readonly ErrorLimiter $errorLimiter;
+
     public function __construct(
         private readonly Client $client,
         private readonly ?string $publishableKey,
     ) {
+        $this->errorLimiter = new ErrorLimiter();
     }
 
     /**
@@ -68,6 +83,61 @@ final class EventCaptureResource
         }
 
         return self::result($this->client->eventCaptureCapture($body));
+    }
+
+    /**
+     * Reports an error your code caught, as an `$error` event that Voidhash
+     * groups into issues: its class, message and stack, and up to three
+     * previous ones. The arguments of the calls are never sent, and Voidhash
+     * removes credentials, email addresses and similar from the texts when they
+     * arrive.
+     *
+     * It never throws, so it can stand in any `catch`: an error that could not
+     * be sent is answered with nothing accepted. One that repeats is sent five
+     * times and then once a minute by each client, with a count of those left
+     * out, which are answered the same way.
+     *
+     * - `distinctId`: the person it happened to. Without one it counts for nobody.
+     * - `properties`: sent with the error. Leave personal data out.
+     * - `level`: `error` when omitted.
+     * - `fingerprint`: groups the error with every other of the same fingerprint.
+     * - `appVersion`: the release of your backend that runs, such as `2.4.0`. A
+     *   resolved error opens again when it comes back in a newer one.
+     *
+     * @param CaptureErrorOptions $options
+     *
+     * @return array{accepted: int, rejected: int} how many events ingest took and discarded
+     */
+    public function captureError(\Throwable $error, array $options = []): array
+    {
+        try {
+            $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+            $fingerprint = $options['fingerprint'] ?? '';
+            $key = $fingerprint !== '' ? $fingerprint : ErrorReport::limitKey($error);
+            $omitted = $this->errorLimiter->admit($key, $now->getTimestamp());
+            if ($omitted === null) {
+                return ['accepted' => 0, 'rejected' => 0];
+            }
+            $distinctId = $options['distinctId'] ?? '';
+
+            return $this->capture([
+                'event' => '$error',
+                'distinctId' => $distinctId !== '' ? $distinctId : self::UNKNOWN_PERSON,
+                'properties' => [
+                    ...($options['properties'] ?? []),
+                    ...ErrorReport::properties($error),
+                    '$error_level' => $options['level'] ?? 'error',
+                    ...($fingerprint !== '' ? ['$error_fingerprint' => $fingerprint] : []),
+                    ...($omitted > 0 ? ['$error_omitted' => $omitted] : []),
+                    ...(isset($options['appVersion']) ? ['$app_version' => $options['appVersion']] : []),
+                    ...($distinctId === '' ? ['$process_person_profile' => false] : []),
+                ],
+                'timestamp' => $now,
+            ]);
+        } catch (\Throwable) {
+            // The error it reports is the one to hear of, not that reporting it failed as well.
+            return ['accepted' => 0, 'rejected' => 0];
+        }
     }
 
     /**

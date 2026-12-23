@@ -1,0 +1,29 @@
+List the friends who joined, newest first, and what became of both people's rewards: of every
+program, of one, or those one person takes part in as inviter or friend.
+
+Usage:
+  voidhash referral friends [program] [flags]
+
+Arguments:
+  program  The program's key, name or id
+
+Flags:
+      --app <app>        The app to act on: its id, slug, organization/slug or name (default: this
+                         directory's app, then your default app)
+  -h, --help             Show help for this command
+      --json             Print the API objects as JSON, for scripts
+      --limit <limit>    How many of the newest to show, at most 100
+      --person <person>  Only those this person takes part in: their email, distinct id or id
+  -q, --quiet            Print only ids, one per line
+      --test             Those of test instead of production
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash referral friends
+  voidhash referral friends friends --limit 50
+  voidhash referral friends --person ada@example.com --test

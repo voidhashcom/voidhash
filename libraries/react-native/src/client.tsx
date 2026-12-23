@@ -15,6 +15,19 @@ import {
   PUSH_SEND_ID_PROPERTY,
   SCREEN_PROPERTIES,
 } from "./core/analytics/constants";
+import {
+  type AnalyticsEventName,
+  type AnalyticsEventProperties,
+  type AnalyticsEventTimer,
+  type CaptureOptions,
+  createEventTimer,
+  type EventPropertiesOptions,
+  type NativeEventsOptions,
+  resolveEventTime,
+  type VoidhashAnalyticsEvent,
+  type VoidhashBeforeSend,
+} from "./core/analytics/events";
+import { toJsonSafeProperties } from "./core/analytics/json-safe";
 import { buildCacheNamespace } from "./core/caching/namespace";
 import { SDK_VERSION } from "./core/constants";
 import {
@@ -38,9 +51,21 @@ import type {
   AdRevenue,
   PushProvider,
   ConversionValue,
+  ConversionValueOptions,
   TrackingAuthorizationStatus,
 } from "./core/entities/measurement";
 import type { CreateLinkOptions, VoidhashLink } from "./core/entities/links";
+import type { Referral, ReferralCodeAnswer } from "./core/entities/referrals";
+import type { RedemptionResult } from "./core/entities/redemptions";
+import { errorReporters } from "./core/errors/client-reporters";
+import {
+  ERROR_EVENT,
+  type ErrorReporter,
+  makeErrorReporter,
+  type VoidhashCaptureErrorOptions,
+  type VoidhashErrorsOptions as UnhandledErrorsOptions,
+} from "./core/errors/error-reporter";
+import { observeUnhandledErrors } from "./core/errors/unhandled-errors";
 import type { VoidhashHost } from "./client-host";
 import type {
   IdentityTokenCallbacks,
@@ -63,6 +88,9 @@ import {
 } from "./core/entities/reported-transaction";
 import type { Transaction, TransactionUpdate } from "./core/entities/transaction";
 import type {
+  FeatureFlagContext,
+  FeatureFlagDefault,
+  FeatureFlagReadOptions,
   FeatureFlagsResult,
   Group,
   GroupProperties,
@@ -71,7 +99,9 @@ import type {
   PersonAttributes,
   PersonOperations,
   ResolvedFlow,
+  SdkFeatureFlag,
 } from "./core/facade-types";
+import { type InboxMessage, type VoidhashInbox, makeInbox } from "./core/inbox/inbox";
 import type { Topic } from "./core/push-topics";
 import {
   type FlowCapability,
@@ -88,6 +118,7 @@ import {
   type NativeClientPort,
 } from "./core/native/native-client";
 import { makePush, type PushOpened, type VoidhashPush } from "./core/push/push";
+import { isFeatureFlagDefault } from "./core/feature-flag-default";
 import { invalidPersonAttributes, invalidPersonOperations } from "./core/person-attributes";
 import { clientRunAtom, schemaAtom } from "./core/reactivity/client-state";
 import type {
@@ -130,6 +161,9 @@ import type {
 } from "./specs/VoidhashNativeClient.nitro";
 
 export type {
+  FeatureFlagContext,
+  FeatureFlagDefault,
+  FeatureFlagReadOptions,
   FeatureFlagsResult,
   Group,
   GroupProperties,
@@ -138,6 +172,7 @@ export type {
   PersonAttributes,
   PersonOperations,
   ResolvedFlow,
+  SdkFeatureFlag,
 };
 
 /**
@@ -191,12 +226,13 @@ export interface FeatureFlagsOptions {
   /**
    * What a flag reads as while it has no evaluated value: before its first
    * evaluation arrives, and when Voidhash cannot be reached and nothing is
-   * cached. `useFeatureFlags().isEnabled()` answers it, on a disabled client
-   * too, and `getFeatureFlags()` answers each requested key that has one as
-   * a flag without a variant. Flags without a default read as `false`. Use
-   * `true` for a flag whose feature must stay on when Voidhash is unreachable.
+   * cached. The hooks answer it, on a disabled client too, and
+   * `getFeatureFlags()` answers it for each requested key that has one: a flag
+   * without a variant, or on with the variant the default names. Flags without
+   * a default read as `false`. Use `true` for a flag whose feature must stay on
+   * when Voidhash is unreachable.
    */
-  readonly defaults?: Readonly<Record<string, boolean>>;
+  readonly defaults?: Readonly<Record<string, FeatureFlagDefault>>;
   /**
    * How long a flag read with nothing cached waits for Voidhash before it
    * answers with no flags, in milliseconds (default 2000). The evaluation
@@ -205,6 +241,17 @@ export interface FeatureFlagsOptions {
    * seconds, so a longer wait ends there.
    */
   readonly maxWaitMs?: number;
+}
+
+/** Which errors the SDK reports by itself. `client.captureError()` works without any of it. */
+export interface VoidhashErrorsOptions extends UnhandledErrorsOptions {
+  /**
+   * Adds the stack the system recorded to `$app_crashed`, which groups crashes into issues
+   * (default `false`). Read at a later launch from MetricKit on iOS and from the exit reasons
+   * Android 11 and later keep: the SDK installs no crash handler, so it runs beside other crash
+   * reporters.
+   */
+  readonly crashReports?: boolean;
 }
 
 export interface VoidhashClientOptions {
@@ -242,6 +289,36 @@ export interface VoidhashClientOptions {
    * events itself.
    */
   automaticLifecycleEvents?: boolean;
+  /**
+   * Runs on every event your app records from JavaScript, before the SDK stores it: the ones you
+   * capture, `$screen`, and the `$push_opened` of `trackPushOpened()`. It returns the event, with
+   * its `properties` changed if it likes, or `null` to drop it. A list runs in order, and the first
+   * `null` drops the event. A function that throws, or returns something else, drops it too, and is
+   * reported as `BEFORE_SEND_FAILED`.
+   *
+   * It runs inside `capture()`, so keep it quick. The properties set with `setEventProperties()`
+   * and the device properties are added after it. It never sees the events the native SDK records
+   * itself, which it does before JavaScript runs: app lifecycle, crashes, opened links, taps on
+   * notifications, ad revenue, and what flows report. {@link nativeEvents} filters those.
+   * Purchases, receipts, entitlements, `identify()`, person attributes, groups, consent and install
+   * measurement are not events it could stop.
+   */
+  beforeSend?: VoidhashBeforeSend | ReadonlyArray<VoidhashBeforeSend>;
+  /**
+   * Which of the events the native SDK records itself are kept, and with which properties, by
+   * name: app lifecycle, crashes, `$sign_out`, opened links, taps on notifications, ad revenue,
+   * and what flows report. In effect before the first of them. It needs a native build of the app
+   * with this version of the SDK; an over-the-air update onto an older one leaves these events as
+   * they are. Events your app records go through {@link beforeSend} instead.
+   */
+  nativeEvents?: NativeEventsOptions;
+  /**
+   * Reports errors nothing in the app handled, and what the system recorded of crashes; each off
+   * by default. They need analytics consent like any event. Error handlers the app or another tool
+   * has keep running; of promise rejections Hermes tells only one tool, so this replaces another's.
+   * See https://voidhash.com/docs/guides/error-tracking.
+   */
+  errors?: VoidhashErrorsOptions;
   baseUrl?: string;
   debug?: boolean;
   /** Enables isolated test purchases in debug builds. Release builds always ignore this option. */
@@ -272,6 +349,16 @@ export interface VoidhashClientOptions {
   collectAdvertisingId?: boolean;
   /** Follow IAB TCF v2 consent for attribution, ad data sharing and personalization. Defaults to false. */
   tcfConsent?: boolean;
+  /**
+   * iOS App Group the app shares with its widgets and extensions, such as
+   * `group.com.example.app`. An extension that uses the Voidhash Swift SDK with the same
+   * `appGroup` is then the same person as the app, with the same perks.
+   *
+   * It needs the App Groups capability, which the Expo config plugin's `appGroup` option adds.
+   * Without it the app works as without this option and reports the diagnostic
+   * `APP_GROUP_UNAVAILABLE`. Android ignores it: everything an Android app runs shares its storage.
+   */
+  appGroup?: string;
   /**
    * Gives the SDK a token your backend signed for the person who is signed in, which proves to
    * Voidhash that they are who `identify()` says. Needed for identified people once the app
@@ -851,6 +938,20 @@ const toNativeReport = (report: StoreReport): NativeReportedTransaction =>
       };
 
 /**
+ * The over-the-air update that runs, which tells the scripts of one app version apart. Without
+ * one the app's own bundle runs, whose id nobody who builds the app knows; its version does.
+ */
+const runningUpdateProperties = (): Record<string, unknown> => {
+  const updates = ["expo", "modules", "ExpoUpdates"].reduce<unknown>(
+    (value, name) => (P.isObjectKeyword(value) ? Reflect.get(value, name) : undefined),
+    globalThis,
+  );
+  if (!P.isObjectKeyword(updates) || Reflect.get(updates, "isEmbeddedLaunch") === true) return {};
+  const updateId: unknown = Reflect.get(updates, "updateId");
+  return P.isString(updateId) ? { $error_update_id: updateId } : {};
+};
+
+/**
  * What {@link VoidhashClient} is built from: the options `createVoidhashClient`
  * validated, and where the native client comes from.
  * @internal
@@ -872,10 +973,16 @@ export interface VoidhashClientSetup {
   /** The app's `identityToken` callback; `None` signs no requests. */
   readonly identityTokens: Option.Option<IdentityTokenCallbacks>;
   readonly automaticLifecycleEvents: boolean;
+  readonly beforeSend: ReadonlyArray<VoidhashBeforeSend>;
+  readonly nativeEvents: Option.Option<NativeEventsOptions>;
+  /** The validated `errors` option. */
+  readonly errors: VoidhashErrorsOptions;
   readonly installAttribution: boolean;
   readonly automaticDeepLinks: boolean;
   readonly collectAdvertisingId: boolean;
   readonly tcfConsent: boolean;
+  /** `None` shares nothing with the app's extensions. */
+  readonly appGroup: Option.Option<string>;
   readonly conversionValues: boolean;
   /** `None` attributes installs under the analytics consent. */
   readonly adAttributionConsent: Option.Option<AdAttributionConsent>;
@@ -884,7 +991,7 @@ export interface VoidhashClientSetup {
   /** The validated `featureFlags.maxWaitMs`; `None` keeps the native client's default. */
   readonly featureFlagMaxWaitMs: Option.Option<number>;
   /** The validated `featureFlags.defaults`. */
-  readonly featureFlagDefaults: Readonly<Record<string, boolean>>;
+  readonly featureFlagDefaults: Readonly<Record<string, FeatureFlagDefault>>;
   readonly flowRuntime: FlowRuntime;
   readonly flowLoading: FlowLoading;
   readonly preloadLocations: ReadonlyArray<string>;
@@ -987,7 +1094,9 @@ export interface GooglePlayActions {
 type MeasurementListener =
   | { method: "onAttribution"; listener: (answer: InstallAttribution) => void }
   | { method: "onDeepLink"; listener: (link: DeepLink) => void }
-  | { method: "onPushOpened"; listener: (opened: PushOpened) => void };
+  | { method: "onRedemption"; listener: (result: RedemptionResult) => void }
+  | { method: "onPushOpened"; listener: (opened: PushOpened) => void }
+  | { method: "onInboxMessages"; listener: (messages: ReadonlyArray<InboxMessage>) => void };
 
 /**
  * The Voidhash client: the public facade over the native Voidhash client.
@@ -999,6 +1108,8 @@ export class VoidhashClient {
   /** Push notifications in the app: the permission, taps, and what shows while it is open. */
   readonly push: VoidhashPush;
   private readonly pushHandling: ReturnType<typeof makePush>;
+  /** The messages in the current person's inbox, which your app shows. */
+  readonly inbox: VoidhashInbox;
   private readonly setup: VoidhashClientSetup;
   private readonly atomRegistry: AtomRegistry.AtomRegistry;
   private readonly namespace: string;
@@ -1007,6 +1118,8 @@ export class VoidhashClient {
   private readonly emitDiagnostic: (diagnostic: VoidhashDiagnostic) => void;
   private readonly screenTracker: ScreenTracker;
   private manualScreenCounter = 0;
+  /** Set while the app's `beforeSend` runs, whose own captures would never end. */
+  private isInBeforeSend = false;
   /** The send id `trackPushOpened()` reported last. */
   private lastPushOpenedSendId = Option.none<string>();
   /** The native client and its adapter, made on first use. */
@@ -1078,6 +1191,9 @@ export class VoidhashClient {
    */
   private heldPurchaseIntents: Array<AppStorePurchaseIntent> = [];
   private stopLinks?: () => void;
+  private readonly errorReporter: ErrorReporter;
+  /** Takes the handlers of unhandled errors out again; set while they are in place. */
+  private stopErrors?: () => void;
   private nextSubscription = 0;
   private measurementListeners?: Array<MeasurementListener & { id: number }>;
 
@@ -1096,6 +1212,23 @@ export class VoidhashClient {
     this.analyticsConsent = setup.analyticsConsent;
     this.adAttributionConsent = setup.adAttributionConsent;
     this.readOnly = setup.readOnly;
+    this.errorReporter = makeErrorReporter({
+      ignore: setup.errors.ignore,
+      // oxlint-disable-next-line effect/use-clock-service -- an error is reported synchronously, outside Effect.
+      now: () => Date.now(),
+      platformProperties: runningUpdateProperties,
+      send: (properties, level) => {
+        if (level !== "fatal") return this.capture(ERROR_EVENT, properties);
+        // The app may be ending: nothing is held back until a sign-in under way has finished.
+        if (this.setup.enabled)
+          Option.map(this.analyticsIntake("capture", ERROR_EVENT), (native) =>
+            Option.map(this.beforeSend(ERROR_EVENT, properties, Option.none()), (kept) =>
+              native.captureFatal(ERROR_EVENT, kept),
+            ),
+          );
+      },
+    });
+    errorReporters.set(this, this.errorReporter);
     this.pushHandling = makePush({
       enabled: setup.enabled,
       native: () => (this._isInitialized ? this.native : Option.none()),
@@ -1110,6 +1243,20 @@ export class VoidhashClient {
       },
     });
     this.push = this.pushHandling.push;
+    this.inbox = makeInbox({
+      enabled: setup.enabled,
+      replacement: () => Option.map(this.replacement(), ({ inbox }) => inbox),
+      read: async (run) => {
+        const started = await this.whenInitialized();
+        return started.isErr() ? Result.err(started.error) : run(started.value);
+      },
+      write: (run) =>
+        this.enqueueInIdentityOrder(async () => {
+          const started = this.started();
+          return started.isErr() ? Result.err(started.error) : run(started.value);
+        }),
+      observe: (listener) => this.observeMeasurement({ method: "onInboxMessages", listener }),
+    });
     const mapScreen = setup.screenTracking.mapScreen;
     this.screenTracker = createScreenTracker({
       enabled: setup.enabled && (setup.screenTracking.enabled ?? true),
@@ -1168,11 +1315,22 @@ export class VoidhashClient {
           const entry = this.measurementListeners?.find((entry) => entry.id === id);
           if (entry?.method === "onDeepLink") this.notify(entry.method, [entry.listener], link);
         },
+        onRedemption: (id, result) => {
+          if (!this._isInitialized) return;
+          const entry = this.measurementListeners?.find((entry) => entry.id === id);
+          if (entry?.method === "onRedemption") this.notify(entry.method, [entry.listener], result);
+        },
         onPushOpened: (id, opened) => {
           if (!this._isInitialized) return;
           const entry = this.measurementListeners?.find((entry) => entry.id === id);
           if (entry?.method === "onPushOpened")
             this.notify("push.onOpened", [entry.listener], opened);
+        },
+        onInboxMessages: (id, messages) => {
+          if (!this._isInitialized) return;
+          const entry = this.measurementListeners?.find((entry) => entry.id === id);
+          if (entry?.method === "onInboxMessages")
+            this.notify("inbox.onMessages", [entry.listener], messages);
         },
         onPushForeground: (requestId, message) => {
           void this.pushHandling.onForeground(requestId, message);
@@ -1188,16 +1346,18 @@ export class VoidhashClient {
   /** The configuration the next `start()` runs with. */
   private configuration(): NativeClientConfiguration {
     const setup = this.setup;
+    const variantDefaults = R.filter(setup.featureFlagDefaults, (value) => !P.isBoolean(value));
     return {
       analyticsConsent: setup.analyticsConsent,
       analyticsWhilePending: setup.analyticsWhilePending,
       appStoreMessages: setup.appStoreMessages,
       automaticLifecycleEvents: setup.automaticLifecycleEvents,
       baseUrl: setup.baseUrl,
+      crashReports: setup.errors.crashReports ?? false,
       grantConsentOnIdentify: setup.grantConsentOnIdentify,
       debug: setup.debug,
       developmentMode: setup.developmentMode,
-      featureFlagDefaults: { ...setup.featureFlagDefaults },
+      featureFlagDefaults: R.map(setup.featureFlagDefaults, (value) => value !== false),
       flowCapabilities: [...setup.flowCapabilities],
       flowRuntime: setup.flowRuntime,
       flowLoading: setup.flowLoading,
@@ -1224,6 +1384,11 @@ export class VoidhashClient {
         onNone: () => ({}),
         onSome: (metaAppId) => ({ metaAppId }),
       }),
+      ...Option.match(setup.nativeEvents, {
+        onNone: () => ({}),
+        // oxlint-disable-next-line effect/avoid-direct-json -- lists of names, checked when the client was created.
+        onSome: (nativeEvents) => ({ nativeEventsJson: JSON.stringify(nativeEvents) }),
+      }),
       ...Option.match(this.chosenAnalyticsConsent, {
         onNone: () => ({}),
         onSome: (chosenAnalyticsConsent) => ({ chosenAnalyticsConsent }),
@@ -1231,6 +1396,10 @@ export class VoidhashClient {
       ...Option.match(setup.adAttributionConsent, {
         onNone: () => ({}),
         onSome: (adAttributionConsent) => ({ adAttributionConsent }),
+      }),
+      ...Option.match(setup.appGroup, {
+        onNone: () => ({}),
+        onSome: (appGroup) => ({ appGroup }),
       }),
       ...Option.match(this.chosenAdAttributionConsent, {
         onNone: () => ({}),
@@ -1244,6 +1413,12 @@ export class VoidhashClient {
         onNone: () => ({}),
         onSome: (featureFlagMaxWaitMs) => ({ featureFlagMaxWaitMs }),
       }),
+      ...(R.isEmptyRecord(variantDefaults)
+        ? {}
+        : Option.match(encodeJson(variantDefaults), {
+            onNone: () => ({}),
+            onSome: (featureFlagVariantDefaultsJson) => ({ featureFlagVariantDefaultsJson }),
+          })),
       ...Option.match(setup.internalSchema, {
         onNone: () => ({}),
         onSome: (schema) => ({ internalSchemaJson: encodeProjectSchemaJson(schema) }),
@@ -1388,9 +1563,9 @@ export class VoidhashClient {
     operation: "capture" | "screen",
     name: string,
     send: (capturedAt: number) => void,
-  ) {
     // oxlint-disable-next-line effect/use-clock-service -- the time of the app's call, outside any Effect, as the native client stamps an event it is handed.
-    const capturedAt = Date.now();
+    capturedAt = Date.now(),
+  ) {
     this.eventsHeldForIdentity.push({
       after: this.identityChangesCalled,
       name,
@@ -1498,6 +1673,12 @@ export class VoidhashClient {
         ),
       );
     }
+    // Before the start, so what the app throws while it runs is reported too.
+    if (this.setup.errors.captureUnhandled)
+      this.stopErrors ??= observeUnhandledErrors(
+        this.setup.errors.captureUnhandled,
+        this.errorReporter.report,
+      );
     const starting = native.value.start(this.configuration());
     if (this.setup.automaticDeepLinks && this.setup.listenForLinks) {
       // Listen during startup, but never wait for the OS or a short link to finish resolving.
@@ -1533,6 +1714,8 @@ export class VoidhashClient {
     if (started.isErr()) {
       this.stopLinks?.();
       this.stopLinks = undefined;
+      this.stopErrors?.();
+      this.stopErrors = undefined;
       this.releaseNamespace();
       return this.swallowed("init", started);
     }
@@ -1601,6 +1784,8 @@ export class VoidhashClient {
       if (Option.isSome(pending)) await pending.value.settled;
       this.stopLinks?.();
       this.stopLinks = undefined;
+      this.stopErrors?.();
+      this.stopErrors = undefined;
       const started = this.started();
       if (started.isErr()) {
         this.releaseNamespace();
@@ -1964,6 +2149,15 @@ export class VoidhashClient {
     return this.observeMeasurement({ method: "onDeepLink", listener });
   }
 
+  /**
+   * Listen for what came of links to web purchases your app was opened with, which the SDK redeems
+   * itself, or on Android also of the one that led to the store before the first launch. The first
+   * listener also gets results from before it was added. Returns an unsubscribe function.
+   */
+  onRedemption(listener: (result: RedemptionResult) => void): () => void {
+    return this.observeMeasurement({ method: "onRedemption", listener });
+  }
+
   private observeMeasurement(entry: MeasurementListener) {
     if (!this.setup.enabled) return () => {};
     const id = ++this.nextSubscription;
@@ -1981,13 +2175,36 @@ export class VoidhashClient {
     };
   }
 
-  /** Pass a URL to the SDK when the app handles links itself. This never navigates. */
+  /**
+   * Pass a URL to the SDK when the app handles links itself. This never navigates. A link to a web
+   * purchase is redeemed: its path is empty, and `onRedemption()` says what came of it.
+   */
   async handleDeepLink(url: string): Promise<Result<DeepLink, VoidhashError>> {
     if (!this.setup.enabled)
       return Result.ok({ url, path: "", params: {}, data: {}, isDeferred: false });
     const started = this.started();
     if (started.isErr()) return Result.err(started.error);
     return started.value.handleDeepLink(url);
+  }
+
+  /**
+   * Redeems a link to a web purchase your app got another way, such as from a scanned code: the
+   * purchase becomes the current person's, who needs no account. Links your app is opened with need
+   * no call; see `onRedemption()`. An address that is no such link answers `invalid`. Redeeming a
+   * link again as the same person answers the same, so it can be retried: offline the error is
+   * `FAILED_TO_REDEEM_LINK` with the reason `offline`.
+   */
+  async redeem(url: string): Promise<Result<RedemptionResult, VoidhashError>> {
+    if (!this.setup.enabled)
+      return Result.err(
+        new VoidhashError(
+          "FAILED_TO_REDEEM_LINK",
+          "FAILED_TO_REDEEM_LINK: the client was created with `enabled: false`",
+        ),
+      );
+    const started = this.started();
+    if (started.isErr()) return Result.err(started.error);
+    return started.value.redeem(url);
   }
 
   /**
@@ -2008,6 +2225,37 @@ export class VoidhashClient {
     const started = this.started();
     if (started.isErr()) return Result.err(started.error);
     return started.value.createLink(options);
+  }
+
+  /**
+   * Returns what the current person shares to invite friends with the referral program `program`,
+   * its key in Studio: their link and code, which stay the same, how many friends joined, and
+   * their own rewards. While the program is off the error is `FAILED_TO_GET_REFERRAL` with the
+   * reason `programNotFound`.
+   */
+  async getReferral(program: string): Promise<Result<Referral, VoidhashError>> {
+    const running = this.aboutReferrals("FAILED_TO_GET_REFERRAL");
+    return running.isErr() ? Result.err(running.error) : running.value.getReferral(program);
+  }
+
+  /**
+   * Has the current person join with the referral code a friend gave them, and answers what came of
+   * it: a code that does not count is an answer, not an error. Upper and lower case, spaces and
+   * dashes don't matter, and entering a code again is safe. Ask for it before the paywall: only
+   * what the person does after joining earns the rewards. After an error, such as
+   * `FAILED_TO_APPLY_REFERRAL_CODE` with the reason `offline`, the code was not entered.
+   */
+  async applyReferralCode(code: string): Promise<Result<ReferralCodeAnswer, VoidhashError>> {
+    const running = this.aboutReferrals("FAILED_TO_APPLY_REFERRAL_CODE");
+    return running.isErr() ? Result.err(running.error) : running.value.applyReferralCode(code);
+  }
+
+  private aboutReferrals(code: "FAILED_TO_GET_REFERRAL" | "FAILED_TO_APPLY_REFERRAL_CODE") {
+    return this.setup.enabled
+      ? this.started()
+      : Result.err(
+          new VoidhashError(code, `${code}: the client was created with \`enabled: false\``),
+        );
   }
 
   /** Read the ATT decision without prompting. Android returns not_applicable. */
@@ -2159,14 +2407,18 @@ export class VoidhashClient {
     return started.value.trackAdRevenue(revenue);
   }
 
-  /** Merge defaults for later analytics events. Event values win and names starting with $ are ignored. */
+  /**
+   * Merge defaults for later analytics events. Event values win and names starting with $ are
+   * ignored. `{ once: true }` keeps the value of a property that is already set.
+   */
   async setEventProperties(
     properties: Record<string, unknown>,
+    options?: EventPropertiesOptions,
   ): Promise<Result<void, VoidhashError>> {
     if (!this.setup.enabled) return Result.ok(undefined);
     const started = this.started();
     if (started.isErr()) return Result.err(started.error);
-    return started.value.setEventProperties(properties);
+    return started.value.setEventProperties(properties, options?.once === true);
   }
 
   /** Remove one default event property. */
@@ -2185,11 +2437,16 @@ export class VoidhashClient {
     return started.value.clearEventProperties();
   }
 
-  /** Ask the iOS SDK to update Apple's conversion value when allowed. Android does nothing. */
+  /**
+   * Ask the iOS SDK to update Apple's conversion value when allowed. Android does nothing.
+   *
+   * With `target: "reengagement"` the value is for the ad that last brought the person back, and
+   * the install's value stays as it is. `true` in place of the options still locks the window.
+   */
   async updateConversionValue(
     fine: number,
     coarse: ConversionValue,
-    lockWindow = false,
+    options: ConversionValueOptions | boolean = {},
   ): Promise<Result<"submitted" | "not_applicable", VoidhashError>> {
     if (!this.setup.enabled || this.setup.platform !== "ios") return Result.ok("not_applicable");
     if (
@@ -2203,7 +2460,11 @@ export class VoidhashClient {
       );
     const started = this.started();
     if (started.isErr()) return Result.err(started.error);
-    return started.value.updateConversionValue(fine, coarse, lockWindow);
+    return started.value.updateConversionValue(
+      fine,
+      coarse,
+      P.isBoolean(options) ? { lockWindow: options } : options,
+    );
   }
 
   /**
@@ -2520,6 +2781,9 @@ export class VoidhashClient {
    * Evaluates feature flags for the current person, cache-first: `flagKeys`
    * (every flag when omitted), each with its enabled state, variant key
    * (`null` without a variant) and payload. Returns no flags while disabled.
+   *
+   * It counts nobody in an A/B test, so it can load flags ahead of time:
+   * `getFeatureFlag()` reads one flag and counts.
    */
   async getFeatureFlags(
     flagKeys?: ReadonlyArray<FeatureFlagKey>,
@@ -2531,23 +2795,139 @@ export class VoidhashClient {
   }
 
   /**
+   * Reads one flag for the current person, cache-first, as
+   * `getFeatureFlags([key])` does; `Ok(null)` when it is unknown, or not
+   * evaluated within `featureFlags.maxWaitMs` and without a default.
+   *
+   * When an A/B test decides the flag, reading it counts the person in the
+   * test, once, from this moment. Read it where the flag changes something, or
+   * pass `recordsExposure: false` and call `recordExposure()` there.
+   */
+  async getFeatureFlag(
+    key: FeatureFlagKey,
+    options: FeatureFlagReadOptions = {},
+    // oxlint-disable-next-line effect/prefer-option-over-null -- public SDK method consumed by non-Effect app code; `null` is the documented "unknown flag" answer.
+  ): Promise<Result<SdkFeatureFlag | null, VoidhashError>> {
+    const evaluation = await this.getFeatureFlags([key]);
+    if (evaluation.isOk() && options.recordsExposure !== false) this.recordExposure(key);
+    return evaluation.map(({ flags }) => flags.find((flag) => flag.key === key) ?? null);
+  }
+
+  /**
+   * Counts the current person in the A/B test that decides a flag, from this
+   * moment. Call it where the flag changes something for them, after reading
+   * the flag with `recordsExposure: false` or among many. The test counts a
+   * person once, so calling it again is harmless.
+   *
+   * Returns at once and never throws. Nothing is recorded for a flag that is
+   * not evaluated yet or no A/B test decides, nor without analytics consent:
+   * someone who refused it is in no test's results. An exposure recorded
+   * offline is sent later, with the time it was recorded at.
+   */
+  recordExposure(key: FeatureFlagKey): void {
+    if (!this.setup.enabled) return;
+    const started = this.started();
+    if (started.isOk()) started.value.recordExposure(key);
+  }
+
+  /**
+   * Evaluates flags with attributes Voidhash has not stored, such as the plan
+   * the end user just picked, for the targeting rules and A/B test audiences
+   * that name them. An attribute given here answers before the stored one of
+   * the same name; `null` counts as not set.
+   *
+   * ```ts
+   * await client.setFlagContext({ plan: "pro", seats: 12 });
+   * ```
+   *
+   * Each call replaces the context, and `{}` removes it. It is kept in memory
+   * only: until `reset()`, `signOut()`, a switch to another user or the app's
+   * next start. It is never saved to the person, recorded with events or used
+   * for access and flows; `setPersonAttributes()` does the first.
+   *
+   * Resolves once the flags were evaluated with it, after at most
+   * `featureFlags.maxWaitMs`: when Voidhash cannot be reached, flags read as
+   * they last did and the next refresh uses the context. An `INVALID_ARGUMENT`
+   * error for a context Voidhash would refuse: up to 100 attributes, each text
+   * of up to 1024 characters, a number, a boolean or `null`, with names that do
+   * not start with `$`.
+   *
+   * Waits for initialization and runs in call order with identity changes, as
+   * {@link setPersonAttributes} does.
+   */
+  async setFlagContext(context: FeatureFlagContext): Promise<Result<void, VoidhashError>> {
+    if (!this.setup.enabled) return Result.ok(undefined);
+    const invalid = invalidPersonOperations({ set: context });
+    if (Option.isSome(invalid)) return Result.err(invalid.value);
+    const replacement = this.replacement();
+    if (Option.isSome(replacement)) return replacement.value.setFlagContext(context);
+    return this.enqueueInIdentityOrder(async () => {
+      const started = this.started();
+      if (started.isErr()) return this.swallowed("setFlagContext", Result.err(started.error));
+      return this.swallowed("setFlagContext", await started.value.setFlagContext(context));
+    });
+  }
+
+  /**
+   * Makes a flag read as `value` in this app, to try what it changes: on or
+   * off, or on with a variant. `null` removes the override. Every way to read
+   * the flag answers with it, and reading it counts nobody in an A/B test.
+   *
+   * ```ts
+   * await client.overrideFeatureFlag("new_checkout", { variantKey: "short" });
+   * ```
+   *
+   * It works only in a debug build or with a test publishable key
+   * (`vh_pk_test_`), so a released app cannot be made to ignore its flags;
+   * elsewhere the call is ignored and reported as the `FLAG_OVERRIDE_IGNORED`
+   * diagnostic. To change a flag for one person in production, add an override
+   * for them in Studio. Kept in memory until the app's next start, for whoever
+   * is signed in. Waits for initialization.
+   */
+  async overrideFeatureFlag(
+    key: FeatureFlagKey,
+    // oxlint-disable-next-line effect/prefer-option-over-null -- public SDK method consumed by non-Effect app code; `null` is the documented "remove the override".
+    value: FeatureFlagDefault | null,
+  ): Promise<Result<void, VoidhashError>> {
+    if (!this.setup.enabled) return Result.ok(undefined);
+    if (value !== null && !isFeatureFlagDefault(value)) {
+      return Result.err(
+        new InvalidArgumentError(
+          `Override "${key}" with true, false, a variant such as { variantKey: "short" }, or null.`,
+        ),
+      );
+    }
+    const replacement = this.replacement();
+    if (Option.isSome(replacement)) return replacement.value.overrideFeatureFlag(key, value);
+    return this.enqueueInIdentityOrder(async () => {
+      const started = this.started();
+      if (started.isErr()) return this.swallowed("overrideFeatureFlag", Result.err(started.error));
+      return this.swallowed(
+        "overrideFeatureFlag",
+        await started.value.overrideFeatureFlag(key, value),
+      );
+    });
+  }
+
+  /**
    * The value of the variant flag `key` selected for the current person: the
    * variant's value when the flag is enabled and evaluated, `null` when it is
    * off, has no variant (or one whose value is not text), is unknown, or was
    * not evaluated within `featureFlags.maxWaitMs`. Evaluates `key`
    * cache-first, as `getFeatureFlags([key])` does. Answers `Ok(null)` while
    * disabled. Typed by the variant values `voidhash.gen.d.ts` lists for the
-   * flag; a variant added since generation is not in that union.
+   * flag; a variant added since generation is not in that union. Counts the
+   * person in the flag's A/B test, as `getFeatureFlag()` does.
    */
   async getVariantValue<K extends FeatureFlagKey>(
     key: K,
+    options: FeatureFlagReadOptions = {},
     // oxlint-disable-next-line effect/prefer-option-over-null -- public SDK method consumed by non-Effect app code; `null` is the documented "no variant" answer.
   ): Promise<Result<FeatureFlagValue<K> | null, VoidhashError>> {
-    const evaluation = await this.getFeatureFlags([key]);
-    return evaluation.map(({ flags }) => {
-      const flag = flags.find((candidate) => candidate.key === key);
-      return flag?.enabled === true && P.isString(flag.payload) ? flag.payload : null;
-    });
+    const evaluation = await this.getFeatureFlag(key, options);
+    return evaluation.map((flag) =>
+      flag?.enabled === true && P.isString(flag.payload) ? flag.payload : null,
+    );
   }
 
   /**
@@ -3042,13 +3422,43 @@ export class VoidhashClient {
    * that throws) is dropped and reported as `ANALYTICS_EVENT_DROPPED`. Never
    * throws.
    */
-  capture(eventName: string, properties: Record<string, unknown> = {}) {
+  capture<Name extends AnalyticsEventName>(
+    eventName: Name,
+    properties?: AnalyticsEventProperties<Name>,
+    options?: CaptureOptions,
+  ) {
+    this.captureEvent(eventName, properties, options);
+  }
+
+  /**
+   * Starts measuring how long something takes. Its `capture()` records `eventName` with the time
+   * since this call as `$duration`, in milliseconds, and `cancel()` drops it.
+   *
+   * A changed device clock does not matter, and the time in the background counts, but the time
+   * the device sleeps may not. A timer lives in JavaScript only: it does not survive a reload or a
+   * restart. Nothing is recorded before its `capture()`, which counts as any other event then,
+   * under the identity and the analytics consent of that moment.
+   */
+  startTimer<Name extends AnalyticsEventName>(eventName: Name): AnalyticsEventTimer<Name> {
+    return createEventTimer((properties) => this.captureEvent(eventName, properties));
+  }
+
+  private captureEvent(
+    eventName: string,
+    given: Record<string, unknown> = {},
+    options?: CaptureOptions,
+  ) {
     if (!this.setup.enabled) return;
     const normalized = P.isString(eventName) ? eventName.trim() : "";
     if (!normalized) return;
+    const capturedAt = Option.map(Option.fromNullishOr(options?.timestamp), (timestamp) =>
+      this.eventTime(normalized, timestamp),
+    );
     if (!this.awaitsIdentityChange()) {
       Option.map(this.analyticsIntake("capture", normalized), (native) =>
-        native.capture(normalized, properties),
+        Option.map(this.beforeSend(normalized, given, capturedAt), (properties) =>
+          native.capture(normalized, properties, capturedAt),
+        ),
       );
       return;
     }
@@ -3058,9 +3468,97 @@ export class VoidhashClient {
       this.analyticsIntake("capture", normalized);
       return;
     }
-    Option.map(native.value.holdEvent("capture", normalized, properties), (send) =>
-      this.holdEventForIdentity("capture", normalized, send),
+    Option.map(this.beforeSend(normalized, given, capturedAt), (properties) =>
+      Option.map(native.value.holdEvent("capture", normalized, properties), (send) =>
+        this.holdEventForIdentity("capture", normalized, send, Option.getOrUndefined(capturedAt)),
+      ),
     );
+  }
+
+  /** The time to record an event under that the app says happened at `timestamp`. */
+  private eventTime(name: string, timestamp: Date | string): number {
+    // oxlint-disable-next-line effect/use-clock-service -- the time of the app's call, outside any Effect, as the native client stamps an event it is handed.
+    const { at, problem } = resolveEventTime(timestamp, Date.now());
+    Option.map(problem, (message) =>
+      this.emitDiagnostic({
+        code: "EVENT_TIMESTAMP_ADJUSTED",
+        kind: "eviction",
+        message: `The timestamp of "${name}" ${message}`,
+        operation: "capture",
+        retryable: false,
+      }),
+    );
+    return at;
+  }
+
+  /**
+   * The properties `beforeSend` leaves an event, or `None` when it drops the event or fails. It
+   * gets a copy, so what it changes does not reach the app's own objects.
+   */
+  private beforeSend(
+    name: string,
+    properties: Record<string, unknown>,
+    capturedAt: Option.Option<number>,
+  ): Option.Option<Record<string, unknown>> {
+    if (Arr.isReadonlyArrayEmpty(this.setup.beforeSend)) return Option.some(properties);
+    const fail = (message: string) => {
+      this.emitDiagnostic({
+        code: "BEFORE_SEND_FAILED",
+        kind: "eviction",
+        message,
+        operation: "beforeSend",
+        retryable: false,
+      });
+      return Option.none();
+    };
+    if (this.isInBeforeSend) return fail(`Ignored "${name}", which beforeSend captured itself`);
+    const copied = toJsonSafeProperties(properties);
+    // The native client's adapter drops an event that cannot be copied, and reports it.
+    if (EffectResult.isFailure(copied)) return Option.some(properties);
+    const event: VoidhashAnalyticsEvent = {
+      event: name,
+      properties: copied.success,
+      // oxlint-disable-next-line effect/use-clock-service -- the time of the app's call, outside any Effect.
+      timestamp: new Date(Option.getOrElse(capturedAt, () => Date.now())).toISOString(),
+    };
+    this.isInBeforeSend = true;
+    const outcome = EffectResult.try(() =>
+      Arr.reduce(this.setup.beforeSend, Option.some(event), (kept, hook) =>
+        // After something else than an event, the remaining ones do not run.
+        Option.flatMap(kept, (value) =>
+          P.isObject(value) ? Option.fromNullishOr(hook(value)) : kept,
+        ),
+      ),
+    );
+    this.isInBeforeSend = false;
+    if (EffectResult.isFailure(outcome)) {
+      return fail(`beforeSend threw, so "${name}" was dropped: ${String(outcome.failure)}`);
+    }
+    // `null`, or nothing after a forgotten `return`, drops the event.
+    return Option.flatMap(outcome.success, (kept) => {
+      if (!P.isObject(kept) || !P.isObject(kept.properties)) {
+        return fail(`beforeSend must return an event or null, so "${name}" was dropped`);
+      }
+      // Voidhash issued the send's id and needs it back to count the opening.
+      const sendId = properties[PUSH_SEND_ID_PROPERTY];
+      return Option.some(
+        name === AUTOMATIC_EVENTS.PUSH_OPENED
+          ? { ...kept.properties, [PUSH_SEND_ID_PROPERTY]: sendId }
+          : kept.properties,
+      );
+    });
+  }
+
+  /**
+   * Reports an error the app handled itself, as a `$error` event that Voidhash
+   * groups into issues: what was thrown, its stack and up to three causes.
+   * Credentials, email addresses and similar are removed from its texts on the
+   * device. An error that repeats is sent five times and then once a minute,
+   * with a count of those left out. Dropped like any event while disabled or
+   * while analytics consent is not granted. Never throws.
+   */
+  captureError(error: unknown, options?: VoidhashCaptureErrorOptions) {
+    this.errorReporter.report(error, options);
   }
 
   /**
@@ -3076,7 +3574,7 @@ export class VoidhashClient {
     if (!P.isString(sendId) || sendId.trim() === "") return;
     if (Option.contains(this.lastPushOpenedSendId, sendId)) return;
     this.lastPushOpenedSendId = Option.some(sendId);
-    this.capture(AUTOMATIC_EVENTS.PUSH_OPENED, { [PUSH_SEND_ID_PROPERTY]: sendId });
+    this.captureEvent(AUTOMATIC_EVENTS.PUSH_OPENED, { [PUSH_SEND_ID_PROPERTY]: sendId });
   }
 
   /**
@@ -3162,12 +3660,17 @@ export class VoidhashClient {
               // client records `$screen` with these properties as they are.
               const mappedName = screenProperties.value[SCREEN_PROPERTIES.NAME];
               const screenName = P.isString(mappedName) ? mappedName : view.name;
-              const recorded = { ...properties, ...screenProperties.value };
+              const recorded = this.beforeSend(
+                AUTOMATIC_EVENTS.SCREEN,
+                { ...properties, ...screenProperties.value },
+                Option.none(),
+              );
+              if (Option.isNone(recorded)) return;
               if (!this.awaitsIdentityChange()) {
-                native.value.screen(screenName, recorded);
+                native.value.screen(screenName, recorded.value);
                 return;
               }
-              Option.map(native.value.holdEvent("screen", screenName, recorded), (send) =>
+              Option.map(native.value.holdEvent("screen", screenName, recorded.value), (send) =>
                 this.holdEventForIdentity("screen", screenName, send),
               );
             }),
@@ -3207,6 +3710,23 @@ export class VoidhashClient {
     return inFlight;
   }
 
+  /**
+   * Sends everything queued and answers how much is left, for code the system stops as soon as it
+   * returns, such as a background task or a headless push handler. Unlike `flush()`, which waits
+   * about two seconds and sends a part, it waits until nothing is queued, nothing more gets
+   * through, or `timeoutMs` (5000 by default) passed. What is left is stored on the device and
+   * goes out the next time the app runs.
+   */
+  async flushBeforeExit(options?: {
+    timeoutMs?: number;
+  }): Promise<Result<{ pending: number }, VoidhashError>> {
+    if (!this.setup.enabled) return Result.ok({ pending: 0 });
+    if (this.awaitsIdentityChange()) await this.afterIdentityChanges();
+    const started = this.started();
+    if (started.isErr()) return Result.ok({ pending: 0 });
+    return started.value.flushBeforeExit(Math.max(0, options?.timeoutMs ?? 5000));
+  }
+
   /** Clears the cached person snapshot. The next read refetches from the server. */
   async resetCache(): Promise<Result<void, VoidhashError>> {
     if (!this.setup.enabled) return Result.ok(undefined);
@@ -3221,9 +3741,13 @@ export class VoidhashClient {
    */
   readonly internal = {
     getAtomRegistry: () => this.atomRegistry,
-    /** What flag `key` reads as while it has no evaluated value: its `featureFlags.defaults` entry, or `false`. */
-    isFeatureEnabledByDefault: (key: string): boolean =>
-      Option.getOrElse(R.get(this.setup.featureFlagDefaults, key), () => false),
+    /** What flag `key` reads as while it has no evaluated value: its `featureFlags.defaults` entry. */
+    defaultFlag: (key: string): Option.Option<SdkFeatureFlag> =>
+      Option.map(R.get(this.setup.featureFlagDefaults, key), (value) =>
+        P.isBoolean(value)
+          ? { enabled: value, key, payload: null, variantKey: null }
+          : { enabled: true, key, payload: value.payload ?? null, variantKey: value.variantKey },
+      ),
     /**
      * What a purchase of `product` with `options` buys, as text: two
      * purchases with the same key buy the same product the same way. `None`

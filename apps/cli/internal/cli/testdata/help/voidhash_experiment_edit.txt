@@ -1,6 +1,10 @@
 Change an experiment's name, description, hypothesis, metrics (while it is a draft), arms (not while
 it runs) or audience.
 
+A new experiment counts an end user once their app reads one of its flags by key. Apps often fetch
+every flag at launch, so --flag-exposure fetch, while it is a draft, also counts people who never
+reach what a flag changes; choose it for an app that only reads all of its flags at once.
+
 --arm and --flag describe the arms whole and replace them: an arm kept by its name keeps its end
 users. Replacing the arms of an experiment that has started asks first; --yes skips that.
 
@@ -18,43 +22,45 @@ Arguments:
   experiment  The experiment's name or id
 
 Flags:
-      --app <app>                  The app to act on: its id, slug, organization/slug or name
-                                   (default: this directory's app, then your default app)
-      --arm <NAME=FLOW>            An arm as NAME=FLOW (with --location) or
-                                   NAME=LOCATION:FLOW[,LOCATION:FLOW], the control first. Replaces
-                                   the arms (can be repeated)
-      --clear-audience             Take the audience away, so it enrolls everyone
-      --control <name>             Which --arm is the control, by its name (default: the first)
-      --description <description>  What it is for
-      --enroll <share>             The share of the matching end users it enrolls, such as 50%
-                                   (default: 100%); once it has started it can only be raised
-      --flag <KEY=VALUE,VALUE>     A feature flag the arms set, as KEY=VALUE,VALUE with one value
-                                   per --arm, in order: on, off, or one of the flag's variant keys;
-                                   an --arm needs no flow then (can be repeated)
-  -h, --help                       Show help for this command
-      --hypothesis <hypothesis>    What you expect to happen
-      --in <cohort>                Enroll only members of a static cohort, written cohort:<id>;
-                                   repeat it for any of several. Replaces the audience's cohorts
-                                   (can be repeated)
-      --json                       Print the API objects as JSON, for scripts
-      --location <location>        The location every --arm NAME=FLOW shows at
-      --metric <event>             The event that counts as a conversion (default:
-                                   purchase_completed); fixed once it starts
-      --name <name>                Its new name
-      --new-within <days>          Enroll only end users first seen fewer than this many days before
-                                   it assigns them, 1 to 365
+      --app <app>                   The app to act on: its id, slug, organization/slug or name
+                                    (default: this directory's app, then your default app)
+      --arm <NAME=FLOW>             An arm as NAME=FLOW (with --location) or
+                                    NAME=LOCATION:FLOW[,LOCATION:FLOW], the control first. Replaces
+                                    the arms (can be repeated)
+      --clear-audience              Take the audience away, so it enrolls everyone
+      --control <name>              Which --arm is the control, by its name (default: the first)
+      --description <description>   What it is for
+      --enroll <share>              The share of the matching end users it enrolls, such as 50%
+                                    (default: 100%); once it has started it can only be raised
+      --flag <KEY=VALUE,VALUE>      A feature flag the arms set, as KEY=VALUE,VALUE with one value
+                                    per --arm, in order: on, off, or one of the flag's variant keys;
+                                    an --arm needs no flow then (can be repeated)
+      --flag-exposure <read|fetch>  When the flags its arms set count an end user: once the app
+                                    reads one, or as soon as it fetches them; fixed once it starts
+  -h, --help                        Show help for this command
+      --hypothesis <hypothesis>     What you expect to happen
+      --in <cohort>                 Enroll only members of a static cohort, written cohort:<id>;
+                                    repeat it for any of several. Replaces the audience's cohorts
+                                    (can be repeated)
+      --json                        Print the API objects as JSON, for scripts
+      --location <location>         The location every --arm NAME=FLOW shows at
+      --metric <event>              The event that counts as a conversion (default:
+                                    purchase_completed); fixed once it starts
+      --name <name>                 Its new name
+      --new-within <days>           Enroll only end users first seen fewer than this many days
+                                    before it assigns them, 1 to 365
       --people <everyone|new-since-start|new-within-days>
-                                   Which end users it may enroll by when they were first seen:
-                                   everyone, new-since-start (first seen since it first started) or
-                                   new-within-days (with --new-within)
-  -q, --quiet                      Print only ids, one per line
-      --secondary-metric <event>   Another event to track; fixed once it starts (can be repeated)
-      --weights <shares>           The shares of the arms, in the order of --arm, such as 60,40
-                                   (default: even)
-      --when <condition>           A condition the end users it enrolls must meet, as a flag rule's,
-                                   such as 'country in DE,AT' or 'trait:plan in pro'; all must hold.
-                                   Replaces the audience's conditions (can be repeated)
-  -y, --yes                        Make the change without asking for confirmation
+                                    Which end users it may enroll by when they were first seen:
+                                    everyone, new-since-start (first seen since it first started) or
+                                    new-within-days (with --new-within)
+  -q, --quiet                       Print only ids, one per line
+      --secondary-metric <event>    Another event to track; fixed once it starts (can be repeated)
+      --weights <shares>            The shares of the arms, in the order of --arm, such as 60,40
+                                    (default: even)
+      --when <condition>            A condition the end users it enrolls must meet, as a flag
+                                    rule's, such as 'country in DE,AT' or 'trait:plan in pro'; all
+                                    must hold. Replaces the audience's conditions (can be repeated)
+  -y, --yes                         Make the change without asking for confirmation
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error
@@ -67,6 +73,7 @@ Examples:
   voidhash experiment edit exp_123 --arm 'Control=monthly' --arm 'Annual first=annual' --location onboarding-end
   voidhash experiment edit exp_123 --arm Control --arm 'New checkout' --flag 'new-checkout=off,on'
   voidhash experiment edit exp_123 --metric trial_started --secondary-metric purchase_completed
+  voidhash experiment edit exp_123 --flag-exposure fetch
   voidhash experiment edit exp_123 --people new-since-start --when 'country in DE,AT' --in cohort:an_cohort_123
   voidhash experiment edit exp_123 --enroll 80% --yes
   voidhash experiment edit exp_123 --clear-audience

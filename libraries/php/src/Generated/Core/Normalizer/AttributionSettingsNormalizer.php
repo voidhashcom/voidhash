@@ -75,6 +75,9 @@ class AttributionSettingsNormalizer implements DenormalizerInterface, Normalizer
         if (\array_key_exists('conversionValues', $data)) {
             $object->setConversionValues($this->denormalizer->denormalize($data['conversionValues'], \Voidhash\Generated\Core\Model\AttributionSettingsConversionValues::class, 'json', $context));
         }
+        if (\array_key_exists('reengagement', $data)) {
+            $object->setReengagement($this->denormalizer->denormalize($data['reengagement'], \Voidhash\Generated\Core\Model\ReengagementSettings::class, 'json', $context));
+        }
         if (\array_key_exists('linkHosts', $data)) {
             $values_2 = [];
             foreach ($data['linkHosts'] as $value_2) {
@@ -102,6 +105,7 @@ class AttributionSettingsNormalizer implements DenormalizerInterface, Normalizer
         }
         $dataArray['disabledSources'] = $values_1;
         $dataArray['conversionValues'] = $this->normalizer->normalize($data->getConversionValues(), 'json', $context);
+        $dataArray['reengagement'] = $this->normalizer->normalize($data->getReengagement(), 'json', $context);
         $values_2 = [];
         foreach ($data->getLinkHosts() as $value_2) {
             $values_2[] = $value_2;

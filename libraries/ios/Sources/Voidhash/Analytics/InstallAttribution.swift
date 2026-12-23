@@ -66,6 +66,8 @@ struct InstallMeasurement: Sendable {
         var sawFirstLink: Bool?
         var pendingLinks: [PendingLink]?
         var isNew: Bool?
+        var use: AppUse?
+        var adOpens: [AdOpen]?
         /// Who the install was first sent as, stored before the request: Voidhash may hold it even
         /// if no answer came. Only a withdrawal naming them finds it, whoever uses the app by then.
         var sentAs: String?

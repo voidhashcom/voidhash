@@ -16,8 +16,8 @@ import com.facebook.proguard.annotations.DoNotStrip
 @DoNotStrip
 @Keep
 enum class NativeEnvironment(@DoNotStrip @Keep val value: Int) {
-  DEVELOPMENT(0),
-  UNKNOWN(1),
+  UNKNOWN(0),
+  DEVELOPMENT(1),
   PRODUCTION(2),
   SANDBOX(3),
   XCODE(4);
@@ -28,8 +28,8 @@ enum class NativeEnvironment(@DoNotStrip @Keep val value: Int) {
   val stringValue: String
     get() =
       when (this) {
-        DEVELOPMENT -> "development"
         UNKNOWN -> "unknown"
+        DEVELOPMENT -> "development"
         PRODUCTION -> "production"
         SANDBOX -> "sandbox"
         XCODE -> "xcode"
@@ -44,8 +44,8 @@ enum class NativeEnvironment(@DoNotStrip @Keep val value: Int) {
      */
     fun fromString(value: String): NativeEnvironment? =
       when (value) {
-        "development" -> DEVELOPMENT
         "unknown" -> UNKNOWN
+        "development" -> DEVELOPMENT
         "production" -> PRODUCTION
         "sandbox" -> SANDBOX
         "xcode" -> XCODE

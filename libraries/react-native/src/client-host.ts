@@ -4,23 +4,32 @@ import * as P from "effect/Predicate";
 import * as R from "effect/Record";
 import { AtomRegistry } from "effect/reactivity";
 
-import { type FeatureFlagsOptions, VoidhashClient, type VoidhashClientOptions } from "./client";
+import {
+  type FeatureFlagsOptions,
+  VoidhashClient,
+  type VoidhashClientOptions,
+  type VoidhashErrorsOptions,
+} from "./client";
 import { DIAGNOSTIC_CODES, makeDiagnosticEmitter } from "./core/diagnostics/diagnostics";
 import { InvalidArgumentError } from "./errors";
 import { isAdAttributionConsent, isAnalyticsConsent } from "./core/sdk-configuration";
 import { makeIdentityTokenCallbacks } from "./core/identity/identity-tokens";
 import type { NativeClientPort } from "./core/native/native-client";
+import { isFeatureFlagDefault } from "./core/feature-flag-default";
 import { DEFAULT_FLOW_CAPABILITIES } from "./core/flows/flows";
 import { voidhashProviderFactory } from "./react/components/provider";
 import { currentPersonHookFactory } from "./react/hooks/use-person";
+import { featureFlagHookFactory } from "./react/hooks/use-feature-flag";
 import { featureFlagsHookFactory } from "./react/hooks/use-feature-flags";
 import { balanceHookFactory } from "./react/hooks/use-balance";
 import { hasPerkHookFactory } from "./react/hooks/use-has-perk";
 import { presentFlowHookFactory } from "./react/hooks/use-present-flow";
 import { productsHookFactory } from "./react/hooks/use-products";
 import { purchaseHookFactory } from "./react/hooks/use-purchase";
+import { referralHookFactory } from "./react/hooks/use-referral";
 import { restorePurchasesHookFactory } from "./react/hooks/use-restore-purchases";
 import { subscriptionsHookFactory } from "./react/hooks/use-subscriptions";
+import { inboxHookFactory } from "./react/hooks/use-inbox";
 import { topicsHookFactory } from "./react/hooks/use-topics";
 
 let nativeEngineWarningShown = false;
@@ -70,7 +79,7 @@ const resolveOrigin = (
 
 /**
  * Validates the `featureFlags` option. A `maxWaitMs` that is not a
- * non-negative integer, or a default that is not a boolean, throws an
+ * non-negative integer, or a default a flag cannot read as, throws an
  * `INVALID_ARGUMENT` error in development builds; release builds ignore it
  * (the native default wait, or no default for that flag) and report it once.
  */
@@ -98,14 +107,94 @@ const resolveFeatureFlagOptions = (
   }
   const configuredDefaults: Readonly<Record<string, unknown>> = options.defaults ?? {};
   R.toEntries(configuredDefaults).forEach(([key, value]) => {
-    if (P.isBoolean(value)) return;
+    if (isFeatureFlagDefault(value)) return;
     refuse(
-      `featureFlags.defaults["${key}"] must be true or false, got ${String(value)}`,
+      `featureFlags.defaults["${key}"] must be true, false or a variant such as { variantKey: "short" }, got ${String(value)}`,
       "the flag has no default",
     );
   });
-  const defaults = R.filter(configuredDefaults, P.isBoolean);
+  const defaults = R.filter(configuredDefaults, isFeatureFlagDefault);
   return { defaults, maxWaitMs: Option.filter(maxWaitMs, isValidWait) };
+};
+
+const NATIVE_EVENT_LISTS = ["allow", "block", "allowProperties", "blockProperties"] as const;
+
+/**
+ * Validates the `beforeSend` and `nativeEvents` options. A mistake throws an `INVALID_ARGUMENT`
+ * error in development builds. They are there to keep data in, so release builds report it and
+ * drop the events rather than send what the app meant to keep back: a hook that is not a function
+ * fails for every event, and a list that is not one of names keeps no native event.
+ */
+const resolveEventFilters = (
+  options: VoidhashClientOptions,
+  emitDiagnostic: ReturnType<typeof makeDiagnosticEmitter>,
+) => {
+  const refuse = (message: string, consequence: string) => {
+    if (__DEV__) throw new InvalidArgumentError(message);
+    emitDiagnostic({
+      code: DIAGNOSTIC_CODES.INVALID_CONFIGURATION,
+      kind: "configuration",
+      message: `${message}; ${consequence}`,
+      operation: "createVoidhashClient",
+      retryable: false,
+    });
+  };
+  const beforeSend = Arr.ensure(options.beforeSend ?? []);
+  if (!beforeSend.every(P.isFunction)) {
+    refuse(
+      "beforeSend must be a function or a list of functions",
+      "the events your app records are dropped",
+    );
+  }
+  const nativeEvents = options.nativeEvents;
+  const isInvalid =
+    !P.isUndefined(nativeEvents) &&
+    NATIVE_EVENT_LISTS.some((list) => {
+      const names: unknown = nativeEvents[list];
+      return !P.isUndefined(names) && !(Array.isArray(names) && names.every(P.isString));
+    });
+  if (isInvalid) {
+    refuse(
+      `nativeEvents takes lists of names under ${NATIVE_EVENT_LISTS.join(", ")}`,
+      "the events the native SDK records itself are dropped",
+    );
+  }
+  return {
+    beforeSend,
+    nativeEvents: isInvalid ? Option.some({ allow: [] }) : Option.fromUndefinedOr(nativeEvents),
+  };
+};
+
+/**
+ * Validates the `errors` option. A `captureUnhandled` of another value throws
+ * an `INVALID_ARGUMENT` error in development builds; release builds then
+ * report no unhandled errors and say so once.
+ */
+const resolveErrorsOptions = (
+  options: VoidhashErrorsOptions,
+  emitDiagnostic: ReturnType<typeof makeDiagnosticEmitter>,
+): VoidhashErrorsOptions => {
+  const captureUnhandled: unknown = options.captureUnhandled ?? false;
+  if (
+    P.isBoolean(captureUnhandled) ||
+    captureUnhandled === "errors" ||
+    captureUnhandled === "rejections"
+  )
+    return {
+      captureUnhandled,
+      crashReports: options.crashReports === true,
+      ignore: options.ignore ?? [],
+    };
+  const message = `errors.captureUnhandled must be true, false, "errors" or "rejections", got "${String(captureUnhandled)}"`;
+  if (__DEV__) throw new InvalidArgumentError(message);
+  emitDiagnostic({
+    code: DIAGNOSTIC_CODES.INVALID_CONFIGURATION,
+    kind: "configuration",
+    message: `Ignored ${message}; unhandled errors are not reported`,
+    operation: "createVoidhashClient",
+    retryable: false,
+  });
+  return { crashReports: options.crashReports === true };
 };
 
 /**
@@ -199,6 +288,8 @@ export function createVoidhashClientOnHost(
     );
   }
 
+  const eventFilters = resolveEventFilters(options, emitDiagnostic);
+
   const client = new VoidhashClient({
     // An app that passed a value separated this consent, so a wrong one reads nothing.
     adAttributionConsent: Option.map(adAttributionConsent, (consent) =>
@@ -211,6 +302,8 @@ export function createVoidhashClientOnHost(
     atomRegistry: AtomRegistry.make(),
     automaticLifecycleEvents: options.automaticLifecycleEvents ?? true,
     baseUrl,
+    beforeSend: eventFilters.beforeSend,
+    nativeEvents: eventFilters.nativeEvents,
     createNativeClient: host.createNativeClient,
     listenForLinks: host.listenForLinks,
     debug,
@@ -219,6 +312,7 @@ export function createVoidhashClientOnHost(
     // anonymous identity instead of adopting one no request can carry.
     distinctId: Option.filter(distinctId, (id) => P.isString(id) && id.trim() !== ""),
     enabled,
+    errors: resolveErrorsOptions(options.errors ?? {}, emitDiagnostic),
     featureFlagDefaults: featureFlags.defaults,
     featureFlagMaxWaitMs: featureFlags.maxWaitMs,
     grantConsentOnIdentify: options.grantConsentOnIdentify ?? false,
@@ -245,6 +339,7 @@ export function createVoidhashClientOnHost(
     automaticDeepLinks: options.automaticDeepLinks !== false,
     collectAdvertisingId: options.collectAdvertisingId === true,
     tcfConsent: options.tcfConsent === true,
+    appGroup: Option.fromUndefinedOr(options.appGroup),
     conversionValues: options.conversionValues !== false,
     internalSchema: Option.fromUndefinedOr(options.unstable_internalSchema),
     metaAppId: Option.fromUndefinedOr(options.metaAppId),
@@ -273,11 +368,14 @@ export function createVoidhashClientOnHost(
     googlePlay: client.googlePlay,
     useBalance: balanceHookFactory(currentPersonHookFactory(client, context, "useBalance")),
     useCurrentPerson,
+    useFeatureFlag: featureFlagHookFactory(client, context),
     useFeatureFlags: featureFlagsHookFactory(client, context),
     useHasPerk: hasPerkHookFactory(client, context),
+    useInbox: inboxHookFactory(client, context),
     usePresentFlow: presentFlowHookFactory(client, context),
     useProducts: productsHookFactory(client, context),
     usePurchase: purchaseHookFactory(client, context),
+    useReferral: referralHookFactory(client, context),
     useRestorePurchases: restorePurchasesHookFactory(client, context),
     useSubscriptions: subscriptionsHookFactory(
       currentPersonHookFactory(client, context, "useSubscriptions"),

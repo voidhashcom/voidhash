@@ -12,6 +12,37 @@ export interface SdkFeatureFlag {
   readonly variantKey: string | null;
 }
 
+/**
+ * What a flag reads as without being evaluated, as its default or while it is
+ * overridden: on or off, or on with a variant and the variant's value.
+ */
+export type FeatureFlagDefault =
+  | boolean
+  | {
+      /** The variant's key, as in Studio. */
+      readonly variantKey: string;
+      /** The variant's value: any JSON. */
+      readonly payload?: unknown;
+    };
+
+/**
+ * Attributes to evaluate flags with, by name, as `setFlagContext()` takes them.
+ * `null` counts as not set.
+ */
+// oxlint-disable-next-line effect/prefer-option-over-null -- a JSON trait value.
+export type FeatureFlagContext = Readonly<Record<string, string | number | boolean | null>>;
+
+/** How reading one flag counts the person in the A/B test that decides it. */
+export interface FeatureFlagReadOptions {
+  /**
+   * `false` reads the flag without counting the person in its A/B test, such
+   * as to prepare a screen they may never open. Call
+   * `client.recordExposure()` once they reach what the flag changes. Defaults
+   * to `true`.
+   */
+  readonly recordsExposure?: boolean;
+}
+
 export interface FeatureFlagsResult {
   /** Each flag's enabled state, variant key (`null` without a variant) and payload. */
   readonly flags: ReadonlyArray<SdkFeatureFlag>;

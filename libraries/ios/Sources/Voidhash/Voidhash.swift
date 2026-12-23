@@ -66,6 +66,15 @@ public struct VoidhashOptions: Sendable {
     /// when the app returns to the foreground and to write its queues through and flush them when
     /// it leaves.
     public var automaticLifecycleEvents: Bool
+    /// Adds what the system recorded of a crash to `$app_crashed`: the exception and the stack of
+    /// the thread that crashed, which group crashes into issues. Off by default.
+    ///
+    /// MetricKit hands the report over at a later launch; the SDK installs no crash handler, so it
+    /// runs beside other crash reporters. To credit a crash to the person who had it, the SDK then
+    /// keeps on the device who was signed in at each recent launch. A crash that could be of
+    /// several people is credited to nobody. `$app_crashed` is captured with this on even when
+    /// ``automaticLifecycleEvents`` is off.
+    public var crashReports: Bool
     /// The end user's analytics consent at launch. Defaults to `granted`.
     ///
     /// While it is `denied` or `pending` the SDK collects no analytics: custom, screen, lifecycle
@@ -138,6 +147,42 @@ public struct VoidhashOptions: Sendable {
     /// Told why there is no usable identity token for the person who is signed in. Called from an
     /// arbitrary task inside the SDK: it must be thread safe and return quickly.
     public var onIdentityTokenFailure: IdentityTokenFailureHandler?
+    /// Sees every analytics event before it is stored, and returns it, with other `properties` if
+    /// it likes, or `nil` to drop it.
+    ///
+    /// It gets the events you capture and the ones the SDK records: screens, app lifecycle,
+    /// crashes, opened links and notifications, ad revenue, and what flows report. It never sees,
+    /// and cannot stop, purchases, receipts, entitlements, `identify`, person attributes, groups,
+    /// consent, the flag reads an A/B test counts by, or the measurement of the install, which
+    /// ``installAttribution`` and ``adAttributionConsent`` govern. Only the properties can change:
+    /// not an event's name, id, user, session or time.
+    ///
+    /// Called on a background queue, one event at a time in the order they were captured, so a slow
+    /// one delays the events behind it and never your app. An event captured inside it is ignored
+    /// and reported as `BEFORE_SEND_FAILED`.
+    ///
+    /// ```swift
+    /// options.beforeSend = { event in
+    ///     guard event.name != "Debug Menu Opened" else { return nil }
+    ///     var event = event
+    ///     event.properties["email"] = nil
+    ///     return event
+    /// }
+    /// ```
+    public var beforeSend: VoidhashBeforeSend?
+    /// App Group the app shares with its widgets and extensions, such as
+    /// `group.com.example.app`. Set it in the app and in each extension, with the App Groups
+    /// capability on both.
+    ///
+    /// An extension is then the same person as the app, with the same perks, flags and consent,
+    /// once the app was opened with this option. Before that it answers as if nothing was cached
+    /// and makes no person of its own. Signing in and out, consent and groups stay the app's to
+    /// change. Events an extension could not send go out with the app's.
+    ///
+    /// The app keeps its own storage and shares a copy: adding or removing the option moves
+    /// nothing. Without the capability the app works as without the option and reports
+    /// `APP_GROUP_UNAVAILABLE`.
+    public var appGroup: String?
 
     public init(
         baseUrl: URL = VoidhashApiClient.defaultBaseUrl,
@@ -168,8 +213,11 @@ public struct VoidhashOptions: Sendable {
         automaticDeepLinks: Bool = true,
         conversionValues: Bool = true,
         tcfConsent: Bool = false,
+        crashReports: Bool = false,
         identityToken: IdentityTokenProvider? = nil,
-        onIdentityTokenFailure: IdentityTokenFailureHandler? = nil
+        onIdentityTokenFailure: IdentityTokenFailureHandler? = nil,
+        beforeSend: VoidhashBeforeSend? = nil,
+        appGroup: String? = nil
     ) {
         self.baseUrl = baseUrl
         self.ingestUrl = ingestUrl
@@ -194,6 +242,7 @@ public struct VoidhashOptions: Sendable {
         self.automaticDeepLinks = automaticDeepLinks
         self.conversionValues = conversionValues
         self.tcfConsent = tcfConsent
+        self.crashReports = crashReports
         self.analyticsWhilePending = analyticsWhilePending
         self.grantConsentOnIdentify = grantConsentOnIdentify
         self.appStoreMessages = appStoreMessages
@@ -201,6 +250,8 @@ public struct VoidhashOptions: Sendable {
         self.adAttributionConsent = adAttributionConsent
         self.identityToken = identityToken
         self.onIdentityTokenFailure = onIdentityTokenFailure
+        self.beforeSend = beforeSend
+        self.appGroup = appGroup
     }
 }
 
@@ -216,6 +267,9 @@ public struct FeatureFlagOptions: Sendable {
     /// evaluation arrives, or when Voidhash does not know the flag. Applied to the keys a
     /// ``VoidhashClient/getFeatureFlags(_:)`` call asks for.
     public var defaults: [String: Bool]
+    /// As ``defaults``, for a flag that reads as enabled with a variant and its payload. Used
+    /// instead of the flag's entry in ``defaults`` when it has both.
+    public var variantDefaults: [String: FeatureFlagVariant]
     /// Called with every evaluation the SDK caches for the current identity, including one that
     /// arrives after a read stopped waiting for it, so the app can read its flags again: the key
     /// set that was evaluated (`nil` for every flag, as in
@@ -228,10 +282,12 @@ public struct FeatureFlagOptions: Sendable {
     public init(
         maxWaitMilliseconds: Double = 2000,
         defaults: [String: Bool] = [:],
+        variantDefaults: [String: FeatureFlagVariant] = [:],
         onUpdate: (@Sendable (_ keys: [String]?, _ flags: [SdkFeatureFlagResult]) -> Void)? = nil
     ) {
         self.maxWaitMilliseconds = maxWaitMilliseconds
         self.defaults = defaults
+        self.variantDefaults = variantDefaults
         self.onUpdate = onUpdate
     }
 }

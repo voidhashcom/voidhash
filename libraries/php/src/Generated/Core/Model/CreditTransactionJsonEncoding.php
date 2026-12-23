@@ -31,7 +31,7 @@ class CreditTransactionJsonEncoding
      */
     protected $amounts;
     /**
-     * What made the change: a product's `purchase`, `renewal` or `trial`; a `refund` of one, or its reversal (`refund_reversal`); a `transfer` of the purchase between persons; the credits' `expiry`; an `erasure` of the person; your server (`api`) or your team (`manual`).
+     * What made the change: a product's `purchase`, `renewal` or `trial`; a `refund` of one, or its reversal (`refund_reversal`); a `transfer` of the purchase between persons; the credits' `expiry`; an `erasure` of the person; a `referral` reward; your server (`api`) or your team (`manual`).
      *
      * @var string
      */
@@ -157,7 +157,7 @@ class CreditTransactionJsonEncoding
         return $this;
     }
     /**
-     * What made the change: a product's `purchase`, `renewal` or `trial`; a `refund` of one, or its reversal (`refund_reversal`); a `transfer` of the purchase between persons; the credits' `expiry`; an `erasure` of the person; your server (`api`) or your team (`manual`).
+     * What made the change: a product's `purchase`, `renewal` or `trial`; a `refund` of one, or its reversal (`refund_reversal`); a `transfer` of the purchase between persons; the credits' `expiry`; an `erasure` of the person; a `referral` reward; your server (`api`) or your team (`manual`).
      *
      * @return string
      */
@@ -166,7 +166,7 @@ class CreditTransactionJsonEncoding
         return $this->source;
     }
     /**
-     * What made the change: a product's `purchase`, `renewal` or `trial`; a `refund` of one, or its reversal (`refund_reversal`); a `transfer` of the purchase between persons; the credits' `expiry`; an `erasure` of the person; your server (`api`) or your team (`manual`).
+     * What made the change: a product's `purchase`, `renewal` or `trial`; a `refund` of one, or its reversal (`refund_reversal`); a `transfer` of the purchase between persons; the credits' `expiry`; an `erasure` of the person; a `referral` reward; your server (`api`) or your team (`manual`).
      *
      * @param string $source
      *

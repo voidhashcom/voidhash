@@ -2,6 +2,7 @@ package com.voidhash.sdk.analytics
 
 import com.voidhash.sdk.DeepLink
 import com.voidhash.sdk.DeepLinkCampaign
+import com.voidhash.sdk.DeepLinkReengagement
 import com.voidhash.sdk.VoidhashException
 import com.voidhash.sdk.api.VoidhashApiClient
 import com.voidhash.sdk.api.optStringOrNull
@@ -53,6 +54,9 @@ private fun campaignValues(params: Map<String, String>, link: JSONObject?): Map<
 private fun Map<String, String>.campaign(): DeepLinkCampaign? =
     if (isEmpty()) null else DeepLinkCampaign(get("ad_network"), get("ad_campaign_id"), get("ad_adset_id"), get("ad_id"))
 
+private fun JSONObject.credit(): DeepLinkReengagement? =
+    optStringOrNull("creditedUntil")?.let(::parseReferrerTouchAt)?.let { DeepLinkReengagement(optStringOrNull("campaign"), it) }
+
 /** Route links independently of analytics. Only a short link's canonical host and code leave the app. */
 internal class LinkTracker(
     private val cache: CacheManager,
@@ -74,6 +78,7 @@ internal class LinkTracker(
     private var generation = 0L
     private var delivery: Job? = null
     private var resolving: Job? = null
+    val reengagements = Reengagements(cache, api, distinctId, install, clock, scope, canAttribute)
 
     val links: Flow<DeepLink> = flow {
         cache.awaitWarm()
@@ -138,12 +143,19 @@ internal class LinkTracker(
         val query = url.substringBefore('#').substringAfter('?', "")
         var answer: JSONObject? = null
         val atOpen = canAttribute()
+        val openedAt = clock.now()
+        val idle = if (atOpen && install != null) reengagements.idle(openedAt) else null
+        var short: String? = null
         if (install != null && uri?.scheme.equals("https", true) && host != null &&
             uri?.rawUserInfo == null && uri?.port == -1 && SHORT_PATH.matches(path) &&
             host in config.load().stringSet("linkHosts").map { it.lowercase() }) {
+            val address = "https://$host$path"
+            short = address
             val request = synchronized(this) {
                 if (generation != epoch) null else scope.async {
-                    api.link(distinctId(), install.installId(), null, "https://$host$path", consent = atOpen)
+                    api.resolveLink(
+                        distinctId(), install.installId(), address, reengagements.openAge(openedAt, idle), atOpen,
+                    )
                 }.also { resolving = it }
             }
             answer = try {
@@ -160,17 +172,31 @@ internal class LinkTracker(
                 synchronized(this) { resolving = null }
             }
         }
+        val isAd = atOpen && short == null && adNetworkOf(parseReferrerQuery(query)) != null
+        val rules = if (isAd && reengagements.isInstallSettled(openedAt)) {
+            config.load().optJSONObject("reengagement")
+        } else null
         synchronized(this) {
             val granted = atOpen && canAttribute() && generation == epoch
-            val resolved = answer.takeIf { generation == epoch }
+            val resolved = answer?.optJSONObject("link").takeIf { generation == epoch }
             val params = parseReferrerQuery(query).filterKeys {
                 granted || (it !in TOUCH_PARAMS && !it.startsWith("utm_") && !it.startsWith("ad_") && !it.startsWith("vh_"))
             }
             val campaign = if (granted) campaignValues(params, resolved) else emptyMap()
+            val reengagement = when {
+                !granted -> null
+                short == null -> reengagements.credit(campaign, openedAt, idle, rules)
+                    ?.also { reengagements.keep(null, campaign, openedAt, idle) }
+                else -> {
+                    // The app already has its route. What the link earned is still to be recorded.
+                    if (answer == null) reengagements.keep(short, null, openedAt, idle)
+                    answer?.optJSONObject("reengagement")?.credit()
+                }
+            }
             val link = DeepLink(
                 url, resolved?.optStringOrNull("deepLinkPath")?.let(::routePath) ?: if (resolved == null) path else "/", params,
                 linkId = resolved?.optStringOrNull("id"), data = resolved?.optJSONObject("data")?.fields().orEmpty(),
-                campaign = campaign.campaign(),
+                campaign = campaign.campaign(), reengagement = reengagement,
             )
             recent[key] = clock.elapsed() to link.copy(url = "")
             if (campaign.isNotEmpty()) {
@@ -239,7 +265,7 @@ internal class LinkTracker(
         val token = play.optStringOrNull("link_token")
         val link = token?.let {
             try {
-                api.link(distinctId(), installId, it, null)
+                api.claimLink(distinctId(), installId, it)
             } catch (error: VoidhashException) {
                 if (classifyFailure(error) != FailureClass.VERDICT) throw error
                 null
@@ -306,11 +332,12 @@ internal class LinkTracker(
         delivery = null
         recent.clear()
         val routes = waiting.filterNot { it.isDeferred }.map { link ->
-            link.copy(params = emptyMap(), campaign = null, linkId = null, data = emptyMap())
+            link.copy(params = emptyMap(), campaign = null, linkId = null, data = emptyMap(), reengagement = null)
         }
         waiting.clear()
         waiting.addAll(routes)
         cache.delete(LINK_TOUCHES)
+        reengagements.withdraw()
         analytics.discardLinkCampaigns()
     }
 }

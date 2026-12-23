@@ -102,6 +102,9 @@ class AttributionLinkNormalizer implements DenormalizerInterface, NormalizerInte
         if (\array_key_exists('installCount', $data)) {
             $object->setInstallCount($data['installCount']);
         }
+        if (\array_key_exists('reengagementCount', $data)) {
+            $object->setReengagementCount($data['reengagementCount']);
+        }
         if (\array_key_exists('isCreatedInApp', $data)) {
             $object->setIsCreatedInApp($data['isCreatedInApp']);
         }
@@ -147,6 +150,7 @@ class AttributionLinkNormalizer implements DenormalizerInterface, NormalizerInte
         $dataArray['url'] = $data->getUrl();
         $dataArray['clickCount'] = $data->getClickCount();
         $dataArray['installCount'] = $data->getInstallCount();
+        $dataArray['reengagementCount'] = $data->getReengagementCount();
         $dataArray['isCreatedInApp'] = $data->getIsCreatedInApp();
         $dataArray['createdByPersonId'] = $data->getCreatedByPersonId();
         $dataArray['archivedAt'] = $data->getArchivedAt();

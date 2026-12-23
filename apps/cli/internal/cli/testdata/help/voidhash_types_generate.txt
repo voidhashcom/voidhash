@@ -1,4 +1,5 @@
-Write the type files of this directory's app from its products, locations and perks as they are now.
+Write the type files of this directory's app from its products, locations, perks, feature flags and
+analytics events as they are now.
 
 The files are listed under "types" in voidhash.json, each with its "language" (typescript, swift or
 kotlin) and "output" path. Without any, one TypeScript declaration file is written to
@@ -6,13 +7,22 @@ voidhash.gen.d.ts.
 
 A TypeScript file types the Voidhash SDKs the package.json in this directory depends on,
 @voidhash/react-native, @voidhash/nitro-ui and @voidhash/web, or @voidhash/react-native without any
-of them. It also lists the app's feature flag keys, leaving archived flags out, and the text values
+of them.
+
+Every file also lists the app's feature flag keys, leaving archived flags out, and the text values
 of their variants; a flag or variant added since the file was written is not in it.
+
+The files also type the app's analytics events: the names it sent in the last 90 days, in production
+or test, and the types of their properties, a property sent as several types taking each of them.
+TypeScript checks capture() and startTimer() with them; Swift and Kotlin get a function per event in
+a file beside the type file. An event or property that is not in the file yet is still accepted,
+unless a TypeScript entry has "events": "strict". "events": "off" leaves events out.
 
 With --watch the command keeps running: it asks the server for the app's version every
 --poll-interval-ms and writes the files again when it changed. The version does not cover feature
-flags, so it reads them every 30 seconds at most and writes the files again when they changed. The
-React Native Metro plugin runs it this way next to the dev server.
+flags, so it reads them every 30 seconds at most, and the analytics events every 2 minutes, and
+writes the files again when they changed. The React Native Metro plugin runs it this way next to the
+dev server.
 
 Usage:
   voidhash types generate [flags]

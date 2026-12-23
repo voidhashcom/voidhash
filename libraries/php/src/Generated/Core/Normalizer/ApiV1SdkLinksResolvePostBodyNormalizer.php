@@ -43,6 +43,18 @@ class ApiV1SdkLinksResolvePostBodyNormalizer implements DenormalizerInterface, N
         if (\array_key_exists('url', $data)) {
             $object->setUrl($data['url']);
         }
+        if (\array_key_exists('openedAgoMs', $data) && $data['openedAgoMs'] !== null) {
+            $object->setOpenedAgoMs($data['openedAgoMs']);
+        }
+        elseif (\array_key_exists('openedAgoMs', $data) && $data['openedAgoMs'] === null) {
+            $object->setOpenedAgoMs(null);
+        }
+        if (\array_key_exists('idleMs', $data) && $data['idleMs'] !== null) {
+            $object->setIdleMs($data['idleMs']);
+        }
+        elseif (\array_key_exists('idleMs', $data) && $data['idleMs'] === null) {
+            $object->setIdleMs(null);
+        }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
@@ -50,6 +62,12 @@ class ApiV1SdkLinksResolvePostBodyNormalizer implements DenormalizerInterface, N
         $dataArray = [];
         $dataArray['installId'] = $data->getInstallId();
         $dataArray['url'] = $data->getUrl();
+        if ($data->isInitialized('openedAgoMs')) {
+            $dataArray['openedAgoMs'] = $data->getOpenedAgoMs();
+        }
+        if ($data->isInitialized('idleMs')) {
+            $dataArray['idleMs'] = $data->getIdleMs();
+        }
         return $dataArray;
     }
     public function getSupportedTypes(?string $format = null): array

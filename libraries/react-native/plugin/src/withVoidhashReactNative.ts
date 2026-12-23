@@ -13,6 +13,7 @@ import {
 } from "expo/config-plugins";
 
 import pkg from "../../package.json";
+import { withNotificationExtension } from "./notificationExtension";
 
 /** Options of the Voidhash config plugin. */
 export interface VoidhashPluginOptions {
@@ -31,6 +32,19 @@ export interface VoidhashPluginOptions {
    * notification still goes to `expo-notifications` or whichever library handles yours.
    */
   push?: boolean;
+  /**
+   * iOS App Group the app shares with its widgets and extensions, such as `group.com.example.app`.
+   * Adds the App Groups entitlement to the app. Pass the same value as the client's `appGroup`
+   * option, and give the entitlement to each extension target too.
+   */
+  appGroup?: string;
+  /**
+   * Adds a Notification Service Extension to the iOS app, which shows the images and buttons of
+   * notifications sent through Voidhash and, with `appGroup`, reports that they arrived. An app has
+   * one such extension: leave this out when another plugin adds one. Turning it off again takes
+   * `expo prebuild --clean`.
+   */
+  notificationExtension?: boolean;
   /** @deprecated Paywalls are included in every build. This option is ignored. */
   renderer?: boolean | "views";
   /**
@@ -338,12 +352,28 @@ const withVoidhashReactNative: ConfigPlugin<VoidhashPluginOptions | void> = (con
     const permission = "android.permission.POST_NOTIFICATIONS";
     if (!permissions.includes(permission)) permissions.push(permission);
   }
+  const appGroup = options?.appGroup?.trim();
+  if (appGroup) {
+    if (!appGroup.startsWith("group.")) {
+      throw new TypeError("appGroup starts with group., such as group.com.example.app");
+    }
+    config.ios ??= {};
+    config.ios.entitlements ??= {};
+    const key = "com.apple.security.application-groups";
+    const groups: unknown = config.ios.entitlements[key];
+    const existing = Array.isArray(groups) ? groups : [];
+    if (!existing.includes(appGroup)) config.ios.entitlements[key] = [...existing, appGroup];
+  }
   const resolved = { nativeSdkPath: options?.nativeSdk?.path };
   const withPush =
     options?.push === undefined
       ? config
       : withVoidhashNewIntents(withVoidhashPushReceiver(config, options.push), options.push);
-  const native = withVoidhashSettingsGradle(withVoidhashPodfile(withPush, resolved), resolved);
+  const withExtension =
+    options?.notificationExtension === true
+      ? withNotificationExtension(withPush, appGroup ? { appGroup } : {})
+      : withPush;
+  const native = withVoidhashSettingsGradle(withVoidhashPodfile(withExtension, resolved), resolved);
   // Remove the flag written by older versions on the next prebuild.
   return withGradleProperties(native, (gradleConfig) => {
     gradleConfig.modResults = gradleConfig.modResults.filter(

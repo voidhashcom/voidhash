@@ -59,6 +59,17 @@ extension HybridVoidhashNativeClient {
             isSubscribed: topic.isSubscribed)
     }
 
+    static func inboxMessage(_ message: InboxMessage) -> NativeInboxMessage {
+        return NativeInboxMessage(
+            id: message.id, title: message.title, body: message.body, imageUrl: message.imageUrl,
+            url: message.url, dataJson: VoidhashNativeClientCore.json(message.data) ?? "{}",
+            actions: message.actions.map {
+                NativeInboxAction(id: $0.id, title: $0.title, url: $0.url)
+            },
+            isRead: message.isRead, sentAt: message.sentAt.timeIntervalSince1970 * 1000,
+            expiresAt: message.expiresAt.timeIntervalSince1970 * 1000)
+    }
+
     static func flushStatus(_ status: FlushStatus) -> NativeFlushStatus {
         return NativeFlushStatus(
             flushed: Double(status.flushed), pending: Double(status.pending),
@@ -171,7 +182,34 @@ extension HybridVoidhashNativeClient {
                 NativeDeepLinkCampaign(
                     adNetwork: $0.adNetwork, campaignId: $0.campaignId,
                     adsetId: $0.adsetId, adId: $0.adId)
+            },
+            reengagement: link.reengagement.map {
+                NativeReengagement(
+                    campaign: $0.campaign,
+                    creditedUntil: ($0.creditedUntil.timeIntervalSince1970 * 1000).rounded())
             })
+    }
+
+    static func redemption(_ result: RedemptionResult) -> NativeRedemption {
+        let status: String
+        var personJson: String?
+        var answersJson: String?
+        var maskedEmail: String?
+        switch result {
+        case .redeemed(let person, let answers):
+            status = "redeemed"
+            personJson = VoidhashNativeClientCore.json(person)
+            answersJson = VoidhashNativeClientCore.json(answers)
+        case .expired(let address):
+            status = "expired"
+            maskedEmail = address
+        case .alreadyRedeemed: status = "alreadyRedeemed"
+        case .belongsToAnotherPerson: status = "belongsToAnotherPerson"
+        case .invalid: status = "invalid"
+        }
+        return NativeRedemption(
+            status: status, personJson: personJson, answersJson: answersJson,
+            maskedEmail: maskedEmail)
     }
 
     static func adRevenue(_ value: NativeAdRevenue) -> AdRevenue {
@@ -192,10 +230,10 @@ extension HybridVoidhashNativeClient {
     }
 
     private static func push(
-        _ message: PushMessage, actionId: String? = nil, launchedApp: Bool = false
+        _ message: PushMessage, url: String?, actionId: String? = nil, launchedApp: Bool = false
     ) -> NativePush {
         return NativePush(
-            id: message.id, title: message.title, body: message.body, url: message.url,
+            id: message.id, title: message.title, body: message.body, url: url,
             dataJson: VoidhashNativeClientCore.json(message.data) ?? "{}", actionId: actionId,
             launchedApp: launchedApp)
     }
@@ -212,8 +250,10 @@ extension HybridVoidhashNativeClient {
         var subscriptionId: Double?
         var attribution: NativeInstallAttribution?
         var deepLink: NativeDeepLink?
+        var redemption: NativeRedemption?
         var push: NativePush?
         var pushRequestId: Double?
+        var inbox: [NativeInboxMessage]?
         let type: NativeClientEventType
         switch event {
         case .attribution(let id, let answer):
@@ -224,15 +264,24 @@ extension HybridVoidhashNativeClient {
             type = .deeplink
             subscriptionId = id
             deepLink = Self.deepLink(link)
+        case .redemption(let id, let result):
+            type = .redemption
+            subscriptionId = id
+            redemption = Self.redemption(result)
         case .pushOpened(let id, let opened):
             type = .pushopened
             subscriptionId = id
             push = Self.push(
-                opened.message, actionId: opened.actionId, launchedApp: opened.launchedApp)
+                opened.message, url: opened.url, actionId: opened.actionId,
+                launchedApp: opened.launchedApp)
+        case .inbox(let id, let messages):
+            type = .inbox
+            subscriptionId = id
+            inbox = messages.map(Self.inboxMessage)
         case .pushForeground(let id, let message):
             type = .pushforeground
             pushRequestId = id
-            push = Self.push(message)
+            push = Self.push(message, url: message.url)
         case .identity(let change):
             type = .identity
             identity = Self.identity(change)
@@ -264,6 +313,7 @@ extension HybridVoidhashNativeClient {
             type: type, identity: identity, person: person, flags: flags, schemaJson: schemaJson,
             consent: consent, diagnostic: diagnostic, transaction: transaction,
             purchaseIntent: purchaseIntent, subscriptionId: subscriptionId, attribution: attribution,
-            deepLink: deepLink, push: push, pushRequestId: pushRequestId)
+            deepLink: deepLink, redemption: redemption, push: push, pushRequestId: pushRequestId,
+            inbox: inbox)
     }
 }

@@ -10,6 +10,7 @@ import type { VoidhashWebClient } from "./client";
  */
 export const METHODS_BEFORE_INITIALIZE = [
   "capture",
+  "captureError",
   "group",
   "identify",
   "page",
@@ -21,6 +22,7 @@ export const METHODS_BEFORE_INITIALIZE = [
   "setEventProperties",
   "unsetEventProperty",
   "clearEventProperties",
+  "setFlagContext",
   "setGroups",
   "setPersonAttributes",
   "signOut",

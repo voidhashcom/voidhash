@@ -108,14 +108,21 @@ public final class VoidhashApiClient: Sendable {
     }
 
     /// `POST /api/v1/sdk/evaluate-flags`
+    ///
+    /// - Parameter reportsExposure: Whether the caller reports the flags the app reads, so an A/B
+    ///   test that counts reads counts nobody for this request.
+    /// - Parameter context: Attributes to evaluate with before the person's stored ones.
     public func evaluateFlags(
         headers: [String: String], flagKeys: [String]? = nil,
-        attribution: [String: JSONValue]? = nil
+        attribution: [String: JSONValue]? = nil, reportsExposure: Bool = false,
+        context: [String: JSONValue]? = nil
     ) async throws
         -> SdkFeatureFlagsResponse
     {
         var body = SdkEvaluateFlagsBody(flagKeys: flagKeys)
         body.attribution = attribution
+        body.reportsExposure = reportsExposure ? true : nil
+        body.context = context.map { SdkEvaluateFlagsBody.Context(traits: $0) }
         let data = try await send(
             method: "POST", path: "/api/v1/sdk/evaluate-flags",
             headers: attributed(headers, attribution), body: body)
@@ -203,6 +210,14 @@ public final class VoidhashApiClient: Sendable {
         ).body
     }
 
+    /// Redeems the link to a web purchase `url` for the person `headers` name.
+    @_spi(VoidhashFlows)
+    public func redeem(headers: [String: String], url: String) async throws -> Data {
+        return try await send(
+            method: "POST", path: "/api/v1/sdk/links/redeem", headers: headers, body: ["url": url]
+        ).body
+    }
+
     /// Device registration and measurement calls made by the native client.
     @_spi(VoidhashFlows)
     public func deviceRequest(
@@ -210,7 +225,7 @@ public final class VoidhashApiClient: Sendable {
     ) async throws -> Data {
         let identity: RequestIdentity
         switch path {
-        case "measurement-config", "links/resolve":
+        case "measurement-config":
             identity = .none
         case "push-devices/unregister":
             identity = .optional
@@ -245,8 +260,24 @@ public final class VoidhashApiClient: Sendable {
     public func deviceRequest(
         _ path: String, headers: [String: String], body: [String: JSONValue]
     ) async throws -> Data {
-        try await send(method: "POST", path: "/api/v1/sdk/" + path, headers: headers, body: body)
-            .body
+        let identity: RequestIdentity
+        switch path {
+        // A delivery is the device's, whoever is signed in.
+        case "push-notifications/delivered":
+            identity = .none
+        // The answer opens a screen, so the app is not asked for a token. Without one Voidhash
+        // credits only the person the install was recorded for.
+        case "links/resolve":
+            identity = .held
+        case "links/open":
+            identity = .optional
+        default:
+            identity = .caller
+        }
+        return try await send(
+            method: "POST", path: "/api/v1/sdk/" + path, headers: headers, body: body,
+            identity: identity
+        ).body
     }
 
     /// Whose identity token a request carries.

@@ -21,6 +21,14 @@ public enum ConversionValue: String, Codable, Sendable, CaseIterable {
     }
 }
 
+/// Whose postbacks a conversion value is for.
+public enum ConversionTarget: String, Sendable, CaseIterable {
+    /// The install, wherever it came from.
+    case install
+    /// The ad on Apple's network that last brought the person back. iOS 18 and later.
+    case reengagement
+}
+
 struct ConversionRules: Codable, Sendable {
     struct Rule: Codable, Sendable {
         let event: String
@@ -40,9 +48,14 @@ struct ConversionUpdate: Codable, Equatable, Sendable {
     let fine: Int?
     let coarse: ConversionValue
     let locked: Bool
+    /// The tag of the re-engagement ad it is for. Nil for the install.
+    var adTag: String?
+    /// Whether Apple is measuring a re-engagement ad whose values the install's must not replace.
+    var sparesAd: Bool?
 
     func send() async throws {
         #if os(iOS) && !targetEnvironment(macCatalyst)
+            if let adTag { return try await send(forAd: adTag) }
             // Both APIs require a fine argument even in windows where Apple ignores it.
             let value = fine ?? 0
             var failure: (any Error)?
@@ -51,12 +64,16 @@ struct ConversionUpdate: Codable, Equatable, Sendable {
                     let level = CoarseConversionValue(rawValue: coarse.rawValue)
                 {
                     do {
-                        try await Postback.updateConversionValue(
-                            value, coarseConversionValue: level, lockPostback: locked)
+                        try await updateAdAttributionKit(value, level)
                     } catch { failure = error }
                 }
             #endif
             try Task.checkCancellation()
+            // From iOS 18 what SKAdNetwork is told reaches AdAttributionKit too, for any type.
+            if sparesAd == true, #available(iOS 18.0, *) {
+                if let failure { throw failure }
+                return
+            }
             if #available(iOS 16.1, *) {
                 let level: SKAdNetwork.CoarseConversionValue
                 switch coarse {
@@ -76,6 +93,51 @@ struct ConversionUpdate: Codable, Equatable, Sendable {
             if let failure { throw failure }
         #endif
     }
+
+    #if os(iOS) && !targetEnvironment(macCatalyst) && canImport(AdAttributionKit)
+        /// From iOS 18 an update that names no conversion type also overwrites the values of
+        /// re-engagement ads, so what an install earned goes to its own postback alone.
+        @available(iOS 17.4, *)
+        private func updateAdAttributionKit(_ value: Int, _ level: CoarseConversionValue)
+            async throws
+        {
+            #if compiler(>=6.0)
+                if #available(iOS 18.0, *) {
+                    return try await Postback.updateConversionValue(
+                        PostbackUpdate(
+                            fineConversionValue: value, lockPostback: locked,
+                            coarseConversionValue: level, conversionTypes: [.install]))
+                }
+            #endif
+            try await Postback.updateConversionValue(
+                value, coarseConversionValue: level, lockPostback: locked)
+        }
+    #endif
+
+    #if os(iOS) && !targetEnvironment(macCatalyst)
+        /// Before iOS 18.4 Apple takes no tag and updates the latest re-engagement, which is the one
+        /// the SDK keeps.
+        private func send(forAd tag: String) async throws {
+            #if canImport(AdAttributionKit) && compiler(>=6.0)
+                guard #available(iOS 18.0, *),
+                    let level = CoarseConversionValue(rawValue: coarse.rawValue)
+                else { return }
+                #if compiler(>=6.1)
+                    if #available(iOS 18.4, *) {
+                        return try await Postback.updateConversionValue(
+                            PostbackUpdate(
+                                fineConversionValue: fine ?? 0, lockPostback: locked,
+                                conversionTag: tag, coarseConversionValue: level,
+                                conversionTypes: [.reengagement]))
+                    }
+                #endif
+                try await Postback.updateConversionValue(
+                    PostbackUpdate(
+                        fineConversionValue: fine ?? 0, lockPostback: locked,
+                        coarseConversionValue: level, conversionTypes: [.reengagement]))
+            #endif
+        }
+    #endif
 }
 
 /// A pending high-water mark is written before the Apple call so a killed process can retry it.
@@ -93,7 +155,13 @@ actor ConversionValues {
     private var rules: [ConversionRules.Rule] = []
     private var progress: Progress?
     private var delivery: Task<Void, Never>?
-    private let key = "attribution:conversion"
+    private let key: String
+    private let ad: AppleReengagement?
+    /// The values of the re-engagement ad that last opened the app, which Apple reports apart from
+    /// the install's, in windows that start with that open.
+    private var forAd: ConversionValues?
+    private let adKey = "attribution:conversion:ad"
+    private let adValuesKey = "attribution:conversion:ad-values"
     private var configured = false
     private var earlyEvents: [(String, Double?, String?)] = []
 
@@ -101,8 +169,11 @@ actor ConversionValues {
         cache: CacheManager, clock: any VoidhashClock, allowed: @escaping @Sendable () -> Bool,
         updater: @escaping @Sendable (ConversionUpdate) async throws -> Void = {
             try await $0.send()
-        }
+        },
+        ad: AppleReengagement? = nil
     ) {
+        self.ad = ad
+        key = ad == nil ? "attribution:conversion" : adValuesKey
         self.cache = cache
         self.clock = clock
         self.allowed = allowed
@@ -111,6 +182,7 @@ actor ConversionValues {
 
     func configure(_ config: ConversionRules, openedAt: Double) async {
         let saved = await cache.get(key, as: Progress.self)?.value
+        let savedAd = ad == nil ? await cache.get(adKey, as: AppleReengagement.self)?.value : nil
         guard allowed(), !Task.isCancelled else { return }
         configured = true
         self.openedAt = config.isEnabled ? openedAt : nil
@@ -118,7 +190,10 @@ actor ConversionValues {
         progress = saved
         let waiting = earlyEvents
         earlyEvents.removeAll()
+        await forAd?.stop(withdraw: false)
+        forAd = nil
         if config.isEnabled {
+            if let savedAd, savedAd.isLive(at: clock.now()) { await measure(savedAd) }
             retry()
             for (event, minor, currency) in waiting {
                 await record(event, minor: minor, currency: currency)
@@ -135,7 +210,46 @@ actor ConversionValues {
         configured = false
         earlyEvents.removeAll()
         progress = nil
-        if withdraw { await cache.delete(key) }
+        await forAd?.stop(withdraw: withdraw)
+        forAd = nil
+        if withdraw {
+            await cache.delete(key)
+            if ad == nil {
+                await cache.delete(adKey)
+                await cache.delete(adValuesKey)
+            }
+        }
+    }
+
+    private func measure(_ ad: AppleReengagement) async {
+        let values = ConversionValues(
+            cache: cache, clock: clock, allowed: allowed, updater: updater, ad: ad)
+        forAd = values
+        await values.configure(.init(isEnabled: true, rules: rules), openedAt: ad.openedAt)
+    }
+
+    /// A re-engagement ad opened the app. The project's rules now apply to it as well, starting
+    /// over, and the first value goes out at once: Apple waits two days for it.
+    func reengage(tag: String, at opened: Double) async {
+        guard allowed(), openedAt != nil else { return }
+        if let forAd, forAd.ad?.tag == tag, forAd.ad?.isLive(at: opened) == true { return }
+        let open = AppleReengagement(tag: tag, openedAt: opened)
+        await forAd?.stop(withdraw: true)
+        await cache.set(adKey, value: open)
+        guard allowed(), openedAt != nil else {
+            await cache.delete(adKey)
+            return
+        }
+        await measure(open)
+        await forAd?.update(fine: 0, coarse: .low, lockWindow: false)
+    }
+
+    /// Does nothing until a re-engagement ad opened the app, or the caller names one by its tag.
+    func updateReengagement(fine: Int, coarse: ConversionValue, lockWindow: Bool, tag: String?)
+        async
+    {
+        if let tag, !tag.isEmpty { await reengage(tag: tag, at: clock.now()) }
+        await forAd?.update(fine: fine, coarse: coarse, lockWindow: lockWindow)
     }
 
     func capture(_ name: String, properties: [String: JSONValue]) async {
@@ -169,6 +283,7 @@ actor ConversionValues {
             await update(
                 fine: rule.fineValue, coarse: rule.coarseValue, lockWindow: rule.lockWindow)
         }
+        await forAd?.record(event, minor: minor, currency: currency)
     }
 
     private var window: Int? {
@@ -187,7 +302,7 @@ actor ConversionValues {
         let next = ConversionUpdate(
             window: window, fine: window == 0 ? max(current?.fine ?? 0, fine) : nil,
             coarse: (current?.coarse.rank ?? -1) > coarse.rank ? current?.coarse ?? coarse : coarse,
-            locked: lockWindow)
+            locked: lockWindow, adTag: ad?.tag)
         if current != next {
             let mark = Progress(update: next, delivered: false)
             progress = mark
@@ -196,16 +311,26 @@ actor ConversionValues {
         retry()
     }
 
-    func waitForDelivery() async { await delivery?.value }
+    func waitForDelivery() async {
+        await delivery?.value
+        await forAd?.waitForDelivery()
+    }
+
+    func foreground() async {
+        retry()
+        await forAd?.retry()
+    }
 
     func retry() {
         guard delivery == nil, allowed(), let progress, !progress.delivered,
             progress.update.window == window
         else { return }
-        delivery = Task { [weak self, updater, allowed] in
+        var sent = progress.update
+        if forAd?.ad?.isLive(at: clock.now()) == true { sent.sparesAd = true }
+        delivery = Task { [weak self, updater, allowed, sent] in
             guard allowed(), !Task.isCancelled else { return }
             do {
-                try await updater(progress.update)
+                try await updater(sent)
                 await self?.settle(progress.update, delivered: true)
             } catch {
                 await self?.settle(progress.update, delivered: false)

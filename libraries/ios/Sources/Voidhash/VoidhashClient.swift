@@ -76,6 +76,8 @@ public actor VoidhashClient {
         var lifecycleObserver: any AppLifecycleObserving = VoidhashClient.defaultLifecycleObserver
         var crashDiagnostics: any CrashDiagnosticObserving =
             VoidhashClient.defaultCrashDiagnostics
+        /// The process that runs, by which a crash is told from one of this launch.
+        var processId: @Sendable () -> Int32 = { ProcessInfo.processInfo.processIdentifier }
         /// The notification settings of the device; only ``live()`` reaches the system's.
         var pushDevice: any PushDevice = NoPushDevice()
         /// The app's reason for tracking. Tests set it, as Xcode's own test process names one.
@@ -89,6 +91,8 @@ public actor VoidhashClient {
         var appOpenedInProcess: AtomicBool = VoidhashClient.appOpenedInProcess
         /// Whether persisted state can be read yet; tests simulate a launch before first unlock.
         var protectedData: any ProtectedDataAvailability = SystemProtectedDataAvailability()
+        /// Where ``VoidhashOptions/appGroup`` leads, and whether this process is the app.
+        var appGroup = AppGroupAccess()
         /// Shutdown of the client this one replaces. Persisted state, which the two share, is
         /// read only once it has handed everything over.
         var predecessorShutdown: Task<Void, Never>?
@@ -116,6 +120,8 @@ public actor VoidhashClient {
         /// Whether the client listens to App Store messages and purchase intents, which only a
         /// real app receives.
         var observesAppStoreEvents = false
+        /// The id that stays on the device when the app is reinstalled, see ``ReferralDevice``.
+        var referralDeviceId: @Sendable () -> String? = { nil }
         /// The renderer used when ``VoidhashOptions/flowRenderer`` names none. A real app finds
         /// the one it linked; tests link a stand-in provider, so they find none unless they ask.
         var linkedFlowRenderer: @Sendable () -> (any FlowRenderer)? = { nil }
@@ -132,11 +138,24 @@ public actor VoidhashClient {
             dependencies.linkedFlowRenderer = { FlowRendererDiscovery.linkedRenderer() }
             dependencies.observesAppStoreEvents = true
             dependencies.pushInbox = .shared
+            dependencies.referralDeviceId = ReferralDevice.id
             #if os(iOS)
                 if ExtensionSafeApplication.hasNotificationCenter {
                     dependencies.pushDevice = SystemPushDevice()
                 }
             #endif
+            return dependencies
+        }
+
+        /// The dependencies without what an extension leaves to its app, see
+        /// ``AppGroupMembership``.
+        func followingApp() -> Dependencies {
+            var dependencies = self
+            dependencies.legacyCacheAdapter = nil
+            dependencies.adServicesToken = nil
+            dependencies.observesAppStoreEvents = false
+            dependencies.crashDiagnostics = NoopCrashDiagnosticObserver()
+            dependencies.backgroundTaskRunner = ExpiringActivityRunner()
             return dependencies
         }
     }
@@ -187,6 +206,9 @@ public actor VoidhashClient {
     /// Cache key of the time up to which crash reports were handled, in epoch milliseconds: the
     /// newest report sent, or the moment analytics consent was last granted.
     static let lastReportedCrashCacheKey = "voidhash:analytics:last-reported-crash"
+
+    /// Cache key of the ``CrashTimeline``.
+    static let crashTimelineCacheKey = "voidhash:analytics:crash-timeline"
 
     struct AppReleaseInfo: Codable, Sendable, Equatable {
         let appBuild: String
@@ -247,9 +269,12 @@ public actor VoidhashClient {
     private let adConsentState: AdConsentState
     private let tcfObservation: Task<Void, Never>?
     private let measurement: Measurement
+    private let redemptionLinks: Redemptions
     private let pushRegistration: PushRegistration
     nonisolated let pushHandling: PushHandling
     private let pushTopics: PushTopics
+    private let pushDeliveries: PushDeliveries
+    private let inboxMessages: InboxMessages
     private let conversions: ConversionValues
     private let conversionEvents = SerialTaskQueue()
     private var pushStart: Task<Void, Never>?
@@ -264,6 +289,10 @@ public actor VoidhashClient {
     private let isDevelopmentMode: Bool
     private let cacheManager: CacheManager
     private let cacheAdapter: any CacheAdapter
+    /// What the client shares through ``VoidhashOptions/appGroup``; `nil` without one.
+    private let appGroup: AppGroupMembership?
+    /// Whether the client runs in an extension and follows its app; see ``AppGroupMembership``.
+    private nonisolated var followsApp: Bool { appGroup?.isExtension == true }
     private let identityStore: IdentityStore
     private let apiClient: VoidhashApiClient
     private let identityTokens: IdentityTokens?
@@ -325,6 +354,8 @@ public actor VoidhashClient {
         let name: String
         let properties: [String: JSONValue]
         let capturedAt: Double
+        let joinsSession: Bool
+        let fromHost: Bool
     }
 
     /// Events held while analytics consent is pending; past this the oldest is dropped.
@@ -354,6 +385,9 @@ public actor VoidhashClient {
     private var lifecycleSubscription: (any AppLifecycleSubscription)?
     private var crashSubscription: (any CrashDiagnosticSubscription)?
     private let lifecycleQueue = SerialTaskQueue()
+    private let errorLimiter = ErrorLimiter()
+    /// The stored ``CrashTimeline`` once it is read.
+    private var crashTimeline: CrashTimeline?
     private var screenTracker: ScreenTracker
     private var manualScreenCounter = 0
 
@@ -390,6 +424,11 @@ public actor VoidhashClient {
     private let scheduler: ForegroundScheduler
     private let personFlight = SingleFlight<PersonRefresh?>()
     private let flagsFlight = SingleFlight<[SdkFeatureFlagResult]>()
+    private var flagExposures = FlagExposureLedger()
+    /// What ``setFlagContext(_:)`` gave; read it with ``flagContext(for:)``.
+    private var givenFlagContext: FlagContext?
+    private var flagOverrides = FlagOverrides()
+    private let allowsFlagOverrides: Bool
     private let paywallFlight = SingleFlight<SdkResolvedFlow?>()
     private var connectivitySubscription: (any ConnectivitySubscription)?
     /// The person refreshes following an accepted receipt, see ``scheduleGrantRefreshes(afterDelays:)``.
@@ -516,12 +555,15 @@ public actor VoidhashClient {
     init(publishableKey: String?, options: VoidhashOptions, dependencies: Dependencies) {
         // A real key is used exactly as given; only its absence changes anything.
         let publishableKey = publishableKey ?? ""
+        let joinsApp =
+            options.appGroup != nil && dependencies.appGroup.isExtension && !dependencies.embedded
+        let dependencies = joinsApp ? dependencies.followingApp() : dependencies
         let hasKey = !publishableKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let options = { (options: VoidhashOptions) -> VoidhashOptions in
             var options = options
             options.enabled = options.enabled && hasKey
             options.flowRenderer = options.flowRenderer ?? dependencies.linkedFlowRenderer()
-            return options
+            return joinsApp ? AppGroupMembership.extensionOptions(options) : options
         }(options)
         self.options = options
         self.dependencies = dependencies
@@ -553,6 +595,8 @@ public actor VoidhashClient {
             let isDebugConfiguration = false
         #endif
         isDevelopmentMode = developmentMode
+        allowsFlagOverrides = FlagOverrides.areAllowed(
+            isDebugConfiguration: isDebugConfiguration, publishableKey: publishableKey)
         // The backend accepts development purchases only from requests marked as a debug build,
         // so the header follows the build configuration and development mode, not only the
         // logging option.
@@ -586,10 +630,18 @@ public actor VoidhashClient {
         let namespace = CacheNamespace.prefix(
             publishableKey: publishableKey, baseUrl: options.baseUrl)
         self.namespace = namespace
-        let adapter =
+        let ownAdapter =
             dependencies.cacheAdapter
             ?? UserDefaultsCacheAdapter(
                 publishableKey: publishableKey, baseUrl: options.baseUrl)
+        let appGroup =
+            dependencies.embedded
+            ? nil
+            : AppGroupMembership(
+                publishableKey: publishableKey, options: options, namespace: namespace, access: dependencies.appGroup,
+                diagnostics: diagnostics)
+        self.appGroup = appGroup
+        let adapter = appGroup?.cache(over: ownAdapter) ?? ownAdapter
         cacheAdapter = adapter
         cacheManager = CacheManager(
             adapter: adapter, now: dependencies.analyticsNow, diagnostics: diagnostics)
@@ -600,7 +652,8 @@ public actor VoidhashClient {
         self.stateLoaded = stateLoaded
         let retirement = AtomicBool(false)
         self.retirement = retirement
-        let protectedData = dependencies.protectedData
+        let protectedData: any ProtectedDataAvailability =
+            joinsApp ? appGroup?.availability ?? dependencies.protectedData : dependencies.protectedData
         // A disabled client reads and writes nothing, and an embedded one keeps its state in
         // memory, so neither waits for protected data.
         let persistsState = options.enabled && !dependencies.embedded
@@ -701,7 +754,7 @@ public actor VoidhashClient {
                 sdkName: sdkName),
             now: dependencies.analyticsNow,
             sleep: dependencies.analyticsSleep,
-            store: dependencies.analyticsStore
+            store: dependencies.analyticsStore ?? (joinsApp ? appGroup?.handover : nil)
                 ?? VoidhashClient.defaultRecordStore(
                     namespace: namespace, name: "analytics-queue", adapter: adapter,
                     diagnostics: diagnostics),
@@ -710,7 +763,9 @@ public actor VoidhashClient {
             diagnostics: diagnostics,
             identityTokens: identityTokens,
             debug: options.debug,
-            warn: options.onWarning ?? VoidhashWarnings.standard
+            warn: options.onWarning ?? VoidhashWarnings.standard,
+            beforeSend: options.beforeSend,
+            nativeEvents: dependencies.host?.nativeEvents
         )
         let installCache =
             dependencies.cacheAdapter == nil
@@ -734,16 +789,30 @@ public actor VoidhashClient {
         pushRegistration = push
         pushHandling = PushHandling(
             device: dependencies.pushDevice, cache: installCache, clock: dependencies.clock,
-            warn: warn)
+            files: appGroup?.pushFiles, warn: warn)
+        pushDeliveries = PushDeliveries(
+            cache: installCache, api: apiClient, headers: headerFactory,
+            clock: dependencies.clock, gate: gate, files: appGroup?.pushFiles,
+            mayReport: { analyticsConsentState.value == .granted })
         self.pushTopics = PushTopics(
+            cache: cacheManager, api: apiClient, headers: headerFactory,
+            clock: dependencies.clock, gate: gate, diagnostics: diagnostics)
+        self.inboxMessages = InboxMessages(
             cache: cacheManager, api: apiClient, headers: headerFactory,
             clock: dependencies.clock, gate: gate, diagnostics: diagnostics)
         let measurement = Measurement(
             cache: installCache, legacy: cacheManager, api: apiClient,
             headers: headerFactory, analytics: analytics, sessions: sessionManager,
             consent: adAttributionConsentState, clock: dependencies.clock, gate: gate,
-            collectAdvertisingId: options.collectAdvertisingId, conversions: conversions, push: push)
+            collectAdvertisingId: options.collectAdvertisingId, conversions: conversions, push: push,
+            referralDeviceId: dependencies.referralDeviceId)
         self.measurement = measurement
+        redemptionLinks = Redemptions(
+            cache: cacheManager, clock: dependencies.clock, warn: warn,
+            redeem: { [clientBox] link in
+                guard let client = clientBox.get() else { throw CancellationError() }
+                return try await client.redeemForCurrentPerson(link)
+            })
         let needsWithdrawal = AtomicBool(false)
         identityInitializationTask = Task { [identityStore, cacheManager, analytics] in
             guard options.enabled else { return }
@@ -846,6 +915,7 @@ public actor VoidhashClient {
             _ = await identityStore.getDistinctId()
             await identityStore.loadGroups()
             await configured
+            await (adapter as? PublishingCacheAdapter)?.publish()
             stateLoaded.value = true
         }
         // Only measurement waits for a withdrawal left by a previous launch.
@@ -2056,6 +2126,9 @@ public actor VoidhashClient {
         guard options.enabled else {
             return PersonWriteResult(status: .deferred, person: nil)
         }
+        guard !leavesToApp("identify") else {
+            return PersonWriteResult(status: .skipped, person: try? await getCurrentPerson())
+        }
         if let reason = IdentityStore.invalidDistinctIdReason(externalUserId) {
             throw VoidhashStoreError.invalidDistinctId(reason: reason)
         }
@@ -2836,7 +2909,7 @@ public actor VoidhashClient {
     ///
     /// Lifts a pause after a rejected publishable key, so the next request tries the key again.
     public func reset() async {
-        guard options.enabled else {
+        guard options.enabled, !leavesToApp("reset") else {
             return
         }
         switch await writeRoute() {
@@ -2875,7 +2948,7 @@ public actor VoidhashClient {
     /// own session ends, however often: no `$sign_out`, no new anonymous id, the groups stay and
     /// no request is made. Use ``reset()`` to start over as a fresh visitor then.
     public func signOut() async {
-        guard options.enabled else {
+        guard options.enabled, !leavesToApp("signOut") else {
             return
         }
         switch await writeRoute() {
@@ -2929,6 +3002,7 @@ public actor VoidhashClient {
         await changeIdentity(from: previousDistinctId ?? "", samePerson: false) {
             await identityStore.forgetDistinctId()
         }
+        await redemptionLinks.forgetResults()
         if let previousDistinctId {
             await Self.invalidatePerIdentityCache(
                 previousDistinctId: previousDistinctId, in: cacheManager)
@@ -2993,7 +3067,7 @@ public actor VoidhashClient {
     /// underscores, such as `company`, and a key has 1 to 256 characters. A call with any other is
     /// ignored with a warning.
     public func group(type: String, key: String, properties: [String: JSONValue]? = nil) async {
-        guard options.enabled else {
+        guard options.enabled, !leavesToApp("group") else {
             return
         }
         if let reason = IdentityStore.invalidGroupReason(type: type, key: key) {
@@ -3046,7 +3120,7 @@ public actor VoidhashClient {
     /// Types, ids and properties follow the rules of ``group(type:key:properties:)``: an entry
     /// with an invalid type or id is ignored with a warning, as if it were missing.
     public func setGroups(_ groups: [String: VoidhashGroup]) async {
-        guard options.enabled else {
+        guard options.enabled, !leavesToApp("setGroups") else {
             return
         }
         switch await writeRoute() {
@@ -3101,7 +3175,7 @@ public actor VoidhashClient {
 
     /// Takes the end user out of every group; later events carry no `$groups`.
     public func resetGroups() async {
-        guard options.enabled else {
+        guard options.enabled, !leavesToApp("resetGroups") else {
             return
         }
         switch await writeRoute() {
@@ -3263,6 +3337,7 @@ public actor VoidhashClient {
     ///
     /// ``setConsent(_:)`` records this choice too, together with the others.
     public nonisolated func setAnalyticsConsent(_ consent: AnalyticsConsent) async {
+        guard !leavesToApp("setAnalyticsConsent") else { return }
         let previous = switchAnalyticsConsent(to: consent)
         await applyAnalyticsConsent(consent, previous: previous)
     }
@@ -3320,6 +3395,7 @@ public actor VoidhashClient {
     private func settleAnalyticsConsent(
         _ decision: AnalyticsConsent, previous: AnalyticsConsent, inIdentityChange: Bool = false
     ) async {
+        flagExposures.forgetReported()
         await cacheManager.set(
             AnalyticsConsentState.cacheKey, value: analyticsConsentState.value.rawValue)
         if analyticsConsentState.isImplied {
@@ -3327,6 +3403,7 @@ public actor VoidhashClient {
         } else {
             await cacheManager.delete(AnalyticsConsentState.impliedCacheKey)
         }
+        await pushDeliveries.refresh()
         guard decision == .granted else {
             // Unless the app separated it, ad attribution consent was withdrawn with this one.
             if adAttributionConsentState.followsAnalytics {
@@ -3335,14 +3412,17 @@ public actor VoidhashClient {
             if decision == .denied {
                 discardPendingEvents()
             }
+            crashTimeline = nil
+            await cacheManager.delete(VoidhashClient.crashTimelineCacheKey)
             await discardCollectedAnalytics()
             return
         }
         // Before anything else the grant records.
         await settlePendingEvents()
-        if previous != .granted, options.automaticLifecycleEvents {
+        if previous != .granted, options.automaticLifecycleEvents || options.crashReports {
             await cacheManager.set(
                 VoidhashClient.lastReportedCrashCacheKey, value: dependencies.analyticsNow())
+            await noteCrashTimeline()
         }
         startInstallAttribution()
         // Already inside identityChanges, the caller releases them: after an identify's switch.
@@ -3377,6 +3457,7 @@ public actor VoidhashClient {
     /// - Throws: ``VoidhashConsentError`` naming the choices that could not be recorded; the
     ///   others were. A call held until the device's first unlock throws nothing.
     public nonisolated func setConsent(_ choices: ConsentChoices) async throws {
+        guard !leavesToApp("setConsent") else { return }
         // Both before anything is awaited, so of two calls the later one's answers hold.
         if let consent = choices.adAttribution {
             adAttributionConsentState.set(consent.adAttribution)
@@ -3552,6 +3633,7 @@ public actor VoidhashClient {
     ///
     /// ``setConsent(_:)`` records this choice too, together with the others.
     public nonisolated func setAdAttributionConsent(_ consent: AdAttributionConsent) async {
+        guard !leavesToApp("setAdAttributionConsent") else { return }
         adAttributionConsentState.set(consent)
         await applyAdAttributionConsent(consent)
     }
@@ -3633,12 +3715,15 @@ public actor VoidhashClient {
         let reader = InstallMeasurement(
             fetchToken: fetchToken, session: dependencies.session,
             clock: clock, diagnostics: diagnostics)
+        // A launch in the background, for a push or a task, is not someone using the app.
+        let isVisible = lifecycleTracker.previousState != LifecycleTracker.background
         installAttributionTask = Task {
             [weak self, measurement, dependencies, launchWithdrawal] in
             await launchWithdrawal.value
             guard !Task.isCancelled else { return }
             await measurement.start(
-                reader: reader, answered: dependencies.installAttributionAnswered,
+                reader: reader, isVisible: isVisible,
+                answered: dependencies.installAttributionAnswered,
                 creditedAdChanged: { [weak self] in await self?.creditedAdChanged() })
         }
     }
@@ -3665,15 +3750,20 @@ public actor VoidhashClient {
     /// pending and ``VoidhashOptions/analyticsWhilePending`` asks for that. Dropped otherwise
     /// without consent.
     private func record(
-        _ eventName: String, properties: [String: JSONValue] = [:], capturedAt: Double
+        _ eventName: String, properties: [String: JSONValue] = [:], capturedAt: Double,
+        joinsSession: Bool = true, fromHost: Bool = false
     ) async {
         guard holdsPendingEvents else {
             await settlePendingEvents()
-            await analytics.capture(eventName, properties: properties, capturedAt: capturedAt)
+            await analytics.capture(
+                eventName, properties: properties, capturedAt: capturedAt,
+                sessionId: joinsSession ? nil : "", fromHost: fromHost)
             return
         }
         pendingEvents.append(
-            PendingEvent(name: eventName, properties: properties, capturedAt: capturedAt))
+            PendingEvent(
+                name: eventName, properties: properties, capturedAt: capturedAt,
+                joinsSession: joinsSession, fromHost: fromHost))
         if pendingEvents.count > VoidhashClient.maxPendingEvents {
             pendingEvents.removeFirst()
             droppedPendingEvents += 1
@@ -3709,7 +3799,8 @@ public actor VoidhashClient {
                     }
                     for event in events {
                         await analytics.capture(
-                            event.name, properties: event.properties, capturedAt: event.capturedAt)
+                            event.name, properties: event.properties, capturedAt: event.capturedAt,
+                            sessionId: event.joinsSession ? nil : "", fromHost: event.fromHost)
                     }
                 }
             }
@@ -3760,11 +3851,210 @@ public actor VoidhashClient {
     /// nothing cached the read waits at most ``FeatureFlagOptions/maxWaitMilliseconds``; the
     /// evaluation then carries on in the background and is announced through
     /// ``FeatureFlagOptions/onUpdate``. A requested key without an evaluated value is answered
-    /// with its ``FeatureFlagOptions/defaults`` entry, when it has one.
+    /// with its default in ``FeatureFlagOptions``, when it has one.
+    ///
+    /// It counts nobody in an A/B test, so it can load flags ahead of time: read a flag a test
+    /// decides with ``getFeatureFlag(_:recordsExposure:)``, or call ``recordExposure(_:)`` where
+    /// the flag changes something.
     ///
     /// - Parameter keys: Flag keys to evaluate; `nil` evaluates every flag.
     public func getFeatureFlags(_ keys: [String]? = nil) async throws -> [SdkFeatureFlagResult] {
         return try await getFeatureFlagsState(keys).value
+    }
+
+    /// Reads one flag as ``getFeatureFlags(_:)`` does; `nil` when it is unknown, or not evaluated
+    /// yet and without a default.
+    ///
+    /// When an A/B test decides the flag, reading it counts the person in the test, once, from
+    /// this moment. Read it where the flag changes something, or pass `recordsExposure: false` and
+    /// call ``recordExposure(_:)`` there.
+    public func getFeatureFlag(_ key: String, recordsExposure: Bool = true) async throws
+        -> SdkFeatureFlagResult?
+    {
+        let flag = try await getFeatureFlags([key]).first { $0.key == key }
+        if recordsExposure, let exposure = flag?.exposure {
+            await report(exposure, readAt: dependencies.analyticsNow())
+        }
+        return flag
+    }
+
+    /// Counts the current person in the A/B test that decides a flag, from this moment. Call it
+    /// where the flag changes something for them, after reading the flag with
+    /// `recordsExposure: false` or among many. The test counts a person once, so calling it again
+    /// is harmless.
+    ///
+    /// Never throws. Nothing is recorded for a flag this launch has not read or evaluated yet or
+    /// no A/B test decides, nor without analytics consent: someone who refused it is in no test's
+    /// results. An exposure recorded offline is sent later, with the time it was recorded at.
+    public func recordExposure(_ flagKey: String) async {
+        await recordExposure(flagKey, readAt: dependencies.analyticsNow())
+    }
+
+    /// ``recordExposure(_:)`` for a flag the host's app read at `readAt`.
+    @_spi(VoidhashHost)
+    public func recordExposure(_ flagKey: String, readAt: Double) async {
+        guard options.enabled else {
+            return
+        }
+        switch await writeRoute() {
+        case .direct:
+            guard flagOverrides.flags[flagKey] == nil else {
+                return
+            }
+            let distinctId = await identityStore.getDistinctId()
+            if let exposure = flagExposures.exposure(of: flagKey, for: distinctId) {
+                await report(exposure, readAt: readAt)
+            }
+        case .forward(let successor):
+            await successor.recordExposure(flagKey, readAt: readAt)
+        case .retired, .held:
+            return
+        }
+    }
+
+    private func report(_ exposure: SdkFeatureFlagExposure, readAt: Double) async {
+        guard collectsAnalytics, flagExposures.take(exposure) else {
+            return
+        }
+        await capture(
+            FlagExposureLedger.event,
+            properties: [FlagExposureLedger.tokenProperty: .string(exposure.token)],
+            capturedAt: readAt)
+    }
+
+    /// Evaluates flags with attributes Voidhash has not stored, such as the plan the end user just
+    /// picked, for the targeting rules and A/B test audiences that name them. An attribute given
+    /// here answers before the stored one of the same name; `null` counts as not set.
+    ///
+    /// ```swift
+    /// try await voidhash.setFlagContext(["plan": .string("pro"), "seats": .number(12)])
+    /// ```
+    ///
+    /// Each call replaces the context, and an empty one removes it. It is kept in memory only:
+    /// until ``reset()``, ``signOut()``, a switch to another user or the app's next launch. It is
+    /// never saved to the person, recorded with events or used for access and flows;
+    /// ``setPersonAttributes(_:)`` does the first.
+    ///
+    /// Returns once the flags were evaluated with it, after at most
+    /// ``FeatureFlagOptions/maxWaitMilliseconds``: when Voidhash cannot be reached, flags read as
+    /// they last did and the next refresh uses the context.
+    ///
+    /// - Throws: ``VoidhashStoreError`` with `INVALID_ARGUMENT` for a context Voidhash would refuse:
+    ///   up to 100 attributes, each text of up to 1024 characters, a number, a boolean or `null`,
+    ///   with names that do not start with `$`.
+    public func setFlagContext(_ context: [String: JSONValue]) async throws {
+        let traits = try FlagContext.checked(context)
+        guard options.enabled else {
+            return
+        }
+        switch await writeRoute() {
+        case .direct:
+            break
+        case .forward(let successor):
+            return try await successor.setFlagContext(traits)
+        case .retired:
+            return
+        case .held:
+            holdUntilStateLoads { client in try? await client.setFlagContext(traits) }
+            return
+        }
+        // In order with the identity changes, so the context is the person's the app had then.
+        _ = try? await identityChanges.submit { await self.applyFlagContext(traits) }.value
+        // A rejected key fails the app's own reads; the context is in effect all the same.
+        _ = try? await readFeatureFlags(nil)
+    }
+
+    private func applyFlagContext(_ traits: [String: JSONValue]) async {
+        let distinctId = await identityStore.getDistinctId()
+        let context = FlagContext(traits, owner: distinctId)
+        guard context?.id != flagContext(for: distinctId)?.id else {
+            return
+        }
+        givenFlagContext = context
+        let contexts = "flags:\(distinctId):context:"
+        for key in await cacheManager.getCacheKeys() where key.hasPrefix(contexts) {
+            guard let context, key.hasPrefix("\(contexts)\(context.id):") else {
+                await cacheManager.delete(key)
+                continue
+            }
+        }
+        let stored = await storedFlags(nil, distinctId: distinctId)
+        flagExposures.keep(stored?.value ?? [], keys: nil, distinctId: distinctId)
+        if stored != nil {
+            await announceStoredFlags()
+        }
+    }
+
+    /// The context `distinctId`'s flags are evaluated with.
+    private func flagContext(for distinctId: String) -> FlagContext? {
+        return givenFlagContext?.owner == distinctId ? givenFlagContext : nil
+    }
+
+    /// Makes a flag read as on or off in this app, to try what it changes, until
+    /// `overrideFeatureFlag(key, to: nil)`. Every way to read the flag answers with it, and reading
+    /// it counts nobody in an A/B test.
+    ///
+    /// It works only in a debug build or with a test publishable key (`vh_pk_test_`), so a released
+    /// app cannot be made to ignore its flags; elsewhere the call is ignored and reported as the
+    /// `FLAG_OVERRIDE_IGNORED` diagnostic. To change a flag for one person in production, add an
+    /// override for them in Studio. Kept in memory until the app's next launch, for whoever is
+    /// signed in.
+    public func overrideFeatureFlag(_ key: String, to isEnabled: Bool) async {
+        await overrideFlag(key, to: SdkFeatureFlagResult(enabled: isEnabled, key: key))
+    }
+
+    /// Makes a flag read as on with `variant`, or as evaluated again with `nil`.
+    public func overrideFeatureFlag(_ key: String, to variant: FeatureFlagVariant?) async {
+        await overrideFlag(key, to: variant?.flag(key))
+    }
+
+    private func overrideFlag(_ key: String, to flag: SdkFeatureFlagResult?) async {
+        guard !isShutDown else {
+            await successor()?.overrideFlag(key, to: flag)
+            return
+        }
+        guard options.enabled else {
+            return
+        }
+        guard allowsFlagOverrides else {
+            diagnostics.emit(
+                .eviction, code: "FLAG_OVERRIDE_IGNORED", operation: "featureFlags.override",
+                message:
+                    "Ignored the override of \(key): overrides work only in a debug build or with a test publishable key (vh_pk_test_)"
+            )
+            return
+        }
+        flagOverrides.set(key, to: flag)
+        await announceStoredFlags()
+    }
+
+    /// Tells the app and the host what every flag reads as now, without a new evaluation.
+    private func announceStoredFlags() async {
+        guard stateLoaded.value, !isShutDown else {
+            return
+        }
+        let distinctId = await identityStore.getDistinctId()
+        let stored = await storedFlags(nil, distinctId: distinctId)
+        guard mayPublish(for: distinctId) else {
+            return
+        }
+        announceFlags(
+            stored ?? Stale(value: [], isStale: true, isExpired: true), keys: nil,
+            distinctId: distinctId)
+    }
+
+    private func announceFlags(
+        _ evaluation: Stale<[SdkFeatureFlagResult]>, keys: [String]?, distinctId: String
+    ) {
+        let state = evaluation.map { flagOverrides.applied(to: $0, keys: keys) }
+        options.featureFlags.onUpdate?(keys, state.value)
+        if let identity = intake.currentIdentity, identity.distinctId == distinctId {
+            hostEvents.emit(
+                .flags(
+                    VoidhashFlagsAnswer(
+                        distinctId: distinctId, generation: identity.generation, keys: keys,
+                        state: state)))
+        }
     }
 
     /// ``getFeatureFlags(_:)`` with the freshness of the values it returned.
@@ -3775,31 +4065,74 @@ public actor VoidhashClient {
         [SdkFeatureFlagResult]
     > {
         return try await readFeatureFlags(keys).map { flags in
-            VoidhashClient.withDefaults(flags, keys: keys, defaults: options.featureFlags.defaults)
+            options.featureFlags.completing(
+                flagOverrides.applied(to: flags, keys: keys), keys: keys)
         }
     }
 
-    /// `flags` with a result for every key in `keys` that has none but a default.
-    private static func withDefaults(
-        _ flags: [SdkFeatureFlagResult], keys: [String]?, defaults: [String: Bool]
-    ) -> [SdkFeatureFlagResult] {
-        guard let keys, !defaults.isEmpty else {
-            return flags
+    /// The evaluation of `keys` cached for `distinctId` and the context in effect; without one, what
+    /// was evaluated for them before the context, as a stale value: an outage must not turn their
+    /// flags back to the defaults.
+    private func storedFlags(_ keys: [String]?, distinctId: String) async -> Stale<
+        [SdkFeatureFlagResult]
+    >? {
+        let context = flagContext(for: distinctId)
+        if let stored = await storedFlags(keys, distinctId: distinctId, context: context) {
+            return stored
         }
-        var answered = Set(flags.map(\.key))
-        var completed = flags
-        for key in keys where !answered.contains(key) {
-            guard let enabled = defaults[key] else {
-                continue
-            }
-            answered.insert(key)
-            completed.append(SdkFeatureFlagResult(enabled: enabled, key: key))
+        guard context != nil else {
+            return nil
         }
-        return completed
+        return await storedFlags(keys, distinctId: distinctId, context: nil).map {
+            Stale(value: $0.value, isStale: true, isExpired: $0.isExpired)
+        }
     }
 
+    private func storedFlags(
+        _ keys: [String]?, distinctId: String, context: FlagContext?
+    ) async -> Stale<[SdkFeatureFlagResult]>? {
+        let exact = await cacheManager.get(
+            VoidhashClient.flagsCacheKey(
+                distinctId: distinctId, keys: keys, contextId: context?.id),
+            as: [SdkFeatureFlagResult].self)
+        // The full evaluation answers a subset too unless the subset is newer: the carried copy
+        // of a visitor's subset must not outlive the user's own evaluation.
+        if let keys, !keys.isEmpty,
+            let all = await cacheManager.get(
+                VoidhashClient.flagsCacheKey(
+                    distinctId: distinctId, keys: nil, contextId: context?.id),
+                as: [SdkFeatureFlagResult].self),
+            exact.map({ all.createdAt >= $0.createdAt }) ?? true
+        {
+            return Stale(
+                value: all.value.filter { keys.contains($0.key) },
+                isStale: needsRefresh(all), isExpired: all.isExpired)
+        }
+        return exact.map {
+            Stale(value: $0.value, isStale: needsRefresh($0), isExpired: $0.isExpired)
+        }
+    }
+
+    /// Reads flags as evaluated, before overrides and defaults. When another context takes effect
+    /// meanwhile, the read answers for that one.
     private func readFeatureFlags(_ keys: [String]?) async throws -> Stale<[SdkFeatureFlagResult]>
     {
+        let before = givenFlagContext
+        let read = try await readFlagsInContext(keys)
+        let after = givenFlagContext
+        // A switch to somebody else changes the context too; the read was for the one before.
+        guard before?.id != after?.id, let owner = (before ?? after)?.owner,
+            after == nil || after?.owner == owner,
+            await identityStore.getDistinctId() == owner
+        else {
+            return read
+        }
+        return try await readFeatureFlags(keys)
+    }
+
+    private func readFlagsInContext(
+        _ keys: [String]?
+    ) async throws -> Stale<[SdkFeatureFlagResult]> {
         guard options.enabled, !isShutDown else {
             return Stale(value: [])
         }
@@ -3808,22 +4141,14 @@ public actor VoidhashClient {
         }
 
         let distinctId = await identityStore.getDistinctId()
-        let cacheKey = VoidhashClient.flagsCacheKey(distinctId: distinctId, keys: keys)
-        let exact = await cacheManager.get(cacheKey, as: [SdkFeatureFlagResult].self)
-        var cached = exact.map {
-            Stale(value: $0.value, isStale: needsRefresh($0), isExpired: $0.isExpired)
-        }
-        // The full evaluation answers a subset too unless the subset is newer: the carried copy
-        // of a visitor's subset must not outlive the user's own evaluation.
-        if let keys, !keys.isEmpty,
-            let all = await cacheManager.get(
-                VoidhashClient.flagsCacheKey(distinctId: distinctId, keys: nil),
-                as: [SdkFeatureFlagResult].self),
-            exact.map({ all.createdAt >= $0.createdAt }) ?? true
-        {
-            cached = Stale(
-                value: all.value.filter { keys.contains($0.key) },
-                isStale: needsRefresh(all), isExpired: all.isExpired)
+        let context = flagContext(for: distinctId)
+        let cached = await storedFlags(keys, distinctId: distinctId, context: context)
+        // Evaluated before the context was given: it only stands in while Voidhash does not answer.
+        let standIn =
+            cached == nil && context != nil
+            ? await storedFlags(keys, distinctId: distinctId, context: nil) : nil
+        if let shown = cached ?? standIn, flagContext(for: distinctId)?.id == context?.id {
+            flagExposures.keep(shown.value, keys: keys, distinctId: distinctId)
         }
 
         if let cached, !cached.isStale {
@@ -3832,11 +4157,12 @@ public actor VoidhashClient {
 
         guard await canReachNetwork(), isRefreshDue(.flags) else {
             let answeredByDefaults =
-                keys?.contains { options.featureFlags.defaults[$0] != nil } ?? false
-            try surfaceAuthFailureIfUnserved(hasCache: cached != nil || answeredByDefaults)
+                keys?.contains { options.featureFlags.defaultFlag($0) != nil } ?? false
+            let served = cached ?? standIn
+            try surfaceAuthFailureIfUnserved(hasCache: served != nil || answeredByDefaults)
             await refreshWhenCircuitReopens(.flags(keys))
             return Stale(
-                value: cached?.value ?? [], isStale: true, isExpired: cached?.isExpired ?? true)
+                value: served?.value ?? [], isStale: true, isExpired: served?.isExpired ?? true)
         }
 
         let refresh = Task { try await self.refreshFlags(keys: keys) }
@@ -3859,7 +4185,8 @@ public actor VoidhashClient {
         if case .success(let fresh)? = await firstOutcome(of: refresh, before: deadline) {
             return Stale(value: fresh)
         }
-        return Stale(value: [], isStale: true, isExpired: true)
+        return Stale(
+            value: standIn?.value ?? [], isStale: true, isExpired: standIn?.isExpired ?? true)
     }
 
     @discardableResult
@@ -3868,18 +4195,20 @@ public actor VoidhashClient {
             throw VoidhashClient.identityUnavailable
         }
         let distinctId = await identityStore.getDistinctId()
-        let cacheKey = VoidhashClient.flagsCacheKey(distinctId: distinctId, keys: keys)
+        let context = flagContext(for: distinctId)
+        let cacheKey = VoidhashClient.flagsCacheKey(
+            distinctId: distinctId, keys: keys, contextId: context?.id)
         return try await flagsFlight.run(key: cacheKey) { [weak self] in
             guard let self else {
                 return []
             }
             return try await self.fetchAndCacheFlags(
-                distinctId: distinctId, keys: keys, cacheKey: cacheKey)
+                distinctId: distinctId, keys: keys, context: context, cacheKey: cacheKey)
         }
     }
 
     private func fetchAndCacheFlags(
-        distinctId: String, keys: [String]?, cacheKey: String
+        distinctId: String, keys: [String]?, context: FlagContext?, cacheKey: String
     ) async throws -> [SdkFeatureFlagResult] {
         let headers = headerFactory.build(distinctId: distinctId)
         let response: SdkFeatureFlagsResponse
@@ -3889,7 +4218,8 @@ public actor VoidhashClient {
             let attribution = await measurement.targeting
             response = try await guarded("flags.evaluate") { [apiClient] in
                 try await apiClient.evaluateFlags(
-                    headers: headers, flagKeys: keys, attribution: attribution)
+                    headers: headers, flagKeys: keys, attribution: attribution,
+                    reportsExposure: true, context: context?.traits)
             }
             refreshBackoff[.flags] = nil
         } catch {
@@ -3901,24 +4231,27 @@ public actor VoidhashClient {
         guard await identityStore.getDistinctId() == distinctId else {
             return response.flags
         }
+        // Nor may one made in a context that was replaced meanwhile, except into the cache when it
+        // was made without any: it stays the person's, for when there is none again.
+        let isCurrent = flagContext(for: distinctId)?.id == context?.id
+        guard isCurrent || context == nil else {
+            return response.flags
+        }
+        if isCurrent {
+            flagExposures.keep(response.flags, keys: keys, distinctId: distinctId)
+        }
         await cacheManager.set(
             cacheKey,
             value: response.flags,
             staleTime: staleTime(
                 VoidhashClient.flagsCacheStaleTimeMilliseconds, askedAt: askedAt, creditedAt: creditedAt)
         )
-        // The identity may have switched while the cache was written.
-        guard mayPublish(for: distinctId) else {
+        // The identity or the context may have switched while the cache was written.
+        guard mayPublish(for: distinctId), flagContext(for: distinctId)?.id == context?.id else {
             return response.flags
         }
-        options.featureFlags.onUpdate?(keys, response.flags)
-        if let identity = intake.currentIdentity, identity.distinctId == distinctId {
-            hostEvents.emit(
-                .flags(
-                    VoidhashFlagsAnswer(
-                        distinctId: distinctId, generation: identity.generation, keys: keys,
-                        state: Stale(value: response.flags, reason: .fresh))))
-        }
+        announceFlags(
+            Stale(value: response.flags, reason: .fresh), keys: keys, distinctId: distinctId)
         return response.flags
     }
 
@@ -3926,6 +4259,25 @@ public actor VoidhashClient {
     /// is pending and ``VoidhashOptions/analyticsWhilePending`` holds events for it. The name is
     /// trimmed; a blank one is ignored and reported as `ANALYTICS_EVENT_INVALID`.
     public func capture(_ eventName: String, properties: [String: JSONValue] = [:]) async {
+        await capture(eventName, properties: properties, happenedAt: nil)
+    }
+
+    /// ``capture(_:properties:)`` for an event that happened at `timestamp`, such as one your app
+    /// recorded while it did not run the SDK.
+    ///
+    /// The time is by the device's clock, which Voidhash corrects when it is wrong. A time in the
+    /// future becomes now, and Voidhash stores an event at most 24 hours before it arrives; both
+    /// are reported as `EVENT_TIMESTAMP_ADJUSTED`. An event more than 30 minutes old belongs to no
+    /// session. The event is recorded for the end user of now, with the groups and defaults of now.
+    public func capture(
+        _ eventName: String, properties: [String: JSONValue] = [:], timestamp: Date
+    ) async {
+        await capture(eventName, properties: properties, happenedAt: timestamp)
+    }
+
+    private func capture(
+        _ eventName: String, properties: [String: JSONValue], happenedAt timestamp: Date?
+    ) async {
         guard options.enabled else {
             return
         }
@@ -3934,26 +4286,104 @@ public actor VoidhashClient {
             return
         }
         warnIfNeverStarted("capture")
-        await capture(eventName, properties: properties, capturedAt: dependencies.analyticsNow())
+        let now = dependencies.analyticsNow()
+        let capturedAt =
+            timestamp.map {
+                resolveEventTime($0, of: eventName, now: now, diagnostics: diagnostics)
+            } ?? now
+        await capture(
+            eventName, properties: properties, capturedAt: capturedAt,
+            joinsSession: VoidhashClient.joinsSession(capturedAt, now: now))
+    }
+
+    /// Whether an event of `capturedAt` belongs to the session of now: not when it is older than a
+    /// session without activity lasts.
+    private static func joinsSession(_ capturedAt: Double, now: Double) -> Bool {
+        return now - capturedAt <= AnalyticsSessionManager.inactivityTimeoutMilliseconds
+    }
+
+    /// Starts measuring how long something takes. ``VoidhashEventTimer/capture(_:)`` records
+    /// `eventName` with the time since this call as `$duration`, in milliseconds, and
+    /// ``VoidhashEventTimer/cancel()`` drops it.
+    ///
+    /// The clock is monotonic, so a changed device clock does not matter, and it counts all the
+    /// time that passes, also while your app is in the background or the device sleeps. A timer
+    /// does not survive the process. Nothing is recorded before its `capture`, which counts as any
+    /// other event then, under the identity and the analytics consent of that moment.
+    public nonisolated func startTimer(_ eventName: String) -> VoidhashEventTimer {
+        return VoidhashEventTimer(clock: clock) { properties in
+            await self.capture(eventName, properties: properties)
+        }
     }
 
     /// Queues an event that happened at `capturedAt`: here, on the client that replaced this one,
     /// or once persisted state has loaded.
     private func capture(
-        _ eventName: String, properties: [String: JSONValue], capturedAt: Double
+        _ eventName: String, properties: [String: JSONValue], capturedAt: Double,
+        joinsSession: Bool = true, fromHost: Bool = false
     ) async {
         switch await writeRoute() {
         case .direct:
-            await record(eventName, properties: properties, capturedAt: capturedAt)
+            await record(
+                eventName, properties: properties, capturedAt: capturedAt,
+                joinsSession: joinsSession, fromHost: fromHost)
         case .forward(let successor):
-            await successor.capture(eventName, properties: properties, capturedAt: capturedAt)
+            await successor.capture(
+                eventName, properties: properties, capturedAt: capturedAt,
+                joinsSession: joinsSession, fromHost: fromHost)
         case .retired:
             return
         case .held:
             holdUntilStateLoads(isCapture: true) { client in
-                await client.capture(eventName, properties: properties, capturedAt: capturedAt)
+                await client.capture(
+                    eventName, properties: properties, capturedAt: capturedAt,
+                    joinsSession: joinsSession, fromHost: fromHost)
             }
         }
+    }
+
+    /// Reports an error the app handled itself, as an `$error` event Voidhash groups into issues.
+    ///
+    /// ```swift
+    /// do { try await checkout() } catch { voidhash.captureError(error) }
+    /// ```
+    ///
+    /// It holds the error's type, what it says of itself, where it was reported and up to three
+    /// underlying errors, but not the values the error carries. Credentials, email addresses and
+    /// similar are removed from its texts on the device. An error that repeats is sent five times
+    /// and then once a minute, with a count of those left out. Dropped while analytics consent is
+    /// not granted, like ``capture(_:properties:)``. Never blocks.
+    ///
+    /// - Parameters:
+    ///   - properties: Sent with the error. Leave personal data out.
+    ///   - fingerprint: Groups the error with every other of the same fingerprint, for errors
+    ///     Voidhash groups too finely or too coarsely.
+    public nonisolated func captureError(
+        _ error: any Error, properties: [String: JSONValue] = [:],
+        level: VoidhashErrorLevel = .error, fingerprint: String? = nil,
+        fileID: String = #fileID, function: String = #function, line: UInt = #line
+    ) {
+        guard options.enabled else {
+            return
+        }
+        let now = dependencies.analyticsNow()
+        let report = ErrorReport(error, fileID: fileID, function: function, line: line)
+        guard let omitted = errorLimiter.admit(fingerprint ?? report.limitKey, now: now) else {
+            return
+        }
+        let properties = report.properties(
+            properties, level: level, fingerprint: fingerprint, omitted: omitted)
+        // In call order, as an error is reported from anywhere.
+        lifecycleQueue.enqueue { await self.recordError(properties, capturedAt: now) }
+    }
+
+    private func recordError(_ properties: [String: JSONValue], capturedAt: Double) async {
+        guard collectsAnalytics else {
+            reportAnalyticsConsentSkip(operation: "captureError")
+            return
+        }
+        warnIfNeverStarted("captureError")
+        await capture(ErrorReport.event, properties: properties, capturedAt: capturedAt)
     }
 
     /// Reports that the end user opened a notification, as `$push_opened` naming its send. Call it
@@ -3980,13 +4410,18 @@ public actor VoidhashClient {
         // In call order, behind the lifecycle transitions reported before it: a task per report
         // could let another notification's report in between two reports of the same one, and
         // the duplicate check would then count it twice.
-        lifecycleQueue.enqueue { await self.capturePushOpened(sendId: sendId, openedAt: openedAt) }
+        lifecycleQueue.enqueue {
+            await self.capturePushOpened(sendId: sendId, actionId: nil, openedAt: openedAt)
+        }
     }
 
     /// Records the open and gives it to ``VoidhashPush/opened()``, each once.
-    nonisolated func pushOpened(_ push: PushOpened, openedAt: Double) {
+    nonisolated func pushOpened(_ push: PushOpened, deliveredAt: Double, openedAt: Double) {
+        // Also of a push that no extension told of: an app without one, or one iOS didn't run.
+        pushArrived(push.message, at: deliveredAt)
         lifecycleQueue.enqueue {
-            await self.capturePushOpened(sendId: push.id, openedAt: openedAt)
+            await self.capturePushOpened(
+                sendId: push.id, actionId: push.actionId, openedAt: openedAt)
             await self.writeWhenLoaded { client in
                 guard await client.pushHandling.opens.claimDelivery(push.id) else { return }
                 client.pushHandling.opened.yield(push)
@@ -3994,7 +4429,22 @@ public actor VoidhashClient {
         }
     }
 
-    private func capturePushOpened(sendId: String, openedAt: Double) async {
+    /// Reports that this device got a push.
+    nonisolated func pushArrived(_ message: PushMessage, at time: Double) {
+        if message.isInInbox {
+            lifecycleQueue.enqueue {
+                await self.writeWhenLoaded { client in await client.inboxMessages.arrived() }
+            }
+        }
+        guard let deliveryId = message.deliveryId else { return }
+        lifecycleQueue.enqueue {
+            await self.writeWhenLoaded { client in
+                await client.pushDeliveries.arrived(deliveryId, at: time)
+            }
+        }
+    }
+
+    private func capturePushOpened(sendId: String, actionId: String?, openedAt: Double) async {
         guard options.enabled else {
             return
         }
@@ -4005,9 +4455,12 @@ public actor VoidhashClient {
         warnIfNeverStarted("trackPushOpened")
         await writeWhenLoaded { client in
             guard await client.pushHandling.opens.claimRecord(sendId) else { return }
+            var properties: [String: JSONValue] = [
+                PushOpenedEvent.sendIdProperty: .string(sendId)
+            ]
+            properties[PushOpenedEvent.actionIdProperty] = actionId.map(JSONValue.string)
             await client.capture(
-                AutomaticEvents.pushOpened,
-                properties: [PushOpenedEvent.sendIdProperty: .string(sendId)], capturedAt: openedAt)
+                AutomaticEvents.pushOpened, properties: properties, capturedAt: openedAt)
         }
     }
 
@@ -4050,6 +4503,62 @@ public actor VoidhashClient {
                 flushed: 0, pending: 0,
                 lastError: "Persisted state is unreadable until the device is unlocked")
         }
+    }
+
+    /// Sends everything queued and returns how much is left, for code the system stops as soon as
+    /// it returns: a widget's timeline, an App Intent, a share extension, a background task.
+    ///
+    /// Unlike ``flush()``, which waits 2 seconds and sends a part, this waits until nothing is
+    /// queued, nothing more gets through, or `timeout` seconds passed. Everything is stored on
+    /// the device first, so what is left goes out later: the next time this extension or, with
+    /// ``VoidhashOptions/appGroup``, the app runs.
+    ///
+    /// - Returns: Events, person changes and receipts Voidhash has not accepted yet.
+    @discardableResult
+    public func flushBeforeExit(timeout: TimeInterval = 5) async -> Int {
+        guard options.enabled else { return 0 }
+        switch await writeRoute() {
+        case .direct:
+            break
+        case .forward(let successor):
+            return await successor.flushBeforeExit(timeout: timeout)
+        case .retired:
+            return 0
+        case .held:
+            return heldWrites.count
+        }
+        await drainIntake()
+        await analytics.persist()
+        let runner = dependencies.backgroundTaskRunner
+        let delivery = Task<Void, any Error> {
+            await runner.run("com.voidhash.flush-before-exit") {
+                await self.deliverEverything()
+            }
+        }
+        let sleep = dependencies.budgetSleep
+        let deadline = Task { await sleep(max(0, timeout) * 1000) }
+        defer { deadline.cancel() }
+        _ = await firstOutcome(of: delivery, before: deadline)
+        return await undeliveredCount()
+    }
+
+    /// Drains the queues until they are empty or a pass sent nothing.
+    private func deliverEverything() async {
+        await breaker.halfOpenAll()
+        await probeAuthPauseIfDue()
+        var left = await undeliveredCount()
+        while left > 0, !Task.isCancelled {
+            await drainPendingWork(freshEvidence: true)
+            let now = await undeliveredCount()
+            guard now < left else { return }
+            left = now
+        }
+    }
+
+    private func undeliveredCount() async -> Int {
+        let writes = await personWrites.pendingWrites().count
+        let receipts = await outbox.pendingCount()
+        return await analytics.queueLength() + writes + receipts
     }
 
     /// Captures a `$screen` event for a screen the SDK cannot see on its own (custom
@@ -4166,6 +4675,9 @@ public actor VoidhashClient {
         await measurement.shutdown()
         await pushRegistration.shutdown()
         await pushTopics.shutdown()
+        await pushDeliveries.shutdown()
+        await redemptionLinks.shutdown()
+        await inboxMessages.shutdown()
         await pushStart?.value
         await deviceRefresh?.value
         await installAttributionTask?.value
@@ -4182,7 +4694,8 @@ public actor VoidhashClient {
             Task {
                 for event in events {
                     await successor.capture(
-                        event.name, properties: event.properties, capturedAt: event.capturedAt)
+                        event.name, properties: event.properties, capturedAt: event.capturedAt,
+                        joinsSession: event.joinsSession, fromHost: event.fromHost)
                 }
             }
         }
@@ -5112,7 +5625,8 @@ public actor VoidhashClient {
         )
     }
 
-    /// Evaluates feature flags; `keys == nil` evaluates every flag.
+    /// Evaluates feature flags; `keys == nil` evaluates every flag. Nothing here can report that a
+    /// flag was read, so an A/B test that decides one counts `distinctId` right away.
     public func evaluateFeatureFlags(
         distinctId: String,
         keys: [String]?
@@ -5744,6 +6258,7 @@ public actor VoidhashClient {
             return currentSchema ?? RuntimeSchema.empty
         }
         await publishLoadedPerson()
+        await noteCrashTimeline()
 
         // Analytics, lifecycle observation and connectivity come up first and unconditionally.
         // Everything below them can fail on a cold-cache offline launch, and none of it is a
@@ -5767,6 +6282,7 @@ public actor VoidhashClient {
         }
         self.startupWrites = startupWrites
         await startupWrites.value
+        await takeOverExtensionEvents()
         // Observed whether or not lifecycle events are captured: the app's state also decides when
         // the SDK recovers (the foreground refresh), persists and flushes (backgrounding) and runs
         // its timers. Observation starts the flush loop and the timers when the app is in the
@@ -5778,9 +6294,13 @@ public actor VoidhashClient {
             observeConnectivity()
         }
         startInstallAttribution()
-        pushStart = Task { [pushRegistration, pushTopics] in
+        pushStart = Task {
+            [pushRegistration, pushTopics, pushDeliveries, inboxMessages, redemptionLinks] in
+            await redemptionLinks.start()
+            await inboxMessages.follow()
             await pushRegistration.refresh()
             await pushTopics.sync()
+            await pushDeliveries.refresh()
         }
 
         let schema: RuntimeSchema
@@ -5820,16 +6340,43 @@ public actor VoidhashClient {
     /// and the app is in the foreground. A launch in the background, for a push or a fetch, neither
     /// reaches MetricKit nor opens an analytics session for a report.
     private func observeCrashDiagnostics() {
-        guard options.automaticLifecycleEvents, crashSubscription == nil, !isShutDown else {
+        guard options.automaticLifecycleEvents || options.crashReports, crashSubscription == nil,
+            !isShutDown
+        else {
             return
         }
-        crashSubscription = dependencies.crashDiagnostics.subscribe {
-            [weak self, lifecycleQueue] crashes in
+        crashSubscription = dependencies.crashDiagnostics.subscribe(
+            readsDetails: options.crashReports
+        ) { [weak self, lifecycleQueue] crashes in
             guard let self else {
                 return
             }
             lifecycleQueue.enqueue { await self.reportCrashes(crashes) }
         }
+    }
+
+    /// Notes who uses the app from now on, for the crash reports a later launch is handed.
+    private func noteCrashTimeline() async {
+        guard options.crashReports, analyticsConsentState.value == .granted, !isShutDown else {
+            return
+        }
+        let distinctId = await identityStore.getDistinctId()
+        if crashTimeline == nil {
+            let stored = await cacheManager.get(
+                VoidhashClient.crashTimelineCacheKey, as: CrashTimeline.self)?.value
+            crashTimeline = crashTimeline ?? stored
+        }
+        guard analyticsConsentState.value == .granted else {
+            crashTimeline = nil
+            return
+        }
+        var timeline = crashTimeline ?? CrashTimeline()
+        timeline.note(
+            CrashTimeline.Entry(
+                since: dependencies.analyticsNow(), distinctId: distinctId,
+                appVersion: dependencies.device.appVersion, processId: dependencies.processId()))
+        crashTimeline = timeline
+        await cacheManager.set(VoidhashClient.crashTimelineCacheKey, value: timeline)
     }
 
     /// Captures `$app_crashed` for the reports newer than the marker, then moves it to the newest.
@@ -5850,20 +6397,37 @@ public actor VoidhashClient {
         }
         let now = dependencies.analyticsNow()
         for crash in unreported {
+            let occurredAt = min(crash.occurredAt, now)
+            guard let details = crash.details else {
+                await analytics.capture(
+                    AutomaticEvents.appCrashed, properties: ["crash_kind": .string("crash")],
+                    capturedAt: occurredAt, appVersion: crash.appVersion)
+                continue
+            }
+            var properties = details.properties(occurredAt: occurredAt)
+            properties["crash_kind"] = .string("crash")
+            let person = crashTimeline?.person(
+                of: crash, runningProcessId: dependencies.processId())
+            if person == nil {
+                properties["$process_person_profile"] = .bool(false)
+            }
+            // The session and groups of the crash are not known: those of this launch are not its.
             await analytics.capture(
-                AutomaticEvents.appCrashed, properties: ["crash_kind": .string("crash")],
-                capturedAt: min(crash.occurredAt, now), appVersion: crash.appVersion)
+                AutomaticEvents.appCrashed, properties: properties, capturedAt: occurredAt,
+                distinctId: person ?? ErrorReport.unknownPerson, sessionId: "", groups: [:],
+                appVersion: crash.appVersion, appBuild: details.appBuild)
         }
         // As with the app release: the marker must never reach storage ahead of the events.
-        await analytics.persist()
-        guard analyticsConsentState.value == .granted else {
-            return
+        await analytics.afterPersisting { [analyticsConsentState, cacheManager] in
+            guard analyticsConsentState.value == .granted else {
+                return
+            }
+            await cacheManager.set(VoidhashClient.lastReportedCrashCacheKey, value: newest)
         }
-        await cacheManager.set(VoidhashClient.lastReportedCrashCacheKey, value: newest)
     }
 
     private func connectAndReconcileStore() async {
-        guard options.enabled, !isShutDown else { return }
+        guard options.enabled, !isShutDown, !followsApp else { return }
         do {
             try await ensureStoreConnected()
         } catch {
@@ -6041,13 +6605,16 @@ public actor VoidhashClient {
         }
         // The marker must never reach storage ahead of the event it records: a crash in between
         // would lose the install or update for good, since the next launch trusts the marker.
-        await analytics.persist()
+        await analytics.afterPersisting { await self.rememberAppRelease(current) }
+    }
+
+    private func rememberAppRelease(_ release: AppReleaseInfo) async {
         // Consent withdrawn meanwhile dropped the events; the check waits for the next grant.
         guard analyticsConsentState.value == .granted else {
             appReleaseCheckDeferred = true
             return
         }
-        await cacheManager.set(VoidhashClient.lastSeenAppReleaseCacheKey, value: current)
+        await cacheManager.set(VoidhashClient.lastSeenAppReleaseCacheKey, value: release)
     }
 
     /// Subscribes to application state transitions after applying the state the app is in now.
@@ -6088,9 +6655,13 @@ public actor VoidhashClient {
         let transitionEvent = lifecycleTracker.transition(to: state)
         if state == LifecycleTracker.active {
             deviceRefresh?.cancel()
-            deviceRefresh = Task { [push = pushRegistration, pushTopics, measurement] in
+            deviceRefresh = Task {
+                [push = pushRegistration, pushTopics, pushDeliveries, inboxMessages, measurement] in
+                await inboxMessages.refreshIfShown()
                 await push.refresh()
                 await pushTopics.sync()
+                await inboxMessages.sync()
+                await pushDeliveries.refresh()
                 await measurement.foreground()
             }
         }
@@ -6246,7 +6817,39 @@ public actor VoidhashClient {
             }
             await identityInitializationTask.value
         }
+        if followsApp, stateLoaded.value { await followApp() }
         return stateLoaded.value && !isShutDown
+    }
+
+    /// Adopts who the app says the person is now, and what they agreed to: they may have signed in
+    /// or out since this extension last looked.
+    private func followApp() async {
+        if await identityStore.adoptStored() {
+            publishedIdentity = await identityStore.getDistinctId()
+        }
+        if let stored = await cacheManager.get(
+            AnalyticsConsentState.cacheKey, as: String.self)?.value,
+            let consent = AnalyticsConsent(rawValue: stored)
+        {
+            analyticsConsentState.adoptPersisted(consent, implied: false)
+        }
+    }
+
+    /// Queues the events extensions captured and were stopped before sending.
+    private func takeOverExtensionEvents() async {
+        guard let handover = appGroup?.handover, !followsApp, !isShutDown else { return }
+        let left = await handover.load()
+        guard !left.lines.isEmpty, await analytics.takeIn(left.lines) else { return }
+        await handover.clear()
+    }
+
+    /// Whether `operation` is one an extension that shares its app's person leaves to the app.
+    private nonisolated func leavesToApp(_ operation: String) -> Bool {
+        guard followsApp else { return false }
+        warn(
+            "\(operation) does nothing in an extension that follows its app through an App Group. Call it in the app"
+        )
+        return true
     }
 
     private func writeRoute() async -> WriteRoute {
@@ -6778,7 +7381,12 @@ public actor VoidhashClient {
         if current != previousDistinctId {
             // A visitor's answers go into the user they sign in as, with the link. So do they back
             // when the link is refused. Another user's stay theirs.
+            // What the app said of a visitor for their flags goes with them too.
+            givenFlagContext = flagContext(for: previousDistinctId).flatMap {
+                samePerson ? FlagContext($0.traits, owner: current) : nil
+            }
             await adConsentState.follow(to: current, isSamePerson: samePerson)
+            await inboxMessages.follow()
             await flowCoordinatorStorage?.personChanged(
                 from: previousDistinctId, to: current, same: samePerson)
             // Signed flows of the identity left behind no longer verify. A client whose engine
@@ -6790,6 +7398,7 @@ public actor VoidhashClient {
             await pushRegistration.sync()
             await pushTopics.sync()
             await measurement.identityChanged()
+            await noteCrashTimeline()
         }
         if let known = intake.currentIdentity, current != known.distinctId {
             let identityChange = VoidhashIdentityChange(
@@ -6852,12 +7461,15 @@ public actor VoidhashClient {
         return flagsCacheKey(distinctId: distinctId, keys: keys)
     }
 
-    static func flagsCacheKey(distinctId: String, keys: [String]?) -> String {
+    static func flagsCacheKey(
+        distinctId: String, keys: [String]?, contextId: String? = nil
+    ) -> String {
+        let person = "flags:\(distinctId):" + (contextId.map { "context:\($0):" } ?? "")
         guard let keys, !keys.isEmpty else {
-            return "flags:\(distinctId):all"
+            return "\(person)all"
         }
         let serialized = keys.sorted().map { "\($0.utf8.count):\($0)" }.joined()
-        return "flags:\(distinctId):\(CacheNamespace.hash(serialized))"
+        return "\(person)\(CacheNamespace.hash(serialized))"
     }
 
     /// Paywall answers are cached per identity, per engine, per interface revision and per
@@ -7180,8 +7792,11 @@ public actor VoidhashClient {
         }
         await breaker.halfOpenAll()
         await probeAuthPauseIfDue()
+        await takeOverExtensionEvents()
         let canRefresh = await canReachNetwork()
         if canRefresh {
+            await inboxMessages.sync()
+            await inboxMessages.refreshIfShown()
             await drainPendingWork(freshEvidence: true)
             await refreshSchemaIfNeeded()
         }
@@ -7257,6 +7872,7 @@ public actor VoidhashClient {
             return
         }
         await pushTopics.sync()
+        await inboxMessages.follow()
         await drainPendingWork(freshEvidence: true)
         guard await identityStore.getDistinctId() == person else {
             return
@@ -7384,6 +8000,7 @@ public actor VoidhashClient {
         }
         await breaker.halfOpenAll()
         await probeAuthPauseIfDue()
+        await takeOverExtensionEvents()
         let canRefresh = await canReachNetwork()
         if canRefresh {
             await drainPendingWork(freshEvidence: true)
@@ -7770,10 +8387,13 @@ public actor VoidhashClient {
         var capture = StampedCapture(
             name: eventName, properties: properties, capturedAt: capturedAt, distinctId: nil,
             sessionId: nil)
+        if !VoidhashClient.joinsSession(capturedAt, now: dependencies.analyticsNow()) {
+            capture.sessionId = ""
+        }
         if intake.isStarted {
             capture.distinctId = intake.currentIdentity?.distinctId
             capture.groups = identityStore.groups
-            if analyticsConsentState.value == .granted {
+            if analyticsConsentState.value == .granted, capture.sessionId == nil {
                 capture.sessionId = sessionManager.stampNow(at: capturedAt)
             }
         }
@@ -7782,20 +8402,48 @@ public actor VoidhashClient {
         }
     }
 
+    /// ``captureNow(_:properties:capturedAt:)`` for an error the app does not survive: returns once
+    /// the event is stored on the device, or after a quarter of a second.
+    @_spi(VoidhashHost)
+    public nonisolated func captureFatalNow(
+        _ eventName: String, properties: [String: JSONValue]
+    ) {
+        guard options.enabled, !isShutDown, intake.isStarted,
+            analyticsConsentState.value == .granted
+        else {
+            captureNow(eventName, properties: properties)
+            return
+        }
+        let capturedAt = dependencies.analyticsNow()
+        let distinctId = intake.currentIdentity?.distinctId
+        let groups = identityStore.groups
+        let sessionId = sessionManager.stampNow(at: capturedAt)
+        let stored = DispatchSemaphore(value: 0)
+        Task.detached(priority: .userInitiated) { [analytics] in
+            await analytics.capture(
+                eventName, properties: properties, capturedAt: capturedAt, distinctId: distinctId,
+                sessionId: sessionId, groups: groups, fromHost: true)
+            await analytics.persist()
+            stored.signal()
+        }
+        _ = stored.wait(timeout: .now() + 0.25)
+    }
+
     private func drainIntake() async {
         while let capture = intake.next() {
             // Held while consent is pending like any other event, and then recorded under the
             // identity, groups and session of the grant, not the ones it was stamped with.
             if holdsPendingEvents {
                 await record(
-                    capture.name, properties: capture.properties, capturedAt: capture.capturedAt)
+                    capture.name, properties: capture.properties, capturedAt: capture.capturedAt,
+                    joinsSession: capture.sessionId != "", fromHost: true)
                 continue
             }
             await settlePendingEvents()
             await analytics.capture(
                 capture.name, properties: capture.properties, capturedAt: capture.capturedAt,
                 distinctId: capture.distinctId, sessionId: capture.sessionId,
-                groups: capture.groups)
+                groups: capture.groups, fromHost: true)
         }
     }
 
@@ -8090,14 +8738,23 @@ extension VoidhashClient {
     }
 
     /// Handles an incoming URL without taking over routing or throwing for malformed input.
+    ///
+    /// A link to a web purchase is redeemed instead: it answers with an empty path, does not reach
+    /// ``deepLinks()``, and ``redemptions()`` says what came of it.
     @discardableResult
     public func handleDeepLink(_ url: URL) async -> DeepLink {
         guard options.enabled, await loadIdentity(), !dependencies.embedded else {
             return DeepLink(
                 url: url, path: url.path, params: [:], isDeferred: false, linkId: nil, data: [:],
-                campaign: nil)
+                campaign: nil, reengagement: nil)
         }
         start()
+        if let link = redemptionLink(url) {
+            await redemptionLinks.open(link)
+            return DeepLink(
+                url: url, path: "", params: [:], isDeferred: false, linkId: nil, data: [:],
+                campaign: nil, reengagement: nil)
+        }
         startInstallAttribution()
         await launchWithdrawal.value
         return await measurement.open(
@@ -8110,6 +8767,57 @@ extension VoidhashClient {
         guard activity.activityType == NSUserActivityTypeBrowsingWeb, let url = activity.webpageURL
         else { return nil }
         return await handleDeepLink(url)
+    }
+
+    /// What came of links to web purchases the app was opened with, which the SDK redeems itself.
+    ///
+    /// Every stream gets each result. The first also gets those from before it was made, such as
+    /// that of the link which launched the app.
+    public nonisolated func redemptions() -> AsyncStream<RedemptionResult> {
+        let stream = redemptionLinks.results.stream()
+        Task { [redemptionLinks] in await redemptionLinks.resultsWereHeard() }
+        return stream
+    }
+
+    /// Redeems a link to a web purchase your app got another way, such as from a scanned code.
+    ///
+    /// The purchase becomes the current person's, who needs no account. Links your app is opened
+    /// with need no call; see ``redemptions()``. Redeeming a link again as the same person answers
+    /// the same, so it can be retried.
+    ///
+    /// - Returns: What came of it, ``RedemptionResult/invalid`` at once for an address that is no
+    ///   such link.
+    /// - Throws: When Voidhash cannot be reached or refuses for now. A disabled client throws
+    ///   `CONFIGURATION_MISSING`.
+    public func redeem(_ url: URL) async throws -> RedemptionResult {
+        guard options.enabled, !isShutDown else { throw VoidhashClient.inactiveClient }
+        guard let link = redemptionLink(url) else { return .invalid }
+        return try await redeemForCurrentPerson(link)
+    }
+
+    private func redeemForCurrentPerson(_ link: URL) async throws -> RedemptionResult {
+        guard await loadIdentity() else { throw VoidhashClient.identityUnavailable }
+        let distinctId = await identityStore.getDistinctId()
+        let headers = headerFactory.build(distinctId: distinctId)
+        // Its own circuit: a limit on redemptions must not hold up anything else.
+        let result: RedemptionResult = try await guarded(
+            "links.redeem", breakerHost: "redemptions:" + VoidhashClient.host(of: options.baseUrl)
+        ) { [apiClient] in
+            let answer = try await apiClient.redeem(headers: headers, url: link.absoluteString)
+            do {
+                return try JSONDecoder().decode(RedemptionAnswer.self, from: answer).result()
+            } catch {
+                throw VoidhashApiError.invalidResponse("Missing redemption status", statusCode: 200)
+            }
+        }
+        if case .redeemed(let person, _) = result,
+            await identityStore.getDistinctId() == distinctId
+        {
+            // A person read under way may predate the purchase.
+            personWriteGenerations[distinctId, default: 0] += 1
+            await cachePerson(person, distinctId: distinctId)
+        }
+        return result
     }
 
     /// Makes a short link the current person can share.
@@ -8158,6 +8866,56 @@ extension VoidhashClient {
         }
     }
 
+    /// Returns what the current person shares to invite friends with a referral program: their
+    /// link and code, which stay the same, how many friends joined, and their own rewards.
+    ///
+    /// - Parameter program: The program's key, as Studio shows it.
+    /// - Throws: ``VoidhashReferralError`` with the reason, such as
+    ///   ``VoidhashReferralError/Reason/programNotFound`` while the program is off. A disabled
+    ///   client throws `CONFIGURATION_MISSING`.
+    public func getReferral(program: String) async throws -> Referral {
+        return try await aboutReferrals("referral.get") { [apiClient, dependencies] headers in
+            try await apiClient.referral(
+                program: program, deviceId: dependencies.referralDeviceId(), headers: headers)
+        }
+    }
+
+    /// Has the current person join with the referral code a friend gave them. Upper and lower
+    /// case, spaces and dashes don't matter, and entering a code again is safe.
+    ///
+    /// Ask for it before the paywall: only what the person does after joining earns the rewards.
+    ///
+    /// - Returns: What came of the code. One that does not count is an answer, not an error.
+    /// - Throws: ``VoidhashReferralError`` with the reason, such as
+    ///   ``VoidhashReferralError/Reason/offline``: the code was not entered, so ask again. A
+    ///   disabled client throws `CONFIGURATION_MISSING`.
+    public func applyReferralCode(_ code: String) async throws -> ReferralCodeAnswer {
+        let answer = try await aboutReferrals("referral.apply") { [apiClient, dependencies] headers in
+            try await apiClient.applyReferralCode(
+                code, deviceId: dependencies.referralDeviceId(), headers: headers)
+        }
+        // A reward without a waiting period may be theirs already.
+        if answer == .applied { scheduleGrantRefresh() }
+        return answer
+    }
+
+    /// Runs a request about referrals as the current person. Each kind has its own circuit: a
+    /// limit on entering codes must not hold up anything else.
+    private func aboutReferrals<Value: Sendable>(
+        _ operation: String, _ request: @Sendable ([String: String]) async throws -> Value
+    ) async throws -> Value {
+        guard options.enabled, !isShutDown else { throw VoidhashClient.inactiveClient }
+        guard await loadIdentity() else { throw VoidhashClient.identityUnavailable }
+        let headers = headerFactory.build(distinctId: await identityStore.getDistinctId())
+        do {
+            return try await guarded(
+                operation, breakerHost: "\(operation):" + VoidhashClient.host(of: options.baseUrl)
+            ) { try await request(headers) }
+        } catch let error as VoidhashApiError {
+            throw VoidhashReferralError(error)
+        }
+    }
+
     /// Current ATT decision. Reading it never prompts.
     public nonisolated var trackingAuthorizationStatus: TrackingAuthorizationStatus { .current }
 
@@ -8182,16 +8940,30 @@ extension VoidhashClient {
     }
 
     /// Queues a conversion update, subject to project settings, consent and Apple's active window.
-    public func updateConversionValue(fine: Int, coarse: ConversionValue, lockWindow: Bool = false)
-        async
-    {
+    ///
+    /// - Parameters:
+    ///   - target: Whose postbacks report it: the install's, or on iOS 18 and later those of the
+    ///     re-engagement ad that last opened the app.
+    ///   - tag: The re-engagement ad's tag, from the `AdAttributionKitReengagementOpen` parameter of
+    ///     the link it opened. Only needed when your app does not pass its links to
+    ///     ``handleDeepLink(_:)-(URL)``.
+    public func updateConversionValue(
+        fine: Int, coarse: ConversionValue, lockWindow: Bool = false,
+        target: ConversionTarget = .install, tag: String? = nil
+    ) async {
         guard options.enabled, options.installAttribution, options.conversionValues,
             dependencies.adServicesToken != nil, await loadIdentity(),
             adAttributionConsent == .granted
         else { return }
         await launchWithdrawal.value
         await measurement.ready()
-        await conversions.update(fine: fine, coarse: coarse, lockWindow: lockWindow)
+        switch target {
+        case .install:
+            await conversions.update(fine: fine, coarse: coarse, lockWindow: lockWindow)
+        case .reengagement:
+            await conversions.updateReengagement(
+                fine: fine, coarse: coarse, lockWindow: lockWindow, tag: tag)
+        }
         await conversions.waitForDelivery()
     }
 
@@ -8244,6 +9016,36 @@ extension VoidhashClient {
         return VoidhashPush(client: self)
     }
 
+    /// The messages in the current person's inbox, which your app shows.
+    public nonisolated var inbox: VoidhashInbox {
+        return VoidhashInbox(client: self)
+    }
+
+    /// What `read` finds in the inbox of the live client; `nil` where there is no inbox.
+    func readInbox<Value: Sendable>(
+        _ read: @escaping @Sendable (InboxMessages) async throws -> Value
+    ) async throws -> Value? {
+        guard options.enabled, !dependencies.embedded else { return nil }
+        guard await loadIdentity() else {
+            if let successor = successor() { return try await successor.readInbox(read) }
+            throw VoidhashClient.identityUnavailable
+        }
+        return try await read(inboxMessages)
+    }
+
+    func changeInbox(_ messageIds: [String], _ kind: InboxMessages.Change.Kind) async {
+        let messageIds = messageIds.filter { !$0.isEmpty }
+        guard !messageIds.isEmpty, !dependencies.embedded else { return }
+        await writeWhenLoaded { client in await client.inboxMessages.change(messageIds, kind) }
+    }
+
+    nonisolated func inboxUpdates() -> AsyncStream<[InboxMessage]> {
+        guard options.enabled, !dependencies.embedded else { return AsyncStream { $0.finish() } }
+        let updates = inboxMessages.updates.stream()
+        Task { await self.writeWhenLoaded { client in await client.inboxMessages.opened() } }
+        return updates
+    }
+
     func pushPermissionChanged() async {
         await writeWhenLoaded { client in await client.pushRegistration.refresh() }
     }
@@ -8274,9 +9076,13 @@ extension VoidhashClient {
     }
 
     /// Adds defaults to later events until cleared or reset. Reserved names beginning with $ are ignored.
-    public func setEventProperties(_ properties: [String: JSONValue]) async {
+    ///
+    /// - Parameter once: Keeps the value of a property that is already set and only adds the others.
+    ///   A value holds until it is unset or cleared, also after a restart; ``reset()``,
+    ///   ``signOut()`` and a withdrawal of analytics consent clear it.
+    public func setEventProperties(_ properties: [String: JSONValue], once: Bool = false) async {
         await writeWhenLoaded { client in
-            await client.analytics.setEventProperties(properties)
+            await client.analytics.setEventProperties(properties, once: once)
         }
     }
 

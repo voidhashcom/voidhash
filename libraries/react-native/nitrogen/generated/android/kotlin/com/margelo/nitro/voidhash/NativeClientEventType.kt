@@ -18,16 +18,18 @@ import com.facebook.proguard.annotations.DoNotStrip
 enum class NativeClientEventType(@DoNotStrip @Keep val value: Int) {
   ATTRIBUTION(0),
   DEEPLINK(1),
-  PERSON(2),
-  IDENTITY(3),
-  FLAGS(4),
-  SCHEMA(5),
-  CONSENT(6),
-  DIAGNOSTIC(7),
-  TRANSACTION(8),
-  PURCHASEINTENT(9),
-  PUSHOPENED(10),
-  PUSHFOREGROUND(11);
+  REDEMPTION(2),
+  PERSON(3),
+  IDENTITY(4),
+  FLAGS(5),
+  SCHEMA(6),
+  CONSENT(7),
+  DIAGNOSTIC(8),
+  TRANSACTION(9),
+  PURCHASEINTENT(10),
+  PUSHOPENED(11),
+  PUSHFOREGROUND(12),
+  INBOX(13);
 
   companion object
 }

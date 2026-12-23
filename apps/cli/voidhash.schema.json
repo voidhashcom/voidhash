@@ -38,6 +38,10 @@
             "type": "string",
             "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$",
             "description": "Kotlin only: the package the file declares. Without it, the package follows from the path below a java or kotlin source directory."
+          },
+          "events": {
+            "enum": ["on", "off", "strict"],
+            "description": "Whether the file types the analytics events the app has sent. \"on\", as without it, still accepts events and properties that are not in the file; \"off\" leaves events out; \"strict\", for TypeScript only, refuses any other."
           }
         }
       }

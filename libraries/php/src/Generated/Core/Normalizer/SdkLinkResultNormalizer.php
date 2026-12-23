@@ -37,6 +37,9 @@ class SdkLinkResultNormalizer implements DenormalizerInterface, NormalizerInterf
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
+        if (\array_key_exists('reengagement', $data)) {
+            $object->setReengagement($this->denormalizer->denormalize($data['reengagement'], \Voidhash\Generated\Core\Model\Objects9::class, 'json', $context));
+        }
         if (\array_key_exists('link', $data) && $data['link'] !== null) {
             $object->setLink($this->denormalizer->denormalize($data['link'], \Voidhash\Generated\Core\Model\SdkLinkResultLink::class, 'json', $context));
         }
@@ -48,6 +51,7 @@ class SdkLinkResultNormalizer implements DenormalizerInterface, NormalizerInterf
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
     {
         $dataArray = [];
+        $dataArray['reengagement'] = $this->normalizer->normalize($data->getReengagement(), 'json', $context);
         $dataArray['link'] = $this->normalizer->normalize($data->getLink(), 'json', $context);
         return $dataArray;
     }

@@ -202,12 +202,13 @@ func newEvaluate(app *cli.App) *cobra.Command {
 		Short: "Show what one end user gets from each flag, and why.",
 		Long: `Show what one end user gets from each flag and why, as their app would see it in production, or in test with --env test. Looking places them in no experiment.
 
-Rules that ask about the app read --platform, --app-version, --os-version, --country and --locale; without them such a condition counts as not set.
+Rules that ask about the app read --platform, --app-version, --os-version, --country and --locale; without them such a condition counts as not set. Rules that ask about a trait read what is stored on them, or --trait to see what another value would give, as an app that sets a flag context gets.
 
 With -q it prints the keys of the flags that are on for them.`,
 		Example: `voidhash flag evaluate alice@example.com
 voidhash flag evaluate device-1234 --flag new-checkout --env test
-voidhash flag evaluate alice@example.com --platform ios --app-version 2.4.1 --country DE`,
+voidhash flag evaluate alice@example.com --platform ios --app-version 2.4.1 --country DE
+voidhash flag evaluate device-1234 --trait goal=lose_weight`,
 	}
 	cli.SetArgs(cmd, personArg)
 	keys := cli.AddStringsFlag(cmd, "flag", "", "Only this flag, by `key`")
@@ -216,12 +217,17 @@ voidhash flag evaluate alice@example.com --platform ios --app-version 2.4.1 --co
 	osVersion := cmd.Flags().String("os-version", "", "Their operating system's `version`, such as 17.4, for rules that ask")
 	country := cmd.Flags().String("country", "", "The two-letter country they are in, such as DE, for rules that ask")
 	locale := cmd.Flags().String("locale", "", "Their locale, such as de-DE, for rules that ask")
+	traits := cli.AddStringsFlag(cmd, "trait", "", "A trait to evaluate with instead of the stored one, as `key=value` (null for none)")
 	env := addEnvFlag(cmd)
 	project := cli.AddProjectFlag(cmd)
 	output := cli.AddOutputFlags(cmd)
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
 		ctx := cmd.Context()
 		mode, err := output.Mode()
+		if err != nil {
+			return err
+		}
+		given, err := cli.ParseAttributes("--trait", *traits)
 		if err != nil {
 			return err
 		}
@@ -281,13 +287,16 @@ voidhash flag evaluate alice@example.com --platform ios --app-version 2.4.1 --co
 			request["keys"] = *keys
 		}
 		// What their app would report, for rules with conditions on it.
-		reported := map[string]string{}
+		reported := map[string]any{}
 		for name, value := range map[string]string{
 			"platform": *platform, "appVersion": *appVersion, "osVersion": *osVersion, "country": *country, "locale": *locale,
 		} {
 			if value != "" {
 				reported[name] = value
 			}
+		}
+		if len(given) > 0 {
+			reported["traits"] = given
 		}
 		if len(reported) > 0 {
 			request["context"] = reported

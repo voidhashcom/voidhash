@@ -35,9 +35,13 @@
 #include <NitroVoidhash/private/JNativeAdAttributionConsent.hpp>
 #include <NitroVoidhash/private/JNativeInstallAttribution.hpp>
 #include <NitroVoidhash/private/JNativeDeepLink.hpp>
+#include <NitroVoidhash/private/JNativeRedemption.hpp>
 #include <NitroVoidhash/private/JNativeLink.hpp>
+#include <NitroVoidhash/private/JNativeReferral.hpp>
+#include <NitroVoidhash/private/JNativeReferralCodeAnswer.hpp>
 #include <NitroVoidhash/private/JNativeTrackingAuthorizationStatus.hpp>
 #include <NitroVoidhash/private/JNativeTopic.hpp>
+#include <NitroVoidhash/private/JNativeInboxMessage.hpp>
 #include <NitroVoidhash/private/JNativePushPermission.hpp>
 #include <NitroVoidhash/private/JNativeClientConfiguration.hpp>
 #include <NitroVoidhash/private/JCallback_Promise_std__string__std__string.hpp>
@@ -87,6 +91,9 @@ namespace margelo::nitro::voidhash {
       clazz.registerHybridMethod("getPersonState", &JHybridVoidhashNativeClientSpec::getPersonState);
       clazz.registerHybridMethod("resetPersonCache", &JHybridVoidhashNativeClientSpec::resetPersonCache);
       clazz.registerHybridMethod("getFeatureFlags", &JHybridVoidhashNativeClientSpec::getFeatureFlags);
+      clazz.registerHybridMethod("recordExposure", &JHybridVoidhashNativeClientSpec::recordExposure);
+      clazz.registerHybridMethod("setFlagContext", &JHybridVoidhashNativeClientSpec::setFlagContext);
+      clazz.registerHybridMethod("overrideFeatureFlag", &JHybridVoidhashNativeClientSpec::overrideFeatureFlag);
       clazz.registerHybridMethod("getFlow", &JHybridVoidhashNativeClientSpec::getFlow);
       clazz.registerHybridMethod("getProducts", &JHybridVoidhashNativeClientSpec::getProducts);
       clazz.registerHybridMethod("purchase", &JHybridVoidhashNativeClientSpec::purchase);
@@ -116,7 +123,11 @@ namespace margelo::nitro::voidhash {
       clazz.registerHybridMethod("removeMeasurementListener", &JHybridVoidhashNativeClientSpec::removeMeasurementListener);
       clazz.registerHybridMethod("claimInitialURL", &JHybridVoidhashNativeClientSpec::claimInitialURL);
       clazz.registerHybridMethod("handleDeepLink", &JHybridVoidhashNativeClientSpec::handleDeepLink);
+      clazz.registerHybridMethod("redeem", &JHybridVoidhashNativeClientSpec::redeem);
+      clazz.registerHybridMethod("onRedemption", &JHybridVoidhashNativeClientSpec::onRedemption);
       clazz.registerHybridMethod("createLink", &JHybridVoidhashNativeClientSpec::createLink);
+      clazz.registerHybridMethod("getReferral", &JHybridVoidhashNativeClientSpec::getReferral);
+      clazz.registerHybridMethod("applyReferralCode", &JHybridVoidhashNativeClientSpec::applyReferralCode);
       clazz.registerHybridMethod("getTrackingAuthorizationStatus", &JHybridVoidhashNativeClientSpec::getTrackingAuthorizationStatus);
       clazz.registerHybridMethod("requestTrackingAuthorization", &JHybridVoidhashNativeClientSpec::requestTrackingAuthorization);
       clazz.registerHybridMethod("setAdPersonalization", &JHybridVoidhashNativeClientSpec::setAdPersonalization);
@@ -124,6 +135,11 @@ namespace margelo::nitro::voidhash {
       clazz.registerHybridMethod("unregisterPushToken", &JHybridVoidhashNativeClientSpec::unregisterPushToken);
       clazz.registerHybridMethod("getTopics", &JHybridVoidhashNativeClientSpec::getTopics);
       clazz.registerHybridMethod("setTopic", &JHybridVoidhashNativeClientSpec::setTopic);
+      clazz.registerHybridMethod("getInboxMessages", &JHybridVoidhashNativeClientSpec::getInboxMessages);
+      clazz.registerHybridMethod("markInboxMessageRead", &JHybridVoidhashNativeClientSpec::markInboxMessageRead);
+      clazz.registerHybridMethod("markInboxRead", &JHybridVoidhashNativeClientSpec::markInboxRead);
+      clazz.registerHybridMethod("deleteInboxMessage", &JHybridVoidhashNativeClientSpec::deleteInboxMessage);
+      clazz.registerHybridMethod("onInboxMessages", &JHybridVoidhashNativeClientSpec::onInboxMessages);
       clazz.registerHybridMethod("getPushPermission", &JHybridVoidhashNativeClientSpec::getPushPermission);
       clazz.registerHybridMethod("requestPushPermission", &JHybridVoidhashNativeClientSpec::requestPushPermission);
       clazz.registerHybridMethod("setPushEnabled", &JHybridVoidhashNativeClientSpec::setPushEnabled);
@@ -137,13 +153,16 @@ namespace margelo::nitro::voidhash {
       clazz.registerHybridMethod("unsetEventProperty", &JHybridVoidhashNativeClientSpec::unsetEventProperty);
       clazz.registerHybridMethod("clearEventProperties", &JHybridVoidhashNativeClientSpec::clearEventProperties);
       clazz.registerHybridMethod("updateConversionValue", &JHybridVoidhashNativeClientSpec::updateConversionValue);
+      clazz.registerHybridMethod("updateReengagementConversionValue", &JHybridVoidhashNativeClientSpec::updateReengagementConversionValue);
       clazz.registerHybridMethod("setReadOnly", &JHybridVoidhashNativeClientSpec::setReadOnly);
       clazz.registerHybridMethod("isReadOnly", &JHybridVoidhashNativeClientSpec::isReadOnly);
       clazz.registerHybridMethod("capture", &JHybridVoidhashNativeClientSpec::capture);
+      clazz.registerHybridMethod("captureFatal", &JHybridVoidhashNativeClientSpec::captureFatal);
       clazz.registerHybridMethod("screen", &JHybridVoidhashNativeClientSpec::screen);
       clazz.registerHybridMethod("captureAt", &JHybridVoidhashNativeClientSpec::captureAt);
       clazz.registerHybridMethod("screenAt", &JHybridVoidhashNativeClientSpec::screenAt);
       clazz.registerHybridMethod("flush", &JHybridVoidhashNativeClientSpec::flush);
+      clazz.registerHybridMethod("flushBeforeExit", &JHybridVoidhashNativeClientSpec::flushBeforeExit);
       clazz.registerHybridMethod("getSessionId", &JHybridVoidhashNativeClientSpec::getSessionId);
       clazz.registerHybridMethod("presentFlow", &JHybridVoidhashNativeClientSpec::presentFlow);
       clazz.registerHybridMethod("updateFlowInput", &JHybridVoidhashNativeClientSpec::updateFlowInput);
@@ -292,6 +311,20 @@ namespace margelo::nitro::voidhash {
     auto __result = __method(_javaPart, CxxPart::getClass(), flagKeys);
     return __result;
   }
+  void JHybridVoidhashNativeClientSpec::recordExposure(const jni::local_ref<jni::JString>& flagKey) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<jni::JString> /* flagKey */)>("recordExposure");
+    __method(_javaPart, CxxPart::getClass(), flagKey);
+  }
+  jni::local_ref<JTypedPromise<void>> JHybridVoidhashNativeClientSpec::setFlagContext(const jni::local_ref<jni::JString>& contextJson) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>(jni::alias_ref<jni::JString> /* contextJson */)>("setFlagContext");
+    auto __result = __method(_javaPart, CxxPart::getClass(), contextJson);
+    return __result;
+  }
+  jni::local_ref<JTypedPromise<void>> JHybridVoidhashNativeClientSpec::overrideFeatureFlag(const jni::local_ref<jni::JString>& flagKey, const jni::local_ref<JOptional<jni::JString>>& valueJson) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>(jni::alias_ref<jni::JString> /* flagKey */, jni::alias_ref<JOptional<jni::JString>> /* valueJson */)>("overrideFeatureFlag");
+    auto __result = __method(_javaPart, CxxPart::getClass(), flagKey, valueJson);
+    return __result;
+  }
   jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>> JHybridVoidhashNativeClientSpec::getFlow(const jni::local_ref<jni::JString>& location) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>>(jni::alias_ref<jni::JString> /* location */)>("getFlow");
     auto __result = __method(_javaPart, CxxPart::getClass(), location);
@@ -434,9 +467,28 @@ namespace margelo::nitro::voidhash {
     auto __result = __method(_javaPart, CxxPart::getClass(), url);
     return __result;
   }
+  jni::local_ref<JTypedPromise<jni::local_ref<JNativeRedemption>>> JHybridVoidhashNativeClientSpec::redeem(const jni::local_ref<jni::JString>& url) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<JNativeRedemption>>>(jni::alias_ref<jni::JString> /* url */)>("redeem");
+    auto __result = __method(_javaPart, CxxPart::getClass(), url);
+    return __result;
+  }
+  void JHybridVoidhashNativeClientSpec::onRedemption(jdouble subscriptionId) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* subscriptionId */)>("onRedemption");
+    __method(_javaPart, CxxPart::getClass(), subscriptionId);
+  }
   jni::local_ref<JTypedPromise<jni::local_ref<JNativeLink>>> JHybridVoidhashNativeClientSpec::createLink(const jni::local_ref<JNativeCreateLinkOptions>& options) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<JNativeLink>>>(jni::alias_ref<JNativeCreateLinkOptions> /* options */)>("createLink");
     auto __result = __method(_javaPart, CxxPart::getClass(), options);
+    return __result;
+  }
+  jni::local_ref<JTypedPromise<jni::local_ref<JNativeReferral>>> JHybridVoidhashNativeClientSpec::getReferral(const jni::local_ref<jni::JString>& program) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<JNativeReferral>>>(jni::alias_ref<jni::JString> /* program */)>("getReferral");
+    auto __result = __method(_javaPart, CxxPart::getClass(), program);
+    return __result;
+  }
+  jni::local_ref<JTypedPromise<jni::local_ref<JNativeReferralCodeAnswer>>> JHybridVoidhashNativeClientSpec::applyReferralCode(const jni::local_ref<jni::JString>& code) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<JNativeReferralCodeAnswer>>>(jni::alias_ref<jni::JString> /* code */)>("applyReferralCode");
+    auto __result = __method(_javaPart, CxxPart::getClass(), code);
     return __result;
   }
   jni::local_ref<JTypedPromise<jni::local_ref<JNativeTrackingAuthorizationStatus>>> JHybridVoidhashNativeClientSpec::getTrackingAuthorizationStatus() {
@@ -473,6 +525,30 @@ namespace margelo::nitro::voidhash {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>(jni::alias_ref<jni::JString> /* topicId */, jboolean /* subscribed */)>("setTopic");
     auto __result = __method(_javaPart, CxxPart::getClass(), topicId, subscribed);
     return __result;
+  }
+  jni::local_ref<JTypedPromise<jni::local_ref<jni::JArrayClass<JNativeInboxMessage>>>> JHybridVoidhashNativeClientSpec::getInboxMessages() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<jni::JArrayClass<JNativeInboxMessage>>>>()>("getInboxMessages");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  jni::local_ref<JTypedPromise<void>> JHybridVoidhashNativeClientSpec::markInboxMessageRead(const jni::local_ref<jni::JString>& messageId) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>(jni::alias_ref<jni::JString> /* messageId */)>("markInboxMessageRead");
+    auto __result = __method(_javaPart, CxxPart::getClass(), messageId);
+    return __result;
+  }
+  jni::local_ref<JTypedPromise<void>> JHybridVoidhashNativeClientSpec::markInboxRead() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>()>("markInboxRead");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  jni::local_ref<JTypedPromise<void>> JHybridVoidhashNativeClientSpec::deleteInboxMessage(const jni::local_ref<jni::JString>& messageId) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>(jni::alias_ref<jni::JString> /* messageId */)>("deleteInboxMessage");
+    auto __result = __method(_javaPart, CxxPart::getClass(), messageId);
+    return __result;
+  }
+  void JHybridVoidhashNativeClientSpec::onInboxMessages(jdouble subscriptionId) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* subscriptionId */)>("onInboxMessages");
+    __method(_javaPart, CxxPart::getClass(), subscriptionId);
   }
   jni::local_ref<JTypedPromise<jni::local_ref<JNativePushPermission>>> JHybridVoidhashNativeClientSpec::getPushPermission() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<JNativePushPermission>>>()>("getPushPermission");
@@ -536,6 +612,11 @@ namespace margelo::nitro::voidhash {
     auto __result = __method(_javaPart, CxxPart::getClass(), fine, coarse, lockWindow);
     return __result;
   }
+  jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>> JHybridVoidhashNativeClientSpec::updateReengagementConversionValue(jdouble fine, const jni::local_ref<jni::JString>& coarse, jboolean lockWindow, const jni::local_ref<JOptional<jni::JString>>& tag) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>>(jdouble /* fine */, jni::alias_ref<jni::JString> /* coarse */, jboolean /* lockWindow */, jni::alias_ref<JOptional<jni::JString>> /* tag */)>("updateReengagementConversionValue");
+    auto __result = __method(_javaPart, CxxPart::getClass(), fine, coarse, lockWindow, tag);
+    return __result;
+  }
   void JHybridVoidhashNativeClientSpec::setReadOnly(jboolean readOnly) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* readOnly */)>("setReadOnly");
     __method(_javaPart, CxxPart::getClass(), readOnly);
@@ -547,6 +628,10 @@ namespace margelo::nitro::voidhash {
   }
   void JHybridVoidhashNativeClientSpec::capture(const jni::local_ref<jni::JString>& eventName, const jni::local_ref<jni::JString>& propertiesJson) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<jni::JString> /* eventName */, jni::alias_ref<jni::JString> /* propertiesJson */)>("capture");
+    __method(_javaPart, CxxPart::getClass(), eventName, propertiesJson);
+  }
+  void JHybridVoidhashNativeClientSpec::captureFatal(const jni::local_ref<jni::JString>& eventName, const jni::local_ref<jni::JString>& propertiesJson) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<jni::JString> /* eventName */, jni::alias_ref<jni::JString> /* propertiesJson */)>("captureFatal");
     __method(_javaPart, CxxPart::getClass(), eventName, propertiesJson);
   }
   void JHybridVoidhashNativeClientSpec::screen(const jni::local_ref<jni::JString>& name, const jni::local_ref<jni::JString>& propertiesJson) {
@@ -564,6 +649,11 @@ namespace margelo::nitro::voidhash {
   jni::local_ref<JTypedPromise<jni::local_ref<JNativeFlushStatus>>> JHybridVoidhashNativeClientSpec::flush() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<JNativeFlushStatus>>>()>("flush");
     auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  jni::local_ref<JTypedPromise<jni::local_ref<jni::JDouble>>> JHybridVoidhashNativeClientSpec::flushBeforeExit(jdouble timeoutMs) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<jni::JDouble>>>(jdouble /* timeoutMs */)>("flushBeforeExit");
+    auto __result = __method(_javaPart, CxxPart::getClass(), timeoutMs);
     return __result;
   }
   jni::local_ref<jni::JString> JHybridVoidhashNativeClientSpec::getSessionId() {

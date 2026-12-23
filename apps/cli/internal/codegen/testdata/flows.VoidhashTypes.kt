@@ -2,18 +2,20 @@
 // @voidhash:version sha256:flows
 // @voidhash:fetched-at 2026-11-11T12:00:00.000Z
 //
-// The slugs of the app's products, locations and perks, as types.
+// The slugs of the app's products, locations and perks, and the keys of its feature
+// flags, as types.
 // The Voidhash SDK takes a slug as a String: pass a constant's value, for example
 //
 //   voidhash.presentFlow(activity, VoidhashLocationSlug.ONBOARDING.value)
 //   voidhash.getProducts().first { it.slug == VoidhashProductSlug.PRO_MONTHLY.value }
 //   person.hasActivePerk(VoidhashPerkSlug.PRO.value)
+//   voidhash.isFeatureEnabled(VoidhashFlagKey.NEW_CHECKOUT.value)
 //
 // A slug that is not a Kotlin name is spelled as one (pro-monthly is PRO_MONTHLY), and
 // slugs that would share a name are numbered in the order of the slugs.
 //
-// Run `voidhash types generate` again when the app's products, locations or perks
-// change; `voidhash types check` fails while this file is behind.
+// Run `voidhash types generate` again when the app's products, locations, perks or
+// flags change; `voidhash types check` fails while this file is behind, flags aside.
 
 package com.example.app
 
@@ -61,6 +63,18 @@ enum class VoidhashPerkSlug(val value: String) {
     companion object {
         /** The constant of a slug, or null when the app had no such slug when this file was generated. */
         fun fromValue(value: String): VoidhashPerkSlug? = values().firstOrNull { it.value == value }
+    }
+}
+
+/** The keys of the app's feature flags. */
+enum class VoidhashFlagKey(val value: String) {
+    ;
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The constant of a key, or null when the app had no such key when this file was generated. */
+        fun fromValue(value: String): VoidhashFlagKey? = values().firstOrNull { it.value == value }
     }
 }
 

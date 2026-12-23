@@ -42,7 +42,10 @@ fn generate(spec_file: &str, module_name: &str) {
 /// the value is already an `Option`. Optionality is carried by `required`
 /// alone, so the redundant `nullable` is dropped before generation.
 fn drop_nullable_from_optional_headers(document: &mut serde_json::Value) {
-    let Some(paths) = document.get_mut("paths").and_then(|paths| paths.as_object_mut()) else {
+    let Some(paths) = document
+        .get_mut("paths")
+        .and_then(|paths| paths.as_object_mut())
+    else {
         return;
     };
     for path_item in paths.values_mut() {
@@ -60,7 +63,8 @@ fn drop_nullable_from_optional_headers(document: &mut serde_json::Value) {
                 let is_optional_header = parameter["in"] == "header"
                     && parameter["required"] != serde_json::Value::Bool(true);
                 if is_optional_header {
-                    if let Some(schema) = parameter.get_mut("schema").and_then(|s| s.as_object_mut())
+                    if let Some(schema) =
+                        parameter.get_mut("schema").and_then(|s| s.as_object_mut())
                     {
                         schema.remove("nullable");
                     }

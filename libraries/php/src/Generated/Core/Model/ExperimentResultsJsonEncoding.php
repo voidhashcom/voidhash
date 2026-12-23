@@ -37,6 +37,12 @@ class ExperimentResultsJsonEncoding
      */
     protected $exposuresLeftOut;
     /**
+     * For an experiment whose `flagExposure` is `read`, how many of the end users in `variants` were counted as their app fetched its flags instead, because its SDK version can't report reads. They may never have reached what the experiment changes, which makes a real difference look smaller. Null for an experiment that counts at the fetch.
+     *
+     * @var int|null
+     */
+    protected $exposuresAtFetch;
+    /**
      * The experiment, `exp_...`.
      *
      * @return string
@@ -122,6 +128,28 @@ class ExperimentResultsJsonEncoding
     {
         $this->initialized['exposuresLeftOut'] = true;
         $this->exposuresLeftOut = $exposuresLeftOut;
+        return $this;
+    }
+    /**
+     * For an experiment whose `flagExposure` is `read`, how many of the end users in `variants` were counted as their app fetched its flags instead, because its SDK version can't report reads. They may never have reached what the experiment changes, which makes a real difference look smaller. Null for an experiment that counts at the fetch.
+     *
+     * @return int|null
+     */
+    public function getExposuresAtFetch(): ?int
+    {
+        return $this->exposuresAtFetch;
+    }
+    /**
+     * For an experiment whose `flagExposure` is `read`, how many of the end users in `variants` were counted as their app fetched its flags instead, because its SDK version can't report reads. They may never have reached what the experiment changes, which makes a real difference look smaller. Null for an experiment that counts at the fetch.
+     *
+     * @param int|null $exposuresAtFetch
+     *
+     * @return self
+     */
+    public function setExposuresAtFetch(?int $exposuresAtFetch): self
+    {
+        $this->initialized['exposuresAtFetch'] = true;
+        $this->exposuresAtFetch = $exposuresAtFetch;
         return $this;
     }
 }

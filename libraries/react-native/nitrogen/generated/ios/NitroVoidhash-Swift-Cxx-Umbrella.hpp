@@ -72,6 +72,10 @@ namespace margelo::nitro::voidhash { struct NativeIdentityChange; }
 namespace margelo::nitro::voidhash { struct NativeInAppMessageResult; }
 // Forward declaration of `NativeInAppMessageStatus` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeInAppMessageStatus; }
+// Forward declaration of `NativeInboxAction` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeInboxAction; }
+// Forward declaration of `NativeInboxMessage` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeInboxMessage; }
 // Forward declaration of `NativeInstallAttribution` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeInstallAttribution; }
 // Forward declaration of `NativeLinkPreview` to properly resolve imports.
@@ -118,6 +122,20 @@ namespace margelo::nitro::voidhash { struct NativePurchaseResult; }
 namespace margelo::nitro::voidhash { enum class NativePushPermission; }
 // Forward declaration of `NativePush` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativePush; }
+// Forward declaration of `NativeRedemption` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeRedemption; }
+// Forward declaration of `NativeReengagement` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeReengagement; }
+// Forward declaration of `NativeReferralCodeAnswer` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativeReferralCodeAnswer; }
+// Forward declaration of `NativeReferralRewardStatus` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativeReferralRewardStatus; }
+// Forward declaration of `NativeReferralReward` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeReferralReward; }
+// Forward declaration of `NativeReferralSide` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativeReferralSide; }
+// Forward declaration of `NativeReferral` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeReferral; }
 // Forward declaration of `NativeRefundRequestStatus` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeRefundRequestStatus; }
 // Forward declaration of `NativeReportedPurchaseState` to properly resolve imports.
@@ -184,6 +202,8 @@ namespace margelo::nitro::voidhash { enum class NativeWriteStatus; }
 #include "NativeIdentityChange.hpp"
 #include "NativeInAppMessageResult.hpp"
 #include "NativeInAppMessageStatus.hpp"
+#include "NativeInboxAction.hpp"
+#include "NativeInboxMessage.hpp"
 #include "NativeInstallAttribution.hpp"
 #include "NativeLink.hpp"
 #include "NativeLinkPreview.hpp"
@@ -207,6 +227,13 @@ namespace margelo::nitro::voidhash { enum class NativeWriteStatus; }
 #include "NativePurchaseResult.hpp"
 #include "NativePush.hpp"
 #include "NativePushPermission.hpp"
+#include "NativeRedemption.hpp"
+#include "NativeReengagement.hpp"
+#include "NativeReferral.hpp"
+#include "NativeReferralCodeAnswer.hpp"
+#include "NativeReferralReward.hpp"
+#include "NativeReferralRewardStatus.hpp"
+#include "NativeReferralSide.hpp"
 #include "NativeRefundRequestStatus.hpp"
 #include "NativeReportedPurchaseState.hpp"
 #include "NativeReportedTransaction.hpp"

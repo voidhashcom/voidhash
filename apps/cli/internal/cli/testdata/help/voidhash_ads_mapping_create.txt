@@ -1,0 +1,36 @@
+Send one of your events to an ad network as a conversion, from now on; earlier events are never
+sent. An event the network's own SDK reports too is counted twice. Asks first; --yes skips that.
+
+Usage:
+  voidhash ads mapping create [event] [flags]
+
+Arguments:
+  event  The exact name of an event your app or server captures
+
+Flags:
+      --app <app>            The app to act on: its id, slug, organization/slug or name (default:
+                             this directory's app, then your default app)
+      --as <as>              The network's name for the event, or one of your own
+      --currency <currency>  The currency of every value, such as USD
+      --currency-property <currency-property>
+                             The event property that holds the value's currency
+      --disabled             Create it turned off
+  -h, --help                 Show help for this command
+      --idempotency-key <idempotency-key>
+                             Reuse this key to retry the same create
+      --json                 Print the API objects as JSON, for scripts
+      --network <network>    The network: meta, google or tiktok
+  -q, --quiet                Print only ids, one per line
+      --value-property <value-property>
+                             The event property that holds its value, a number such as 4.99
+  -y, --yes                  Make the change without asking for confirmation
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash ads mapping create lesson_completed --network meta --as CompleteRegistration
+  voidhash ads mapping create booking_made --network google --as ecommerce_purchase --value-property total --currency EUR

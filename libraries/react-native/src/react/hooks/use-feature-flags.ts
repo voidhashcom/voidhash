@@ -34,13 +34,18 @@ export interface UseFeatureFlagsResult {
   /** The error that stopped the last evaluation, or `null`. */
   // oxlint-disable-next-line effect/prefer-option-over-null -- public hook answer consumed by non-Effect app code.
   error: VoidhashError | null;
-  /** The flag's variant, or `null` while it is loading or unknown. */
+  /**
+   * The flag's variant. A flag without an evaluated value answers with its
+   * `featureFlags.defaults` entry, or `null`.
+   */
   // oxlint-disable-next-line effect/prefer-option-over-null -- public hook answer consumed by non-Effect app code.
   getVariant: (key: FeatureFlagKey) => FeatureFlagVariant | null;
   /**
    * The value of the variant the flag selected, while the flag is enabled:
    * `null` while loading (`isLoading`), and once loaded when the flag is
-   * off, has no variant (or one whose value is not text) or is unknown.
+   * off, has no variant (or one whose value is not text) or is unknown. A
+   * flag whose default names a variant answers with that one until it is
+   * evaluated.
    * Typed by the variant values `voidhash.gen.d.ts` lists for the flag; a
    * variant added since generation is not in that union.
    */
@@ -64,7 +69,9 @@ export function featureFlagsHookFactory(
   /**
    * Evaluates `flagKeys` (every flag when omitted) for the current person and
    * re-renders when a newer evaluation lands, including after `identify()` or
-   * `reset()` switches the person.
+   * `reset()` switches the person. It counts nobody in an A/B test: read a
+   * flag a test decides with `useFeatureFlag`, or call
+   * `client.recordExposure()` where the flag changes something.
    */
   function useFeatureFlags(flagKeys?: ReadonlyArray<FeatureFlagKey>): UseFeatureFlagsResult {
     const status = useProviderStatus(vhContext, "useFeatureFlags");
@@ -101,7 +108,7 @@ export function featureFlagsHookFactory(
     );
     const flags = useAtomValue(registry, flagsAtom);
 
-    const findFlag = React.useCallback(
+    const findEvaluated = React.useCallback(
       (key: string) =>
         Option.flatMap(flags, (result) =>
           Option.fromUndefinedOr(result.flags.find((flag) => flag.key === key)),
@@ -109,10 +116,15 @@ export function featureFlagsHookFactory(
       [flags],
     );
 
+    const findFlag = React.useCallback(
+      (key: string) => Option.orElse(findEvaluated(key), () => client.internal.defaultFlag(key)),
+      [findEvaluated],
+    );
+
     const isEnabled = React.useCallback(
       (key: string) =>
         Option.match(findFlag(key), {
-          onNone: () => client.internal.isFeatureEnabledByDefault(key),
+          onNone: () => false,
           onSome: (flag) => flag.enabled,
         }),
       [findFlag],
@@ -121,13 +133,13 @@ export function featureFlagsHookFactory(
     const getVariantValue = React.useCallback(
       // oxlint-disable-next-line effect/prefer-option-over-null -- public hook answer consumed by non-Effect app code.
       <K extends FeatureFlagKey>(key: K): FeatureFlagValue<K> | null => {
-        if (isLoading) return null;
+        if (isLoading && Option.isSome(findEvaluated(key))) return null;
         const flag = findFlag(key);
         return Option.isSome(flag) && flag.value.enabled && P.isString(flag.value.payload)
           ? flag.value.payload
           : null;
       },
-      [findFlag, isLoading],
+      [findEvaluated, findFlag, isLoading],
     );
 
     const getVariant = React.useCallback(

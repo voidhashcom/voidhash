@@ -5,16 +5,22 @@ import * as Arr from "effect/Array";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import * as Option from "effect/Option";
-import * as R from "effect/Record";
+import * as P from "effect/Predicate";
 import * as Result from "effect/Result";
 import * as Str from "effect/String";
 
 import { mapSequential } from "../sequential";
-import type { FeatureFlagEntry, FeatureFlagsResult } from "../../types";
-import { CacheManager } from "../caching/cache-manager";
+import type {
+  FeatureFlagContext,
+  FeatureFlagDefault,
+  FeatureFlagEntry,
+  FeatureFlagsResult,
+  ResolvedVoidhashConfig,
+} from "../../types";
+import { CacheManager, digest } from "../caching/cache-manager";
 import { Diagnostics } from "../diagnostics";
 import { EventBusProvider } from "../event-bus";
-import { isStringArray, parseJson } from "../json";
+import { isJsonObject, isStringArray, parseJson } from "../json";
 import { IdentityManager } from "../identity/identity-manager";
 import { IdentityTokens } from "../identity/identity-tokens";
 import { ApiClient, type WebSdkHeaders, errorBodyOf, statusOf } from "../networking/api-client";
@@ -51,13 +57,66 @@ const deserializeKeys = (serializedKeys: string) => {
 
 const emptyFlags = (): FeatureFlagsResult => ({ flags: [], isExpired: true, isStale: true });
 
+export const isFlagDefault = (value: unknown): value is FeatureFlagDefault =>
+  P.isBoolean(value) || (isJsonObject(value) && P.isString(value.variantKey));
+
+export const isFlagDefaults = (
+  value: unknown,
+): value is Readonly<Record<string, FeatureFlagDefault>> =>
+  isJsonObject(value) && Object.values(value).every(isFlagDefault);
+
+/** The entry a default or an override makes of a flag; no A/B test decides it. */
+export const toFlagEntry = (key: string, value: FeatureFlagDefault): FeatureFlagEntry =>
+  P.isBoolean(value)
+    ? { enabled: value, key, payload: null, variantKey: null }
+    : { enabled: true, key, payload: value.payload ?? null, variantKey: value.variantKey };
+
 /**
- * What a flag reads as while it has no evaluated value: its own entry in
- * `featureFlags.defaults`, never one inherited from `Object.prototype` such as
- * `toString`, or `false`.
+ * What a flag reads as whatever was evaluated for it: its override, else
+ * `evaluated`, else the variant its default names. A default that is only on or
+ * off is no entry; `isEnabledFlag` answers it.
  */
-export const isEnabledByDefault = (defaults: Readonly<Record<string, boolean>>, key: string) =>
-  Option.getOrElse(R.get(defaults, key), () => false);
+export const readFlag = (
+  { defaults, overrides }: ResolvedVoidhashConfig["featureFlags"],
+  key: string,
+  evaluated = Option.none<FeatureFlagEntry>(),
+) =>
+  Option.fromUndefinedOr(overrides.get(key)).pipe(
+    Option.orElse(() => evaluated),
+    Option.orElse(() =>
+      Option.filter(Option.fromUndefinedOr(defaults.get(key)), (flag) => flag.variantKey !== null),
+    ),
+  );
+
+/** Whether a flag is on: as `readFlag`, or its on or off default, or `false`. */
+export const isEnabledFlag = (
+  options: ResolvedVoidhashConfig["featureFlags"],
+  key: string,
+  evaluated = Option.none<FeatureFlagEntry>(),
+) =>
+  Option.match(readFlag(options, key, evaluated), {
+    onNone: () => options.defaults.get(key)?.enabled ?? false,
+    onSome: (flag) => flag.enabled,
+  });
+
+/**
+ * What `setFlagContext()` gave. `id` names it without holding its values, so an
+ * evaluation made with it can be stored and found again; none for an empty one.
+ */
+interface ActiveContext {
+  readonly id: Option.Option<string>;
+  readonly traits: FeatureFlagContext;
+}
+
+const NO_CONTEXT: ActiveContext = { id: Option.none(), traits: {} };
+
+const toActiveContext = (traits: FeatureFlagContext): ActiveContext => {
+  const entries = Arr.sort(Object.keys(traits), Str.Order).map((name) => [name, traits[name]]);
+  const text = JSON.stringify(entries);
+  return entries.length
+    ? { id: Option.some(digest(text) + digest(`context:${text}`)), traits }
+    : NO_CONTEXT;
+};
 
 const freshResult = (flags: ReadonlyArray<FeatureFlagEntry>): FeatureFlagsResult => ({
   flags,
@@ -65,13 +124,12 @@ const freshResult = (flags: ReadonlyArray<FeatureFlagEntry>): FeatureFlagsResult
   isStale: false,
 });
 
-const buildEvaluatePayload = (keys?: ReadonlyArray<string>) => {
-  if (!keys) {
-    return {};
-  }
-
-  return { flagKeys: [...keys] };
-};
+const buildEvaluatePayload = ({ id, traits }: ActiveContext, keys?: ReadonlyArray<string>) => ({
+  // Fetching counts nobody in an A/B test that counts reads: the client reports them.
+  reportsExposure: true,
+  ...(keys && { flagKeys: [...keys] }),
+  ...(Option.isSome(id) && { context: { traits } }),
+});
 
 export const makeFeatureFlagService = Effect.fnUntraced(function* makeFeatureFlagService() {
   const cacheManager = yield* CacheManager;
@@ -91,6 +149,13 @@ export const makeFeatureFlagService = Effect.fnUntraced(function* makeFeatureFla
 
   const latestFlags = new Map<string, FeatureFlagEntry>();
   const trackedKeySets = new Set<string>();
+  /**
+   * The exposures of the current person reported since the page loaded, so a
+   * component that renders again, or several that read one flag, send nothing.
+   */
+  const reportedExposures = new Set<string>();
+  // Reads made before a change of consent may not have been kept.
+  eventBus.on("analytics-consent-changed", () => reportedExposures.clear());
   let isRefreshWaitingForCircuit = false;
 
   const buildHeaders = (distinctId: string): WebSdkHeaders => ({
@@ -98,8 +163,39 @@ export const makeFeatureFlagService = Effect.fnUntraced(function* makeFeatureFla
     "x-distinct-id": distinctId,
   });
 
-  const buildCacheKey = (distinctId: string, keys?: ReadonlyArray<string>) =>
-    `feature-flags:${distinctId}:${serializeKeys(keys)}`;
+  /**
+   * What `setFlagContext()` gave, for the current person alone and in memory
+   * only. Evaluations made with it are stored apart, under its id, so they
+   * answer nobody else and no other context.
+   */
+  let context = NO_CONTEXT;
+
+  const contextPrefix = (distinctId: string) => `feature-flags:${distinctId}:context:`;
+
+  const buildCacheKey = (distinctId: string, keys?: ReadonlyArray<string>, under = context) => {
+    const scope = serializeKeys(keys);
+    return Option.match(under.id, {
+      onNone: () => `feature-flags:${distinctId}:${scope}`,
+      onSome: (id) => `${contextPrefix(distinctId)}${id}:${scope}`,
+    });
+  };
+
+  const { overrides } = config.featureFlags;
+
+  /** `result`, the evaluation of `keys`, with the flags this browser overrides. */
+  const withOverrides = (
+    result: FeatureFlagsResult,
+    keys?: ReadonlyArray<string>,
+  ): FeatureFlagsResult =>
+    overrides.size === 0
+      ? result
+      : {
+          ...result,
+          flags: [
+            ...result.flags.filter((flag) => !overrides.has(flag.key)),
+            ...[...overrides.values()].filter((flag) => !keys?.length || keys.includes(flag.key)),
+          ],
+        };
 
   const rememberFlags = (flags: ReadonlyArray<FeatureFlagEntry>) => {
     Arr.forEach(flags, (flag) => latestFlags.set(flag.key, flag));
@@ -108,9 +204,23 @@ export const makeFeatureFlagService = Effect.fnUntraced(function* makeFeatureFla
   // Sync accessors (plain functions, not Effects). A flag without an evaluated
   // value reads as its configured default.
   const isEnabled = (key: string) =>
-    latestFlags.get(key)?.enabled ?? isEnabledByDefault(config.featureFlags.defaults, key);
+    isEnabledFlag(config.featureFlags, key, Option.fromUndefinedOr(latestFlags.get(key)));
 
-  const getVariant = (key: string) => Option.fromUndefinedOr(latestFlags.get(key));
+  const getVariant = (key: string) =>
+    readFlag(config.featureFlags, key, Option.fromUndefinedOr(latestFlags.get(key)));
+
+  /**
+   * What to report for a flag the app read, unless this page has: nothing for
+   * a flag no A/B test decides, or whose value this browser overrides. It
+   * counts as reported until `release`.
+   */
+  const takeExposure = (key: string) => {
+    if (overrides.has(key)) return undefined;
+    const exposure = latestFlags.get(key)?.exposure;
+    if (!exposure || reportedExposures.has(exposure.id)) return undefined;
+    reportedExposures.add(exposure.id);
+    return { release: () => reportedExposures.delete(exposure.id), token: exposure.token };
+  };
 
   // With `featureFlags.persist` off, evaluations live in memory for the page.
   const memoryCache = new Map<
@@ -138,6 +248,19 @@ export const makeFeatureFlagService = Effect.fnUntraced(function* makeFeatureFla
         });
 
   /**
+   * The evaluation stored for the context in effect. Without one, what was
+   * evaluated for the person before the context answers, as a stale value the
+   * read refreshes: an outage must not turn their flags back to the defaults.
+   */
+  const readStored = (distinctId: string, keys?: ReadonlyArray<string>) =>
+    Effect.gen(function* readStored() {
+      const stored = yield* readCache(buildCacheKey(distinctId, keys));
+      if (Option.isSome(stored) || context === NO_CONTEXT) return stored;
+      const plain = yield* readCache(buildCacheKey(distinctId, keys, NO_CONTEXT));
+      return Option.map(plain, (hit) => ({ ...hit, isStale: true }));
+    });
+
+  /**
    * One network refresh, gated by the circuit breaker and bounded by the
    * per-attempt timeout. Never fails: `Option.none()` means "serve what you
    * have".
@@ -145,6 +268,7 @@ export const makeFeatureFlagService = Effect.fnUntraced(function* makeFeatureFla
   const fetchFlags = (
     distinctId: string,
     cacheKey: string,
+    evaluatedUnder: ActiveContext,
     keys?: ReadonlyArray<string>,
   ): Effect.Effect<Option.Option<FeatureFlagsResult>> =>
     Effect.gen(function* fetchFlags() {
@@ -163,7 +287,7 @@ export const makeFeatureFlagService = Effect.fnUntraced(function* makeFeatureFla
       const outcome = yield* requestOutcome(
         apiClient.sdk.evaluateFeatureFlags({
           headers: buildHeaders(distinctId),
-          payload: buildEvaluatePayload(keys),
+          payload: buildEvaluatePayload(evaluatedUnder, keys),
         }),
       );
 
@@ -218,11 +342,21 @@ export const makeFeatureFlagService = Effect.fnUntraced(function* makeFeatureFla
       if (!Option.contains(identityManager.getDistinctId(), distinctId)) {
         return Option.some(result);
       }
-      rememberFlags(result.flags);
+      // The context changed while the request was out: the answer is not for
+      // the one in effect. One made without a context is still the person's.
+      const isCurrent = evaluatedUnder === context;
+      if (!isCurrent && evaluatedUnder !== NO_CONTEXT) return Option.some(result);
+      if (isCurrent) rememberFlags(result.flags);
       // Flags go stale after the configured TTL but never expire: an offline
       // read must still be answered from the last known evaluation.
       yield* writeCache(cacheKey, result);
-      eventBus.emit("feature-flags-updated", { distinctId, keys, result });
+      if (isCurrent) {
+        eventBus.emit("feature-flags-updated", {
+          distinctId,
+          keys,
+          result: withOverrides(result, keys),
+        });
+      }
       return Option.some(result);
     }).pipe(Effect.ensuring(breaker.releaseProbe(apiBreakerKey)));
 
@@ -239,22 +373,28 @@ export const makeFeatureFlagService = Effect.fnUntraced(function* makeFeatureFla
    * `featureFlags.maxWaitMs`, then answers with no flags, so a page that waits
    * for its flags is not held up for the whole request timeout when Voidhash
    * hangs. Either way the refresh continues in the background, and its answer
-   * is stored and announced with `feature-flags-updated`.
+   * is stored and announced with `feature-flags-updated`. `waitMs` replaces
+   * both waits.
    */
   const getOrRefreshFeatureFlags = (
     forceRefresh: boolean,
     keys?: ReadonlyArray<string>,
+    waitMs?: number,
   ): Effect.Effect<FeatureFlagsResult> =>
-    Effect.gen(function* getOrRefreshFeatureFlags() {
+    Effect.gen(function* readOrRefresh() {
       const distinctId = identityManager.getDistinctId();
       if (Option.isNone(distinctId)) {
         return emptyFlags();
       }
 
+      const readUnder = context;
       const cacheKey = buildCacheKey(distinctId.value, keys);
       trackedKeySets.add(serializeKeys(keys));
 
-      const cached = yield* readCache(cacheKey);
+      const cached = yield* readStored(distinctId.value, keys);
+      if (readUnder !== context) {
+        return yield* getOrRefreshFeatureFlags(forceRefresh, keys, waitMs);
+      }
       if (Option.isSome(cached)) {
         rememberFlags(cached.value.value.flags);
       }
@@ -265,11 +405,11 @@ export const makeFeatureFlagService = Effect.fnUntraced(function* makeFeatureFla
         !cached.value.isExpired &&
         !cached.value.isStale
       ) {
-        return freshResult(cached.value.value.flags);
+        return withOverrides(freshResult(cached.value.value.flags), keys);
       }
 
       const refresh = singleFlight.run(
-        fetchFlags(distinctId.value, cacheKey, keys),
+        fetchFlags(distinctId.value, cacheKey, readUnder, keys),
         `flags:${cacheKey}`,
       );
 
@@ -281,17 +421,29 @@ export const makeFeatureFlagService = Effect.fnUntraced(function* makeFeatureFla
         serviceScope,
         { startImmediately: true },
       );
-      const budget = Option.isSome(cached) ? FRESHNESS_BUDGET_MS : config.featureFlags.maxWaitMs;
+      const budget =
+        waitMs ?? (Option.isSome(cached) ? FRESHNESS_BUDGET_MS : config.featureFlags.maxWaitMs);
       const fetched = yield* Effect.timeoutOption(Deferred.await(settled), budget);
+      // Another context took effect meanwhile: a read answers for that one, so
+      // the older answer never replaces it.
+      if (
+        readUnder !== context &&
+        Option.contains(identityManager.getDistinctId(), distinctId.value)
+      ) {
+        return yield* getOrRefreshFeatureFlags(false, keys, waitMs);
+      }
       const resolved = Option.flatten(fetched);
       if (Option.isSome(resolved)) {
-        return resolved.value;
+        return withOverrides(resolved.value, keys);
       }
 
-      return Option.match(cached, {
-        onNone: emptyFlags,
-        onSome: (hit) => asStale(hit.value, hit.isExpired),
-      });
+      return withOverrides(
+        Option.match(cached, {
+          onNone: emptyFlags,
+          onSome: (hit) => asStale(hit.value, hit.isExpired),
+        }),
+        keys,
+      );
     });
 
   /** Cache-first read with stale-while-revalidate semantics. */
@@ -343,15 +495,98 @@ export const makeFeatureFlagService = Effect.fnUntraced(function* makeFeatureFla
       yield* mapSequential(requests, (fiber) => Fiber.join(fiber));
     });
 
+  /** Points the synchronous reads at what is stored for the current person and context. */
+  const reloadLatestFlags = () =>
+    Effect.gen(function* reloadLatestFlags() {
+      const distinctId = identityManager.getDistinctId();
+      if (Option.isNone(distinctId)) return;
+      const stored = yield* mapSequential(new Set([ALL_KEYS, ...trackedKeySets]), (serialized) =>
+        readStored(distinctId.value, deserializeKeys(serialized)),
+      );
+      latestFlags.clear();
+      Arr.forEach(stored, (hit) => {
+        if (Option.isSome(hit)) rememberFlags(hit.value.value.flags);
+      });
+    });
+
+  /**
+   * Replaces the context flags are evaluated with. What was evaluated under
+   * another one stops answering at once and is dropped from the browser.
+   */
+  const applyContext = (given: FeatureFlagContext) =>
+    Effect.gen(function* applyContext() {
+      const next = toActiveContext(given);
+      if (Option.getOrUndefined(next.id) === Option.getOrUndefined(context.id)) return;
+      context = next;
+      yield* reloadLatestFlags();
+      const distinctId = identityManager.getDistinctId();
+      if (Option.isNone(distinctId)) return;
+      const isOutdated = (key: string) =>
+        key.startsWith(contextPrefix(distinctId.value)) &&
+        !Option.exists(next.id, (id) => key.startsWith(`${contextPrefix(distinctId.value)}${id}:`));
+      Arr.forEach(Arr.filter([...memoryCache.keys()], isOutdated), (key) =>
+        memoryCache.delete(key),
+      );
+      yield* mapSequential(
+        Arr.filter(yield* cacheManager.getCacheKeys(), isOutdated),
+        cacheManager.delete,
+      );
+    });
+
+  /**
+   * Evaluates every flag, and the key sets this page reads, with the context in
+   * effect, unless that was done lately. Waits at most `featureFlags.maxWaitMs`.
+   */
+  const evaluateForContext = () =>
+    Effect.gen(function* evaluateForContext() {
+      trackedKeySets.add(ALL_KEYS);
+      const reads = yield* mapSequential([...trackedKeySets], (serialized) =>
+        Effect.forkChild(
+          getOrRefreshFeatureFlags(
+            false,
+            deserializeKeys(serialized),
+            config.featureFlags.maxWaitMs,
+          ),
+          { startImmediately: true },
+        ),
+      );
+      yield* mapSequential(reads, (fiber) => Fiber.join(fiber));
+    });
+
+  /** Announces what the key sets this page reads are now, after an override changed. */
+  const announceOverrides = () =>
+    Effect.gen(function* announceOverrides() {
+      const distinctId = identityManager.getDistinctId();
+      if (Option.isNone(distinctId)) return;
+      yield* mapSequential(new Set([ALL_KEYS, ...trackedKeySets]), (serialized) =>
+        Effect.gen(function* announceKeySet() {
+          const keys = deserializeKeys(serialized);
+          const stored = yield* readStored(distinctId.value, keys);
+          const result = Option.match(stored, {
+            onNone: emptyFlags,
+            onSome: ({ isExpired, isStale, value }) => ({ flags: value.flags, isExpired, isStale }),
+          });
+          eventBus.emit("feature-flags-updated", {
+            distinctId: distinctId.value,
+            keys,
+            result: withOverrides(result, keys),
+          });
+        }),
+      );
+    });
+
   /**
    * Drops cached flags. Passing a distinct id clears only that identity's
    * entries: a sign-out, a reset, or a switch to another user must not hand
-   * one person's flags to the next. A visitor who signs in keeps theirs, see
+   * one person's flags to the next, nor what the app said of them in
+   * `setFlagContext()`. A visitor who signs in keeps theirs, see
    * {@link carryOverFlags}.
    */
   const clearCachedFlags = (distinctId?: string) =>
     Effect.gen(function* clearCachedFlags() {
       latestFlags.clear();
+      reportedExposures.clear();
+      context = NO_CONTEXT;
       Arr.forEach(Array.from(memoryCache.keys()), (key) => {
         if (distinctId === undefined || key.startsWith(`feature-flags:${distinctId}:`)) {
           memoryCache.delete(key);
@@ -368,7 +603,7 @@ export const makeFeatureFlagService = Effect.fnUntraced(function* makeFeatureFla
    * next read refreshes, until the user's evaluation arrives, rather than
    * every flag falling back to its default for as long as Voidhash takes to
    * answer, which during an outage is until it is back. The visitor's entries
-   * are removed. Flags of one user are never handed to another person:
+   * are removed, and a flag context stays in effect. Flags of one user are never handed to another person:
    * `clearCachedFlags` handles those switches.
    */
   const carryOverFlags = (visitorDistinctId: string, userDistinctId: string) =>
@@ -401,13 +636,17 @@ export const makeFeatureFlagService = Effect.fnUntraced(function* makeFeatureFla
     });
 
   return {
+    announceOverrides,
+    applyContext,
     carryOverFlags,
     clearCachedFlags,
+    evaluateForContext,
     getFeatureFlags,
     getVariant,
     isEnabled,
     refreshFeatureFlags,
     refreshTrackedKeySets,
+    takeExposure,
   };
 });
 

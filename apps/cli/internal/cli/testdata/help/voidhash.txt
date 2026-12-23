@@ -34,11 +34,13 @@ Catalog:
   product, products        The products people buy, and the perks they grant.
   perk, perks              The perks your app checks for, which products grant.
   credit, credits          The credit currencies people buy and use up, such as AI credits.
+  referral, referrals      Programs that reward people for inviting friends.
 
 Payments:
   provider, providers      Where the app takes payments: stores and payment sources.
   refund, refunds          Refunds people asked the App Store for, and what Apple is told about
                            them.
+  redemption, redemptions  Web purchases to redeem in the app, and who redeemed them.
 
 Flows:
   flow                     Manage flows and their builds.
@@ -51,8 +53,10 @@ Flags and experiments:
 
 Analytics and ads:
   events, event            The events your apps send: list, watch and choose which are stored.
+  error, errors            Errors and crashes your apps report: list, inspect and resolve.
+  symbols                  Source maps, dSYMs and R8 mappings: make the stacks of errors readable.
   insights, insight        Revenue, subscription, trial and churn metrics.
-  analytics                Acquisition, cohorts, tracking health, charts and alerts.
+  analytics                Acquisition, cohorts, re-engagement, tracking health, charts and alerts.
   ads, ad                  Paid acquisition: ad accounts, campaigns, ads, reports and what needs
                            attention.
 

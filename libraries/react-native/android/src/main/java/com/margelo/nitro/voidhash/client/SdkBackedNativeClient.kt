@@ -22,6 +22,7 @@ import com.voidhash.sdk.ClientEvent
 import com.voidhash.sdk.Consent
 import com.voidhash.sdk.ConsentChoices
 import com.voidhash.sdk.FeatureFlagOptions
+import com.voidhash.sdk.FeatureFlagVariant
 import com.voidhash.sdk.FlowCapability
 import com.voidhash.sdk.FlowException
 import com.voidhash.sdk.FlowFailure
@@ -32,10 +33,15 @@ import com.voidhash.sdk.GooglePlayInAppMessageResult
 import com.voidhash.sdk.HostSettings
 import com.voidhash.sdk.IdentityTokenFailureReason
 import com.voidhash.sdk.LinkPreview
+import com.voidhash.sdk.NativeEventFilter
 import com.voidhash.sdk.PendingAnalytics
 import com.voidhash.sdk.PersonOperations
 import com.voidhash.sdk.PersonState
 import com.voidhash.sdk.PlatformServices
+import com.voidhash.sdk.ReferralCodeAnswer
+import com.voidhash.sdk.ReferralRewardStatus
+import com.voidhash.sdk.ReferralSide
+import com.voidhash.sdk.RedemptionResult
 import com.voidhash.sdk.ScreenTrackingOptions
 import com.voidhash.sdk.Voidhash
 import com.voidhash.sdk.VoidhashClient
@@ -47,6 +53,7 @@ import com.voidhash.sdk.VoidhashPurchaseException
 import com.voidhash.sdk.WriteStatus
 import com.voidhash.sdk.analytics.AutomaticEvents
 import com.voidhash.sdk.analytics.FlushStatus
+import com.voidhash.sdk.inbox.InboxMessage
 import com.voidhash.sdk.push.PushMessage
 import com.voidhash.sdk.push.PushPermission
 import com.voidhash.sdk.push.PushPresentation
@@ -83,6 +90,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import org.json.JSONTokener
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executor
 import java.util.concurrent.LinkedBlockingQueue
@@ -369,6 +377,7 @@ abstract class SdkBackedNativeClient internal constructor(
             // The facade's navigation integrations report screens through `screen()`.
             screenTracking = ScreenTrackingOptions(automatic = false),
             automaticLifecycleEvents = configuration.automaticLifecycleEvents,
+            crashReports = configuration.crashReports == true,
             preloadLocations = configuration.preloadLocations.toList(),
             flowRevisions = configuration.flowRevisions.associate { it.location to it.revision.toInt() },
             flowRenderer = VoidhashFlowsCore.linkedRenderer(
@@ -380,6 +389,9 @@ abstract class SdkBackedNativeClient internal constructor(
             featureFlags = FeatureFlagOptions(
                 maxWaitMs = configuration.featureFlagMaxWaitMs?.toLong() ?: FeatureFlagOptions().maxWaitMs,
                 defaults = configuration.featureFlagDefaults.orEmpty(),
+                variantDefaults = configuration.featureFlagVariantDefaultsJson?.let(::JSONObject)?.let { variants ->
+                    variants.keys().asSequence().associateWith { flagVariant(variants.getJSONObject(it)) }
+                }.orEmpty(),
             ),
             onDiagnostic = { diagnostic -> if (isCurrent(thisRun, configured.get())) onDiagnostic(diagnostic) },
             analyticsConsent = consent(configuration.analyticsConsent),
@@ -415,6 +427,7 @@ abstract class SdkBackedNativeClient internal constructor(
                 sdkName = sdkName,
                 sdkVersion = configuration.sdkVersion,
                 onEvent = { event -> if (isCurrent(thisRun, configured.get())) onClientEvent(event) },
+                nativeEvents = configuration.nativeEventsJson?.let { nativeEventFilter(JSONObject(it)) },
             ),
         )
         configured.set(started)
@@ -645,6 +658,23 @@ abstract class SdkBackedNativeClient internal constructor(
 
     override fun getFeatureFlags(flagKeys: Array<String>?): Promise<NativeFeatureFlagsResult> = call { client ->
         client.readFlags(flagKeys?.toList().orEmpty(), surfaceAuthFailure = true).state.toNative()
+    }
+
+    override fun recordExposure(flagKey: String) {
+        client?.takeUnless { it.isClosed }?.recordExposure(flagKey)
+    }
+
+    override fun setFlagContext(contextJson: String): Promise<Unit> = call(ordered = true) { client ->
+        client.setFlagContext(attributes(contextJson))
+    }
+
+    override fun overrideFeatureFlag(flagKey: String, valueJson: String?): Promise<Unit> = call(ordered = true) { client ->
+        when (val value = valueJson?.let { JSONTokener(it).nextValue() }) {
+            null -> client.overrideFeatureFlag(flagKey, null)
+            is Boolean -> client.overrideFeatureFlag(flagKey, value)
+            is JSONObject -> client.overrideFeatureFlag(flagKey, flagVariant(value))
+            else -> throw NativeClientException("INVALID_ARGUMENT", "A flag reads as true, false or a variant")
+        }
     }
 
     override fun getFlow(location: String): Promise<String> = call { it.resolveFlowJson(location) }
@@ -916,10 +946,44 @@ abstract class SdkBackedNativeClient internal constructor(
     override fun handleDeepLink(url: String): Promise<NativeDeepLink> =
         call { it.handleDeepLink(url).toNative() }
 
+    override fun redeem(url: String): Promise<NativeRedemption> = call { it.redeem(url).toNative() }
+
     override fun createLink(options: NativeCreateLinkOptions): Promise<NativeLink> = call { client ->
         val preview = options.preview?.let { LinkPreview(it.title, it.description, it.imageUrl) }
         val link = client.createLink(options.path, options.data, options.campaign, options.channel, preview)
         NativeLink(link.id, link.url)
+    }
+
+    override fun getReferral(program: String): Promise<NativeReferral> = call { client ->
+        val referral = client.getReferral(program)
+        val rewards = referral.rewards.map { reward ->
+            NativeReferralReward(
+                id = reward.id,
+                side = when (reward.side) {
+                    ReferralSide.INVITER -> NativeReferralSide.INVITER
+                    ReferralSide.FRIEND -> NativeReferralSide.FRIEND
+                },
+                status = when (reward.status) {
+                    ReferralRewardStatus.WAITING -> NativeReferralRewardStatus.WAITING
+                    ReferralRewardStatus.GRANTED -> NativeReferralRewardStatus.GRANTED
+                    ReferralRewardStatus.CANCELLED -> NativeReferralRewardStatus.CANCELLED
+                },
+                perk = reward.perk,
+                credits = reward.credits?.mapValues { it.value.toDouble() },
+                availableAt = reward.availableAt,
+            )
+        }
+        NativeReferral(referral.url, referral.code, referral.invitedCount.toDouble(), rewards.toTypedArray())
+    }
+
+    override fun applyReferralCode(code: String): Promise<NativeReferralCodeAnswer> = call { client ->
+        when (client.applyReferralCode(code)) {
+            ReferralCodeAnswer.APPLIED -> NativeReferralCodeAnswer.APPLIED
+            ReferralCodeAnswer.UNKNOWN -> NativeReferralCodeAnswer.UNKNOWN
+            ReferralCodeAnswer.OWN_CODE -> NativeReferralCodeAnswer.OWN_CODE
+            ReferralCodeAnswer.ALREADY_REFERRED -> NativeReferralCodeAnswer.ALREADY_REFERRED
+            ReferralCodeAnswer.NOT_NEW -> NativeReferralCodeAnswer.NOT_NEW
+        }
     }
 
     override fun onAttribution(subscriptionId: Double) = observe(subscriptionId) { running, send ->
@@ -931,6 +995,12 @@ abstract class SdkBackedNativeClient internal constructor(
     override fun onDeepLink(subscriptionId: Double) = observe(subscriptionId) { running, send ->
         running.deepLinks.collect {
             send(event(NativeClientEventType.DEEPLINK, subscriptionId = subscriptionId, deepLink = it.toNative()))
+        }
+    }
+
+    override fun onRedemption(subscriptionId: Double) = observe(subscriptionId) { running, send ->
+        running.redemptions.collect {
+            send(event(NativeClientEventType.REDEMPTION, subscriptionId = subscriptionId, redemption = it.toNative()))
         }
     }
 
@@ -979,6 +1049,13 @@ abstract class SdkBackedNativeClient internal constructor(
     override fun updateConversionValue(fine: Double, coarse: String, lockWindow: Boolean): Promise<String> =
         call { "not_applicable" }
 
+    override fun updateReengagementConversionValue(
+        fine: Double,
+        coarse: String,
+        lockWindow: Boolean,
+        tag: String?,
+    ): Promise<String> = call { "not_applicable" }
+
     override fun setAdPersonalization(granted: Boolean): Promise<Unit> =
         call(ordered = true) { it.setAdPersonalization(granted) }
 
@@ -993,6 +1070,27 @@ abstract class SdkBackedNativeClient internal constructor(
 
     override fun setTopic(topicId: String, subscribed: Boolean): Promise<Unit> =
         call(ordered = true) { it.setTopic(topicId, subscribed) }
+
+    // ---- Inbox ----
+
+    override fun getInboxMessages(): Promise<Array<NativeInboxMessage>> = call { client ->
+        client.inbox.getMessages().map { it.toNative() }.toTypedArray()
+    }
+
+    override fun markInboxMessageRead(messageId: String): Promise<Unit> =
+        call(ordered = true) { it.inbox.markRead(messageId) }
+
+    override fun markInboxRead(): Promise<Unit> = call(ordered = true) { it.inbox.markAllRead() }
+
+    override fun deleteInboxMessage(messageId: String): Promise<Unit> =
+        call(ordered = true) { it.inbox.delete(messageId) }
+
+    override fun onInboxMessages(subscriptionId: Double) = observe(subscriptionId) { running, send ->
+        running.inbox.messages.collect { messages ->
+            val inbox = messages.map { it.toNative() }.toTypedArray()
+            send(event(NativeClientEventType.INBOX, subscriptionId = subscriptionId, inbox = inbox))
+        }
+    }
 
     // ---- Push handling ----
 
@@ -1017,7 +1115,7 @@ abstract class SdkBackedNativeClient internal constructor(
 
     override fun onPushOpened(subscriptionId: Double) = observe(subscriptionId) { running, send ->
         running.push.opened.collect {
-            val push = it.message.toNative(actionId = it.actionId, launchedApp = it.launchedApp)
+            val push = it.message.toNative(it.url, it.actionId, launchedApp = it.launchedApp)
             send(event(NativeClientEventType.PUSHOPENED, subscriptionId = subscriptionId, push = push))
         }
     }
@@ -1062,8 +1160,11 @@ abstract class SdkBackedNativeClient internal constructor(
         )
     }
 
-    override fun setEventProperties(propertiesJson: String): Promise<Unit> =
-        call(ordered = true) { it.setEventProperties(jsonMap(JSONObject(propertiesJson))) }
+    override fun setEventProperties(propertiesJson: String): Promise<Unit> = call(ordered = true) { client ->
+        val properties = JSONObject(propertiesJson)
+        client.setEventProperties(jsonMap(properties))
+        properties.optJSONObject("\$set_once")?.let { client.setEventProperties(jsonMap(it), once = true) }
+    }
 
     override fun unsetEventProperty(name: String): Promise<Unit> =
         call(ordered = true) { it.unsetEventProperty(name) }
@@ -1089,6 +1190,10 @@ abstract class SdkBackedNativeClient internal constructor(
         intake(eventName, propertiesJson, operation = "analytics.capture")
     }
 
+    override fun captureFatal(eventName: String, propertiesJson: String) {
+        intake(eventName, propertiesJson, operation = "analytics.capture", survives = false)
+    }
+
     override fun screen(name: String, propertiesJson: String) {
         if (synchronized(lock) { configuration?.screenTrackingEnabled } == false) return
         // The facade already mapped the screen into its `$screen_*` properties: recorded as they are.
@@ -1108,7 +1213,14 @@ abstract class SdkBackedNativeClient internal constructor(
      * Stamps and queues an event on the calling thread; never throws. [capturedAt] is the time of
      * an event the facade held back, in epoch millis; the time of this call without it.
      */
-    private fun intake(name: String, propertiesJson: String, operation: String, capturedAt: Long? = null) {
+    /** With [survives] off, waits until the event is stored: the app is about to end. */
+    private fun intake(
+        name: String,
+        propertiesJson: String,
+        operation: String,
+        capturedAt: Long? = null,
+        survives: Boolean = true,
+    ) {
         try {
             val properties = jsonMap(JSONObject(propertiesJson))
             val now = capturedAt ?: System.currentTimeMillis()
@@ -1123,7 +1235,7 @@ abstract class SdkBackedNativeClient internal constructor(
                 }
                 running
             } ?: return
-            running.capture(name, properties, now)
+            if (survives) running.capture(name, properties, now) else running.captureFatal(name, properties)
         } catch (error: Throwable) {
             onDiagnostic(
                 VoidhashDiagnostic(
@@ -1137,6 +1249,9 @@ abstract class SdkBackedNativeClient internal constructor(
     }
 
     override fun flush(): Promise<NativeFlushStatus> = call { it.flush().toNative() }
+
+    override fun flushBeforeExit(timeoutMs: Double): Promise<Double> =
+        call { it.flushBeforeExit(timeoutMs.toLong()).toDouble() }
 
     /** Empty when there is no session: reading must not start one, as the SDK's own `sessionId` does. */
     override fun getSessionId(): String = client?.takeUnless { it.isClosed }?.activeSessionId.orEmpty()
@@ -1316,11 +1431,13 @@ abstract class SdkBackedNativeClient internal constructor(
         subscriptionId: Double? = null,
         attribution: NativeInstallAttribution? = null,
         deepLink: NativeDeepLink? = null,
+        redemption: NativeRedemption? = null,
         push: NativePush? = null,
         pushRequestId: Double? = null,
+        inbox: Array<NativeInboxMessage>? = null,
     ) = NativeClientEvent(
         type, identity, person, flags, schemaJson, consent, diagnostic, transaction, null,
-        subscriptionId, attribution, deepLink, push, pushRequestId,
+        subscriptionId, attribution, deepLink, redemption, push, pushRequestId, inbox,
     )
 
     /**
@@ -1403,7 +1520,17 @@ private fun InstallAttribution.toNative() = NativeInstallAttribution(
 private fun DeepLink.toNative() = NativeDeepLink(
     url, path, params, isDeferred, linkId, JSONObject(data).toString(),
     campaign?.let { NativeDeepLinkCampaign(it.adNetwork, it.campaignId, it.adsetId, it.adId) },
+    reengagement?.let { NativeReengagement(it.campaign, it.creditedUntil.toDouble()) },
 )
+
+private fun RedemptionResult.toNative() = when (this) {
+    is RedemptionResult.Redeemed ->
+        NativeRedemption("redeemed", person.raw.toString(), JSONObject(answers).toString(), null)
+    is RedemptionResult.Expired -> NativeRedemption("expired", null, null, maskedEmail)
+    RedemptionResult.AlreadyRedeemed -> NativeRedemption("alreadyRedeemed", null, null, null)
+    RedemptionResult.BelongsToAnotherPerson -> NativeRedemption("belongsToAnotherPerson", null, null, null)
+    RedemptionResult.Invalid -> NativeRedemption("invalid", null, null, null)
+}
 
 private fun PushPermission.toNative() = when (this) {
     PushPermission.GRANTED -> NativePushPermission.GRANTED
@@ -1411,8 +1538,14 @@ private fun PushPermission.toNative() = when (this) {
     PushPermission.NOT_DETERMINED -> NativePushPermission.NOT_DETERMINED
 }
 
-private fun PushMessage.toNative(actionId: String? = null, launchedApp: Boolean = false) =
+private fun PushMessage.toNative(url: String? = this.url, actionId: String? = null, launchedApp: Boolean = false) =
     NativePush(id, title, body, url, JSONObject(data).toString(), actionId, launchedApp)
+
+private fun InboxMessage.toNative() = NativeInboxMessage(
+    id, title, body, imageUrl, url, JSONObject(data).toString(),
+    actions.map { NativeInboxAction(it.id, it.title, it.url) }.toTypedArray(),
+    isRead, sentAt.toDouble(), expiresAt.toDouble(),
+)
 
 /** The reason as `setIdentityTokenCallbacks()` names it. */
 private val IdentityTokenFailureReason.nativeName: String
@@ -1472,11 +1605,28 @@ private fun flowCapability(capability: NativeFlowCapability) = when (capability)
     NativeFlowCapability.ATTRIBUTES -> FlowCapability.ATTRIBUTES
 }
 
+/** `{ variantKey, payload? }` as the facade writes it. */
+private fun flagVariant(json: JSONObject) =
+    FeatureFlagVariant(json.getString("variantKey"), json.opt("payload").takeUnless { it == JSONObject.NULL })
+
 /** A flag payload or other decoded JSON value as JSON text. */
 private fun jsonValue(value: Any): String = when (value) {
     is JSONObject, is JSONArray -> value.toString()
     is String -> JSONObject.quote(value)
     else -> VoidhashFlowsCore.jsonScalar(value)
+}
+
+/** The facade's `nativeEvents` option, whose lists it has validated. */
+@OptIn(VoidhashHostApi::class)
+private fun nativeEventFilter(json: JSONObject): NativeEventFilter {
+    fun names(list: String): Set<String>? =
+        json.optJSONArray(list)?.let { names -> (0 until names.length()).mapTo(mutableSetOf(), names::getString) }
+    return NativeEventFilter(
+        allow = names("allow"),
+        block = names("block").orEmpty(),
+        allowProperties = names("allowProperties"),
+        blockProperties = names("blockProperties").orEmpty(),
+    )
 }
 
 /** [json] as a map the SDK takes, nested objects and arrays included. */

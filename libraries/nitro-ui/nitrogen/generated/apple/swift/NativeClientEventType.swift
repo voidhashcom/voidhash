@@ -14,16 +14,18 @@
 public enum NativeClientEventType: Int32, CaseIterable, Sendable, CustomStringConvertible {
   case `attribution` = 0
   case `deeplink` = 1
-  case `person` = 2
-  case `identity` = 3
-  case `flags` = 4
-  case `schema` = 5
-  case `consent` = 6
-  case `diagnostic` = 7
-  case `transaction` = 8
-  case `purchaseintent` = 9
-  case `pushopened` = 10
-  case `pushforeground` = 11
+  case `redemption` = 2
+  case `person` = 3
+  case `identity` = 4
+  case `flags` = 5
+  case `schema` = 6
+  case `consent` = 7
+  case `diagnostic` = 8
+  case `transaction` = 9
+  case `purchaseintent` = 10
+  case `pushopened` = 11
+  case `pushforeground` = 12
+  case `inbox` = 13
 
   public static func fromRawValue(_ value: Int32) -> Self {
     return Self(rawValue: value)!
@@ -41,6 +43,8 @@ public extension NativeClientEventType {
         self = .attribution
       case "deepLink":
         self = .deeplink
+      case "redemption":
+        self = .redemption
       case "person":
         self = .person
       case "identity":
@@ -61,6 +65,8 @@ public extension NativeClientEventType {
         self = .pushopened
       case "pushForeground":
         self = .pushforeground
+      case "inbox":
+        self = .inbox
       default:
         return nil
     }
@@ -75,6 +81,8 @@ public extension NativeClientEventType {
         return "attribution"
       case .deeplink:
         return "deepLink"
+      case .redemption:
+        return "redemption"
       case .person:
         return "person"
       case .identity:
@@ -95,6 +103,8 @@ public extension NativeClientEventType {
         return "pushOpened"
       case .pushforeground:
         return "pushForeground"
+      case .inbox:
+        return "inbox"
     }
   }
 

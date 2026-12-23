@@ -1,0 +1,24 @@
+Stop sending an event, drop what is still waiting and remove its counts. The network keeps the
+events it has. Asks first; --yes skips that.
+
+Usage:
+  voidhash ads mapping delete [mapping] [flags]
+
+Arguments:
+  mapping  The event's name, or the mapping's id when the event goes to several networks
+
+Flags:
+      --app <app>  The app to act on: its id, slug, organization/slug or name (default: this
+                   directory's app, then your default app)
+  -h, --help       Show help for this command
+      --json       Print the API objects as JSON, for scripts
+  -y, --yes        Make the change without asking for confirmation
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash ads mapping delete lesson_completed --yes

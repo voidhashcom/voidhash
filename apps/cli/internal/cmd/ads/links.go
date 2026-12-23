@@ -95,6 +95,7 @@ func newLink(app *cli.App) *cobra.Command {
 				{Header: "STATUS", Cell: linkState},
 				{Header: "CLICKS", Cell: func(l api.AttributionLink) string { return strconv.Itoa(l.ClickCount) }},
 				{Header: "INSTALLS", Cell: func(l api.AttributionLink) string { return strconv.Itoa(l.InstallCount) }},
+				{Header: "BROUGHT BACK", Cell: func(l api.AttributionLink) string { return strconv.Itoa(l.ReengagementCount) }},
 				{Header: "ID", Cell: func(l api.AttributionLink) string { return l.Id }},
 			}, links.Items, "Nobody has created a link in your app.")
 			return nil
@@ -105,6 +106,7 @@ func newLink(app *cli.App) *cobra.Command {
 			{Header: "STATUS", Cell: linkState},
 			{Header: "CLICKS", Cell: func(l api.AttributionLink) string { return strconv.Itoa(l.ClickCount) }},
 			{Header: "INSTALLS", Cell: func(l api.AttributionLink) string { return strconv.Itoa(l.InstallCount) }},
+			{Header: "BROUGHT BACK", Cell: func(l api.AttributionLink) string { return strconv.Itoa(l.ReengagementCount) }},
 			{Header: "ID", Cell: func(l api.AttributionLink) string { return l.Id }},
 		}, links.Items, "No attribution links. Create one with 'voidhash ads link create'.")
 		return nil
@@ -290,7 +292,7 @@ func linkCommand(app *cli.App, verb string) *cobra.Command {
 			preview = l.Preview.Title
 		}
 		return app.PrintItem(mode, link, cli.FormatFields([]cli.Field{
-			{Label: "Name", Value: l.Name}, {Label: "ID", Value: l.Id}, {Label: "URL", Value: l.Url}, {Label: "State", Value: linkState(l)}, {Label: "Clicks", Value: strconv.Itoa(l.ClickCount)}, {Label: "Installs", Value: strconv.Itoa(l.InstallCount)},
+			{Label: "Name", Value: l.Name}, {Label: "ID", Value: l.Id}, {Label: "URL", Value: l.Url}, {Label: "State", Value: linkState(l)}, {Label: "Clicks", Value: strconv.Itoa(l.ClickCount)}, {Label: "Installs", Value: strconv.Itoa(l.InstallCount)}, {Label: "Brought back", Value: strconv.Itoa(l.ReengagementCount)},
 			{Label: "Path", Value: orDash(l.DeepLinkPath)}, {Label: "iOS", Value: orDash(l.IosFallbackUrl)}, {Label: "Android", Value: orDash(l.AndroidFallbackUrl)}, {Label: "Web", Value: orDash(l.WebFallbackUrl)},
 			{Label: "Campaign", Value: string(campaign)}, {Label: "App data", Value: string(data)}, {Label: "Preview", Value: preview}, {Label: "Created by", Value: orDash(l.CreatedByPersonId)},
 		}))

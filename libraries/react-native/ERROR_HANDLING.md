@@ -45,8 +45,20 @@ unchanged.
   to do about it: `offline` (creating a link needs the network), `rateLimited` (too many new links at
   once), `noDestination` (connect a store in Voidhash, or set the web address of links created in the
   app) or `archived` (your team archived this person's link to the same content).
+- `FAILED_TO_REDEEM_LINK`: `redeem()` got no answer. `error.reason` is `offline` when Voidhash could
+  not be reached. Nothing is lost: redeem the same link again. A link that moved nothing is not an
+  error but a result, such as `expired`.
 - `INVALID_ARGUMENT`: The link cannot carry this content, such as a path that does not begin with a
   single slash. The message says what to change.
+
+### Referral Errors
+
+- `FAILED_TO_GET_REFERRAL`: `getReferral()` or `useReferral()` read nothing. `error.reason` is
+  `programNotFound` (the app has no program with this key, or it is off), `offline`, `rateLimited`,
+  `noDestination` (connect a store in Voidhash, or set the web address of links created in the app) or
+  `archived` (your team archived this person's invite link), and missing for anything else.
+- `FAILED_TO_APPLY_REFERRAL_CODE`: The code was not entered; `error.reason` is `offline` or
+  `rateLimited`, and missing for anything else. A code that does not count is an answer, not an error.
 
 ### Flow Errors
 
@@ -101,6 +113,9 @@ carrying one of these codes:
   was not kept. Nothing queued before it was lost.
 - `FAILED_TO_UPDATE_PERSON`: an `updatePerson()` call could not be kept on the device, or the native
   build was made with a version of the SDK that has no `updatePerson()`; rebuild the app.
+- `FAILED_TO_SET_FLAG_CONTEXT`, `FAILED_TO_OVERRIDE_FEATURE_FLAG`: `setFlagContext()` or
+  `overrideFeatureFlag()` failed, or the native build was made with a version of the SDK that has
+  neither; rebuild the app.
 
 ### Argument Errors
 

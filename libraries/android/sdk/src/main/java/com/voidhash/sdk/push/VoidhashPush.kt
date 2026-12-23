@@ -48,16 +48,18 @@ data class PushMessage(
  * A notification the end user tapped.
  *
  * @property message the notification.
- * @property actionId the button pressed; `null` when the notification itself was tapped.
+ * @property actionId the id of the button pressed; `null` when the notification itself was tapped.
  * @property launchedApp whether the tap started the app, rather than returning to it.
+ * @property url the URL of the button pressed, or of the notification when the button has none of
+ *   its own. Like [data] it is what the sender wrote: open only what your app knows.
  */
 data class PushOpened(
     val message: PushMessage,
     val actionId: String? = null,
     val launchedApp: Boolean = false,
+    val url: String? = message.url,
 ) {
     val id: String get() = message.id
-    val url: String? get() = message.url
     val data: Map<String, String> get() = message.data
 }
 
@@ -88,10 +90,14 @@ class VoidhashPush internal constructor(
     private val foreground: StateFlow<Boolean>,
     private val opens: PushOpens,
     private val choice: PushChoice,
+    private val deliveries: PushDeliveries?,
+    private val mayReport: () -> Boolean,
     private val scope: CoroutineScope,
     private val awaitStorage: suspend () -> Unit,
     private val persist: suspend () -> Unit,
     private val onWarning: (String) -> Unit,
+    /** A push that is in the person's inbox too arrived or was tapped. */
+    private val onInboxPush: () -> Unit = {},
 ) {
     private val handler = AtomicReference<PushForegroundHandler?>(null)
     private var reporting: Job? = null
@@ -199,6 +205,7 @@ class VoidhashPush internal constructor(
      */
     fun handleMessage(message: Intent?): Boolean {
         val received = received(message) ?: return false
+        if (device?.showsNotifications == true) reportArrival(received.deliveryId)
         scope.launch { present(received) }
         return true
     }
@@ -206,7 +213,7 @@ class VoidhashPush internal constructor(
     /** The Voidhash notification [intent] carries for this app to show, if it has one. */
     internal fun received(intent: Intent?): ReceivedPush? {
         if (!enabled || closed() || device == null) return null
-        return readReceivedPush(intent)
+        return readReceivedPush(intent)?.also { if (it.isInInbox) onInboxPush() }
     }
 
     internal suspend fun present(push: ReceivedPush) {
@@ -223,9 +230,38 @@ class VoidhashPush internal constructor(
 
     internal fun opened(intent: Intent?, launchedApp: Boolean): Boolean {
         if (!enabled || closed()) return false
-        val message = readOpenedPush(intent) ?: return false
-        opens.opened(PushOpened(message, launchedApp = launchedApp))
+        val tap = readOpenedPush(intent) ?: return false
+        // Android closes a notification that was tapped, but not one whose button was pressed.
+        if (tap.actionId != null) tap.tag?.let { device?.dismiss(it) }
+        reportArrival(tap.deliveryId)
+        if (tap.isInInbox) onInboxPush()
+        opens.opened(PushOpened(tap.message, tap.actionId, launchedApp, tap.url))
         return true
+    }
+
+    private fun reportArrival(deliveryId: String?) {
+        if (deliveries == null || deliveryId == null) return
+        val time = System.currentTimeMillis()
+        scope.launch {
+            quietly {
+                // The consent stored on the device is known only now.
+                awaitStorage()
+                deliveries.follow(mayReport())
+                deliveries.arrived(deliveryId, time)
+                deliveries.report()
+            }
+        }
+    }
+
+    /** The end user's consent to analytics changed. */
+    internal fun onConsent() {
+        if (!enabled || closed() || deliveries == null) return
+        scope.launch {
+            quietly {
+                awaitStorage()
+                deliveries.follow(mayReport())
+            }
+        }
     }
 
     /** Tells Voidhash a permission changed in the system's settings, which nothing announces. */
@@ -237,6 +273,11 @@ class VoidhashPush internal constructor(
                 quietly {
                     awaitStorage()
                     device.permission()?.let { choice.permission(it) }
+                }
+                quietly {
+                    awaitStorage()
+                    deliveries?.follow(mayReport())
+                    deliveries?.report()
                 }
             }
         }

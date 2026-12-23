@@ -1,0 +1,23 @@
+Show one web purchase: whether it was redeemed, when and by whom.
+
+Usage:
+  voidhash redemption view <id> [flags]
+
+Arguments:
+  id  The redemption's id, from 'voidhash redemption list'
+
+Flags:
+      --app <app>  The app to act on: its id, slug, organization/slug or name (default: this
+                   directory's app, then your default app)
+  -h, --help       Show help for this command
+      --json       Print the API objects as JSON, for scripts
+      --test       One of Stripe's test mode, instead of production
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash redemption view redemption_k3m7x1q9w5e2r8t4y6u0i1o3

@@ -320,3 +320,34 @@ func Stub(use string, aliases []string, short string) *cobra.Command {
 func IsStub(cmd *cobra.Command) bool {
 	return cmd.Annotations[stubAnnotation] == "true"
 }
+
+// traitValue reads a trait value from the command line: a number, true,
+// false or null as such; anything else as text.
+func traitValue(text string) any {
+	decoder := json.NewDecoder(strings.NewReader(text))
+	decoder.UseNumber()
+	var value any
+	if err := decoder.Decode(&value); err != nil || decoder.More() {
+		return text
+	}
+	switch value.(type) {
+	case json.Number, bool, nil:
+		return value
+	}
+	return text
+}
+
+// ParseAttributes reads key=value pairs as attributes, or fails naming the
+// malformed one.
+func ParseAttributes(flag string, pairs []string) (map[string]any, error) {
+	attributes := map[string]any{}
+	for _, pair := range pairs {
+		key, value, ok := strings.Cut(pair, "=")
+		if !ok || key == "" {
+			return nil, Usagef("%s takes key=value; %q has no key.", flag, pair).
+				WithHint("Such as: " + flag + " plan=pro")
+		}
+		attributes[key] = traitValue(value)
+	}
+	return attributes, nil
+}

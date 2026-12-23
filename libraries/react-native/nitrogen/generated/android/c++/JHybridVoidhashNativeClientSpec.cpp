@@ -83,12 +83,30 @@ namespace margelo::nitro::voidhash { enum class NativeAttributionStatus; }
 namespace margelo::nitro::voidhash { struct NativeDeepLink; }
 // Forward declaration of `NativeDeepLinkCampaign` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeDeepLinkCampaign; }
+// Forward declaration of `NativeReengagement` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeReengagement; }
+// Forward declaration of `NativeRedemption` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeRedemption; }
 // Forward declaration of `NativeLink` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeLink; }
+// Forward declaration of `NativeReferral` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeReferral; }
+// Forward declaration of `NativeReferralReward` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeReferralReward; }
+// Forward declaration of `NativeReferralSide` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativeReferralSide; }
+// Forward declaration of `NativeReferralRewardStatus` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativeReferralRewardStatus; }
+// Forward declaration of `NativeReferralCodeAnswer` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativeReferralCodeAnswer; }
 // Forward declaration of `NativeTrackingAuthorizationStatus` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeTrackingAuthorizationStatus; }
 // Forward declaration of `NativeTopic` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeTopic; }
+// Forward declaration of `NativeInboxMessage` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeInboxMessage; }
+// Forward declaration of `NativeInboxAction` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeInboxAction; }
 // Forward declaration of `NativePushPermission` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativePushPermission; }
 // Forward declaration of `NativeClientConfiguration` to properly resolve imports.
@@ -231,12 +249,30 @@ namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 #include "JNativeDeepLink.hpp"
 #include "NativeDeepLinkCampaign.hpp"
 #include "JNativeDeepLinkCampaign.hpp"
+#include "NativeReengagement.hpp"
+#include "JNativeReengagement.hpp"
+#include "NativeRedemption.hpp"
+#include "JNativeRedemption.hpp"
 #include "NativeLink.hpp"
 #include "JNativeLink.hpp"
+#include "NativeReferral.hpp"
+#include "JNativeReferral.hpp"
+#include "NativeReferralReward.hpp"
+#include "JNativeReferralReward.hpp"
+#include "NativeReferralSide.hpp"
+#include "JNativeReferralSide.hpp"
+#include "NativeReferralRewardStatus.hpp"
+#include "JNativeReferralRewardStatus.hpp"
+#include "NativeReferralCodeAnswer.hpp"
+#include "JNativeReferralCodeAnswer.hpp"
 #include "NativeTrackingAuthorizationStatus.hpp"
 #include "JNativeTrackingAuthorizationStatus.hpp"
 #include "NativeTopic.hpp"
 #include "JNativeTopic.hpp"
+#include "NativeInboxMessage.hpp"
+#include "JNativeInboxMessage.hpp"
+#include "NativeInboxAction.hpp"
+#include "JNativeInboxAction.hpp"
 #include "NativePushPermission.hpp"
 #include "JNativePushPermission.hpp"
 #include "NativeClientConfiguration.hpp"
@@ -602,6 +638,40 @@ namespace margelo::nitro::voidhash {
       __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
         auto __result = jni::static_ref_cast<JNativeFeatureFlagsResult>(__boxedResult);
         __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  void JHybridVoidhashNativeClientSpec::recordExposure(const std::string& flagKey) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<jni::JString> /* flagKey */)>("recordExposure");
+    method(_javaPart, jni::make_jstring(flagKey));
+  }
+  std::shared_ptr<Promise<void>> JHybridVoidhashNativeClientSpec::setFlagContext(const std::string& contextJson) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* contextJson */)>("setFlagContext");
+    auto __result = method(_javaPart, jni::make_jstring(contextJson));
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<void>> JHybridVoidhashNativeClientSpec::overrideFeatureFlag(const std::string& flagKey, const std::optional<std::string>& valueJson) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* flagKey */, jni::alias_ref<jni::JString> /* valueJson */)>("overrideFeatureFlag");
+    auto __result = method(_javaPart, jni::make_jstring(flagKey), valueJson.has_value() ? jni::make_jstring(valueJson.value()) : nullptr);
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
       });
       __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
         jni::JniException __jniError(__throwable);
@@ -1048,6 +1118,26 @@ namespace margelo::nitro::voidhash {
       return __promise;
     }();
   }
+  std::shared_ptr<Promise<NativeRedemption>> JHybridVoidhashNativeClientSpec::redeem(const std::string& url) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* url */)>("redeem");
+    auto __result = method(_javaPart, jni::make_jstring(url));
+    return [&]() {
+      auto __promise = Promise<NativeRedemption>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JNativeRedemption>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  void JHybridVoidhashNativeClientSpec::onRedemption(double subscriptionId) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(double /* subscriptionId */)>("onRedemption");
+    method(_javaPart, subscriptionId);
+  }
   std::shared_ptr<Promise<NativeLink>> JHybridVoidhashNativeClientSpec::createLink(const NativeCreateLinkOptions& options) {
     static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<JNativeCreateLinkOptions> /* options */)>("createLink");
     auto __result = method(_javaPart, JNativeCreateLinkOptions::fromCpp(options));
@@ -1055,6 +1145,38 @@ namespace margelo::nitro::voidhash {
       auto __promise = Promise<NativeLink>::create();
       __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
         auto __result = jni::static_ref_cast<JNativeLink>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<NativeReferral>> JHybridVoidhashNativeClientSpec::getReferral(const std::string& program) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* program */)>("getReferral");
+    auto __result = method(_javaPart, jni::make_jstring(program));
+    return [&]() {
+      auto __promise = Promise<NativeReferral>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JNativeReferral>(__boxedResult);
+        __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<NativeReferralCodeAnswer>> JHybridVoidhashNativeClientSpec::applyReferralCode(const std::string& code) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* code */)>("applyReferralCode");
+    auto __result = method(_javaPart, jni::make_jstring(code));
+    return [&]() {
+      auto __promise = Promise<NativeReferralCodeAnswer>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<JNativeReferralCodeAnswer>(__boxedResult);
         __promise->resolve(__result->toCpp());
       });
       __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
@@ -1180,6 +1302,80 @@ namespace margelo::nitro::voidhash {
       });
       return __promise;
     }();
+  }
+  std::shared_ptr<Promise<std::vector<NativeInboxMessage>>> JHybridVoidhashNativeClientSpec::getInboxMessages() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>()>("getInboxMessages");
+    auto __result = method(_javaPart);
+    return [&]() {
+      auto __promise = Promise<std::vector<NativeInboxMessage>>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<jni::JArrayClass<JNativeInboxMessage>>(__boxedResult);
+        __promise->resolve([&](auto&& __input) {
+          size_t __size = __input->size();
+          std::vector<NativeInboxMessage> __vector;
+          __vector.reserve(__size);
+          for (size_t __i = 0; __i < __size; __i++) {
+            auto __element = __input->getElement(__i);
+            __vector.push_back(__element->toCpp());
+          }
+          return __vector;
+        }(__result));
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<void>> JHybridVoidhashNativeClientSpec::markInboxMessageRead(const std::string& messageId) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* messageId */)>("markInboxMessageRead");
+    auto __result = method(_javaPart, jni::make_jstring(messageId));
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<void>> JHybridVoidhashNativeClientSpec::markInboxRead() {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>()>("markInboxRead");
+    auto __result = method(_javaPart);
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<void>> JHybridVoidhashNativeClientSpec::deleteInboxMessage(const std::string& messageId) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* messageId */)>("deleteInboxMessage");
+    auto __result = method(_javaPart, jni::make_jstring(messageId));
+    return [&]() {
+      auto __promise = Promise<void>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& /* unit */) {
+        __promise->resolve();
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  void JHybridVoidhashNativeClientSpec::onInboxMessages(double subscriptionId) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(double /* subscriptionId */)>("onInboxMessages");
+    method(_javaPart, subscriptionId);
   }
   std::shared_ptr<Promise<NativePushPermission>> JHybridVoidhashNativeClientSpec::getPushPermission() {
     static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>()>("getPushPermission");
@@ -1348,6 +1544,22 @@ namespace margelo::nitro::voidhash {
       return __promise;
     }();
   }
+  std::shared_ptr<Promise<std::string>> JHybridVoidhashNativeClientSpec::updateReengagementConversionValue(double fine, const std::string& coarse, bool lockWindow, const std::optional<std::string>& tag) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(double /* fine */, jni::alias_ref<jni::JString> /* coarse */, jboolean /* lockWindow */, jni::alias_ref<jni::JString> /* tag */)>("updateReengagementConversionValue");
+    auto __result = method(_javaPart, fine, jni::make_jstring(coarse), lockWindow, tag.has_value() ? jni::make_jstring(tag.value()) : nullptr);
+    return [&]() {
+      auto __promise = Promise<std::string>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<jni::JString>(__boxedResult);
+        __promise->resolve(__result->toStdString());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
   void JHybridVoidhashNativeClientSpec::setReadOnly(bool readOnly) {
     static const auto method = _javaPart->javaClassStatic()->getMethod<void(jboolean /* readOnly */)>("setReadOnly");
     method(_javaPart, readOnly);
@@ -1359,6 +1571,10 @@ namespace margelo::nitro::voidhash {
   }
   void JHybridVoidhashNativeClientSpec::capture(const std::string& eventName, const std::string& propertiesJson) {
     static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<jni::JString> /* eventName */, jni::alias_ref<jni::JString> /* propertiesJson */)>("capture");
+    method(_javaPart, jni::make_jstring(eventName), jni::make_jstring(propertiesJson));
+  }
+  void JHybridVoidhashNativeClientSpec::captureFatal(const std::string& eventName, const std::string& propertiesJson) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<void(jni::alias_ref<jni::JString> /* eventName */, jni::alias_ref<jni::JString> /* propertiesJson */)>("captureFatal");
     method(_javaPart, jni::make_jstring(eventName), jni::make_jstring(propertiesJson));
   }
   void JHybridVoidhashNativeClientSpec::screen(const std::string& name, const std::string& propertiesJson) {
@@ -1381,6 +1597,22 @@ namespace margelo::nitro::voidhash {
       __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
         auto __result = jni::static_ref_cast<JNativeFlushStatus>(__boxedResult);
         __promise->resolve(__result->toCpp());
+      });
+      __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
+        jni::JniException __jniError(__throwable);
+        __promise->reject(std::make_exception_ptr(__jniError));
+      });
+      return __promise;
+    }();
+  }
+  std::shared_ptr<Promise<double>> JHybridVoidhashNativeClientSpec::flushBeforeExit(double timeoutMs) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(double /* timeoutMs */)>("flushBeforeExit");
+    auto __result = method(_javaPart, timeoutMs);
+    return [&]() {
+      auto __promise = Promise<double>::create();
+      __result->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
+        auto __result = jni::static_ref_cast<jni::JDouble>(__boxedResult);
+        __promise->resolve(__result->value());
       });
       __result->cthis()->addOnRejectedListener([=](const jni::alias_ref<jni::JThrowable>& __throwable) {
         jni::JniException __jniError(__throwable);

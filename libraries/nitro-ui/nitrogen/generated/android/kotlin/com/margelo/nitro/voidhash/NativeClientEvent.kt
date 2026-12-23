@@ -55,10 +55,16 @@ data class NativeClientEvent(
   val deepLink: NativeDeepLink?,
   @DoNotStrip
   @Keep
+  val redemption: NativeRedemption?,
+  @DoNotStrip
+  @Keep
   val push: NativePush?,
   @DoNotStrip
   @Keep
-  val pushRequestId: Double?
+  val pushRequestId: Double?,
+  @DoNotStrip
+  @Keep
+  val inbox: Array<NativeInboxMessage>?
 ) {
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
@@ -75,8 +81,10 @@ data class NativeClientEvent(
       && (this.subscriptionId == null && other.subscriptionId == null || this.subscriptionId != null && other.subscriptionId != null && this.subscriptionId.toBits() == other.subscriptionId.toBits())
       && (this.attribution == null && other.attribution == null || this.attribution != null && other.attribution != null && this.attribution == other.attribution)
       && (this.deepLink == null && other.deepLink == null || this.deepLink != null && other.deepLink != null && this.deepLink == other.deepLink)
+      && (this.redemption == null && other.redemption == null || this.redemption != null && other.redemption != null && this.redemption == other.redemption)
       && (this.push == null && other.push == null || this.push != null && other.push != null && this.push == other.push)
       && (this.pushRequestId == null && other.pushRequestId == null || this.pushRequestId != null && other.pushRequestId != null && this.pushRequestId.toBits() == other.pushRequestId.toBits())
+      && (this.inbox == null && other.inbox == null || this.inbox != null && other.inbox != null && this.inbox.contentDeepEquals(other.inbox))
   }
 
   override fun hashCode(): Int {
@@ -92,8 +100,10 @@ data class NativeClientEvent(
     result = 31 * result + (if (this.subscriptionId != null) this.subscriptionId.hashCode() else 0)
     result = 31 * result + (if (this.attribution != null) this.attribution.hashCode() else 0)
     result = 31 * result + (if (this.deepLink != null) this.deepLink.hashCode() else 0)
+    result = 31 * result + (if (this.redemption != null) this.redemption.hashCode() else 0)
     result = 31 * result + (if (this.push != null) this.push.hashCode() else 0)
     result = 31 * result + (if (this.pushRequestId != null) this.pushRequestId.hashCode() else 0)
+    result = 31 * result + (if (this.inbox != null) this.inbox.contentDeepHashCode() else 0)
     return result
   }
 
@@ -105,8 +115,8 @@ data class NativeClientEvent(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(type: NativeClientEventType, identity: NativeIdentityChange?, person: NativePersonState?, flags: NativeFeatureFlagsResult?, schemaJson: String?, consent: NativeAnalyticsConsent?, diagnostic: NativeDiagnostic?, transaction: NativeTransactionUpdate?, purchaseIntent: NativePurchaseIntent?, subscriptionId: Double?, attribution: NativeInstallAttribution?, deepLink: NativeDeepLink?, push: NativePush?, pushRequestId: Double?): NativeClientEvent {
-      return NativeClientEvent(type, identity, person, flags, schemaJson, consent, diagnostic, transaction, purchaseIntent, subscriptionId, attribution, deepLink, push, pushRequestId)
+    private fun fromCpp(type: NativeClientEventType, identity: NativeIdentityChange?, person: NativePersonState?, flags: NativeFeatureFlagsResult?, schemaJson: String?, consent: NativeAnalyticsConsent?, diagnostic: NativeDiagnostic?, transaction: NativeTransactionUpdate?, purchaseIntent: NativePurchaseIntent?, subscriptionId: Double?, attribution: NativeInstallAttribution?, deepLink: NativeDeepLink?, redemption: NativeRedemption?, push: NativePush?, pushRequestId: Double?, inbox: Array<NativeInboxMessage>?): NativeClientEvent {
+      return NativeClientEvent(type, identity, person, flags, schemaJson, consent, diagnostic, transaction, purchaseIntent, subscriptionId, attribution, deepLink, redemption, push, pushRequestId, inbox)
     }
   }
 }

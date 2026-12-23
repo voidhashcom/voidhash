@@ -1,0 +1,35 @@
+Report the people who already had the app and came back through a link or an ad, and the trials and
+purchases credited to it while its window ran.
+
+The last link opened before a purchase gets it. Never add these to 'voidhash analytics acquisition':
+the same purchase may also count for the campaign that brought the person's install. 'voidhash ads
+attribution edit' sets how long a link is credited.
+
+Usage:
+  voidhash analytics reengagement [flags]
+
+Flags:
+      --app <app>           The app to act on: its id, slug, organization/slug or name (default:
+                            this directory's app, then your default app)
+      --by <link|campaign>  What the rows are (default: link)
+      --currency <code>     ISO 4217 code money is reported in (default: USD)
+      --environment <production|sandbox|test>
+                            Purchases revenue is read from (default: production)
+      --from <day>          First day to report on, YYYY-MM-DD (instead of --last)
+  -h, --help                Show help for this command
+      --json                Print the API report as JSON, for scripts
+      --last <span>         The complete days before today to report on: a span such as 7d, 4w, 3m
+                            or 1y (default: 30d)
+      --timezone <zone>     IANA time zone days are cut in, such as Europe/Prague (default: UTC)
+      --to <day>            Last day to report on, YYYY-MM-DD (default: today; with --from)
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash analytics reengagement
+  voidhash analytics reengagement --by campaign --last 90d
+  voidhash analytics reengagement --from 2026-10-01 --to 2026-10-31 --json

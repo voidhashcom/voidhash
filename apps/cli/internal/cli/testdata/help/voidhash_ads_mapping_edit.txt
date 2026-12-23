@@ -1,0 +1,35 @@
+Change how an event is sent from now on. Its event and network stay: delete it and create another to
+change those. Turning it off drops what is still waiting. Asks first; --yes skips that.
+
+Usage:
+  voidhash ads mapping edit [mapping] [flags]
+
+Arguments:
+  mapping  The event's name, or the mapping's id when the event goes to several networks
+
+Flags:
+      --app <app>            The app to act on: its id, slug, organization/slug or name (default:
+                             this directory's app, then your default app)
+      --as <as>              The network's name for the event, or one of your own
+      --currency <currency>  The currency of every value, such as USD
+      --currency-property <currency-property>
+                             The event property that holds the value's currency
+      --disable              Stop sending the event
+      --enable               Send the event from now on
+  -h, --help                 Show help for this command
+      --json                 Print the API objects as JSON, for scripts
+      --no-value             Send no value any more
+  -q, --quiet                Print only ids, one per line
+      --value-property <value-property>
+                             The event property that holds its value, a number such as 4.99
+  -y, --yes                  Make the change without asking for confirmation
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash ads mapping edit lesson_completed --disable
+  voidhash ads mapping edit booking_made --value-property total --currency-property currency

@@ -73,6 +73,10 @@ export interface VoidhashRegisterShape {
   productTypes: Readonly<Record<string, "subscription" | "consumable" | "nonConsumable">>;
   /** The text values of each flag's variants, for the flags whose variants have them. */
   flagValues: Readonly<Record<string, string>>;
+  /** The analytics events Voidhash has received, each with its properties; see `VoidhashEvents`. */
+  events?: Readonly<Record<string, object>>;
+  /** Makes `capture()` refuse an event or a property that is not listed. */
+  strictEvents?: true;
 }
 
 type Resolve<K extends keyof VoidhashRegisterShape["schema"]> = VoidhashRegister extends {

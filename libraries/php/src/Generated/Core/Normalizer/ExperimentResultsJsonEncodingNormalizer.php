@@ -53,6 +53,12 @@ class ExperimentResultsJsonEncodingNormalizer implements DenormalizerInterface, 
         if (\array_key_exists('exposuresLeftOut', $data)) {
             $object->setExposuresLeftOut($data['exposuresLeftOut']);
         }
+        if (\array_key_exists('exposuresAtFetch', $data) && $data['exposuresAtFetch'] !== null) {
+            $object->setExposuresAtFetch($data['exposuresAtFetch']);
+        }
+        elseif (\array_key_exists('exposuresAtFetch', $data) && $data['exposuresAtFetch'] === null) {
+            $object->setExposuresAtFetch(null);
+        }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
@@ -66,6 +72,7 @@ class ExperimentResultsJsonEncodingNormalizer implements DenormalizerInterface, 
         }
         $dataArray['variants'] = $values;
         $dataArray['exposuresLeftOut'] = $data->getExposuresLeftOut();
+        $dataArray['exposuresAtFetch'] = $data->getExposuresAtFetch();
         return $dataArray;
     }
     public function getSupportedTypes(?string $format = null): array

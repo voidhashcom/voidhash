@@ -167,6 +167,44 @@ export const groupCoreClient = <ProjectIdError>(
         ),
       ),
   },
+  adConversionMappings: {
+    create: (request: {
+      params?: { readonly "idempotency-key"?: string };
+      payload: Parameters<VoidhashCoreClient["adConversionMappingsCreate"]>[1]["payload"];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adConversionMappingsCreate(resolvedProjectId, {
+          params: { "idempotency-key": request.params?.["idempotency-key"] },
+          payload: request.payload,
+        }),
+      ),
+    delete: (request: { params: { readonly mappingId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adConversionMappingsDelete(resolvedProjectId, request.params["mappingId"]),
+      ),
+    get: (request: { params: { readonly mappingId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adConversionMappingsGet(resolvedProjectId, request.params["mappingId"]),
+      ),
+    list: (request?: { params?: { readonly cursor?: string; readonly limit?: number } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adConversionMappingsList(resolvedProjectId, {
+          cursor: request?.params?.["cursor"],
+          limit: request?.params?.["limit"],
+        }),
+      ),
+    update: (request: {
+      params: { readonly mappingId: string };
+      payload: Parameters<VoidhashCoreClient["adConversionMappingsUpdate"]>[2];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adConversionMappingsUpdate(
+          resolvedProjectId,
+          request.params["mappingId"],
+          request.payload,
+        ),
+      ),
+  },
   ads: {
     archiveAd: (request: { params: { readonly adId: string } }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
@@ -569,6 +607,12 @@ export const groupCoreClient = <ProjectIdError>(
     }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
         client.analyticsReportMetrics(resolvedProjectId, request.payload),
+      ),
+    reportReengagement: (request: {
+      payload: Parameters<VoidhashCoreClient["analyticsReportReengagement"]>[1];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.analyticsReportReengagement(resolvedProjectId, request.payload),
       ),
     reportTrackingHealth: () =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
@@ -1416,6 +1460,68 @@ export const groupCoreClient = <ProjectIdError>(
           request.params["creditCurrencyId"],
           request.payload,
         ),
+      ),
+  },
+  errorIssues: {
+    get: (request: { params: { readonly errorId: string; readonly days?: number } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.errorIssuesGet(resolvedProjectId, request.params["errorId"], {
+          days: request.params["days"],
+        }),
+      ),
+    list: (request?: {
+      params?: {
+        readonly cursor?: string;
+        readonly limit?: number;
+        readonly status?: "open" | "resolved" | "ignored";
+        readonly sort?: "last_seen" | "occurrences" | "people";
+        readonly version?: string;
+        readonly platform?: string;
+        readonly days?: number;
+      };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.errorIssuesList(resolvedProjectId, {
+          cursor: request?.params?.["cursor"],
+          limit: request?.params?.["limit"],
+          status: request?.params?.["status"],
+          sort: request?.params?.["sort"],
+          version: request?.params?.["version"],
+          platform: request?.params?.["platform"],
+          days: request?.params?.["days"],
+        }),
+      ),
+    listOccurrences: (request: {
+      params: { readonly errorId: string; readonly cursor?: string; readonly limit?: number };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.errorIssuesListOccurrences(resolvedProjectId, request.params["errorId"], {
+          cursor: request.params["cursor"],
+          limit: request.params["limit"],
+        }),
+      ),
+    listTrail: (request: {
+      params: {
+        readonly errorId: string;
+        readonly occurrenceId: string;
+        readonly cursor?: string;
+        readonly limit?: number;
+      };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.errorIssuesListTrail(
+          resolvedProjectId,
+          request.params["errorId"],
+          request.params["occurrenceId"],
+          { cursor: request.params["cursor"], limit: request.params["limit"] },
+        ),
+      ),
+    update: (request: {
+      params: { readonly errorId: string };
+      payload: Parameters<VoidhashCoreClient["errorIssuesUpdate"]>[2];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.errorIssuesUpdate(resolvedProjectId, request.params["errorId"], request.payload),
       ),
   },
   events: {
@@ -2998,6 +3104,10 @@ export const groupCoreClient = <ProjectIdError>(
       ),
   },
   pushNotifications: {
+    cancel: (request: { params: { readonly pushNotificationId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.pushNotificationsCancel(resolvedProjectId, request.params["pushNotificationId"]),
+      ),
     create: (request: {
       params?: { readonly "idempotency-key"?: string };
       payload: Parameters<VoidhashCoreClient["pushNotificationsCreate"]>[1]["payload"];
@@ -3008,11 +3118,28 @@ export const groupCoreClient = <ProjectIdError>(
           payload: request.payload,
         }),
       ),
-    list: (request?: { params?: { readonly cursor?: string; readonly limit?: number } }) =>
+    list: (request?: {
+      params?: {
+        readonly cursor?: string;
+        readonly limit?: number;
+        readonly status?:
+          | "pending"
+          | "in_progress"
+          | "succeeded"
+          | "partial_failed"
+          | "failed"
+          | "no_recipients"
+          | "held"
+          | "not_sent"
+          | "scheduled"
+          | "cancelled";
+      };
+    }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
         client.pushNotificationsList(resolvedProjectId, {
           cursor: request?.params?.["cursor"],
           limit: request?.params?.["limit"],
+          status: request?.params?.["status"],
         }),
       ),
     listDeliveries: (request: {
@@ -3090,6 +3217,90 @@ export const groupCoreClient = <ProjectIdError>(
         client.pushNotificationTopicsUpdate(
           resolvedProjectId,
           request.params["topicId"],
+          request.payload,
+        ),
+      ),
+  },
+  redemptions: {
+    create: (request: { payload: Parameters<VoidhashCoreClient["redemptionsCreate"]>[1] }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.redemptionsCreate(resolvedProjectId, request.payload),
+      ),
+    get: (request: { params: { readonly redemptionId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.redemptionsGet(resolvedProjectId, request.params["redemptionId"]),
+      ),
+    list: (request?: {
+      params?: {
+        readonly cursor?: string;
+        readonly limit?: number;
+        readonly personId?: string;
+        readonly distinctId?: string;
+        readonly stripeCheckoutSessionId?: string;
+      };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.redemptionsList(resolvedProjectId, {
+          cursor: request?.params?.["cursor"],
+          limit: request?.params?.["limit"],
+          personId: request?.params?.["personId"],
+          distinctId: request?.params?.["distinctId"],
+          stripeCheckoutSessionId: request?.params?.["stripeCheckoutSessionId"],
+        }),
+      ),
+  },
+  referrals: {
+    cancelReward: (request: { params: { readonly referralRewardId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.referralsCancelReward(resolvedProjectId, request.params["referralRewardId"]),
+      ),
+    createProgram: (request: {
+      payload: Parameters<VoidhashCoreClient["referralsCreateProgram"]>[1];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.referralsCreateProgram(resolvedProjectId, request.payload),
+      ),
+    getProgram: (request: { params: { readonly referralProgramId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.referralsGetProgram(resolvedProjectId, request.params["referralProgramId"]),
+      ),
+    getProgramResults: (request: { params: { readonly referralProgramId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.referralsGetProgramResults(resolvedProjectId, request.params["referralProgramId"]),
+      ),
+    list: (request?: {
+      params?: {
+        readonly cursor?: string;
+        readonly limit?: number;
+        readonly referralProgramId?: string;
+        readonly personId?: string;
+        readonly distinctId?: string;
+      };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.referralsList(resolvedProjectId, {
+          cursor: request?.params?.["cursor"],
+          limit: request?.params?.["limit"],
+          referralProgramId: request?.params?.["referralProgramId"],
+          personId: request?.params?.["personId"],
+          distinctId: request?.params?.["distinctId"],
+        }),
+      ),
+    listPrograms: (request?: { params?: { readonly cursor?: string; readonly limit?: number } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.referralsListPrograms(resolvedProjectId, {
+          cursor: request?.params?.["cursor"],
+          limit: request?.params?.["limit"],
+        }),
+      ),
+    updateProgram: (request: {
+      params: { readonly referralProgramId: string };
+      payload: Parameters<VoidhashCoreClient["referralsUpdateProgram"]>[2];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.referralsUpdateProgram(
+          resolvedProjectId,
+          request.params["referralProgramId"],
           request.payload,
         ),
       ),
@@ -3219,6 +3430,8 @@ export const groupCoreClient = <ProjectIdError>(
           "if-none-match": request?.params?.["if-none-match"],
         }),
       ),
+    getEvents: () =>
+      Effect.flatMap(projectId, (resolvedProjectId) => client.schemaGetEvents(resolvedProjectId)),
     getVersion: (request?: { params?: { readonly "if-none-match"?: string } }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
         client.schemaGetVersion(resolvedProjectId, {
@@ -3308,6 +3521,112 @@ export const groupCoreClient = <ProjectIdError>(
       payload: Parameters<VoidhashCoreClient["sdkLinksCreate"]>[0]["payload"];
     }) =>
       client.sdkLinksCreate({
+        params: {
+          "x-distinct-id": request.params["x-distinct-id"],
+          "x-distinct-id-encoding": request.params["x-distinct-id-encoding"],
+          "x-identity-token": request.params["x-identity-token"],
+          "x-publishable-key": request.params["x-publishable-key"],
+          "x-client-bundle-id": request.params["x-client-bundle-id"],
+          "x-client-locale": request.params["x-client-locale"],
+          "x-client-version": request.params["x-client-version"],
+          "x-is-backgrounded": request.params["x-is-backgrounded"],
+          "x-is-debug-build": request.params["x-is-debug-build"],
+          "x-nonce": request.params["x-nonce"],
+          "x-observer-mode": request.params["x-observer-mode"],
+          "x-platform": request.params["x-platform"],
+          "x-platform-brand": request.params["x-platform-brand"],
+          "x-platform-device": request.params["x-platform-device"],
+          "x-platform-flavor": request.params["x-platform-flavor"],
+          "x-platform-flavor-version": request.params["x-platform-flavor-version"],
+          "x-platform-version": request.params["x-platform-version"],
+          "x-preferred-locales": request.params["x-preferred-locales"],
+          "x-sdk": request.params["x-sdk"],
+          "x-sdk-version": request.params["x-sdk-version"],
+          "x-storefront": request.params["x-storefront"],
+        },
+        payload: request.payload,
+      }),
+    open: (request: {
+      params: {
+        readonly "x-distinct-id": string;
+        readonly "x-distinct-id-encoding"?: "percent";
+        readonly "x-identity-token"?: string;
+        readonly "x-publishable-key": string;
+        readonly "x-client-bundle-id": string;
+        readonly "x-client-locale"?: string;
+        readonly "x-client-version"?: string;
+        readonly "x-is-backgrounded": "true" | "false";
+        readonly "x-is-debug-build": "true" | "false";
+        readonly "x-nonce"?: string;
+        readonly "x-observer-mode": "true" | "false";
+        readonly "x-platform": string;
+        readonly "x-platform-brand"?: string;
+        readonly "x-platform-device"?: string;
+        readonly "x-platform-flavor": "native" | "browser";
+        readonly "x-platform-flavor-version"?: string;
+        readonly "x-platform-version"?: string;
+        readonly "x-preferred-locales"?: string;
+        readonly "x-sdk": "react-native" | "nitro-ui" | "web" | "ios" | "android";
+        readonly "x-sdk-version": string;
+        readonly "x-storefront"?: string;
+        readonly "x-ad-attribution-consent"?: string;
+      };
+      payload: Parameters<VoidhashCoreClient["sdkLinksOpen"]>[0]["payload"];
+    }) =>
+      client.sdkLinksOpen({
+        params: {
+          "x-distinct-id": request.params["x-distinct-id"],
+          "x-distinct-id-encoding": request.params["x-distinct-id-encoding"],
+          "x-identity-token": request.params["x-identity-token"],
+          "x-publishable-key": request.params["x-publishable-key"],
+          "x-client-bundle-id": request.params["x-client-bundle-id"],
+          "x-client-locale": request.params["x-client-locale"],
+          "x-client-version": request.params["x-client-version"],
+          "x-is-backgrounded": request.params["x-is-backgrounded"],
+          "x-is-debug-build": request.params["x-is-debug-build"],
+          "x-nonce": request.params["x-nonce"],
+          "x-observer-mode": request.params["x-observer-mode"],
+          "x-platform": request.params["x-platform"],
+          "x-platform-brand": request.params["x-platform-brand"],
+          "x-platform-device": request.params["x-platform-device"],
+          "x-platform-flavor": request.params["x-platform-flavor"],
+          "x-platform-flavor-version": request.params["x-platform-flavor-version"],
+          "x-platform-version": request.params["x-platform-version"],
+          "x-preferred-locales": request.params["x-preferred-locales"],
+          "x-sdk": request.params["x-sdk"],
+          "x-sdk-version": request.params["x-sdk-version"],
+          "x-storefront": request.params["x-storefront"],
+          "x-ad-attribution-consent": request.params["x-ad-attribution-consent"],
+        },
+        payload: request.payload,
+      }),
+    redeem: (request: {
+      params: {
+        readonly "x-distinct-id": string;
+        readonly "x-distinct-id-encoding"?: "percent";
+        readonly "x-identity-token"?: string;
+        readonly "x-publishable-key": string;
+        readonly "x-client-bundle-id": string;
+        readonly "x-client-locale"?: string;
+        readonly "x-client-version"?: string;
+        readonly "x-is-backgrounded": "true" | "false";
+        readonly "x-is-debug-build": "true" | "false";
+        readonly "x-nonce"?: string;
+        readonly "x-observer-mode": "true" | "false";
+        readonly "x-platform": string;
+        readonly "x-platform-brand"?: string;
+        readonly "x-platform-device"?: string;
+        readonly "x-platform-flavor": "native" | "browser";
+        readonly "x-platform-flavor-version"?: string;
+        readonly "x-platform-version"?: string;
+        readonly "x-preferred-locales"?: string;
+        readonly "x-sdk": "react-native" | "nitro-ui" | "web" | "ios" | "android";
+        readonly "x-sdk-version": string;
+        readonly "x-storefront"?: string;
+      };
+      payload: Parameters<VoidhashCoreClient["sdkLinksRedeem"]>[0]["payload"];
+    }) =>
+      client.sdkLinksRedeem({
         params: {
           "x-distinct-id": request.params["x-distinct-id"],
           "x-distinct-id-encoding": request.params["x-distinct-id-encoding"],
@@ -3424,6 +3743,38 @@ export const groupCoreClient = <ProjectIdError>(
           request.params["subjectType"],
           request.params["subjectId"],
         ),
+      ),
+  },
+  symbols: {
+    create: (request: { payload: Parameters<VoidhashCoreClient["symbolsCreate"]>[1] }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.symbolsCreate(resolvedProjectId, request.payload),
+      ),
+    createUploads: (request: {
+      payload: Parameters<VoidhashCoreClient["symbolsCreateUploads"]>[1];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.symbolsCreateUploads(resolvedProjectId, request.payload),
+      ),
+    delete: (request: { params: { readonly symbolFileId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.symbolsDelete(resolvedProjectId, request.params["symbolFileId"]),
+      ),
+    list: (request?: {
+      params?: {
+        readonly cursor?: string;
+        readonly limit?: number;
+        readonly kind?: "javascript" | "apple" | "android";
+        readonly appVersion?: string;
+      };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.symbolsList(resolvedProjectId, {
+          cursor: request?.params?.["cursor"],
+          limit: request?.params?.["limit"],
+          kind: request?.params?.["kind"],
+          appVersion: request?.params?.["appVersion"],
+        }),
       ),
   },
   trackingDomains: {

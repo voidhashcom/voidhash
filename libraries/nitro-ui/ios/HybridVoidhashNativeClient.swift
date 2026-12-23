@@ -36,11 +36,13 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
                     rawValue: configuration.analyticsWhilePending.stringValue) ?? .drop,
                 grantConsentOnIdentify: configuration.grantConsentOnIdentify,
                 automaticLifecycleEvents: configuration.automaticLifecycleEvents,
+                crashReports: configuration.crashReports ?? false,
                 installAttribution: configuration.installAttribution,
                 collectAdvertisingId: configuration.collectAdvertisingId,
                 automaticDeepLinks: configuration.automaticDeepLinks,
                 conversionValues: configuration.conversionValues,
                 tcfConsent: configuration.tcfConsent,
+                appGroup: configuration.appGroup,
                 adAttributionConsent: configuration.adAttributionConsent.map(Self.consent),
                 chosenAdAttributionConsent: configuration.chosenAdAttributionConsent.map(
                     Self.consent),
@@ -55,8 +57,10 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
                 flowRuntimeModules: configuration.flowRuntime == .module,
                 showsFlowLoading: configuration.flowLoading != NativeFlowLoading.none,
                 screenTrackingEnabled: configuration.screenTrackingEnabled,
+                nativeEventsJson: configuration.nativeEventsJson,
                 featureFlagMaxWaitMilliseconds: configuration.featureFlagMaxWaitMs,
                 featureFlagDefaults: configuration.featureFlagDefaults ?? [:],
+                featureFlagVariantDefaultsJson: configuration.featureFlagVariantDefaultsJson,
                 internalSchemaJson: configuration.internalSchemaJson,
                 appStoreMessages: configuration.appStoreMessages == .automatic
                     ? .automatic : .deferWhileFlowPresented,
@@ -141,10 +145,21 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
             guard let parsed = URL(string: url) else {
                 return NativeDeepLink(
                     url: url, path: "", params: [:], isDeferred: false, linkId: nil, dataJson: "{}",
-                    campaign: nil)
+                    campaign: nil, reengagement: nil)
             }
             return Self.deepLink(try await core.handleDeepLink(parsed))
         })
+    }
+
+    func redeem(url: String) throws -> any Promise<NativeRedemption> {
+        return .async(nil, Self.bridging { [core] in
+            guard let parsed = URL(string: url) else { return Self.redemption(.invalid) }
+            return Self.redemption(try await core.redeem(parsed))
+        })
+    }
+
+    func onRedemption(subscriptionId: Double) throws {
+        try core.onRedemption(subscriptionId)
     }
 
     func createLink(options: NativeCreateLinkOptions) throws -> any Promise<NativeLink> {
@@ -158,6 +173,33 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
                 path: path, data: data, campaign: campaign, channel: channel, preview: preview)
             return NativeLink(id: link.id, url: link.url.absoluteString)
         })
+    }
+
+    func getReferral(program: String) throws -> any Promise<NativeReferral> {
+        return .async(nil, Self.bridging { [core] in
+            Self.referral(try await core.getReferral(program))
+        })
+    }
+
+    func applyReferralCode(code: String) throws -> any Promise<NativeReferralCodeAnswer> {
+        return .async(nil, Self.bridging { [core] in
+            let answer = try await core.applyReferralCode(code)
+            return NativeReferralCodeAnswer(fromString: answer.rawValue) ?? .unknown
+        })
+    }
+
+    /// A person's referral, as JavaScript reads it.
+    private static func referral(_ referral: Referral) -> NativeReferral {
+        let rewards = referral.rewards.map { reward in
+            NativeReferralReward(
+                id: reward.id, side: reward.side == .inviter ? .inviter : .friend,
+                status: NativeReferralRewardStatus(fromString: reward.status.rawValue) ?? .waiting,
+                perk: reward.perk, credits: reward.credits?.mapValues(Double.init),
+                availableAt: reward.availableAt)
+        }
+        return NativeReferral(
+            url: referral.url.absoluteString, code: referral.code,
+            invitedCount: Double(referral.invitedCount), rewards: rewards)
     }
 
     func getTrackingAuthorizationStatus() throws -> any Promise<NativeTrackingAuthorizationStatus> {
@@ -200,6 +242,34 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
         return .async(nil, Self.bridging { [core] in
             try await core.setTopic(topicId, subscribed: subscribed)
         })
+    }
+
+    func getInboxMessages() throws -> any Promise<[NativeInboxMessage]> {
+        return .async(nil, Self.bridging { [core] in
+            try await core.getInboxMessages().map(Self.inboxMessage)
+        })
+    }
+
+    func markInboxMessageRead(messageId: String) throws -> any Promise<Void> {
+        return .async(nil, Self.bridging { [core] in
+            try await core.markInboxMessageRead(messageId)
+        })
+    }
+
+    func markInboxRead() throws -> any Promise<Void> {
+        return .async(nil, Self.bridging { [core] in
+            try await core.markInboxRead()
+        })
+    }
+
+    func deleteInboxMessage(messageId: String) throws -> any Promise<Void> {
+        return .async(nil, Self.bridging { [core] in
+            try await core.deleteInboxMessage(messageId)
+        })
+    }
+
+    func onInboxMessages(subscriptionId: Double) throws {
+        try core.onInboxMessages(subscriptionId)
     }
 
     func getPushPermission() throws -> any Promise<NativePushPermission> {
@@ -274,6 +344,15 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
     func updateConversionValue(fine: Double, coarse: String, lockWindow: Bool) throws -> any Promise<String> {
         return .async(nil, Self.bridging { [core] in
             try await core.updateConversionValue(fine, coarse: coarse, lockWindow: lockWindow)
+        })
+    }
+
+    func updateReengagementConversionValue(
+        fine: Double, coarse: String, lockWindow: Bool, tag: String?
+    ) throws -> any Promise<String> {
+        return .async(nil, Self.bridging { [core] in
+            try await core.updateConversionValue(
+                fine, coarse: coarse, lockWindow: lockWindow, target: .reengagement, tag: tag)
         })
     }
 
@@ -364,6 +443,20 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
         return .async(nil, Self.bridging { [core] in
             Self.flags(try await core.getFeatureFlags(flagKeys))
         })
+    }
+
+    func recordExposure(flagKey: String) throws {
+        core.recordExposure(flagKey)
+    }
+
+    func setFlagContext(contextJson: String) throws -> any Promise<Void> {
+        let setting = core.setFlagContext(contextJson)
+        return .async(nil, Self.bridging { try await setting.value })
+    }
+
+    func overrideFeatureFlag(flagKey: String, valueJson: String?) throws -> any Promise<Void> {
+        let overriding = core.overrideFeatureFlag(flagKey, valueJson: valueJson)
+        return .async(nil, Self.bridging { try await overriding.value })
     }
 
     func getFlow(location: String) throws -> any Promise<String> {
@@ -577,6 +670,10 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
         core.capture(eventName, propertiesJson: propertiesJson)
     }
 
+    func captureFatal(eventName: String, propertiesJson: String) throws {
+        core.captureFatal(eventName, propertiesJson: propertiesJson)
+    }
+
     func screen(name: String, propertiesJson: String) throws {
         core.screen(name, propertiesJson: propertiesJson)
     }
@@ -591,6 +688,14 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
 
     func flush() throws -> any Promise<NativeFlushStatus> {
         return .async(nil, Self.bridging { [core] in Self.flushStatus(try await core.flush()) })
+    }
+
+    func flushBeforeExit(timeoutMs: Double) throws -> any Promise<Double> {
+        return .async(
+            nil,
+            Self.bridging { [core] in
+                Double(try await core.flushBeforeExit(timeoutMs: timeoutMs))
+            })
     }
 
     func getSessionId() throws -> String {

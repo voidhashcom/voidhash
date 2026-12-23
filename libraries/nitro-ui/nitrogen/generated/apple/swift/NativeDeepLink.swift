@@ -17,8 +17,9 @@ public struct NativeDeepLink: Equatable, Hashable, Sendable {
   public let linkId: String?
   public let dataJson: String
   public let campaign: NativeDeepLinkCampaign?
+  public let reengagement: NativeReengagement?
 
-  public init(url: String, path: String, params: Dictionary<String, String>, isDeferred: Bool, linkId: String?, dataJson: String, campaign: NativeDeepLinkCampaign?) {
+  public init(url: String, path: String, params: Dictionary<String, String>, isDeferred: Bool, linkId: String?, dataJson: String, campaign: NativeDeepLinkCampaign?, reengagement: NativeReengagement?) {
     self.url = url
     self.path = path
     self.params = params
@@ -26,11 +27,12 @@ public struct NativeDeepLink: Equatable, Hashable, Sendable {
     self.linkId = linkId
     self.dataJson = dataJson
     self.campaign = campaign
+    self.reengagement = reengagement
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ url: String, _ path: String, _ params: Record_swift__String_swift__String, _ isDeferred: Bool, _ linkId: String?, _ dataJson: String, _ campaign: NativeDeepLinkCampaign?) -> Self {
-    return Self(url: url, path: path, params: params.dictionary, isDeferred: isDeferred, linkId: linkId, dataJson: dataJson, campaign: campaign)
+  public static func init_cxx(_ url: String, _ path: String, _ params: Record_swift__String_swift__String, _ isDeferred: Bool, _ linkId: String?, _ dataJson: String, _ campaign: NativeDeepLinkCampaign?, _ reengagement: NativeReengagement?) -> Self {
+    return Self(url: url, path: path, params: params.dictionary, isDeferred: isDeferred, linkId: linkId, dataJson: dataJson, campaign: campaign, reengagement: reengagement)
   }
 
   @_spi(NitroCxx)
@@ -66,5 +68,10 @@ public struct NativeDeepLink: Equatable, Hashable, Sendable {
   @_spi(NitroCxx)
   public borrowing func getCampaign_cxx() -> NativeDeepLinkCampaign? {
     return self.campaign
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getReengagement_cxx() -> NativeReengagement? {
+    return self.reengagement
   }
 }

@@ -18,8 +18,8 @@ namespace margelo::nitro {
     const auto string = value.asString(runtime).utf8(runtime);
     switch (hashString(string)) {
       case hashString("pending"): return ::NitroVoidhash::NativePurchaseOutcome::fromRawValue(0);
-      case hashString("purchased"): return ::NitroVoidhash::NativePurchaseOutcome::fromRawValue(1);
-      case hashString("cancelled"): return ::NitroVoidhash::NativePurchaseOutcome::fromRawValue(2);
+      case hashString("cancelled"): return ::NitroVoidhash::NativePurchaseOutcome::fromRawValue(1);
+      case hashString("purchased"): return ::NitroVoidhash::NativePurchaseOutcome::fromRawValue(2);
       default: [[unlikely]]
         throw std::invalid_argument("Cannot convert \"" + string + "\" to enum NativePurchaseOutcome - invalid value!");
     }
@@ -28,8 +28,8 @@ namespace margelo::nitro {
   jsi::Value JSIConverter<::NitroVoidhash::NativePurchaseOutcome>::toJSI(jsi::Runtime& runtime, const ::NitroVoidhash::NativePurchaseOutcome& value) {
     switch (value.getRawValue()) {
       case 0: return createJSIString<"pending">(runtime);
-      case 1: return createJSIString<"purchased">(runtime);
-      case 2: return createJSIString<"cancelled">(runtime);
+      case 1: return createJSIString<"cancelled">(runtime);
+      case 2: return createJSIString<"purchased">(runtime);
       default: [[unlikely]]
         throw std::invalid_argument("Cannot convert NativePurchaseOutcome to JS - invalid value: " + std::to_string(value.getRawValue()) + "!");
     }
@@ -40,8 +40,8 @@ namespace margelo::nitro {
     const auto string = value.getString(runtime).utf8(runtime);
     switch (hashString(string)) {
       case hashString("pending"): return true;
-      case hashString("purchased"): return true;
       case hashString("cancelled"): return true;
+      case hashString("purchased"): return true;
       default: return false;
     }
   }

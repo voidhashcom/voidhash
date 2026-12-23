@@ -6,11 +6,12 @@ class PushNotificationsList extends \Voidhash\Generated\Core\Runtime\Client\Base
 {
     protected $projectId;
     /**
-     * Lists the project's push notifications, newest first, with how many deliveries succeeded, failed, were skipped, are held or did not go out. Fails with `invalid_request` (`invalid_cursor`) for a cursor this list did not return.
+     * Lists the project's push notifications, newest first, optionally only those with one `status` (such as `scheduled`), with how many deliveries succeeded, failed, were skipped, are held or did not go out, and how many devices reported it. Fails with `invalid_request` (`invalid_cursor`) for a cursor this list did not return.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param array{
      *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
      *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
+     *    "status"?: string, //Only push notifications in this state, such as `scheduled`.
      * } $queryParameters
      */
     public function __construct(string $projectId, array $queryParameters = [])
@@ -38,11 +39,12 @@ class PushNotificationsList extends \Voidhash\Generated\Core\Runtime\Client\Base
     protected function getQueryOptionsResolver(): \Symfony\Component\OptionsResolver\OptionsResolver
     {
         $optionsResolver = parent::getQueryOptionsResolver();
-        $optionsResolver->setDefined(['cursor', 'limit']);
+        $optionsResolver->setDefined(['cursor', 'limit', 'status']);
         $optionsResolver->setRequired([]);
         $optionsResolver->setDefaults([]);
         $optionsResolver->addAllowedTypes('cursor', ['string']);
         $optionsResolver->addAllowedTypes('limit', ['int']);
+        $optionsResolver->addAllowedTypes('status', ['string']);
         return $optionsResolver;
     }
     /**

@@ -34,9 +34,9 @@ async fn main() -> Result<(), voidhash::Error> {
 ```
 
 Resources: `client.auth()`, `api_keys()`, `persons()`, `perks()`,
-`organizations()`, `projects()`, `products()`, `credits()`, `schema()`,
-`notifications()`, `users()`, `webhooks()`, `refund_requests()` and
-`event_capture()`.
+`organizations()`, `projects()`, `products()`, `credits()`, `referrals()`,
+`ad_conversion_mappings()`, `schema()`, `notifications()`, `users()`, `webhooks()`,
+`refund_requests()`, `redemptions()` and `event_capture()`.
 
 Use the generated client for flow management. Call `flows_list`, `locations_list` and `flow_templates_list` to list flows, locations and templates in a project.
 
@@ -143,6 +143,24 @@ client
     )
     .await?;
 ```
+
+`capture_error` reports an error your code handled, which Voidhash groups into issues with those of
+your apps. It sends the error's type and text, up to three sources and the place of the call:
+
+```rust
+client
+    .event_capture()
+    .capture_error(
+        &error,
+        voidhash::CaptureErrorOptions::new()
+            .distinct_id("user-123")
+            .app_version("2.4.0"),
+    )
+    .await?;
+```
+
+An error that repeats is sent five times and then once a minute by each client, with a count of those
+left out. See [Track errors and crashes](https://voidhash.com/docs/guides/error-tracking).
 
 ### Payment sources
 

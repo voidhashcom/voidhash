@@ -1,17 +1,20 @@
+import * as Arr from "effect/Array";
 import * as Context from "effect/Context";
 import * as P from "effect/Predicate";
 import * as Result from "effect/Result";
 
-import type { VoidhashEventMap } from "../types";
+import type { InboxMessage, VoidhashEventMap } from "../types";
 
 /**
  * The public events and the SDK's own: `analytics-flush-needed` tells the
- * client that the flush interval elapsed, and `identity-token-arrived` that
- * work which waited for an identity token can be sent.
+ * client that the flush interval elapsed, `identity-token-arrived` that
+ * work which waited for an identity token can be sent, and `inbox-updated` tells
+ * the inbox's listeners what is in it.
  */
 type SdkEventMap = VoidhashEventMap & {
   readonly "analytics-flush-needed": undefined;
   readonly "identity-token-arrived": undefined;
+  readonly "inbox-updated": ReadonlyArray<InboxMessage>;
 };
 type SdkEventName = keyof SdkEventMap;
 
@@ -42,6 +45,7 @@ export class EventBus {
     "feature-flags-updated": [],
     "identity-changed": [],
     "identity-token-arrived": [],
+    "inbox-updated": [],
     initialized: [],
     "push-topics-updated": [],
   };
@@ -57,6 +61,10 @@ export class EventBus {
       const outcome = Result.try({ catch: (error) => error, try: () => listener(payload) });
       if (Result.isFailure(outcome)) reportListenerError(outcome.failure);
     });
+  }
+
+  hasListeners(event: SdkEventName) {
+    return Arr.isReadonlyArrayNonEmpty<unknown>(this.listeners[event]);
   }
 
   off<TEvent extends SdkEventName>(

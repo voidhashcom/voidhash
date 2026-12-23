@@ -37,6 +37,10 @@ class SdkFeatureFlagResultJsonEncoding
      */
     protected $variantKey;
     /**
+     * @var SdkFeatureFlagExposure
+     */
+    protected $exposure;
+    /**
      * Whether the flag is on for the person.
      *
      * @return bool
@@ -122,6 +126,24 @@ class SdkFeatureFlagResultJsonEncoding
     {
         $this->initialized['variantKey'] = true;
         $this->variantKey = $variantKey;
+        return $this;
+    }
+    /**
+     * @return SdkFeatureFlagExposure
+     */
+    public function getExposure(): SdkFeatureFlagExposure
+    {
+        return $this->exposure;
+    }
+    /**
+     * @param SdkFeatureFlagExposure $exposure
+     *
+     * @return self
+     */
+    public function setExposure(SdkFeatureFlagExposure $exposure): self
+    {
+        $this->initialized['exposure'] = true;
+        $this->exposure = $exposure;
         return $this;
     }
 }

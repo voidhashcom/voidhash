@@ -93,6 +93,7 @@ sealed class ClientEvent {
  *   `initialize` on.
  * @property currentActivity the screen already resumed before the host started the SDK. Read
  *   on the main thread only when installing the device preview gesture.
+ * @property nativeEvents which of the events the SDK records itself are kept; every one by default.
  */
 @VoidhashHostApi
 data class HostSettings(
@@ -100,6 +101,7 @@ data class HostSettings(
     val sdkVersion: String = VOIDHASH_SDK_VERSION,
     val onEvent: ((ClientEvent) -> Unit)? = null,
     val currentActivity: (() -> Activity?)? = null,
+    val nativeEvents: NativeEventFilter? = null,
 )
 
 /**

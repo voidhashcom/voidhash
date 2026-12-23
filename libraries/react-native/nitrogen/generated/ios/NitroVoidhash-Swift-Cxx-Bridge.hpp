@@ -58,6 +58,10 @@ namespace margelo::nitro::voidhash { struct NativeIdentityChange; }
 namespace margelo::nitro::voidhash { struct NativeInAppMessageResult; }
 // Forward declaration of `NativeInAppMessageStatus` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeInAppMessageStatus; }
+// Forward declaration of `NativeInboxAction` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeInboxAction; }
+// Forward declaration of `NativeInboxMessage` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeInboxMessage; }
 // Forward declaration of `NativeInstallAttribution` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeInstallAttribution; }
 // Forward declaration of `NativeLinkPreview` to properly resolve imports.
@@ -96,6 +100,20 @@ namespace margelo::nitro::voidhash { struct NativePurchaseResult; }
 namespace margelo::nitro::voidhash { enum class NativePushPermission; }
 // Forward declaration of `NativePush` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativePush; }
+// Forward declaration of `NativeRedemption` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeRedemption; }
+// Forward declaration of `NativeReengagement` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeReengagement; }
+// Forward declaration of `NativeReferralCodeAnswer` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativeReferralCodeAnswer; }
+// Forward declaration of `NativeReferralRewardStatus` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativeReferralRewardStatus; }
+// Forward declaration of `NativeReferralReward` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeReferralReward; }
+// Forward declaration of `NativeReferralSide` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativeReferralSide; }
+// Forward declaration of `NativeReferral` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeReferral; }
 // Forward declaration of `NativeRefundRequestStatus` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeRefundRequestStatus; }
 // Forward declaration of `NativeReportedPurchaseState` to properly resolve imports.
@@ -155,6 +173,8 @@ namespace NitroVoidhash { class HybridVoidhashNativeClientSpec_cxx; }
 #include "NativeIdentityChange.hpp"
 #include "NativeInAppMessageResult.hpp"
 #include "NativeInAppMessageStatus.hpp"
+#include "NativeInboxAction.hpp"
+#include "NativeInboxMessage.hpp"
 #include "NativeInstallAttribution.hpp"
 #include "NativeLink.hpp"
 #include "NativeLinkPreview.hpp"
@@ -174,6 +194,13 @@ namespace NitroVoidhash { class HybridVoidhashNativeClientSpec_cxx; }
 #include "NativePurchaseResult.hpp"
 #include "NativePush.hpp"
 #include "NativePushPermission.hpp"
+#include "NativeRedemption.hpp"
+#include "NativeReengagement.hpp"
+#include "NativeReferral.hpp"
+#include "NativeReferralCodeAnswer.hpp"
+#include "NativeReferralReward.hpp"
+#include "NativeReferralRewardStatus.hpp"
+#include "NativeReferralSide.hpp"
 #include "NativeRefundRequestStatus.hpp"
 #include "NativeReportedPurchaseState.hpp"
 #include "NativeStore.hpp"
@@ -232,6 +259,21 @@ namespace margelo::nitro::voidhash::bridge::swift {
     return optional.has_value();
   }
   inline NativeAnalyticsConsent get_std__optional_NativeAnalyticsConsent_(const std::optional<NativeAnalyticsConsent>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::optional<bool>
+  /**
+   * Specialized version of `std::optional<bool>`.
+   */
+  using std__optional_bool_ = std::optional<bool>;
+  inline std::optional<bool> create_std__optional_bool_(const bool& value) noexcept {
+    return std::optional<bool>(value);
+  }
+  inline bool has_value_std__optional_bool_(const std::optional<bool>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline bool get_std__optional_bool_(const std::optional<bool>& optional) noexcept {
     return optional.value();
   }
   
@@ -627,21 +669,6 @@ namespace margelo::nitro::voidhash::bridge::swift {
     return optional.value();
   }
   
-  // pragma MARK: std::optional<bool>
-  /**
-   * Specialized version of `std::optional<bool>`.
-   */
-  using std__optional_bool_ = std::optional<bool>;
-  inline std::optional<bool> create_std__optional_bool_(const bool& value) noexcept {
-    return std::optional<bool>(value);
-  }
-  inline bool has_value_std__optional_bool_(const std::optional<bool>& optional) noexcept {
-    return optional.has_value();
-  }
-  inline bool get_std__optional_bool_(const std::optional<bool>& optional) noexcept {
-    return optional.value();
-  }
-  
   // pragma MARK: std::optional<NativeTransactionOfferKind>
   /**
    * Specialized version of `std::optional<NativeTransactionOfferKind>`.
@@ -813,6 +840,21 @@ namespace margelo::nitro::voidhash::bridge::swift {
     return optional.value();
   }
   
+  // pragma MARK: std::optional<NativeReengagement>
+  /**
+   * Specialized version of `std::optional<NativeReengagement>`.
+   */
+  using std__optional_NativeReengagement_ = std::optional<NativeReengagement>;
+  inline std::optional<NativeReengagement> create_std__optional_NativeReengagement_(const NativeReengagement& value) noexcept {
+    return std::optional<NativeReengagement>(value);
+  }
+  inline bool has_value_std__optional_NativeReengagement_(const std::optional<NativeReengagement>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline NativeReengagement get_std__optional_NativeReengagement_(const std::optional<NativeReengagement>& optional) noexcept {
+    return optional.value();
+  }
+  
   // pragma MARK: std::optional<NativeDeepLink>
   /**
    * Specialized version of `std::optional<NativeDeepLink>`.
@@ -828,6 +870,21 @@ namespace margelo::nitro::voidhash::bridge::swift {
     return optional.value();
   }
   
+  // pragma MARK: std::optional<NativeRedemption>
+  /**
+   * Specialized version of `std::optional<NativeRedemption>`.
+   */
+  using std__optional_NativeRedemption_ = std::optional<NativeRedemption>;
+  inline std::optional<NativeRedemption> create_std__optional_NativeRedemption_(const NativeRedemption& value) noexcept {
+    return std::optional<NativeRedemption>(value);
+  }
+  inline bool has_value_std__optional_NativeRedemption_(const std::optional<NativeRedemption>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline NativeRedemption get_std__optional_NativeRedemption_(const std::optional<NativeRedemption>& optional) noexcept {
+    return optional.value();
+  }
+  
   // pragma MARK: std::optional<NativePush>
   /**
    * Specialized version of `std::optional<NativePush>`.
@@ -840,6 +897,43 @@ namespace margelo::nitro::voidhash::bridge::swift {
     return optional.has_value();
   }
   inline NativePush get_std__optional_NativePush_(const std::optional<NativePush>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::vector<NativeInboxAction>
+  /**
+   * Specialized version of `std::vector<NativeInboxAction>`.
+   */
+  using std__vector_NativeInboxAction_ = std::vector<NativeInboxAction>;
+  inline std::vector<NativeInboxAction> create_std__vector_NativeInboxAction_(size_t size) noexcept {
+    std::vector<NativeInboxAction> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::vector<NativeInboxMessage>
+  /**
+   * Specialized version of `std::vector<NativeInboxMessage>`.
+   */
+  using std__vector_NativeInboxMessage_ = std::vector<NativeInboxMessage>;
+  inline std::vector<NativeInboxMessage> create_std__vector_NativeInboxMessage_(size_t size) noexcept {
+    std::vector<NativeInboxMessage> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::optional<std::vector<NativeInboxMessage>>
+  /**
+   * Specialized version of `std::optional<std::vector<NativeInboxMessage>>`.
+   */
+  using std__optional_std__vector_NativeInboxMessage__ = std::optional<std::vector<NativeInboxMessage>>;
+  inline std::optional<std::vector<NativeInboxMessage>> create_std__optional_std__vector_NativeInboxMessage__(const std::vector<NativeInboxMessage>& value) noexcept {
+    return std::optional<std::vector<NativeInboxMessage>>(value);
+  }
+  inline bool has_value_std__optional_std__vector_NativeInboxMessage__(const std::optional<std::vector<NativeInboxMessage>>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline std::vector<NativeInboxMessage> get_std__optional_std__vector_NativeInboxMessage__(const std::optional<std::vector<NativeInboxMessage>>& optional) noexcept {
     return optional.value();
   }
   
@@ -1573,6 +1667,40 @@ namespace margelo::nitro::voidhash::bridge::swift {
     return Func_void_NativeDeepLink_Wrapper(std::move(value));
   }
   
+  // pragma MARK: std::shared_ptr<Promise<NativeRedemption>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<NativeRedemption>>`.
+   */
+  using std__shared_ptr_Promise_NativeRedemption__ = std::shared_ptr<Promise<NativeRedemption>>;
+  inline std::shared_ptr<Promise<NativeRedemption>> create_std__shared_ptr_Promise_NativeRedemption__() noexcept {
+    return Promise<NativeRedemption>::create();
+  }
+  inline PromiseHolder<NativeRedemption> wrap_std__shared_ptr_Promise_NativeRedemption__(std::shared_ptr<Promise<NativeRedemption>> promise) noexcept {
+    return PromiseHolder<NativeRedemption>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const NativeRedemption& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const NativeRedemption&)>`.
+   */
+  using Func_void_NativeRedemption = std::function<void(const NativeRedemption& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const NativeRedemption& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_NativeRedemption_Wrapper final {
+  public:
+    explicit Func_void_NativeRedemption_Wrapper(std::function<void(const NativeRedemption& /* result */)>&& func): _function(std::make_unique<std::function<void(const NativeRedemption& /* result */)>>(std::move(func))) {}
+    inline void call(NativeRedemption result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const NativeRedemption& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_NativeRedemption create_Func_void_NativeRedemption(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_NativeRedemption_Wrapper wrap_Func_void_NativeRedemption(Func_void_NativeRedemption value) noexcept {
+    return Func_void_NativeRedemption_Wrapper(std::move(value));
+  }
+  
   // pragma MARK: std::shared_ptr<Promise<NativeLink>>
   /**
    * Specialized version of `std::shared_ptr<Promise<NativeLink>>`.
@@ -1620,6 +1748,125 @@ namespace margelo::nitro::voidhash::bridge::swift {
   }
   inline NativeLinkPreview get_std__optional_NativeLinkPreview_(const std::optional<NativeLinkPreview>& optional) noexcept {
     return optional.value();
+  }
+  
+  // pragma MARK: std::unordered_map<std::string, double>
+  /**
+   * Specialized version of `std::unordered_map<std::string, double>`.
+   */
+  using std__unordered_map_std__string__double_ = std::unordered_map<std::string, double>;
+  inline std::unordered_map<std::string, double> create_std__unordered_map_std__string__double_(size_t size) noexcept {
+    std::unordered_map<std::string, double> map;
+    map.reserve(size);
+    return map;
+  }
+  inline std::vector<std::string> get_std__unordered_map_std__string__double__keys(const std__unordered_map_std__string__double_& map) noexcept {
+    std::vector<std::string> keys;
+    keys.reserve(map.size());
+    for (const auto& entry : map) {
+      keys.push_back(entry.first);
+    }
+    return keys;
+  }
+  inline double get_std__unordered_map_std__string__double__value(const std__unordered_map_std__string__double_& map, const std::string& key) noexcept {
+    return map.find(key)->second;
+  }
+  inline void emplace_std__unordered_map_std__string__double_(std__unordered_map_std__string__double_& map, const std::string& key, const double& value) noexcept {
+    map.emplace(key, value);
+  }
+  
+  // pragma MARK: std::optional<std::unordered_map<std::string, double>>
+  /**
+   * Specialized version of `std::optional<std::unordered_map<std::string, double>>`.
+   */
+  using std__optional_std__unordered_map_std__string__double__ = std::optional<std::unordered_map<std::string, double>>;
+  inline std::optional<std::unordered_map<std::string, double>> create_std__optional_std__unordered_map_std__string__double__(const std::unordered_map<std::string, double>& value) noexcept {
+    return std::optional<std::unordered_map<std::string, double>>(value);
+  }
+  inline bool has_value_std__optional_std__unordered_map_std__string__double__(const std::optional<std::unordered_map<std::string, double>>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline std::unordered_map<std::string, double> get_std__optional_std__unordered_map_std__string__double__(const std::optional<std::unordered_map<std::string, double>>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::vector<NativeReferralReward>
+  /**
+   * Specialized version of `std::vector<NativeReferralReward>`.
+   */
+  using std__vector_NativeReferralReward_ = std::vector<NativeReferralReward>;
+  inline std::vector<NativeReferralReward> create_std__vector_NativeReferralReward_(size_t size) noexcept {
+    std::vector<NativeReferralReward> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::shared_ptr<Promise<NativeReferral>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<NativeReferral>>`.
+   */
+  using std__shared_ptr_Promise_NativeReferral__ = std::shared_ptr<Promise<NativeReferral>>;
+  inline std::shared_ptr<Promise<NativeReferral>> create_std__shared_ptr_Promise_NativeReferral__() noexcept {
+    return Promise<NativeReferral>::create();
+  }
+  inline PromiseHolder<NativeReferral> wrap_std__shared_ptr_Promise_NativeReferral__(std::shared_ptr<Promise<NativeReferral>> promise) noexcept {
+    return PromiseHolder<NativeReferral>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const NativeReferral& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const NativeReferral&)>`.
+   */
+  using Func_void_NativeReferral = std::function<void(const NativeReferral& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const NativeReferral& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_NativeReferral_Wrapper final {
+  public:
+    explicit Func_void_NativeReferral_Wrapper(std::function<void(const NativeReferral& /* result */)>&& func): _function(std::make_unique<std::function<void(const NativeReferral& /* result */)>>(std::move(func))) {}
+    inline void call(NativeReferral result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const NativeReferral& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_NativeReferral create_Func_void_NativeReferral(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_NativeReferral_Wrapper wrap_Func_void_NativeReferral(Func_void_NativeReferral value) noexcept {
+    return Func_void_NativeReferral_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::shared_ptr<Promise<NativeReferralCodeAnswer>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<NativeReferralCodeAnswer>>`.
+   */
+  using std__shared_ptr_Promise_NativeReferralCodeAnswer__ = std::shared_ptr<Promise<NativeReferralCodeAnswer>>;
+  inline std::shared_ptr<Promise<NativeReferralCodeAnswer>> create_std__shared_ptr_Promise_NativeReferralCodeAnswer__() noexcept {
+    return Promise<NativeReferralCodeAnswer>::create();
+  }
+  inline PromiseHolder<NativeReferralCodeAnswer> wrap_std__shared_ptr_Promise_NativeReferralCodeAnswer__(std::shared_ptr<Promise<NativeReferralCodeAnswer>> promise) noexcept {
+    return PromiseHolder<NativeReferralCodeAnswer>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(NativeReferralCodeAnswer /* result */)>
+  /**
+   * Specialized version of `std::function<void(NativeReferralCodeAnswer)>`.
+   */
+  using Func_void_NativeReferralCodeAnswer = std::function<void(NativeReferralCodeAnswer /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(NativeReferralCodeAnswer / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_NativeReferralCodeAnswer_Wrapper final {
+  public:
+    explicit Func_void_NativeReferralCodeAnswer_Wrapper(std::function<void(NativeReferralCodeAnswer /* result */)>&& func): _function(std::make_unique<std::function<void(NativeReferralCodeAnswer /* result */)>>(std::move(func))) {}
+    inline void call(int result) const noexcept {
+      _function->operator()(static_cast<NativeReferralCodeAnswer>(result));
+    }
+  private:
+    std::unique_ptr<std::function<void(NativeReferralCodeAnswer /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_NativeReferralCodeAnswer create_Func_void_NativeReferralCodeAnswer(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_NativeReferralCodeAnswer_Wrapper wrap_Func_void_NativeReferralCodeAnswer(Func_void_NativeReferralCodeAnswer value) noexcept {
+    return Func_void_NativeReferralCodeAnswer_Wrapper(std::move(value));
   }
   
   // pragma MARK: std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>>
@@ -1701,6 +1948,40 @@ namespace margelo::nitro::voidhash::bridge::swift {
     return Func_void_std__vector_NativeTopic__Wrapper(std::move(value));
   }
   
+  // pragma MARK: std::shared_ptr<Promise<std::vector<NativeInboxMessage>>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<std::vector<NativeInboxMessage>>>`.
+   */
+  using std__shared_ptr_Promise_std__vector_NativeInboxMessage___ = std::shared_ptr<Promise<std::vector<NativeInboxMessage>>>;
+  inline std::shared_ptr<Promise<std::vector<NativeInboxMessage>>> create_std__shared_ptr_Promise_std__vector_NativeInboxMessage___() noexcept {
+    return Promise<std::vector<NativeInboxMessage>>::create();
+  }
+  inline PromiseHolder<std::vector<NativeInboxMessage>> wrap_std__shared_ptr_Promise_std__vector_NativeInboxMessage___(std::shared_ptr<Promise<std::vector<NativeInboxMessage>>> promise) noexcept {
+    return PromiseHolder<std::vector<NativeInboxMessage>>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const std::vector<NativeInboxMessage>& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const std::vector<NativeInboxMessage>&)>`.
+   */
+  using Func_void_std__vector_NativeInboxMessage_ = std::function<void(const std::vector<NativeInboxMessage>& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const std::vector<NativeInboxMessage>& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_std__vector_NativeInboxMessage__Wrapper final {
+  public:
+    explicit Func_void_std__vector_NativeInboxMessage__Wrapper(std::function<void(const std::vector<NativeInboxMessage>& /* result */)>&& func): _function(std::make_unique<std::function<void(const std::vector<NativeInboxMessage>& /* result */)>>(std::move(func))) {}
+    inline void call(std::vector<NativeInboxMessage> result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const std::vector<NativeInboxMessage>& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_std__vector_NativeInboxMessage_ create_Func_void_std__vector_NativeInboxMessage_(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_std__vector_NativeInboxMessage__Wrapper wrap_Func_void_std__vector_NativeInboxMessage_(Func_void_std__vector_NativeInboxMessage_ value) noexcept {
+    return Func_void_std__vector_NativeInboxMessage__Wrapper(std::move(value));
+  }
+  
   // pragma MARK: std::shared_ptr<Promise<NativePushPermission>>
   /**
    * Specialized version of `std::shared_ptr<Promise<NativePushPermission>>`.
@@ -1733,6 +2014,40 @@ namespace margelo::nitro::voidhash::bridge::swift {
   Func_void_NativePushPermission create_Func_void_NativePushPermission(void* NON_NULL swiftClosureWrapper) noexcept;
   inline Func_void_NativePushPermission_Wrapper wrap_Func_void_NativePushPermission(Func_void_NativePushPermission value) noexcept {
     return Func_void_NativePushPermission_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::shared_ptr<Promise<double>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<double>>`.
+   */
+  using std__shared_ptr_Promise_double__ = std::shared_ptr<Promise<double>>;
+  inline std::shared_ptr<Promise<double>> create_std__shared_ptr_Promise_double__() noexcept {
+    return Promise<double>::create();
+  }
+  inline PromiseHolder<double> wrap_std__shared_ptr_Promise_double__(std::shared_ptr<Promise<double>> promise) noexcept {
+    return PromiseHolder<double>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(double /* result */)>
+  /**
+   * Specialized version of `std::function<void(double)>`.
+   */
+  using Func_void_double = std::function<void(double /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(double / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_double_Wrapper final {
+  public:
+    explicit Func_void_double_Wrapper(std::function<void(double /* result */)>&& func): _function(std::make_unique<std::function<void(double /* result */)>>(std::move(func))) {}
+    inline void call(double result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(double /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_double create_Func_void_double(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_double_Wrapper wrap_Func_void_double(Func_void_double value) noexcept {
+    return Func_void_double_Wrapper(std::move(value));
   }
   
   // pragma MARK: std::function<std::shared_ptr<Promise<std::shared_ptr<Promise<std::string>>>>(const std::string& /* name */, const std::string& /* argsJson */)>
@@ -1995,6 +2310,15 @@ namespace margelo::nitro::voidhash::bridge::swift {
     return Result<std::shared_ptr<Promise<NativeDeepLink>>>::withError(error);
   }
   
+  // pragma MARK: Result<std::shared_ptr<Promise<NativeRedemption>>>
+  using Result_std__shared_ptr_Promise_NativeRedemption___ = Result<std::shared_ptr<Promise<NativeRedemption>>>;
+  inline Result_std__shared_ptr_Promise_NativeRedemption___ create_Result_std__shared_ptr_Promise_NativeRedemption___(const std::shared_ptr<Promise<NativeRedemption>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<NativeRedemption>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_NativeRedemption___ create_Result_std__shared_ptr_Promise_NativeRedemption___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<NativeRedemption>>>::withError(error);
+  }
+  
   // pragma MARK: Result<std::shared_ptr<Promise<NativeLink>>>
   using Result_std__shared_ptr_Promise_NativeLink___ = Result<std::shared_ptr<Promise<NativeLink>>>;
   inline Result_std__shared_ptr_Promise_NativeLink___ create_Result_std__shared_ptr_Promise_NativeLink___(const std::shared_ptr<Promise<NativeLink>>& value) noexcept {
@@ -2002,6 +2326,24 @@ namespace margelo::nitro::voidhash::bridge::swift {
   }
   inline Result_std__shared_ptr_Promise_NativeLink___ create_Result_std__shared_ptr_Promise_NativeLink___(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<Promise<NativeLink>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<NativeReferral>>>
+  using Result_std__shared_ptr_Promise_NativeReferral___ = Result<std::shared_ptr<Promise<NativeReferral>>>;
+  inline Result_std__shared_ptr_Promise_NativeReferral___ create_Result_std__shared_ptr_Promise_NativeReferral___(const std::shared_ptr<Promise<NativeReferral>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<NativeReferral>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_NativeReferral___ create_Result_std__shared_ptr_Promise_NativeReferral___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<NativeReferral>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<NativeReferralCodeAnswer>>>
+  using Result_std__shared_ptr_Promise_NativeReferralCodeAnswer___ = Result<std::shared_ptr<Promise<NativeReferralCodeAnswer>>>;
+  inline Result_std__shared_ptr_Promise_NativeReferralCodeAnswer___ create_Result_std__shared_ptr_Promise_NativeReferralCodeAnswer___(const std::shared_ptr<Promise<NativeReferralCodeAnswer>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<NativeReferralCodeAnswer>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_NativeReferralCodeAnswer___ create_Result_std__shared_ptr_Promise_NativeReferralCodeAnswer___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<NativeReferralCodeAnswer>>>::withError(error);
   }
   
   // pragma MARK: Result<std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>>>
@@ -2022,6 +2364,15 @@ namespace margelo::nitro::voidhash::bridge::swift {
     return Result<std::shared_ptr<Promise<std::vector<NativeTopic>>>>::withError(error);
   }
   
+  // pragma MARK: Result<std::shared_ptr<Promise<std::vector<NativeInboxMessage>>>>
+  using Result_std__shared_ptr_Promise_std__vector_NativeInboxMessage____ = Result<std::shared_ptr<Promise<std::vector<NativeInboxMessage>>>>;
+  inline Result_std__shared_ptr_Promise_std__vector_NativeInboxMessage____ create_Result_std__shared_ptr_Promise_std__vector_NativeInboxMessage____(const std::shared_ptr<Promise<std::vector<NativeInboxMessage>>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<std::vector<NativeInboxMessage>>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_std__vector_NativeInboxMessage____ create_Result_std__shared_ptr_Promise_std__vector_NativeInboxMessage____(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<std::vector<NativeInboxMessage>>>>::withError(error);
+  }
+  
   // pragma MARK: Result<std::shared_ptr<Promise<NativePushPermission>>>
   using Result_std__shared_ptr_Promise_NativePushPermission___ = Result<std::shared_ptr<Promise<NativePushPermission>>>;
   inline Result_std__shared_ptr_Promise_NativePushPermission___ create_Result_std__shared_ptr_Promise_NativePushPermission___(const std::shared_ptr<Promise<NativePushPermission>>& value) noexcept {
@@ -2029,6 +2380,15 @@ namespace margelo::nitro::voidhash::bridge::swift {
   }
   inline Result_std__shared_ptr_Promise_NativePushPermission___ create_Result_std__shared_ptr_Promise_NativePushPermission___(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<Promise<NativePushPermission>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<double>>>
+  using Result_std__shared_ptr_Promise_double___ = Result<std::shared_ptr<Promise<double>>>;
+  inline Result_std__shared_ptr_Promise_double___ create_Result_std__shared_ptr_Promise_double___(const std::shared_ptr<Promise<double>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<double>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_double___ create_Result_std__shared_ptr_Promise_double___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<double>>>::withError(error);
   }
   
   // pragma MARK: Result<std::string>

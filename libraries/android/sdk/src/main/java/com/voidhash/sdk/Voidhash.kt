@@ -77,9 +77,11 @@ import com.voidhash.sdk.platform.currentProcessName
 import com.voidhash.sdk.platform.isAppInForeground
 import com.voidhash.sdk.platform.isMainProcess
 import com.voidhash.sdk.platform.isUserUnlocked
+import com.voidhash.sdk.platform.referralDeviceId
 import com.voidhash.sdk.platform.whenStartedUnlocked
 import com.voidhash.sdk.platform.whenUserUnlocked
 import com.voidhash.sdk.push.AndroidPushDevice
+import com.voidhash.sdk.push.PushDeliveries
 import com.voidhash.sdk.push.PushTaps
 import com.voidhash.sdk.schema.RuntimeSchema
 import com.voidhash.sdk.schema.SchemaManager
@@ -378,6 +380,7 @@ object Voidhash {
             diagnostics = diagnostics,
             onSuccess = { clientRef.get()?.onRequestSucceeded() },
         )
+        apiClient.referralDeviceId = { referralDeviceId(applicationContext, key) }
 
         val recordStore = { name: String ->
             if (active) {
@@ -459,6 +462,8 @@ object Voidhash {
             onWarning = warn,
             attributionGranted = { adAttributionConsent.isGranted },
             consentProvider = { analyticsConsent.current },
+            beforeSend = options.beforeSend,
+            nativeEventFilter = host.nativeEvents,
         )
         val identityTokens = options.identityToken?.let { callback ->
             IdentityTokens(
@@ -585,7 +590,8 @@ object Voidhash {
             platform = platformInfo,
             screenTracking = options.screenTracking,
             automaticLifecycleEvents = options.automaticLifecycleEvents,
-            processCrashes = { readProcessCrashes(applicationContext) },
+            crashReports = options.crashReports,
+            processCrashes = { readProcessCrashes(applicationContext, withDetails = options.crashReports) },
             sdkClock = SystemSdkClock,
             gate = gate,
             outbox = outbox,
@@ -593,6 +599,7 @@ object Voidhash {
             preloadLocations = options.preloadLocations,
             flowRevisions = options.flowRevisions,
             featureFlagOptions = options.featureFlags,
+            allowsFlagOverrides = allowsFlagOverrides(platformInfo.isDebugBuild, key),
             flowPackages = flowPackages,
             flowTrust = flowTrust,
             bundledFlows = flowPackages?.let { BundledFlows.assets(applicationContext) },
@@ -671,6 +678,11 @@ object Voidhash {
             persistMeasurement = { writer?.drain() },
             untilUnlock = untilUnlock,
             pushDevice = if (active) AndroidPushDevice(applicationContext, pushTaps, warn) else null,
+            pushDeliveries = if (active) {
+                PushDeliveries(applicationContext, PushDeliveries.Account(key, options.baseUrl), httpClient)
+            } else {
+                null
+            },
             analyticsWhilePending = options.analyticsWhilePending,
             grantConsentOnIdentify = options.grantConsentOnIdentify,
         )

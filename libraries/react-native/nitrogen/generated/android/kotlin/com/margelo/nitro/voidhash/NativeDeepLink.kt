@@ -38,7 +38,10 @@ data class NativeDeepLink(
   val dataJson: String,
   @DoNotStrip
   @Keep
-  val campaign: NativeDeepLinkCampaign?
+  val campaign: NativeDeepLinkCampaign?,
+  @DoNotStrip
+  @Keep
+  val reengagement: NativeReengagement?
 ) {
   /* primary constructor */
 
@@ -52,6 +55,7 @@ data class NativeDeepLink(
       && Objects.deepEquals(this.linkId, other.linkId)
       && Objects.deepEquals(this.dataJson, other.dataJson)
       && Objects.deepEquals(this.campaign, other.campaign)
+      && Objects.deepEquals(this.reengagement, other.reengagement)
   }
 
   override fun hashCode(): Int {
@@ -62,7 +66,8 @@ data class NativeDeepLink(
       isDeferred,
       linkId,
       dataJson,
-      campaign
+      campaign,
+      reengagement
     ).contentDeepHashCode()
   }
 
@@ -74,8 +79,8 @@ data class NativeDeepLink(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(url: String, path: String, params: Map<String, String>, isDeferred: Boolean, linkId: String?, dataJson: String, campaign: NativeDeepLinkCampaign?): NativeDeepLink {
-      return NativeDeepLink(url, path, params, isDeferred, linkId, dataJson, campaign)
+    private fun fromCpp(url: String, path: String, params: Map<String, String>, isDeferred: Boolean, linkId: String?, dataJson: String, campaign: NativeDeepLinkCampaign?, reengagement: NativeReengagement?): NativeDeepLink {
+      return NativeDeepLink(url, path, params, isDeferred, linkId, dataJson, campaign, reengagement)
     }
   }
 }

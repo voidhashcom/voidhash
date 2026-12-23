@@ -40,8 +40,26 @@ class ApiV1SdkLinksClaimPostBodyNormalizer implements DenormalizerInterface, Nor
         if (\array_key_exists('installId', $data)) {
             $object->setInstallId($data['installId']);
         }
+        if (\array_key_exists('deviceId', $data) && $data['deviceId'] !== null) {
+            $object->setDeviceId($data['deviceId']);
+        }
+        elseif (\array_key_exists('deviceId', $data) && $data['deviceId'] === null) {
+            $object->setDeviceId(null);
+        }
         if (\array_key_exists('token', $data)) {
             $object->setToken($data['token']);
+        }
+        if (\array_key_exists('openedAgoMs', $data) && $data['openedAgoMs'] !== null) {
+            $object->setOpenedAgoMs($data['openedAgoMs']);
+        }
+        elseif (\array_key_exists('openedAgoMs', $data) && $data['openedAgoMs'] === null) {
+            $object->setOpenedAgoMs(null);
+        }
+        if (\array_key_exists('idleMs', $data) && $data['idleMs'] !== null) {
+            $object->setIdleMs($data['idleMs']);
+        }
+        elseif (\array_key_exists('idleMs', $data) && $data['idleMs'] === null) {
+            $object->setIdleMs(null);
         }
         return $object;
     }
@@ -49,7 +67,16 @@ class ApiV1SdkLinksClaimPostBodyNormalizer implements DenormalizerInterface, Nor
     {
         $dataArray = [];
         $dataArray['installId'] = $data->getInstallId();
+        if ($data->isInitialized('deviceId')) {
+            $dataArray['deviceId'] = $data->getDeviceId();
+        }
         $dataArray['token'] = $data->getToken();
+        if ($data->isInitialized('openedAgoMs')) {
+            $dataArray['openedAgoMs'] = $data->getOpenedAgoMs();
+        }
+        if ($data->isInitialized('idleMs')) {
+            $dataArray['idleMs'] = $data->getIdleMs();
+        }
         return $dataArray;
     }
     public function getSupportedTypes(?string $format = null): array

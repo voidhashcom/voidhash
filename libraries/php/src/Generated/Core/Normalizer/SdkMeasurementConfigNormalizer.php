@@ -54,6 +54,9 @@ class SdkMeasurementConfigNormalizer implements DenormalizerInterface, Normalize
             }
             $object->setLinkHosts($values_1);
         }
+        if (\array_key_exists('reengagement', $data)) {
+            $object->setReengagement($this->denormalizer->denormalize($data['reengagement'], \Voidhash\Generated\Core\Model\ReengagementSettings::class, 'json', $context));
+        }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
@@ -70,6 +73,7 @@ class SdkMeasurementConfigNormalizer implements DenormalizerInterface, Normalize
             $values_1[] = $value_1;
         }
         $dataArray['linkHosts'] = $values_1;
+        $dataArray['reengagement'] = $this->normalizer->normalize($data->getReengagement(), 'json', $context);
         return $dataArray;
     }
     public function getSupportedTypes(?string $format = null): array

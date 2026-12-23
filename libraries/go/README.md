@@ -49,9 +49,9 @@ production.
 
 Resources: `client.Auth`, `client.APIKeys`, `client.Persons`, `client.Perks`,
 `client.Organizations`, `client.Projects`, `client.Products`, `client.Credits`,
-`client.Schema`, `client.Notifications`, `client.Users`,
-`client.Webhooks`, `client.EventCapture`, `client.PaymentSources` and
-`client.RefundRequests`.
+`client.Referrals`, `client.Schema`, `client.Notifications`, `client.Users`,
+`client.Webhooks`, `client.EventCapture`, `client.PaymentSources`,
+`client.RefundRequests` and `client.Redemptions`.
 
 Use `client.API()` for flow management. Call `FlowsList`, `LocationsList` and `FlowTemplatesList` to list flows, locations and templates in a project.
 
@@ -67,6 +67,20 @@ requests, err := client.RefundRequests.List(ctx, voidhash.ListRefundRequestsPara
 _, err = client.RefundRequests.SetPreference(ctx, voidhash.RefundPerson{DistinctID: "user-123"}, voidhash.RefundGrant)
 err = client.RefundRequests.ClearPreference(ctx, voidhash.RefundPerson{DistinctID: "user-123"})
 ```
+
+### Redeem web purchases in the app
+
+`client.Redemptions` makes a one-time link for a paid Checkout Session of your
+own Stripe account. Whoever opens it in the app first gets the purchase:
+
+```go
+link, err := client.Redemptions.Create(ctx, voidhash.CreateRedemptionParams{
+	StripeCheckoutSessionID: "cs_live_a1B2c3",
+	Email:                   "ada@example.com",
+})
+```
+
+See [redeem web purchases](https://voidhash.com/docs/guides/redeem-web-purchases).
 
 ### Projects
 
@@ -127,6 +141,19 @@ result, err = client.EventCapture.GroupIdentify(context.Background(), voidhash.G
 })
 ```
 
+`CaptureError` reports an error your code handled, which Voidhash groups into issues with those of
+your apps. It sends the error's type and text, up to three errors it wraps and the stack of the call:
+
+```go
+_, _ = client.EventCapture.CaptureError(ctx, err, &voidhash.CaptureErrorOptions{
+	DistinctID: "user-123",
+	AppVersion: "2.4.0",
+})
+```
+
+An error that repeats is sent five times and then once a minute by each client, with a count of those
+left out. See [Track errors and crashes](https://voidhash.com/docs/guides/error-tracking).
+
 ### Attribution
 
 Use `client.Attribution` to manage links, measurement settings and conversion destinations,
@@ -143,6 +170,17 @@ settings, err := client.Attribution.UpdateSettings(ctx, voidhash.AttributionSett
 This turns off the daily uninstall check and leaves other settings unchanged. In a keyword
 report, a nil `Measured` means the outcome is unknown. A measured install count of zero is a
 known result.
+
+Send one of your own events to an ad network as a conversion, for people who allow ad data
+sharing:
+
+```go
+mapping, err := client.Attribution.CreateConversionMapping(ctx, voidhash.CreateConversionMappingParams{
+    Event:   "lesson_completed",
+    Network: "meta",
+    SendAs:  "CompleteRegistration",
+}, nil)
+```
 
 ### Acting for a person
 

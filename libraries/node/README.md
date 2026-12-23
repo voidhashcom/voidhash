@@ -281,6 +281,25 @@ A positive amount gives credits, several currencies change together or not at al
 never goes below zero. `voidhash.credits.getBalances` reads what a person has, and
 `voidhash.credits.listTransactions` what changed it.
 
+## Redeem web purchases in the app
+
+When someone pays through your own Stripe checkout on the web, make a one-time
+link that hands the purchase to whoever opens it in your app first. They need no
+account, and a link works for an hour:
+
+```ts
+const { redeemUrl } = await voidhash.redemptions.create({
+  payload: {
+    stripeCheckoutSessionId: "cs_live_a1B2c3",
+    email: "ada@example.com",
+    answers: { goal: "sleep_better" },
+  },
+});
+```
+
+Show `redeemUrl` as a button on your success page, or email it. See
+[redeem web purchases](https://voidhash.com/docs/guides/redeem-web-purchases).
+
 ## Capture analytics events
 
 `eventCapture` posts events to the ingestion API (`ingestUrl`, not `baseUrl`).
@@ -334,6 +353,27 @@ decoded bodies carry a `code`: `invalid_request`, `unauthorized`,
 `payload_too_large`, `rate_limited`, `dependency_unavailable` or
 `internal_error`.
 
+### Errors
+
+`captureError` reports an error your code caught, which Voidhash groups into issues with those of
+your apps. It never rejects, so it can stand in any `catch`:
+
+```ts
+try {
+  await sendInvoice("user_123");
+} catch (error) {
+  await voidhash.eventCapture.captureError(error, {
+    distinctId: "user_123",
+    appVersion: "2.4.0",
+  });
+}
+```
+
+Credentials, email addresses and similar text are removed from the message before it is sent. An
+error that repeats is sent five times and then once a minute by each client, with a count of those
+left out. `voidhash.errorIssues` reads and resolves the issues. See
+[Track errors and crashes](https://voidhash.com/docs/guides/error-tracking).
+
 ### Groups
 
 Name an event's groups (such as the user's company) with `groups`; they are sent as its `$groups`
@@ -354,6 +394,26 @@ await voidhash.eventCapture.groupIdentify({
   properties: { name: "Acme", plan: "pro", seats: 40 },
 });
 ```
+
+## Send events to ad networks
+
+Map one of your events to Meta, Google or TikTok, and Voidhash sends each new one as a conversion,
+for people who allow ad data sharing when it is sent:
+
+```ts
+await voidhash.adConversionMappings.create({
+  payload: {
+    event: "lesson_booked",
+    network: "meta",
+    sendAs: "Schedule",
+    valueProperty: "total",
+    currency: "EUR",
+  },
+});
+```
+
+It goes through the conversion destinations you set up for that network in Studio. Read
+`countsByStatus` and `countsByReason` of the mapping for what was sent, and why some weren't.
 
 ## Payment sources
 
@@ -650,8 +710,10 @@ either direction) and `now` (for tests).
 `subscription.uncancelled`, `subscription.expired`, `subscription.billing_issue`,
 `subscription.billing_recovered`, `subscription.paused`, `subscription.resumed`,
 `subscription.transferred`, `purchase.completed`, `purchase.refund_requested`,
-`purchase.refunded`, `purchase.revoked`, `purchase.transferred`, `perk_access.granted`,
-`perk_access.revoked`, `credits.changed` — exported as `WEBHOOK_EVENT_TYPES`.
+`purchase.refunded`, `purchase.revoked`, `purchase.transferred`,
+`purchase.redeemed`, `purchase.redemption_expired`, `perk_access.granted`,
+`perk_access.revoked`, `credits.changed`, `installation.attributed`, `referral.rewarded` — exported as
+`WEBHOOK_EVENT_TYPES`.
 
 Testing a webhook from Studio (or `webhooks.test`) sends
 `test.ping`. Unknown event names pass through as plain strings so a newer server

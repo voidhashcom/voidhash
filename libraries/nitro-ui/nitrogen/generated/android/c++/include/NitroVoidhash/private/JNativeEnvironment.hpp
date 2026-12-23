@@ -32,14 +32,14 @@ namespace margelo::nitro::voidhash {
       static const auto clazz = javaClassStatic();
       switch (value) {
         case 0: {
-          static const auto field_DEVELOPMENT = clazz->getStaticField<JNativeEnvironment>("DEVELOPMENT");
-          static const auto instance_DEVELOPMENT = jni::make_global(clazz->getStaticFieldValue(field_DEVELOPMENT));
-          return instance_DEVELOPMENT;
-        }
-        case 1: {
           static const auto field_UNKNOWN = clazz->getStaticField<JNativeEnvironment>("UNKNOWN");
           static const auto instance_UNKNOWN = jni::make_global(clazz->getStaticFieldValue(field_UNKNOWN));
           return instance_UNKNOWN;
+        }
+        case 1: {
+          static const auto field_DEVELOPMENT = clazz->getStaticField<JNativeEnvironment>("DEVELOPMENT");
+          static const auto instance_DEVELOPMENT = jni::make_global(clazz->getStaticFieldValue(field_DEVELOPMENT));
+          return instance_DEVELOPMENT;
         }
         case 2: {
           static const auto field_PRODUCTION = clazz->getStaticField<JNativeEnvironment>("PRODUCTION");

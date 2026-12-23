@@ -81,6 +81,17 @@ public actor IdentityStore {
         return cached
     }
 
+    /// Adopts the identity and groups stored now, which the app may have changed since this
+    /// extension read them; see ``FollowingCacheAdapter``. Returns whether the identity changed.
+    public func adoptStored() async -> Bool {
+        guard let stored = await getDistinctIdFromCache() else { return false }
+        await loadGroups()
+        guard stored != currentDistinctId else { return false }
+        revision += 1
+        currentDistinctId = stored
+        return true
+    }
+
     /// Persists `distinctId` as the current identity. An id the API refuses is ignored.
     public func identify(distinctId: String) async {
         guard IdentityStore.invalidDistinctIdReason(distinctId) == nil else {

@@ -1,0 +1,28 @@
+List web purchases a redemption link was made for, newest first, and who redeemed them. Those nobody
+redeemed are forgotten after 30 days. They are production's, or with --test those of Stripe's test
+mode.
+
+Usage:
+  voidhash redemption list [flags]
+
+Flags:
+      --app <app>          The app to act on: its id, slug, organization/slug or name (default: this
+                           directory's app, then your default app)
+  -h, --help               Show help for this command
+      --json               Print the API objects as JSON, for scripts
+      --limit <limit>      How many of the newest to show, at most 100
+      --person <person>    Only what this person bought or redeemed: their email, distinct id or id
+  -q, --quiet              Print only ids, one per line
+      --session <session>  Only those of this Stripe Checkout session
+      --test               Those of Stripe's test mode, instead of production
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash redemption list
+  voidhash redemption list --person ada@example.com --json
+  voidhash redemption list --session cs_live_a1B2c3

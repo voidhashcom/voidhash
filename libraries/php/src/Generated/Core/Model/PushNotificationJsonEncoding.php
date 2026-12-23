@@ -19,7 +19,7 @@ class PushNotificationJsonEncoding
      */
     protected $id;
     /**
-     * Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device. `held` means the rest waits for people's quiet hours to end, and `not_sent` that limits, topics or a wait that took too long kept it from every device. Devices it was kept from don't count as failed. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
+     * Where a push notification's deliveries stand: `scheduled` until its time comes or `cancelled` when it was called off before, `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when the push service took it for every device, `failed` when it took it for none or the send ended early (`stopReason`), `partial_failed` when it took it for some, or `no_recipients` when it reached no device. One that reached people only in their inbox is `succeeded`. `held` means the rest waits for people's quiet hours to end, and `not_sent` that limits, topics or a wait that took too long kept it from every device. Devices it was kept from don't count as failed. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
      *
      * @var string
      */
@@ -55,13 +55,37 @@ class PushNotificationJsonEncoding
      */
     protected $unresolvedDistinctIds;
     /**
+     * The cohort it is for; null for named persons.
+     *
+     * @var string|null
+     */
+    protected $cohortId;
+    /**
+     * When it goes out, or went, as an ISO 8601 timestamp; null for one sent to named persons right away.
+     *
+     * @var string|null
+     */
+    protected $scheduledFor;
+    /**
+     * Why it ended before everyone it was for was reached: `cohort_deleted`, `cohort_unavailable` when who is in the cohort can't be worked out, `message_erased` when it was erased with a person it was written to, or `too_late` when it could not go out for too long after its time. Null otherwise.
+     *
+     * @var string|null
+     */
+    protected $stopReason;
+    /**
      * How many devices it goes to: the recipients' devices of an enabled push service, each counted once.
      *
      * @var int
      */
     protected $deviceCount;
     /**
-     * Devices it was delivered to: the push service accepted it. For a device registered with Expo, Expo's receipt, read about 15 minutes later and again at about an hour, can still turn a delivery to `failed`, so this count can go down and `failedCount` up after `completedAt`.
+     * Devices that told Voidhash they got it, usually fewer than got it: a device reports only with a recent SDK, on Apple devices with the notification extension and App Group, and only when the person agreed to analytics. It can rise for days, as devices come online.
+     *
+     * @var int
+     */
+    protected $deliveredCount;
+    /**
+     * Devices the push service accepted it for; `deliveredCount` says how many reported it. For a device registered with Expo, Expo's receipt, read about 15 minutes later and again at about an hour, can still turn a delivery to `failed`, so this count can go down and `failedCount` up after `completedAt`.
      *
      * @var int
      */
@@ -108,6 +132,30 @@ class PushNotificationJsonEncoding
      * @var int
      */
     protected $droppedCount;
+    /**
+     * Whether it went only to people's inbox, with no push to their devices.
+     *
+     * @var bool
+     */
+    protected $isInboxOnly;
+    /**
+     * Until when it is in people's inbox, as an ISO 8601 timestamp; null when it isn't saved to it.
+     *
+     * @var string|null
+     */
+    protected $inboxExpiresAt;
+    /**
+     * People it was put in the inbox of. It stays when they delete the message or it expires.
+     *
+     * @var int
+     */
+    protected $inboxCount;
+    /**
+     * People who read it in their inbox, on any of their devices. A read counts within a minute or two.
+     *
+     * @var int
+     */
+    protected $inboxReadCount;
     /**
      * The topic it is about; null for none.
      *
@@ -161,7 +209,7 @@ class PushNotificationJsonEncoding
         return $this;
     }
     /**
-     * Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device. `held` means the rest waits for people's quiet hours to end, and `not_sent` that limits, topics or a wait that took too long kept it from every device. Devices it was kept from don't count as failed. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
+     * Where a push notification's deliveries stand: `scheduled` until its time comes or `cancelled` when it was called off before, `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when the push service took it for every device, `failed` when it took it for none or the send ended early (`stopReason`), `partial_failed` when it took it for some, or `no_recipients` when it reached no device. One that reached people only in their inbox is `succeeded`. `held` means the rest waits for people's quiet hours to end, and `not_sent` that limits, topics or a wait that took too long kept it from every device. Devices it was kept from don't count as failed. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
      *
      * @return string
      */
@@ -170,7 +218,7 @@ class PushNotificationJsonEncoding
         return $this->status;
     }
     /**
-     * Where a push notification's deliveries stand: `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when every device received it, `failed` when none did, `partial_failed` when some did, or `no_recipients` when it reached no device. `held` means the rest waits for people's quiet hours to end, and `not_sent` that limits, topics or a wait that took too long kept it from every device. Devices it was kept from don't count as failed. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
+     * Where a push notification's deliveries stand: `scheduled` until its time comes or `cancelled` when it was called off before, `pending` before the first attempt, `in_progress` while any delivery is unsettled, then `succeeded` when the push service took it for every device, `failed` when it took it for none or the send ended early (`stopReason`), `partial_failed` when it took it for some, or `no_recipients` when it reached no device. One that reached people only in their inbox is `succeeded`. `held` means the rest waits for people's quiet hours to end, and `not_sent` that limits, topics or a wait that took too long kept it from every device. Devices it was kept from don't count as failed. An Expo receipt that fails a delivery later can turn `succeeded` into `partial_failed` or `failed`.
      *
      * @param string $status
      *
@@ -293,6 +341,72 @@ class PushNotificationJsonEncoding
         return $this;
     }
     /**
+     * The cohort it is for; null for named persons.
+     *
+     * @return string|null
+     */
+    public function getCohortId(): ?string
+    {
+        return $this->cohortId;
+    }
+    /**
+     * The cohort it is for; null for named persons.
+     *
+     * @param string|null $cohortId
+     *
+     * @return self
+     */
+    public function setCohortId(?string $cohortId): self
+    {
+        $this->initialized['cohortId'] = true;
+        $this->cohortId = $cohortId;
+        return $this;
+    }
+    /**
+     * When it goes out, or went, as an ISO 8601 timestamp; null for one sent to named persons right away.
+     *
+     * @return string|null
+     */
+    public function getScheduledFor(): ?string
+    {
+        return $this->scheduledFor;
+    }
+    /**
+     * When it goes out, or went, as an ISO 8601 timestamp; null for one sent to named persons right away.
+     *
+     * @param string|null $scheduledFor
+     *
+     * @return self
+     */
+    public function setScheduledFor(?string $scheduledFor): self
+    {
+        $this->initialized['scheduledFor'] = true;
+        $this->scheduledFor = $scheduledFor;
+        return $this;
+    }
+    /**
+     * Why it ended before everyone it was for was reached: `cohort_deleted`, `cohort_unavailable` when who is in the cohort can't be worked out, `message_erased` when it was erased with a person it was written to, or `too_late` when it could not go out for too long after its time. Null otherwise.
+     *
+     * @return string|null
+     */
+    public function getStopReason(): ?string
+    {
+        return $this->stopReason;
+    }
+    /**
+     * Why it ended before everyone it was for was reached: `cohort_deleted`, `cohort_unavailable` when who is in the cohort can't be worked out, `message_erased` when it was erased with a person it was written to, or `too_late` when it could not go out for too long after its time. Null otherwise.
+     *
+     * @param string|null $stopReason
+     *
+     * @return self
+     */
+    public function setStopReason(?string $stopReason): self
+    {
+        $this->initialized['stopReason'] = true;
+        $this->stopReason = $stopReason;
+        return $this;
+    }
+    /**
      * How many devices it goes to: the recipients' devices of an enabled push service, each counted once.
      *
      * @return int
@@ -315,7 +429,29 @@ class PushNotificationJsonEncoding
         return $this;
     }
     /**
-     * Devices it was delivered to: the push service accepted it. For a device registered with Expo, Expo's receipt, read about 15 minutes later and again at about an hour, can still turn a delivery to `failed`, so this count can go down and `failedCount` up after `completedAt`.
+     * Devices that told Voidhash they got it, usually fewer than got it: a device reports only with a recent SDK, on Apple devices with the notification extension and App Group, and only when the person agreed to analytics. It can rise for days, as devices come online.
+     *
+     * @return int
+     */
+    public function getDeliveredCount(): int
+    {
+        return $this->deliveredCount;
+    }
+    /**
+     * Devices that told Voidhash they got it, usually fewer than got it: a device reports only with a recent SDK, on Apple devices with the notification extension and App Group, and only when the person agreed to analytics. It can rise for days, as devices come online.
+     *
+     * @param int $deliveredCount
+     *
+     * @return self
+     */
+    public function setDeliveredCount(int $deliveredCount): self
+    {
+        $this->initialized['deliveredCount'] = true;
+        $this->deliveredCount = $deliveredCount;
+        return $this;
+    }
+    /**
+     * Devices the push service accepted it for; `deliveredCount` says how many reported it. For a device registered with Expo, Expo's receipt, read about 15 minutes later and again at about an hour, can still turn a delivery to `failed`, so this count can go down and `failedCount` up after `completedAt`.
      *
      * @return int
      */
@@ -324,7 +460,7 @@ class PushNotificationJsonEncoding
         return $this->succeededCount;
     }
     /**
-     * Devices it was delivered to: the push service accepted it. For a device registered with Expo, Expo's receipt, read about 15 minutes later and again at about an hour, can still turn a delivery to `failed`, so this count can go down and `failedCount` up after `completedAt`.
+     * Devices the push service accepted it for; `deliveredCount` says how many reported it. For a device registered with Expo, Expo's receipt, read about 15 minutes later and again at about an hour, can still turn a delivery to `failed`, so this count can go down and `failedCount` up after `completedAt`.
      *
      * @param int $succeededCount
      *
@@ -488,6 +624,94 @@ class PushNotificationJsonEncoding
     {
         $this->initialized['droppedCount'] = true;
         $this->droppedCount = $droppedCount;
+        return $this;
+    }
+    /**
+     * Whether it went only to people's inbox, with no push to their devices.
+     *
+     * @return bool
+     */
+    public function getIsInboxOnly(): bool
+    {
+        return $this->isInboxOnly;
+    }
+    /**
+     * Whether it went only to people's inbox, with no push to their devices.
+     *
+     * @param bool $isInboxOnly
+     *
+     * @return self
+     */
+    public function setIsInboxOnly(bool $isInboxOnly): self
+    {
+        $this->initialized['isInboxOnly'] = true;
+        $this->isInboxOnly = $isInboxOnly;
+        return $this;
+    }
+    /**
+     * Until when it is in people's inbox, as an ISO 8601 timestamp; null when it isn't saved to it.
+     *
+     * @return string|null
+     */
+    public function getInboxExpiresAt(): ?string
+    {
+        return $this->inboxExpiresAt;
+    }
+    /**
+     * Until when it is in people's inbox, as an ISO 8601 timestamp; null when it isn't saved to it.
+     *
+     * @param string|null $inboxExpiresAt
+     *
+     * @return self
+     */
+    public function setInboxExpiresAt(?string $inboxExpiresAt): self
+    {
+        $this->initialized['inboxExpiresAt'] = true;
+        $this->inboxExpiresAt = $inboxExpiresAt;
+        return $this;
+    }
+    /**
+     * People it was put in the inbox of. It stays when they delete the message or it expires.
+     *
+     * @return int
+     */
+    public function getInboxCount(): int
+    {
+        return $this->inboxCount;
+    }
+    /**
+     * People it was put in the inbox of. It stays when they delete the message or it expires.
+     *
+     * @param int $inboxCount
+     *
+     * @return self
+     */
+    public function setInboxCount(int $inboxCount): self
+    {
+        $this->initialized['inboxCount'] = true;
+        $this->inboxCount = $inboxCount;
+        return $this;
+    }
+    /**
+     * People who read it in their inbox, on any of their devices. A read counts within a minute or two.
+     *
+     * @return int
+     */
+    public function getInboxReadCount(): int
+    {
+        return $this->inboxReadCount;
+    }
+    /**
+     * People who read it in their inbox, on any of their devices. A read counts within a minute or two.
+     *
+     * @param int $inboxReadCount
+     *
+     * @return self
+     */
+    public function setInboxReadCount(int $inboxReadCount): self
+    {
+        $this->initialized['inboxReadCount'] = true;
+        $this->inboxReadCount = $inboxReadCount;
         return $this;
     }
     /**

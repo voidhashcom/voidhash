@@ -13,6 +13,10 @@ export const VOIDHASH_ERROR_CODES = [
   "FAILED_TO_GET_CURRENT_PERSON",
   "FAILED_TO_SET_PERSON_ATTRIBUTES",
   "FAILED_TO_SET_PERSON_ATTRIBUTES_SYNC",
+  /** `setFlagContext()` failed, or this native build has none. */
+  "FAILED_TO_SET_FLAG_CONTEXT",
+  /** `overrideFeatureFlag()` failed, or this native build has none. */
+  "FAILED_TO_OVERRIDE_FEATURE_FLAG",
   /** An `updatePerson()` call could not be queued on the device, or this native build has no `updatePerson()`. */
   "FAILED_TO_UPDATE_PERSON",
   /** 500 `updatePerson()` calls wait for Voidhash to be reached; this one was not queued. */
@@ -63,6 +67,15 @@ export const VOIDHASH_ERROR_CODES = [
    * `offline`, `rateLimited`, `noDestination` or `archived`.
    */
   "FAILED_TO_CREATE_LINK",
+  /**
+   * What the person shares can't be read. `error.reason` says why when there is something to do
+   * about it: `offline`, `rateLimited`, `programNotFound`, `noDestination` or `archived`.
+   */
+  "FAILED_TO_GET_REFERRAL",
+  /** The code was not entered: `error.reason` is `offline` or `rateLimited`, or not known. */
+  "FAILED_TO_APPLY_REFERRAL_CODE",
+  /** Voidhash could not say what became of a redemption link. `error.reason` may be `offline`. */
+  "FAILED_TO_REDEEM_LINK",
   "FAILED_TO_GET_TRACKING_AUTHORIZATION_STATUS",
   "FAILED_TO_REQUEST_TRACKING_AUTHORIZATION",
   "TRACKING_USAGE_DESCRIPTION_MISSING",
@@ -70,6 +83,8 @@ export const VOIDHASH_ERROR_CODES = [
   "FAILED_TO_UNREGISTER_PUSH_TOKEN",
   "FAILED_TO_GET_TOPICS",
   "FAILED_TO_SET_TOPIC",
+  "FAILED_TO_GET_INBOX",
+  "FAILED_TO_CHANGE_INBOX",
   "FAILED_TO_GET_PUSH_PERMISSION",
   "FAILED_TO_REQUEST_PUSH_PERMISSION",
   "FAILED_TO_SET_PUSH_ENABLED",
@@ -118,15 +133,24 @@ export type VoidhashErrorCode = (typeof VOIDHASH_ERROR_CODES)[number];
  *   offer the App Store refuses it. Nothing was bought; the products reload
  *   without it, and buying again charges the regular price.
  *
- * Why `createLink()` made no link:
+ * Why `createLink()` made no link, or `redeem()` has no answer:
  *
  * - `offline`: Voidhash could not be reached. Try again when the device is
  *   back online.
+ *
+ * Only of `createLink()`:
+ *
  * - `rateLimited`: too many new links at once. Try again later.
  * - `noDestination`: the app has no store connected and no web address for
  *   links created in the app, so the link would lead nowhere.
  * - `archived`: your team archived the link this person has for the same
  *   content.
+ *
+ * Why `getReferral()` or `applyReferralCode()` failed: one of the reasons of
+ * `createLink()`, for the person's invite link, or
+ *
+ * - `programNotFound`: the app has no referral program with this key, or it
+ *   is off.
  */
 export type VoidhashErrorReason =
   | "paymentDeclined"
@@ -134,7 +158,8 @@ export type VoidhashErrorReason =
   | "offline"
   | "rateLimited"
   | "noDestination"
-  | "archived";
+  | "archived"
+  | "programNotFound";
 
 export class VoidhashError extends Error {
   readonly code: VoidhashErrorCode;

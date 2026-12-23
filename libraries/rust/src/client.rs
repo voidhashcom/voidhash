@@ -1,6 +1,7 @@
 //! Client construction and resource APIs.
 
 use crate::error::Error;
+use crate::error_report::{error_event, ErrorLimiter};
 use crate::generated;
 use crate::generated::types;
 
@@ -37,6 +38,8 @@ pub struct VoidhashClient {
     ingest_url: String,
     publishable_key: Option<String>,
     project_id: tokio::sync::OnceCell<String>,
+    /// Bounds how many errors `EventCaptureApi::capture_error` sends.
+    error_limiter: ErrorLimiter,
 }
 
 /// Builder for [`VoidhashClient`].
@@ -157,6 +160,7 @@ impl ClientBuilder {
             ingest_url: self.ingest_url,
             publishable_key: self.publishable_key,
             project_id: tokio::sync::OnceCell::new_with(project_id),
+            error_limiter: ErrorLimiter::default(),
         })
     }
 }
@@ -236,9 +240,19 @@ impl VoidhashClient {
         ProductsApi { client: self }
     }
 
+    /// Your own events that are sent to ad networks as conversions.
+    pub fn ad_conversion_mappings(&self) -> AdConversionMappingsApi<'_> {
+        AdConversionMappingsApi { client: self }
+    }
+
     /// What persons have of the project's credit currencies.
     pub fn credits(&self) -> CreditsApi<'_> {
         CreditsApi { client: self }
+    }
+
+    /// Referral programs, the friends who joined, and their rewards.
+    pub fn referrals(&self) -> ReferralsApi<'_> {
+        ReferralsApi { client: self }
     }
 
     /// Locations.
@@ -271,6 +285,11 @@ impl VoidhashClient {
         RefundRequestsApi { client: self }
     }
 
+    /// Links that hand a web purchase to the person who opens them in the app.
+    pub fn redemptions(&self) -> RedemptionsApi<'_> {
+        RedemptionsApi { client: self }
+    }
+
     /// Records payments and subscription state for a payment source, a
     /// provider Voidhash does not integrate natively, named by its payment
     /// provider id.
@@ -291,6 +310,7 @@ impl VoidhashClient {
             http: &self.ingest_http,
             ingest_url: &self.ingest_url,
             publishable_key: self.publishable_key.as_deref(),
+            error_limiter: &self.error_limiter,
         }
     }
 }
@@ -311,12 +331,15 @@ resource_api!(OrganizationsApi);
 resource_api!(ProjectsApi);
 resource_api!(ProductsApi);
 resource_api!(CreditsApi);
+resource_api!(AdConversionMappingsApi);
+resource_api!(ReferralsApi);
 resource_api!(FlowsApi);
 resource_api!(SchemaApi);
 resource_api!(NotificationsApi);
 resource_api!(UsersApi);
 resource_api!(WebhooksApi);
 resource_api!(RefundRequestsApi);
+resource_api!(RedemptionsApi);
 
 impl AuthApi<'_> {
     /// Validates the configured secret key and reports what it can access:
@@ -618,6 +641,77 @@ impl PersonsApi<'_> {
     }
 }
 
+/// Which redemptions to list; the default is all of them. Name a person by one
+/// of their ids, not both.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ListRedemptions<'a> {
+    /// Only what this person bought or redeemed, by their id.
+    pub person_id: Option<&'a str>,
+    /// Only what this person bought or redeemed, by a distinct id.
+    pub distinct_id: Option<&'a str>,
+    /// Only those of this Checkout Session.
+    pub stripe_checkout_session_id: Option<&'a str>,
+}
+
+impl RedemptionsApi<'_> {
+    /// Makes a one-time link for a paid Checkout Session of your own Stripe
+    /// account, which works for an hour. Every call makes another one, and the
+    /// first redeemed spends the rest. A session that isn't paid, or was
+    /// redeemed, is refused with a conflict.
+    pub async fn create(
+        &self,
+        redemption: &types::CreateRedemptionBodyJsonEncoding,
+    ) -> Result<types::RedemptionLink, Error> {
+        let project_id = self.client.project_id().await?;
+        Ok(self
+            .client
+            .core
+            .redemptions_create(project_id, redemption)
+            .await?
+            .into_inner())
+    }
+
+    /// Lists the web purchases a link was made for, newest first, with who
+    /// redeemed them and when.
+    pub async fn list(&self, filter: ListRedemptions<'_>) -> Result<Vec<types::Redemption>, Error> {
+        let project_id = self.client.project_id().await?;
+        let mut redemptions = Vec::new();
+        let mut cursor: Option<String> = None;
+        loop {
+            let page = self
+                .client
+                .core
+                .redemptions_list(
+                    project_id,
+                    cursor.as_deref(),
+                    filter.distinct_id,
+                    Some(MAX_PAGE_SIZE),
+                    filter.person_id,
+                    filter.stripe_checkout_session_id,
+                )
+                .await?
+                .into_inner();
+            redemptions.extend(page.data);
+            match page.page_info.end_cursor {
+                Some(end_cursor) if page.page_info.has_next_page => cursor = Some(end_cursor),
+                _ => return Ok(redemptions),
+            }
+        }
+    }
+
+    /// Reads one redemption. An unknown one surfaces as
+    /// [`Error::is_not_found`].
+    pub async fn get(&self, redemption_id: &str) -> Result<types::Redemption, Error> {
+        let project_id = self.client.project_id().await?;
+        Ok(self
+            .client
+            .core
+            .redemptions_get(project_id, redemption_id)
+            .await?
+            .into_inner())
+    }
+}
+
 /// Names a person of a refund request or preference by one of their ids.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RefundPerson<'a> {
@@ -880,6 +974,135 @@ impl CreditsApi<'_> {
     }
 }
 
+impl AdConversionMappingsApi<'_> {
+    /// Lists every mapping with what became of its last seven days of events.
+    /// A project has at most 20.
+    pub async fn list(&self) -> Result<Vec<types::AdConversionMapping>, Error> {
+        let project_id = self.client.project_id().await?;
+        Ok(self
+            .client
+            .core
+            .ad_conversion_mappings_list(project_id, None, Some(MAX_PAGE_SIZE))
+            .await?
+            .into_inner()
+            .data)
+    }
+
+    /// Reads one mapping with its last seven days.
+    pub async fn get(&self, mapping_id: &str) -> Result<types::AdConversionMapping, Error> {
+        let project_id = self.client.project_id().await?;
+        Ok(self
+            .client
+            .core
+            .ad_conversion_mappings_get(project_id, mapping_id)
+            .await?
+            .into_inner())
+    }
+
+    /// Sends one of your events to an ad network from now on, never earlier
+    /// ones, for people who allow ad data sharing. A retry with the same
+    /// `idempotency_key` returns the mapping the first request created.
+    pub async fn create(
+        &self,
+        mapping: &types::CreateAdConversionMappingBody,
+        idempotency_key: Option<&str>,
+    ) -> Result<types::AdConversionMapping, Error> {
+        let idempotency_key = idempotency_key
+            .map(str::parse::<types::AdConversionMappingsCreateIdempotencyKey>)
+            .transpose()
+            .map_err(|error| Error::Request(format!("invalid idempotency key: {error}")))?;
+        let project_id = self.client.project_id().await?;
+        Ok(self
+            .client
+            .core
+            .ad_conversion_mappings_create(project_id, idempotency_key.as_ref(), mapping)
+            .await?
+            .into_inner())
+    }
+
+    /// Changes the supplied settings for later events. Turning a mapping off
+    /// drops its waiting events; turning it on again starts from now. A `None`
+    /// leaves a setting as it is: to stop sending a value, delete the mapping
+    /// and create it without one.
+    pub async fn update(
+        &self,
+        mapping_id: &str,
+        changes: &types::UpdateAdConversionMappingBody,
+    ) -> Result<types::AdConversionMapping, Error> {
+        let project_id = self.client.project_id().await?;
+        Ok(self
+            .client
+            .core
+            .ad_conversion_mappings_update(project_id, mapping_id, changes)
+            .await?
+            .into_inner())
+    }
+
+    /// Stops sending the event and drops what is waiting.
+    pub async fn delete(&self, mapping_id: &str) -> Result<(), Error> {
+        let project_id = self.client.project_id().await?;
+        self.client
+            .core
+            .ad_conversion_mappings_delete(project_id, mapping_id)
+            .await?;
+        Ok(())
+    }
+}
+
+impl ReferralsApi<'_> {
+    /// Lists the first page of referral programs, oldest first, ones that are
+    /// off included.
+    pub async fn programs(&self) -> Result<Vec<types::ReferralProgramJsonEncoding>, Error> {
+        let project_id = self.client.project_id().await?;
+        Ok(self
+            .client
+            .core
+            .referrals_list_programs(project_id, None, Some(MAX_PAGE_SIZE))
+            .await?
+            .into_inner()
+            .data)
+    }
+
+    /// Lists the latest referrals the person takes part in, as inviter or
+    /// friend, with both people's rewards, newest first: the first page of at
+    /// most 100. An unknown distinct id surfaces as [`Error::is_not_found`].
+    pub async fn of_person(
+        &self,
+        distinct_id: &str,
+    ) -> Result<Vec<types::ReferralJsonEncoding>, Error> {
+        let project_id = self.client.project_id().await?;
+        Ok(self
+            .client
+            .core
+            .referrals_list(
+                project_id,
+                None,
+                Some(distinct_id),
+                Some(MAX_PAGE_SIZE),
+                None,
+                None,
+            )
+            .await?
+            .into_inner()
+            .data)
+    }
+
+    /// Cancels a reward that is still waiting, for good, and returns its
+    /// referral. The other person's reward is not touched.
+    pub async fn cancel_reward(
+        &self,
+        reward_id: &str,
+    ) -> Result<types::ReferralJsonEncoding, Error> {
+        let project_id = self.client.project_id().await?;
+        Ok(self
+            .client
+            .core
+            .referrals_cancel_reward(project_id, reward_id)
+            .await?
+            .into_inner())
+    }
+}
+
 impl FlowsApi<'_> {
     /// Lists the first page of locations that are not archived, each
     /// with what it shows now.
@@ -923,12 +1146,27 @@ impl SchemaApi<'_> {
             .await?
             .into_inner())
     }
+
+    /// Returns the events the project's apps sent in the last 90 days, with
+    /// the types of their properties: at most the 500 sent most.
+    pub async fn events(&self) -> Result<types::SchemaEventsJsonEncoding, Error> {
+        let project_id = self.client.project_id().await?;
+        Ok(self
+            .client
+            .core
+            .schema_get_events(project_id)
+            .await?
+            .into_inner())
+    }
 }
 
 impl NotificationsApi<'_> {
-    /// Sends a push notification to the devices of the persons or distinct
-    /// ids in the body. Delivery continues in the background; distinct ids
+    /// Sends a push notification to the devices of the persons, distinct ids
+    /// or cohort in the body, now or at its `send_at`. Delivery continues in the background; distinct ids
     /// that name no person are reported in `unresolved_distinct_ids`.
+    ///
+    /// `save_to_inbox` also keeps the message in each person's inbox in the app, also for
+    /// people without a device. With `send_push` false it goes only there.
     pub async fn send(
         &self,
         notification: &types::CreatePushNotificationBodyJsonEncoding,
@@ -938,6 +1176,19 @@ impl NotificationsApi<'_> {
             .client
             .core
             .push_notifications_create(project_id, None, notification)
+            .await?
+            .into_inner())
+    }
+
+    /// Calls off a notification that is still scheduled, so nobody gets it.
+    /// It fails with the code `push_notification_not_scheduled` once it is
+    /// being sent or was sent.
+    pub async fn cancel(&self, id: &str) -> Result<types::PushNotificationJsonEncoding, Error> {
+        let project_id = self.client.project_id().await?;
+        Ok(self
+            .client
+            .core
+            .push_notifications_cancel(project_id, id)
             .await?
             .into_inner())
     }
@@ -1116,6 +1367,7 @@ pub struct EventCaptureApi<'a> {
     http: &'a reqwest::Client,
     ingest_url: &'a str,
     publishable_key: Option<&'a str>,
+    error_limiter: &'a ErrorLimiter,
 }
 
 /// How ingestion handled a capture: how many events it took and how many it
@@ -1126,6 +1378,36 @@ pub struct CaptureResult {
     pub accepted: u32,
     /// Events dropped at admission.
     pub rejected: u32,
+}
+
+impl<'a> EventCaptureApi<'a> {
+    /// Reports an error your code handled, as an `$error` event that Voidhash
+    /// groups into issues: its type, its text, up to three sources and the
+    /// place of this call. Rust errors carry no stack. Voidhash removes
+    /// credentials, email addresses and similar from the texts when they
+    /// arrive.
+    ///
+    /// An error that repeats is sent five times and then once a minute by each
+    /// client, with a count of those left out. One that is left out returns an
+    /// empty result and sends nothing.
+    ///
+    /// For a boxed error pass what the box holds: `capture_error(&*error, …)`.
+    #[track_caller]
+    pub fn capture_error<E: std::error::Error + ?Sized + 'a>(
+        &self,
+        error: &E,
+        options: crate::CaptureErrorOptions,
+    ) -> impl std::future::Future<Output = Result<CaptureResult, Error>> + 'a {
+        let reported_at = std::panic::Location::caller();
+        let event = error_event(error, options, reported_at, self.error_limiter);
+        let api = EventCaptureApi { ..*self };
+        async move {
+            match event {
+                Some(event) => api.capture(&event).await,
+                None => Ok(CaptureResult::default()),
+            }
+        }
+    }
 }
 
 impl EventCaptureApi<'_> {

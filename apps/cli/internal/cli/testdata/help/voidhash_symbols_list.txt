@@ -1,0 +1,26 @@
+List the uploaded symbols, the latest first, with the version or update each was uploaded for.
+
+Usage:
+  voidhash symbols list [flags]
+
+Flags:
+      --app <app>              The app to act on: its id, slug, organization/slug or name (default:
+                               this directory's app, then your default app)
+      --app-version <version>  Only what was uploaded for this version of the app
+  -h, --help                   Show help for this command
+      --json                   Print the API objects as JSON, for scripts
+      --kind <sourcemap|dsym|mapping>
+                               Only source maps, dSYMs or R8 mappings
+      --limit <limit>          How many to show, at most 100
+  -q, --quiet                  Print only ids, one per line
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash symbols list
+  voidhash symbols list --kind dsym
+  voidhash symbols list --app-version 2.4.0 -q | xargs voidhash symbols delete --yes

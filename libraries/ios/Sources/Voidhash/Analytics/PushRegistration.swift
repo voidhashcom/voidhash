@@ -34,6 +34,9 @@ actor PushRegistration {
         var choice: PushChoice?
         /// What the registration told Voidhash; `nil` when an earlier release made it.
         var registeredChoice: PushChoice?
+        /// The language it was told, which decides a push's language; `nil` when an earlier release
+        /// made the registration.
+        var registeredLocale: String?
     }
     private struct Registration: Decodable { let pushDeviceTokenId: String }
     private let cache: CacheManager
@@ -160,6 +163,7 @@ actor PushRegistration {
                     let choice = state.choice ?? PushChoice()
                     guard desired != state.registered || identity != state.owner
                         || choice != state.registeredChoice
+                        || headers.device.locales.first != state.registeredLocale
                         || (canLink && !linked && installId != nil)
                     else { return }
                     // If the response is lost, replay for this owner to recover the id for unregister.
@@ -202,6 +206,7 @@ actor PushRegistration {
                     state.owner = sending.owner
                     state.registered = desired
                     state.registeredChoice = sending.choice
+                    state.registeredLocale = headers.device.locales.first
                     linked = canLink && confirmed && body["installId"] != nil
                 } else if let id = state.id, let owner = state.owner {
                     do {
@@ -215,6 +220,7 @@ actor PushRegistration {
                     state.owner = nil
                     state.registered = nil
                     state.registeredChoice = nil
+                    state.registeredLocale = nil
                 } else {
                     return
                 }

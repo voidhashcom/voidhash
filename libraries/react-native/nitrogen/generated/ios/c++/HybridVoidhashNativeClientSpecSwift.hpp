@@ -88,8 +88,16 @@ namespace margelo::nitro::voidhash { enum class NativeAttributionStatus; }
 namespace margelo::nitro::voidhash { struct NativeDeepLink; }
 // Forward declaration of `NativeDeepLinkCampaign` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeDeepLinkCampaign; }
+// Forward declaration of `NativeReengagement` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeReengagement; }
+// Forward declaration of `NativeRedemption` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeRedemption; }
 // Forward declaration of `NativePush` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativePush; }
+// Forward declaration of `NativeInboxMessage` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeInboxMessage; }
+// Forward declaration of `NativeInboxAction` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeInboxAction; }
 // Forward declaration of `NativeIdentifyResult` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeIdentifyResult; }
 // Forward declaration of `NativeWriteStatus` to properly resolve imports.
@@ -142,6 +150,16 @@ namespace margelo::nitro::voidhash { struct NativeLink; }
 namespace margelo::nitro::voidhash { struct NativeCreateLinkOptions; }
 // Forward declaration of `NativeLinkPreview` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeLinkPreview; }
+// Forward declaration of `NativeReferral` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeReferral; }
+// Forward declaration of `NativeReferralReward` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeReferralReward; }
+// Forward declaration of `NativeReferralSide` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativeReferralSide; }
+// Forward declaration of `NativeReferralRewardStatus` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativeReferralRewardStatus; }
+// Forward declaration of `NativeReferralCodeAnswer` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativeReferralCodeAnswer; }
 // Forward declaration of `NativeTrackingAuthorizationStatus` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeTrackingAuthorizationStatus; }
 // Forward declaration of `NativeTopic` to properly resolve imports.
@@ -197,7 +215,11 @@ namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 #include "NativeAttributionStatus.hpp"
 #include "NativeDeepLink.hpp"
 #include "NativeDeepLinkCampaign.hpp"
+#include "NativeReengagement.hpp"
+#include "NativeRedemption.hpp"
 #include "NativePush.hpp"
+#include "NativeInboxMessage.hpp"
+#include "NativeInboxAction.hpp"
 #include "NativeIdentifyResult.hpp"
 #include "NativeWriteStatus.hpp"
 #include "NativePersonWriteResult.hpp"
@@ -224,6 +246,11 @@ namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 #include "NativeLink.hpp"
 #include "NativeCreateLinkOptions.hpp"
 #include "NativeLinkPreview.hpp"
+#include "NativeReferral.hpp"
+#include "NativeReferralReward.hpp"
+#include "NativeReferralSide.hpp"
+#include "NativeReferralRewardStatus.hpp"
+#include "NativeReferralCodeAnswer.hpp"
 #include "NativeTrackingAuthorizationStatus.hpp"
 #include "NativeTopic.hpp"
 #include "NativePushPermission.hpp"
@@ -434,6 +461,28 @@ namespace margelo::nitro::voidhash {
     }
     inline std::shared_ptr<Promise<NativeFeatureFlagsResult>> getFeatureFlags(const std::optional<std::vector<std::string>>& flagKeys) override {
       auto __result = _swiftPart.getFeatureFlags(flagKeys);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline void recordExposure(const std::string& flagKey) override {
+      auto __result = _swiftPart.recordExposure(flagKey);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
+    inline std::shared_ptr<Promise<void>> setFlagContext(const std::string& contextJson) override {
+      auto __result = _swiftPart.setFlagContext(contextJson);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<void>> overrideFeatureFlag(const std::string& flagKey, const std::optional<std::string>& valueJson) override {
+      auto __result = _swiftPart.overrideFeatureFlag(flagKey, valueJson);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }
@@ -666,8 +715,38 @@ namespace margelo::nitro::voidhash {
       auto __value = std::move(__result.value());
       return __value;
     }
+    inline std::shared_ptr<Promise<NativeRedemption>> redeem(const std::string& url) override {
+      auto __result = _swiftPart.redeem(url);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline void onRedemption(double subscriptionId) override {
+      auto __result = _swiftPart.onRedemption(std::forward<decltype(subscriptionId)>(subscriptionId));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
     inline std::shared_ptr<Promise<NativeLink>> createLink(const NativeCreateLinkOptions& options) override {
       auto __result = _swiftPart.createLink(std::forward<decltype(options)>(options));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<NativeReferral>> getReferral(const std::string& program) override {
+      auto __result = _swiftPart.getReferral(program);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<NativeReferralCodeAnswer>> applyReferralCode(const std::string& code) override {
+      auto __result = _swiftPart.applyReferralCode(code);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }
@@ -729,6 +808,44 @@ namespace margelo::nitro::voidhash {
       }
       auto __value = std::move(__result.value());
       return __value;
+    }
+    inline std::shared_ptr<Promise<std::vector<NativeInboxMessage>>> getInboxMessages() override {
+      auto __result = _swiftPart.getInboxMessages();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<void>> markInboxMessageRead(const std::string& messageId) override {
+      auto __result = _swiftPart.markInboxMessageRead(messageId);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<void>> markInboxRead() override {
+      auto __result = _swiftPart.markInboxRead();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<void>> deleteInboxMessage(const std::string& messageId) override {
+      auto __result = _swiftPart.deleteInboxMessage(messageId);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline void onInboxMessages(double subscriptionId) override {
+      auto __result = _swiftPart.onInboxMessages(std::forward<decltype(subscriptionId)>(subscriptionId));
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
     }
     inline std::shared_ptr<Promise<NativePushPermission>> getPushPermission() override {
       auto __result = _swiftPart.getPushPermission();
@@ -828,6 +945,14 @@ namespace margelo::nitro::voidhash {
       auto __value = std::move(__result.value());
       return __value;
     }
+    inline std::shared_ptr<Promise<std::string>> updateReengagementConversionValue(double fine, const std::string& coarse, bool lockWindow, const std::optional<std::string>& tag) override {
+      auto __result = _swiftPart.updateReengagementConversionValue(std::forward<decltype(fine)>(fine), coarse, std::forward<decltype(lockWindow)>(lockWindow), tag);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
     inline void setReadOnly(bool readOnly) override {
       auto __result = _swiftPart.setReadOnly(std::forward<decltype(readOnly)>(readOnly));
       if (__result.hasError()) [[unlikely]] {
@@ -844,6 +969,12 @@ namespace margelo::nitro::voidhash {
     }
     inline void capture(const std::string& eventName, const std::string& propertiesJson) override {
       auto __result = _swiftPart.capture(eventName, propertiesJson);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
+    inline void captureFatal(const std::string& eventName, const std::string& propertiesJson) override {
+      auto __result = _swiftPart.captureFatal(eventName, propertiesJson);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }
@@ -868,6 +999,14 @@ namespace margelo::nitro::voidhash {
     }
     inline std::shared_ptr<Promise<NativeFlushStatus>> flush() override {
       auto __result = _swiftPart.flush();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
+    }
+    inline std::shared_ptr<Promise<double>> flushBeforeExit(double timeoutMs) override {
+      auto __result = _swiftPart.flushBeforeExit(std::forward<decltype(timeoutMs)>(timeoutMs));
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

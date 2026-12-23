@@ -151,40 +151,9 @@ voidhash person find distinct_id:user-42 -q`,
 	return cmd
 }
 
-// traitValue reads a trait value from the command line: a number, true,
-// false or null as such; anything else as text.
-func traitValue(text string) any {
-	decoder := json.NewDecoder(strings.NewReader(text))
-	decoder.UseNumber()
-	var value any
-	if err := decoder.Decode(&value); err != nil || decoder.More() {
-		return text
-	}
-	switch value.(type) {
-	case json.Number, bool, nil:
-		return value
-	}
-	return text
-}
-
-// parseAttributes reads key=value pairs as attributes, or fails naming the
-// malformed one.
-func parseAttributes(flag string, pairs []string) (map[string]any, error) {
-	attributes := map[string]any{}
-	for _, pair := range pairs {
-		key, value, ok := strings.Cut(pair, "=")
-		if !ok || key == "" {
-			return nil, cli.Usagef("%s takes key=value; %q has no key.", flag, pair).
-				WithHint("Such as: " + flag + " plan=pro")
-		}
-		attributes[key] = traitValue(value)
-	}
-	return attributes, nil
-}
-
 // parseIncrements reads key=number pairs, or fails naming the one without a number.
 func parseIncrements(pairs []string) (map[string]any, error) {
-	increments, err := parseAttributes("--increment", pairs)
+	increments, err := cli.ParseAttributes("--increment", pairs)
 	if err != nil {
 		return nil, err
 	}
@@ -250,12 +219,12 @@ voidhash person edit user-42 --increment credits=50 --add-to-list topics=yoga --
 			body["name"] = *name
 		}
 		if len(*set) > 0 {
-			if body["traits"], err = parseAttributes("--set", *set); err != nil {
+			if body["traits"], err = cli.ParseAttributes("--set", *set); err != nil {
 				return err
 			}
 		}
 		if len(*setOnce) > 0 {
-			if body["setOnce"], err = parseAttributes("--set-once", *setOnce); err != nil {
+			if body["setOnce"], err = cli.ParseAttributes("--set-once", *setOnce); err != nil {
 				return err
 			}
 		}

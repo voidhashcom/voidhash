@@ -9,6 +9,7 @@ import type { Person } from "../entities/person";
 import type { Product } from "../entities/product";
 import type { FeatureFlagsResult } from "../facade-types";
 import type { RuntimeSchema } from "../schema/runtime";
+import type { AnalyticsConsent } from "../sdk-configuration";
 
 export type { FeatureFlagsResult };
 
@@ -115,6 +116,15 @@ export const featureFlagsByKeyAtom: Atom.Writable<Readonly<Record<string, Featur
  * in place instead of showing the cleared state until it remounts.
  */
 export const identityEpochAtom: Atom.Writable<number> = Atom.keepAlive(Atom.make(0));
+
+/**
+ * The analytics consent the native client last announced; `None` until it
+ * changes. `useFeatureFlag` reads it, so a flag already on screen counts in
+ * its A/B test once the end user consents.
+ */
+export const analyticsConsentAtom: Atom.Writable<Option.Option<AnalyticsConsent>> = Atom.keepAlive(
+  Atom.make<Option.Option<AnalyticsConsent>>(Option.none()),
+);
 
 /**
  * Counts the runs of the client: every `init()` that started the native

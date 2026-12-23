@@ -1,0 +1,31 @@
+Programs that reward people for inviting friends: list, create, change and turn them on, and see who
+joined.
+
+People share a link and a code from your app. When a friend joins and does what the program asks
+for, both get what you chose: a perk for some days, or credits.
+
+Usage:
+  voidhash referral <command> [flags]
+
+Aliases:
+  referral, referrals
+
+Commands:
+  list       List the app's referral programs.
+  view       Show a referral program and what came of it.
+  create     Create a referral program, off until you enable it.
+  edit       Change a referral program for friends who join from now on.
+  enable     Turn a referral program on, so friends can join.
+  disable    Turn a referral program off; rewards already waiting are still given.
+  friends    List the friends who joined, newest first, and what became of their rewards.
+
+Flags:
+  -h, --help  Show help for this command
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Run 'voidhash referral <command> --help' for more about a command.

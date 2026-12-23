@@ -32,9 +32,13 @@ const (
 	WebhookEventPurchaseRefunded             = "purchase.refunded"
 	WebhookEventPurchaseRevoked              = "purchase.revoked"
 	WebhookEventPurchaseTransferred          = "purchase.transferred"
+	WebhookEventPurchaseRedeemed             = "purchase.redeemed"
+	WebhookEventPurchaseRedemptionExpired    = "purchase.redemption_expired"
 	WebhookEventPerkAccessGranted            = "perk_access.granted"
 	WebhookEventPerkAccessRevoked            = "perk_access.revoked"
 	WebhookEventCreditsChanged               = "credits.changed"
+	WebhookEventInstallationAttributed       = "installation.attributed"
+	WebhookEventReferralRewarded             = "referral.rewarded"
 )
 
 // WebhookTestPing is the event name used when an endpoint is tested.

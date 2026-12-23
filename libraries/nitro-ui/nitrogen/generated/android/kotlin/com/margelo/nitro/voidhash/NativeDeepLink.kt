@@ -37,7 +37,10 @@ data class NativeDeepLink(
   val dataJson: String,
   @DoNotStrip
   @Keep
-  val campaign: NativeDeepLinkCampaign?
+  val campaign: NativeDeepLinkCampaign?,
+  @DoNotStrip
+  @Keep
+  val reengagement: NativeReengagement?
 ) {
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
@@ -49,6 +52,7 @@ data class NativeDeepLink(
       && (this.linkId == null && other.linkId == null || this.linkId != null && other.linkId != null && this.linkId == other.linkId)
       && this.dataJson == other.dataJson
       && (this.campaign == null && other.campaign == null || this.campaign != null && other.campaign != null && this.campaign == other.campaign)
+      && (this.reengagement == null && other.reengagement == null || this.reengagement != null && other.reengagement != null && this.reengagement == other.reengagement)
   }
 
   override fun hashCode(): Int {
@@ -59,6 +63,7 @@ data class NativeDeepLink(
     result = 31 * result + (if (this.linkId != null) this.linkId.hashCode() else 0)
     result = 31 * result + this.dataJson.hashCode()
     result = 31 * result + (if (this.campaign != null) this.campaign.hashCode() else 0)
+    result = 31 * result + (if (this.reengagement != null) this.reengagement.hashCode() else 0)
     return result
   }
 
@@ -70,8 +75,8 @@ data class NativeDeepLink(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(url: String, path: String, params: Map<String, String>, isDeferred: Boolean, linkId: String?, dataJson: String, campaign: NativeDeepLinkCampaign?): NativeDeepLink {
-      return NativeDeepLink(url, path, params, isDeferred, linkId, dataJson, campaign)
+    private fun fromCpp(url: String, path: String, params: Map<String, String>, isDeferred: Boolean, linkId: String?, dataJson: String, campaign: NativeDeepLinkCampaign?, reengagement: NativeReengagement?): NativeDeepLink {
+      return NativeDeepLink(url, path, params, isDeferred, linkId, dataJson, campaign, reengagement)
     }
   }
 }

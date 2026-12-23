@@ -12,8 +12,8 @@
  */
 @_expose(Cxx)
 public enum NativeEnvironment: Int32, CaseIterable, Sendable, CustomStringConvertible {
-  case `development` = 0
-  case `unknown` = 1
+  case `unknown` = 0
+  case `development` = 1
   case `production` = 2
   case `sandbox` = 3
   case `xcode` = 4
@@ -30,10 +30,10 @@ public extension NativeEnvironment {
    */
   init?(fromString string: String) {
     switch string {
-      case "development":
-        self = .development
       case "unknown":
         self = .unknown
+      case "development":
+        self = .development
       case "production":
         self = .production
       case "sandbox":
@@ -50,10 +50,10 @@ public extension NativeEnvironment {
    */
   var stringValue: String {
     switch self {
-      case .development:
-        return "development"
       case .unknown:
         return "unknown"
+      case .development:
+        return "development"
       case .production:
         return "production"
       case .sandbox:

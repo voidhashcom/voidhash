@@ -36,6 +36,20 @@ func (s *SchemaService) Version(ctx context.Context) (*SchemaVersion, error) {
 	return version, err
 }
 
+// Events returns the events the project's apps sent in the last 90 days, with
+// the types of their properties: at most the 500 sent most.
+func (s *SchemaService) Events(ctx context.Context) (*SchemaEvents, error) {
+	projectID, err := s.client.project(ctx)
+	if err != nil {
+		return nil, err
+	}
+	events := &SchemaEvents{}
+	err = s.client.call(events, func() (*http.Response, error) {
+		return s.client.core.SchemaGetEvents(ctx, projectID)
+	})
+	return events, err
+}
+
 // UsersService exposes the signed-in person.
 type UsersService struct {
 	client *Client

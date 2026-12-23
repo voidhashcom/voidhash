@@ -207,11 +207,35 @@ namespace margelo::nitro::voidhash::bridge::swift {
     };
   }
   
+  // pragma MARK: std::function<void(const NativeRedemption& /* result */)>
+  Func_void_NativeRedemption create_Func_void_NativeRedemption(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = NitroVoidhash::Func_void_NativeRedemption::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const NativeRedemption& result) mutable -> void {
+      swiftClosure.call(result);
+    };
+  }
+  
   // pragma MARK: std::function<void(const NativeLink& /* result */)>
   Func_void_NativeLink create_Func_void_NativeLink(void* NON_NULL swiftClosureWrapper) noexcept {
     auto swiftClosure = NitroVoidhash::Func_void_NativeLink::fromUnsafe(swiftClosureWrapper);
     return [swiftClosure = std::move(swiftClosure)](const NativeLink& result) mutable -> void {
       swiftClosure.call(result);
+    };
+  }
+  
+  // pragma MARK: std::function<void(const NativeReferral& /* result */)>
+  Func_void_NativeReferral create_Func_void_NativeReferral(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = NitroVoidhash::Func_void_NativeReferral::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const NativeReferral& result) mutable -> void {
+      swiftClosure.call(result);
+    };
+  }
+  
+  // pragma MARK: std::function<void(NativeReferralCodeAnswer /* result */)>
+  Func_void_NativeReferralCodeAnswer create_Func_void_NativeReferralCodeAnswer(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = NitroVoidhash::Func_void_NativeReferralCodeAnswer::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](NativeReferralCodeAnswer result) mutable -> void {
+      swiftClosure.call(static_cast<int>(result));
     };
   }
   
@@ -231,11 +255,27 @@ namespace margelo::nitro::voidhash::bridge::swift {
     };
   }
   
+  // pragma MARK: std::function<void(const std::vector<NativeInboxMessage>& /* result */)>
+  Func_void_std__vector_NativeInboxMessage_ create_Func_void_std__vector_NativeInboxMessage_(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = NitroVoidhash::Func_void_std__vector_NativeInboxMessage_::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const std::vector<NativeInboxMessage>& result) mutable -> void {
+      swiftClosure.call(result);
+    };
+  }
+  
   // pragma MARK: std::function<void(NativePushPermission /* result */)>
   Func_void_NativePushPermission create_Func_void_NativePushPermission(void* NON_NULL swiftClosureWrapper) noexcept {
     auto swiftClosure = NitroVoidhash::Func_void_NativePushPermission::fromUnsafe(swiftClosureWrapper);
     return [swiftClosure = std::move(swiftClosure)](NativePushPermission result) mutable -> void {
       swiftClosure.call(static_cast<int>(result));
+    };
+  }
+  
+  // pragma MARK: std::function<void(double /* result */)>
+  Func_void_double create_Func_void_double(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = NitroVoidhash::Func_void_double::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](double result) mutable -> void {
+      swiftClosure.call(result);
     };
   }
   

@@ -14,6 +14,7 @@
 
 pub mod client;
 pub mod error;
+mod error_report;
 pub mod payment_sources;
 pub mod provider;
 pub mod webhooks;
@@ -33,7 +34,7 @@ pub mod eventcapture {
 }
 
 pub use client::{
-    CaptureResult, ClientBuilder, RefundPerson, VoidhashClient, DEFAULT_BASE_URL,
+    CaptureResult, ClientBuilder, ListRedemptions, RefundPerson, VoidhashClient, DEFAULT_BASE_URL,
     DEFAULT_INGEST_URL,
 };
 
@@ -106,6 +107,7 @@ impl GroupIdentify {
     }
 }
 pub use error::Error;
+pub use error_report::{CaptureErrorOptions, ErrorLevel};
 
 /// Profile fields and traits for `client.persons().set_attributes`.
 ///

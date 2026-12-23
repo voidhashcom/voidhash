@@ -171,6 +171,43 @@ consent, `group()` and `setGroups()` hold them until their request is answered, 
 `track()` is the previous name of `capture()` and is deprecated. It returns a promise that rejects
 for a blank name, on a server and after `destroy()`.
 
+### Earlier events and timers
+
+```ts
+voidhash.capture("export_finished", { rows: 1200 }, { timestamp: finishedAt }); // Date or ISO 8601
+
+const timer = voidhash.startTimer("checkout_completed");
+timer.capture({ plan: "yearly" }); // adds `$duration` in milliseconds; or timer.cancel()
+```
+
+A `timestamp` in the future becomes now, and Voidhash stores an event at most 24 hours before it
+arrives. An event more than 30 minutes old joins no session unless you give its `sessionId`. A timer
+doesn't survive a reload.
+
+`voidhash types generate` writes the events your app has sent into `voidhash.gen.d.ts`, so that
+`capture()` completes their names and checks their properties. Other events are still accepted,
+unless you choose strict events.
+
+### Errors
+
+```ts
+try {
+  await syncHabits();
+} catch (error) {
+  voidhash.captureError(error, { properties: { source: "sync" }, fingerprint: "habit-sync" });
+}
+```
+
+`captureError()` sends a `$error` event with the error's type, message, stack and up to three causes,
+which Voidhash groups into issues. It never throws. Credentials, email addresses and similar text are
+removed from the message in the browser. An error that repeats is sent five times and then once a
+minute, and all errors together 30 times and then once a minute, with a count of those left out.
+
+`errors: { captureUnhandled: true }` also reports errors and promise rejections nothing handled;
+`"errors"` or `"rejections"` reports one kind, and `ignore` leaves some out. Listeners of the page and
+of other tools keep running. In React, `VoidhashErrorBoundary` reports what a component throws while
+rendering and shows its `fallback`. See [Track errors and crashes](https://voidhash.com/docs/guides/error-tracking).
+
 ### Default event properties
 
 ```ts
@@ -181,8 +218,8 @@ await voidhash.clearEventProperties();
 ```
 
 With analytics consent, `setEventProperties()` adds to the defaults for later analytics events.
-An event's own properties win. Names starting with `$` are reserved and ignored. Defaults survive
-reloads. Resetting the client, signing a user out or withdrawing analytics consent clears them.
+An event's own properties win. Names starting with `$` are reserved and ignored. With
+`{ once: true }` a property that already has a value keeps it. Defaults survive reloads. Resetting the client, signing a user out or withdrawing analytics consent clears them.
 
 ## Page views, sessions and campaign attribution
 
@@ -324,19 +361,41 @@ const paywall = voidhash.getVariantValue("paywall-layout"); // "annual-first", o
   until it has one.
 - `getVariantValue(key)` returns the value of the variant a flag assigned, as you set it in
   Voidhash, when the flag is enabled and the value is text. It is `null` when the flag is off,
-  unknown or not evaluated yet, when the value is not text, before `initialize()` resolves, and
+  unknown or not evaluated yet, when the value is not text, before `initialize()`, and
   after `destroy()`. It never throws.
-- `getFeatureVariant(key)` returns the whole evaluation: `enabled`, `variantKey` and `payload`, the
-  variant's value as JSON.
+- `getFeatureFlag(key)` returns the whole evaluation: `enabled`, `variantKey` and `payload`, the
+  variant's value as JSON. `getFeatureVariant(key)` is the same.
+- An entry of `featureFlags.defaults` can name a variant, `{ variantKey: "short", payload: "a" }`:
+  until a flag is evaluated, these reads answer it.
 - `getFeatureFlags(keys?)` evaluates flags and resolves with them; see
   [Offline and outage behavior](#offline-and-outage-behavior) for how long it waits.
+- `setFlagContext({ plan: "team" })` evaluates flags with attributes Voidhash has not stored, for
+  the rules and A/B test audiences that name them, and resolves once flags were evaluated. They
+  answer before the visitor's stored attributes, are kept in memory only, and are never saved,
+  recorded with events or used for perks and flows. Each call replaces the context, `{}` removes
+  it, and so does a sign-out or a switch to another user.
+- `overrideFeatureFlag(key, value)` makes a flag read as `true`, `false` or `{ variantKey, payload }`
+  on this page, with a test publishable key only; `null` removes it. It counts nobody in a test.
+
+When an A/B test sets a flag, any of the three single reads counts the visitor in the test, once
+per visitor, from the time of the read. `getFeatureFlags()`, `useFeatureFlags()` and the
+`feature-flags-updated` event count nobody, so flags can be loaded ahead of time. Read the flag where
+it changes something, or read it silently and count the visitor there:
+
+```ts
+const layout = voidhash.getVariantValue("checkout-test", { recordsExposure: false });
+voidhash.recordExposure("checkout-test"); // where the visitor sees the checkout
+```
+
+A read made offline is sent later with its own time, and nobody is counted without analytics
+consent. An older version of this SDK counts everyone it fetches flags for.
 
 ### Typed flag keys and values
 
 `npx voidhash-cli types generate`, run next to the `package.json` that lists `@voidhash/web` and a
 `voidhash.config.ts` naming your app, writes `voidhash.gen.d.ts`, which teaches the SDK your
-app's flags. Include it in your TypeScript project. `isFeatureEnabled`, `getFeatureVariant`,
-`getVariantValue`, `getFeatureFlags`, `refreshFeatureFlags` and the React hook's `useFeatureFlags`,
+app's flags. Include it in your TypeScript project. `isFeatureEnabled`, `getFeatureFlag`,
+`getVariantValue`, `getFeatureFlags`, `refreshFeatureFlags` and the React hooks' `useFeatureFlag`, `useFeatureFlags`,
 `isEnabled`, `getVariant` and `getVariantValue` then take only the app's flag keys (archived
 ones left out), and `getVariantValue` returns the text values of the flag's variants:
 
@@ -363,6 +422,29 @@ await voidhash.setTopic(topics[0].id, false);
 
 A choice made offline is stored in the browser and sent when Voidhash can be reached. In React,
 `useTopics()` returns the topics as `data` with a `setTopic` that changes them at once.
+
+## Inbox
+
+An inbox keeps messages inside your app, so people find them later, also when they turned push
+notifications off. Send one with `saveToInbox`. The SDK gives you the messages and you draw the list:
+
+```ts
+const stop = voidhash.inbox.onMessages((messages) => render(messages)); // now and with every change
+voidhash.inbox.onUnreadCount((count) => showBadge(count));
+
+await voidhash.inbox.markRead(messageId); // or "all"
+await voidhash.inbox.delete(messageId);
+```
+
+In React, `useInbox()` returns the messages as `data` with `unreadCount`, `markRead` and `remove`.
+
+Messages are kept in the browser for the current user and removed when they sign out. A change made
+offline shows at once and is sent when Voidhash can be reached, also after a reload. An app that
+doesn't use the inbox makes no request for it.
+
+Without [signed identity](https://voidhash.com/docs/guides/signed-identity), anyone who knows a user's
+ID can read their messages, so don't send secrets. See
+[Add an inbox to your app](https://voidhash.com/docs/guides/inbox).
 
 ## Web purchases
 
@@ -424,6 +506,9 @@ server with an error that says it needs a browser.
 
 - `useAnalytics()` returns `capture`, `page`, `flushAnalytics`, and the consent helpers; `track` is
   deprecated, as on the client.
+- `useFeatureFlag(key)` returns one flag as `flag`, `isEnabled` and `value`, with `isLoading`,
+  `error` and `refetch`. It counts the visitor in the A/B test that sets the flag when the component
+  mounts; pass `{ recordsExposure: false }` to leave that to `client.recordExposure(key)`.
 - `useFeatureFlags(keys?)` returns `isEnabled`, `getVariant`, `getVariantValue`, `isLoading`,
   `error` and `refetch`. `getVariantValue(key)` is `null` while `isLoading`: `null` with `isLoading`
   means the flags are still loading, and `null` without it that the flag is off, unknown, or its

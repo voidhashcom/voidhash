@@ -1,0 +1,26 @@
+Send events your app or server captures, such as lesson_completed, to an ad network as conversions,
+so that its campaigns can optimize for them.
+
+They go through the network's destinations ('voidhash ads destination'), only for people who allow
+ad data sharing. Installs, trials and purchases are sent by the destinations themselves.
+
+Usage:
+  voidhash ads mapping <command> [flags]
+
+Commands:
+  list       List your events sent to ad networks, with counts for the last seven days.
+  view       Show how an event is sent, and why events were not.
+  create     Send an event to an ad network from now on.
+  edit       Change how an event is sent, or turn it on or off.
+  delete     Stop sending an event and drop what is waiting.
+
+Flags:
+  -h, --help  Show help for this command
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Run 'voidhash ads mapping <command> --help' for more about a command.

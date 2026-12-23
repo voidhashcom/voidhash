@@ -16,6 +16,7 @@ struct LinkResponse: Decodable, Sendable {
         let clickedAt: String?
     }
     let link: Link?
+    let reengagement: ReengagementAnswer.Credit?
 }
 
 /// Only a validated code or claim token survives a failed resolve. Never persist an opened URL.
@@ -25,8 +26,11 @@ struct PendingLink: Codable, Hashable, Sendable {
     let claim: Bool
     let first: Bool
     let opened: Double
+    var idle: Double?
 
-    init?(url: URL, config: MeasurementConfig, first: Bool, opened: Double) {
+    init?(
+        url: URL, config: MeasurementConfig, first: Bool, opened: Double, idle: Double? = nil
+    ) {
         let parts = url.path.split(separator: "/")
         guard url.scheme?.lowercased() == "https", let host = url.host?.lowercased(),
             config.linkHosts.contains(where: { $0.lowercased() == host }),
@@ -42,6 +46,7 @@ struct PendingLink: Codable, Hashable, Sendable {
         claim = parts[0] == "o"
         self.first = first
         self.opened = opened
+        self.idle = idle
     }
 }
 
@@ -73,8 +78,16 @@ extension Measurement {
         let path = rawPath.hasPrefix("/o/") ? "/o" : rawPath
         let basic = DeepLink(
             url: url, path: path, params: params, isDeferred: false, linkId: nil, data: [:],
-            campaign: nil)
+            campaign: nil, reengagement: nil)
         guard !duplicate else { return basic }
+        var idle: Double?
+        if eligible {
+            idle = state.use?.idle(now)
+            markUse(now)
+            if let tag = AppleReengagement.tag(in: url) {
+                await conversions.reengage(tag: tag, at: now)
+            }
+        }
         var first = false
         if eligible, state.sawFirstLink != true {
             state.sawFirstLink = true
@@ -87,7 +100,8 @@ extension Measurement {
             await save()
         }
         if eligible, allowed, generation == epoch,
-            let pending = PendingLink(url: url, config: config, first: first, opened: now),
+            let pending = PendingLink(
+                url: url, config: config, first: first, opened: now, idle: idle),
             !config.disabledSources.contains("deferred_link")
         {
             if state.pendingLinks == nil { state.pendingLinks = [] }
@@ -106,9 +120,14 @@ extension Measurement {
                 InstallMeasurement.touchKeys.contains($0.key) && !$0.key.hasPrefix("touch_")
                     && !$0.value.isEmpty && !$0.value.contains("://") && $0.value.count <= 1000
             } : [:]
-        return await recordLink(
+        let reengagement = reengagement(by: values, opened: now, idle: idle)
+        if reengagement != nil { keep(AdOpen(values: values, opened: now, idle: idle)) }
+        let link = await recordLink(
             url: url, path: path, params: params, values: values,
-            first: first && path == rawPath, opened: now, deferred: false, resolved: nil)
+            first: first && path == rawPath, opened: now, deferred: false, resolved: nil,
+            reengagement: reengagement)
+        if reengagement != nil { adOpenReport = Task { await self.reportAdOpens() } }
+        return link
     }
 
     private static func routePath(_ url: URL) -> String {
@@ -130,11 +149,13 @@ extension Measurement {
         guard resolving.insert(pending).inserted else { return nil }
         defer { resolving.remove(pending) }
         let short = "https://\(pending.host)/l/\(pending.code)"
-        let body =
-            pending.claim
-            ? ["installId": id, "token": pending.code] : ["installId": id, "url": short]
+        var body = age(opened: pending.opened, idle: pending.idle)
+        body["installId"] = .string(id)
+        body[pending.claim ? "token" : "url"] = .string(pending.claim ? pending.code : short)
+        // A claimed link may be an invitation, which counts once for a device.
+        if pending.claim, let device = referralDeviceId() { body["deviceId"] = .string(device) }
         let requestId = UUID()
-        let request = Task { [api, headers] in
+        let request = Task { [api, headers, body] in
             var fields = await headers.build()
             fields[SdkHeaders.adAttributionConsentHeader] = "granted"
             try Task.checkCancellation()
@@ -163,12 +184,14 @@ extension Measurement {
         }
         return await recordLink(
             url: url, path: path, params: params, values: values,
-            first: pending.first, opened: pending.opened, deferred: pending.claim, resolved: link)
+            first: pending.first, opened: pending.opened, deferred: pending.claim, resolved: link,
+            reengagement: answer.reengagement?.value)
     }
 
     private func recordLink(
         url: URL, path: String, params: [String: String], values: [String: String],
-        first: Bool, opened: Double, deferred: Bool, resolved: LinkResponse.Link?
+        first: Bool, opened: Double, deferred: Bool, resolved: LinkResponse.Link?,
+        reengagement: DeepLink.Reengagement?
     ) async -> DeepLink {
         var campaign: DeepLink.Campaign?
         if active {
@@ -207,7 +230,8 @@ extension Measurement {
         }
         let result = DeepLink(
             url: url, path: path, params: params, isDeferred: deferred, linkId: resolved?.id,
-            data: resolved?.data ?? [:], campaign: allowed ? campaign : nil)
+            data: resolved?.data ?? [:], campaign: allowed ? campaign : nil,
+            reengagement: allowed ? reengagement : nil)
         // The app already owns the original URL. Replay only the route and parsed fields.
         var route = URLComponents()
         route.scheme = url.scheme
@@ -217,7 +241,7 @@ extension Measurement {
             DeepLink(
                 url: route.url ?? URL(fileURLWithPath: "/"), path: path, params: params,
                 isDeferred: deferred, linkId: result.linkId, data: result.data,
-                campaign: result.campaign))
+                campaign: result.campaign, reengagement: result.reengagement))
         if headers.analyticsConsent.value == .granted {
             var properties: [String: JSONValue] = [
                 "$url_path": .string(path), "$is_deferred": .bool(deferred),

@@ -20,6 +20,14 @@ type AttributionSettingsUpdate struct {
 	IOSTeamID                  **string                `json:"iosTeamId,omitempty"`
 	IsUninstallEstimateEnabled *bool                   `json:"isUninstallEstimateEnabled,omitempty"`
 	ConversionValues           *ConversionValuesUpdate `json:"conversionValues,omitempty"`
+	Reengagement               *ReengagementUpdate     `json:"reengagement,omitempty"`
+}
+
+// ReengagementUpdate says how a link that brings someone back is credited, in days. Set
+// IgnoreActiveWithinDays to a pointer to a nil pointer to credit everyone.
+type ReengagementUpdate struct {
+	WindowDays             *int  `json:"windowDays,omitempty"`
+	IgnoreActiveWithinDays **int `json:"ignoreActiveWithinDays,omitempty"`
 }
 
 // ConversionValuesUpdate replaces rules as a whole. A pointer to a nil slice restores defaults.

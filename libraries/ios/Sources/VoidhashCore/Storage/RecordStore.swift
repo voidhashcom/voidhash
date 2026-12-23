@@ -36,6 +36,14 @@ public protocol RecordStore: Sendable {
     func replace(with lines: [String]) async -> Bool
     /// Removes the store.
     func clear() async
+    /// Asked before each request: whether this process may still send what it loaded and wrote.
+    /// On `false` the caller forgets those records and loads again.
+    func keepOwnership() async -> Bool
+}
+
+extension RecordStore {
+    /// Only a store several processes reach can lose its records to another one.
+    public func keepOwnership() async -> Bool { return true }
 }
 
 /// ``RecordStore`` backed by a file in the app's Application Support directory.
@@ -255,15 +263,15 @@ public final class FileRecordStore: RecordStore, @unchecked Sendable {
 
     #if os(macOS)
         // macOS has no per-file data protection classes.
-        private static let writingOptions: Data.WritingOptions = .atomic
-        private static var directoryAttributes: [FileAttributeKey: Any]? {
+        static let writingOptions: Data.WritingOptions = .atomic
+        static var directoryAttributes: [FileAttributeKey: Any]? {
             return nil
         }
     #else
-        private static let writingOptions: Data.WritingOptions = [
+        static let writingOptions: Data.WritingOptions = [
             .atomic, .completeFileProtectionUntilFirstUserAuthentication,
         ]
-        private static var directoryAttributes: [FileAttributeKey: Any]? {
+        static var directoryAttributes: [FileAttributeKey: Any]? {
             return [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication]
         }
     #endif

@@ -15,6 +15,7 @@
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
 #include <NitroVoidhash/private/JNativeDeepLinkCampaign.hpp>
+#include <NitroVoidhash/private/JNativeReengagement.hpp>
 #include <NitroModules/PropNameIDCache.hpp>
 #include <NitroModules/JSIHelpers.hpp>
 
@@ -22,7 +23,7 @@ namespace margelo::nitro {
 
   jni::local_ref<margelo::nitro::voidhash::JNativeDeepLink> JSIConverter<jni::local_ref<margelo::nitro::voidhash::JNativeDeepLink>>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    return margelo::nitro::voidhash::JNativeDeepLink::create(JSIConverter<jni::local_ref<jni::JString>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "url"))), JSIConverter<jni::local_ref<jni::JString>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "path"))), JSIConverter<jni::local_ref<jni::JMap<jni::JString, jni::JString>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "params"))), JSIConverter<jboolean>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "isDeferred"))), JSIConverter<jni::local_ref<JOptional<jni::JString>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "linkId"))), JSIConverter<jni::local_ref<jni::JString>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "dataJson"))), JSIConverter<jni::local_ref<JOptional<margelo::nitro::voidhash::JNativeDeepLinkCampaign>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "campaign"))));
+    return margelo::nitro::voidhash::JNativeDeepLink::create(JSIConverter<jni::local_ref<jni::JString>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "url"))), JSIConverter<jni::local_ref<jni::JString>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "path"))), JSIConverter<jni::local_ref<jni::JMap<jni::JString, jni::JString>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "params"))), JSIConverter<jboolean>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "isDeferred"))), JSIConverter<jni::local_ref<JOptional<jni::JString>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "linkId"))), JSIConverter<jni::local_ref<jni::JString>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "dataJson"))), JSIConverter<jni::local_ref<JOptional<margelo::nitro::voidhash::JNativeDeepLinkCampaign>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "campaign"))), JSIConverter<jni::local_ref<JOptional<margelo::nitro::voidhash::JNativeReengagement>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "reengagement"))));
   }
 
   jsi::Value JSIConverter<jni::local_ref<margelo::nitro::voidhash::JNativeDeepLink>>::toJSI(jsi::Runtime& runtime, jni::alias_ref<margelo::nitro::voidhash::JNativeDeepLink> value) {
@@ -34,6 +35,7 @@ namespace margelo::nitro {
     object.setProperty(runtime, PropNameIDCache::get(runtime, "linkId"), JSIConverter<jni::local_ref<JOptional<jni::JString>>>::toJSI(runtime, value->getLinkId()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "dataJson"), JSIConverter<jni::local_ref<jni::JString>>::toJSI(runtime, value->getDataJson()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "campaign"), JSIConverter<jni::local_ref<JOptional<margelo::nitro::voidhash::JNativeDeepLinkCampaign>>>::toJSI(runtime, value->getCampaign()));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "reengagement"), JSIConverter<jni::local_ref<JOptional<margelo::nitro::voidhash::JNativeReengagement>>>::toJSI(runtime, value->getReengagement()));
     return object;
   }
 
@@ -41,7 +43,7 @@ namespace margelo::nitro {
     if (!value.isObject()) return false;
     auto object = value.getObject(runtime);
     if (!isPlainObject(runtime, object)) return false;
-    return JSIConverter<jni::local_ref<jni::JString>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "url"))) && JSIConverter<jni::local_ref<jni::JString>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "path"))) && JSIConverter<jni::local_ref<jni::JMap<jni::JString, jni::JString>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "params"))) && JSIConverter<jboolean>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "isDeferred"))) && JSIConverter<jni::local_ref<JOptional<jni::JString>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "linkId"))) && JSIConverter<jni::local_ref<jni::JString>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "dataJson"))) && JSIConverter<jni::local_ref<JOptional<margelo::nitro::voidhash::JNativeDeepLinkCampaign>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "campaign")));
+    return JSIConverter<jni::local_ref<jni::JString>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "url"))) && JSIConverter<jni::local_ref<jni::JString>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "path"))) && JSIConverter<jni::local_ref<jni::JMap<jni::JString, jni::JString>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "params"))) && JSIConverter<jboolean>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "isDeferred"))) && JSIConverter<jni::local_ref<JOptional<jni::JString>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "linkId"))) && JSIConverter<jni::local_ref<jni::JString>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "dataJson"))) && JSIConverter<jni::local_ref<JOptional<margelo::nitro::voidhash::JNativeDeepLinkCampaign>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "campaign"))) && JSIConverter<jni::local_ref<JOptional<margelo::nitro::voidhash::JNativeReengagement>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "reengagement")));
   }
 
 } // namespace margelo::nitro

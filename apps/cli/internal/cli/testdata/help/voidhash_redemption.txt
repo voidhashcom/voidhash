@@ -1,0 +1,28 @@
+Web purchases to redeem in the app, and who redeemed them. Someone pays through your own Stripe
+checkout on the web, your server makes a one-time link, and whoever opens it in the app first gets
+the purchase, without an account.
+
+Your server makes the links; 'voidhash redemption create' makes one by hand, for a buyer who lost
+theirs.
+
+Usage:
+  voidhash redemption <command> [flags]
+
+Aliases:
+  redemption, redemptions
+
+Commands:
+  list       List web purchases to redeem in the app, newest first.
+  view       Show one web purchase: whether it was redeemed, when and by whom.
+  create     Make a one-time link that hands a web purchase to a person in the app.
+
+Flags:
+  -h, --help  Show help for this command
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Run 'voidhash redemption <command> --help' for more about a command.

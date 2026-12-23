@@ -222,6 +222,33 @@ namespace margelo::nitro::voidhash {
     return std::move(__result.value());
   }
 
+  void HybridVoidhashNativeClientSpecSwift::recordExposure(const swift::String& flagKey) {
+    auto __result = _swiftPart.recordExposure(flagKey);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  Promise<void> HybridVoidhashNativeClientSpecSwift::setFlagContext(const swift::String& contextJson) {
+    auto __result = withCxxResult<Promise<void>>([&](void* __outResult) {
+      return _swiftPart.setFlagContext(contextJson, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  Promise<void> HybridVoidhashNativeClientSpecSwift::overrideFeatureFlag(const swift::String& flagKey, const swift::Optional<swift::String>& valueJson) {
+    auto __result = withCxxResult<Promise<void>>([&](void* __outResult) {
+      return _swiftPart.overrideFeatureFlag(flagKey, valueJson, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   Promise<swift::String> HybridVoidhashNativeClientSpecSwift::getFlow(const swift::String& location) {
     auto __result = withCxxResult<Promise<swift::String>>([&](void* __outResult) {
       return _swiftPart.getFlow(location, __outResult);
@@ -501,9 +528,46 @@ namespace margelo::nitro::voidhash {
     return std::move(__result.value());
   }
 
+  Promise<::NitroVoidhash::NativeRedemption> HybridVoidhashNativeClientSpecSwift::redeem(const swift::String& url) {
+    auto __result = withCxxResult<Promise<::NitroVoidhash::NativeRedemption>>([&](void* __outResult) {
+      return _swiftPart.redeem(url, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  void HybridVoidhashNativeClientSpecSwift::onRedemption(double subscriptionId) {
+    auto __result = _swiftPart.onRedemption(subscriptionId);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   Promise<::NitroVoidhash::NativeLink> HybridVoidhashNativeClientSpecSwift::createLink(const ::NitroVoidhash::NativeCreateLinkOptions& options) {
     auto __result = withCxxResult<Promise<::NitroVoidhash::NativeLink>>([&](void* __outResult) {
       return _swiftPart.createLink(options, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  Promise<::NitroVoidhash::NativeReferral> HybridVoidhashNativeClientSpecSwift::getReferral(const swift::String& program) {
+    auto __result = withCxxResult<Promise<::NitroVoidhash::NativeReferral>>([&](void* __outResult) {
+      return _swiftPart.getReferral(program, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  Promise<::NitroVoidhash::NativeReferralCodeAnswer> HybridVoidhashNativeClientSpecSwift::applyReferralCode(const swift::String& code) {
+    auto __result = withCxxResult<Promise<::NitroVoidhash::NativeReferralCodeAnswer>>([&](void* __outResult) {
+      return _swiftPart.applyReferralCode(code, __outResult);
     });
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -579,6 +643,53 @@ namespace margelo::nitro::voidhash {
       std::rethrow_exception(__result.error());
     }
     return std::move(__result.value());
+  }
+
+  Promise<::NitroVoidhash::SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_> HybridVoidhashNativeClientSpecSwift::getInboxMessages() {
+    auto __result = withCxxResult<Promise<::NitroVoidhash::SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_>>([&](void* __outResult) {
+      return _swiftPart.getInboxMessages(__outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  Promise<void> HybridVoidhashNativeClientSpecSwift::markInboxMessageRead(const swift::String& messageId) {
+    auto __result = withCxxResult<Promise<void>>([&](void* __outResult) {
+      return _swiftPart.markInboxMessageRead(messageId, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  Promise<void> HybridVoidhashNativeClientSpecSwift::markInboxRead() {
+    auto __result = withCxxResult<Promise<void>>([&](void* __outResult) {
+      return _swiftPart.markInboxRead(__outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  Promise<void> HybridVoidhashNativeClientSpecSwift::deleteInboxMessage(const swift::String& messageId) {
+    auto __result = withCxxResult<Promise<void>>([&](void* __outResult) {
+      return _swiftPart.deleteInboxMessage(messageId, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  void HybridVoidhashNativeClientSpecSwift::onInboxMessages(double subscriptionId) {
+    auto __result = _swiftPart.onInboxMessages(subscriptionId);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
   }
 
   Promise<::NitroVoidhash::NativePushPermission> HybridVoidhashNativeClientSpecSwift::getPushPermission() {
@@ -702,6 +813,16 @@ namespace margelo::nitro::voidhash {
     return std::move(__result.value());
   }
 
+  Promise<swift::String> HybridVoidhashNativeClientSpecSwift::updateReengagementConversionValue(double fine, const swift::String& coarse, bool lockWindow, const swift::Optional<swift::String>& tag) {
+    auto __result = withCxxResult<Promise<swift::String>>([&](void* __outResult) {
+      return _swiftPart.updateReengagementConversionValue(fine, coarse, lockWindow, tag, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   void HybridVoidhashNativeClientSpecSwift::setReadOnly(bool readOnly) {
     auto __result = _swiftPart.setReadOnly(readOnly);
     if (__result.hasError()) [[unlikely]] {
@@ -719,6 +840,13 @@ namespace margelo::nitro::voidhash {
 
   void HybridVoidhashNativeClientSpecSwift::capture(const swift::String& eventName, const swift::String& propertiesJson) {
     auto __result = _swiftPart.capture(eventName, propertiesJson);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  void HybridVoidhashNativeClientSpecSwift::captureFatal(const swift::String& eventName, const swift::String& propertiesJson) {
+    auto __result = _swiftPart.captureFatal(eventName, propertiesJson);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -748,6 +876,16 @@ namespace margelo::nitro::voidhash {
   Promise<::NitroVoidhash::NativeFlushStatus> HybridVoidhashNativeClientSpecSwift::flush() {
     auto __result = withCxxResult<Promise<::NitroVoidhash::NativeFlushStatus>>([&](void* __outResult) {
       return _swiftPart.flush(__outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  Promise<double> HybridVoidhashNativeClientSpecSwift::flushBeforeExit(double timeoutMs) {
+    auto __result = withCxxResult<Promise<double>>([&](void* __outResult) {
+      return _swiftPart.flushBeforeExit(timeoutMs, __outResult);
     });
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -840,6 +978,9 @@ namespace margelo::nitro::voidhash {
       clazz.registerHybridMethod("getPersonState", &HybridVoidhashNativeClientSpecSwift::getPersonState);
       clazz.registerHybridMethod("resetPersonCache", &HybridVoidhashNativeClientSpecSwift::resetPersonCache);
       clazz.registerHybridMethod("getFeatureFlags", &HybridVoidhashNativeClientSpecSwift::getFeatureFlags);
+      clazz.registerHybridMethod("recordExposure", &HybridVoidhashNativeClientSpecSwift::recordExposure);
+      clazz.registerHybridMethod("setFlagContext", &HybridVoidhashNativeClientSpecSwift::setFlagContext);
+      clazz.registerHybridMethod("overrideFeatureFlag", &HybridVoidhashNativeClientSpecSwift::overrideFeatureFlag);
       clazz.registerHybridMethod("getFlow", &HybridVoidhashNativeClientSpecSwift::getFlow);
       clazz.registerHybridMethod("getProducts", &HybridVoidhashNativeClientSpecSwift::getProducts);
       clazz.registerHybridMethod("purchase", &HybridVoidhashNativeClientSpecSwift::purchase);
@@ -869,7 +1010,11 @@ namespace margelo::nitro::voidhash {
       clazz.registerHybridMethod("removeMeasurementListener", &HybridVoidhashNativeClientSpecSwift::removeMeasurementListener);
       clazz.registerHybridMethod("claimInitialURL", &HybridVoidhashNativeClientSpecSwift::claimInitialURL);
       clazz.registerHybridMethod("handleDeepLink", &HybridVoidhashNativeClientSpecSwift::handleDeepLink);
+      clazz.registerHybridMethod("redeem", &HybridVoidhashNativeClientSpecSwift::redeem);
+      clazz.registerHybridMethod("onRedemption", &HybridVoidhashNativeClientSpecSwift::onRedemption);
       clazz.registerHybridMethod("createLink", &HybridVoidhashNativeClientSpecSwift::createLink);
+      clazz.registerHybridMethod("getReferral", &HybridVoidhashNativeClientSpecSwift::getReferral);
+      clazz.registerHybridMethod("applyReferralCode", &HybridVoidhashNativeClientSpecSwift::applyReferralCode);
       clazz.registerHybridMethod("getTrackingAuthorizationStatus", &HybridVoidhashNativeClientSpecSwift::getTrackingAuthorizationStatus);
       clazz.registerHybridMethod("requestTrackingAuthorization", &HybridVoidhashNativeClientSpecSwift::requestTrackingAuthorization);
       clazz.registerHybridMethod("setAdPersonalization", &HybridVoidhashNativeClientSpecSwift::setAdPersonalization);
@@ -877,6 +1022,11 @@ namespace margelo::nitro::voidhash {
       clazz.registerHybridMethod("unregisterPushToken", &HybridVoidhashNativeClientSpecSwift::unregisterPushToken);
       clazz.registerHybridMethod("getTopics", &HybridVoidhashNativeClientSpecSwift::getTopics);
       clazz.registerHybridMethod("setTopic", &HybridVoidhashNativeClientSpecSwift::setTopic);
+      clazz.registerHybridMethod("getInboxMessages", &HybridVoidhashNativeClientSpecSwift::getInboxMessages);
+      clazz.registerHybridMethod("markInboxMessageRead", &HybridVoidhashNativeClientSpecSwift::markInboxMessageRead);
+      clazz.registerHybridMethod("markInboxRead", &HybridVoidhashNativeClientSpecSwift::markInboxRead);
+      clazz.registerHybridMethod("deleteInboxMessage", &HybridVoidhashNativeClientSpecSwift::deleteInboxMessage);
+      clazz.registerHybridMethod("onInboxMessages", &HybridVoidhashNativeClientSpecSwift::onInboxMessages);
       clazz.registerHybridMethod("getPushPermission", &HybridVoidhashNativeClientSpecSwift::getPushPermission);
       clazz.registerHybridMethod("requestPushPermission", &HybridVoidhashNativeClientSpecSwift::requestPushPermission);
       clazz.registerHybridMethod("setPushEnabled", &HybridVoidhashNativeClientSpecSwift::setPushEnabled);
@@ -890,13 +1040,16 @@ namespace margelo::nitro::voidhash {
       clazz.registerHybridMethod("unsetEventProperty", &HybridVoidhashNativeClientSpecSwift::unsetEventProperty);
       clazz.registerHybridMethod("clearEventProperties", &HybridVoidhashNativeClientSpecSwift::clearEventProperties);
       clazz.registerHybridMethod("updateConversionValue", &HybridVoidhashNativeClientSpecSwift::updateConversionValue);
+      clazz.registerHybridMethod("updateReengagementConversionValue", &HybridVoidhashNativeClientSpecSwift::updateReengagementConversionValue);
       clazz.registerHybridMethod("setReadOnly", &HybridVoidhashNativeClientSpecSwift::setReadOnly);
       clazz.registerHybridMethod("isReadOnly", &HybridVoidhashNativeClientSpecSwift::isReadOnly);
       clazz.registerHybridMethod("capture", &HybridVoidhashNativeClientSpecSwift::capture);
+      clazz.registerHybridMethod("captureFatal", &HybridVoidhashNativeClientSpecSwift::captureFatal);
       clazz.registerHybridMethod("screen", &HybridVoidhashNativeClientSpecSwift::screen);
       clazz.registerHybridMethod("captureAt", &HybridVoidhashNativeClientSpecSwift::captureAt);
       clazz.registerHybridMethod("screenAt", &HybridVoidhashNativeClientSpecSwift::screenAt);
       clazz.registerHybridMethod("flush", &HybridVoidhashNativeClientSpecSwift::flush);
+      clazz.registerHybridMethod("flushBeforeExit", &HybridVoidhashNativeClientSpecSwift::flushBeforeExit);
       clazz.registerHybridMethod("getSessionId", &HybridVoidhashNativeClientSpecSwift::getSessionId);
       clazz.registerHybridMethod("presentFlow", &HybridVoidhashNativeClientSpecSwift::presentFlow);
       clazz.registerHybridMethod("updateFlowInput", &HybridVoidhashNativeClientSpecSwift::updateFlowInput);

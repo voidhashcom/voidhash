@@ -458,7 +458,7 @@ since nothing is written; `sessionId` is empty; `syncStoreTransaction()` `false`
 ## API
 
 Every method on `VoidhashClient` other than `capture`, `screen`, `isFeatureEnabled`,
-`getDistinctId`, `setReadOnly`, `setAnalyticsConsent` and `dismissFlow` is a suspending function.
+`overrideFeatureFlag`, `getDistinctId`, `setReadOnly`, `setAnalyticsConsent` and `dismissFlow` is a suspending function.
 
 ### Products and purchases
 
@@ -990,6 +990,21 @@ val config = flags.firstOrNull { it.key == "onboarding_copy" }?.payload as? JSON
 val headline = config?.optString("headline")
 ```
 
+`getFeatureFlag(key)` reads one flag, or `null` when it is unknown. When an A/B test sets the flag,
+reading it that way, or with `isFeatureEnabled(key)`, counts the person in the test, once, from the
+time of the read. `getFeatureFlags` and collecting `featureFlags` count nobody, so flags can be
+loaded ahead of time. Read the flag where it changes something, or read it silently and count the
+person there:
+
+```kotlin
+val checkout = voidhash.getFeatureFlag("checkout_test", recordsExposure = false)
+voidhash.recordExposure("checkout_test") // where the person sees the checkout
+```
+
+A read made offline is sent later with its own time, and nobody is counted without analytics
+consent. An older version of this SDK counts everyone it fetches flags for.
+`evaluateFeatureFlags(distinctId, keys)`, which evaluates for any person, still does.
+
 With nothing cached a flag read waits at most `FeatureFlagOptions.maxWaitMs` (2 s). Give flags a
 default for that case, read them synchronously with `isFeatureEnabled`, and collect
 `featureFlags` to update the UI when an evaluation arrives:
@@ -1008,7 +1023,27 @@ lifecycleScope.launch {
 ```
 
 A default answers only for its own key: in `isFeatureEnabled`, and as a flag without a variant in
-`getFeatureFlags` results for keys you asked for that have no evaluated value.
+`getFeatureFlags` results for keys you asked for that have no evaluated value. An entry in
+`variantDefaults`, which wins over one in `defaults`, names a variant and its payload:
+`mapOf("onboarding" to FeatureFlagVariant("short", payload = "one-page"))`.
+
+`setFlagContext` evaluates flags with attributes Voidhash has not stored, for the targeting rules
+and A/B test audiences that name them. It returns once flags were evaluated with them, after the
+maximum wait at the latest:
+
+```kotlin
+voidhash.setFlagContext(mapOf("plan" to "team", "seats" to 12))
+```
+
+An attribute given there answers before the person's stored one, and `null` reads as not set. Each
+call replaces the context and `emptyMap()` removes it. It is kept in memory only: it follows a
+visitor who signs in, and ends with a sign-out, a switch to another user, `reset()` or the app's
+next start. It is never saved to the person, recorded with events or used for perks and flows.
+
+`overrideFeatureFlag(key, value)` makes a flag read as `true`, `false` or a `FeatureFlagVariant`
+until the app closes, or as evaluated again with `null`. It works in debuggable builds and with a
+test publishable key, and counts nobody in an A/B test. Other builds ignore it and report
+`FLAG_OVERRIDE_IGNORED`.
 
 ### Analytics
 
@@ -1051,8 +1086,25 @@ Automatic lifecycle events:
 - `$app_backgrounded`, then `$app_became_active` when an activity returns in the same process.
 - `$app_crashed`: a crash or ANR from `ActivityManager.getHistoricalProcessExitReasons`, read off the
   launch path once an activity is started, on API 30 and later. It carries `crash_kind` (`crash`,
-  `native_crash` or `anr`) and the running `$app_version`, and nothing from the system's record. The
-  SDK installs no signal or uncaught exception handler.
+  `native_crash` or `anr`) and the running `$app_version`. With `crashReports = true` it carries what
+  the system kept of the crash instead: the main thread of an ANR, the crashed thread of a native
+  crash on Android 12 and later, and the version and person it happened to when they are known.
+  Android records neither the type nor the stack of an uncaught exception. The SDK installs no signal
+  or uncaught exception handler.
+
+Report an error your app handled with `captureError`, which never throws or blocks:
+
+```kotlin
+try {
+    syncHabits()
+} catch (error: IOException) {
+    voidhash.captureError(error, properties = mapOf("source" to "sync"))
+}
+```
+
+It sends the error's type, message, stack and up to three causes, without credentials, email
+addresses and similar text. An error that repeats is sent five times and then once a minute, with a
+count of those left out. See [Track errors and crashes](https://voidhash.com/docs/guides/error-tracking).
 
 The SDK records `$push_opened`, with its `push_notification_send_id`, when the end user taps a
 notification Voidhash sent; see [Push notifications](#push-notifications). An app that also calls
@@ -1071,6 +1123,14 @@ val status = voidhash.flush()
 status.flushed // events the server accepted
 status.pending // events still queued
 status.lastError // why the flush stopped early, if it did
+```
+
+Before a widget, a worker or a short-lived service returns, call `flushBeforeExit()` instead. It
+sends the whole queue, for up to 5 s by default, and returns how many events, person writes and
+receipts are left. What is left stays on disk and goes out the next time the app runs:
+
+```kotlin
+val left = voidhash.flushBeforeExit()
 ```
 
 ### Groups
@@ -1319,6 +1379,11 @@ and deferred links from Google Play require attribution consent. The analytics e
 `$deep_link_opened` contains the host and path without the query or fragment.
 Treat incoming routes and parameters as untrusted input.
 
+`link.reengagement` is set when the link brought back someone who already had the app. It holds the
+`campaign` and `creditedUntil` in milliseconds. What the person buys until then is credited to the
+link, apart from their install. It needs attribution consent. A short link opened offline is credited
+once the device is online again and has no `reengagement`.
+
 ### Share content
 
 `createLink` makes a short link of the current person to a place in your app. It opens your app when
@@ -1341,6 +1406,54 @@ try {
 
 The same content always gives the same person the same link, also after they sign in. Creating a link
 needs the network. Everything in `data` can be read by whoever has the link.
+
+### Reward referrals
+
+A [referral program](https://voidhash.com/docs/guides/referrals) rewards people for inviting friends.
+`getReferral` reads what the current person shares, the same every time, and their own rewards:
+
+```kotlin
+val referral = voidhash.getReferral("friends")
+share("${referral.url} (code ${referral.code})")
+```
+
+Ask new people for a friend's code before the paywall: only what they do after joining earns the
+rewards. Share the code with the link, for friends who come to the store another way.
+
+```kotlin
+try {
+    val answer = voidhash.applyReferralCode("K7M-2RT-9XF")
+    if (answer != ReferralCodeAnswer.APPLIED) showWhy(answer)
+} catch (error: VoidhashReferralException) {
+    showTryAgain(isOffline = error.reason == ReferralFailureReason.OFFLINE)
+}
+```
+
+A code that does not count is an answer: `UNKNOWN`, `OWN_CODE`, `ALREADY_REFERRED` or `NOT_NEW`. Both
+calls need the network, and `getReferral` throws with the reason `PROGRAM_NOT_FOUND` while the program
+is off.
+
+### Redeem a web purchase
+
+Someone who paid through your own Stripe checkout on the web gets the purchase in your app without an
+account. Your server makes a one-time link; the SDK redeems it when it opens your app,
+also on the first launch after Google Play when install attribution is on and consented to:
+
+```kotlin
+voidhash.redemptions.collect { result ->
+    when (result) {
+        is RedemptionResult.Redeemed -> showWelcome(result.answers)
+        is RedemptionResult.Expired -> showExpired(result.maskedEmail)
+        RedemptionResult.BelongsToAnotherPerson -> showSignIn()
+        RedemptionResult.AlreadyRedeemed, RedemptionResult.Invalid -> showLinkProblem()
+    }
+}
+
+// An address from a scanned code. Links that open the app need no call.
+val result = voidhash.redeem(scannedUrl)
+```
+
+See [Redeem web purchases](https://voidhash.com/docs/guides/redeem-web-purchases) for the setup.
 
 ### Push notifications
 
@@ -1376,6 +1489,12 @@ Your own `FirebaseMessagingService` keeps every message Voidhash did not send. W
 call `voidhash.push.handleMessage(message.toIntent())` from its `onMessageReceived`; it answers whether
 the message was Voidhash's.
 
+The receiver also shows notifications with buttons, and reports that notifications arrived once the
+end user agreed to analytics. A notification with buttons that arrives while the app is closed goes to
+it instead of your service. The text shows at once and the image follows, unless it is slow, larger
+than 10 MB or not on `https`. `opened.actionId` is the id of the button pressed, and `opened.url` its
+address or else the notification's.
+
 ### Push tokens and ad revenue
 
 Register an FCM or Expo token from a coroutine when it arrives or rotates. The SDK retries
@@ -1406,12 +1525,61 @@ The choice belongs to the current user and is stored on the device first: one ma
 once and is sent when Voidhash can be reached, also after a restart. `getTopics()` answers with the
 topics last read while offline and throws only when there are none.
 
+### Inbox
+
+An inbox keeps messages inside your app, so people find them later, also when they turned push
+notifications off. Send one with `saveToInbox`. The SDK gives you the messages and you draw the list:
+
+```kotlin
+voidhash.inbox.messages.collect { messages -> show(messages) }
+voidhash.inbox.unreadCount.collect { count -> showBadge(count) }
+
+voidhash.inbox.markRead(message.id)
+voidhash.inbox.delete(message.id)
+```
+
+Messages are kept on the device for the current user and removed when they sign out. A change made
+offline shows at once and is sent when Voidhash can be reached, also after a restart. An app that
+doesn't use the inbox makes no request for it.
+
+Without [signed identity](https://voidhash.com/docs/guides/signed-identity), anyone who knows a user's
+ID can read their messages, so don't send secrets. See
+[Add an inbox to your app](https://voidhash.com/docs/guides/inbox).
+
 ### Event defaults
 
 In a coroutine, call `voidhash.setEventProperties(mapOf("plan" to "basic"))` to merge defaults
 into later events. Event-specific values win. Names starting with `$` are reserved.
 `unsetEventProperty("plan")` removes one default and `clearEventProperties()` removes them all.
-Defaults survive restarts and clear on reset, sign-out or analytics withdrawal.
+Defaults survive restarts and clear on reset, sign-out or analytics withdrawal. With `once = true`,
+a property that already has a value keeps it.
+
+### Edit events, earlier events and timers
+
+```kotlin
+val options = VoidhashOptions(
+    beforeSend = { event ->
+        if (event.name == "debug_menu_opened") null
+        else event.withProperties(event.properties - "email")
+    },
+)
+
+voidhash.capture("workout_finished", mapOf("minutes" to 45), timestamp = finishedAt)
+
+val timer = voidhash.startTimer("onboarding_finished")
+timer.capture(mapOf("steps" to 4)) // adds `$duration` in milliseconds; or timer.cancel()
+```
+
+`beforeSend` runs on a background thread for every analytics event, in order, before it is stored:
+yours, screens, app lifecycle, crashes, links, notifications, ad revenue and what flows report. It
+never sees purchases, entitlements, `identify`, person attributes, groups, consent or install
+measurement. One that throws drops the event and reports `BEFORE_SEND_FAILED`. A `timestamp` in the
+future becomes now, and Voidhash stores an event at most 24 hours before it arrives. A timer counts
+time in the background and doesn't survive the process.
+
+`voidhash types generate` can write a function for each event your app has sent, so that
+`voidhash.capture(VoidhashEvent.checkoutStarted(plan = "yearly"))` fails to compile when it is
+mistyped.
 
 ### Screen tracking
 

@@ -1,3 +1,11 @@
+import type { VoidhashErrorsOptions } from "./core/errors/error-reporter";
+
+export type {
+  VoidhashCaptureErrorOptions,
+  VoidhashErrorLevel,
+  VoidhashErrorsOptions,
+} from "./core/errors/error-reporter";
+
 /** A person trait value: a flat scalar, or `null` to clear the trait. */
 // oxlint-disable-next-line effect/prefer-option-over-null -- `null` mirrors the JSON value that clears a trait.
 export type VoidhashTraitValue = string | number | boolean | null;
@@ -61,8 +69,12 @@ export interface VoidhashPerson {
  * The project's feature flags, as the declaration file `voidhash-cli types
  * generate` writes teaches them to the SDK. That file augments this interface
  * with `schema: { flags: ... }` (the flag keys) and `flagValues: { ... }` (the
- * text values of each flag's variants). Without it, flag keys and variant
- * values are typed as `string`.
+ * text values of each flag's variants), and `events: { ... }` (the events the
+ * app sends and their properties). Without it, flag keys, variant values and
+ * event names are typed as `string`.
+ *
+ * Add `strictEvents: true` to accept only the listed events and properties; see
+ * {@link VoidhashEvents} for events that are not in the file.
  */
 // intentional - the generated declaration file augments this
 export interface VoidhashRegister {}
@@ -106,6 +118,71 @@ export interface Topic {
   readonly isSubscribed: boolean;
 }
 
+/** A button of an {@link InboxMessage}. */
+export interface InboxAction {
+  readonly id: string;
+  readonly title: string;
+  /** Missing when it leads where the message does. */
+  readonly url?: string;
+}
+
+/** A message in the person's inbox. */
+export interface InboxMessage {
+  /** The id of the push notification it was saved with, if there was one. */
+  readonly id: string;
+  /** Empty when the message was written without one. */
+  readonly title: string;
+  /** Empty when the message was written without one. */
+  readonly body: string;
+  readonly imageUrl?: string;
+  /** What opening it leads to. It is what the sender wrote, so open only what your app knows. */
+  readonly url?: string;
+  /** Your custom data, as you sent it. */
+  readonly data: Readonly<Record<string, unknown>>;
+  /** Its buttons, in the order they were written. */
+  readonly actions: ReadonlyArray<InboxAction>;
+  /** Whether the person read it, on any of their devices. */
+  readonly isRead: boolean;
+  /** When it came into the inbox, in epoch milliseconds. */
+  readonly sentAt: number;
+  /** When it leaves the inbox, in epoch milliseconds. */
+  readonly expiresAt: number;
+}
+
+/**
+ * The messages in the current person's inbox: what you saved there with a push
+ * notification or an automation. You draw the list.
+ *
+ * The SDK asks Voidhash for messages only when you call `getMessages()` or
+ * listen. They are kept in the browser for the person they are for, and removed
+ * when that person signs out.
+ */
+export interface VoidhashInbox {
+  /**
+   * The person's messages, the newest first, at most 100, asked for now. While
+   * Voidhash cannot be reached these are the ones kept in this browser, and it
+   * rejects only when there are none.
+   */
+  getMessages(): Promise<ReadonlyArray<InboxMessage>>;
+  /**
+   * Marks a message read, or every message in the inbox with `"all"`, on all of
+   * the person's devices. Resolves once that is stored in the browser, which
+   * delivers it in the background.
+   */
+  markRead(messageId: string): Promise<void>;
+  /** Deletes a message for good, on all of the person's devices. Resolves like `markRead`. */
+  delete(messageId: string): Promise<void>;
+  /**
+   * Calls `listener` with the messages kept in this browser at once, then with
+   * every change: a new message, one read, deleted or expired, another person
+   * signing in. While there is a listener the SDK asks for new messages when the
+   * page is looked at again. Returns what stops it.
+   */
+  onMessages(listener: (messages: ReadonlyArray<InboxMessage>) => void): () => void;
+  /** Like `onMessages`, with how many messages the person has not read, when that changes. */
+  onUnreadCount(listener: (count: number) => void): () => void;
+}
+
 export interface FeatureFlagEntry {
   readonly enabled: boolean;
   readonly key: string;
@@ -113,6 +190,41 @@ export interface FeatureFlagEntry {
   /** The assigned variant, or `null` for a flag without variants. */
   // oxlint-disable-next-line effect/prefer-option-over-null -- the public API takes and returns plain values, so callers do not need Effect.
   readonly variantKey: string | null;
+  /**
+   * Set while an A/B test decides the flag and counts people once the app
+   * reads it: what the SDK reports for `getFeatureFlag()`, `useFeatureFlag()`
+   * and `recordExposure()`. Your app has no use for it.
+   */
+  readonly exposure?: { readonly id: string; readonly token: string };
+}
+
+/**
+ * What a flag reads as without being evaluated, as its default or while it is
+ * overridden: on or off, or on with a variant and the variant's value.
+ */
+export type FeatureFlagDefault =
+  | boolean
+  | {
+      /** The variant's key, as in Studio. */
+      readonly variantKey: string;
+      /** The variant's value: any JSON. */
+      readonly payload?: unknown;
+    };
+
+/**
+ * Attributes to evaluate flags with, by name, as `setFlagContext()` takes them.
+ * `null` counts as not set.
+ */
+export type FeatureFlagContext = Readonly<Record<string, VoidhashTraitValue>>;
+
+/** How reading one flag counts the person in the A/B test that decides it. */
+export interface FeatureFlagReadOptions {
+  /**
+   * `false` reads the flag without counting the person in its A/B test, such
+   * as to prepare a screen they may never open. Call `recordExposure()` once
+   * they reach what the flag changes. Defaults to `true`.
+   */
+  readonly recordsExposure?: boolean;
 }
 
 export interface FeatureFlagsResult {
@@ -149,13 +261,15 @@ export interface VoidhashDiagnostic {
 
 export interface VoidhashFeatureFlagsOptions {
   /**
-   * What a flag reads as through `isFeatureEnabled()` and the React hook's
-   * `isEnabled()` while it has no evaluated value: before the first
+   * What a flag reads as while it has no evaluated value: before the first
    * evaluation, and when Voidhash cannot be reached and nothing is cached.
-   * Flags without a default read as `false`. Use `true` for a flag whose
-   * feature must stay on when Voidhash is unreachable.
+   * `isFeatureEnabled()` and the React hooks' `isEnabled` read it. With a
+   * variant, `getFeatureFlag()` and `getVariantValue()` answer with that
+   * variant too, and the flag is on. Flags without a default read as `false`.
+   * Use `true` for a flag whose feature must stay on when Voidhash is
+   * unreachable.
    */
-  readonly defaults?: Readonly<Record<string, boolean>>;
+  readonly defaults?: Readonly<Record<string, FeatureFlagDefault>>;
   /**
    * How long a read with nothing cached waits for Voidhash before it answers
    * with no flags, in milliseconds. Defaults to 2000. The evaluation carries
@@ -506,6 +620,11 @@ export interface VoidhashClientOptions {
    * thrown by the handler are swallowed.
    */
   readonly onIdentityTokenFailure?: (failure: IdentityTokenFailure) => void;
+  /**
+   * Which errors the SDK reports by itself: none unless `captureUnhandled` turns it on. They need
+   * analytics consent, as every event does. `captureError()` works without this option.
+   */
+  readonly errors?: VoidhashErrorsOptions;
   readonly baseUrl?: string;
   readonly distinctId?: string;
   readonly featureFlags?: VoidhashFeatureFlagsOptions;
@@ -561,7 +680,23 @@ export interface VoidhashClientOptions {
 export interface VoidhashTrackOptions {
   readonly eventId?: string;
   readonly sessionId?: string;
-  readonly timestamp?: string;
+  /**
+   * When the event happened, for one you record later: a `Date` or an ISO-8601 string, by the
+   * device's clock, which Voidhash corrects when it is wrong. Defaults to now, which also replaces
+   * a time in the future or one that cannot be read. Voidhash stores an event at most 24 hours
+   * before it arrives. An event more than 30 minutes old joins no session, unless you give its
+   * `sessionId`.
+   */
+  readonly timestamp?: Date | string;
+}
+
+/** What `setEventProperties()` takes besides the properties. */
+export interface VoidhashEventPropertiesOptions {
+  /**
+   * Keeps the value of a property that is already set and only adds the others. It holds until
+   * the property is unset or cleared, also after a reload; `reset()` and `signOut()` clear it.
+   */
+  readonly once?: boolean;
 }
 
 export interface AnalyticsFlushResult {
@@ -655,11 +790,14 @@ export interface ResolvedVoidhashConfig {
   readonly analyticsConsentSource: AnalyticsConsentSource;
   readonly analyticsWhilePending: AnalyticsWhilePending;
   readonly baseUrl: string;
+  readonly errors: VoidhashErrorsOptions;
   readonly tcfConsent: boolean;
   readonly grantConsentOnIdentify: boolean;
   readonly featureFlags: {
-    readonly defaults: Readonly<Record<string, boolean>>;
+    readonly defaults: ReadonlyMap<string, FeatureFlagEntry>;
     readonly maxWaitMs: number;
+    /** What `overrideFeatureFlag()` set, by flag key; it may be called before the client starts. */
+    readonly overrides: Map<string, FeatureFlagEntry>;
     readonly persist: boolean;
     readonly prefetchOnInit: boolean;
     readonly refreshOnOnline: boolean;

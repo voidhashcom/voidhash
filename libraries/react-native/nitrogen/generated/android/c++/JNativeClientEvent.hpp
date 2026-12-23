@@ -22,6 +22,8 @@
 #include "JNativeFeatureFlagsResult.hpp"
 #include "JNativeFreshnessReason.hpp"
 #include "JNativeIdentityChange.hpp"
+#include "JNativeInboxAction.hpp"
+#include "JNativeInboxMessage.hpp"
 #include "JNativeInstallAttribution.hpp"
 #include "JNativeOffer.hpp"
 #include "JNativeOfferKind.hpp"
@@ -33,6 +35,8 @@
 #include "JNativePricingPhase.hpp"
 #include "JNativePurchaseIntent.hpp"
 #include "JNativePush.hpp"
+#include "JNativeRedemption.hpp"
+#include "JNativeReengagement.hpp"
 #include "JNativeStore.hpp"
 #include "JNativeTransaction.hpp"
 #include "JNativeTransactionOffer.hpp"
@@ -50,6 +54,8 @@
 #include "NativeFeatureFlagsResult.hpp"
 #include "NativeFreshnessReason.hpp"
 #include "NativeIdentityChange.hpp"
+#include "NativeInboxAction.hpp"
+#include "NativeInboxMessage.hpp"
 #include "NativeInstallAttribution.hpp"
 #include "NativeOffer.hpp"
 #include "NativeOfferKind.hpp"
@@ -61,6 +67,8 @@
 #include "NativePricingPhase.hpp"
 #include "NativePurchaseIntent.hpp"
 #include "NativePush.hpp"
+#include "NativeRedemption.hpp"
+#include "NativeReengagement.hpp"
 #include "NativeStore.hpp"
 #include "NativeTransaction.hpp"
 #include "NativeTransactionOffer.hpp"
@@ -114,10 +122,14 @@ namespace margelo::nitro::voidhash {
       jni::local_ref<JNativeInstallAttribution> attribution = this->getFieldValue(fieldAttribution);
       static const auto fieldDeepLink = clazz->getField<JNativeDeepLink>("deepLink");
       jni::local_ref<JNativeDeepLink> deepLink = this->getFieldValue(fieldDeepLink);
+      static const auto fieldRedemption = clazz->getField<JNativeRedemption>("redemption");
+      jni::local_ref<JNativeRedemption> redemption = this->getFieldValue(fieldRedemption);
       static const auto fieldPush = clazz->getField<JNativePush>("push");
       jni::local_ref<JNativePush> push = this->getFieldValue(fieldPush);
       static const auto fieldPushRequestId = clazz->getField<jni::JDouble>("pushRequestId");
       jni::local_ref<jni::JDouble> pushRequestId = this->getFieldValue(fieldPushRequestId);
+      static const auto fieldInbox = clazz->getField<jni::JArrayClass<JNativeInboxMessage>>("inbox");
+      jni::local_ref<jni::JArrayClass<JNativeInboxMessage>> inbox = this->getFieldValue(fieldInbox);
       return NativeClientEvent(
         type->toCpp(),
         identity != nullptr ? std::make_optional(identity->toCpp()) : std::nullopt,
@@ -131,8 +143,19 @@ namespace margelo::nitro::voidhash {
         subscriptionId != nullptr ? std::make_optional(subscriptionId->value()) : std::nullopt,
         attribution != nullptr ? std::make_optional(attribution->toCpp()) : std::nullopt,
         deepLink != nullptr ? std::make_optional(deepLink->toCpp()) : std::nullopt,
+        redemption != nullptr ? std::make_optional(redemption->toCpp()) : std::nullopt,
         push != nullptr ? std::make_optional(push->toCpp()) : std::nullopt,
-        pushRequestId != nullptr ? std::make_optional(pushRequestId->value()) : std::nullopt
+        pushRequestId != nullptr ? std::make_optional(pushRequestId->value()) : std::nullopt,
+        inbox != nullptr ? std::make_optional([&](auto&& __input) {
+          size_t __size = __input->size();
+          std::vector<NativeInboxMessage> __vector;
+          __vector.reserve(__size);
+          for (size_t __i = 0; __i < __size; __i++) {
+            auto __element = __input->getElement(__i);
+            __vector.push_back(__element->toCpp());
+          }
+          return __vector;
+        }(inbox)) : std::nullopt
       );
     }
 
@@ -142,7 +165,7 @@ namespace margelo::nitro::voidhash {
      */
     [[maybe_unused]]
     static jni::local_ref<JNativeClientEvent::javaobject> fromCpp(const NativeClientEvent& value) {
-      using JSignature = JNativeClientEvent(jni::alias_ref<JNativeClientEventType>, jni::alias_ref<JNativeIdentityChange>, jni::alias_ref<JNativePersonState>, jni::alias_ref<JNativeFeatureFlagsResult>, jni::alias_ref<jni::JString>, jni::alias_ref<JNativeAnalyticsConsent>, jni::alias_ref<JNativeDiagnostic>, jni::alias_ref<JNativeTransactionUpdate>, jni::alias_ref<JNativePurchaseIntent>, jni::alias_ref<jni::JDouble>, jni::alias_ref<JNativeInstallAttribution>, jni::alias_ref<JNativeDeepLink>, jni::alias_ref<JNativePush>, jni::alias_ref<jni::JDouble>);
+      using JSignature = JNativeClientEvent(jni::alias_ref<JNativeClientEventType>, jni::alias_ref<JNativeIdentityChange>, jni::alias_ref<JNativePersonState>, jni::alias_ref<JNativeFeatureFlagsResult>, jni::alias_ref<jni::JString>, jni::alias_ref<JNativeAnalyticsConsent>, jni::alias_ref<JNativeDiagnostic>, jni::alias_ref<JNativeTransactionUpdate>, jni::alias_ref<JNativePurchaseIntent>, jni::alias_ref<jni::JDouble>, jni::alias_ref<JNativeInstallAttribution>, jni::alias_ref<JNativeDeepLink>, jni::alias_ref<JNativeRedemption>, jni::alias_ref<JNativePush>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JArrayClass<JNativeInboxMessage>>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
@@ -159,8 +182,19 @@ namespace margelo::nitro::voidhash {
         value.subscriptionId.has_value() ? jni::JDouble::valueOf(value.subscriptionId.value()) : nullptr,
         value.attribution.has_value() ? JNativeInstallAttribution::fromCpp(value.attribution.value()) : nullptr,
         value.deepLink.has_value() ? JNativeDeepLink::fromCpp(value.deepLink.value()) : nullptr,
+        value.redemption.has_value() ? JNativeRedemption::fromCpp(value.redemption.value()) : nullptr,
         value.push.has_value() ? JNativePush::fromCpp(value.push.value()) : nullptr,
-        value.pushRequestId.has_value() ? jni::JDouble::valueOf(value.pushRequestId.value()) : nullptr
+        value.pushRequestId.has_value() ? jni::JDouble::valueOf(value.pushRequestId.value()) : nullptr,
+        value.inbox.has_value() ? [&](auto&& __input) {
+          size_t __size = __input.size();
+          jni::local_ref<jni::JArrayClass<JNativeInboxMessage>> __array = jni::JArrayClass<JNativeInboxMessage>::newArray(__size);
+          for (size_t __i = 0; __i < __size; __i++) {
+            const auto& __element = __input[__i];
+            auto __elementJni = JNativeInboxMessage::fromCpp(__element);
+            __array->setElement(__i, *__elementJni);
+          }
+          return __array;
+        }(value.inbox.value()) : nullptr
       );
     }
   };

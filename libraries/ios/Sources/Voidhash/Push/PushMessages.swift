@@ -4,6 +4,10 @@ import VoidhashCore
 extension PushMessage {
     /// The notification with this `userInfo`; `nil` when it was not sent through Voidhash.
     init?(userInfo: [AnyHashable: Any], title: String?, body: String?) {
+        // Expo's push service nests the custom data under `body`.
+        let userInfo =
+            userInfo[PushOpenedEvent.sendIdDataKey] == nil
+            ? userInfo["body"] as? [AnyHashable: Any] ?? userInfo : userInfo
         guard let id = userInfo[PushOpenedEvent.sendIdDataKey] as? String,
             !id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         else { return nil }
@@ -23,11 +27,30 @@ extension PushMessage {
             url = nil
         }
         self.data = data
+        deliveryId = userInfo["voidhash_delivery_id"] as? String
+        buttonUrls = PushMessage.buttonUrls(userInfo["voidhash_rich"])
+        isInInbox = userInfo["voidhash_inbox"] as? String == "1"
+    }
+
+    /// The URLs of the buttons that have one of their own, by the button's id.
+    private static func buttonUrls(_ rich: Any?) -> [String: String] {
+        // Firebase carries text only.
+        let object =
+            (rich as? String).map { try? JSONSerialization.jsonObject(with: Data($0.utf8)) } ?? rich
+        let actions = (object as? [String: Any])?["actions"] as? [Any] ?? []
+        var urls: [String: String] = [:]
+        for case let action as [String: Any] in actions {
+            guard let id = action["id"] as? String, let url = action["url"] as? String else {
+                continue
+            }
+            urls[id] = url
+        }
+        return urls
     }
 
     /// The keys Apple, and Firebase where it carries the notification, add beside the custom data.
     private static func isReserved(_ key: String) -> Bool {
-        return key == "aps" || key == PushOpenedEvent.sendIdDataKey || key.hasPrefix("gcm.")
+        return key == "aps" || key.hasPrefix("voidhash_") || key.hasPrefix("gcm.")
             || key.hasPrefix("google.") || key == "fcm_options"
     }
 }

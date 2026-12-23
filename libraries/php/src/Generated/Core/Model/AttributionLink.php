@@ -97,6 +97,12 @@ class AttributionLink
      */
     protected $installCount;
     /**
+     * Number of times in the last 90 days the link brought back someone who already had the app.
+     *
+     * @var int
+     */
+    protected $reengagementCount;
+    /**
      * Whether the app created the link for someone using it. Such a link can be archived but not changed.
      *
      * @var bool
@@ -426,6 +432,28 @@ class AttributionLink
     {
         $this->initialized['installCount'] = true;
         $this->installCount = $installCount;
+        return $this;
+    }
+    /**
+     * Number of times in the last 90 days the link brought back someone who already had the app.
+     *
+     * @return int
+     */
+    public function getReengagementCount(): int
+    {
+        return $this->reengagementCount;
+    }
+    /**
+     * Number of times in the last 90 days the link brought back someone who already had the app.
+     *
+     * @param int $reengagementCount
+     *
+     * @return self
+     */
+    public function setReengagementCount(int $reengagementCount): self
+    {
+        $this->initialized['reengagementCount'] = true;
+        $this->reengagementCount = $reengagementCount;
         return $this;
     }
     /**

@@ -21,6 +21,8 @@ public extension NativeClientEventType {
         self = .attribution
       case "deepLink":
         self = .deeplink
+      case "redemption":
+        self = .redemption
       case "person":
         self = .person
       case "identity":
@@ -41,6 +43,8 @@ public extension NativeClientEventType {
         self = .pushopened
       case "pushForeground":
         self = .pushforeground
+      case "inbox":
+        self = .inbox
       default:
         return nil
     }
@@ -55,6 +59,8 @@ public extension NativeClientEventType {
         return "attribution"
       case .deeplink:
         return "deepLink"
+      case .redemption:
+        return "redemption"
       case .person:
         return "person"
       case .identity:
@@ -75,6 +81,8 @@ public extension NativeClientEventType {
         return "pushOpened"
       case .pushforeground:
         return "pushForeground"
+      case .inbox:
+        return "inbox"
     }
   }
 }

@@ -2,6 +2,8 @@ package com.voidhash.sdk.analytics
 
 import com.voidhash.sdk.VoidhashHostApi
 import com.voidhash.sdk.AnalyticsConsent
+import com.voidhash.sdk.NativeEventFilter
+import com.voidhash.sdk.VoidhashBeforeSend
 import com.voidhash.sdk.VOIDHASH_SDK_VERSION
 import com.voidhash.sdk.VoidhashApiException
 import com.voidhash.sdk.VoidhashNetworkException
@@ -189,6 +191,14 @@ data class AnalyticsEvent(
     }
 }
 
+/**
+ * Who and what an event is recorded under when it did not happen in this launch, in place of what
+ * is in effect now. Its session and groups are not known, so it carries none.
+ *
+ * @property appVersion `null` when it is not known which version it was.
+ */
+internal data class PastLaunch(val distinctId: String, val appVersion: String?, val appBuild: String?)
+
 /** Outcome of a [AnalyticsClient.flush]. */
 data class FlushStatus(
     /** Events the server accepted during this flush. */
@@ -284,7 +294,11 @@ class AnalyticsClient(
      * disk or sent, and a batch sent as it is withdrawn carries it in `x-analytics-consent`.
      */
     private val consentProvider: () -> AnalyticsConsent = { AnalyticsConsent.GRANTED },
+    beforeSend: VoidhashBeforeSend? = null,
+    /** Applied to the events the SDK records itself, before [beforeSend]. */
+    private val nativeEventFilter: NativeEventFilter? = null,
 ) {
+    private val beforeSendLane = beforeSend?.let { BeforeSendLane(it, dispatcher, diagnostics) }
     private val ingestUrl: String = ingestUrl.trimEnd('/')
 
     /** Host the queue posts to; the circuit breaker is keyed by it. */
@@ -352,6 +366,9 @@ class AnalyticsClient(
 
     /** Both withdrawals invalidate in-flight batches. Only analytics withdrawal drops whole events. */
     private var discardGeneration = 0L
+
+    /** Counts the withdrawals of analytics consent; an event captured before one is never queued after it. */
+    private var withdrawals = 0L
     private var discardRestoredEvents = false
     private var discardRestoredCampaigns = false
 
@@ -439,7 +456,11 @@ class AnalyticsClient(
     }
 
     /** Number of events waiting to be sent. */
-    val queueLength: Int get() = synchronized(queue) { queue.size }
+    val queueLength: Int get() = synchronized(queue) { queue.size } + (beforeSendLane?.size ?: 0)
+
+    /** Events Voidhash has not accepted yet: the queue, and what a request in flight carries. */
+    internal val unsentCount: Int
+        get() = synchronized(queue) { queue.size + (inFlight.keys - queue.mapTo(HashSet()) { it.uuid }).size }
 
     /** Snapshot of the queue, for tests. */
     internal val queuedEvents: List<AnalyticsEvent> get() = synchronized(queue) { queue.toList() }
@@ -497,7 +518,9 @@ class AnalyticsClient(
      * [consentProvider] stopped answering granted, so no capture slips in behind it.
      */
     internal fun discardQueued() {
+        beforeSendLane?.discard()
         synchronized(queue) {
+            withdrawals++
             discardGeneration++
             discardRestoredEvents = true
             queue.clear()
@@ -558,7 +581,9 @@ class AnalyticsClient(
     /**
      * [capture] for an event that happened at [capturedAt] (epoch millis; `null` for now), which a
      * caller that held it back queues late. With [sendWhenFull] off a full batch waits for the next
-     * flush instead of being sent from here.
+     * flush instead of being sent from here. With [joinsSession] off the event belongs to no
+     * session and leaves the one in effect as it is. [fromHost] marks an event a wrapping host
+     * recorded, which the host's native event filter is not about.
      */
     internal fun capture(
         name: String,
@@ -566,6 +591,9 @@ class AnalyticsClient(
         scope: CoroutineScope?,
         capturedAt: Long?,
         sendWhenFull: Boolean,
+        joinsSession: Boolean = true,
+        fromHost: Boolean = false,
+        pastLaunch: PastLaunch? = null,
     ) {
         if (consentProvider() != AnalyticsConsent.GRANTED) return
         val eventName = name.trim()
@@ -573,27 +601,60 @@ class AnalyticsClient(
             reportInvalidEvent("Ignored an analytics event with a blank name")
             return
         }
-        val distinctId = distinctIdProvider()
+        // A group's own description is group state, like a person attribute, and a flag's read is
+        // what an A/B test counts by: neither is a hook's or filter's to change or stop.
+        val isInternal = eventName == GROUP_IDENTIFY_EVENT || eventName == FEATURE_FLAG_READ_EVENT
+        val lane = beforeSendLane?.takeIf { !isInternal }
+        if (lane?.isInsideHook == true) {
+            lane.reportCaptureInsideHook(eventName)
+            return
+        }
+        val filter = nativeEventFilter?.takeIf { !fromHost && !isInternal }
+        if (filter?.keeps(eventName) == false) return
+        val distinctId = pastLaunch?.distinctId ?: distinctIdProvider()
         if (distinctId.isBlank()) {
             reportInvalidEvent("Ignored the analytics event $eventName: there is no distinct id to attribute it to")
             return
         }
         val now = clock.now()
+        // The standardized properties describe the app and device this event came from,
+        // so they win on a key conflict.
+        val merged = withGroups(
+            propertiesWithDefaults(properties),
+            if (eventName == GROUP_IDENTIFY_EVENT || pastLaunch != null) emptyMap() else groupsProvider(),
+        ) + resolvedStandardProperties + pastLaunch.releaseProperties()
         val event = AnalyticsEvent(
             uuid = uuidFactory(),
             name = eventName,
             distinctId = distinctId,
-            sessionId = sessionIdProvider(),
+            sessionId = if (joinsSession && pastLaunch == null) sessionIdProvider() else "",
             timestamp = capturedAt ?: now,
-            // The standardized properties describe the app and device this event came from,
-            // so they win on a key conflict.
-            properties = withGroups(
-                propertiesWithDefaults(properties),
-                if (eventName == GROUP_IDENTIFY_EVENT) emptyMap() else groupsProvider(),
-            ) + resolvedStandardProperties,
+            properties = filter?.filter(merged, resolvedStandardProperties.keys) ?: merged,
             availableAt = now,
         )
+        if (lane == null) {
+            enqueue(event, scope, sendWhenFull)
+            return
+        }
+        val withdrawalsAtCapture = synchronized(queue) { withdrawals }
+        lane.submit(event) { kept ->
+            // The hook may have taken a while: the campaign goes if its consent went meanwhile.
+            enqueue(
+                if (attributionGranted()) kept else kept.withoutLinkCampaign(),
+                scope,
+                sendWhenFull,
+                withdrawalsAtCapture,
+            )
+        }
+    }
 
+    /** Queues [event], unless analytics consent was withdrawn since [withdrawalsAtCapture]. */
+    private fun enqueue(
+        event: AnalyticsEvent,
+        scope: CoroutineScope?,
+        sendWhenFull: Boolean,
+        withdrawalsAtCapture: Long? = null,
+    ) {
         val evicted = mutableListOf<AnalyticsEvent>()
         var evictionsToReport = 0
         val shouldFlush: Boolean
@@ -603,6 +664,7 @@ class AnalyticsClient(
             // Checked again under the lock that [discardQueued] clears the queue under, so a
             // capture racing a withdrawal of consent is either refused or cleared with the rest.
             if (consentProvider() != AnalyticsConsent.GRANTED) return
+            if (withdrawalsAtCapture != null && withdrawalsAtCapture != withdrawals) return
             queue.add(event)
             unpersisted.add(event)
             while (queue.size > ANALYTICS_QUEUE_CAPACITY) {
@@ -622,7 +684,7 @@ class AnalyticsClient(
             }
             // With the head of the queue backing off a flush sends nothing; all it would do is
             // write this one event to the file on its own, capture after capture of an outage.
-            shouldFlush = queue.size >= ANALYTICS_BATCH_SIZE && hasDueEvent(now)
+            shouldFlush = queue.size >= ANALYTICS_BATCH_SIZE && hasDueEvent(clock.now())
             shouldPersistNow = unpersisted.size >= ANALYTICS_PERSIST_BATCH
             shouldCompact = evictedSinceCompaction >= EVICTIONS_BEFORE_COMPACTION
         }
@@ -651,6 +713,9 @@ class AnalyticsClient(
             scope.launch { flushQuietly() }
         }
     }
+
+    private fun PastLaunch?.releaseProperties(): Map<String, Any?> =
+        if (this == null) emptyMap() else mapOf("\$app_version" to appVersion, "\$app_build" to appBuild)
 
     /**
      * Whether [takeDueBatch] would take anything at [now]: an event that is due, with nothing
@@ -747,7 +812,8 @@ class AnalyticsClient(
         if (consentProvider() != AnalyticsConsent.GRANTED) return FlushStatus(flushed = 0, pending = queueLength)
         flushGeneration = synchronized(queue) { discardGeneration }
         reloadAfterFailedRead()
-        persistAndAwait()
+        beforeSendLane?.awaitSubmittedBriefly()
+        appendAndAwait()
         var flushed = 0
         var lastError: String? = null
         var batches = 0
@@ -810,9 +876,23 @@ class AnalyticsClient(
     /**
      * [persistNow], but suspends until the write has landed, and returns whether every event queued
      * when it was called is in the store. On `false` the events stay queued in memory, and a later
-     * write carries them.
+     * write carries them. An event the app's `beforeSend` has not seen yet is waited for, briefly.
      */
     suspend fun persistAndAwait(): Boolean {
+        beforeSendLane?.awaitSubmittedBriefly()
+        return appendAndAwait()
+    }
+
+    /**
+     * Runs [action] once every event captured before this call was queued or dropped: at once,
+     * unless the app's `beforeSend` has not seen them all yet.
+     */
+    internal fun afterCaptured(action: () -> Unit) {
+        val lane = beforeSendLane
+        if (lane == null) action() else lane.afterSubmitted(action)
+    }
+
+    private suspend fun appendAndAwait(): Boolean {
         if (writer == null) return appendUnpersisted()
         var appended = false
         writer.await { appended = appendUnpersisted() }
@@ -1380,7 +1460,12 @@ class AnalyticsClient(
             distinctId = distinctId,
             sessionId = if (collected) sessionIdProvider() else "",
             timestamp = now,
-            properties = if (collected) withGroups(propertiesWithDefaults(properties), groupsProvider()) + resolvedStandardProperties else properties,
+            properties = when {
+                !collected -> properties
+                // The app's hook does not see this event, so it holds nothing the hook would clean.
+                beforeSendLane != null -> withGroups(properties, groupsProvider()) + resolvedStandardProperties
+                else -> withGroups(propertiesWithDefaults(properties), groupsProvider()) + resolvedStandardProperties
+            },
             availableAt = now,
         )
     }

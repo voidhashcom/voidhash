@@ -40,9 +40,13 @@ export const WEBHOOK_EVENT_TYPES = [
   "purchase.refunded",
   "purchase.revoked",
   "purchase.transferred",
+  "purchase.redeemed",
+  "purchase.redemption_expired",
   "perk_access.granted",
   "perk_access.revoked",
   "credits.changed",
+  "installation.attributed",
+  "referral.rewarded",
 ] as const;
 
 /** A lifecycle event name a webhook endpoint can subscribe to. */

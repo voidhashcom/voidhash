@@ -24,8 +24,13 @@ export interface PushMessage {
 
 /** A notification the end user tapped. */
 export interface PushOpened extends PushMessage {
-  /** The button pressed; absent when the notification itself was tapped. */
+  /** The id of the button pressed; absent when the notification itself was tapped. */
   readonly actionId?: string;
+  /**
+   * The URL of the button pressed, or of the notification when the button has none of its own.
+   * Like `data` it is what the sender wrote: open only what your app knows.
+   */
+  readonly url?: string;
   /** Whether the tap started the app, rather than returning to it. */
   readonly launchedApp: boolean;
 }

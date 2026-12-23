@@ -11,6 +11,7 @@ final class PushHandling: @unchecked Sendable {
     let opened = UpdateBroadcaster<PushOpened>(keepsWhileUnsubscribed: 50)
 
     private let device: any PushDevice
+    private let files: PushExtensionFiles?
     private let clock: any VoidhashClock
     private let warn: VoidhashWarningHandler
     private let lock = NSLock()
@@ -18,9 +19,10 @@ final class PushHandling: @unchecked Sendable {
 
     init(
         device: any PushDevice, cache: CacheManager, clock: any VoidhashClock,
-        warn: @escaping VoidhashWarningHandler
+        files: PushExtensionFiles?, warn: @escaping VoidhashWarningHandler
     ) {
         self.device = device
+        self.files = files
         self.clock = clock
         self.warn = warn
         opens = PushOpens(cache: cache)
@@ -56,6 +58,7 @@ final class PushHandling: @unchecked Sendable {
     }
 
     func setBadgeCount(_ count: Int) async {
+        files?.setBadgeCount(count)
         do {
             try await device.setBadgeCount(count)
         } catch {
@@ -88,7 +91,7 @@ final class PushInbox: @unchecked Sendable {
     private let lock = NSLock()
     private let activation: AppActivation
     private weak var client: VoidhashClient?
-    private var early: [(push: PushOpened, openedAt: Double)] = []
+    private var early: [(push: PushOpened, deliveredAt: Double, openedAt: Double)] = []
 
     init(activation: AppActivation = AppActivation()) {
         self.activation = activation
@@ -99,29 +102,31 @@ final class PushInbox: @unchecked Sendable {
         activation.observe()
         lock.withLock {
             self.client = client
-            for (push, openedAt) in early {
-                client.pushOpened(push, openedAt: openedAt)
+            for (push, deliveredAt, openedAt) in early {
+                client.pushOpened(push, deliveredAt: deliveredAt, openedAt: openedAt)
             }
             early = []
         }
     }
 
-    func opened(_ message: PushMessage, actionId: String?) {
+    func opened(_ message: PushMessage, actionId: String?, deliveredAt: Double? = nil) {
         let push = PushOpened(
             message: message, actionId: actionId, launchedApp: !activation.wasActive)
         let openedAt = Date().timeIntervalSince1970 * 1000
+        let deliveredAt = deliveredAt ?? openedAt
         lock.withLock {
             if let client, !client.isShutDown {
-                client.pushOpened(push, openedAt: openedAt)
+                client.pushOpened(push, deliveredAt: deliveredAt, openedAt: openedAt)
                 return
             }
-            early.append((push, openedAt))
+            early.append((push, deliveredAt, openedAt))
             if early.count > PushInbox.limit { early.removeFirst() }
         }
     }
 
     func presentation(of message: PushMessage) async -> PushPresentation {
         guard let client = lock.withLock({ client }) else { return .show }
+        client.pushArrived(message, at: Date().timeIntervalSince1970 * 1000)
         // One sent before Voidhash knew the app's switch is off.
         guard await client.isPushEnabled() else { return .hide }
         return await client.pushHandling.presentation(of: message)

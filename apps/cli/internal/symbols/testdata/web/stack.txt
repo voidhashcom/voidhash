@@ -1,0 +1,11 @@
+PaymentDeclined: The card was declined for 1210 EUR
+    at c (https://habits.example/assets/main-N5TDWPJ4.js:1:68)
+    at i (https://habits.example/assets/main-N5TDWPJ4.js:1:134)
+    at s.renewPlan (https://habits.example/assets/main-N5TDWPJ4.js:1:326)
+    at https://habits.example/assets/main-N5TDWPJ4.js:1:476
+    at Array.map (<anonymous>)
+    at Object.h [as startCheckout] (https://habits.example/assets/main-N5TDWPJ4.js:1:463)
+TypeError: Cannot read properties of undefined (reading 'name')
+    at https://habits.example/assets/main-N5TDWPJ4.js:1:565
+    at Array.map (<anonymous>)
+    at Object.p [as readSettings] (https://habits.example/assets/main-N5TDWPJ4.js:1:548)

@@ -1,6 +1,12 @@
 import React from "react";
 
-import type { AnalyticsConsent, VoidhashConsent } from "../../types";
+import type { AnalyticsEventName, AnalyticsEventProperties } from "../../analytics-events";
+import type {
+  AnalyticsConsent,
+  VoidhashCaptureErrorOptions,
+  VoidhashConsent,
+  VoidhashTrackOptions,
+} from "../../types";
 import { useVoidhash } from "./use-voidhash";
 
 /**
@@ -35,7 +41,7 @@ export const useAnalytics = () => {
       page: (
         pageName?: string,
         properties?: Record<string, unknown>,
-        options?: { eventId?: string; sessionId?: string; timestamp?: string },
+        options?: VoidhashTrackOptions,
       ) => client.page(pageName, properties, options),
       /** Records every answer it names; see `setConsent()` on the client. */
       setConsent: (choices: Partial<VoidhashConsent>) => client.setConsent(choices),
@@ -44,16 +50,22 @@ export const useAnalytics = () => {
       setAdDataSharing: (granted: boolean) => client.setAdDataSharing(granted),
       setAnalyticsConsent: (next: AnalyticsConsent) => client.setAnalyticsConsent(next),
       /** Records a product event; returns at once and never throws. See `capture()` on the client. */
-      capture: (
-        eventName: string,
-        properties?: Record<string, unknown>,
-        options?: { eventId?: string; sessionId?: string; timestamp?: string },
+      capture: <Name extends AnalyticsEventName>(
+        eventName: Name,
+        properties?: AnalyticsEventProperties<Name>,
+        options?: VoidhashTrackOptions,
       ) => client.capture(eventName, properties, options),
+      /** Starts measuring how long something takes. See `startTimer()` on the client. */
+      startTimer: <Name extends AnalyticsEventName>(eventName: Name) =>
+        client.startTimer(eventName),
+      /** Reports an error your code handled. See `captureError()` on the client. */
+      captureError: (error: unknown, options?: VoidhashCaptureErrorOptions) =>
+        client.captureError(error, options),
       /** @deprecated Use `capture()`, which returns at once and never throws. */
-      track: (
-        eventName: string,
-        properties?: Record<string, unknown>,
-        options?: { eventId?: string; sessionId?: string; timestamp?: string },
+      track: <Name extends AnalyticsEventName>(
+        eventName: Name,
+        properties?: AnalyticsEventProperties<Name>,
+        options?: VoidhashTrackOptions,
       ) => client.track(eventName, properties, options),
     }),
     [client, consent],

@@ -8,6 +8,7 @@
  */
 import type {
   EvaluateFeatureFlagsBody,
+  SdkChangeInboxBody,
   SdkCreateLinkInput,
   SdkIdentifyBody,
   SdkSetPushTopicBody,
@@ -20,7 +21,7 @@ import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as P from "effect/Predicate";
 
-import type { Topic, VoidhashPerson } from "../../types";
+import type { InboxAction, InboxMessage, Topic, VoidhashPerson } from "../../types";
 import { ANALYTICS_CONSENT_HEADER, AnalyticsConsentState } from "../analytics/analytics-consent";
 import { SdkConfiguration } from "../sdk-configuration";
 import { IdentityTokens } from "../identity/identity-tokens";
@@ -112,11 +113,21 @@ const decodePerson = (value: unknown): Option.Option<VoidhashPerson> => {
 
 const decodeFlag = (value: unknown) => {
   if (!isJsonObject(value)) return Option.none();
-  const { enabled, key, payload, variantKey } = value;
+  const { enabled, exposure, key, payload, variantKey } = value;
   return P.isBoolean(enabled) &&
     P.isString(key) &&
     (variantKey === undefined || isNullableString(variantKey))
-    ? Option.some({ enabled, key, payload: payload ?? null, variantKey: variantKey ?? null })
+    ? Option.some({
+        enabled,
+        key,
+        payload: payload ?? null,
+        variantKey: variantKey ?? null,
+        ...(isJsonObject(exposure) &&
+          P.isString(exposure.id) &&
+          P.isString(exposure.token) && {
+            exposure: { id: exposure.id, token: exposure.token },
+          }),
+      })
     : Option.none();
 };
 
@@ -142,6 +153,55 @@ const decodeTopic = (value: unknown): Option.Option<Topic> => {
 export const decodeTopics = (value: unknown): Option.Option<ReadonlyArray<Topic>> =>
   isJsonObject(value) && Array.isArray(value.topics)
     ? Option.all(value.topics.map(decodeTopic))
+    : Option.none();
+
+const decodeInboxAction = (value: unknown): Option.Option<InboxAction> => {
+  if (!isJsonObject(value)) return Option.none();
+  const { id, title, url } = value;
+  return P.isString(id) && P.isString(title)
+    ? Option.some({ id, title, ...(P.isString(url) && { url }) })
+    : Option.none();
+};
+
+/** Epoch milliseconds, of an ISO time or as kept in the browser; `NaN` for anything else. */
+const toMillis = (value: unknown) => {
+  if (P.isNumber(value)) return value;
+  // oxlint-disable-next-line effect/use-clock-service -- parses a time Voidhash sent.
+  return P.isString(value) ? Date.parse(value) : Number.NaN;
+};
+
+const decodeInboxMessage = (value: unknown): Option.Option<InboxMessage> => {
+  if (!isJsonObject(value) || !Array.isArray(value.actions)) return Option.none();
+  const { body, data, id, imageUrl, isRead, title, url } = value;
+  const actions = Option.all(value.actions.map(decodeInboxAction));
+  const expiresAt = toMillis(value.expiresAt);
+  const sentAt = toMillis(value.sentAt);
+  return Option.isSome(actions) &&
+    P.isString(body) &&
+    isJsonObject(data) &&
+    P.isString(id) &&
+    P.isBoolean(isRead) &&
+    P.isString(title) &&
+    !Number.isNaN(expiresAt + sentAt)
+    ? Option.some({
+        actions: actions.value,
+        body,
+        data,
+        expiresAt,
+        id,
+        ...(P.isString(imageUrl) && { imageUrl }),
+        isRead,
+        sentAt,
+        title,
+        ...(P.isString(url) && { url }),
+      })
+    : Option.none();
+};
+
+/** The inbox messages listed under `messages`; one unreadable message makes the list unreadable. */
+export const decodeInbox = (value: unknown): Option.Option<ReadonlyArray<InboxMessage>> =>
+  isJsonObject(value) && Array.isArray(value.messages)
+    ? Option.all(value.messages.map(decodeInboxMessage))
     : Option.none();
 
 const decodeCreatedLink = (value: unknown) =>
@@ -287,6 +347,29 @@ export const makeApiClient = Effect.fnUntraced(function* makeApiClient() {
           operation: "pushTopics.set",
           path: `/api/v1/sdk/push-topics/${encodeURIComponent(request.topicId)}`,
           decode: Option.some,
+        }),
+      ),
+    listInbox: (request: { readonly headers: WebSdkHeaders }) =>
+      send({
+        body: Option.none(),
+        headers: request.headers,
+        method: "GET",
+        operation: "inbox.list",
+        path: "/api/v1/sdk/inbox/messages",
+        decode: decodeInbox,
+      }),
+    changeInbox: (request: {
+      readonly headers: WebSdkHeaders;
+      readonly payload: SdkChangeInboxBody;
+    }) =>
+      Effect.asVoid(
+        send({
+          body: Option.some(request.payload),
+          headers: request.headers,
+          method: "POST",
+          operation: "inbox.change",
+          path: "/api/v1/sdk/inbox/changes",
+          decode: () => Option.some(undefined),
         }),
       ),
     syncPersonAttributes: (request: {

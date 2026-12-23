@@ -49,10 +49,17 @@ final class UpdateBroadcaster<Value: Sendable>: @unchecked Sendable {
         }
     }
 
-    func yield(_ value: Value) {
-        lock.withLock {
+    /// Whether anyone is iterating.
+    var hasStreams: Bool {
+        return lock.withLock { !continuations.isEmpty }
+    }
+
+    /// - Returns: Whether there was a stream to give `value` to.
+    @discardableResult
+    func yield(_ value: Value) -> Bool {
+        return lock.withLock {
             guard !isFinished else {
-                return
+                return false
             }
             if replaysLatest {
                 latest = value
@@ -67,6 +74,7 @@ final class UpdateBroadcaster<Value: Sendable>: @unchecked Sendable {
             for continuation in continuations.values {
                 continuation.yield(value)
             }
+            return !continuations.isEmpty
         }
     }
 

@@ -49,6 +49,13 @@ fun isAnonymousDistinctId(distinctId: String): Boolean =
  * @property automaticLifecycleEvents captures `$app_installed`, `$app_updated`, `$app_opened`,
  *   `$app_backgrounded`, `$app_became_active`, `$app_crashed` and `$sign_out`. An app that reports
  *   these events itself turns it off.
+ * @property crashReports adds what the system recorded of a crash to `$app_crashed`, which groups
+ *   crashes into issues. Off by default. Read at a later launch, on Android 11 and later: the stack
+ *   of the main thread for an ANR and, from Android 12, of the crashed thread for a native crash.
+ *   Android records neither the stack nor the type of an uncaught exception. The SDK installs no
+ *   crash handler, so it runs beside other crash reporters. To credit a crash to the person who had
+ *   it, the SDK then keeps on the device who was signed in at each recent launch. `$app_crashed` is
+ *   captured with this on even when [automaticLifecycleEvents] is off.
  * @property preloadLocations locations whose flows are fetched and cached on the first launch,
  *   so a flow can be presented before the device has ever resolved it online. Locations the
  *   device has already resolved are remembered and preloaded without being listed here.
@@ -117,6 +124,18 @@ fun isAnonymousDistinctId(distinctId: String): Boolean =
  *   and purchases complete as usual. A project without signed identity needs none.
  * @property onIdentityTokenFailure told why there is no usable identity token for the person who
  *   is signed in. Called on a background thread; exceptions it raises are swallowed.
+ * @property beforeSend sees every analytics event before it is stored, and returns it, with other
+ *   properties if it likes, or `null` to drop it. It gets the events you capture and the ones the
+ *   SDK records: screens, app lifecycle, crashes, opened links and notifications, ad revenue, and
+ *   what flows report. It never sees, and cannot stop, purchases, receipts, entitlements, `identify`,
+ *   person attributes, groups, consent, the flag reads an A/B test counts by, or the measurement
+ *   of the install, which
+ *   [installAttribution] and [adAttributionConsent] govern. The name, id, user, session and time
+ *   of an event cannot be changed.
+ *
+ *   Called on a background thread, one event at a time in the order they were captured, so a slow
+ *   one delays the events behind it and never your app. When it throws, the event is dropped and
+ *   reported as `BEFORE_SEND_FAILED`. An event captured inside it is ignored.
  */
 data class VoidhashOptions(
     val baseUrl: String = VOIDHASH_DEFAULT_BASE_URL,
@@ -145,8 +164,10 @@ data class VoidhashOptions(
     val collectAdvertisingId: Boolean = false,
     val automaticDeepLinks: Boolean = true,
     val tcfConsent: Boolean = false,
+    val crashReports: Boolean = false,
     val identityToken: (suspend (distinctId: String) -> String?)? = null,
     val onIdentityTokenFailure: ((IdentityTokenFailure) -> Unit)? = null,
+    val beforeSend: VoidhashBeforeSend? = null,
 )
 
 /**
@@ -159,10 +180,13 @@ data class VoidhashOptions(
  *   [VoidhashClient.isFeatureEnabled], and as a disabled or enabled flag without a variant in the
  *   results of [VoidhashClient.getFeatureFlags] for the keys it was asked for. A flag without an
  *   entry reads as disabled.
+ * @property variantDefaults as [defaults], for a flag that reads as enabled with a variant and its
+ *   payload. Used instead of the flag's entry in [defaults] when it has both.
  */
 data class FeatureFlagOptions(
     val maxWaitMs: Long = 2_000L,
     val defaults: Map<String, Boolean> = emptyMap(),
+    val variantDefaults: Map<String, FeatureFlagVariant> = emptyMap(),
 )
 
 /**

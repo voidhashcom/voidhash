@@ -78,6 +78,12 @@ class ApiV1ProjectsProjectIdAttributionSettingsPatchBodyNormalizer implements De
         elseif (\array_key_exists('conversionValues', $data) && $data['conversionValues'] === null) {
             $object->setConversionValues(null);
         }
+        if (\array_key_exists('reengagement', $data) && $data['reengagement'] !== null) {
+            $object->setReengagement($this->denormalizer->denormalize($data['reengagement'], \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAttributionSettingsPatchBodyReengagement::class, 'json', $context));
+        }
+        elseif (\array_key_exists('reengagement', $data) && $data['reengagement'] === null) {
+            $object->setReengagement(null);
+        }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
@@ -108,6 +114,9 @@ class ApiV1ProjectsProjectIdAttributionSettingsPatchBodyNormalizer implements De
         }
         if ($data->isInitialized('conversionValues')) {
             $dataArray['conversionValues'] = $this->normalizer->normalize($data->getConversionValues(), 'json', $context);
+        }
+        if ($data->isInitialized('reengagement')) {
+            $dataArray['reengagement'] = $this->normalizer->normalize($data->getReengagement(), 'json', $context);
         }
         return $dataArray;
     }

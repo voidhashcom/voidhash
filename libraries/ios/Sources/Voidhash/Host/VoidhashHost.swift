@@ -22,6 +22,8 @@ public struct VoidhashHostOptions: Sendable {
     /// Receives every ``VoidhashClientEvent``, in the order the client produced them. Called on
     /// an arbitrary thread, one event at a time; it must return quickly.
     public var events: (@Sendable (VoidhashClientEvent) -> Void)?
+    /// Which of the events the SDK records itself are kept; every one by default.
+    public var nativeEvents: VoidhashNativeEventFilter?
 
     public init(
         sdkName: String,
@@ -29,8 +31,10 @@ public struct VoidhashHostOptions: Sendable {
         internalSchema: RuntimeSchema? = nil,
         resolvesFlows: Bool = false,
         prepareStorage: (@Sendable () async -> Void)? = nil,
-        events: (@Sendable (VoidhashClientEvent) -> Void)? = nil
+        events: (@Sendable (VoidhashClientEvent) -> Void)? = nil,
+        nativeEvents: VoidhashNativeEventFilter? = nil
     ) {
+        self.nativeEvents = nativeEvents
         self.prepareStorage = prepareStorage
         self.sdkName = sdkName
         self.sdkVersion = sdkVersion

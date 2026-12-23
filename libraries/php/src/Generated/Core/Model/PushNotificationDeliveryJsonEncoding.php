@@ -73,6 +73,12 @@ class PushNotificationDeliveryJsonEncoding
      */
     protected $completedAt;
     /**
+     * When the device says it got it, as an ISO 8601 timestamp; null while it hasn't said so, which some devices never can.
+     *
+     * @var string|null
+     */
+    protected $deliveredAt;
+    /**
      * Why the last failed attempt failed, such as `PushUnregisteredError` or `PushTransientError`, or `payload too large`; null without one. A delivery failed by Expo's receipt has `Expo receipt: ` and Expo's error code, such as `Expo receipt: DeviceNotRegistered`.
      *
      * @var string|null
@@ -308,6 +314,28 @@ class PushNotificationDeliveryJsonEncoding
     {
         $this->initialized['completedAt'] = true;
         $this->completedAt = $completedAt;
+        return $this;
+    }
+    /**
+     * When the device says it got it, as an ISO 8601 timestamp; null while it hasn't said so, which some devices never can.
+     *
+     * @return string|null
+     */
+    public function getDeliveredAt(): ?string
+    {
+        return $this->deliveredAt;
+    }
+    /**
+     * When the device says it got it, as an ISO 8601 timestamp; null while it hasn't said so, which some devices never can.
+     *
+     * @param string|null $deliveredAt
+     *
+     * @return self
+     */
+    public function setDeliveredAt(?string $deliveredAt): self
+    {
+        $this->initialized['deliveredAt'] = true;
+        $this->deliveredAt = $deliveredAt;
         return $this;
     }
     /**

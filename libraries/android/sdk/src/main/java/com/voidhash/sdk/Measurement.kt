@@ -36,8 +36,19 @@ data class DeepLinkCampaign(
 )
 
 /**
+ * The link brought back someone who already had the app. What they buy until [creditedUntil], in
+ * epoch milliseconds, is credited to it apart from their install, which keeps its own credit.
+ * [campaign] is the campaign's name, else its id.
+ */
+data class DeepLinkReengagement(
+    val campaign: String?,
+    val creditedUntil: Long,
+)
+
+/**
  * A route opened directly or supplied after installation. [url] is empty for a deferred link or a path restored after a restart.
  * Only the app receives the original URL. [data] is the payload configured for a short link.
+ * [reengagement] is set when the link brought the person back, with attribution consent.
  */
 data class DeepLink(
     val url: String,
@@ -47,6 +58,7 @@ data class DeepLink(
     val linkId: String? = null,
     val data: Map<String, Any?> = emptyMap(),
     val campaign: DeepLinkCampaign? = null,
+    val reengagement: DeepLinkReengagement? = null,
 )
 
 /**

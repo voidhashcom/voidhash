@@ -45,6 +45,18 @@ internal const val PUSH_SEND_ID_DATA_KEY = "voidhash_send_id"
 /** The [AutomaticEvents.PUSH_OPENED] property naming the send. */
 internal const val PUSH_SEND_ID_PROPERTY = "push_notification_send_id"
 
+/**
+ * The app read a flag an A/B test decides. Voidhash turns it into the person's exposure to the
+ * test and stores no event of this name.
+ */
+internal const val FEATURE_FLAG_READ_EVENT = "\$feature_flag_read"
+
+/**
+ * The [AutomaticEvents.PUSH_OPENED] property naming the button pressed; absent when the
+ * notification itself was tapped.
+ */
+internal const val PUSH_ACTION_ID_PROPERTY = "push_notification_action_id"
+
 /** Property names carried by the [AutomaticEvents.SCREEN] event. */
 object ScreenProperties {
     const val NAME = "\$screen_name"

@@ -27,18 +27,27 @@ public struct PushMessage: Sendable, Equatable {
     public let url: String?
     /// The notification's custom data.
     public let data: [String: JSONValue]
+    /// Names this device's delivery; `nil` when the push can't be confirmed.
+    let deliveryId: String?
+    let buttonUrls: [String: String]
+    /// Whether it was saved to the person's inbox too.
+    let isInInbox: Bool
 }
 
 /// A notification the end user tapped.
 public struct PushOpened: Sendable, Equatable {
     public let message: PushMessage
-    /// The button pressed; `nil` when the notification itself was tapped.
+    /// The id of the button pressed; `nil` when the notification itself was tapped.
     public let actionId: String?
     /// Whether the tap started the app, rather than returning to it.
     public let launchedApp: Bool
 
     public var id: String { message.id }
-    public var url: String? { message.url }
+    /// The URL of the button pressed, or of the notification when the button has none of its own.
+    /// Like the notification's data it is what the sender wrote: open only what your app knows.
+    public var url: String? {
+        return actionId.flatMap { message.buttonUrls[$0] } ?? message.url
+    }
     public var data: [String: JSONValue] { message.data }
 }
 
@@ -110,7 +119,8 @@ public struct VoidhashPush: Sendable {
     }
 
     /// Sets the number on the app's icon; 0 removes it. It shows once the end user allowed
-    /// notifications.
+    /// notifications. A push that raises the badge counts on from it, with
+    /// ``VoidhashOptions/appGroup`` and the notification service extension.
     public func setBadgeCount(_ count: Int) async {
         guard client.options.enabled else { return }
         await client.pushHandling.setBadgeCount(max(0, count))
@@ -146,7 +156,8 @@ public struct VoidhashPush: Sendable {
             PushInbox.shared.opened(
                 message,
                 actionId: response.actionIdentifier == UNNotificationDefaultActionIdentifier
-                    ? nil : response.actionIdentifier)
+                    ? nil : response.actionIdentifier,
+                deliveredAt: response.notification.date.timeIntervalSince1970 * 1000)
             return true
         }
 

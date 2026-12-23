@@ -39,6 +39,9 @@ enum PushOpenedEvent {
     static let sendIdDataKey = "voidhash_send_id"
     /// The `$push_opened` property naming the send.
     static let sendIdProperty = "push_notification_send_id"
+    /// The `$push_opened` property naming the button pressed; absent when the notification itself
+    /// was tapped.
+    static let actionIdProperty = "push_notification_action_id"
 }
 
 /// Property names stamped on the built-in `$screen` event.

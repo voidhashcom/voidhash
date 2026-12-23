@@ -9,6 +9,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const node_path_1 = require("node:path");
 const config_plugins_1 = require("expo/config-plugins");
 const package_json_1 = __importDefault(require("../../package.json"));
+const notificationExtension_1 = require("./notificationExtension");
 /** Podfile global that makes the podspec depend on pods the Podfile declares instead. */
 const SOURCE_PODS_PODFILE_GLOBAL = "$VoidhashNativeSdkPods";
 const PODFILE_ANCHORS = [/use_expo_modules!/, /use_native_modules!/];
@@ -286,12 +287,31 @@ const withVoidhashReactNative = (config, options) => {
     const permission = "android.permission.POST_NOTIFICATIONS";
     if (!permissions.includes(permission)) permissions.push(permission);
   }
+  const appGroup = options?.appGroup?.trim();
+  if (appGroup) {
+    if (!appGroup.startsWith("group.")) {
+      throw new TypeError("appGroup starts with group., such as group.com.example.app");
+    }
+    config.ios ??= {};
+    config.ios.entitlements ??= {};
+    const key = "com.apple.security.application-groups";
+    const groups = config.ios.entitlements[key];
+    const existing = Array.isArray(groups) ? groups : [];
+    if (!existing.includes(appGroup)) config.ios.entitlements[key] = [...existing, appGroup];
+  }
   const resolved = { nativeSdkPath: options?.nativeSdk?.path };
   const withPush =
     options?.push === undefined
       ? config
       : withVoidhashNewIntents(withVoidhashPushReceiver(config, options.push), options.push);
-  const native = withVoidhashSettingsGradle(withVoidhashPodfile(withPush, resolved), resolved);
+  const withExtension =
+    options?.notificationExtension === true
+      ? (0, notificationExtension_1.withNotificationExtension)(
+          withPush,
+          appGroup ? { appGroup } : {},
+        )
+      : withPush;
+  const native = withVoidhashSettingsGradle(withVoidhashPodfile(withExtension, resolved), resolved);
   // Remove the flag written by older versions on the next prebuild.
   return (0, config_plugins_1.withGradleProperties)(native, (gradleConfig) => {
     gradleConfig.modResults = gradleConfig.modResults.filter(

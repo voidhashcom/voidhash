@@ -32,6 +32,7 @@ Commands:
   install                  Inspect installs and the sources credited for them.
   link                     Manage short links to your app and its store listings.
   destination              Manage app conversions sent to Meta, Google or TikTok.
+  mapping                  Send your own events to Meta, Google or TikTok as conversions.
 
 Flags:
   -h, --help  Show help for this command

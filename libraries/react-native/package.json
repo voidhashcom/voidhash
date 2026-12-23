@@ -29,6 +29,7 @@
     "build",
     "nitrogen",
     "plugin/build",
+    "plugin/notification-service",
     "react-native.config.js",
     "README.md",
     "src",
@@ -76,7 +77,7 @@
   },
   "scripts": {
     "typecheck": "tsrs --noEmit -p tsconfig.json",
-    "test:types": "tsrs -p tests/types/tsconfig.sdk.json && tsrs --noEmit -p tests/types/tsconfig.json && tsrs --noEmit -p tests/types/untyped/tsconfig.json",
+    "test:types": "tsrs -p tests/types/tsconfig.sdk.json && tsrs --noEmit -p tests/types/tsconfig.json && tsrs --noEmit -p tests/types/untyped/tsconfig.json && tsrs --noEmit -p tests/types/events/tsconfig.json && tsrs --noEmit -p tests/types/strict-events/tsconfig.json",
     "build": "expo-module build && tsrs -p tsconfig.metro.json && tsrs -p plugin/tsconfig.json && vp fmt plugin/build",
     "test": "vp test run -c vitest.unit.mts && pnpm run test:types",
     "test:artifact": "node ../../scripts/smoke-react-native-artifact.mjs",

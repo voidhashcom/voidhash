@@ -18,7 +18,7 @@ public extension NativeClientConfiguration {
   /**
    * Create a new instance of `NativeClientConfiguration`.
    */
-  init(publishableKey: String, baseUrl: String, ingestUrl: String?, debug: Bool, developmentMode: Bool, distinctId: String?, readOnly: Bool, analyticsConsent: NativeAnalyticsConsent, chosenAnalyticsConsent: NativeAnalyticsConsent?, analyticsWhilePending: NativePendingAnalytics, grantConsentOnIdentify: Bool, automaticLifecycleEvents: Bool, installAttribution: Bool, collectAdvertisingId: Bool, tcfConsent: Bool, automaticDeepLinks: Bool, conversionValues: Bool, adAttributionConsent: NativeAdAttributionConsent?, chosenAdAttributionConsent: NativeAdAttributionConsent?, metaAppId: String?, preloadLocations: [String], flowRevisions: [NativeFlowRevision], flowCapabilities: [NativeFlowCapability], flowRuntime: NativeFlowRuntime, flowLoading: NativeFlowLoading, screenTrackingEnabled: Bool, featureFlagMaxWaitMs: Double?, featureFlagDefaults: Dictionary<String, Bool>?, internalSchemaJson: String?, appStoreMessages: NativeAppStoreMessages, purchaseIntents: NativePurchaseIntents, sdkVersion: String) {
+  init(publishableKey: String, baseUrl: String, ingestUrl: String?, debug: Bool, developmentMode: Bool, distinctId: String?, readOnly: Bool, analyticsConsent: NativeAnalyticsConsent, chosenAnalyticsConsent: NativeAnalyticsConsent?, analyticsWhilePending: NativePendingAnalytics, grantConsentOnIdentify: Bool, automaticLifecycleEvents: Bool, crashReports: Bool?, installAttribution: Bool, collectAdvertisingId: Bool, tcfConsent: Bool, automaticDeepLinks: Bool, conversionValues: Bool, appGroup: String?, adAttributionConsent: NativeAdAttributionConsent?, chosenAdAttributionConsent: NativeAdAttributionConsent?, metaAppId: String?, nativeEventsJson: String?, preloadLocations: [String], flowRevisions: [NativeFlowRevision], flowCapabilities: [NativeFlowCapability], flowRuntime: NativeFlowRuntime, flowLoading: NativeFlowLoading, screenTrackingEnabled: Bool, featureFlagMaxWaitMs: Double?, featureFlagDefaults: Dictionary<String, Bool>?, featureFlagVariantDefaultsJson: String?, internalSchemaJson: String?, appStoreMessages: NativeAppStoreMessages, purchaseIntents: NativePurchaseIntents, sdkVersion: String) {
     self.init(std.string(publishableKey), std.string(baseUrl), { () -> bridge.std__optional_std__string_ in
       if let __unwrappedValue = ingestUrl {
         return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
@@ -37,7 +37,19 @@ public extension NativeClientConfiguration {
       } else {
         return .init()
       }
-    }(), analyticsWhilePending, grantConsentOnIdentify, automaticLifecycleEvents, installAttribution, collectAdvertisingId, tcfConsent, automaticDeepLinks, conversionValues, { () -> bridge.std__optional_NativeAdAttributionConsent_ in
+    }(), analyticsWhilePending, grantConsentOnIdentify, automaticLifecycleEvents, { () -> bridge.std__optional_bool_ in
+      if let __unwrappedValue = crashReports {
+        return bridge.create_std__optional_bool_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), installAttribution, collectAdvertisingId, tcfConsent, automaticDeepLinks, conversionValues, { () -> bridge.std__optional_std__string_ in
+      if let __unwrappedValue = appGroup {
+        return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_NativeAdAttributionConsent_ in
       if let __unwrappedValue = adAttributionConsent {
         return bridge.create_std__optional_NativeAdAttributionConsent_(__unwrappedValue)
       } else {
@@ -51,6 +63,12 @@ public extension NativeClientConfiguration {
       }
     }(), { () -> bridge.std__optional_std__string_ in
       if let __unwrappedValue = metaAppId {
+        return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_std__string_ in
+      if let __unwrappedValue = nativeEventsJson {
         return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
       } else {
         return .init()
@@ -88,6 +106,12 @@ public extension NativeClientConfiguration {
           }
           return __map
         }())
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_std__string_ in
+      if let __unwrappedValue = featureFlagVariantDefaultsJson {
+        return bridge.create_std__optional_std__string_(std.string(__unwrappedValue))
       } else {
         return .init()
       }
@@ -175,6 +199,18 @@ public extension NativeClientConfiguration {
   }
   
   @inline(__always)
+  var crashReports: Bool? {
+    return { () -> Bool? in
+      if bridge.has_value_std__optional_bool_(self.__crashReports) {
+        let __unwrapped = bridge.get_std__optional_bool_(self.__crashReports)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
   var installAttribution: Bool {
     return self.__installAttribution
   }
@@ -200,6 +236,18 @@ public extension NativeClientConfiguration {
   }
   
   @inline(__always)
+  var appGroup: String? {
+    return { () -> String? in
+      if bridge.has_value_std__optional_std__string_(self.__appGroup) {
+        let __unwrapped = bridge.get_std__optional_std__string_(self.__appGroup)
+        return String(__unwrapped)
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
   var adAttributionConsent: NativeAdAttributionConsent? {
     return self.__adAttributionConsent.value
   }
@@ -214,6 +262,18 @@ public extension NativeClientConfiguration {
     return { () -> String? in
       if bridge.has_value_std__optional_std__string_(self.__metaAppId) {
         let __unwrapped = bridge.get_std__optional_std__string_(self.__metaAppId)
+        return String(__unwrapped)
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var nativeEventsJson: String? {
+    return { () -> String? in
+      if bridge.has_value_std__optional_std__string_(self.__nativeEventsJson) {
+        let __unwrapped = bridge.get_std__optional_std__string_(self.__nativeEventsJson)
         return String(__unwrapped)
       } else {
         return nil
@@ -277,6 +337,18 @@ public extension NativeClientConfiguration {
           }
           return __dictionary
         }()
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var featureFlagVariantDefaultsJson: String? {
+    return { () -> String? in
+      if bridge.has_value_std__optional_std__string_(self.__featureFlagVariantDefaultsJson) {
+        let __unwrapped = bridge.get_std__optional_std__string_(self.__featureFlagVariantDefaultsJson)
+        return String(__unwrapped)
       } else {
         return nil
       }

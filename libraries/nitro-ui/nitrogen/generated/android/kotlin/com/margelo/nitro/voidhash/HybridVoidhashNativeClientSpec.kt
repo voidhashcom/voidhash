@@ -118,6 +118,18 @@ abstract class HybridVoidhashNativeClientSpec: HybridObject() {
 
   @DoNotStrip
   @Keep
+  abstract fun recordExposure(flagKey: String): Unit
+
+  @DoNotStrip
+  @Keep
+  abstract fun setFlagContext(contextJson: String): Promise<Unit>
+
+  @DoNotStrip
+  @Keep
+  abstract fun overrideFeatureFlag(flagKey: String, valueJson: String?): Promise<Unit>
+
+  @DoNotStrip
+  @Keep
   abstract fun getFlow(location: String): Promise<String>
 
   @DoNotStrip
@@ -234,7 +246,23 @@ abstract class HybridVoidhashNativeClientSpec: HybridObject() {
 
   @DoNotStrip
   @Keep
+  abstract fun redeem(url: String): Promise<NativeRedemption>
+
+  @DoNotStrip
+  @Keep
+  abstract fun onRedemption(subscriptionId: Double): Unit
+
+  @DoNotStrip
+  @Keep
   abstract fun createLink(options: NativeCreateLinkOptions): Promise<NativeLink>
+
+  @DoNotStrip
+  @Keep
+  abstract fun getReferral(program: String): Promise<NativeReferral>
+
+  @DoNotStrip
+  @Keep
+  abstract fun applyReferralCode(code: String): Promise<NativeReferralCodeAnswer>
 
   @DoNotStrip
   @Keep
@@ -263,6 +291,26 @@ abstract class HybridVoidhashNativeClientSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun setTopic(topicId: String, subscribed: Boolean): Promise<Unit>
+
+  @DoNotStrip
+  @Keep
+  abstract fun getInboxMessages(): Promise<Array<NativeInboxMessage>>
+
+  @DoNotStrip
+  @Keep
+  abstract fun markInboxMessageRead(messageId: String): Promise<Unit>
+
+  @DoNotStrip
+  @Keep
+  abstract fun markInboxRead(): Promise<Unit>
+
+  @DoNotStrip
+  @Keep
+  abstract fun deleteInboxMessage(messageId: String): Promise<Unit>
+
+  @DoNotStrip
+  @Keep
+  abstract fun onInboxMessages(subscriptionId: Double): Unit
 
   @DoNotStrip
   @Keep
@@ -318,6 +366,10 @@ abstract class HybridVoidhashNativeClientSpec: HybridObject() {
 
   @DoNotStrip
   @Keep
+  abstract fun updateReengagementConversionValue(fine: Double, coarse: String, lockWindow: Boolean, tag: String?): Promise<String>
+
+  @DoNotStrip
+  @Keep
   abstract fun setReadOnly(readOnly: Boolean): Unit
 
   @DoNotStrip
@@ -327,6 +379,10 @@ abstract class HybridVoidhashNativeClientSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun capture(eventName: String, propertiesJson: String): Unit
+
+  @DoNotStrip
+  @Keep
+  abstract fun captureFatal(eventName: String, propertiesJson: String): Unit
 
   @DoNotStrip
   @Keep
@@ -343,6 +399,10 @@ abstract class HybridVoidhashNativeClientSpec: HybridObject() {
   @DoNotStrip
   @Keep
   abstract fun flush(): Promise<NativeFlushStatus>
+
+  @DoNotStrip
+  @Keep
+  abstract fun flushBeforeExit(timeoutMs: Double): Promise<Double>
 
   @DoNotStrip
   @Keep

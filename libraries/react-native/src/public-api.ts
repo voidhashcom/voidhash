@@ -12,7 +12,10 @@ export type * from "./core/entities/app-store";
 export type * from "./core/entities/google-play";
 export type * from "./core/entities/person";
 export type * from "./core/entities/links";
+export type * from "./core/entities/referrals";
+export type * from "./core/entities/redemptions";
 export type * from "./core/entities/measurement";
+export type { InboxAction, InboxMessage, VoidhashInbox } from "./core/inbox/inbox";
 export type { Topic } from "./core/push-topics";
 export type {
   PushForegroundHandler,
@@ -28,6 +31,17 @@ export type {
   VoidhashIdentityTokenProvider,
 } from "./core/identity/identity-tokens";
 export type {
+  AnalyticsEventName,
+  AnalyticsEventProperties,
+  AnalyticsEventTimer,
+  CaptureOptions,
+  EventPropertiesOptions,
+  NativeEventsOptions,
+  VoidhashAnalyticsEvent,
+  VoidhashBeforeSend,
+  VoidhashEvents,
+} from "./core/analytics/events";
+export type {
   ReportedTransaction,
   StoreTransaction,
   GooglePlayPurchaseData,
@@ -39,6 +53,7 @@ export type {
   VoidhashDiagnosticKind,
 } from "./core/diagnostics/diagnostics";
 export type { ConsentChoices } from "./core/consent";
+export type { VoidhashCaptureErrorOptions, VoidhashErrorLevel } from "./core/errors/error-reporter";
 export * from "./core/schema";
 export {
   VOIDHASH_ERROR_CODES,
@@ -48,6 +63,7 @@ export {
   type VoidhashErrorReason,
 } from "./errors";
 export * from "./react/components/provider";
+export * from "./react/components/error-boundary";
 export { DEFAULT_FLOW_CAPABILITIES } from "./core/flows/flows";
 export type {
   FlowAppReply,
@@ -67,7 +83,9 @@ export type {
   UsePurchaseCallOptions,
   UsePurchaseOptions,
 } from "./react/hooks/use-purchase";
+export type { UseReferralResult } from "./react/hooks/use-referral";
 export type { UseRestorePurchasesOptions } from "./react/hooks/use-restore-purchases";
 export type { UseCurrentPersonResult } from "./react/hooks/use-person";
 export type { UseSubscriptionsResult } from "./react/hooks/use-subscriptions";
+export type { UseInboxResult } from "./react/hooks/use-inbox";
 export type { UseTopicsResult } from "./react/hooks/use-topics";

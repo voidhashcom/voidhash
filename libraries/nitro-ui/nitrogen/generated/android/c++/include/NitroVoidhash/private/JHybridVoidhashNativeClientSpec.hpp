@@ -41,9 +41,13 @@
 #include <NitroVoidhash/private/JNativeAdAttributionConsent.hpp>
 #include <NitroVoidhash/private/JNativeInstallAttribution.hpp>
 #include <NitroVoidhash/private/JNativeDeepLink.hpp>
+#include <NitroVoidhash/private/JNativeRedemption.hpp>
 #include <NitroVoidhash/private/JNativeLink.hpp>
+#include <NitroVoidhash/private/JNativeReferral.hpp>
+#include <NitroVoidhash/private/JNativeReferralCodeAnswer.hpp>
 #include <NitroVoidhash/private/JNativeTrackingAuthorizationStatus.hpp>
 #include <NitroVoidhash/private/JNativeTopic.hpp>
+#include <NitroVoidhash/private/JNativeInboxMessage.hpp>
 #include <NitroVoidhash/private/JNativePushPermission.hpp>
 #include <NitroVoidhash/private/JNativeClientConfiguration.hpp>
 #include <NitroVoidhash/private/JCallback_Promise_std__string__std__string.hpp>
@@ -132,6 +136,9 @@ namespace margelo::nitro::voidhash {
     jni::local_ref<JTypedPromise<jni::local_ref<JNativePersonState>>> getPersonState(jboolean forceFetch);
     jni::local_ref<JTypedPromise<void>> resetPersonCache();
     jni::local_ref<JTypedPromise<jni::local_ref<JNativeFeatureFlagsResult>>> getFeatureFlags(const jni::local_ref<JOptional<jni::JArrayClass<jni::JString>>>& flagKeys);
+    void recordExposure(const jni::local_ref<jni::JString>& flagKey);
+    jni::local_ref<JTypedPromise<void>> setFlagContext(const jni::local_ref<jni::JString>& contextJson);
+    jni::local_ref<JTypedPromise<void>> overrideFeatureFlag(const jni::local_ref<jni::JString>& flagKey, const jni::local_ref<JOptional<jni::JString>>& valueJson);
     jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>> getFlow(const jni::local_ref<jni::JString>& location);
     jni::local_ref<JTypedPromise<jni::local_ref<jni::JArrayClass<JNativeProduct>>>> getProducts();
     jni::local_ref<JTypedPromise<jni::local_ref<JNativePurchaseResult>>> purchase(const jni::local_ref<jni::JString>& productSlug, const jni::local_ref<JNativePurchaseOptions>& options);
@@ -161,7 +168,11 @@ namespace margelo::nitro::voidhash {
     void removeMeasurementListener(jdouble subscriptionId);
     jboolean claimInitialURL();
     jni::local_ref<JTypedPromise<jni::local_ref<JNativeDeepLink>>> handleDeepLink(const jni::local_ref<jni::JString>& url);
+    jni::local_ref<JTypedPromise<jni::local_ref<JNativeRedemption>>> redeem(const jni::local_ref<jni::JString>& url);
+    void onRedemption(jdouble subscriptionId);
     jni::local_ref<JTypedPromise<jni::local_ref<JNativeLink>>> createLink(const jni::local_ref<JNativeCreateLinkOptions>& options);
+    jni::local_ref<JTypedPromise<jni::local_ref<JNativeReferral>>> getReferral(const jni::local_ref<jni::JString>& program);
+    jni::local_ref<JTypedPromise<jni::local_ref<JNativeReferralCodeAnswer>>> applyReferralCode(const jni::local_ref<jni::JString>& code);
     jni::local_ref<JTypedPromise<jni::local_ref<JNativeTrackingAuthorizationStatus>>> getTrackingAuthorizationStatus();
     jni::local_ref<JTypedPromise<jni::local_ref<JNativeTrackingAuthorizationStatus>>> requestTrackingAuthorization();
     jni::local_ref<JTypedPromise<void>> setAdPersonalization(jboolean granted);
@@ -169,6 +180,11 @@ namespace margelo::nitro::voidhash {
     jni::local_ref<JTypedPromise<void>> unregisterPushToken();
     jni::local_ref<JTypedPromise<jni::local_ref<jni::JArrayClass<JNativeTopic>>>> getTopics();
     jni::local_ref<JTypedPromise<void>> setTopic(const jni::local_ref<jni::JString>& topicId, jboolean subscribed);
+    jni::local_ref<JTypedPromise<jni::local_ref<jni::JArrayClass<JNativeInboxMessage>>>> getInboxMessages();
+    jni::local_ref<JTypedPromise<void>> markInboxMessageRead(const jni::local_ref<jni::JString>& messageId);
+    jni::local_ref<JTypedPromise<void>> markInboxRead();
+    jni::local_ref<JTypedPromise<void>> deleteInboxMessage(const jni::local_ref<jni::JString>& messageId);
+    void onInboxMessages(jdouble subscriptionId);
     jni::local_ref<JTypedPromise<jni::local_ref<JNativePushPermission>>> getPushPermission();
     jni::local_ref<JTypedPromise<jni::local_ref<JNativePushPermission>>> requestPushPermission(jboolean openSettingsIfDenied, jboolean provisional);
     jni::local_ref<JTypedPromise<void>> setPushEnabled(jboolean enabled);
@@ -182,13 +198,16 @@ namespace margelo::nitro::voidhash {
     jni::local_ref<JTypedPromise<void>> unsetEventProperty(const jni::local_ref<jni::JString>& name);
     jni::local_ref<JTypedPromise<void>> clearEventProperties();
     jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>> updateConversionValue(jdouble fine, const jni::local_ref<jni::JString>& coarse, jboolean lockWindow);
+    jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>> updateReengagementConversionValue(jdouble fine, const jni::local_ref<jni::JString>& coarse, jboolean lockWindow, const jni::local_ref<JOptional<jni::JString>>& tag);
     void setReadOnly(jboolean readOnly);
     jboolean isReadOnly();
     void capture(const jni::local_ref<jni::JString>& eventName, const jni::local_ref<jni::JString>& propertiesJson);
+    void captureFatal(const jni::local_ref<jni::JString>& eventName, const jni::local_ref<jni::JString>& propertiesJson);
     void screen(const jni::local_ref<jni::JString>& name, const jni::local_ref<jni::JString>& propertiesJson);
     void captureAt(const jni::local_ref<jni::JString>& eventName, const jni::local_ref<jni::JString>& propertiesJson, jdouble capturedAt);
     void screenAt(const jni::local_ref<jni::JString>& name, const jni::local_ref<jni::JString>& propertiesJson, jdouble capturedAt);
     jni::local_ref<JTypedPromise<jni::local_ref<JNativeFlushStatus>>> flush();
+    jni::local_ref<JTypedPromise<jni::local_ref<jni::JDouble>>> flushBeforeExit(jdouble timeoutMs);
     jni::local_ref<jni::JString> getSessionId();
     jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>> presentFlow(const jni::local_ref<jni::JString>& location, const jni::local_ref<JNativeFlowPresentation>& presentation, const jni::local_ref<JCallback<margelo::nitro::voidhash::JCallback_Promise_std__string__std__string_std__string::JavaPart>>& onAction);
     jni::local_ref<JTypedPromise<void>> updateFlowInput(const jni::local_ref<jni::JString>& valuesJson);

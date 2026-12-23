@@ -101,16 +101,38 @@ namespace NitroVoidhash { class NativeAttributionStatus; }
 namespace NitroVoidhash { class NativeInstallAttribution; }
 // Forward declaration of `NativeDeepLinkCampaign` to properly resolve imports.
 namespace NitroVoidhash { class NativeDeepLinkCampaign; }
+// Forward declaration of `NativeReengagement` to properly resolve imports.
+namespace NitroVoidhash { class NativeReengagement; }
 // Forward declaration of `NativeDeepLink` to properly resolve imports.
 namespace NitroVoidhash { class NativeDeepLink; }
+// Forward declaration of `NativeRedemption` to properly resolve imports.
+namespace NitroVoidhash { class NativeRedemption; }
 // Forward declaration of `NativeLink` to properly resolve imports.
 namespace NitroVoidhash { class NativeLink; }
+// Forward declaration of `NativeReferralSide` to properly resolve imports.
+namespace NitroVoidhash { class NativeReferralSide; }
+// Forward declaration of `NativeReferralRewardStatus` to properly resolve imports.
+namespace NitroVoidhash { class NativeReferralRewardStatus; }
+// Forward declaration of `Record_swift__String_double` to properly resolve imports.
+namespace NitroVoidhash { class Record_swift__String_double; }
+// Forward declaration of `NativeReferralReward` to properly resolve imports.
+namespace NitroVoidhash { class NativeReferralReward; }
+// Forward declaration of `NativeReferral` to properly resolve imports.
+namespace NitroVoidhash { class NativeReferral; }
+// Forward declaration of `NativeReferralCodeAnswer` to properly resolve imports.
+namespace NitroVoidhash { class NativeReferralCodeAnswer; }
 // Forward declaration of `NativeTrackingAuthorizationStatus` to properly resolve imports.
 namespace NitroVoidhash { class NativeTrackingAuthorizationStatus; }
 // Forward declaration of `SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_` to properly resolve imports.
 namespace NitroVoidhash { class SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_; }
 // Forward declaration of `NativeTopic` to properly resolve imports.
 namespace NitroVoidhash { class NativeTopic; }
+// Forward declaration of `SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_` to properly resolve imports.
+namespace NitroVoidhash { class SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_; }
+// Forward declaration of `NativeInboxAction` to properly resolve imports.
+namespace NitroVoidhash { class NativeInboxAction; }
+// Forward declaration of `NativeInboxMessage` to properly resolve imports.
+namespace NitroVoidhash { class NativeInboxMessage; }
 // Forward declaration of `NativePushPermission` to properly resolve imports.
 namespace NitroVoidhash { class NativePushPermission; }
 // Forward declaration of `NativePendingAnalytics` to properly resolve imports.
@@ -290,12 +312,30 @@ namespace margelo::nitro::voidhash::swift_bridge {
   void listenRejected_Promise___NitroVoidhash__NativeDeepLink(const Promise___NitroVoidhash__NativeDeepLink& promise, std::function<void(const std::exception_ptr&)> listener);
   void resolve_Promise___NitroVoidhash__NativeDeepLink(const Promise___NitroVoidhash__NativeDeepLink& promise, const void* NON_NULL value);
   void listen_Promise___NitroVoidhash__NativeDeepLink(const Promise___NitroVoidhash__NativeDeepLink& promise, std::function<void(const void* NON_NULL)> listener);
+  using Promise___NitroVoidhash__NativeRedemption = Promise<::NitroVoidhash::NativeRedemption>;
+  Promise___NitroVoidhash__NativeRedemption create_Promise___NitroVoidhash__NativeRedemption();
+  void reject_Promise___NitroVoidhash__NativeRedemption(const Promise___NitroVoidhash__NativeRedemption& promise, std::exception_ptr error);
+  void listenRejected_Promise___NitroVoidhash__NativeRedemption(const Promise___NitroVoidhash__NativeRedemption& promise, std::function<void(const std::exception_ptr&)> listener);
+  void resolve_Promise___NitroVoidhash__NativeRedemption(const Promise___NitroVoidhash__NativeRedemption& promise, const void* NON_NULL value);
+  void listen_Promise___NitroVoidhash__NativeRedemption(const Promise___NitroVoidhash__NativeRedemption& promise, std::function<void(const void* NON_NULL)> listener);
   using Promise___NitroVoidhash__NativeLink = Promise<::NitroVoidhash::NativeLink>;
   Promise___NitroVoidhash__NativeLink create_Promise___NitroVoidhash__NativeLink();
   void reject_Promise___NitroVoidhash__NativeLink(const Promise___NitroVoidhash__NativeLink& promise, std::exception_ptr error);
   void listenRejected_Promise___NitroVoidhash__NativeLink(const Promise___NitroVoidhash__NativeLink& promise, std::function<void(const std::exception_ptr&)> listener);
   void resolve_Promise___NitroVoidhash__NativeLink(const Promise___NitroVoidhash__NativeLink& promise, const void* NON_NULL value);
   void listen_Promise___NitroVoidhash__NativeLink(const Promise___NitroVoidhash__NativeLink& promise, std::function<void(const void* NON_NULL)> listener);
+  using Promise___NitroVoidhash__NativeReferral = Promise<::NitroVoidhash::NativeReferral>;
+  Promise___NitroVoidhash__NativeReferral create_Promise___NitroVoidhash__NativeReferral();
+  void reject_Promise___NitroVoidhash__NativeReferral(const Promise___NitroVoidhash__NativeReferral& promise, std::exception_ptr error);
+  void listenRejected_Promise___NitroVoidhash__NativeReferral(const Promise___NitroVoidhash__NativeReferral& promise, std::function<void(const std::exception_ptr&)> listener);
+  void resolve_Promise___NitroVoidhash__NativeReferral(const Promise___NitroVoidhash__NativeReferral& promise, const void* NON_NULL value);
+  void listen_Promise___NitroVoidhash__NativeReferral(const Promise___NitroVoidhash__NativeReferral& promise, std::function<void(const void* NON_NULL)> listener);
+  using Promise___NitroVoidhash__NativeReferralCodeAnswer = Promise<::NitroVoidhash::NativeReferralCodeAnswer>;
+  Promise___NitroVoidhash__NativeReferralCodeAnswer create_Promise___NitroVoidhash__NativeReferralCodeAnswer();
+  void reject_Promise___NitroVoidhash__NativeReferralCodeAnswer(const Promise___NitroVoidhash__NativeReferralCodeAnswer& promise, std::exception_ptr error);
+  void listenRejected_Promise___NitroVoidhash__NativeReferralCodeAnswer(const Promise___NitroVoidhash__NativeReferralCodeAnswer& promise, std::function<void(const std::exception_ptr&)> listener);
+  void resolve_Promise___NitroVoidhash__NativeReferralCodeAnswer(const Promise___NitroVoidhash__NativeReferralCodeAnswer& promise, const void* NON_NULL value);
+  void listen_Promise___NitroVoidhash__NativeReferralCodeAnswer(const Promise___NitroVoidhash__NativeReferralCodeAnswer& promise, std::function<void(const void* NON_NULL)> listener);
   using Promise___NitroVoidhash__NativeTrackingAuthorizationStatus = Promise<::NitroVoidhash::NativeTrackingAuthorizationStatus>;
   Promise___NitroVoidhash__NativeTrackingAuthorizationStatus create_Promise___NitroVoidhash__NativeTrackingAuthorizationStatus();
   void reject_Promise___NitroVoidhash__NativeTrackingAuthorizationStatus(const Promise___NitroVoidhash__NativeTrackingAuthorizationStatus& promise, std::exception_ptr error);
@@ -308,12 +348,19 @@ namespace margelo::nitro::voidhash::swift_bridge {
   void listenRejected_Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_(const Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_& promise, std::function<void(const std::exception_ptr&)> listener);
   void resolve_Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_(const Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_& promise, const void* NON_NULL value);
   void listen_Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_(const Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_& promise, std::function<void(const void* NON_NULL)> listener);
+  using Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_ = Promise<::NitroVoidhash::SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_>;
+  Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_ create_Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_();
+  void reject_Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_(const Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_& promise, std::exception_ptr error);
+  void listenRejected_Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_(const Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_& promise, std::function<void(const std::exception_ptr&)> listener);
+  void resolve_Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_(const Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_& promise, const void* NON_NULL value);
+  void listen_Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_(const Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_& promise, std::function<void(const void* NON_NULL)> listener);
   using Promise___NitroVoidhash__NativePushPermission = Promise<::NitroVoidhash::NativePushPermission>;
   Promise___NitroVoidhash__NativePushPermission create_Promise___NitroVoidhash__NativePushPermission();
   void reject_Promise___NitroVoidhash__NativePushPermission(const Promise___NitroVoidhash__NativePushPermission& promise, std::exception_ptr error);
   void listenRejected_Promise___NitroVoidhash__NativePushPermission(const Promise___NitroVoidhash__NativePushPermission& promise, std::function<void(const std::exception_ptr&)> listener);
   void resolve_Promise___NitroVoidhash__NativePushPermission(const Promise___NitroVoidhash__NativePushPermission& promise, const void* NON_NULL value);
   void listen_Promise___NitroVoidhash__NativePushPermission(const Promise___NitroVoidhash__NativePushPermission& promise, std::function<void(const void* NON_NULL)> listener);
+  using Promise_double = Promise<double>;
   using Promise_Promise_swift__String_ = Promise<Promise<swift::String>>;
   // Distinct specializations prevent duplicate Swift metadata across module headers.
   struct ResultTag {};

@@ -126,11 +126,13 @@ const SESSION_PERSIST_INTERVAL_MS = 30 * 1000;
 export const MAX_BUFFERED_EVENTS = 100;
 
 /** What `enqueue` takes besides an event's name and properties. */
-interface EnqueueOptions {
+export interface EnqueueOptions {
   readonly attributionOnly?: boolean;
   /** The page the event is about, when the visitor has moved on from it. */
   readonly context?: VoidhashEventContext;
   readonly eventId?: string;
+  /** Whether the event happened too long ago to belong to the session of now. */
+  readonly isLate?: boolean;
   /** See {@link QueuedAnalyticsEvent.personWrite}. */
   readonly personWrite?: boolean;
   /** See {@link QueuedAnalyticsEvent.provisional}. */
@@ -1286,16 +1288,22 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
       return isJsonObject(value) ? R.filter(value, (_, key) => !key.startsWith("$")) : {};
     });
 
-  const setEventProperties = (update?: Record<string, unknown> | string) =>
+  const setEventProperties = (update?: Record<string, unknown> | string, once = false) =>
     Effect.gen(function* setEventProperties() {
       if (update !== undefined && (consent.current() !== "granted" || consent.isPaused())) return;
       const next = update === undefined ? {} : yield* readDefaults();
       if (P.isString(update)) delete next[update];
-      else if (update)
+      else if (update) {
         Object.assign(
           next,
-          normalizeAnalyticsRecord(R.filter(update, (_, key) => !key.startsWith("$"))),
+          normalizeAnalyticsRecord(
+            R.filter(
+              update,
+              (_, key) => !key.startsWith("$") && !(once && Object.hasOwn(next, key)),
+            ),
+          ),
         );
+      }
       defaults = Option.some(next);
       if (R.isEmptyRecord(next)) yield* cacheManager.delete(EVENT_PROPERTIES_KEY);
       else yield* cacheManager.set(EVENT_PROPERTIES_KEY, next);
@@ -1403,7 +1411,7 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
 
       const availableAt = yield* Clock.currentTimeMillis;
       const activeSession =
-        attributionOnly || P.isString(options?.sessionId)
+        attributionOnly || options?.isLate || P.isString(options?.sessionId)
           ? Option.none<AnalyticsSession>()
           : Option.some(yield* sessionAt(availableAt));
       const context = attributionOnly

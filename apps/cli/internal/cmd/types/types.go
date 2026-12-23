@@ -1,5 +1,6 @@
 // Package types holds `voidhash types`: the type files generated from a
-// project's products, locations and perks.
+// project's products, locations, perks and feature flags, and the
+// events it sent.
 package types
 
 import (
@@ -23,14 +24,18 @@ import (
 
 const configured = `The files are listed under "types" in voidhash.json, each with its "language" (typescript, swift or kotlin) and "output" path. Without any, one TypeScript declaration file is written to voidhash.gen.d.ts.
 
-A TypeScript file types the Voidhash SDKs the package.json in this directory depends on, @voidhash/react-native, @voidhash/nitro-ui and @voidhash/web, or @voidhash/react-native without any of them. It also lists the app's feature flag keys, leaving archived flags out, and the text values of their variants; a flag or variant added since the file was written is not in it.`
+A TypeScript file types the Voidhash SDKs the package.json in this directory depends on, @voidhash/react-native, @voidhash/nitro-ui and @voidhash/web, or @voidhash/react-native without any of them.
+
+Every file also lists the app's feature flag keys, leaving archived flags out, and the text values of their variants; a flag or variant added since the file was written is not in it.
+
+The files also type the app's analytics events: the names it sent in the last 90 days, in production or test, and the types of their properties, a property sent as several types taking each of them. TypeScript checks capture() and startTimer() with them; Swift and Kotlin get a function per event in a file beside the type file. An event or property that is not in the file yet is still accepted, unless a TypeScript entry has "events": "strict". "events": "off" leaves events out.`
 
 // New creates `voidhash types`.
 func New(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "types",
 		Short: "Generate and check the type files of the app's slugs.",
-		Long: `Generate and check the type files of this directory's app: its product, location and perk slugs as types of your app's language, so a mistyped slug does not compile.
+		Long: `Generate and check the type files of this directory's app: its product, location and perk slugs and its feature flag keys as types of your app's language, so a mistyped one does not compile.
 
 ` + configured,
 	}
@@ -195,11 +200,10 @@ func (declared nativeType) codegen() codegen.NativeType {
 }
 
 // Fetch reads what the type files are made from: the project's schema and
-// its version, and with withFlags its feature flags too, which only the
-// TypeScript declarations type and which cost a request per text flag.
-func Fetch(ctx context.Context, app *cli.App, projectID string, withFlags bool) (codegen.Schema, string, error) {
+// its version, and its feature flags, which cost a request per text flag.
+func Fetch(ctx context.Context, app *cli.App, projectID string) (codegen.Schema, string, error) {
 	schema, version, err := fetchSchema(ctx, app, projectID)
-	if err != nil || !withFlags {
+	if err != nil {
 		return schema, version, err
 	}
 	flags, err := fetchFlags(ctx, app, projectID)
@@ -306,17 +310,6 @@ func fetchFlags(ctx context.Context, app *cli.App, projectID string) ([]codegen.
 // per text flag, so they are read less often than the version.
 const flagsPollInterval = 30 * time.Second
 
-// typesFlags reports whether any of the files is a TypeScript one, the
-// only kind that types flags.
-func typesFlags(targets []target) bool {
-	for _, file := range targets {
-		if file.Language == codegen.TypeScript {
-			return true
-		}
-	}
-	return false
-}
-
 // sdkPackages are the Voidhash SDKs the app in this directory depends on,
 // read from its package.json.
 func sdkPackages(app *cli.App) []string {
@@ -327,9 +320,10 @@ func sdkPackages(app *cli.App) []string {
 	return codegen.SDKPackages(manifest)
 }
 
-// flagsFingerprint is what a file says about the flags, to notice a change.
-func flagsFingerprint(schema codegen.Schema) string {
-	encoded, _ := json.Marshal(schema.Flags)
+// fingerprint is what the files say that the project's version does not
+// cover, its flags and events, to notice a change.
+func fingerprint(schema codegen.Schema) string {
+	encoded, _ := json.Marshal([]any{schema.Flags, schema.Events})
 	return string(encoded)
 }
 
@@ -363,11 +357,13 @@ func short(version string) string {
 	return version[:length] + "…"
 }
 
-// generate reads the schema, and the flags when a file types them, and
-// writes every target, returning what they were made from.
+// generate reads the schema and the flags, and writes every target, returning what they were made from.
 func generate(ctx context.Context, app *cli.App, projectID string, targets []target) (codegen.Schema, string, error) {
-	schema, version, err := Fetch(ctx, app, projectID, typesFlags(targets))
+	schema, version, err := Fetch(ctx, app, projectID)
 	if err != nil {
+		return schema, "", err
+	}
+	if schema, err = withEvents(ctx, app, projectID, schema, targets); err != nil {
 		return schema, "", err
 	}
 	return schema, version, write(app, schema, version, targets)
@@ -436,6 +432,7 @@ func write(app *cli.App, schema codegen.Schema, version string, targets []target
 			Output:   file.Output,
 			Package:  file.Package,
 			Packages: packages,
+			Events:   file.Events,
 		}
 		content := emitter.Emit(schema, options)
 		if err := os.MkdirAll(filepath.Dir(file.path), 0o755); err != nil {
@@ -445,9 +442,16 @@ func write(app *cli.App, schema codegen.Schema, version string, targets []target
 			return cli.Failf("Could not write %s: %s.", file.Output, pathProblem(err))
 		}
 		app.Printf("Wrote %s (%s, version %s)\n", file.Output, file.Language, short(version))
-		// What the type file's format cannot hold goes in a file beside it.
+		// What the type file's format cannot hold goes in files beside it.
+		var companions []func(codegen.Schema, codegen.Options) (codegen.Companion, bool)
 		if emitter, ok := emitter.(codegen.WithCompanion); ok {
-			companion, needed := emitter.Companion(schema, options)
+			companions = append(companions, emitter.Companion)
+		}
+		if emitter, ok := emitter.(codegen.WithEvents); ok {
+			companions = append(companions, emitter.EventsCompanion)
+		}
+		for _, emit := range companions {
+			companion, needed := emit(schema, options)
 			beside := filepath.Join(filepath.Dir(file.path), filepath.Base(companion.Output))
 			if !needed {
 				// A file this command wrote for what the project no longer has
@@ -485,11 +489,11 @@ func newGenerate(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "generate",
 		Short: "Write the type files from the app as it is now.",
-		Long: `Write the type files of this directory's app from its products, locations and perks as they are now.
+		Long: `Write the type files of this directory's app from its products, locations, perks, feature flags and analytics events as they are now.
 
 ` + configured + `
 
-With --watch the command keeps running: it asks the server for the app's version every --poll-interval-ms and writes the files again when it changed. The version does not cover feature flags, so it reads them every 30 seconds at most and writes the files again when they changed. The React Native Metro plugin runs it this way next to the dev server.`,
+With --watch the command keeps running: it asks the server for the app's version every --poll-interval-ms and writes the files again when it changed. The version does not cover feature flags, so it reads them every 30 seconds at most, and the analytics events every 2 minutes, and writes the files again when they changed. The React Native Metro plugin runs it this way next to the dev server.`,
 		Example: `voidhash types generate
 voidhash types generate --watch
 voidhash types generate --language swift --output App/VoidhashTypes.swift`,
@@ -519,13 +523,12 @@ voidhash types generate --language swift --output App/VoidhashTypes.swift`,
 		if !*watch {
 			return nil
 		}
-		withFlags := typesFlags(targets)
-		flags := flagsFingerprint(schema)
-		// The version does not cover the flags, so every few polls read them too.
-		pollsPerFlagsRead := max(1, int((flagsPollInterval+time.Duration(*pollIntervalMs)*time.Millisecond-1)/(time.Duration(*pollIntervalMs)*time.Millisecond)))
-		polls := 0
-
 		interval := time.Duration(*pollIntervalMs) * time.Millisecond
+		// The version covers neither flags nor events, so every few polls read them too.
+		isDue := func(polls int, every time.Duration) bool {
+			return polls%max(1, int((every+interval-1)/interval)) == 0
+		}
+		polls := 0
 		app.Notef("Watching %s/%s for changes every %s. Press Ctrl+C to stop.", config.Team, config.Project, interval)
 		// A server that stays unreachable says so once, not on every poll.
 		lastWarning := ""
@@ -549,27 +552,36 @@ voidhash types generate --language swift --output App/VoidhashTypes.swift`,
 				continue
 			}
 			polls++
-			if latest == version && (!withFlags || polls%pollsPerFlagsRead != 0) {
+			readsFlags := isDue(polls, flagsPollInterval)
+			readsEvents := schema.Events != nil && isDue(polls, eventsPollInterval)
+			if latest == version && !readsFlags && !readsEvents {
 				lastWarning = ""
 				continue
 			}
 			var written codegen.Schema
 			if latest == version {
-				// Only the flags may have changed: read them, and write the
-				// files when they did.
-				read, writtenVersion, err := Fetch(ctx, app, project.Id, true)
+				// Only the flags or events may have changed: read them, and
+				// write the files when they did.
+				read, writtenVersion, err := Fetch(ctx, app, project.Id)
+				if err == nil {
+					if readsEvents {
+						read, err = withEvents(ctx, app, project.Id, read, targets)
+					} else {
+						read.Events = schema.Events
+					}
+				}
 				if ctx.Err() != nil {
 					return ctx.Err()
 				}
 				if err != nil {
-					warn("Could not read the app's flags; trying again", err)
+					warn("Could not read the app's flags and events; trying again", err)
 					continue
 				}
-				if flagsFingerprint(read) == flags {
+				if fingerprint(read) == fingerprint(schema) {
 					lastWarning = ""
 					continue
 				}
-				app.Notef("The app's feature flags changed; writing the types again.")
+				app.Notef("The app's feature flags or events changed; writing the types again.")
 				if err := write(app, read, writtenVersion, targets); err != nil {
 					warn("Could not write the types; trying again", err)
 					continue
@@ -587,7 +599,7 @@ voidhash types generate --language swift --output App/VoidhashTypes.swift`,
 				}
 				written, latest = read, writtenVersion
 			}
-			version, flags, lastWarning = latest, flagsFingerprint(written), ""
+			schema, version, lastWarning = written, latest, ""
 		}
 	}
 	return cmd
@@ -629,6 +641,8 @@ func newCheck(app *cli.App) *cobra.Command {
 		Short: "Fail when a type file is behind the app.",
 		Long: `Check that every type file of this directory was generated from the app as it is now, by the version each file carries in its header. Exits with 1 when a file is stale, missing or carries no version, so a build can stop before shipping slugs that no longer exist.
 
+A file is also stale when production received an analytics event it does not list. New properties of a listed event do not make it stale, nor does an event the app stopped sending; one only the test environment received is reported without failing.
+
 ` + configured,
 		Example: `voidhash types check
 voidhash types check --language kotlin`,
@@ -661,6 +675,16 @@ voidhash types check --language kotlin`,
 			return err
 		}
 
+		var received api.SchemaEventsJsonEncoding
+		if typesEvents(targets) {
+			received, err = fetchEvents(ctx, app, project.Id)
+			if areEventsWithheld(err) {
+				app.Notef("The app's analytics events were not checked: they need permission to read its analytics.")
+			} else if err != nil {
+				return err
+			}
+		}
+
 		style := app.Style()
 		checked, behind := 0, 0
 		report := func(output, verdict string) {
@@ -673,10 +697,15 @@ voidhash types check --language kotlin`,
 			app.Printf("%s %s %s\n", style.Red("✗"), output, verdict)
 		}
 		for _, file := range targets {
-			report(file.Output, staleness(file.path, current))
+			verdict := staleness(file.path, current)
 			if file.Language != codegen.Swift && file.Language != codegen.Kotlin {
+				if verdict == "" {
+					verdict = eventsVerdict(app, file, received)
+				}
+				report(file.Output, verdict)
 				continue
 			}
+			report(file.Output, verdict)
 			emitter, _ := codegen.For(file.Language)
 			companion, needed := emitter.(codegen.WithCompanion).Companion(schema, codegen.Options{Output: file.Output, Package: file.Package})
 			beside := filepath.Join(filepath.Dir(file.path), filepath.Base(companion.Output))
@@ -684,6 +713,11 @@ voidhash types check --language kotlin`,
 				report(companion.Output, staleness(beside, current))
 			} else if content, err := os.ReadFile(beside); err == nil && codegen.IsGenerated(string(content)) {
 				report(companion.Output, "is stale: the app has no native components now")
+			}
+			verdict = eventsVerdict(app, file, received)
+			if _, listed := listedEvents(file); listed && file.Events != codegen.EventsOff {
+				_, output := eventsFile(file)
+				report(output, verdict)
 			}
 		}
 		if behind == 0 {

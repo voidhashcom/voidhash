@@ -25,16 +25,18 @@ namespace margelo::nitro {
     switch (hashString(string)) {
       case hashString("attribution"): return 0;
       case hashString("deepLink"): return 1;
-      case hashString("person"): return 2;
-      case hashString("identity"): return 3;
-      case hashString("flags"): return 4;
-      case hashString("schema"): return 5;
-      case hashString("consent"): return 6;
-      case hashString("diagnostic"): return 7;
-      case hashString("transaction"): return 8;
-      case hashString("purchaseIntent"): return 9;
-      case hashString("pushOpened"): return 10;
-      case hashString("pushForeground"): return 11;
+      case hashString("redemption"): return 2;
+      case hashString("person"): return 3;
+      case hashString("identity"): return 4;
+      case hashString("flags"): return 5;
+      case hashString("schema"): return 6;
+      case hashString("consent"): return 7;
+      case hashString("diagnostic"): return 8;
+      case hashString("transaction"): return 9;
+      case hashString("purchaseIntent"): return 10;
+      case hashString("pushOpened"): return 11;
+      case hashString("pushForeground"): return 12;
+      case hashString("inbox"): return 13;
       default: [[unlikely]]
         throw std::invalid_argument("Cannot convert \"" + string + "\" to enum NativeClientEventType - invalid value!");
     }
@@ -44,16 +46,18 @@ namespace margelo::nitro {
     switch (value->value()) {
       case 0: return createJSIString<"attribution">(runtime);
       case 1: return createJSIString<"deepLink">(runtime);
-      case 2: return createJSIString<"person">(runtime);
-      case 3: return createJSIString<"identity">(runtime);
-      case 4: return createJSIString<"flags">(runtime);
-      case 5: return createJSIString<"schema">(runtime);
-      case 6: return createJSIString<"consent">(runtime);
-      case 7: return createJSIString<"diagnostic">(runtime);
-      case 8: return createJSIString<"transaction">(runtime);
-      case 9: return createJSIString<"purchaseIntent">(runtime);
-      case 10: return createJSIString<"pushOpened">(runtime);
-      case 11: return createJSIString<"pushForeground">(runtime);
+      case 2: return createJSIString<"redemption">(runtime);
+      case 3: return createJSIString<"person">(runtime);
+      case 4: return createJSIString<"identity">(runtime);
+      case 5: return createJSIString<"flags">(runtime);
+      case 6: return createJSIString<"schema">(runtime);
+      case 7: return createJSIString<"consent">(runtime);
+      case 8: return createJSIString<"diagnostic">(runtime);
+      case 9: return createJSIString<"transaction">(runtime);
+      case 10: return createJSIString<"purchaseIntent">(runtime);
+      case 11: return createJSIString<"pushOpened">(runtime);
+      case 12: return createJSIString<"pushForeground">(runtime);
+      case 13: return createJSIString<"inbox">(runtime);
       default: [[unlikely]]
         throw std::invalid_argument("Cannot convert NativeClientEventType to JS - invalid value: " + std::to_string(value->value()) + "!");
     }
@@ -65,6 +69,7 @@ namespace margelo::nitro {
     switch (hashString(string)) {
       case hashString("attribution"): return true;
       case hashString("deepLink"): return true;
+      case hashString("redemption"): return true;
       case hashString("person"): return true;
       case hashString("identity"): return true;
       case hashString("flags"): return true;
@@ -75,6 +80,7 @@ namespace margelo::nitro {
       case hashString("purchaseIntent"): return true;
       case hashString("pushOpened"): return true;
       case hashString("pushForeground"): return true;
+      case hashString("inbox"): return true;
       default: return false;
     }
   }

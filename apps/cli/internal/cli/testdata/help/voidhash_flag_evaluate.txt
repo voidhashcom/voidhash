@@ -2,7 +2,8 @@ Show what one end user gets from each flag and why, as their app would see it in
 test with --env test. Looking places them in no experiment.
 
 Rules that ask about the app read --platform, --app-version, --os-version, --country and --locale;
-without them such a condition counts as not set.
+without them such a condition counts as not set. Rules that ask about a trait read what is stored on
+them, or --trait to see what another value would give, as an app that sets a flag context gets.
 
 With -q it prints the keys of the flags that are on for them.
 
@@ -28,6 +29,8 @@ Flags:
       --platform <platform>    The platform their app runs on (ios, android or web), for rules that
                                ask
   -q, --quiet                  Print only ids, one per line
+      --trait <key=value>      A trait to evaluate with instead of the stored one, as key=value
+                               (null for none) (can be repeated)
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error
@@ -39,3 +42,4 @@ Examples:
   voidhash flag evaluate alice@example.com
   voidhash flag evaluate device-1234 --flag new-checkout --env test
   voidhash flag evaluate alice@example.com --platform ios --app-version 2.4.1 --country DE
+  voidhash flag evaluate device-1234 --trait goal=lose_weight

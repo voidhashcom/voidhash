@@ -23,10 +23,10 @@ namespace margelo::nitro {
   int32_t JSIConverter<jni::local_ref<margelo::nitro::voidhash::JNativeStore>>::valueFromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     const auto string = value.asString(runtime).utf8(runtime);
     switch (hashString(string)) {
-      case hashString("appStore"): return 0;
-      case hashString("googlePlay"): return 1;
-      case hashString("development"): return 2;
-      case hashString("unknown"): return 3;
+      case hashString("unknown"): return 0;
+      case hashString("appStore"): return 1;
+      case hashString("googlePlay"): return 2;
+      case hashString("development"): return 3;
       default: [[unlikely]]
         throw std::invalid_argument("Cannot convert \"" + string + "\" to enum NativeStore - invalid value!");
     }
@@ -34,10 +34,10 @@ namespace margelo::nitro {
 
   jsi::Value JSIConverter<jni::local_ref<margelo::nitro::voidhash::JNativeStore>>::toJSI(jsi::Runtime& runtime, jni::alias_ref<margelo::nitro::voidhash::JNativeStore> value) {
     switch (value->value()) {
-      case 0: return createJSIString<"appStore">(runtime);
-      case 1: return createJSIString<"googlePlay">(runtime);
-      case 2: return createJSIString<"development">(runtime);
-      case 3: return createJSIString<"unknown">(runtime);
+      case 0: return createJSIString<"unknown">(runtime);
+      case 1: return createJSIString<"appStore">(runtime);
+      case 2: return createJSIString<"googlePlay">(runtime);
+      case 3: return createJSIString<"development">(runtime);
       default: [[unlikely]]
         throw std::invalid_argument("Cannot convert NativeStore to JS - invalid value: " + std::to_string(value->value()) + "!");
     }
@@ -47,10 +47,10 @@ namespace margelo::nitro {
     if (!value.isString()) return false;
     const auto string = value.getString(runtime).utf8(runtime);
     switch (hashString(string)) {
+      case hashString("unknown"): return true;
       case hashString("appStore"): return true;
       case hashString("googlePlay"): return true;
       case hashString("development"): return true;
-      case hashString("unknown"): return true;
       default: return false;
     }
   }

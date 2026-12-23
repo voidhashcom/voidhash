@@ -1,0 +1,24 @@
+Delete uploaded symbols. The stacks they made readable show the released build's names again, until
+the symbols are uploaded once more.
+
+Usage:
+  voidhash symbols delete <id...> [flags]
+
+Arguments:
+  id  The symbols' ids, sym_..., from 'voidhash symbols list'
+
+Flags:
+      --app <app>  The app to act on: its id, slug, organization/slug or name (default: this
+                   directory's app, then your default app)
+  -h, --help       Show help for this command
+  -y, --yes        Make the change without asking for confirmation
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash symbols delete sym_w4e6r0t5y2u8k3v9m2x7c1q8
+  voidhash symbols list --app-version 2.4.0 -q | xargs voidhash symbols delete --yes

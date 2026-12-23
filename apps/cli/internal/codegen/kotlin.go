@@ -8,7 +8,7 @@ import (
 )
 
 // kotlin writes one enum class per kind of slug, with the slug as its
-// value.
+// value, and one of the flags' keys.
 //
 // The Voidhash SDK for Android takes slugs as String (presentFlow(activity,
 // placement), hasActivePerk(slug), a product's slug), so the constants are
@@ -24,18 +24,20 @@ func (kotlin) Emit(schema Schema, options Options) string {
 	lines = append(lines, markers(options)...)
 	lines = append(lines,
 		"//",
-		"// The slugs of the app's products, locations and perks, as types.",
+		"// The slugs of the app's products, locations and perks, and the keys of its feature",
+		"// flags, as types.",
 		"// The Voidhash SDK takes a slug as a String: pass a constant's value, for example",
 		"//",
 		"//   voidhash.presentFlow(activity, VoidhashLocationSlug.ONBOARDING.value)",
 		"//   voidhash.getProducts().first { it.slug == VoidhashProductSlug.PRO_MONTHLY.value }",
 		"//   person.hasActivePerk(VoidhashPerkSlug.PRO.value)",
+		"//   voidhash.isFeatureEnabled(VoidhashFlagKey.NEW_CHECKOUT.value)",
 		"//",
 		"// A slug that is not a Kotlin name is spelled as one (pro-monthly is PRO_MONTHLY), and",
 		"// slugs that would share a name are numbered in the order of the slugs.",
 		"//",
-		"// Run `voidhash types generate` again when the app's products, locations or perks",
-		"// change; `voidhash types check` fails while this file is behind.",
+		"// Run `voidhash types generate` again when the app's products, locations, perks or",
+		"// flags change; `voidhash types check` fails while this file is behind, flags aside.",
 	)
 	packageName := options.Package
 	if packageName == "" {
@@ -56,9 +58,10 @@ func (kotlin) Emit(schema Schema, options Options) string {
 			"import com.voidhash.sdk.NoFlowInput",
 		)
 	}
-	lines = append(lines, kotlinEnum("VoidhashProductSlug", "products", schema.Products)...)
-	lines = append(lines, kotlinEnum("VoidhashLocationSlug", "locations", schema.Locations)...)
-	lines = append(lines, kotlinEnum("VoidhashPerkSlug", "perks", schema.Perks)...)
+	lines = append(lines, kotlinEnum("VoidhashProductSlug", "slugs of the app's products", "slug", schema.Products)...)
+	lines = append(lines, kotlinEnum("VoidhashLocationSlug", "slugs of the app's locations", "slug", schema.Locations)...)
+	lines = append(lines, kotlinEnum("VoidhashPerkSlug", "slugs of the app's perks", "slug", schema.Perks)...)
+	lines = append(lines, kotlinFlags(schema.Flags)...)
 	lines = append(lines, kotlinFlows(schema.Flows)...)
 	lines = append(lines, "")
 	return strings.Join(lines, "\n")
@@ -95,10 +98,11 @@ func KotlinPackage(output string) string {
 	return strings.Join(parts, ".")
 }
 
-func kotlinEnum(name, what string, slugs []string) []string {
+// kotlinEnum writes the enum of what the app has; one is what each of them is called.
+func kotlinEnum(name, what, one string, slugs []string) []string {
 	lines := []string{
 		"",
-		"/** The slugs of the app's " + what + ". */",
+		"/** The " + what + ". */",
 		"enum class " + name + "(val value: String) {",
 	}
 	names := identifiers(slugs, upperSnake, "SLUG", "_", nil)
@@ -112,7 +116,7 @@ func kotlinEnum(name, what string, slugs []string) []string {
 		"    override fun toString(): String = value",
 		"",
 		"    companion object {",
-		"        /** The constant of a slug, or null when the app had no such slug when this file was generated. */",
+		"        /** The constant of a "+one+", or null when the app had no such "+one+" when this file was generated. */",
 		"        fun fromValue(value: String): "+name+"? = values().firstOrNull { it.value == value }",
 		"    }",
 		"}",

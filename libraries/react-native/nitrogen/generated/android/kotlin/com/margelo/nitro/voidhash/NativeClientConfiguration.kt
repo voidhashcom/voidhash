@@ -56,6 +56,9 @@ data class NativeClientConfiguration(
   val automaticLifecycleEvents: Boolean,
   @DoNotStrip
   @Keep
+  val crashReports: Boolean?,
+  @DoNotStrip
+  @Keep
   val installAttribution: Boolean,
   @DoNotStrip
   @Keep
@@ -71,6 +74,9 @@ data class NativeClientConfiguration(
   val conversionValues: Boolean,
   @DoNotStrip
   @Keep
+  val appGroup: String?,
+  @DoNotStrip
+  @Keep
   val adAttributionConsent: NativeAdAttributionConsent?,
   @DoNotStrip
   @Keep
@@ -78,6 +84,9 @@ data class NativeClientConfiguration(
   @DoNotStrip
   @Keep
   val metaAppId: String?,
+  @DoNotStrip
+  @Keep
+  val nativeEventsJson: String?,
   @DoNotStrip
   @Keep
   val preloadLocations: Array<String>,
@@ -102,6 +111,9 @@ data class NativeClientConfiguration(
   @DoNotStrip
   @Keep
   val featureFlagDefaults: Map<String, Boolean>?,
+  @DoNotStrip
+  @Keep
+  val featureFlagVariantDefaultsJson: String?,
   @DoNotStrip
   @Keep
   val internalSchemaJson: String?,
@@ -132,14 +144,17 @@ data class NativeClientConfiguration(
       && Objects.deepEquals(this.analyticsWhilePending, other.analyticsWhilePending)
       && Objects.deepEquals(this.grantConsentOnIdentify, other.grantConsentOnIdentify)
       && Objects.deepEquals(this.automaticLifecycleEvents, other.automaticLifecycleEvents)
+      && Objects.deepEquals(this.crashReports, other.crashReports)
       && Objects.deepEquals(this.installAttribution, other.installAttribution)
       && Objects.deepEquals(this.collectAdvertisingId, other.collectAdvertisingId)
       && Objects.deepEquals(this.tcfConsent, other.tcfConsent)
       && Objects.deepEquals(this.automaticDeepLinks, other.automaticDeepLinks)
       && Objects.deepEquals(this.conversionValues, other.conversionValues)
+      && Objects.deepEquals(this.appGroup, other.appGroup)
       && Objects.deepEquals(this.adAttributionConsent, other.adAttributionConsent)
       && Objects.deepEquals(this.chosenAdAttributionConsent, other.chosenAdAttributionConsent)
       && Objects.deepEquals(this.metaAppId, other.metaAppId)
+      && Objects.deepEquals(this.nativeEventsJson, other.nativeEventsJson)
       && Objects.deepEquals(this.preloadLocations, other.preloadLocations)
       && Objects.deepEquals(this.flowRevisions, other.flowRevisions)
       && Objects.deepEquals(this.flowCapabilities, other.flowCapabilities)
@@ -148,6 +163,7 @@ data class NativeClientConfiguration(
       && Objects.deepEquals(this.screenTrackingEnabled, other.screenTrackingEnabled)
       && Objects.deepEquals(this.featureFlagMaxWaitMs, other.featureFlagMaxWaitMs)
       && Objects.deepEquals(this.featureFlagDefaults, other.featureFlagDefaults)
+      && Objects.deepEquals(this.featureFlagVariantDefaultsJson, other.featureFlagVariantDefaultsJson)
       && Objects.deepEquals(this.internalSchemaJson, other.internalSchemaJson)
       && Objects.deepEquals(this.appStoreMessages, other.appStoreMessages)
       && Objects.deepEquals(this.purchaseIntents, other.purchaseIntents)
@@ -168,14 +184,17 @@ data class NativeClientConfiguration(
       analyticsWhilePending,
       grantConsentOnIdentify,
       automaticLifecycleEvents,
+      crashReports,
       installAttribution,
       collectAdvertisingId,
       tcfConsent,
       automaticDeepLinks,
       conversionValues,
+      appGroup,
       adAttributionConsent,
       chosenAdAttributionConsent,
       metaAppId,
+      nativeEventsJson,
       preloadLocations,
       flowRevisions,
       flowCapabilities,
@@ -184,6 +203,7 @@ data class NativeClientConfiguration(
       screenTrackingEnabled,
       featureFlagMaxWaitMs,
       featureFlagDefaults,
+      featureFlagVariantDefaultsJson,
       internalSchemaJson,
       appStoreMessages,
       purchaseIntents,
@@ -199,8 +219,8 @@ data class NativeClientConfiguration(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(publishableKey: String, baseUrl: String, ingestUrl: String?, debug: Boolean, developmentMode: Boolean, distinctId: String?, readOnly: Boolean, analyticsConsent: NativeAnalyticsConsent, chosenAnalyticsConsent: NativeAnalyticsConsent?, analyticsWhilePending: NativePendingAnalytics, grantConsentOnIdentify: Boolean, automaticLifecycleEvents: Boolean, installAttribution: Boolean, collectAdvertisingId: Boolean, tcfConsent: Boolean, automaticDeepLinks: Boolean, conversionValues: Boolean, adAttributionConsent: NativeAdAttributionConsent?, chosenAdAttributionConsent: NativeAdAttributionConsent?, metaAppId: String?, preloadLocations: Array<String>, flowRevisions: Array<NativeFlowRevision>, flowCapabilities: Array<NativeFlowCapability>, flowRuntime: NativeFlowRuntime, flowLoading: NativeFlowLoading, screenTrackingEnabled: Boolean, featureFlagMaxWaitMs: Double?, featureFlagDefaults: Map<String, Boolean>?, internalSchemaJson: String?, appStoreMessages: NativeAppStoreMessages, purchaseIntents: NativePurchaseIntents, sdkVersion: String): NativeClientConfiguration {
-      return NativeClientConfiguration(publishableKey, baseUrl, ingestUrl, debug, developmentMode, distinctId, readOnly, analyticsConsent, chosenAnalyticsConsent, analyticsWhilePending, grantConsentOnIdentify, automaticLifecycleEvents, installAttribution, collectAdvertisingId, tcfConsent, automaticDeepLinks, conversionValues, adAttributionConsent, chosenAdAttributionConsent, metaAppId, preloadLocations, flowRevisions, flowCapabilities, flowRuntime, flowLoading, screenTrackingEnabled, featureFlagMaxWaitMs, featureFlagDefaults, internalSchemaJson, appStoreMessages, purchaseIntents, sdkVersion)
+    private fun fromCpp(publishableKey: String, baseUrl: String, ingestUrl: String?, debug: Boolean, developmentMode: Boolean, distinctId: String?, readOnly: Boolean, analyticsConsent: NativeAnalyticsConsent, chosenAnalyticsConsent: NativeAnalyticsConsent?, analyticsWhilePending: NativePendingAnalytics, grantConsentOnIdentify: Boolean, automaticLifecycleEvents: Boolean, crashReports: Boolean?, installAttribution: Boolean, collectAdvertisingId: Boolean, tcfConsent: Boolean, automaticDeepLinks: Boolean, conversionValues: Boolean, appGroup: String?, adAttributionConsent: NativeAdAttributionConsent?, chosenAdAttributionConsent: NativeAdAttributionConsent?, metaAppId: String?, nativeEventsJson: String?, preloadLocations: Array<String>, flowRevisions: Array<NativeFlowRevision>, flowCapabilities: Array<NativeFlowCapability>, flowRuntime: NativeFlowRuntime, flowLoading: NativeFlowLoading, screenTrackingEnabled: Boolean, featureFlagMaxWaitMs: Double?, featureFlagDefaults: Map<String, Boolean>?, featureFlagVariantDefaultsJson: String?, internalSchemaJson: String?, appStoreMessages: NativeAppStoreMessages, purchaseIntents: NativePurchaseIntents, sdkVersion: String): NativeClientConfiguration {
+      return NativeClientConfiguration(publishableKey, baseUrl, ingestUrl, debug, developmentMode, distinctId, readOnly, analyticsConsent, chosenAnalyticsConsent, analyticsWhilePending, grantConsentOnIdentify, automaticLifecycleEvents, crashReports, installAttribution, collectAdvertisingId, tcfConsent, automaticDeepLinks, conversionValues, appGroup, adAttributionConsent, chosenAdAttributionConsent, metaAppId, nativeEventsJson, preloadLocations, flowRevisions, flowCapabilities, flowRuntime, flowLoading, screenTrackingEnabled, featureFlagMaxWaitMs, featureFlagDefaults, featureFlagVariantDefaultsJson, internalSchemaJson, appStoreMessages, purchaseIntents, sdkVersion)
     }
   }
 }

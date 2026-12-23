@@ -67,6 +67,13 @@ class FeatureFlagEvaluationContextNormalizer implements DenormalizerInterface, N
         elseif (\array_key_exists('locale', $data) && $data['locale'] === null) {
             $object->setLocale(null);
         }
+        if (\array_key_exists('traits', $data)) {
+            $values = new \ArrayObject([], \ArrayObject::ARRAY_AS_PROPS);
+            foreach ($data['traits'] as $key => $value) {
+                $values[$key] = $value;
+            }
+            $object->setTraits($values);
+        }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
@@ -86,6 +93,13 @@ class FeatureFlagEvaluationContextNormalizer implements DenormalizerInterface, N
         }
         if ($data->isInitialized('locale')) {
             $dataArray['locale'] = $data->getLocale();
+        }
+        if ($data->isInitialized('traits') && null !== $data->getTraits()) {
+            $values = [];
+            foreach ($data->getTraits() as $key => $value) {
+                $values[$key] = $value;
+            }
+            $dataArray['traits'] = $values;
         }
         return $dataArray;
     }

@@ -16,6 +16,7 @@ import (
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/config"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/credit"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/domain"
+	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/errortracking"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/events"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/experiment"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/feedback"
@@ -40,10 +41,13 @@ import (
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/project"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/provider"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/push"
+	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/referral"
+	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/redemption"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/refund"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/sandbox"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/settings"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/status"
+	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/symbols"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/types"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/webhook"
 )
@@ -80,12 +84,12 @@ voidhash product list --json`,
 			status.New(app), status.NewSetup(app), link.NewLink(app), link.NewUnlink(app), link.NewSwitch(app), open.New(app),
 		}},
 		{"persons", "Persons and access", []*cobra.Command{person.New(app)}},
-		{"catalog", "Catalog", []*cobra.Command{product.New(app), perk.New(app), credit.New(app)}},
-		{"payments", "Payments", []*cobra.Command{provider.New(app), refund.New(app)}},
+		{"catalog", "Catalog", []*cobra.Command{product.New(app), perk.New(app), credit.New(app), referral.New(app)}},
+		{"payments", "Payments", []*cobra.Command{provider.New(app), refund.New(app), redemption.New(app)}},
 		{"flows", "Flows", []*cobra.Command{paywall.New(app), location.New(app)}},
 		{"flags", "Flags and experiments", []*cobra.Command{flag.New(app), experiment.New(app)}},
 		{"analytics", "Analytics and ads", []*cobra.Command{
-			events.New(app), insights.New(app), analytics.New(app), ads.New(app),
+			events.New(app), errortracking.New(app), symbols.New(app), insights.New(app), analytics.New(app), ads.New(app),
 		}},
 		{"backend", "Your backend", []*cobra.Command{webhook.New(app)}},
 		{"messaging", "Messaging", []*cobra.Command{push.New(app)}},

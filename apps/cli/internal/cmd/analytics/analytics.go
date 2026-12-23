@@ -19,10 +19,10 @@ import (
 func New(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "analytics",
-		Short: "Acquisition, cohorts, tracking health, charts and alerts.",
-		Long:  "Who your campaigns and other touches brought in, how their revenue grows, whether tracking works, every built-in chart, and alerts on events that look broken.",
+		Short: "Acquisition, cohorts, re-engagement, tracking health, charts and alerts.",
+		Long:  "Who your campaigns and other touches brought in, how their revenue grows, what links earned by bringing people back, whether tracking works, every built-in chart, and alerts on events that look broken.",
 	}
-	cmd.AddCommand(newAcquisition(app), newCohorts(app), newHealth(app), newCharts(app), newChart(app), newAlerts(app))
+	cmd.AddCommand(newAcquisition(app), newCohorts(app), newReengagement(app), newHealth(app), newCharts(app), newChart(app), newAlerts(app))
 	return cmd
 }
 

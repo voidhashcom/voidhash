@@ -21,6 +21,8 @@ import (
 // SDKs send.
 type EventCaptureService struct {
 	client *Client
+	// errors bounds how many errors CaptureError sends.
+	errors errorLimiter
 }
 
 // Event is a single analytics capture.

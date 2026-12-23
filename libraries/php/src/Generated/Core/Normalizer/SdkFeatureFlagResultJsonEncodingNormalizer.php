@@ -58,6 +58,9 @@ class SdkFeatureFlagResultJsonEncodingNormalizer implements DenormalizerInterfac
         elseif (\array_key_exists('variantKey', $data) && $data['variantKey'] === null) {
             $object->setVariantKey(null);
         }
+        if (\array_key_exists('exposure', $data)) {
+            $object->setExposure($this->denormalizer->denormalize($data['exposure'], \Voidhash\Generated\Core\Model\SdkFeatureFlagExposure::class, 'json', $context));
+        }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
@@ -67,6 +70,9 @@ class SdkFeatureFlagResultJsonEncodingNormalizer implements DenormalizerInterfac
         $dataArray['key'] = $data->getKey();
         $dataArray['payload'] = $data->getPayload();
         $dataArray['variantKey'] = $data->getVariantKey();
+        if ($data->isInitialized('exposure') && null !== $data->getExposure()) {
+            $dataArray['exposure'] = $this->normalizer->normalize($data->getExposure(), 'json', $context);
+        }
         return $dataArray;
     }
     public function getSupportedTypes(?string $format = null): array

@@ -79,6 +79,12 @@ class PushNotificationDeliveryJsonEncodingNormalizer implements DenormalizerInte
         elseif (\array_key_exists('completedAt', $data) && $data['completedAt'] === null) {
             $object->setCompletedAt(null);
         }
+        if (\array_key_exists('deliveredAt', $data) && $data['deliveredAt'] !== null) {
+            $object->setDeliveredAt($data['deliveredAt']);
+        }
+        elseif (\array_key_exists('deliveredAt', $data) && $data['deliveredAt'] === null) {
+            $object->setDeliveredAt(null);
+        }
         if (\array_key_exists('lastError', $data) && $data['lastError'] !== null) {
             $object->setLastError($data['lastError']);
         }
@@ -109,6 +115,7 @@ class PushNotificationDeliveryJsonEncodingNormalizer implements DenormalizerInte
         $dataArray['heldUntil'] = $data->getHeldUntil();
         $dataArray['dropReason'] = $data->getDropReason();
         $dataArray['completedAt'] = $data->getCompletedAt();
+        $dataArray['deliveredAt'] = $data->getDeliveredAt();
         $dataArray['lastError'] = $data->getLastError();
         $dataArray['providerMessageId'] = $data->getProviderMessageId();
         $dataArray['createdAt'] = $data->getCreatedAt();

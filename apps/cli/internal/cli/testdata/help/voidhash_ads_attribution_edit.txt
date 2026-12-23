@@ -19,8 +19,14 @@ Flags:
                                    Sources to skip: play_install_referrer, meta_install_referrer,
                                    apple_ads, custom_product_page, deferred_link
   -h, --help                       Show help for this command
+      --ignore-active-within-days <days>
+                                   Credit a link only to people who had not used the app for this
+                                   many days, 1 to 365 (0 counts everyone)
       --ios-team-id <ios-team-id>  App identifier prefix for iOS universal links
       --json                       Print the API objects as JSON, for scripts
+      --reengagement-window-days <days>
+                                   How long a link that brings someone back is credited with what
+                                   they buy, in days from 1 to 90
       --rules-file <rules-file>    JSON array of conversion rules, or - for standard input
       --uninstall-estimates        Check for uninstalls daily (--uninstall-estimates=false to stop)
   -y, --yes                        Make the change without asking for confirmation
@@ -35,3 +41,4 @@ Examples:
   voidhash ads attribution edit --uninstall-estimates
   voidhash ads attribution edit --conversion-values=false
   voidhash ads attribution edit --disabled-sources apple_ads,deferred_link
+  voidhash ads attribution edit --reengagement-window-days 14 --ignore-active-within-days 7

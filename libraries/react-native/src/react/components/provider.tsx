@@ -2,6 +2,7 @@ import * as Option from "effect/Option";
 import React, { type ReactNode, createContext } from "react";
 
 import type { VoidhashClient } from "../../client";
+import { ActiveVoidhashClientContext } from "./active-client-context";
 import {
   type VoidhashInitError,
   type VoidhashInitStatus,
@@ -29,14 +30,6 @@ export interface VoidhashContext {
   /** `"disabled"` when the client was created with `enabled: false`. */
   status: VoidhashInitStatus;
 }
-
-/**
- * Shared across every client's provider so integrations shipped as separate
- * subpaths (`./expo-router`, `./react-navigation`) can reach the client that
- * is mounted above them without knowing which `createVoidhashClient` result
- * produced it.
- */
-const ActiveVoidhashClientContext = createContext<Option.Option<VoidhashClient>>(Option.none());
 
 /**
  * Returns the client of the nearest `VoidhashProvider`.

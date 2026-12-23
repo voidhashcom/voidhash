@@ -40,6 +40,8 @@ struct NativeClientError: Error, CustomStringConvertible, LocalizedError, Equata
             return NativeClientError(code: error.code, detail: error.message)
         case let error as VoidhashLinkError:
             return NativeClientError(code: error.code, detail: error.message)
+        case let error as VoidhashReferralError:
+            return NativeClientError(code: error.code, detail: error.message)
         case let error as VoidhashApiError:
             return NativeClientError(code: error.code, detail: error.message)
         case let error as ReconcileTransactionsError:
@@ -103,11 +105,13 @@ struct NativeClientCoreConfiguration: Sendable, Equatable {
     var analyticsWhilePending: PendingAnalytics = .drop
     var grantConsentOnIdentify: Bool = false
     var automaticLifecycleEvents: Bool
+    var crashReports = false
     var installAttribution: Bool
     var collectAdvertisingId = false
     var automaticDeepLinks = true
     var conversionValues = true
     var tcfConsent = false
+    var appGroup: String? = nil
     /// `nil` attributes installs under the analytics consent.
     var adAttributionConsent: AdAttributionConsent? = nil
     var chosenAdAttributionConsent: AdAttributionConsent? = nil
@@ -122,9 +126,12 @@ struct NativeClientCoreConfiguration: Sendable, Equatable {
     /// off.
     var showsFlowLoading: Bool = true
     var screenTrackingEnabled: Bool
+    /// The facade's `nativeEvents` option, whose lists it has validated; `nil` keeps every event.
+    var nativeEventsJson: String? = nil
     /// `nil` keeps the native client's default wait.
     var featureFlagMaxWaitMilliseconds: Double? = nil
     var featureFlagDefaults: [String: Bool] = [:]
+    var featureFlagVariantDefaultsJson: String? = nil
     var internalSchemaJson: String?
     var appStoreMessages: VoidhashAppStoreMessagesHandling = .deferWhileFlowPresented
     var purchaseIntents: VoidhashPurchaseIntentHandling = .purchaseWhenReady
@@ -139,6 +146,16 @@ struct NativePersonPayload: Sendable, Equatable {
     let isStale: Bool
     let isExpired: Bool
     let reason: StaleReason
+}
+
+/// `{ variantKey, payload? }`, a flag's default or override as the facade writes it.
+struct NativeFlagVariant: Decodable {
+    let variantKey: String
+    let payload: JSONValue?
+
+    var variant: FeatureFlagVariant {
+        return FeatureFlagVariant(key: variantKey, payload: payload == .null ? nil : payload)
+    }
 }
 
 struct NativeFlagPayload: Sendable, Equatable {
@@ -204,7 +221,9 @@ enum NativeClientCoreEvent: Sendable {
     case schema(String)
     case attribution(Double, InstallAttribution)
     case deepLink(Double, DeepLink)
+    case redemption(Double, RedemptionResult)
     case pushOpened(Double, PushOpened)
+    case inbox(Double, [InboxMessage])
     /// A notification that arrived while the app is open, waiting for ``answerPushForeground``.
     case pushForeground(Double, PushMessage)
     case consent(AnalyticsConsent)
@@ -537,7 +556,11 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
             featureFlags: FeatureFlagOptions(
                 maxWaitMilliseconds: configuration.featureFlagMaxWaitMilliseconds
                     ?? FeatureFlagOptions().maxWaitMilliseconds,
-                defaults: configuration.featureFlagDefaults),
+                defaults: configuration.featureFlagDefaults,
+                variantDefaults: try configuration.featureFlagVariantDefaultsJson.map { json in
+                    try VoidhashNativeClientCore.decoded([String: NativeFlagVariant].self, from: json)
+                        .mapValues(\.variant)
+                } ?? [:]),
             installAttribution: configuration.installAttribution,
             analyticsWhilePending: configuration.analyticsWhilePending,
             grantConsentOnIdentify: configuration.grantConsentOnIdentify,
@@ -547,7 +570,9 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
             collectAdvertisingId: configuration.collectAdvertisingId,
             automaticDeepLinks: configuration.automaticDeepLinks,
             conversionValues: configuration.conversionValues,
-            tcfConsent: configuration.tcfConsent)
+            tcfConsent: configuration.tcfConsent,
+            crashReports: configuration.crashReports,
+            appGroup: configuration.appGroup)
         if let identityTokens = lock.withLock({ self.identityTokens }) {
             options.identityToken = { distinctId in
                 let token = try await identityTokens.getToken(distinctId)
@@ -578,7 +603,8 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
                 }
                 await importLegacyData(configuration)
             },
-            events: { [weak self] event in self?.forward(event) })
+            events: { [weak self] event in self?.forward(event) },
+            nativeEvents: configuration.nativeEventsJson.map(Self.nativeEventFilter))
         let client = makeClient(configuration.publishableKey, options, host)
         // Subscribed before the client starts, so nothing it reports while starting is missed,
         // and forwarded once it started: after the identity and state it announces.
@@ -911,6 +937,55 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
         }
     }
 
+    /// Counts the current person in the A/B test that decides `flagKey`, from this moment.
+    /// Nothing before `start()`: no flag was read by then.
+    func recordExposure(_ flagKey: String) {
+        guard let client = lock.withLock({ client }) else {
+            return
+        }
+        let readAt = now()
+        Task { await client.recordExposure(flagKey, readAt: readAt) }
+    }
+
+    /// Evaluates flags with these attributes from now on, in call order with identity changes.
+    func setFlagContext(_ contextJson: String) -> Task<Void, any Error> {
+        return ordered.submit {
+            let context = try VoidhashNativeClientCore.decoded(
+                [String: JSONValue].self, from: contextJson)
+            try await self.call { client in try await client.setFlagContext(context) }
+        }
+    }
+
+    /// Makes `flagKey` read as `true`, `false` or a variant, or as evaluated again with `nil`.
+    func overrideFeatureFlag(_ flagKey: String, valueJson: String?) -> Task<Void, any Error> {
+        return ordered.submit {
+            let value = try valueJson.map {
+                try VoidhashNativeClientCore.decoded(JSONValue.self, from: $0)
+            }
+            if case .bool(let isEnabled)? = value {
+                return try await self.call { client in
+                    await client.overrideFeatureFlag(flagKey, to: isEnabled)
+                }
+            }
+            let variant = try valueJson.map {
+                try VoidhashNativeClientCore.decoded(NativeFlagVariant.self, from: $0).variant
+            }
+            try await self.call { client in
+                await client.overrideFeatureFlag(flagKey, to: variant)
+            }
+        }
+    }
+
+    private static func decoded<Value: Decodable>(_ type: Value.Type, from json: String) throws
+        -> Value
+    {
+        do {
+            return try JSONDecoder().decode(type, from: Data(json.utf8))
+        } catch {
+            throw NativeClientError.invalidArgument("\(json) is not what a flag takes")
+        }
+    }
+
     func getFlow(location: String) async throws -> String {
         return try await call { client in
             let state: Stale<SdkResolvedFlow?>
@@ -1238,6 +1313,14 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
         try await call { await $0.handleDeepLink(url) }
     }
 
+    func redeem(_ url: URL) async throws -> RedemptionResult {
+        try await call { try await $0.redeem(url) }
+    }
+
+    func onRedemption(_ id: Double) throws {
+        try observe(id, stream: { $0.redemptions() }, event: { .redemption(id, $0) })
+    }
+
     func createLink(
         path: String, data: [String: String], campaign: String?, channel: String?,
         preview: LinkPreview?
@@ -1246,6 +1329,14 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
             try await $0.createLink(
                 path: path, data: data, campaign: campaign, channel: channel, preview: preview)
         }
+    }
+
+    func getReferral(_ program: String) async throws -> Referral {
+        try await call { try await $0.getReferral(program: program) }
+    }
+
+    func applyReferralCode(_ code: String) async throws -> ReferralCodeAnswer {
+        try await call { try await $0.applyReferralCode(code) }
     }
 
     func onAttribution(_ id: Double) throws {
@@ -1310,6 +1401,28 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
             throw NativeClientError.invalidArgument("Expected a push topic's id")
         }
         try await call { await $0.setTopic(topicId, subscribed: subscribed) }
+    }
+
+    // MARK: - Inbox
+
+    func getInboxMessages() async throws -> [InboxMessage] {
+        try await call { try await $0.inbox.getMessages() }
+    }
+
+    func markInboxMessageRead(_ messageId: String) async throws {
+        try await call { await $0.inbox.markRead(messageId) }
+    }
+
+    func markInboxRead() async throws {
+        try await call { try await $0.inbox.markAllRead() }
+    }
+
+    func deleteInboxMessage(_ messageId: String) async throws {
+        try await call { await $0.inbox.delete(messageId) }
+    }
+
+    func onInboxMessages(_ id: Double) throws {
+        try observe(id, stream: { $0.inbox.messages() }, event: { .inbox(id, $0) })
     }
 
     // MARK: - Push notifications
@@ -1391,7 +1504,12 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
         guard let properties = Self.object(json) else {
             throw NativeClientError.invalidArgument("Event properties must be a JSON object")
         }
-        try await call { await $0.setEventProperties(properties) }
+        try await call { client in
+            await client.setEventProperties(properties)
+            if case .object(let once)? = properties["$set_once"] {
+                await client.setEventProperties(once, once: true)
+            }
+        }
     }
 
     func unsetEventProperty(_ name: String) async throws {
@@ -1402,11 +1520,17 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
         try await call { await $0.clearEventProperties() }
     }
 
-    func updateConversionValue(_ fine: Double, coarse: String, lockWindow: Bool) async throws -> String {
+    func updateConversionValue(
+        _ fine: Double, coarse: String, lockWindow: Bool, target: ConversionTarget = .install,
+        tag: String? = nil
+    ) async throws -> String {
         guard let fine = Int(exactly: fine), (0...63).contains(fine),
             let coarse = ConversionValue(rawValue: coarse)
         else { throw NativeClientError.invalidArgument("Expected 0...63 and low, medium or high") }
-        try await call { await $0.updateConversionValue(fine: fine, coarse: coarse, lockWindow: lockWindow) }
+        try await call {
+            await $0.updateConversionValue(
+                fine: fine, coarse: coarse, lockWindow: lockWindow, target: target, tag: tag)
+        }
         return "submitted"
     }
 
@@ -1454,6 +1578,19 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
         target?.captureNow(eventName, properties: properties, capturedAt: capturedAt)
     }
 
+    /// ``capture(_:propertiesJson:capturedAt:)`` for an error the app does not survive: returns
+    /// once the event is stored, or after a quarter of a second. Before the client has started the
+    /// event is held in memory like any other, and lost with the app.
+    func captureFatal(_ eventName: String, propertiesJson: String) {
+        guard let properties = VoidhashNativeClientCore.object(propertiesJson),
+            let client = lock.withLock({ client ?? startingClient })
+        else {
+            capture(eventName, propertiesJson: propertiesJson)
+            return
+        }
+        client.captureFatalNow(eventName, properties: properties)
+    }
+
     /// Queues a `$screen` view the facade's screen tracker built, with its properties as they are.
     func screen(_ name: String, propertiesJson: String, capturedAt: Double? = nil) {
         guard lock.withLock({ configuration?.screenTrackingEnabled ?? true }) else {
@@ -1464,6 +1601,12 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
 
     func flush() async throws -> FlushStatus {
         return try await call { client in await client.flush() }
+    }
+
+    func flushBeforeExit(timeoutMs: Double) async throws -> Int {
+        return try await call { client in
+            await client.flushBeforeExit(timeout: timeoutMs / 1000)
+        }
     }
 
     func getSessionId() -> String {
@@ -1669,6 +1812,23 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
             return nil
         }
         return String(decoding: data, as: UTF8.self)
+    }
+
+    /// The filter `json` describes. One that cannot be read keeps no event: it is there to keep
+    /// data in.
+    static func nativeEventFilter(_ json: String) -> VoidhashNativeEventFilter {
+        struct Lists: Decodable {
+            var allow: Set<String>?
+            var block: Set<String>?
+            var allowProperties: Set<String>?
+            var blockProperties: Set<String>?
+        }
+        guard let lists = try? JSONDecoder().decode(Lists.self, from: Data(json.utf8)) else {
+            return VoidhashNativeEventFilter(allow: [])
+        }
+        return VoidhashNativeEventFilter(
+            allow: lists.allow, block: lists.block ?? [], allowProperties: lists.allowProperties,
+            blockProperties: lists.blockProperties ?? [])
     }
 
     /// A JSON object string as values the SDK takes; `nil` for anything else.

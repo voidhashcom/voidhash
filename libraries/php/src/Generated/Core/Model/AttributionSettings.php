@@ -55,6 +55,12 @@ class AttributionSettings
      */
     protected $conversionValues;
     /**
+     * Credit for links that bring back people who already have the app.
+     *
+     * @var ReengagementSettings
+     */
+    protected $reengagement;
+    /**
      * Hosts on which the app can recognize its attribution links.
      *
      * @var list<string>
@@ -212,6 +218,28 @@ class AttributionSettings
     {
         $this->initialized['conversionValues'] = true;
         $this->conversionValues = $conversionValues;
+        return $this;
+    }
+    /**
+     * Credit for links that bring back people who already have the app.
+     *
+     * @return ReengagementSettings
+     */
+    public function getReengagement(): ReengagementSettings
+    {
+        return $this->reengagement;
+    }
+    /**
+     * Credit for links that bring back people who already have the app.
+     *
+     * @param ReengagementSettings $reengagement
+     *
+     * @return self
+     */
+    public function setReengagement(ReengagementSettings $reengagement): self
+    {
+        $this->initialized['reengagement'] = true;
+        $this->reengagement = $reengagement;
         return $this;
     }
     /**

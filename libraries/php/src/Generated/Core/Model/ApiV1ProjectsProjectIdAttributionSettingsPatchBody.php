@@ -49,6 +49,12 @@ class ApiV1ProjectsProjectIdAttributionSettingsPatchBody
      */
     protected $conversionValues;
     /**
+     * Changes to the credit for bringing people back. Omitted fields keep their values.
+     *
+     * @var ApiV1ProjectsProjectIdAttributionSettingsPatchBodyReengagement|null
+     */
+    protected $reengagement;
+    /**
      * Check inactive production push tokens daily for estimated uninstalls. Off by default. Ordinary push deliveries can also report unregistered tokens.
      *
      * @return bool|null
@@ -178,6 +184,28 @@ class ApiV1ProjectsProjectIdAttributionSettingsPatchBody
     {
         $this->initialized['conversionValues'] = true;
         $this->conversionValues = $conversionValues;
+        return $this;
+    }
+    /**
+     * Changes to the credit for bringing people back. Omitted fields keep their values.
+     *
+     * @return ApiV1ProjectsProjectIdAttributionSettingsPatchBodyReengagement|null
+     */
+    public function getReengagement(): ?ApiV1ProjectsProjectIdAttributionSettingsPatchBodyReengagement
+    {
+        return $this->reengagement;
+    }
+    /**
+     * Changes to the credit for bringing people back. Omitted fields keep their values.
+     *
+     * @param ApiV1ProjectsProjectIdAttributionSettingsPatchBodyReengagement|null $reengagement
+     *
+     * @return self
+     */
+    public function setReengagement(?ApiV1ProjectsProjectIdAttributionSettingsPatchBodyReengagement $reengagement): self
+    {
+        $this->initialized['reengagement'] = true;
+        $this->reengagement = $reengagement;
         return $this;
     }
 }

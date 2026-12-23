@@ -16,6 +16,19 @@ export interface VoidhashPluginOptions {
    * notification still goes to `expo-notifications` or whichever library handles yours.
    */
   push?: boolean;
+  /**
+   * iOS App Group the app shares with its widgets and extensions, such as `group.com.example.app`.
+   * Adds the App Groups entitlement to the app. Pass the same value as the client's `appGroup`
+   * option, and give the entitlement to each extension target too.
+   */
+  appGroup?: string;
+  /**
+   * Adds a Notification Service Extension to the iOS app, which shows the images and buttons of
+   * notifications sent through Voidhash and, with `appGroup`, reports that they arrived. An app has
+   * one such extension: leave this out when another plugin adds one. Turning it off again takes
+   * `expo prebuild --clean`.
+   */
+  notificationExtension?: boolean;
   /** @deprecated Paywalls are included in every build. This option is ignored. */
   renderer?: boolean | "views";
   /**

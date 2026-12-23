@@ -1,16 +1,18 @@
-Who your campaigns and other touches brought in, how their revenue grows, whether tracking works,
-every built-in chart, and alerts on events that look broken.
+Who your campaigns and other touches brought in, how their revenue grows, what links earned by
+bringing people back, whether tracking works, every built-in chart, and alerts on events that look
+broken.
 
 Usage:
   voidhash analytics <command> [flags]
 
 Commands:
-  acquisition  Report the people each campaign or other touch brought in, and what they paid.
-  cohorts      Show how revenue from people acquired each week grows over time.
-  health       Check that web and app tracking report what measuring ads relies on.
-  charts       List the built-in charts.
-  chart        Run one of the built-in charts.
-  alerts       Rules that tell owners and admins when events or money look wrong.
+  acquisition   Report the people each campaign or other touch brought in, and what they paid.
+  cohorts       Show how revenue from people acquired each week grows over time.
+  reengagement  Report what links and ads earned by bringing people back.
+  health        Check that web and app tracking report what measuring ads relies on.
+  charts        List the built-in charts.
+  chart         Run one of the built-in charts.
+  alerts        Rules that tell owners and admins when events or money look wrong.
 
 Flags:
   -h, --help  Show help for this command

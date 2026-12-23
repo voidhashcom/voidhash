@@ -28,7 +28,7 @@ func New(app *cli.App) *cobra.Command {
 
 Voidhash changes ads only in an ad account someone turned managing on for, with a daily budget limit, in Studio; 'voidhash ads management view' shows where. Everything is created paused unless --status on says otherwise, and whatever starts or raises spending says the most it can spend and asks first. Amounts are typed in the ad account's currency, as people write them: 1000 or 1000.50.`,
 	}
-	cmd.AddCommand(newAccounts(app), newConnect(app), newDisconnect(app), newCampaigns(app), newManagement(app), newCampaign(app), newAdGroup(app), newAd(app), newReport(app), newIssues(app), newSettings(app), newMeasurement(app), newAttribution(app), newInstall(app), newLink(app), newDestination(app))
+	cmd.AddCommand(newAccounts(app), newConnect(app), newDisconnect(app), newCampaigns(app), newManagement(app), newCampaign(app), newAdGroup(app), newAd(app), newReport(app), newIssues(app), newSettings(app), newMeasurement(app), newAttribution(app), newInstall(app), newLink(app), newDestination(app), newMapping(app))
 	return cmd
 }
 

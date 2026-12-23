@@ -52,6 +52,9 @@ type experiment struct {
 	FirstStartedAt *string `json:"firstStartedAt"`
 	// Audience is who it may enroll; nil when it enrolls everyone.
 	Audience *audience `json:"audience"`
+	// FlagExposure is when the flags its arms set count an end user: "read"
+	// or "fetch"; empty from a server that does not say.
+	FlagExposure string `json:"flagExposure"`
 	// RolloutDifferences are where a concluded experiment's winner ran
 	// another build than the one its location went on to show.
 	RolloutDifferences []rolloutDifference `json:"rolloutDifferences"`
@@ -280,6 +283,12 @@ func armDoesLabel(one arm, where places, inUse []flags.Flag) string {
 	return strings.Join(parts, ", ")
 }
 
+// flagExposureLabels say when the flags an experiment's arms set count an end user.
+var flagExposureLabels = map[string]string{
+	"read":  "when the app reads one of its flags",
+	"fetch": "when the app fetches its flags",
+}
+
 func statusLabel(app *cli.App, e experiment) string {
 	switch {
 	case e.Status == "running" && e.StartedAt != nil:
@@ -465,6 +474,10 @@ voidhash experiment view exp_123 --json`,
 			rows = [][]string{{"none yet"}}
 		}
 		fields = append(fields, cli.Field{Label: "Arms", Value: cli.FormatRows(rows)})
+		// Only flags are fetched ahead of being read; a paywall counts when it is shown.
+		if counted, known := flagExposureLabels[found.FlagExposure]; known && inUse != nil {
+			fields = append(fields, cli.Field{Label: "Counts people", Value: counted})
+		}
 		if winner != "" {
 			fields = append(fields, cli.Field{Label: "Winner", Value: winner})
 		}

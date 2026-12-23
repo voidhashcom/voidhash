@@ -117,36 +117,37 @@ export const voidhash = createVoidhashClient("vh_pk_...", {
 });
 ```
 
-| Option                     | Default                    | Notes                                                                              |
-| -------------------------- | -------------------------- | ---------------------------------------------------------------------------------- |
-| `scheme`                   | none                       | Deprecated. Accepted for compatibility; no longer needed.                          |
-| `distinctId`               | Persisted anonymous id     | Seeds the first `init()` only; usually omit and `identify()`. Blank is ignored.    |
-| `debug`                    | `false`                    | Verbose HTTP logging.                                                              |
-| `dev`                      | `false`                    | Fake-store purchases in debug builds; ignored in release builds.                   |
-| `enabled`                  | `true`                     | `false` ships the SDK fully inert. Fixed at construction.                          |
-| `readOnly`                 | `false`                    | Observer mode; see below. Mutable via `client.setReadOnly()`.                      |
-| `baseUrl`                  | `https://api.voidhash.com` | API origin; an absolute `http(s)` URL. Blank is ignored.                           |
-| `ingestUrl`                | Same origin as `baseUrl`   | Analytics origin override; an absolute `http(s)` URL. Blank is ignored.            |
-| `analyticsConsent`         | `"granted"`                | `"denied"` or `"pending"` turns analytics off; see "Analytics consent".            |
-| `analyticsWhilePending`    | `"drop"`                   | `"buffer"` holds events while consent is pending; see "Analytics consent".         |
-| `grantConsentOnIdentify`   | `false`                    | `identify()` grants a pending consent; see "Analytics consent".                    |
-| `automaticLifecycleEvents` | `true`                     | Automatic `$app_*` lifecycle and `$sign_out` events.                               |
-| `installAttribution`       | `true`                     | Credits new installs to the ad behind them.                                        |
-| `tcfConsent`               | `false`                    | Follow [IAB TCF v2 consent](#iab-tcf-v2-consent) from the app’s CMP.               |
-| `collectAdvertisingId`     | `false`                    | Allow the advertising ID with attribution consent and platform permission.         |
-| `automaticDeepLinks`       | `true`                     | Listen to React Native links alongside your router.                                |
-| `conversionValues`         | `true`                     | Allow iOS conversion updates when enabled for the project.                         |
-| `adAttributionConsent`     | follows `analyticsConsent` | `"pending"` or `"denied"` reads no install attribution; see "Install attribution". |
-| `metaAppId`                | none                       | Android: also asks Meta's apps about the install; see "Install attribution".       |
-| `screenTracking`           | `{ enabled: true }`        | Automatic `$screen` events; see "Screen tracking".                                 |
-| `flowCapabilities`         | All                        | Optional list that restricts the built-in actions. See [Paywalls](#paywalls).      |
-| `featureFlags`             | `{ maxWaitMs: 2000 }`      | How long a first flag read waits, and flag defaults; see "Feature flags".          |
-| `flowRuntime`              | `"linked"`                 | Experimental: `"module"` draws flows with the runtime each flow names; see below.  |
-| `preloadLocations`         | `[]`                       | Locations whose flows download at launch; see "Paywalls".                          |
-| `flowRevisions`            | `{}`                       | Interface revision per location, from the generated declarations; see "Paywalls".  |
-| `onDiagnostic`             | none                       | Reports failures the SDK recovered from; see below.                                |
-| `connectivity`             | none                       | No longer needed: reachability is observed natively. Accepted and ignored.         |
-| `unstable_swallowErrors`   | `false`                    | Deprecated; see below.                                                             |
+| Option                     | Default                    | Notes                                                                                                                                                     |
+| -------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scheme`                   | none                       | Deprecated. Accepted for compatibility; no longer needed.                                                                                                 |
+| `distinctId`               | Persisted anonymous id     | Seeds the first `init()` only; usually omit and `identify()`. Blank is ignored.                                                                           |
+| `debug`                    | `false`                    | Verbose HTTP logging.                                                                                                                                     |
+| `dev`                      | `false`                    | Fake-store purchases in debug builds; ignored in release builds.                                                                                          |
+| `enabled`                  | `true`                     | `false` ships the SDK fully inert. Fixed at construction.                                                                                                 |
+| `readOnly`                 | `false`                    | Observer mode; see below. Mutable via `client.setReadOnly()`.                                                                                             |
+| `baseUrl`                  | `https://api.voidhash.com` | API origin; an absolute `http(s)` URL. Blank is ignored.                                                                                                  |
+| `ingestUrl`                | Same origin as `baseUrl`   | Analytics origin override; an absolute `http(s)` URL. Blank is ignored.                                                                                   |
+| `analyticsConsent`         | `"granted"`                | `"denied"` or `"pending"` turns analytics off; see "Analytics consent".                                                                                   |
+| `analyticsWhilePending`    | `"drop"`                   | `"buffer"` holds events while consent is pending; see "Analytics consent".                                                                                |
+| `grantConsentOnIdentify`   | `false`                    | `identify()` grants a pending consent; see "Analytics consent".                                                                                           |
+| `automaticLifecycleEvents` | `true`                     | Automatic `$app_*` lifecycle and `$sign_out` events.                                                                                                      |
+| `installAttribution`       | `true`                     | Credits new installs to the ad behind them.                                                                                                               |
+| `appGroup`                 | none                       | iOS App Group shared with widgets and extensions that use the Swift SDK, so they are the same person. The config plugin's `appGroup` adds the capability. |
+| `tcfConsent`               | `false`                    | Follow [IAB TCF v2 consent](#iab-tcf-v2-consent) from the app’s CMP.                                                                                      |
+| `collectAdvertisingId`     | `false`                    | Allow the advertising ID with attribution consent and platform permission.                                                                                |
+| `automaticDeepLinks`       | `true`                     | Listen to React Native links alongside your router.                                                                                                       |
+| `conversionValues`         | `true`                     | Allow iOS conversion updates when enabled for the project.                                                                                                |
+| `adAttributionConsent`     | follows `analyticsConsent` | `"pending"` or `"denied"` reads no install attribution; see "Install attribution".                                                                        |
+| `metaAppId`                | none                       | Android: also asks Meta's apps about the install; see "Install attribution".                                                                              |
+| `screenTracking`           | `{ enabled: true }`        | Automatic `$screen` events; see "Screen tracking".                                                                                                        |
+| `flowCapabilities`         | All                        | Optional list that restricts the built-in actions. See [Paywalls](#paywalls).                                                                             |
+| `featureFlags`             | `{ maxWaitMs: 2000 }`      | How long a first flag read waits, and flag defaults; see "Feature flags".                                                                                 |
+| `flowRuntime`              | `"linked"`                 | Experimental: `"module"` draws flows with the runtime each flow names; see below.                                                                         |
+| `preloadLocations`         | `[]`                       | Locations whose flows download at launch; see "Paywalls".                                                                                                 |
+| `flowRevisions`            | `{}`                       | Interface revision per location, from the generated declarations; see "Paywalls".                                                                         |
+| `onDiagnostic`             | none                       | Reports failures the SDK recovered from; see below.                                                                                                       |
+| `connectivity`             | none                       | No longer needed: reachability is observed natively. Accepted and ignored.                                                                                |
+| `unstable_swallowErrors`   | `false`                    | Deprecated; see below.                                                                                                                                    |
 
 ## Provider and initialization
 
@@ -749,7 +750,22 @@ Outside React, `client.getVariantValue(key)` evaluates that one flag and answers
 a `Result`, and `client.getFeatureFlags(keys)` answers every flag's evaluation. Both answer from the
 cache first, like every other read (see "Reads are cache-first").
 
-With the types `voidhash-cli types generate` writes, flag keys are typed: `useFeatureFlags`,
+When an A/B test sets a flag, read it by its key where it changes something:
+
+```tsx
+const { value, isLoading } = voidhash.useFeatureFlag("checkout-test");
+```
+
+`useFeatureFlag(key)` counts the person in the test when the component mounts with the flag's
+value, and `client.getFeatureFlag(key)` and `client.getVariantValue(key)` when they are called: once
+per person, however often the flag is read or the component renders. `useFeatureFlags` and
+`client.getFeatureFlags` count nobody, so flags can be loaded ahead of time. Pass
+`{ recordsExposure: false }` to read one silently, and call `client.recordExposure(key)` where the
+person reaches what it changes. A read made offline is sent later with its own time, and nobody is
+counted without analytics consent. JavaScript delivered over the air to a build with an older native
+SDK counts people when it fetches flags, as older versions do.
+
+With the types `voidhash-cli types generate` writes, flag keys are typed: `useFeatureFlag`, `useFeatureFlags`,
 `isEnabled`, `getVariant`, `getVariantValue` and `client.getFeatureFlags` take only the app's
 flags (archived ones left out), and `getVariantValue` answers the text values of the flag's
 variants, such as `"control" | "first_day" | null`. The exported `FeatureFlagKey` and
@@ -775,10 +791,30 @@ export const voidhash = createVoidhashClient("vh_pk_...", {
 
 `isEnabled(key)` answers a flag's default while it has no evaluated value, and `false` for a flag
 without one. `getFeatureFlags(keys)` answers each key you asked for that has a default and no
-evaluated value as a flag without a variant. A default never sets a variant value. `maxWaitMs` must
-be zero or a positive integer and each default `true` or `false`: development builds throw
+evaluated value. A default can name a variant and its payload:
+`{ onboarding: { variantKey: "short", payload: "one-page" } }`. `maxWaitMs` must be zero or a
+positive integer and each default `true`, `false` or such a variant: development builds throw
 `INVALID_ARGUMENT` for anything else, and release builds ignore it and report
 `INVALID_CONFIGURATION` through `onDiagnostic`.
+
+`setFlagContext()` evaluates flags with attributes Voidhash has not stored, for the targeting rules
+and A/B test audiences that name them. It resolves once flags were evaluated with them, after
+`maxWaitMs` at the latest:
+
+```ts
+await voidhash.setFlagContext({ plan: "team", seats: 12 });
+```
+
+An attribute given there answers before the person's stored one, and `null` reads as not set. Each
+call replaces the context and `{}` removes it. It is kept in memory only: it follows a visitor who
+signs in, and ends with a sign-out, a switch to another user, `reset()` or the app's next start. It
+is never saved to the person, recorded with events or used for perks and flows.
+
+`overrideFeatureFlag(key, value)` makes a flag read as `true`, `false` or
+`{ variantKey, payload }` until the app closes, or as evaluated again with `null`. It works in debug
+builds and with a test publishable key, and counts nobody in an A/B test. Other builds ignore it and
+report `FLAG_OVERRIDE_IGNORED`. Both need a build with this version's native SDK: on an older build
+they answer an error that asks for a new one.
 
 ## Offline behavior
 
@@ -1022,6 +1058,7 @@ Swallowed (warn, return `Result.ok`): `init()`, `end()`, `identify(...)`, `reset
 so a failure has to reach the caller.
 
 Strict (return `Result.err` on failure): `getCurrentPerson(...)`, `getFeatureFlags(...)`,
+`setFlagContext(...)`, `overrideFeatureFlag(...)`,
 `getFlowForLocation(...)`, `getProducts()`, `hasPerk(...)`, `setPersonAttributesSync(...)`,
 `purchase(...)`. In practice these no longer fail for transport reasons — they answer from cache
 instead.
@@ -1087,7 +1124,9 @@ Events are batched with these defaults:
   The queue holds at most 1000 events; the oldest is evicted first and reported through
   `onDiagnostic`. See "Nothing queued is lost".
 
-Force delivery with `await voidhash.client.flush()`. `client.end()` waits for a final flush for at
+Force delivery with `await voidhash.client.flush()`. In a background task, which the system stops as
+soon as it returns, `await voidhash.client.flushBeforeExit({ timeoutMs })` waits for the whole queue
+and answers `{ pending }`, what is left for the next time the app runs. `client.end()` waits for a final flush for at
 most about two seconds and then writes the queue to the device; whatever it could not send in time
 goes out after the next `init()`. The client stops being initialized as soon as `end()` is called:
 reads answer `VOIDHASH_CLIENT_NOT_INITIALIZED` from then on, while `init()`, identity calls and
@@ -1106,6 +1145,36 @@ The native core reports `$app_crashed` from what iOS and Android record, with `c
 `$app_version`, unless `automaticLifecycleEvents` is `false`. A notification the end user
 opened is recorded as `$push_opened` with its `push_notification_send_id`; see
 [Push notifications](#push-notifications).
+
+### Errors
+
+```ts
+try {
+  await syncHabits();
+} catch (error) {
+  voidhash.client.captureError(error, { properties: { source: "sync" } });
+}
+```
+
+`captureError()` sends a `$error` event with the error's type, message, stack and up to three causes,
+which Voidhash groups into issues. It never throws. Credentials, email addresses and similar text are
+removed on the device. An error that repeats is sent five times and then once a minute, with a count
+of those left out.
+
+The `errors` option turns on what the SDK reports by itself. All of it is off by default:
+
+- `captureUnhandled`: errors and promise rejections nothing handled, or only `"errors"` or
+  `"rejections"`. The handler installed before keeps running, so React Native ends the app after a
+  fatal error as before; a fatal error waits at most 250 ms to be stored first. Hermes has one
+  rejection tracker, so Voidhash's replaces that of another tool. Development builds leave
+  rejections to React Native.
+- `ignore`: errors to leave out, by a text or an expression their `Type: message` matches.
+- `crashReports`: adds the stack iOS and Android recorded to `$app_crashed`, and credits the version
+  and person that crashed. The SDK installs no crash handler.
+
+React hands errors thrown while rendering only to error boundaries. `VoidhashErrorBoundary`, inside
+the client's `Provider`, reports them and shows its `fallback`. Crash reports and storing fatal errors
+need a new native build. See [Track errors and crashes](https://voidhash.com/docs/guides/error-tracking).
 
 ### Groups
 
@@ -1323,6 +1392,10 @@ before installation. Use a route your app recognizes. Opening a route needs no
 analytics consent. Recording the open requires analytics consent, and reading campaign
 values or claiming a deferred link requires attribution consent.
 
+`link.reengagement` is set when the link brought back someone who already had the app. It holds the
+`campaign` and `creditedUntil` in milliseconds. What the person buys until then is credited to the
+link, apart from their install. It needs attribution consent.
+
 ### Share content
 
 `client.createLink()` makes a short link of the current person to a place in your app. It opens your
@@ -1342,6 +1415,48 @@ else if (link.error.reason === "offline") showOfflineMessage();
 
 The same content always gives the same person the same link, also after they sign in. Creating a link
 needs the network. Everything in `data` can be read by whoever has the link.
+
+### Reward referrals
+
+A [referral program](https://voidhash.com/docs/guides/referrals) rewards people for inviting friends.
+`useReferral()` reads what the current person shares, the same every time, and their own rewards:
+
+```tsx
+const { data: referral } = useReferral("friends");
+if (referral) await share(`${referral.url} (code ${referral.code})`);
+```
+
+Ask new people for a friend's code before the paywall: only what they do after joining earns the
+rewards. Links often do not survive an install from the App Store, so share the code too.
+
+```ts
+const answer = await client.applyReferralCode("K7M-2RT-9XF");
+if (answer.isErr()) showTryAgain(answer.error.reason === "offline");
+else if (answer.value !== "applied") showWhy(answer.value);
+```
+
+A code that does not count is an answer: `unknown`, `ownCode`, `alreadyReferred` or `notNew`.
+`client.getReferral()` reads the same without a component, and fails with the reason
+`programNotFound` while the program is off.
+
+### Redeem a web purchase
+
+Someone who paid through your own Stripe checkout on the web gets the purchase in your app without an
+account. Your server makes a one-time link; the SDK redeems it when it opens your app,
+also on the first launch after Google Play when install attribution is on and consented to:
+
+```ts
+client.onRedemption((result) => {
+  if (result.status === "redeemed") showWelcome(result.answers);
+  else if (result.status === "belongsToAnotherPerson") showSignIn();
+  else showLinkProblem(result.status);
+});
+
+// An address from a scanned code. Links that open the app need no call.
+const result = await client.redeem(scannedUrl);
+```
+
+See [Redeem web purchases](https://voidhash.com/docs/guides/redeem-web-purchases) for the setup.
 
 ### Report ad earnings and set event properties
 
@@ -1381,8 +1496,42 @@ the [steps for an app without Expo](https://voidhash.com/docs/guides/register-pu
 handler, and Expo's `setNotificationHandler` is not asked about it. One sent to an Expo push token
 stays with `expo-notifications`: report its opens with `client.trackPushOpened(data)`.
 
+Images, buttons and reporting deliveries on iOS need a Notification Service Extension, which the
+config plugin adds with `"notificationExtension": true` and the `appGroup` you also pass to the client.
+Set `ios.appleTeamId` in your app config so that it can be signed. An app without Expo adds the target
+[in Xcode](https://voidhash.com/docs/guides/register-push-devices#show-images-and-buttons). `actionId`
+of a tap is the id of the button pressed.
+
 Each tap reaches the app once, the one that started it however late you listen, and is recorded for
 you. Notifications Voidhash did not send stay with your other notification libraries.
+
+### Edit events, earlier events and timers
+
+```ts
+const voidhash = createVoidhashClient("vh_pk_...", {
+  // Events your app records from JavaScript: custom events, `$screen` and `trackPushOpened()`.
+  beforeSend: (event) => (event.event === "debug_menu_opened" ? null : event),
+  // Events the native SDK records itself, such as app lifecycle, by name.
+  nativeEvents: { block: ["$app_backgrounded"] },
+});
+
+const { client } = voidhash;
+client.capture("workout_finished", { minutes: 45 }, { timestamp: finishedAt });
+
+const timer = client.startTimer("onboarding_finished");
+timer.capture({ steps: 4 }); // adds `$duration` in milliseconds; or timer.cancel()
+
+await client.setEventProperties({ first_plan_seen: "yearly" }, { once: true });
+```
+
+- `beforeSend` returns the event, with its `properties` changed or not, or `null` to drop it. One
+  that throws drops the event and reports `BEFORE_SEND_FAILED`.
+- `nativeEvents` takes `allow`, `block`, `allowProperties` and `blockProperties`. It needs a native
+  build of your app with this version of the SDK, as does `once`.
+- Neither sees or stops purchases, entitlements, `identify()`, person attributes, groups or consent.
+- A `timestamp` in the future becomes now, and Voidhash stores an event at most 24 hours before it
+  arrives.
+- A timer doesn't survive a reload or a restart.
 
 ### Register a push token
 
@@ -1414,6 +1563,33 @@ The choice belongs to the current user and is stored on the device first: one ma
 once and is sent when Voidhash can be reached, also after a restart. Outside React, use
 `client.getTopics()` and `client.setTopic(topicId, subscribed)`.
 
+### Show an inbox
+
+An inbox keeps messages inside your app, so people find them later, also when they turned push
+notifications off. Send one with `saveToInbox`. The SDK gives you the messages and you draw the list:
+
+```tsx
+const { data: messages, unreadCount, markRead, remove } = voidhash.useInbox();
+
+return messages?.map((message) => (
+  <Pressable key={message.id} onPress={() => markRead(message.id)}>
+    <Text style={{ fontWeight: message.isRead ? "400" : "600" }}>{message.title}</Text>
+    <Text>{message.body}</Text>
+  </Pressable>
+));
+```
+
+`markRead("all")` marks every message read. Outside React, use `client.inbox`: `getMessages()`,
+`onMessages(listener)`, `onUnreadCount(listener)`, `markRead(messageId)` and `delete(messageId)`.
+
+Messages are kept on the device for the current user and removed when they sign out. A change made
+offline shows at once and is sent when Voidhash can be reached, also after a restart. An app that
+doesn't use the inbox makes no request for it.
+
+Without [signed identity](https://voidhash.com/docs/guides/signed-identity), anyone who knows a user's
+ID can read their messages, so don't send secrets. See
+[Add an inbox to your app](https://voidhash.com/docs/guides/inbox).
+
 ### Ask for tracking permission
 
 On iOS, set `NSUserTrackingUsageDescription` in Info.plist. Read the status without
@@ -1438,8 +1614,9 @@ always revoke it with `"denied"`.
 
 With attribution consent and project conversion rules enabled, iOS updates conversion
 values automatically. To request a manual update, use
-`await client.updateConversionValue(10, "low", false)`. Set `conversionValues: false`
-to disable both. Android returns `not_applicable` for conversions and tracking requests.
+`await client.updateConversionValue(10, "low")`. The third argument takes `lockWindow`, and
+`target: "reengagement"` for the value of an ad that brought the person back (iOS 18 and later).
+Set `conversionValues: false` to disable both. Android returns `not_applicable` for conversions and tracking requests.
 
 ### Sessions
 

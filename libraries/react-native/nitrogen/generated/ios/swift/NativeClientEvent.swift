@@ -18,7 +18,7 @@ public extension NativeClientEvent {
   /**
    * Create a new instance of `NativeClientEvent`.
    */
-  init(type: NativeClientEventType, identity: NativeIdentityChange?, person: NativePersonState?, flags: NativeFeatureFlagsResult?, schemaJson: String?, consent: NativeAnalyticsConsent?, diagnostic: NativeDiagnostic?, transaction: NativeTransactionUpdate?, purchaseIntent: NativePurchaseIntent?, subscriptionId: Double?, attribution: NativeInstallAttribution?, deepLink: NativeDeepLink?, push: NativePush?, pushRequestId: Double?) {
+  init(type: NativeClientEventType, identity: NativeIdentityChange?, person: NativePersonState?, flags: NativeFeatureFlagsResult?, schemaJson: String?, consent: NativeAnalyticsConsent?, diagnostic: NativeDiagnostic?, transaction: NativeTransactionUpdate?, purchaseIntent: NativePurchaseIntent?, subscriptionId: Double?, attribution: NativeInstallAttribution?, deepLink: NativeDeepLink?, redemption: NativeRedemption?, push: NativePush?, pushRequestId: Double?, inbox: [NativeInboxMessage]?) {
     self.init(type, { () -> bridge.std__optional_NativeIdentityChange_ in
       if let __unwrappedValue = identity {
         return bridge.create_std__optional_NativeIdentityChange_(__unwrappedValue)
@@ -85,6 +85,12 @@ public extension NativeClientEvent {
       } else {
         return .init()
       }
+    }(), { () -> bridge.std__optional_NativeRedemption_ in
+      if let __unwrappedValue = redemption {
+        return bridge.create_std__optional_NativeRedemption_(__unwrappedValue)
+      } else {
+        return .init()
+      }
     }(), { () -> bridge.std__optional_NativePush_ in
       if let __unwrappedValue = push {
         return bridge.create_std__optional_NativePush_(__unwrappedValue)
@@ -94,6 +100,18 @@ public extension NativeClientEvent {
     }(), { () -> bridge.std__optional_double_ in
       if let __unwrappedValue = pushRequestId {
         return bridge.create_std__optional_double_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_std__vector_NativeInboxMessage__ in
+      if let __unwrappedValue = inbox {
+        return bridge.create_std__optional_std__vector_NativeInboxMessage__({ () -> bridge.std__vector_NativeInboxMessage_ in
+          var __vector = bridge.create_std__vector_NativeInboxMessage_(__unwrappedValue.count)
+          for __item in __unwrappedValue {
+            __vector.push_back(__item)
+          }
+          return __vector
+        }())
       } else {
         return .init()
       }
@@ -175,6 +193,11 @@ public extension NativeClientEvent {
   }
   
   @inline(__always)
+  var redemption: NativeRedemption? {
+    return self.__redemption.value
+  }
+  
+  @inline(__always)
   var push: NativePush? {
     return self.__push.value
   }
@@ -185,6 +208,18 @@ public extension NativeClientEvent {
       if bridge.has_value_std__optional_double_(self.__pushRequestId) {
         let __unwrapped = bridge.get_std__optional_double_(self.__pushRequestId)
         return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var inbox: [NativeInboxMessage]? {
+    return { () -> [NativeInboxMessage]? in
+      if bridge.has_value_std__optional_std__vector_NativeInboxMessage__(self.__inbox) {
+        let __unwrapped = bridge.get_std__optional_std__vector_NativeInboxMessage__(self.__inbox)
+        return __unwrapped.map({ __item in __item })
       } else {
         return nil
       }

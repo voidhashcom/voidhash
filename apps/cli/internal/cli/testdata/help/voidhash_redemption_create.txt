@@ -1,0 +1,32 @@
+Make a one-time link for a paid Checkout Session of your own Stripe account. Whoever opens it in the
+app first gets the purchase, so send it only to the buyer. It works for an hour, and Voidhash sends
+no email itself.
+
+A session that was already redeemed needs --reissue, which moves the purchase away from the person
+who has it now. Use it for a buyer you have verified.
+
+Usage:
+  voidhash redemption create <session> [flags]
+
+Arguments:
+  session  The Stripe Checkout Session's id, cs_live_... or cs_test_...
+
+Flags:
+      --answers <file>   A JSON file with an object to hand to the app; - reads standard input
+      --app <app>        The app to act on: its id, slug, organization/slug or name (default: this
+                         directory's app, then your default app)
+      --email <address>  The buyer's email address; webhooks hand it back when the link expired
+  -h, --help             Show help for this command
+      --json             Print the API objects as JSON, for scripts
+      --reissue          Move a purchase that was already redeemed once more
+  -y, --yes              Make the change without asking for confirmation
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash redemption create cs_live_a1B2c3
+  voidhash redemption create cs_live_a1B2c3 --email ada@example.com --reissue --yes

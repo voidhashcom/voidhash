@@ -31,16 +31,18 @@ namespace margelo::nitro::voidhash {
   enum class NativeClientEventType {
     ATTRIBUTION      SWIFT_NAME(attribution) = 0,
     DEEPLINK      SWIFT_NAME(deeplink) = 1,
-    PERSON      SWIFT_NAME(person) = 2,
-    IDENTITY      SWIFT_NAME(identity) = 3,
-    FLAGS      SWIFT_NAME(flags) = 4,
-    SCHEMA      SWIFT_NAME(schema) = 5,
-    CONSENT      SWIFT_NAME(consent) = 6,
-    DIAGNOSTIC      SWIFT_NAME(diagnostic) = 7,
-    TRANSACTION      SWIFT_NAME(transaction) = 8,
-    PURCHASEINTENT      SWIFT_NAME(purchaseintent) = 9,
-    PUSHOPENED      SWIFT_NAME(pushopened) = 10,
-    PUSHFOREGROUND      SWIFT_NAME(pushforeground) = 11,
+    REDEMPTION      SWIFT_NAME(redemption) = 2,
+    PERSON      SWIFT_NAME(person) = 3,
+    IDENTITY      SWIFT_NAME(identity) = 4,
+    FLAGS      SWIFT_NAME(flags) = 5,
+    SCHEMA      SWIFT_NAME(schema) = 6,
+    CONSENT      SWIFT_NAME(consent) = 7,
+    DIAGNOSTIC      SWIFT_NAME(diagnostic) = 8,
+    TRANSACTION      SWIFT_NAME(transaction) = 9,
+    PURCHASEINTENT      SWIFT_NAME(purchaseintent) = 10,
+    PUSHOPENED      SWIFT_NAME(pushopened) = 11,
+    PUSHFOREGROUND      SWIFT_NAME(pushforeground) = 12,
+    INBOX      SWIFT_NAME(inbox) = 13,
   } CLOSED_ENUM;
 
 } // namespace margelo::nitro::voidhash
@@ -55,6 +57,7 @@ namespace margelo::nitro {
       switch (hashString(unionValue.c_str(), unionValue.size())) {
         case hashString("attribution"): return margelo::nitro::voidhash::NativeClientEventType::ATTRIBUTION;
         case hashString("deepLink"): return margelo::nitro::voidhash::NativeClientEventType::DEEPLINK;
+        case hashString("redemption"): return margelo::nitro::voidhash::NativeClientEventType::REDEMPTION;
         case hashString("person"): return margelo::nitro::voidhash::NativeClientEventType::PERSON;
         case hashString("identity"): return margelo::nitro::voidhash::NativeClientEventType::IDENTITY;
         case hashString("flags"): return margelo::nitro::voidhash::NativeClientEventType::FLAGS;
@@ -65,6 +68,7 @@ namespace margelo::nitro {
         case hashString("purchaseIntent"): return margelo::nitro::voidhash::NativeClientEventType::PURCHASEINTENT;
         case hashString("pushOpened"): return margelo::nitro::voidhash::NativeClientEventType::PUSHOPENED;
         case hashString("pushForeground"): return margelo::nitro::voidhash::NativeClientEventType::PUSHFOREGROUND;
+        case hashString("inbox"): return margelo::nitro::voidhash::NativeClientEventType::INBOX;
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert \"" + unionValue + "\" to enum NativeClientEventType - invalid value!");
       }
@@ -73,6 +77,7 @@ namespace margelo::nitro {
       switch (arg) {
         case margelo::nitro::voidhash::NativeClientEventType::ATTRIBUTION: return JSIConverter<std::string>::toJSI(runtime, "attribution");
         case margelo::nitro::voidhash::NativeClientEventType::DEEPLINK: return JSIConverter<std::string>::toJSI(runtime, "deepLink");
+        case margelo::nitro::voidhash::NativeClientEventType::REDEMPTION: return JSIConverter<std::string>::toJSI(runtime, "redemption");
         case margelo::nitro::voidhash::NativeClientEventType::PERSON: return JSIConverter<std::string>::toJSI(runtime, "person");
         case margelo::nitro::voidhash::NativeClientEventType::IDENTITY: return JSIConverter<std::string>::toJSI(runtime, "identity");
         case margelo::nitro::voidhash::NativeClientEventType::FLAGS: return JSIConverter<std::string>::toJSI(runtime, "flags");
@@ -83,6 +88,7 @@ namespace margelo::nitro {
         case margelo::nitro::voidhash::NativeClientEventType::PURCHASEINTENT: return JSIConverter<std::string>::toJSI(runtime, "purchaseIntent");
         case margelo::nitro::voidhash::NativeClientEventType::PUSHOPENED: return JSIConverter<std::string>::toJSI(runtime, "pushOpened");
         case margelo::nitro::voidhash::NativeClientEventType::PUSHFOREGROUND: return JSIConverter<std::string>::toJSI(runtime, "pushForeground");
+        case margelo::nitro::voidhash::NativeClientEventType::INBOX: return JSIConverter<std::string>::toJSI(runtime, "inbox");
         default: [[unlikely]]
           throw std::invalid_argument("Cannot convert NativeClientEventType to JS - invalid value: "
                                     + std::to_string(static_cast<int>(arg)) + "!");
@@ -96,6 +102,7 @@ namespace margelo::nitro {
       switch (hashString(unionValue.c_str(), unionValue.size())) {
         case hashString("attribution"):
         case hashString("deepLink"):
+        case hashString("redemption"):
         case hashString("person"):
         case hashString("identity"):
         case hashString("flags"):
@@ -106,6 +113,7 @@ namespace margelo::nitro {
         case hashString("purchaseIntent"):
         case hashString("pushOpened"):
         case hashString("pushForeground"):
+        case hashString("inbox"):
           return true;
         default:
           return false;

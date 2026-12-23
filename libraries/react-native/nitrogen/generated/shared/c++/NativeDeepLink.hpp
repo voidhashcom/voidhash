@@ -30,11 +30,14 @@
 
 // Forward declaration of `NativeDeepLinkCampaign` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeDeepLinkCampaign; }
+// Forward declaration of `NativeReengagement` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeReengagement; }
 
 #include <string>
 #include <unordered_map>
 #include <optional>
 #include "NativeDeepLinkCampaign.hpp"
+#include "NativeReengagement.hpp"
 
 namespace margelo::nitro::voidhash {
 
@@ -50,10 +53,11 @@ namespace margelo::nitro::voidhash {
     std::optional<std::string> linkId     SWIFT_PRIVATE;
     std::string dataJson     SWIFT_PRIVATE;
     std::optional<NativeDeepLinkCampaign> campaign     SWIFT_PRIVATE;
+    std::optional<NativeReengagement> reengagement     SWIFT_PRIVATE;
 
   public:
     NativeDeepLink() = default;
-    explicit NativeDeepLink(std::string url, std::string path, std::unordered_map<std::string, std::string> params, bool isDeferred, std::optional<std::string> linkId, std::string dataJson, std::optional<NativeDeepLinkCampaign> campaign): url(url), path(path), params(params), isDeferred(isDeferred), linkId(linkId), dataJson(dataJson), campaign(campaign) {}
+    explicit NativeDeepLink(std::string url, std::string path, std::unordered_map<std::string, std::string> params, bool isDeferred, std::optional<std::string> linkId, std::string dataJson, std::optional<NativeDeepLinkCampaign> campaign, std::optional<NativeReengagement> reengagement): url(url), path(path), params(params), isDeferred(isDeferred), linkId(linkId), dataJson(dataJson), campaign(campaign), reengagement(reengagement) {}
 
   public:
     friend bool operator==(const NativeDeepLink& lhs, const NativeDeepLink& rhs) = default;
@@ -75,7 +79,8 @@ namespace margelo::nitro {
         JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "isDeferred"))),
         JSIConverter<std::optional<std::string>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "linkId"))),
         JSIConverter<std::string>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "dataJson"))),
-        JSIConverter<std::optional<margelo::nitro::voidhash::NativeDeepLinkCampaign>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "campaign")))
+        JSIConverter<std::optional<margelo::nitro::voidhash::NativeDeepLinkCampaign>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "campaign"))),
+        JSIConverter<std::optional<margelo::nitro::voidhash::NativeReengagement>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "reengagement")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::voidhash::NativeDeepLink& arg) {
@@ -87,6 +92,7 @@ namespace margelo::nitro {
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "linkId"), JSIConverter<std::optional<std::string>>::toJSI(runtime, arg.linkId));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "dataJson"), JSIConverter<std::string>::toJSI(runtime, arg.dataJson));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "campaign"), JSIConverter<std::optional<margelo::nitro::voidhash::NativeDeepLinkCampaign>>::toJSI(runtime, arg.campaign));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "reengagement"), JSIConverter<std::optional<margelo::nitro::voidhash::NativeReengagement>>::toJSI(runtime, arg.reengagement));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -104,6 +110,7 @@ namespace margelo::nitro {
       if (!JSIConverter<std::optional<std::string>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "linkId")))) return false;
       if (!JSIConverter<std::string>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "dataJson")))) return false;
       if (!JSIConverter<std::optional<margelo::nitro::voidhash::NativeDeepLinkCampaign>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "campaign")))) return false;
+      if (!JSIConverter<std::optional<margelo::nitro::voidhash::NativeReengagement>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "reengagement")))) return false;
       return true;
     }
   };

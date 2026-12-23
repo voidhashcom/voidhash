@@ -1,0 +1,32 @@
+# compiler: R8
+# compiler_version: 9.6.0-alpha15
+# compiler_hash: e651c0d3cd10cc3602da27678f5a3d9c77e5e03f
+# common_typos_disable
+# {"id":"com.android.tools.r8.mapping","version":"2.2"}
+# pg_map_id: 528fe826dd322970e5a0a4a04566a55a6ad03bb0d6f3f9bb69fae02cd64794ce
+# pg_map_hash: SHA-256 528fe826dd322970e5a0a4a04566a55a6ad03bb0d6f3f9bb69fae02cd64794ce
+com.habits.billing.Checkout -> a:
+# {"id":"sourceFile","fileName":"Checkout.java"}
+    java.lang.String currency -> a
+    1:2:void <init>(java.lang.String):6:7 -> <init>
+    1:4:java.lang.String renewPlan(java.lang.String):17:20 -> a
+    5:5:java.lang.String renewPlan(java.lang.String):18:18 -> a
+    6:6:int withTax(int):24:24 -> a
+    6:6:java.lang.String renewPlan(java.lang.String,int):11 -> a
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(ILjava/lang/String;)Ljava/lang/String;"}
+    7:8:java.lang.String renewPlan(java.lang.String,int):12:13 -> a
+com.habits.billing.Limits -> b:
+# {"id":"sourceFile","fileName":"Limits.java"}
+    1:3:void check(int,java.lang.String):7:9 -> a
+com.habits.billing.PaymentDeclinedException -> c:
+# {"id":"sourceFile","fileName":"PaymentDeclinedException.java"}
+    1:1:void <init>(java.lang.String):5:5 -> <init>
+com.habits.ui.PaywallScreen -> com.habits.ui.PaywallScreen:
+# {"id":"sourceFile","fileName":"PaywallScreen.java"}
+    com.habits.billing.Checkout checkout -> a
+      # {"id":"com.android.tools.r8.residualsignature","signature":"La;"}
+    1:2:void <init>(com.habits.billing.Checkout):9:10 -> <init>
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(La;)V"}
+    1:1:void lambda$onContinue$0(java.lang.String):14:14 -> a
+    2:2:void onContinue(java.util.List):14:14 -> a
+    1:6:void main(java.lang.String[]):19:24 -> main

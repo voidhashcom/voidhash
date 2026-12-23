@@ -16,10 +16,10 @@ import com.facebook.proguard.annotations.DoNotStrip
 @DoNotStrip
 @Keep
 enum class NativeStore(@DoNotStrip @Keep val value: Int) {
-  APPSTORE(0),
-  GOOGLEPLAY(1),
-  DEVELOPMENT(2),
-  UNKNOWN(3);
+  UNKNOWN(0),
+  APPSTORE(1),
+  GOOGLEPLAY(2),
+  DEVELOPMENT(3);
 
   /**
    * Get the String value this NativeStore represents.
@@ -27,10 +27,10 @@ enum class NativeStore(@DoNotStrip @Keep val value: Int) {
   val stringValue: String
     get() =
       when (this) {
+        UNKNOWN -> "unknown"
         APPSTORE -> "appStore"
         GOOGLEPLAY -> "googlePlay"
         DEVELOPMENT -> "development"
-        UNKNOWN -> "unknown"
       }
 
   override fun toString(): String = stringValue
@@ -42,10 +42,10 @@ enum class NativeStore(@DoNotStrip @Keep val value: Int) {
      */
     fun fromString(value: String): NativeStore? =
       when (value) {
+        "unknown" -> UNKNOWN
         "appStore" -> APPSTORE
         "googlePlay" -> GOOGLEPLAY
         "development" -> DEVELOPMENT
-        "unknown" -> UNKNOWN
         else -> null
       }
   }

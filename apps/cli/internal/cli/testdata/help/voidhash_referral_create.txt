@@ -1,0 +1,41 @@
+Create a referral program, off until 'voidhash referral enable' turns it on. Your app names it by
+its key, which never changes.
+
+A reward is a perk for some days (pro=30d), credits (gems=100, or gems=100,coins=5) or none. Prefer
+a purchase as the trigger for a reward that costs you something: 'installed' is only your app's
+word.
+
+Usage:
+  voidhash referral create [flags]
+
+Flags:
+      --app <app>                    The app to act on: its id, slug, organization/slug or name
+                                     (default: this directory's app, then your default app)
+      --friend-reward <friend-reward>
+                                     What the friend gets, given the same way
+  -h, --help                         Show help for this command
+      --inviter-reward <inviter-reward>
+                                     What the person who invited gets: a perk for some days as
+                                     pro=30d, credits as gems=100 or gems=100,coins=5, or none
+      --json                         Print the API objects as JSON, for scripts
+      --key <key>                    How your app names it, such as friends (default: made from the
+                                     name)
+      --link-path <link-path>        The path the invite link opens in the app
+      --monthly-limit <monthly-limit>
+                                     The most rewards one person gets for inviting in a month, or
+                                     none
+      --name <name>                  What your team sees, such as Invite a Friend
+  -q, --quiet                        Print only ids, one per line
+      --trigger <first-purchase|trial-started|installed>
+                                     What a friend does to earn the rewards; installed is only your
+                                     app's word
+      --waiting-days <waiting-days>  How many days a reward waits; a refund in that time cancels it
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash referral create --name "Invite a Friend" --key friends --trigger first-purchase --inviter-reward pro=30d --friend-reward gems=50 --monthly-limit 10

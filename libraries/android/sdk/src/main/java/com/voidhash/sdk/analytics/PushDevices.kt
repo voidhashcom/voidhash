@@ -30,6 +30,8 @@ internal class PushDevices(
     private val clock: SdkClock,
     private val persist: suspend () -> Unit,
     private val choice: PushChoice,
+    /** The device's language, which the registration's headers tell and which decides a push's. */
+    private val locale: String?,
     private val installId: suspend () -> String?,
 ) {
     private var worker: Job? = null
@@ -159,13 +161,14 @@ internal class PushDevices(
         }
         val sameOwner = current?.optString("owner") == owner
         val request = choice.addTo(
-            JSONObject().put("owner", owner).put("token", token).put("provider", provider)
+            JSONObject().put("owner", owner).put("token", token).put("provider", provider).put("locale", locale)
                 .put("previous", if (sameOwner) current?.optString("device") else null),
         )
         if (sameOwner && current?.optString("token") == token && current.optString("provider") == provider &&
             // A registration made before the SDK knew them says neither, as the default does.
             current.optBoolean("enabled", true) == request.getBoolean("enabled") &&
             current.optStringOrNull("permission") == request.optStringOrNull("permission") &&
+            current.optStringOrNull("locale") == locale &&
             (!confirmed || linked)) return null
         return request
     }

@@ -48,6 +48,9 @@ namespace margelo::nitro::voidhash {
         case NativeClientEventType::DEEPLINK:
           static const auto fieldDEEPLINK = clazz->getStaticField<JNativeClientEventType>("DEEPLINK");
           return clazz->getStaticFieldValue(fieldDEEPLINK);
+        case NativeClientEventType::REDEMPTION:
+          static const auto fieldREDEMPTION = clazz->getStaticField<JNativeClientEventType>("REDEMPTION");
+          return clazz->getStaticFieldValue(fieldREDEMPTION);
         case NativeClientEventType::PERSON:
           static const auto fieldPERSON = clazz->getStaticField<JNativeClientEventType>("PERSON");
           return clazz->getStaticFieldValue(fieldPERSON);
@@ -78,6 +81,9 @@ namespace margelo::nitro::voidhash {
         case NativeClientEventType::PUSHFOREGROUND:
           static const auto fieldPUSHFOREGROUND = clazz->getStaticField<JNativeClientEventType>("PUSHFOREGROUND");
           return clazz->getStaticFieldValue(fieldPUSHFOREGROUND);
+        case NativeClientEventType::INBOX:
+          static const auto fieldINBOX = clazz->getStaticField<JNativeClientEventType>("INBOX");
+          return clazz->getStaticFieldValue(fieldINBOX);
         default:
           std::string stringValue = std::to_string(static_cast<int>(value));
           throw std::invalid_argument("Invalid enum value (" + stringValue + "!");

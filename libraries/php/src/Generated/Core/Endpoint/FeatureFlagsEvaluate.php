@@ -6,7 +6,7 @@ class FeatureFlagsEvaluate extends \Voidhash\Generated\Core\Runtime\Client\BaseE
 {
     protected $projectId;
     /**
-     * Evaluates the project's flags in use for one end user, as their app would in an `environment`, and says why each came out as it did. Name the end user by any of `personId`, `distinctId`, `email` or `externalIds`. Fails with `invalid_request` (`identity_required`) without one. Safe to repeat. It changes no flag; as an app's read does, it places the end user in an arm of a running experiment that sets one of the flags, when they are named by `personId` or `distinctId` and are in none yet. Send `isPreview: true` to look at an end user without placing them.
+     * Evaluates the project's flags in use for one end user, as their app would in an `environment`, and says why each came out as it did. Name the end user by any of `personId`, `distinctId`, `email` or `externalIds`. Fails with `invalid_request` (`identity_required`) without one. Safe to repeat. It changes no flag; as an app's read does, it places the end user in an arm of a running experiment that sets one of the flags, when they are named by `personId` or `distinctId` and are in none yet. Each evaluation also counts them in the experiment's results, once; send `isExposureRecorded: false` to read flags without counting anyone yet, and `isPreview: true` to look at an end user without placing them.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param \Voidhash\Generated\Core\Model\EvaluateProjectFeatureFlagsBodyJsonEncoding $requestBody
      */

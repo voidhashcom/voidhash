@@ -37,14 +37,14 @@ namespace margelo::nitro::voidhash {
           return instance_PENDING;
         }
         case 1: {
-          static const auto field_PURCHASED = clazz->getStaticField<JNativePurchaseOutcome>("PURCHASED");
-          static const auto instance_PURCHASED = jni::make_global(clazz->getStaticFieldValue(field_PURCHASED));
-          return instance_PURCHASED;
-        }
-        case 2: {
           static const auto field_CANCELLED = clazz->getStaticField<JNativePurchaseOutcome>("CANCELLED");
           static const auto instance_CANCELLED = jni::make_global(clazz->getStaticFieldValue(field_CANCELLED));
           return instance_CANCELLED;
+        }
+        case 2: {
+          static const auto field_PURCHASED = clazz->getStaticField<JNativePurchaseOutcome>("PURCHASED");
+          static const auto instance_PURCHASED = jni::make_global(clazz->getStaticFieldValue(field_PURCHASED));
+          return instance_PURCHASED;
         }
         default: [[unlikely]]
           throw std::invalid_argument("Invalid NativePurchaseOutcome value: " + std::to_string(value));

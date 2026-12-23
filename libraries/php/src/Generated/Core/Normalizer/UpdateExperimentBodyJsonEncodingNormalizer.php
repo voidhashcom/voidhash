@@ -74,6 +74,9 @@ class UpdateExperimentBodyJsonEncodingNormalizer implements DenormalizerInterfac
         if (\array_key_exists('audience', $data)) {
             $object->setAudience($this->denormalizer->denormalize($data['audience'], \Voidhash\Generated\Core\Model\ExperimentAudienceInput::class, 'json', $context));
         }
+        if (\array_key_exists('flagExposure', $data)) {
+            $object->setFlagExposure($data['flagExposure']);
+        }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
@@ -100,6 +103,9 @@ class UpdateExperimentBodyJsonEncodingNormalizer implements DenormalizerInterfac
         }
         if ($data->isInitialized('audience') && null !== $data->getAudience()) {
             $dataArray['audience'] = $this->normalizer->normalize($data->getAudience(), 'json', $context);
+        }
+        if ($data->isInitialized('flagExposure') && null !== $data->getFlagExposure()) {
+            $dataArray['flagExposure'] = $data->getFlagExposure();
         }
         return $dataArray;
     }

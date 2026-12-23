@@ -52,11 +52,22 @@
 #include <NitroVoidhash/private/NativeInstallAttribution-Swift.hpp>
 #include <NitroVoidhash/private/Record_swift__String_swift__String-Swift.hpp>
 #include <NitroVoidhash/private/NativeDeepLinkCampaign-Swift.hpp>
+#include <NitroVoidhash/private/NativeReengagement-Swift.hpp>
 #include <NitroVoidhash/private/NativeDeepLink-Swift.hpp>
+#include <NitroVoidhash/private/NativeRedemption-Swift.hpp>
 #include <NitroVoidhash/private/NativeLink-Swift.hpp>
+#include <NitroVoidhash/private/NativeReferralSide-Swift.hpp>
+#include <NitroVoidhash/private/NativeReferralRewardStatus-Swift.hpp>
+#include <NitroVoidhash/private/Record_swift__String_double-Swift.hpp>
+#include <NitroVoidhash/private/NativeReferralReward-Swift.hpp>
+#include <NitroVoidhash/private/NativeReferral-Swift.hpp>
+#include <NitroVoidhash/private/NativeReferralCodeAnswer-Swift.hpp>
 #include <NitroVoidhash/private/NativeTrackingAuthorizationStatus-Swift.hpp>
 #include <NitroVoidhash/private/NativeTopic-Swift.hpp>
 #include <NitroVoidhash/private/SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_-Swift.hpp>
+#include <NitroVoidhash/private/NativeInboxAction-Swift.hpp>
+#include <NitroVoidhash/private/NativeInboxMessage-Swift.hpp>
+#include <NitroVoidhash/private/SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_-Swift.hpp>
 #include <NitroVoidhash/private/NativePushPermission-Swift.hpp>
 #include <NitroModules/Callback.hpp>
 #include <NitroModules/SwiftResult.hpp>
@@ -386,6 +397,24 @@ namespace margelo::nitro::voidhash::swift_bridge {
     });
   }
 
+  Promise___NitroVoidhash__NativeRedemption create_Promise___NitroVoidhash__NativeRedemption() { return Promise___NitroVoidhash__NativeRedemption::pending(); }
+
+  void reject_Promise___NitroVoidhash__NativeRedemption(const Promise___NitroVoidhash__NativeRedemption& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise___NitroVoidhash__NativeRedemption(const Promise___NitroVoidhash__NativeRedemption& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise___NitroVoidhash__NativeRedemption(const Promise___NitroVoidhash__NativeRedemption& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModules::copySwiftValue<::NitroVoidhash::NativeRedemption>(value));
+  }
+
+  void listen_Promise___NitroVoidhash__NativeRedemption(const Promise___NitroVoidhash__NativeRedemption& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const ::NitroVoidhash::NativeRedemption& value) {
+      NitroModules::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
+    });
+  }
+
   Promise___NitroVoidhash__NativeLink create_Promise___NitroVoidhash__NativeLink() { return Promise___NitroVoidhash__NativeLink::pending(); }
 
   void reject_Promise___NitroVoidhash__NativeLink(const Promise___NitroVoidhash__NativeLink& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
@@ -398,6 +427,42 @@ namespace margelo::nitro::voidhash::swift_bridge {
 
   void listen_Promise___NitroVoidhash__NativeLink(const Promise___NitroVoidhash__NativeLink& promise, std::function<void(const void* NON_NULL)> listener) {
     promise.addOnResolvedListener([listener = std::move(listener)](const ::NitroVoidhash::NativeLink& value) {
+      NitroModules::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
+    });
+  }
+
+  Promise___NitroVoidhash__NativeReferral create_Promise___NitroVoidhash__NativeReferral() { return Promise___NitroVoidhash__NativeReferral::pending(); }
+
+  void reject_Promise___NitroVoidhash__NativeReferral(const Promise___NitroVoidhash__NativeReferral& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise___NitroVoidhash__NativeReferral(const Promise___NitroVoidhash__NativeReferral& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise___NitroVoidhash__NativeReferral(const Promise___NitroVoidhash__NativeReferral& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModules::copySwiftValue<::NitroVoidhash::NativeReferral>(value));
+  }
+
+  void listen_Promise___NitroVoidhash__NativeReferral(const Promise___NitroVoidhash__NativeReferral& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const ::NitroVoidhash::NativeReferral& value) {
+      NitroModules::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
+    });
+  }
+
+  Promise___NitroVoidhash__NativeReferralCodeAnswer create_Promise___NitroVoidhash__NativeReferralCodeAnswer() { return Promise___NitroVoidhash__NativeReferralCodeAnswer::pending(); }
+
+  void reject_Promise___NitroVoidhash__NativeReferralCodeAnswer(const Promise___NitroVoidhash__NativeReferralCodeAnswer& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise___NitroVoidhash__NativeReferralCodeAnswer(const Promise___NitroVoidhash__NativeReferralCodeAnswer& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise___NitroVoidhash__NativeReferralCodeAnswer(const Promise___NitroVoidhash__NativeReferralCodeAnswer& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModules::copySwiftValue<::NitroVoidhash::NativeReferralCodeAnswer>(value));
+  }
+
+  void listen_Promise___NitroVoidhash__NativeReferralCodeAnswer(const Promise___NitroVoidhash__NativeReferralCodeAnswer& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const ::NitroVoidhash::NativeReferralCodeAnswer& value) {
       NitroModules::withSwiftValue(value, [&](const void* pointer) {
         listener(pointer);
       });
@@ -434,6 +499,24 @@ namespace margelo::nitro::voidhash::swift_bridge {
 
   void listen_Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_(const Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_& promise, std::function<void(const void* NON_NULL)> listener) {
     promise.addOnResolvedListener([listener = std::move(listener)](const ::NitroVoidhash::SwiftContainer_swift__Array___NitroVoidhash__NativeTopic_& value) {
+      NitroModules::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
+    });
+  }
+
+  Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_ create_Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_() { return Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_::pending(); }
+
+  void reject_Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_(const Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_(const Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_(const Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModules::copySwiftValue<::NitroVoidhash::SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_>(value));
+  }
+
+  void listen_Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_(const Promise___NitroVoidhash__SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const ::NitroVoidhash::SwiftContainer_swift__Array___NitroVoidhash__NativeInboxMessage_& value) {
       NitroModules::withSwiftValue(value, [&](const void* pointer) {
         listener(pointer);
       });

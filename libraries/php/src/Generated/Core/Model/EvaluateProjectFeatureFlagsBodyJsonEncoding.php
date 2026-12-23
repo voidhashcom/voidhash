@@ -59,6 +59,12 @@ class EvaluateProjectFeatureFlagsBodyJsonEncoding
      */
     protected $isPreview;
     /**
+     * Whether the evaluation counts the end user in the running experiments that set one of the flags, which is the default. Send `false` to read flags ahead of time, such as to preload them: the end user is still placed in an arm, but results count them only once their app reads a flag, or your server evaluates it again without `false`.
+     *
+     * @var bool|null
+     */
+    protected $isExposureRecorded;
+    /**
      * The end user's person id, `person_...`.
      *
      * @return string|null
@@ -228,6 +234,28 @@ class EvaluateProjectFeatureFlagsBodyJsonEncoding
     {
         $this->initialized['isPreview'] = true;
         $this->isPreview = $isPreview;
+        return $this;
+    }
+    /**
+     * Whether the evaluation counts the end user in the running experiments that set one of the flags, which is the default. Send `false` to read flags ahead of time, such as to preload them: the end user is still placed in an arm, but results count them only once their app reads a flag, or your server evaluates it again without `false`.
+     *
+     * @return bool|null
+     */
+    public function getIsExposureRecorded(): ?bool
+    {
+        return $this->isExposureRecorded;
+    }
+    /**
+     * Whether the evaluation counts the end user in the running experiments that set one of the flags, which is the default. Send `false` to read flags ahead of time, such as to preload them: the end user is still placed in an arm, but results count them only once their app reads a flag, or your server evaluates it again without `false`.
+     *
+     * @param bool|null $isExposureRecorded
+     *
+     * @return self
+     */
+    public function setIsExposureRecorded(?bool $isExposureRecorded): self
+    {
+        $this->initialized['isExposureRecorded'] = true;
+        $this->isExposureRecorded = $isExposureRecorded;
         return $this;
     }
 }

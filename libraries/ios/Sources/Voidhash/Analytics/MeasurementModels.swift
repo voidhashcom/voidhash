@@ -115,6 +115,8 @@ public struct DeepLink: Sendable, Equatable {
     public let linkId: String?
     public let data: [String: JSONValue]
     public let campaign: Campaign?
+    /// Set when the link brought back someone who already had the app, with attribution consent.
+    public let reengagement: Reengagement?
 }
 
 /// Revenue reported by the ad SDK for one impression, in millionths of a currency unit.
@@ -175,4 +177,5 @@ struct MeasurementConfig: Codable, Sendable {
     var disabledSources: [String] = []
     var conversionValues = ConversionRules(isEnabled: false, rules: [])
     var linkHosts: [String] = []
+    var reengagement: ReengagementRules?
 }

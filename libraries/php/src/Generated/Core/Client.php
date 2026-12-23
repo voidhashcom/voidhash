@@ -308,6 +308,25 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AnalyticsReportAcquisitionCohorts($projectId, $requestBody), $fetch);
     }
     /**
+     * What links and ads earned by bringing back people who already had the app, by link or by campaign. A link opened in an app installed at least an hour before starts a window (30 days unless the app's attribution settings say otherwise), and the trials and purchases the person starts while it runs are credited to it. When someone opens several links, the last one opened before a purchase gets it. A purchase after a subscription expired counts, renewals the store makes on its own don't, and a credited trial's first payment counts whenever it comes. Refunds come off the purchase they refund.
+     *
+     * This is a result of its own: it never changes what an install is credited to, and the same purchase may also count for the campaign that brought the person's install, so never add the two. People who refused ad attribution are not in it. Money is in integer minor units of `currency`, such as cents. Fails with `invalid_request` (`invalid_report_request` or `invalid_time_range`) and a message saying what to change.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param \Voidhash\Generated\Core\Model\ReengagementReportBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AnalyticsReportReengagementBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AnalyticsReportReengagementUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AnalyticsReportReengagementForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AnalyticsReportReengagementNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AnalyticsReportReengagementInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ReengagementReportResultJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function analyticsReportReengagement(string $projectId, \Voidhash\Generated\Core\Model\ReengagementReportBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AnalyticsReportReengagement($projectId, $requestBody), $fetch);
+    }
+    /**
      * What measuring the project's ads relies on, from the last seven days: hosts with web page views, the iOS and Android SDKs and versions that reported events, and how many app users were first identified or touched on the web. Takes no options.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
@@ -836,6 +855,190 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AnalyticsGroupsListPeople($projectId, $groupId, $queryParameters), $fetch);
     }
     /**
+     * Lists the errors that happened in the last `days` days, the latest first unless `sort` asks otherwise. `version` and `platform` narrow what is counted as well as what is listed. A secret key reads its own environment; a person's own credentials choose with `x-environment`: `production` (the default), `test` or `all`. Fails with `invalid_request` (`invalid_error_issue`) for a cursor this list did not return.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param array{
+     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
+     *    "status"?: string, //Only errors with this status; every one without it.
+     *    "sort"?: string, //What comes first: the latest (`last_seen`, the default), the most frequent (`occurrences`) or the ones most people had (`people`).
+     *    "version"?: string, //Only what happened in this app version, such as `2.4.0`.
+     *    "platform"?: string, //Only what happened on this platform, such as `ios`, `android` or `web`.
+     *    "days"?: int, //How many days to read, ending today in UTC, from 1 to 90. Defaults to 14.
+     * } $queryParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\ErrorIssuesListBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\ErrorIssuesListUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\ErrorIssuesListForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\ErrorIssuesListNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\ErrorIssuesListInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdErrorsGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     */
+    public function errorIssuesList(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ErrorIssuesList($projectId, $queryParameters), $fetch);
+    }
+    /**
+     * Reads one error with the stack of its latest occurrence, the versions, devices and systems that had it, and how many of the people affected were in a trial or paying when it happened to them. A secret key reads its own environment; a person's own credentials choose with `x-environment`: `production` (the default), `test` or `all`. Fails with `not_found` (`error_issue_not_found`) when the project has no such error there.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $errorId The error's id, `error_...`.
+     * @param array{
+     *    "days"?: int, //How many days to read, ending today in UTC, from 1 to 90. Defaults to 14.
+     * } $queryParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\ErrorIssuesGetBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\ErrorIssuesGetUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\ErrorIssuesGetForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\ErrorIssuesGetNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\ErrorIssuesGetInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ErrorIssueDetail : \Psr\Http\Message\ResponseInterface)
+     */
+    public function errorIssuesGet(string $projectId, string $errorId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ErrorIssuesGet($projectId, $errorId, $queryParameters), $fetch);
+    }
+    /**
+     * Resolves, ignores or opens an error. A resolved error opens again by itself when an app version newer than the one it was resolved in has it; an ignored one stays ignored. Asking for the status it has changes nothing. Fails with `not_found` (`error_issue_not_found`) when the project has no such error, and `invalid_request` (`invalid_error_issue`) for a `version` without `resolved`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $errorId The error's id, `error_...`.
+     * @param \Voidhash\Generated\Core\Model\UpdateErrorIssueBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\ErrorIssuesUpdateBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\ErrorIssuesUpdateUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\ErrorIssuesUpdateForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\ErrorIssuesUpdateNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\ErrorIssuesUpdateInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ErrorIssue : \Psr\Http\Message\ResponseInterface)
+     */
+    public function errorIssuesUpdate(string $projectId, string $errorId, \Voidhash\Generated\Core\Model\UpdateErrorIssueBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ErrorIssuesUpdate($projectId, $errorId, $requestBody), $fetch);
+    }
+    /**
+     * Lists the times an error happened, latest first, each with its stack, device and person. Of an error that happens very often only a sample is kept; `represents` says how many each stands for. A secret key reads its own environment; a person's own credentials choose with `x-environment`: `production` (the default), `test` or `all`. Fails with `not_found` (`error_issue_not_found`) when the project has no such error there.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $errorId The error's id, `error_...`.
+     * @param array{
+     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
+     * } $queryParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\ErrorIssuesListOccurrencesBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\ErrorIssuesListOccurrencesUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\ErrorIssuesListOccurrencesForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\ErrorIssuesListOccurrencesNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\ErrorIssuesListOccurrencesInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdErrorsErrorIdOccurrencesGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     */
+    public function errorIssuesListOccurrences(string $projectId, string $errorId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ErrorIssuesListOccurrences($projectId, $errorId, $queryParameters), $fetch);
+    }
+    /**
+     * Lists what the person did in the 24 hours before an occurrence, latest first. Empty for an occurrence of nobody known. Fails with `not_found` (`error_issue_not_found`) when the error has no such occurrence, and `invalid_request` (`invalid_error_issue`) for a cursor this list did not return.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $errorId The error's id, `error_...`.
+     * @param string $occurrenceId The occurrence's id, as `listOccurrences` answers it.
+     * @param array{
+     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
+     * } $queryParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\ErrorIssuesListTrailBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\ErrorIssuesListTrailUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\ErrorIssuesListTrailForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\ErrorIssuesListTrailNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\ErrorIssuesListTrailInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdErrorsErrorIdOccurrencesOccurrenceIdTrailGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     */
+    public function errorIssuesListTrail(string $projectId, string $errorId, string $occurrenceId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ErrorIssuesListTrail($projectId, $errorId, $occurrenceId, $queryParameters), $fetch);
+    }
+    /**
+     * Lists the symbols uploaded to the project, newest first. `kind` and `appVersion` narrow the list. Fails with `invalid_request` (`invalid_cursor`) for a cursor this list did not return.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param array{
+     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
+     *    "kind"?: string, //Only files of this kind: `javascript`, `apple` or `android`.
+     *    "appVersion"?: string, //Only files of this app version, such as `2.4.0`.
+     * } $queryParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\SymbolsListBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\SymbolsListUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\SymbolsListForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\SymbolsListNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\SymbolsListInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdSymbolsGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     */
+    public function symbolsList(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SymbolsList($projectId, $queryParameters), $fetch);
+    }
+    /**
+     * Stores uploaded files once they are checked, and answers what became of each: one that is broken is refused without affecting the others. Only whoever started an upload can finish it, and finishing it again answers the same file. Errors that already happened become readable too. Fails with `conflict` (`symbol_limit_reached`) when the project would hold more symbols than it may, and `unavailable` (`file_storage_unavailable`).
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param \Voidhash\Generated\Core\Model\CreateSymbolFilesBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\SymbolsCreateBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\SymbolsCreateUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\SymbolsCreateForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\SymbolsCreateNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\SymbolsCreateConflictException
+     * @throws \Voidhash\Generated\Core\Exception\SymbolsCreateInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\SymbolsCreateServiceUnavailableException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\SymbolUploadResults : \Psr\Http\Message\ResponseInterface)
+     */
+    public function symbolsCreate(string $projectId, \Voidhash\Generated\Core\Model\CreateSymbolFilesBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SymbolsCreate($projectId, $requestBody), $fetch);
+    }
+    /**
+     * Starts uploading up to 100 files. Each answer is the file as it is stored already, or the request that sends it straight to storage; send those, then create the files from the uploads. The files are the tables `voidhash symbols upload` makes from source maps, dSYMs and R8 mappings, so most people use that command. Fails with `invalid_request` (`invalid_symbol_file`) for a file no stack could be matched with, `conflict` (`symbol_limit_reached`) when the project would hold more symbols than it may, `rate_limited` (`symbol_upload_rate_limited`), and `unavailable` (`file_storage_unavailable`).
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param \Voidhash\Generated\Core\Model\CreateSymbolUploadsBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\SymbolsCreateUploadsBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\SymbolsCreateUploadsUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\SymbolsCreateUploadsForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\SymbolsCreateUploadsNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\SymbolsCreateUploadsConflictException
+     * @throws \Voidhash\Generated\Core\Exception\SymbolsCreateUploadsTooManyRequestsException
+     * @throws \Voidhash\Generated\Core\Exception\SymbolsCreateUploadsInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\SymbolsCreateUploadsServiceUnavailableException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\SymbolUploads : \Psr\Http\Message\ResponseInterface)
+     */
+    public function symbolsCreateUploads(string $projectId, \Voidhash\Generated\Core\Model\CreateSymbolUploadsBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SymbolsCreateUploads($projectId, $requestBody), $fetch);
+    }
+    /**
+     * Deletes symbols. The stacks they translated show again what the build that ran called things. Fails with `not_found` (`symbol_file_not_found`) when the project has no such file.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $symbolFileId The file's id, `sym_...`.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\SymbolsDeleteBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\SymbolsDeleteUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\SymbolsDeleteForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\SymbolsDeleteNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\SymbolsDeleteInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null : \Psr\Http\Message\ResponseInterface)
+     */
+    public function symbolsDelete(string $projectId, string $symbolFileId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SymbolsDelete($projectId, $symbolFileId), $fetch);
+    }
+    /**
      * Lists the project's keys, publishable first, optionally only one `type`. A secret key's own value is never listed.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param array{
@@ -1302,7 +1505,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ExperimentsGet($projectId, $experimentId), $fetch);
     }
     /**
-     * Renames an experiment or changes its description, hypothesis, metrics or audience. Set `primaryMetricEventName` explicitly, such as to `$subscription.created` or `$purchase.completed`: the default, `purchase_completed`, is never sent by Voidhash. Fails with `conflict` (`experiment_metrics_locked`) when changing a metric after it left `draft`; sending the metrics it already has is fine. Fails with `invalid_request` (`invalid_audience`) for an audience that cannot be saved, such as a condition that cannot be read, `newWithinDays` without `new_within_days`, or a cohort that is not a static cohort of the project. Fails with `conflict` (`experiment_audience_locked`) when the experiment has started and the audience changes in anything but a raised `enrollmentPercentage`. Fails with `conflict` (`experiment_concluded` or `experiment_archived`) when changing the audience of a concluded or archived experiment. Sending the audience it already has is fine in any status and leaves it as it is; no audience and everyone at 100% count as the same.
+     * Renames an experiment or changes its description, hypothesis, metrics, audience or when its feature flags count an end user. Set `primaryMetricEventName` explicitly, such as to `$subscription.created` or `$purchase.completed`: the default, `purchase_completed`, is never sent by Voidhash. Fails with `conflict` (`experiment_metrics_locked`) when changing a metric after it left `draft`; sending the metrics it already has is fine. Fails with `invalid_request` (`invalid_audience`) for an audience that cannot be saved, such as a condition that cannot be read, `newWithinDays` without `new_within_days`, or a cohort that is not a static cohort of the project. Fails with `conflict` (`experiment_audience_locked`) when the experiment has started and the audience changes in anything but a raised `enrollmentPercentage`. Fails with `conflict` (`experiment_concluded` or `experiment_archived`) when changing the audience of a concluded or archived experiment. Sending the audience it already has is fine in any status and leaves it as it is; no audience and everyone at 100% count as the same. Fails with `conflict` (`experiment_flag_exposure_locked`) when changing `flagExposure` after it left `draft`; sending the one it has is fine.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $experimentId The experiment's id, `exp_...`.
      * @param \Voidhash\Generated\Core\Model\UpdateExperimentBodyJsonEncoding $requestBody
@@ -1529,7 +1732,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\FeatureFlagsCreate($projectId, $requestBody), $fetch);
     }
     /**
-     * Evaluates the project's flags in use for one end user, as their app would in an `environment`, and says why each came out as it did. Name the end user by any of `personId`, `distinctId`, `email` or `externalIds`. Fails with `invalid_request` (`identity_required`) without one. Safe to repeat. It changes no flag; as an app's read does, it places the end user in an arm of a running experiment that sets one of the flags, when they are named by `personId` or `distinctId` and are in none yet. Send `isPreview: true` to look at an end user without placing them.
+     * Evaluates the project's flags in use for one end user, as their app would in an `environment`, and says why each came out as it did. Name the end user by any of `personId`, `distinctId`, `email` or `externalIds`. Fails with `invalid_request` (`identity_required`) without one. Safe to repeat. It changes no flag; as an app's read does, it places the end user in an arm of a running experiment that sets one of the flags, when they are named by `personId` or `distinctId` and are in none yet. Each evaluation also counts them in the experiment's results, once; send `isExposureRecorded: false` to read flags without counting anyone yet, and `isPreview: true` to look at an end user without placing them.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param \Voidhash\Generated\Core\Model\EvaluateProjectFeatureFlagsBodyJsonEncoding $requestBody
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
@@ -1837,11 +2040,12 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\IngestPolicyUpsertCustomEvent($projectId, $eventName, $requestBody), $fetch);
     }
     /**
-     * Lists the project's push notifications, newest first, with how many deliveries succeeded, failed, were skipped, are held or did not go out. Fails with `invalid_request` (`invalid_cursor`) for a cursor this list did not return.
+     * Lists the project's push notifications, newest first, optionally only those with one `status` (such as `scheduled`), with how many deliveries succeeded, failed, were skipped, are held or did not go out, and how many devices reported it. Fails with `invalid_request` (`invalid_cursor`) for a cursor this list did not return.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param array{
      *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
      *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
+     *    "status"?: string, //Only push notifications in this state, such as `scheduled`.
      * } $queryParameters
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
      * @throws \Voidhash\Generated\Core\Exception\PushNotificationsListBadRequestException
@@ -1857,7 +2061,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PushNotificationsList($projectId, $queryParameters), $fetch);
     }
     /**
-     * Sends a push notification to the devices of the persons named by `personIds` and `distinctIds`, and answers 202 while the deliveries continue in the background; follow them with `GET .../push-notifications/{pushNotificationId}/deliveries`. Distinct ids that name no person are reported in `unresolvedDistinctIds`, not refused. Fails with `invalid_request` (`recipients_required`) without at least one person. Devices of a push service the project has not enabled are skipped. The project's topics, limits and quiet hours apply to each person first, unless `isTransactional` is `true`: the answer's `heldCount`, `cappedCount`, `unsubscribedCount` and `droppedCount` say from how many devices they keep it, and `status` is `held` or `not_sent` when nothing goes out now. Fails with `not_found` (`push_topic_not_found`) for a `topicId` the project does not have or has archived. Fails with `conflict` (`push_notifications_not_configured`) when the project has no enabled push service. Repeating a send with the same `Idempotency-Key` header returns the first one instead of sending again. Fails with `permission_denied` (`push_notifications_not_enabled`) when push notifications are not enabled for the organization.
+     * Sends a push notification to the devices of the persons named by `personIds` and `distinctIds`, or of the people in a cohort, now or at `sendAt`, and answers 202 while the deliveries continue in the background; follow them with `GET .../push-notifications/{pushNotificationId}/deliveries`. Distinct ids that name no person are reported in `unresolvedDistinctIds`, not refused. A send with a `cohortId` or a later `sendAt` answers with `status` `scheduled` and a `deviceCount` of 0, since its people are worked out when it goes out. Fails with `invalid_request` (`recipients_required`) without at least one person or a cohort, and with `invalid_request` (`push_notification_invalid`) for content no device could be sent, such as an image that is not at an `https` address or a message over 4096 bytes: `param` names the field and the message says what to shorten. Devices of a push service the project has not enabled are skipped. The project's topics, limits and quiet hours apply to each person first, unless `isTransactional` is `true`: the answer's `heldCount`, `cappedCount`, `unsubscribedCount` and `droppedCount` say from how many devices they keep it, and `status` is `held` or `not_sent` when nothing goes out now. Fails with `not_found` (`push_topic_not_found`) for a `topicId` the project does not have or has archived, and with `not_found` (`analytics_cohort_not_found`) for a `cohortId` it does not have. Fails with `conflict` (`push_notifications_not_configured`) when the project has no enabled push service. Repeating a send with the same `Idempotency-Key` header returns the first one instead of sending again. Fails with `permission_denied` (`push_notifications_not_enabled`) when push notifications are not enabled for the organization.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param \Voidhash\Generated\Core\Model\CreatePushNotificationBodyJsonEncoding $requestBody
      * @param array{
@@ -1898,6 +2102,24 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
     public function pushNotificationsListDeliveries(string $projectId, string $pushNotificationId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
     {
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PushNotificationsListDeliveries($projectId, $pushNotificationId, $queryParameters), $fetch);
+    }
+    /**
+     * Calls off a push notification that is still `scheduled` and returns it as it is now, `cancelled`; nobody gets it. Fails with `not_found` (`push_notification_not_found`), and with `conflict` (`push_notification_not_scheduled`) once it is being sent, was sent or was cancelled before.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $pushNotificationId The push notification's id, `push_send_...`.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationsCancelBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationsCancelUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationsCancelForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationsCancelNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationsCancelConflictException
+     * @throws \Voidhash\Generated\Core\Exception\PushNotificationsCancelInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PushNotificationJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function pushNotificationsCancel(string $projectId, string $pushNotificationId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PushNotificationsCancel($projectId, $pushNotificationId), $fetch);
     }
     /**
      * Lists the organizations the person belongs to, or the one with a `slug`.
@@ -4304,6 +4526,197 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PushNotificationTopicsUnarchive($projectId, $topicId), $fetch);
     }
     /**
+     * Lists the project's referral programs, oldest first, ones that are off included. Fails with `invalid_request` (`invalid_cursor`) for a cursor this list did not return.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param array{
+     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
+     * } $queryParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsListProgramsBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsListProgramsUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsListProgramsForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsListProgramsNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsListProgramsInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdReferralProgramsGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     */
+    public function referralsListPrograms(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ReferralsListPrograms($projectId, $queryParameters), $fetch);
+    }
+    /**
+     * Creates a referral program, off unless `isEnabled` is true. Its key is permanent. Fails with `invalid_request` (`referral_key_invalid`) for a key that is not lowercase letters, digits, dashes and underscores, with `conflict` (`referral_key_taken`) when another program uses the key, and with `conflict` (`referral_program_limit_reached`) when the project has 20. Fails with `invalid_request` (`referral_reward_invalid`) for a reward that is neither a perk of the project for 1 to 3650 days nor credits of its active currencies, `invalid_request` (`referral_reward_required`) when neither person gets anything, `invalid_request` (`referral_waiting_days_invalid`) for a waiting period outside 0 to 365 days, `invalid_request` (`referral_monthly_limit_invalid`) for a limit outside 1 to 10000, `invalid_request` (`referral_link_path_invalid`) for a path that does not begin with a single slash or has a query, and `invalid_request` (`referral_name_invalid`) for a name that is empty or over 255 characters.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param \Voidhash\Generated\Core\Model\CreateReferralProgramBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsCreateProgramBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsCreateProgramUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsCreateProgramForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsCreateProgramNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsCreateProgramConflictException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsCreateProgramInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ReferralProgramJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function referralsCreateProgram(string $projectId, \Voidhash\Generated\Core\Model\CreateReferralProgramBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ReferralsCreateProgram($projectId, $requestBody), $fetch);
+    }
+    /**
+     * Reads one referral program. Fails with `not_found` (`referral_program_not_found`).
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $referralProgramId The program's id, `ref_prog_...`.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsGetProgramBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsGetProgramUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsGetProgramForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsGetProgramNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsGetProgramInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ReferralProgramJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function referralsGetProgram(string $projectId, string $referralProgramId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ReferralsGetProgram($projectId, $referralProgramId), $fetch);
+    }
+    /**
+     * Changes a referral program for friends who join from now on: one who already joined keeps the trigger, rewards and waiting period they joined with. Turning it off stops new friends and new rewards, and gives the rewards already waiting. The monthly limit applies to every reward from now on. A reward you send replaces the old one whole. Fails with `not_found` (`referral_program_not_found`). Fails with `invalid_request` (`referral_reward_invalid`) for a reward that is neither a perk of the project for 1 to 3650 days nor credits of its active currencies, `invalid_request` (`referral_reward_required`) when neither person gets anything, `invalid_request` (`referral_waiting_days_invalid`) for a waiting period outside 0 to 365 days, `invalid_request` (`referral_monthly_limit_invalid`) for a limit outside 1 to 10000, `invalid_request` (`referral_link_path_invalid`) for a path that does not begin with a single slash or has a query, and `invalid_request` (`referral_name_invalid`) for a name that is empty or over 255 characters.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $referralProgramId The program's id, `ref_prog_...`.
+     * @param \Voidhash\Generated\Core\Model\UpdateReferralProgramBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsUpdateProgramBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsUpdateProgramUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsUpdateProgramForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsUpdateProgramNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsUpdateProgramInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ReferralProgramJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function referralsUpdateProgram(string $projectId, string $referralProgramId, \Voidhash\Generated\Core\Model\UpdateReferralProgramBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ReferralsUpdateProgram($projectId, $referralProgramId, $requestBody), $fetch);
+    }
+    /**
+     * Counts what came of a referral program since it was created. A secret key reads its own environment; a person's own credentials choose with `x-environment`: `production` (the default), `test` or `all`. Fails with `not_found` (`referral_program_not_found`).
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $referralProgramId The program's id, `ref_prog_...`.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsGetProgramResultsBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsGetProgramResultsUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsGetProgramResultsForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsGetProgramResultsNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsGetProgramResultsInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ReferralProgramResultsJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function referralsGetProgramResults(string $projectId, string $referralProgramId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ReferralsGetProgramResults($projectId, $referralProgramId), $fetch);
+    }
+    /**
+     * Lists friends who joined with an invitation, newest first, with both people's rewards: all of them, a program's, or those one person takes part in. A secret key lists its own environment; a person's own credentials choose with `x-environment`: `production` (the default), `test` or `all`. Fails with `invalid_request` (`referral_person_ambiguous`) with both `personId` and `distinctId`, `invalid_request` (`invalid_cursor`) for a cursor this list did not return, `not_found` (`referral_program_not_found`) for an unknown program, and `not_found` (`person_not_found`) for an unknown or erased person.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param array{
+     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
+     *    "referralProgramId"?: string, //Only referrals of this program, `ref_prog_...`.
+     *    "personId"?: string, //Only referrals this person takes part in, as inviter or friend. Send this or `distinctId`.
+     *    "distinctId"?: string, //Only referrals of the person with this distinct id, such as your own user id. Send this or `personId`.
+     * } $queryParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsListBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsListUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsListForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsListNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsListInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdReferralsGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     */
+    public function referralsList(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ReferralsList($projectId, $queryParameters), $fetch);
+    }
+    /**
+     * Cancels a reward that is still waiting, for good, and answers its referral. The other person's reward is not touched. Cancelling it again changes nothing. A secret key cancels rewards of its own environment. Fails with `not_found` (`referral_reward_not_found`), and with `conflict` (`referral_reward_not_waiting`) for a reward that was given or cancelled already.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $referralRewardId The reward's id, `ref_reward_...`.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsCancelRewardBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsCancelRewardUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsCancelRewardForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsCancelRewardNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsCancelRewardConflictException
+     * @throws \Voidhash\Generated\Core\Exception\ReferralsCancelRewardInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ReferralJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function referralsCancelReward(string $projectId, string $referralRewardId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ReferralsCancelReward($projectId, $referralRewardId), $fetch);
+    }
+    /**
+     * Lists web purchases that got a redemption link, newest first, with who redeemed them and when. Name a person with `personId` or `distinctId` to list only what they bought or redeemed, persons merged into them included; one who doesn't exist has none. Purchases nobody redeemed are forgotten 30 days after they were made. A secret key lists its own environment's; a person's own credentials choose with `x-environment`: `production` (the default), `test` or `all`. Fails with `invalid_request` (`person_ambiguous`) with both, and `invalid_request` (`invalid_cursor`) for a cursor this list did not return.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param array{
+     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
+     *    "personId"?: string, //Only what this person bought or redeemed, by their id.
+     *    "distinctId"?: string, //Only what this person bought or redeemed, by a distinct id.
+     *    "stripeCheckoutSessionId"?: string, //Only those of this Stripe Checkout Session.
+     * } $queryParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\RedemptionsListBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\RedemptionsListUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\RedemptionsListForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\RedemptionsListNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\RedemptionsListInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdRedemptionsGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     */
+    public function redemptionsList(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\RedemptionsList($projectId, $queryParameters), $fetch);
+    }
+    /**
+     * Makes a one-time link for a paid Checkout Session of your own Stripe account. The person who opens it in the app gets what the session sold; they need no account. Links work for an hour, and every call makes another one: the first redeemed spends the rest. A secret key takes only sessions of its own environment. Voidhash records the payment first if Stripe's webhook hasn't arrived yet. Fails with `not_found` (`checkout_session_not_found`) for a session your Stripe account doesn't have; `conflict` (`checkout_session_not_paid`) until it is paid, `conflict` (`checkout_product_not_mapped`) when its price is mapped to no product, `conflict` (`purchase_not_recorded`) while the payment can't be read yet, `conflict` (`purchase_ended`) once it was refunded or expired, `conflict` (`checkout_session_redeemed`) when it was redeemed and `isReissue` isn't set, and `conflict` (`stripe_not_connected`); `invalid_request` (`invalid_checkout_session`, `checkout_session_environment`, `invalid_email`, `invalid_answers`); and `unavailable` (`stripe_unavailable`) when Stripe can't be asked.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param \Voidhash\Generated\Core\Model\CreateRedemptionBodyJsonEncoding $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\RedemptionsCreateBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\RedemptionsCreateUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\RedemptionsCreateForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\RedemptionsCreateNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\RedemptionsCreateConflictException
+     * @throws \Voidhash\Generated\Core\Exception\RedemptionsCreateTooManyRequestsException
+     * @throws \Voidhash\Generated\Core\Exception\RedemptionsCreateInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\RedemptionsCreateServiceUnavailableException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\RedemptionLink : \Psr\Http\Message\ResponseInterface)
+     */
+    public function redemptionsCreate(string $projectId, \Voidhash\Generated\Core\Model\CreateRedemptionBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\RedemptionsCreate($projectId, $requestBody), $fetch);
+    }
+    /**
+     * Retrieves one redemption: whether it was redeemed, when and by whom. Its link isn't part of it, as Voidhash keeps only a hash. Fails with `not_found` (`redemption_not_found`) for one of another environment too.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $redemptionId The redemption's id, `redemption_...`.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\RedemptionsGetBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\RedemptionsGetUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\RedemptionsGetForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\RedemptionsGetNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\RedemptionsGetInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\Redemption : \Psr\Http\Message\ResponseInterface)
+     */
+    public function redemptionsGet(string $projectId, string $redemptionId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\RedemptionsGet($projectId, $redemptionId), $fetch);
+    }
+    /**
      * Lists the refunds people asked the App Store for, newest first, with what the store was told and what it decided. Name a person with `personId` or `distinctId` to list only theirs, those of persons merged into them included; one who doesn't exist has none. A secret key lists its own environment's; a person's own credentials choose with `x-environment`: `production` (the default), `test` or `all`. Fails with `invalid_request` (`person_ambiguous`) with both, and `invalid_request` (`invalid_cursor`) for a cursor this list did not return.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param array{
@@ -4452,6 +4865,22 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
     public function schemaGetVersion(string $projectId, array $headerParameters = [], string $fetch = self::FETCH_OBJECT)
     {
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SchemaGetVersion($projectId, $headerParameters), $fetch);
+    }
+    /**
+     * Reads the names of the events the project's apps sent in the last 90 days, in production or the test environment, with their properties and the types of their values, never the values. Read from the events received, at most a minute old, and not part of the schema's version. Needs permission to read analytics.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\SchemaGetEventsBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\SchemaGetEventsUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\SchemaGetEventsForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\SchemaGetEventsNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\SchemaGetEventsInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\SchemaEventsJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function schemaGetEvents(string $projectId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SchemaGetEvents($projectId), $fetch);
     }
     /**
      * Reads the SDK's measurement configuration before asking install sources.
@@ -5159,6 +5588,197 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
     public function sdkSetPushTopic(string $topicId, \Voidhash\Generated\Core\Model\SdkSetPushTopicBodyJsonEncoding $requestBody, array $headerParameters = [], string $fetch = self::FETCH_OBJECT)
     {
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SdkSetPushTopic($topicId, $requestBody, $headerParameters), $fetch);
+    }
+    /**
+     * Reports that the device got push notifications, by the delivery ids in their data. Repeating a report is safe, and it can come late and in any order: each delivery counts once. Ids the app has no such delivery for are ignored, and so is the whole report while the person has not agreed to analytics.
+     * @param \Voidhash\Generated\Core\Model\SdkReportPushDeliveriesBodyJsonEncoding $requestBody
+     * @param array{
+     *    "x-distinct-id": string, //The end user's distinct id, or a delivery's id where the caller doesn't know it, as a notification extension doesn't. A report is about the device's deliveries, so nothing is looked up or stored for it.
+     *    "x-distinct-id-encoding"?: string, //`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+     *    "x-identity-token"?: string, //The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+     *    "x-publishable-key": string, //The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+     *    "x-client-bundle-id"?: string, //The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+     *    "x-client-locale"?: string, //The end user's most preferred locale, such as `en-US`.
+     *    "x-client-version"?: string, //The app's version, such as `2.4.1`.
+     *    "x-is-backgrounded"?: string, //`true` when the app sent the request from the background, otherwise `false`.
+     *    "x-is-debug-build"?: string, //`true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+     *    "x-nonce"?: string, //A random id, new for every request, such as a lowercase UUID.
+     *    "x-observer-mode"?: string, //`true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+     *    "x-platform"?: string, //The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+     *    "x-platform-brand"?: string, //The device's manufacturer, such as `Apple` or `Google`.
+     *    "x-platform-device"?: string, //The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+     *    "x-platform-flavor"?: string, //`native` in an app, `browser` in a web page.
+     *    "x-platform-flavor-version"?: string, //The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+     *    "x-platform-version"?: string, //The operating system's version, such as `17.4`; in a browser, its user agent.
+     *    "x-preferred-locales"?: string, //The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+     *    "x-sdk"?: string, //The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+     *    "x-sdk-version"?: string, //The version of the SDK making the request, such as `1.4.0`.
+     *    "x-storefront"?: string, //The app store storefront (country) the end user buys from, when the SDK knows it.
+     * } $headerParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\SdkReportPushDeliveriesBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\SdkReportPushDeliveriesUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\SdkReportPushDeliveriesTooManyRequestsException
+     * @throws \Voidhash\Generated\Core\Exception\SdkReportPushDeliveriesInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null : \Psr\Http\Message\ResponseInterface)
+     */
+    public function sdkReportPushDeliveries(\Voidhash\Generated\Core\Model\SdkReportPushDeliveriesBodyJsonEncoding $requestBody, array $headerParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SdkReportPushDeliveries($requestBody, $headerParameters), $fetch);
+    }
+    /**
+     * Returns the invite link and code of the person `x-distinct-id` names in a referral program, made on the first request and the same ever after, with how many friends joined and the person's own rewards. Fails with `Api/SdkReferralProgramNotFoundError` when the app has no such program or it is off.
+     * @param \Voidhash\Generated\Core\Model\SdkReferralBodyJsonEncoding $requestBody
+     * @param array{
+     *    "x-distinct-id": string, //The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+     *    "x-distinct-id-encoding"?: string, //`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+     *    "x-identity-token"?: string, //The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+     *    "x-publishable-key": string, //The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+     *    "x-client-bundle-id": string, //The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+     *    "x-client-locale"?: string, //The end user's most preferred locale, such as `en-US`.
+     *    "x-client-version"?: string, //The app's version, such as `2.4.1`.
+     *    "x-is-backgrounded": string, //`true` when the app sent the request from the background, otherwise `false`.
+     *    "x-is-debug-build": string, //`true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+     *    "x-nonce"?: string, //A random id, new for every request, such as a lowercase UUID.
+     *    "x-observer-mode": string, //`true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+     *    "x-platform": string, //The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+     *    "x-platform-brand"?: string, //The device's manufacturer, such as `Apple` or `Google`.
+     *    "x-platform-device"?: string, //The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+     *    "x-platform-flavor": string, //`native` in an app, `browser` in a web page.
+     *    "x-platform-flavor-version"?: string, //The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+     *    "x-platform-version"?: string, //The operating system's version, such as `17.4`; in a browser, its user agent.
+     *    "x-preferred-locales"?: string, //The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+     *    "x-sdk": string, //The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+     *    "x-sdk-version": string, //The version of the SDK making the request, such as `1.4.0`.
+     *    "x-storefront"?: string, //The app store storefront (country) the end user buys from, when the SDK knows it.
+     * } $headerParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\SdkGetReferralBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\SdkGetReferralUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\SdkGetReferralNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\SdkGetReferralUnprocessableEntityException
+     * @throws \Voidhash\Generated\Core\Exception\SdkGetReferralTooManyRequestsException
+     * @throws \Voidhash\Generated\Core\Exception\SdkGetReferralInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\SdkReferralJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function sdkGetReferral(\Voidhash\Generated\Core\Model\SdkReferralBodyJsonEncoding $requestBody, array $headerParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SdkGetReferral($requestBody, $headerParameters), $fetch);
+    }
+    /**
+     * Has the person `x-distinct-id` names join with the referral code a friend gave them. A code that does not count is an answer, not an error. Sending it again answers the same. Attempts are limited by person, address and app, and refused with `Api/SdkRateLimitedError` and `Retry-After`.
+     * @param \Voidhash\Generated\Core\Model\SdkApplyReferralCodeBodyJsonEncoding $requestBody
+     * @param array{
+     *    "x-distinct-id": string, //The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+     *    "x-distinct-id-encoding"?: string, //`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+     *    "x-identity-token"?: string, //The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+     *    "x-publishable-key": string, //The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+     *    "x-client-bundle-id": string, //The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+     *    "x-client-locale"?: string, //The end user's most preferred locale, such as `en-US`.
+     *    "x-client-version"?: string, //The app's version, such as `2.4.1`.
+     *    "x-is-backgrounded": string, //`true` when the app sent the request from the background, otherwise `false`.
+     *    "x-is-debug-build": string, //`true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+     *    "x-nonce"?: string, //A random id, new for every request, such as a lowercase UUID.
+     *    "x-observer-mode": string, //`true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+     *    "x-platform": string, //The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+     *    "x-platform-brand"?: string, //The device's manufacturer, such as `Apple` or `Google`.
+     *    "x-platform-device"?: string, //The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+     *    "x-platform-flavor": string, //`native` in an app, `browser` in a web page.
+     *    "x-platform-flavor-version"?: string, //The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+     *    "x-platform-version"?: string, //The operating system's version, such as `17.4`; in a browser, its user agent.
+     *    "x-preferred-locales"?: string, //The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+     *    "x-sdk": string, //The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+     *    "x-sdk-version": string, //The version of the SDK making the request, such as `1.4.0`.
+     *    "x-storefront"?: string, //The app store storefront (country) the end user buys from, when the SDK knows it.
+     * } $headerParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\SdkApplyReferralCodeBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\SdkApplyReferralCodeUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\SdkApplyReferralCodeTooManyRequestsException
+     * @throws \Voidhash\Generated\Core\Exception\SdkApplyReferralCodeInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\SdkReferralCodeResultJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function sdkApplyReferralCode(\Voidhash\Generated\Core\Model\SdkApplyReferralCodeBodyJsonEncoding $requestBody, array $headerParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SdkApplyReferralCode($requestBody, $headerParameters), $fetch);
+    }
+    /**
+     * Lists the messages in the inbox of the person `x-distinct-id` names, with what each says in their device's language. Someone Voidhash doesn't know yet has none. Messages sent with a key of the other environment are left out.
+     * @param array{
+     *    "x-distinct-id": string, //The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+     *    "x-distinct-id-encoding"?: string, //`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+     *    "x-identity-token"?: string, //The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+     *    "x-publishable-key": string, //The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+     *    "x-client-bundle-id": string, //The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+     *    "x-client-locale"?: string, //The end user's most preferred locale, such as `en-US`.
+     *    "x-client-version"?: string, //The app's version, such as `2.4.1`.
+     *    "x-is-backgrounded": string, //`true` when the app sent the request from the background, otherwise `false`.
+     *    "x-is-debug-build": string, //`true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+     *    "x-nonce"?: string, //A random id, new for every request, such as a lowercase UUID.
+     *    "x-observer-mode": string, //`true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+     *    "x-platform": string, //The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+     *    "x-platform-brand"?: string, //The device's manufacturer, such as `Apple` or `Google`.
+     *    "x-platform-device"?: string, //The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+     *    "x-platform-flavor": string, //`native` in an app, `browser` in a web page.
+     *    "x-platform-flavor-version"?: string, //The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+     *    "x-platform-version"?: string, //The operating system's version, such as `17.4`; in a browser, its user agent.
+     *    "x-preferred-locales"?: string, //The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+     *    "x-sdk": string, //The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+     *    "x-sdk-version": string, //The version of the SDK making the request, such as `1.4.0`.
+     *    "x-storefront"?: string, //The app store storefront (country) the end user buys from, when the SDK knows it.
+     * } $headerParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\SdkListInboxMessagesBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\SdkListInboxMessagesUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\SdkListInboxMessagesTooManyRequestsException
+     * @throws \Voidhash\Generated\Core\Exception\SdkListInboxMessagesInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\SdkInboxResponseJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     */
+    public function sdkListInboxMessages(array $headerParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SdkListInboxMessages($headerParameters), $fetch);
+    }
+    /**
+     * Marks messages of the person `x-distinct-id` names read and deletes others, on all their devices. Repeating a change is safe, and it can come late and in any order. Ids of messages that aren't in the person's inbox are ignored.
+     * @param \Voidhash\Generated\Core\Model\SdkChangeInboxBodyJsonEncoding $requestBody
+     * @param array{
+     *    "x-distinct-id": string, //The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+     *    "x-distinct-id-encoding"?: string, //`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+     *    "x-identity-token"?: string, //The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+     *    "x-publishable-key": string, //The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+     *    "x-client-bundle-id": string, //The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+     *    "x-client-locale"?: string, //The end user's most preferred locale, such as `en-US`.
+     *    "x-client-version"?: string, //The app's version, such as `2.4.1`.
+     *    "x-is-backgrounded": string, //`true` when the app sent the request from the background, otherwise `false`.
+     *    "x-is-debug-build": string, //`true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+     *    "x-nonce"?: string, //A random id, new for every request, such as a lowercase UUID.
+     *    "x-observer-mode": string, //`true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+     *    "x-platform": string, //The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+     *    "x-platform-brand"?: string, //The device's manufacturer, such as `Apple` or `Google`.
+     *    "x-platform-device"?: string, //The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+     *    "x-platform-flavor": string, //`native` in an app, `browser` in a web page.
+     *    "x-platform-flavor-version"?: string, //The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+     *    "x-platform-version"?: string, //The operating system's version, such as `17.4`; in a browser, its user agent.
+     *    "x-preferred-locales"?: string, //The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+     *    "x-sdk": string, //The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+     *    "x-sdk-version": string, //The version of the SDK making the request, such as `1.4.0`.
+     *    "x-storefront"?: string, //The app store storefront (country) the end user buys from, when the SDK knows it.
+     * } $headerParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\SdkChangeInboxBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\SdkChangeInboxUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\SdkChangeInboxTooManyRequestsException
+     * @throws \Voidhash\Generated\Core\Exception\SdkChangeInboxInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null : \Psr\Http\Message\ResponseInterface)
+     */
+    public function sdkChangeInbox(\Voidhash\Generated\Core\Model\SdkChangeInboxBodyJsonEncoding $requestBody, array $headerParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SdkChangeInbox($requestBody, $headerParameters), $fetch);
     }
     /**
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
@@ -7629,6 +8249,45 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SdkLinksClaim($requestBody, $headerParameters), $fetch);
     }
     /**
+     * Reports that an ad's own link, which is not one of the project's short links, opened the app. Credits the ad with bringing the person back when they already had it.
+     * @param \Voidhash\Generated\Core\Model\ApiV1SdkLinksOpenPostBody $requestBody
+     * @param array{
+     *    "x-distinct-id": string, //The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+     *    "x-distinct-id-encoding"?: string, //`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+     *    "x-identity-token"?: string, //The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+     *    "x-publishable-key": string, //The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+     *    "x-client-bundle-id": string, //The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+     *    "x-client-locale"?: string, //The end user's most preferred locale, such as `en-US`.
+     *    "x-client-version"?: string, //The app's version, such as `2.4.1`.
+     *    "x-is-backgrounded": string, //`true` when the app sent the request from the background, otherwise `false`.
+     *    "x-is-debug-build": string, //`true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+     *    "x-nonce"?: string, //A random id, new for every request, such as a lowercase UUID.
+     *    "x-observer-mode": string, //`true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+     *    "x-platform": string, //The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+     *    "x-platform-brand"?: string, //The device's manufacturer, such as `Apple` or `Google`.
+     *    "x-platform-device"?: string, //The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+     *    "x-platform-flavor": string, //`native` in an app, `browser` in a web page.
+     *    "x-platform-flavor-version"?: string, //The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+     *    "x-platform-version"?: string, //The operating system's version, such as `17.4`; in a browser, its user agent.
+     *    "x-preferred-locales"?: string, //The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+     *    "x-sdk": string, //The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+     *    "x-sdk-version": string, //The version of the SDK making the request, such as `1.4.0`.
+     *    "x-storefront"?: string, //The app store storefront (country) the end user buys from, when the SDK knows it.
+     *    "x-ad-attribution-consent"?: string, //Only granted allows campaign data and deferred link claims.
+     * } $headerParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\SdkLinksOpenBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\SdkLinksOpenUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\SdkLinksOpenTooManyRequestsException
+     * @throws \Voidhash\Generated\Core\Exception\SdkLinksOpenInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\SdkLinkOpenResult : \Psr\Http\Message\ResponseInterface)
+     */
+    public function sdkLinksOpen(\Voidhash\Generated\Core\Model\ApiV1SdkLinksOpenPostBody $requestBody, array $headerParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SdkLinksOpen($requestBody, $headerParameters), $fetch);
+    }
+    /**
      * Creates a short link for the person using the app. The same person asking for the same link gets the one they have. Fields beyond these, such as an ad network or a destination, are refused.
      * @param \Voidhash\Generated\Core\Model\SdkCreateLinkInput $requestBody
      * @param array{
@@ -7666,6 +8325,44 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
     public function sdkLinksCreate(\Voidhash\Generated\Core\Model\SdkCreateLinkInput $requestBody, array $headerParameters = [], string $fetch = self::FETCH_OBJECT)
     {
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SdkLinksCreate($requestBody, $headerParameters), $fetch);
+    }
+    /**
+     * Redeems a one-time link to a web purchase for the person using the app. The first person to redeem it gets the purchase; asking again as that person answers the same.
+     * @param \Voidhash\Generated\Core\Model\ApiV1SdkLinksRedeemPostBody $requestBody
+     * @param array{
+     *    "x-distinct-id": string, //The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
+     *    "x-distinct-id-encoding"?: string, //`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
+     *    "x-identity-token"?: string, //The identity token your backend signed for the end user in `x-distinct-id` (on `identify`, for the one in the body), or `pending` while the app waits for one. Needed for identified people where the app enforces identity tokens; anonymous ids never need it.
+     *    "x-publishable-key": string, //The project's publishable key, `vh_pk_…`. A test key, `vh_pk_test_…`, works with store sandbox and test purchases.
+     *    "x-client-bundle-id": string, //The app's bundle id on iOS or package name on Android, which picks the project's store configuration for purchases and promotional offers.
+     *    "x-client-locale"?: string, //The end user's most preferred locale, such as `en-US`.
+     *    "x-client-version"?: string, //The app's version, such as `2.4.1`.
+     *    "x-is-backgrounded": string, //`true` when the app sent the request from the background, otherwise `false`.
+     *    "x-is-debug-build": string, //`true` when the app is a debug build, otherwise `false`. Only debug builds can make simulated development purchases.
+     *    "x-nonce"?: string, //A random id, new for every request, such as a lowercase UUID.
+     *    "x-observer-mode": string, //`true` when the SDK runs in observer mode: another billing integration owns purchases and the SDK only reports them. Otherwise `false`.
+     *    "x-platform": string, //The platform the app runs on, such as `ios`, `android` or `web`. Records where a new person signed up.
+     *    "x-platform-brand"?: string, //The device's manufacturer, such as `Apple` or `Google`.
+     *    "x-platform-device"?: string, //The device's model, such as `iPhone15,2`; in a browser, its `navigator.platform`.
+     *    "x-platform-flavor": string, //`native` in an app, `browser` in a web page.
+     *    "x-platform-flavor-version"?: string, //The version of the app hosting the SDK; native SDKs send the app's version, the web SDK leaves it out.
+     *    "x-platform-version"?: string, //The operating system's version, such as `17.4`; in a browser, its user agent.
+     *    "x-preferred-locales"?: string, //The end user's preferred locales, most preferred first, separated by commas, such as `en-US,de-DE`.
+     *    "x-sdk": string, //The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
+     *    "x-sdk-version": string, //The version of the SDK making the request, such as `1.4.0`.
+     *    "x-storefront"?: string, //The app store storefront (country) the end user buys from, when the SDK knows it.
+     * } $headerParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\SdkLinksRedeemBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\SdkLinksRedeemUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\SdkLinksRedeemTooManyRequestsException
+     * @throws \Voidhash\Generated\Core\Exception\SdkLinksRedeemInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\SdkRedemptionResult : \Psr\Http\Message\ResponseInterface)
+     */
+    public function sdkLinksRedeem(\Voidhash\Generated\Core\Model\ApiV1SdkLinksRedeemPostBody $requestBody, array $headerParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SdkLinksRedeem($requestBody, $headerParameters), $fetch);
     }
     /**
      * Lists this project's destinations by id with seven days of delivery counts. Requires project:ads:read.
@@ -7746,6 +8443,99 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
     public function adConversionDestinationsTest(string $projectId, string $destinationId, \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdConversionDestinationsDestinationIdTestPostBody $requestBody, array $headerParameters = [], string $fetch = self::FETCH_OBJECT)
     {
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdConversionDestinationsTest($projectId, $destinationId, $requestBody, $headerParameters), $fetch);
+    }
+    /**
+     * Lists this project's conversion mappings by id with what became of their last seven days of events. Requires project:ads:read. Fails with `invalid_request` (`invalid_cursor`) for a cursor this list did not return.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param array{
+     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
+     * } $queryParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsListBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsListUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsListForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsListNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsListInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdConversionMappingsGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adConversionMappingsList(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdConversionMappingsList($projectId, $queryParameters), $fetch);
+    }
+    /**
+     * Sends one of the project's own events to an ad network as a conversion, from now on, through the project's conversion destinations for that network. Each event is sent only if the person allows ad data sharing when it is sent. Enabled unless isEnabled is false. Requires project:ads:manage. Fails with `invalid_request` (`invalid_conversion_mapping`) for a setting the network would refuse, with `conflict` (`conversion_mapping_exists`) when the event is already sent to the network, and with `conflict` (`conversion_mapping_limit_reached`) when the project has 20 mappings.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param \Voidhash\Generated\Core\Model\CreateAdConversionMappingBody $requestBody
+     * @param array{
+     *    "idempotency-key"?: string, //A unique retry key of up to 255 characters. A retry returns the mapping the first request created.
+     * } $headerParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsCreateBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsCreateUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsCreateForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsCreateNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsCreateConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsCreateInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdConversionMapping : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adConversionMappingsCreate(string $projectId, \Voidhash\Generated\Core\Model\CreateAdConversionMappingBody $requestBody, array $headerParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdConversionMappingsCreate($projectId, $requestBody, $headerParameters), $fetch);
+    }
+    /**
+     * Deletes a conversion mapping and cancels its events that are still waiting. Events already sent stay with the network. Requires project:ads:manage. Fails with `not_found` (`conversion_mapping_not_found`).
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $mappingId The mapping's id, beginning with acmap_.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsDeleteBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsDeleteUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsDeleteForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsDeleteNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsDeleteInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adConversionMappingsDelete(string $projectId, string $mappingId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdConversionMappingsDelete($projectId, $mappingId), $fetch);
+    }
+    /**
+     * Reads a conversion mapping with what became of its last seven days of events. Requires project:ads:read. Fails with `not_found` (`conversion_mapping_not_found`).
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $mappingId The mapping's id, beginning with acmap_.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsGetBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsGetUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsGetForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsGetNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsGetInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdConversionMapping : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adConversionMappingsGet(string $projectId, string $mappingId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdConversionMappingsGet($projectId, $mappingId), $fetch);
+    }
+    /**
+     * Changes the supplied settings for events received from now on. A mapping's event and network can't change. Turning a mapping off cancels its events that are still waiting, and turning it on again starts from now. Requires project:ads:manage. Fails with `not_found` (`conversion_mapping_not_found`) and with `invalid_request` (`invalid_conversion_mapping`) for a setting the network would refuse.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $mappingId The mapping's id, beginning with acmap_.
+     * @param \Voidhash\Generated\Core\Model\UpdateAdConversionMappingBody $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsUpdateBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsUpdateUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsUpdateForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsUpdateNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdConversionMappingsUpdateInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdConversionMapping : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adConversionMappingsUpdate(string $projectId, string $mappingId, \Voidhash\Generated\Core\Model\UpdateAdConversionMappingBody $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdConversionMappingsUpdate($projectId, $mappingId, $requestBody), $fetch);
     }
     /**
      * Lists the campaigns synced from the project's ad accounts, ordered by name. Filter by `adAccountId`, `status`, `deliveryStatus`, `destination`, or `search` (the name, ignoring case, or the exact id). Fails with `invalid_request` (`ad_account_not_connected`) for a filter naming an account the project has not connected. Needs `project:ads:read`.

@@ -37,6 +37,9 @@ class EvaluateFeatureFlagsBodyJsonEncodingNormalizer implements DenormalizerInte
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
+        if (\array_key_exists('reportsExposure', $data) && \is_int($data['reportsExposure'])) {
+            $data['reportsExposure'] = (bool) $data['reportsExposure'];
+        }
         if (\array_key_exists('flagKeys', $data) && $data['flagKeys'] !== null) {
             $values = [];
             foreach ($data['flagKeys'] as $value) {
@@ -46,6 +49,18 @@ class EvaluateFeatureFlagsBodyJsonEncodingNormalizer implements DenormalizerInte
         }
         elseif (\array_key_exists('flagKeys', $data) && $data['flagKeys'] === null) {
             $object->setFlagKeys(null);
+        }
+        if (\array_key_exists('context', $data) && $data['context'] !== null) {
+            $object->setContext($this->denormalizer->denormalize($data['context'], \Voidhash\Generated\Core\Model\EvaluateFeatureFlagsBodyJsonEncodingContext::class, 'json', $context));
+        }
+        elseif (\array_key_exists('context', $data) && $data['context'] === null) {
+            $object->setContext(null);
+        }
+        if (\array_key_exists('reportsExposure', $data) && $data['reportsExposure'] !== null) {
+            $object->setReportsExposure($data['reportsExposure']);
+        }
+        elseif (\array_key_exists('reportsExposure', $data) && $data['reportsExposure'] === null) {
+            $object->setReportsExposure(null);
         }
         if (\array_key_exists('attribution', $data)) {
             $object->setAttribution($this->denormalizer->denormalize($data['attribution'], \Voidhash\Generated\Core\Model\SdkAttributionInput::class, 'json', $context));
@@ -61,6 +76,12 @@ class EvaluateFeatureFlagsBodyJsonEncodingNormalizer implements DenormalizerInte
                 $values[] = $value;
             }
             $dataArray['flagKeys'] = $values;
+        }
+        if ($data->isInitialized('context')) {
+            $dataArray['context'] = $this->normalizer->normalize($data->getContext(), 'json', $context);
+        }
+        if ($data->isInitialized('reportsExposure')) {
+            $dataArray['reportsExposure'] = $data->getReportsExposure();
         }
         if ($data->isInitialized('attribution') && null !== $data->getAttribution()) {
             $dataArray['attribution'] = $this->normalizer->normalize($data->getAttribution(), 'json', $context);

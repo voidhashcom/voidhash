@@ -13,8 +13,8 @@
 @_expose(Cxx)
 public enum NativePurchaseOutcome: Int32, CaseIterable, Sendable, CustomStringConvertible {
   case `pending` = 0
-  case `purchased` = 1
-  case `cancelled` = 2
+  case `cancelled` = 1
+  case `purchased` = 2
 
   public static func fromRawValue(_ value: Int32) -> Self {
     return Self(rawValue: value)!
@@ -30,10 +30,10 @@ public extension NativePurchaseOutcome {
     switch string {
       case "pending":
         self = .pending
-      case "purchased":
-        self = .purchased
       case "cancelled":
         self = .cancelled
+      case "purchased":
+        self = .purchased
       default:
         return nil
     }
@@ -46,10 +46,10 @@ public extension NativePurchaseOutcome {
     switch self {
       case .pending:
         return "pending"
-      case .purchased:
-        return "purchased"
       case .cancelled:
         return "cancelled"
+      case .purchased:
+        return "purchased"
     }
   }
 

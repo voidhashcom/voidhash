@@ -476,11 +476,7 @@ func writeFile(dir, relative, content string) error {
 // generateTypes writes the type files from the project as it is now and
 // returns their paths.
 func generateTypes(ctx context.Context, app *cli.App, projectID string, targets []projectconfig.TypeTarget) ([]string, error) {
-	withFlags := false
-	for _, target := range targets {
-		withFlags = withFlags || target.Language == codegen.TypeScript
-	}
-	schema, version, err := types.Fetch(ctx, app, projectID, withFlags)
+	schema, version, err := types.Fetch(ctx, app, projectID)
 	if err != nil {
 		return nil, err
 	}

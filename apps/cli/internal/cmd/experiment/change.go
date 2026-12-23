@@ -146,6 +146,8 @@ func newEdit(app *cli.App) *cobra.Command {
 		Short: "Change an experiment's name, hypothesis, metrics, arms or audience.",
 		Long: `Change an experiment's name, description, hypothesis, metrics (while it is a draft), arms (not while it runs) or audience.
 
+A new experiment counts an end user once their app reads one of its flags by key. Apps often fetch every flag at launch, so --flag-exposure fetch, while it is a draft, also counts people who never reach what a flag changes; choose it for an app that only reads all of its flags at once.
+
 --arm and --flag describe the arms whole and replace them: an arm kept by its name keeps its end users. Replacing the arms of an experiment that has started asks first; --yes skips that.
 
 The audience is who it may enroll: --people (or --new-within) for which end users by when they were first seen, --when for the conditions they must meet, written as a flag rule's, --in for the static cohorts they must be in, and --enroll for the share of them it takes. Each replaces that part and keeps the rest; --clear-audience takes the audience away, so it enrolls everyone. Once it has started only --enroll can change, and only upward, which asks first; a concluded or archived experiment's audience cannot change.`,
@@ -153,6 +155,7 @@ The audience is who it may enroll: --people (or --new-within) for which end user
 voidhash experiment edit exp_123 --arm 'Control=monthly' --arm 'Annual first=annual' --location onboarding-end
 voidhash experiment edit exp_123 --arm Control --arm 'New checkout' --flag 'new-checkout=off,on'
 voidhash experiment edit exp_123 --metric trial_started --secondary-metric purchase_completed
+voidhash experiment edit exp_123 --flag-exposure fetch
 voidhash experiment edit exp_123 --people new-since-start --when 'country in DE,AT' --in cohort:an_cohort_123
 voidhash experiment edit exp_123 --enroll 80% --yes
 voidhash experiment edit exp_123 --clear-audience`,
@@ -164,6 +167,7 @@ voidhash experiment edit exp_123 --clear-audience`,
 	hypothesis := cmd.Flags().String("hypothesis", "", "What you expect to happen")
 	metric := cmd.Flags().String("metric", "", metricUsage)
 	secondary := cli.AddStringsFlag(cmd, "secondary-metric", "", "Another `event` to track; fixed once it starts")
+	flagExposure := cli.AddChoiceFlag(cmd, "flag-exposure", "", []string{"read", "fetch"}, "", "When the flags its arms set count an end user: once the app reads one, or as soon as it fetches them; fixed once it starts")
 	given := addArmFlags(cmd)
 	who := addAudienceFlags(cmd, true)
 	yes := cli.AddYesFlag(cmd)
@@ -186,6 +190,9 @@ voidhash experiment edit exp_123 --clear-audience`,
 				changes[field.name] = *field.value
 			}
 		}
+		if *flagExposure != "" {
+			changes["flagExposure"] = *flagExposure
+		}
 		if len(*secondary) > 0 {
 			changes["secondaryMetricEventNames"] = *secondary
 		}
@@ -198,7 +205,7 @@ voidhash experiment edit exp_123 --clear-audience`,
 		}
 		if len(changes) == 0 && !changesArms && !who.given() {
 			return cli.Usagef("Nothing to change.").
-				WithHint("Pass --name, --description, --hypothesis, --metric, --secondary-metric, --arm with --location or --flag, or the audience: --people, --new-within, --when, --in, --enroll or --clear-audience.")
+				WithHint("Pass --name, --description, --hypothesis, --metric, --secondary-metric, --flag-exposure, --arm with --location or --flag, or the audience: --people, --new-within, --when, --in, --enroll or --clear-audience.")
 		}
 		target, err := app.ResolveProject(ctx, *project)
 		if err != nil {
@@ -214,6 +221,10 @@ voidhash experiment edit exp_123 --clear-audience`,
 		if changesMetrics && found.Status != "draft" {
 			return cli.Failf("%s is %s, so what counts as a conversion is fixed.", found.Name, found.Status).
 				WithHint("Changing it mid-test would make the results meaningless; create a new experiment to measure another event.")
+		}
+		if *flagExposure != "" && found.Status != "draft" {
+			return cli.Failf("%s is %s, so when its flags count an end user is fixed.", found.Name, found.Status).
+				WithHint("Changing it mid-test would compare people counted in two ways; create a new experiment to count them differently.")
 		}
 		if changesArms && found.Status == "running" {
 			return cli.Failf("%s is running, so its arms are locked.", found.Name).

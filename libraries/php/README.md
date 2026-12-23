@@ -38,9 +38,10 @@ for life. Use a test key in staging and tests, and a production key in
 production.
 
 Resources: `$client->auth`, `apiKeys`, `persons`, `perks`, `organizations`,
-`projects`, `products`, `credits`, `paymentSources`, `refundRequests`, `schema`,
-`notifications`, `users`, `webhooks` and `eventCapture`. Lists return every
-item, following the pages for you; `credits->transactions` returns the latest 100.
+`projects`, `products`, `credits`, `referrals`, `adConversionMappings`, `paymentSources`,
+`refundRequests`, `redemptions`, `schema`, `notifications`, `users`, `webhooks` and
+`eventCapture`. Lists return every item, following the pages for you;
+`credits->transactions` and `referrals->ofPerson` return the latest 100.
 
 Use the generated client for flow management. Call `flowsList`, `locationsList` and `flowTemplatesList` to list flows, locations and templates in a project.
 
@@ -99,6 +100,20 @@ $client->eventCapture->groupIdentify([
     'properties' => ['name' => 'Acme', 'plan' => 'pro', 'seats' => 40],
 ]);
 ```
+
+`captureError` reports an error your code caught, which Voidhash groups into issues with those of your
+apps. It never throws, and never sends the arguments of the calls in the stack:
+
+```php
+try {
+    sendInvoice('user-123');
+} catch (\Throwable $error) {
+    $client->eventCapture->captureError($error, ['distinctId' => 'user-123', 'appVersion' => '2.4.0']);
+}
+```
+
+An error that repeats is sent five times and then once a minute by each client, with a count of those
+left out. See [Track errors and crashes](https://voidhash.com/docs/guides/error-tracking).
 
 ### Payment sources
 

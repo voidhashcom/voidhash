@@ -55,14 +55,22 @@ namespace margelo::nitro::voidhash { enum class NativeAdAttributionConsent; }
 namespace margelo::nitro::voidhash { struct NativeInstallAttribution; }
 // Forward declaration of `NativeDeepLink` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeDeepLink; }
+// Forward declaration of `NativeRedemption` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeRedemption; }
 // Forward declaration of `NativeLink` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeLink; }
 // Forward declaration of `NativeCreateLinkOptions` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeCreateLinkOptions; }
+// Forward declaration of `NativeReferral` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeReferral; }
+// Forward declaration of `NativeReferralCodeAnswer` to properly resolve imports.
+namespace margelo::nitro::voidhash { enum class NativeReferralCodeAnswer; }
 // Forward declaration of `NativeTrackingAuthorizationStatus` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativeTrackingAuthorizationStatus; }
 // Forward declaration of `NativeTopic` to properly resolve imports.
 namespace margelo::nitro::voidhash { struct NativeTopic; }
+// Forward declaration of `NativeInboxMessage` to properly resolve imports.
+namespace margelo::nitro::voidhash { struct NativeInboxMessage; }
 // Forward declaration of `NativePushPermission` to properly resolve imports.
 namespace margelo::nitro::voidhash { enum class NativePushPermission; }
 // Forward declaration of `NativeAdRevenue` to properly resolve imports.
@@ -97,10 +105,14 @@ namespace margelo::nitro::voidhash { struct NativeFlowPresentation; }
 #include "NativeAdAttributionConsent.hpp"
 #include "NativeInstallAttribution.hpp"
 #include "NativeDeepLink.hpp"
+#include "NativeRedemption.hpp"
 #include "NativeLink.hpp"
 #include "NativeCreateLinkOptions.hpp"
+#include "NativeReferral.hpp"
+#include "NativeReferralCodeAnswer.hpp"
 #include "NativeTrackingAuthorizationStatus.hpp"
 #include "NativeTopic.hpp"
+#include "NativeInboxMessage.hpp"
 #include "NativePushPermission.hpp"
 #include "NativeAdRevenue.hpp"
 #include "NativeFlowPresentation.hpp"
@@ -157,6 +169,9 @@ namespace margelo::nitro::voidhash {
       virtual std::shared_ptr<Promise<NativePersonState>> getPersonState(bool forceFetch) = 0;
       virtual std::shared_ptr<Promise<void>> resetPersonCache() = 0;
       virtual std::shared_ptr<Promise<NativeFeatureFlagsResult>> getFeatureFlags(const std::optional<std::vector<std::string>>& flagKeys) = 0;
+      virtual void recordExposure(const std::string& flagKey) = 0;
+      virtual std::shared_ptr<Promise<void>> setFlagContext(const std::string& contextJson) = 0;
+      virtual std::shared_ptr<Promise<void>> overrideFeatureFlag(const std::string& flagKey, const std::optional<std::string>& valueJson) = 0;
       virtual std::shared_ptr<Promise<std::string>> getFlow(const std::string& location) = 0;
       virtual std::shared_ptr<Promise<std::vector<NativeProduct>>> getProducts() = 0;
       virtual std::shared_ptr<Promise<NativePurchaseResult>> purchase(const std::string& productSlug, const NativePurchaseOptions& options) = 0;
@@ -186,7 +201,11 @@ namespace margelo::nitro::voidhash {
       virtual void removeMeasurementListener(double subscriptionId) = 0;
       virtual bool claimInitialURL() = 0;
       virtual std::shared_ptr<Promise<NativeDeepLink>> handleDeepLink(const std::string& url) = 0;
+      virtual std::shared_ptr<Promise<NativeRedemption>> redeem(const std::string& url) = 0;
+      virtual void onRedemption(double subscriptionId) = 0;
       virtual std::shared_ptr<Promise<NativeLink>> createLink(const NativeCreateLinkOptions& options) = 0;
+      virtual std::shared_ptr<Promise<NativeReferral>> getReferral(const std::string& program) = 0;
+      virtual std::shared_ptr<Promise<NativeReferralCodeAnswer>> applyReferralCode(const std::string& code) = 0;
       virtual std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>> getTrackingAuthorizationStatus() = 0;
       virtual std::shared_ptr<Promise<NativeTrackingAuthorizationStatus>> requestTrackingAuthorization() = 0;
       virtual std::shared_ptr<Promise<void>> setAdPersonalization(bool granted) = 0;
@@ -194,6 +213,11 @@ namespace margelo::nitro::voidhash {
       virtual std::shared_ptr<Promise<void>> unregisterPushToken() = 0;
       virtual std::shared_ptr<Promise<std::vector<NativeTopic>>> getTopics() = 0;
       virtual std::shared_ptr<Promise<void>> setTopic(const std::string& topicId, bool subscribed) = 0;
+      virtual std::shared_ptr<Promise<std::vector<NativeInboxMessage>>> getInboxMessages() = 0;
+      virtual std::shared_ptr<Promise<void>> markInboxMessageRead(const std::string& messageId) = 0;
+      virtual std::shared_ptr<Promise<void>> markInboxRead() = 0;
+      virtual std::shared_ptr<Promise<void>> deleteInboxMessage(const std::string& messageId) = 0;
+      virtual void onInboxMessages(double subscriptionId) = 0;
       virtual std::shared_ptr<Promise<NativePushPermission>> getPushPermission() = 0;
       virtual std::shared_ptr<Promise<NativePushPermission>> requestPushPermission(bool openSettingsIfDenied, bool provisional) = 0;
       virtual std::shared_ptr<Promise<void>> setPushEnabled(bool enabled) = 0;
@@ -207,13 +231,16 @@ namespace margelo::nitro::voidhash {
       virtual std::shared_ptr<Promise<void>> unsetEventProperty(const std::string& name) = 0;
       virtual std::shared_ptr<Promise<void>> clearEventProperties() = 0;
       virtual std::shared_ptr<Promise<std::string>> updateConversionValue(double fine, const std::string& coarse, bool lockWindow) = 0;
+      virtual std::shared_ptr<Promise<std::string>> updateReengagementConversionValue(double fine, const std::string& coarse, bool lockWindow, const std::optional<std::string>& tag) = 0;
       virtual void setReadOnly(bool readOnly) = 0;
       virtual bool isReadOnly() = 0;
       virtual void capture(const std::string& eventName, const std::string& propertiesJson) = 0;
+      virtual void captureFatal(const std::string& eventName, const std::string& propertiesJson) = 0;
       virtual void screen(const std::string& name, const std::string& propertiesJson) = 0;
       virtual void captureAt(const std::string& eventName, const std::string& propertiesJson, double capturedAt) = 0;
       virtual void screenAt(const std::string& name, const std::string& propertiesJson, double capturedAt) = 0;
       virtual std::shared_ptr<Promise<NativeFlushStatus>> flush() = 0;
+      virtual std::shared_ptr<Promise<double>> flushBeforeExit(double timeoutMs) = 0;
       virtual std::string getSessionId() = 0;
       virtual std::shared_ptr<Promise<std::string>> presentFlow(const std::string& location, const NativeFlowPresentation& presentation, const std::function<std::shared_ptr<Promise<std::shared_ptr<Promise<std::string>>>>(const std::string& /* name */, const std::string& /* argsJson */)>& onAction) = 0;
       virtual std::shared_ptr<Promise<void>> updateFlowInput(const std::string& valuesJson) = 0;

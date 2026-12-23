@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Resources
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.drawable.AdaptiveIconDrawable
 import android.net.Uri
@@ -22,6 +23,8 @@ import com.voidhash.sdk.FlowPermissionResult
 import com.voidhash.sdk.FlowPermissionStatus
 import com.voidhash.sdk.analytics.PUSH_SEND_ID_DATA_KEY
 import com.voidhash.sdk.flows.NotificationPermission
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** What the end user chose, and whether the system could still ask them. */
 internal class PermissionAnswer(val permission: PushPermission, val prompted: Boolean)
@@ -42,7 +45,14 @@ internal interface PushDevice {
     /** Opens the app's notification settings, and answers whether they could be opened. */
     fun openSettings(activity: Activity): Boolean
 
-    fun show(push: ReceivedPush)
+    /** Whether the end user gets to see notifications. */
+    val showsNotifications: Boolean
+
+    /** Shows the text at once, and the image as soon as it is there. */
+    suspend fun show(push: ReceivedPush)
+
+    /** Takes a notification shown with [tag] away. */
+    fun dismiss(tag: String)
 }
 
 /** Where Firebase puts a notification that names no channel. Used too, so an app has one of them. */
@@ -68,6 +78,7 @@ internal class AndroidPushDevice(
     private val sdk: Int = Build.VERSION.SDK_INT,
     private val elapsed: () -> Long = SystemClock::elapsedRealtime,
     private val launching: () -> Boolean = { false },
+    private val loadImage: suspend (url: String) -> Bitmap? = { loadPushImage(it) },
 ) : PushDevice {
     constructor(context: Context, taps: PushTaps, onWarning: (String) -> Unit) :
         this(context, taps::currentActivity, onWarning, launching = taps::isLaunching)
@@ -86,11 +97,13 @@ internal class AndroidPushDevice(
     private val notifications: NotificationManager?
         get() = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
 
+    // Before Android 7 notifications cannot be turned off per app through a public API.
+    override val showsNotifications: Boolean
+        get() = sdk < Build.VERSION_CODES.N || notifications?.areNotificationsEnabled() != false
+
     override suspend fun permission(activity: Activity?): PushPermission? {
         if (sdk < Build.VERSION_CODES.TIRAMISU) {
-            // Before Android 7 notifications cannot be turned off per app through a public API.
-            val allowed = sdk < Build.VERSION_CODES.N || notifications?.areNotificationsEnabled() != false
-            return if (allowed) PushPermission.GRANTED else PushPermission.DENIED
+            return if (showsNotifications) PushPermission.GRANTED else PushPermission.DENIED
         }
         if (isGranted()) return PushPermission.GRANTED
         return (activity ?: currentActivity())?.let { refusal(it) }
@@ -161,11 +174,24 @@ internal class AndroidPushDevice(
         }
     }
 
-    override fun show(push: ReceivedPush) {
+    override suspend fun show(push: ReceivedPush) {
         val manager = notifications ?: return
         val message = push.message
         // Nothing to show, and Android 13 drops what the end user did not allow by itself.
         if (message.title.isNullOrEmpty() && message.body.isNullOrEmpty()) return
+        manager.notify(push.tag, 0, notification(push, manager, image = null))
+        val image = push.imageUrl?.let { withContext(Dispatchers.Default) { loadImage(it) } } ?: return
+        // Tapped or cleared meanwhile, it must not come back.
+        if (manager.activeNotifications.none { it.tag == push.tag }) return
+        manager.notify(push.tag, 0, notification(push, manager, image))
+    }
+
+    override fun dismiss(tag: String) {
+        notifications?.cancel(tag, 0)
+    }
+
+    private fun notification(push: ReceivedPush, manager: NotificationManager, image: Bitmap?): Notification {
+        val message = push.message
         val meta = metaData()
         val builder = if (sdk >= Build.VERSION_CODES.O) {
             Notification.Builder(context, channel(manager, push, meta))
@@ -177,16 +203,28 @@ internal class AndroidPushDevice(
             .setSmallIcon(icon(push, meta))
             .setContentTitle(message.title)
             .setContentText(message.body)
-            .setStyle(Notification.BigTextStyle().bigText(message.body))
             .setAutoCancel(true)
             .setShowWhen(true)
             .setContentIntent(contentIntent(push))
+        if (image == null) {
+            builder.setStyle(Notification.BigTextStyle().bigText(message.body))
+        } else {
+            val picture = Notification.BigPictureStyle().bigPicture(image).setSummaryText(message.body)
+            // Beside the text while the notification is small; not twice once it is large.
+            picture.bigLargeIcon(null as Bitmap?)
+            // It showed before without the image, so it makes no second sound.
+            builder.setStyle(picture).setLargeIcon(image).setOnlyAlertOnce(true)
+        }
+        for (button in push.buttons) {
+            @Suppress("DEPRECATION")
+            builder.addAction(Notification.Action.Builder(0, button.title, contentIntent(push, button)).build())
+        }
         color(push, meta)?.let(builder::setColor)
-        manager.notify(push.field("tag") ?: "voidhash:${message.id}", 0, builder.build())
+        return builder.build()
     }
 
     /** What a notification Android shows itself starts: the app, with the notification's data. */
-    private fun contentIntent(push: ReceivedPush): PendingIntent? {
+    private fun contentIntent(push: ReceivedPush, button: PushButton? = null): PendingIntent? {
         val action = push.field("click_action")
         val intent = if (action != null) {
             Intent(action).setPackage(context.packageName)
@@ -197,10 +235,16 @@ internal class AndroidPushDevice(
         val data = Bundle()
         push.message.data.forEach { (key, value) -> data.putString(key, value) }
         data.putString(PUSH_SEND_ID_DATA_KEY, push.message.id)
+        if (button != null) {
+            data.putString(ACTION_ID_KEY, button.id)
+            data.putString(ACTION_URL_KEY, button.url)
+            data.putString(TAG_KEY, push.tag)
+        }
         intent.putExtras(data)
         return PendingIntent.getActivity(
             context,
-            push.message.id.hashCode(),
+            // Android tells intents apart by this number, and not by their data.
+            (push.message.id + button?.id.orEmpty()).hashCode(),
             intent,
             PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )

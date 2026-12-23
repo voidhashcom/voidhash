@@ -245,6 +245,7 @@ options.installAttribution = true        // see Install attribution
 options.collectAdvertisingId = false    // IDFA also requires ATT authorization
 options.automaticDeepLinks = true       // forward URLs through the SwiftUI modifier
 options.conversionValues = true         // requires project enablement
+options.appGroup = nil                 // share the person with widgets and extensions
 options.tcfConsent = false              // follow an IAB TCF v2 CMP
 options.adAttributionConsent = nil       // consent of its own for that; nil follows analyticsConsent
 options.featureFlags.maxWaitMilliseconds = 2000  // longest an uncached flag read waits
@@ -308,14 +309,33 @@ state too, also when the app blocks its main thread on the call.
 ### App extensions
 
 Both products compile in app extension targets, such as widgets and notification service
-extensions. An extension is a separate process with its own storage, and the SDK has no App Group
-support: in an extension it starts its own anonymous identity, event queue and caches, and shares
-none of them with the containing app. To read the signed-in user's access there, configure the
-extension with `options.distinctId` set to the id your app passes to `identify`.
-Set `automaticLifecycleEvents = false` in an extension so it does not report its own
-`$app_installed` and `$app_opened` events. Flows and store sheets need an app window, so they
-are unavailable in an extension, and work the app would finish under a background task runs
-without one there.
+extensions. An extension is a separate process with its own storage. Set `options.appGroup`, in the
+app and in the extension, to make it the same person as the app, with the same perks, flags and
+consent:
+
+```swift
+var options = VoidhashOptions()
+options.appGroup = "group.com.example.app"  // in the App Groups capability of both targets
+let voidhash = Voidhash.configure(publishableKey: "vh_pk_...", options: options)
+```
+
+- The app keeps its own storage and shares a copy, so adding or removing the option moves nothing
+  and an anonymous person stays who they are. Without the capability the app works as without the
+  option and reports `APP_GROUP_UNAVAILABLE`.
+- Until the app was opened once with the option, an extension answers as if nothing was cached and
+  makes no person of its own (`APP_GROUP_NOT_READY`).
+- Signing in and out, groups and consent stay the app's: in an extension those calls do nothing and
+  warn. A running extension follows the app's changes.
+- Each process queues its own events. What an extension could not send before iOS stopped it goes
+  out with the app's.
+- Call `await voidhash.flushBeforeExit()` before an extension returns. It sends the whole queue,
+  waits at most 5 seconds and returns how much is left.
+- With signed identity, set `identityToken` in the extension too.
+
+Without `appGroup`, an extension starts its own anonymous identity, event queue and caches; set
+`automaticLifecycleEvents = false` there so it does not report its own `$app_installed` and
+`$app_opened` events. Flows and store sheets need an app window, so they are unavailable in an
+extension.
 
 ## Development mode
 
@@ -760,6 +780,20 @@ if case .object(let config)? = pricing?.payload, case .number(let trialDays)? = 
 }
 ```
 
+`getFeatureFlag(_:)` reads one flag, or `nil` when it is unknown. When an A/B test sets the flag,
+reading it that way counts the person in the test, once, from the time of the read; reading several
+with `getFeatureFlags(_:)` and `onUpdate` count nobody, so flags can be loaded ahead of time. Read
+the flag where it changes something, or read it silently and count the person there:
+
+```swift
+let checkout = try await voidhash.getFeatureFlag("checkout-test", recordsExposure: false)
+await voidhash.recordExposure("checkout-test")  // where the person sees the checkout
+```
+
+A read made offline is sent later with its own time, and nobody is counted without analytics
+consent. An older version of this SDK counts everyone it fetches flags for.
+`evaluateFeatureFlags(distinctId:keys:)`, which evaluates for any person, still does.
+
 Results are cached per identity for 5 minutes and served indefinitely while the backend is
 unreachable, so a flag never falls back to its default during an outage. `getFeatureFlagsState()`
 adds an `isStale` marker.
@@ -790,6 +824,32 @@ evaluated for the anonymous id answer for the account, marked stale, until the a
 evaluation replaces them, also after Voidhash confirmed the sign-in; `reset()`, `signOut()`, a
 switch to another user and a sign-in Voidhash refuses drop them.
 
+A default can name a variant and its payload, which wins over an entry in `defaults`:
+
+```swift
+options.featureFlags.variantDefaults = [
+    "onboarding": FeatureFlagVariant(key: "short", payload: .string("one-page"))
+]
+```
+
+`setFlagContext(_:)` evaluates flags with attributes Voidhash has not stored, for the targeting
+rules and A/B test audiences that name them. It returns once flags were evaluated with them, after
+the maximum wait at the latest:
+
+```swift
+try await voidhash.setFlagContext(["plan": .string("team"), "seats": .number(12)])
+```
+
+An attribute given there answers before the person's stored one, and `.null` reads as not set. Each
+call replaces the context and `[:]` removes it. It is kept in memory only: it follows a visitor who
+signs in, and ends with a sign-out, a switch to another user, `reset()` or the app's next start. It
+is never saved to the person, recorded with events or used for perks and flows.
+
+`overrideFeatureFlag(_:to:)` makes a flag read as `true`, `false` or a `FeatureFlagVariant` until
+the app closes, or as evaluated again with `nil`. It works in debug builds and with a test
+publishable key, and counts nobody in an A/B test. Other builds ignore it and report
+`FLAG_OVERRIDE_IGNORED`.
+
 ## Analytics
 
 ```swift
@@ -817,6 +877,10 @@ and `pendingTransactionCount()` reports the receipts still waiting. One flush se
 batches of events; the 5-second flush sends the rest. A server's `Retry-After` is honoured even by
 `flush()`.
 
+Code the system stops as soon as it returns, such as a background task or an App Intent, calls
+`flushBeforeExit()` instead. It sends the whole queue, for up to 5 seconds by default, and
+returns how many events, person changes and receipts are left for the next launch.
+
 Every event records the app version and build, OS version, locale and time zone of the moment it
 was captured, so an event sent after an app update still counts towards the release it happened
 in.
@@ -829,9 +893,27 @@ turns off only these events: the SDK still observes the app entering and leaving
 recover, write its queues through and flush them.
 
 `$app_crashed` comes from the crash reports iOS delivers through MetricKit at a later launch, with
-`crash_kind` and the `$app_version` the report names. The SDK reads nothing else from a report and
-installs no signal or exception handler. It subscribes once the client has started and the app is in
-the foreground, and only on iOS.
+`crash_kind` and the `$app_version` the report names. The SDK installs no signal or exception
+handler. It subscribes once the client has started and the app is in the foreground, and only on iOS.
+With `options.crashReports = true` the event also carries the crashed thread's stack, as binary image
+UUIDs and offsets, and goes to the person who used that version when it crashed, or to nobody when
+that isn't known. Voidhash groups such crashes into issues; without the option it reads nothing else
+from a report.
+
+Report an error your app handled with `captureError`, which never throws or blocks:
+
+```swift
+do {
+    try await syncHabits()
+} catch {
+    voidhash.captureError(error, properties: ["source": "sync"])
+}
+```
+
+It sends the error's type and description, the place of the call and up to three underlying errors,
+without credentials, email addresses and similar text. An error that repeats is sent five times and
+then once a minute, with a count of those left out. See
+[Track errors and crashes](https://voidhash.com/docs/guides/error-tracking).
 
 Pass the token from your app delegate after APNs registration. Voidhash uses the app's signing
 profile to select sandbox or production. Registration follows the current identity across identify,
@@ -856,6 +938,25 @@ await voidhash.setTopic(topics[0].id, subscribed: false)
 The choice belongs to the current user and is stored on the device first: one made offline shows at
 once and is sent when Voidhash can be reached, also after a relaunch. While offline, `getTopics()`
 answers with the topics last read and throws only when there are none.
+
+An inbox keeps messages inside your app, so people find them later, also when they turned push
+notifications off. Send one with `saveToInbox`. The SDK gives you the messages and you draw the list:
+
+```swift
+for await messages in voidhash.inbox.messages() { self.messages = messages }
+for await count in voidhash.inbox.unreadCount() { unread = count }
+
+await voidhash.inbox.markRead(message.id)
+await voidhash.inbox.delete(message.id)
+```
+
+Messages are kept on the device for the current user and removed when they sign out. A change made
+offline shows at once and is sent when Voidhash can be reached, also after a restart. An app that
+doesn't use the inbox makes no request for it.
+
+Without [signed identity](https://voidhash.com/docs/guides/signed-identity), anyone who knows a user's
+ID can read their messages, so don't send secrets. See
+[Add an inbox to your app](https://voidhash.com/docs/guides/inbox).
 
 Pass what your `UNUserNotificationCenterDelegate` hears to the SDK, which ignores notifications
 Voidhash did not send:
@@ -895,7 +996,23 @@ for await opened in voidhash.push.opened() {
 
 Each tap reaches the app once, the one that started it however late you listen, and records
 `$push_opened` with its `push_notification_send_id`. An app that also calls
-`trackPushOpened(userInfo:)` does not count twice.
+`trackPushOpened(userInfo:)` does not count twice. When a button was pressed, `opened.actionId` is its
+id and `opened.url` its address.
+
+Images, buttons and reporting deliveries need a Notification Service Extension. Add the target in
+Xcode, link the `VoidhashNotificationService` product to it, which holds none of the SDK's other code,
+and make its class:
+
+```swift
+import VoidhashNotificationService
+
+final class NotificationService: VoidhashNotificationService {}
+```
+
+To report deliveries and raise the badge, give the app and the extension the same App Group: pass it
+as `options.appGroup` and put it in the extension's Info.plist as `VoidhashAppGroup`. The text always
+shows, also when the image is slow, larger than 10 MB or no image. Without analytics consent no
+delivery is reported.
 
 Automatic screen tracking records a `$screen` event when a view controller of your app appears. By
 default a controller belongs to your app when its class is defined in the app's main bundle. That
@@ -993,8 +1110,8 @@ Without consent a group's `$groupidentify` is not queued: it goes out at once in
 own, carrying only the group, its properties and the distinct id, with no session and no device
 properties. It is not stored or retried, and `setGroups` sends it again on its next call if the
 request failed. Requests to Voidhash carry the
-consent, so the backend records no paywall exposure for them either; revenue reporting is
-unaffected, while impression-based metrics, such as paywall conversion, count only users who
+consent, so the backend records no flow exposure for them either, and reading a flag counts them
+in no A/B test; revenue reporting is unaffected, while impression-based metrics, such as paywall conversion, count only users who
 granted consent.
 
 `options.analyticsConsent` sets the consent at launch and defaults to `.granted`. A decision passed
@@ -1112,6 +1229,12 @@ are install, onboarding completion, trial and purchase. To request an update you
 rise within each window. Fine values range from 0 to 63 and apply only in the first two days.
 The next windows run through day seven and day 35. A lock ends that window early.
 
+On iOS 18 and later, an AdAttributionKit ad that brings someone back has a value of its own. The SDK
+reads the ad's tag from the link that opens the app and applies the same project rules to it, in
+windows that begin with that open. The install's value stays as it is. To set it yourself, call
+`await voidhash.updateConversionValue(fine: 20, coarse: .medium, target: .reengagement)`. It goes to
+the last such ad unless you pass a `tag`. Before iOS 18.4, Apple always updates the last one.
+
 ### Deep links
 
 Forward links from a scene delegate with `await voidhash.handleDeepLink(url)` or
@@ -1133,6 +1256,11 @@ After installing from the App Store, the user can tap **Open the app** on the or
 claim a deferred destination. The SDK sends only the short link's canonical route or the claim
 token. Analytics records the host and path without the query string, and includes campaign fields
 only with attribution consent.
+
+`link.reengagement` is set when the link brought back someone who already had the app. It holds the
+`campaign` and `creditedUntil`. What the person buys until then is credited to the link, apart from
+their install. It needs attribution consent. A short link opened offline is credited once the device
+is online again and has no `reengagement`.
 
 ### Share content
 
@@ -1157,6 +1285,53 @@ do {
 The same content always gives the same person the same link, also after they sign in. Creating a link
 needs the network. Everything in `data` can be read by whoever has the link.
 
+### Reward referrals
+
+A [referral program](https://voidhash.com/docs/guides/referrals) rewards people for inviting friends.
+`getReferral` reads what the current person shares, the same every time, and their own rewards:
+
+```swift
+let referral = try await voidhash.getReferral(program: "friends")
+share("\(referral.url) (code \(referral.code))")
+```
+
+Ask new people for a friend's code before the paywall: only what they do after joining earns the
+rewards. Links often do not survive an install from the App Store, so share the code too.
+
+```swift
+do {
+    let answer = try await voidhash.applyReferralCode("K7M-2RT-9XF")
+    if answer != .applied { showWhy(answer) }
+} catch let error as VoidhashReferralError {
+    showTryAgain(isOffline: error.reason == .offline)
+}
+```
+
+A code that does not count is an answer: `unknown`, `ownCode`, `alreadyReferred` or `notNew`. Both
+calls need the network, and `getReferral` throws with the reason `programNotFound` while the program
+is off.
+
+### Redeem a web purchase
+
+Someone who paid through your own Stripe checkout on the web gets the purchase in your app without an
+account. Your server makes a one-time link; the SDK redeems it when it opens your app:
+
+```swift
+for await result in voidhash.redemptions() {
+    switch result {
+    case .redeemed(_, let answers): showWelcome(answers)
+    case .expired(let maskedEmail): showExpired(maskedEmail)
+    case .belongsToAnotherPerson: showSignIn()
+    case .alreadyRedeemed, .invalid: showLinkProblem()
+    }
+}
+
+// An address from a scanned code. Links that open the app need no call.
+let result = try await voidhash.redeem(scannedUrl)
+```
+
+See [Redeem web purchases](https://voidhash.com/docs/guides/redeem-web-purchases) for the setup.
+
 ### Ad revenue and event defaults
 
 ```swift
@@ -1170,7 +1345,33 @@ await voidhash.clearEventProperties()
 
 These calls require analytics consent. Revenue is an integer in millionths of the ISO 4217
 currency unit. Event defaults survive relaunch and clear on reset. An event's own values win.
-Names beginning with `$` are reserved.
+Names beginning with `$` are reserved. `setEventProperties(_:once:)` with `once: true` keeps the value
+of a property that already has one.
+
+### Edit events, earlier events and timers
+
+```swift
+options.beforeSend = { event in
+    guard event.name != "debug_menu_opened" else { return nil }
+    var event = event
+    event.properties["email"] = nil
+    return event
+}
+
+await voidhash.capture("workout_finished", properties: ["minutes": .number(45)], timestamp: finishedAt)
+
+let timer = voidhash.startTimer("onboarding_finished")
+await timer.capture(["steps": .number(4)])  // adds `$duration` in milliseconds; or timer.cancel()
+```
+
+`beforeSend` runs on a background queue for every analytics event, in order, before it is stored:
+yours, screens, app lifecycle, crashes, links, notifications, ad revenue and what flows report. It
+never sees purchases, entitlements, `identify`, person attributes, groups, consent or install
+measurement. A `timestamp` in the future becomes now, and Voidhash stores an event at most 24 hours
+before it arrives. A timer counts time in the background and doesn't survive the process.
+
+`voidhash types generate` can write a function for each event your app has sent, so that
+`await voidhash.capture(.checkoutStarted(plan: "yearly"))` fails to compile when it is mistyped.
 
 ## Flows
 

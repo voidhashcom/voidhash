@@ -32,24 +32,24 @@ namespace margelo::nitro::voidhash {
       static const auto clazz = javaClassStatic();
       switch (value) {
         case 0: {
+          static const auto field_UNKNOWN = clazz->getStaticField<JNativeStore>("UNKNOWN");
+          static const auto instance_UNKNOWN = jni::make_global(clazz->getStaticFieldValue(field_UNKNOWN));
+          return instance_UNKNOWN;
+        }
+        case 1: {
           static const auto field_APPSTORE = clazz->getStaticField<JNativeStore>("APPSTORE");
           static const auto instance_APPSTORE = jni::make_global(clazz->getStaticFieldValue(field_APPSTORE));
           return instance_APPSTORE;
         }
-        case 1: {
+        case 2: {
           static const auto field_GOOGLEPLAY = clazz->getStaticField<JNativeStore>("GOOGLEPLAY");
           static const auto instance_GOOGLEPLAY = jni::make_global(clazz->getStaticFieldValue(field_GOOGLEPLAY));
           return instance_GOOGLEPLAY;
         }
-        case 2: {
+        case 3: {
           static const auto field_DEVELOPMENT = clazz->getStaticField<JNativeStore>("DEVELOPMENT");
           static const auto instance_DEVELOPMENT = jni::make_global(clazz->getStaticFieldValue(field_DEVELOPMENT));
           return instance_DEVELOPMENT;
-        }
-        case 3: {
-          static const auto field_UNKNOWN = clazz->getStaticField<JNativeStore>("UNKNOWN");
-          static const auto instance_UNKNOWN = jni::make_global(clazz->getStaticFieldValue(field_UNKNOWN));
-          return instance_UNKNOWN;
         }
         default: [[unlikely]]
           throw std::invalid_argument("Invalid NativeStore value: " + std::to_string(value));

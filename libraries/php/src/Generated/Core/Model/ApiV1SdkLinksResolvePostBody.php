@@ -25,6 +25,18 @@ class ApiV1SdkLinksResolvePostBody
      */
     protected $url;
     /**
+     * Milliseconds since the link was opened, for one reported later. Now when omitted. More than 90 days earn no credit.
+     *
+     * @var int|null
+     */
+    protected $openedAgoMs;
+    /**
+     * Milliseconds between the person last using the app and opening the link. Needed by projects that ignore recently active people.
+     *
+     * @var int|null
+     */
+    protected $idleMs;
+    /**
      * The UUID of this installation.
      *
      * @return string
@@ -66,6 +78,50 @@ class ApiV1SdkLinksResolvePostBody
     {
         $this->initialized['url'] = true;
         $this->url = $url;
+        return $this;
+    }
+    /**
+     * Milliseconds since the link was opened, for one reported later. Now when omitted. More than 90 days earn no credit.
+     *
+     * @return int|null
+     */
+    public function getOpenedAgoMs(): ?int
+    {
+        return $this->openedAgoMs;
+    }
+    /**
+     * Milliseconds since the link was opened, for one reported later. Now when omitted. More than 90 days earn no credit.
+     *
+     * @param int|null $openedAgoMs
+     *
+     * @return self
+     */
+    public function setOpenedAgoMs(?int $openedAgoMs): self
+    {
+        $this->initialized['openedAgoMs'] = true;
+        $this->openedAgoMs = $openedAgoMs;
+        return $this;
+    }
+    /**
+     * Milliseconds between the person last using the app and opening the link. Needed by projects that ignore recently active people.
+     *
+     * @return int|null
+     */
+    public function getIdleMs(): ?int
+    {
+        return $this->idleMs;
+    }
+    /**
+     * Milliseconds between the person last using the app and opening the link. Needed by projects that ignore recently active people.
+     *
+     * @param int|null $idleMs
+     *
+     * @return self
+     */
+    public function setIdleMs(?int $idleMs): self
+    {
+        $this->initialized['idleMs'] = true;
+        $this->idleMs = $idleMs;
         return $this;
     }
 }

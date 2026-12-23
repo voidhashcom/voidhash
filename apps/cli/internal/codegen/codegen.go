@@ -61,9 +61,12 @@ type Schema struct {
 	// write them to a second file; TypeScript types none, since React Native
 	// apps cannot provide such views yet.
 	NativeComponents []NativeComponent
+	// Events are the analytics events the project's apps sent, by name (see
+	// [Schema.WithEvents]); nil when they were not read.
+	Events []Event
 }
 
-// Flag is a feature flag as the TypeScript declarations type it: its key,
+// Flag is a feature flag as the type files type it: its key,
 // and the distinct text values of its variants. A flag whose variants hold
 // no text (a boolean or number flag) has none.
 type Flag struct {
@@ -131,6 +134,13 @@ type WithCompanion interface {
 	Companion(schema Schema, options Options) (companion Companion, ok bool)
 }
 
+// WithEvents is an emitter that writes the app's events to a file of their
+// own, which imports the SDK the type file does without.
+type WithEvents interface {
+	// EventsCompanion is as [WithCompanion]'s Companion.
+	EventsCompanion(schema Schema, options Options) (companion Companion, ok bool)
+}
+
 // NewSchema creates a schema from slugs in any order.
 func NewSchema(products, locations, perks []string) Schema {
 	return Schema{Products: ordered(products), Locations: ordered(locations), Perks: ordered(perks)}
@@ -162,7 +172,18 @@ type Options struct {
 	// ([ReactNativePackage], [NitroUIPackage], [WebPackage]); empty augments
 	// the React Native SDK's.
 	Packages []string
+	// Events is what the file says about the app's events: they are typed,
+	// left out ([EventsOff]), or, in TypeScript, the only ones accepted
+	// ([EventsStrict]).
+	Events string
 }
+
+// The values of [Options.Events] besides the default, which types events and
+// still accepts others.
+const (
+	EventsOff    = "off"
+	EventsStrict = "strict"
+)
 
 // The SDK packages whose VoidhashRegister a TypeScript file augments.
 const (

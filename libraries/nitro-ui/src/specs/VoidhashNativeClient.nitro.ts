@@ -114,6 +114,12 @@ export interface NativeDeepLinkCampaign {
   readonly adId?: string;
 }
 
+export interface NativeReengagement {
+  readonly campaign?: string;
+  /** Epoch milliseconds. */
+  readonly creditedUntil: number;
+}
+
 export interface NativeDeepLink {
   readonly url: string;
   readonly path: string;
@@ -122,6 +128,19 @@ export interface NativeDeepLink {
   readonly linkId?: string;
   readonly dataJson: string;
   readonly campaign?: NativeDeepLinkCampaign;
+  readonly reengagement?: NativeReengagement;
+}
+
+/** What redeeming a link to a web purchase came to. */
+export interface NativeRedemption {
+  /** `redeemed`, `expired`, `alreadyRedeemed`, `belongsToAnotherPerson` or `invalid`. */
+  readonly status: string;
+  /** The person once `redeemed`, as the API's snapshot. */
+  readonly personJson?: string;
+  /** What the link carried for whoever `redeemed` it, as a JSON object. */
+  readonly answersJson?: string;
+  /** The buyer's masked address on an `expired` link. */
+  readonly maskedEmail?: string;
 }
 
 export interface NativeLinkPreview {
@@ -142,6 +161,33 @@ export interface NativeLink {
   readonly id: string;
   readonly url: string;
 }
+
+export type NativeReferralSide = "inviter" | "friend";
+export type NativeReferralRewardStatus = "waiting" | "granted" | "cancelled";
+
+export interface NativeReferralReward {
+  readonly id: string;
+  readonly side: NativeReferralSide;
+  readonly status: NativeReferralRewardStatus;
+  readonly perk?: string;
+  readonly credits?: Record<string, number>;
+  /** An ISO 8601 timestamp. */
+  readonly availableAt?: string;
+}
+
+export interface NativeReferral {
+  readonly url: string;
+  readonly code: string;
+  readonly invitedCount: number;
+  readonly rewards: NativeReferralReward[];
+}
+
+export type NativeReferralCodeAnswer =
+  | "applied"
+  | "unknown"
+  | "own_code"
+  | "already_referred"
+  | "not_new";
 
 export interface NativeAdRevenue {
   readonly adNetwork: string;
@@ -243,6 +289,7 @@ export type NativeFlowCapability = "links" | "notifications" | "tracking" | "att
 export type NativeClientEventType =
   | "attribution"
   | "deepLink"
+  | "redemption"
   | "person"
   | "identity"
   | "flags"
@@ -252,7 +299,8 @@ export type NativeClientEventType =
   | "transaction"
   | "purchaseIntent"
   | "pushOpened"
-  | "pushForeground";
+  | "pushForeground"
+  | "inbox";
 
 /**
  * When StoreKit shows its messages (price increase consent, billing issues,
@@ -318,12 +366,20 @@ export interface NativeClientConfiguration {
   /** The `grantConsentOnIdentify` option: `identify()` grants a `pending` consent. */
   readonly grantConsentOnIdentify: boolean;
   readonly automaticLifecycleEvents: boolean;
+  /**
+   * The `errors.crashReports` option: `$app_crashed` carries what the system
+   * recorded of the crash. A binary built before this field ignores it and
+   * records the crash without.
+   */
+  readonly crashReports?: boolean;
   /** Reads which ad brought this install, once per install; see the facade's option. */
   readonly installAttribution: boolean;
   readonly collectAdvertisingId: boolean;
   readonly tcfConsent: boolean;
   readonly automaticDeepLinks: boolean;
   readonly conversionValues: boolean;
+  /** iOS App Group the app shares with its extensions; Android ignores it. */
+  readonly appGroup?: string;
   /**
    * The `adAttributionConsent` option: applies when no consent was chosen, in
    * this process or by an earlier `setAdAttributionConsent()` stored on the
@@ -338,6 +394,12 @@ export interface NativeClientConfiguration {
   readonly chosenAdAttributionConsent?: NativeAdAttributionConsent;
   /** The Meta app id to ask Meta's apps about on Android; iOS ignores it. */
   readonly metaAppId?: string;
+  /**
+   * The `nativeEvents` option as JSON: which of the events the native client
+   * records itself are kept, and with which properties. In effect before it
+   * records any. A binary built before this field ignores it.
+   */
+  readonly nativeEventsJson?: string;
   /** Locations whose flows are downloaded at start. */
   readonly preloadLocations: string[];
   /**
@@ -372,6 +434,12 @@ export interface NativeClientConfiguration {
    * facade's hooks apply the defaults either way.
    */
   readonly featureFlagDefaults?: Record<string, boolean>;
+  /**
+   * The defaults of `featureFlagDefaults` that name a variant, as a JSON object
+   * of `{ variantKey, payload? }` by flag key; absent without any. Each flag is
+   * `true` in `featureFlagDefaults` too, for a binary built before this field.
+   */
+  readonly featureFlagVariantDefaultsJson?: string;
   /** A runtime schema to use instead of fetching one (tests and previews only). */
   readonly internalSchemaJson?: string;
   /** The `appStoreMessages` option; see {@link NativeAppStoreMessages}. */
@@ -456,6 +524,28 @@ export interface NativeTopic {
   readonly name: string;
   readonly description?: string;
   readonly isSubscribed: boolean;
+}
+
+/** A button of a {@link NativeInboxMessage}. */
+export interface NativeInboxAction {
+  readonly id: string;
+  readonly title: string;
+  readonly url?: string;
+}
+
+/** A message in the person's inbox; the times are epoch milliseconds. */
+export interface NativeInboxMessage {
+  readonly id: string;
+  readonly title: string;
+  readonly body: string;
+  readonly imageUrl?: string;
+  readonly url?: string;
+  /** The custom data as a JSON object. */
+  readonly dataJson: string;
+  readonly actions: NativeInboxAction[];
+  readonly isRead: boolean;
+  readonly sentAt: number;
+  readonly expiresAt: number;
 }
 
 /** The store a product or transaction belongs to; `development` for development-mode purchases. */
@@ -813,10 +903,14 @@ export interface NativeDiagnostic {
  *   another product is dropped and reported as `PRODUCT_NOT_FOUND`. Sent
  *   from `start()` on, maybe before the app added a listener to the facade,
  *   which holds them until it does.
+ * - `redemption` → `subscriptionId` and `redemption`: what came of a link to a
+ *   web purchase the app was opened with; the first subscription also gets
+ *   those from before it.
  * - `pushOpened` → `subscriptionId` and `push`: a tapped notification, given
  *   once; the first subscription also gets the taps made before it.
  * - `pushForeground` → `pushRequestId` and `push`: a notification that arrived
  *   while the app is open, to be answered with `answerPushForeground()`.
+ * - `inbox` → `subscriptionId` and `inbox`: every message in the person's inbox, after each change.
  */
 export interface NativeClientEvent {
   readonly type: NativeClientEventType;
@@ -831,8 +925,10 @@ export interface NativeClientEvent {
   readonly subscriptionId?: number;
   readonly attribution?: NativeInstallAttribution;
   readonly deepLink?: NativeDeepLink;
+  readonly redemption?: NativeRedemption;
   readonly push?: NativePush;
   readonly pushRequestId?: number;
+  readonly inbox?: NativeInboxMessage[];
 }
 
 /** The system's notification permission; `provisional` on iOS only. */
@@ -1056,10 +1152,38 @@ export declare class VoidhashNativeClient extends HybridObject {
    * cached it waits at most `featureFlagMaxWaitMs` (2 s by default), then
    * answers with no flags; the evaluation goes on and lands as a `flags`
    * event. A requested key without an evaluated value is answered with its
-   * `featureFlagDefaults` entry, enabled or not and without a variant, when
-   * it has one.
+   * `featureFlagDefaults` entry, enabled or not, or with its variant in
+   * `featureFlagVariantDefaultsJson`, when it has one.
    */
   getFeatureFlags(flagKeys?: string[]): Promise<NativeFeatureFlagsResult>;
+  /**
+   * The app read the flag `flagKey`: counts the current person in the A/B test
+   * that decides it, through the analytics queue and under its consent.
+   * Nothing for a flag no test decides, and once per person and test however
+   * often it is called. `getFeatureFlags` counts nobody. A binary built before
+   * this member has none, and Voidhash counts its people as flags are fetched.
+   */
+  recordExposure(flagKey: string): void;
+  /**
+   * Evaluates flags with these attributes, a JSON object of text, numbers,
+   * booleans and `null`, on top of the person's stored ones, until the next
+   * call, a switch to somebody else or the end of the process; `{}` removes
+   * them. Kept in memory and sent with flag evaluations only. Resolves once
+   * every flag was evaluated with them, after at most `featureFlagMaxWaitMs`,
+   * and rejects `INVALID_ARGUMENT` for attributes a person could not have. The
+   * flags in effect land as `flags` events. Runs in call order with identity
+   * changes. A binary built before this member has none.
+   */
+  setFlagContext(contextJson: string): Promise<void>;
+  /**
+   * Makes the flag `flagKey` read as `valueJson`: `true`, `false` or
+   * `{ variantKey, payload? }`; as evaluated again when absent. Kept until the
+   * process ends, and reading it records no exposure. Works in a debug build or
+   * with a test publishable key; elsewhere it changes nothing and reports the
+   * `FLAG_OVERRIDE_IGNORED` diagnostic. Every flag then lands as a `flags`
+   * event. A binary built before this member has none.
+   */
+  overrideFeatureFlag(flagKey: string, valueJson?: string): Promise<void>;
   /**
    * The flow assigned to `location` as JSON, `"null"` when none is.
    * Rejects `FLOW_UNAVAILABLE` when nothing is cached and the server
@@ -1258,12 +1382,32 @@ export declare class VoidhashNativeClient extends HybridObject {
   claimInitialURL(): boolean;
   handleDeepLink(url: string): Promise<NativeDeepLink>;
   /**
+   * Redeems a link to a web purchase for the current person: `invalid` for any other address,
+   * rejecting when Voidhash cannot answer. A binary built before this member has none; only this
+   * call fails.
+   */
+  redeem(url: string): Promise<NativeRedemption>;
+  /** Redemptions as events with this id until removed (`removeMeasurementListener`). */
+  onRedemption(subscriptionId: number): void;
+  /**
    * Makes a short link of the current person, or answers the one they have for the same content.
    * Rejects with `LINK_OFFLINE`, `LINK_RATE_LIMITED`, `LINK_NO_DESTINATION` or `LINK_ARCHIVED`
    * where the app can act on it, `INVALID_ARGUMENT` for content a link cannot carry, and
    * `LINK_FAILED` otherwise. A binary built before this member has none; only this call fails.
    */
   createLink(options: NativeCreateLinkOptions): Promise<NativeLink>;
+  /**
+   * What the current person shares for the referral program with this key. Rejects with
+   * `REFERRAL_PROGRAM_NOT_FOUND`, `REFERRAL_NO_DESTINATION`, `REFERRAL_ARCHIVED`,
+   * `REFERRAL_RATE_LIMITED` or `REFERRAL_OFFLINE` where the app can act on it, and
+   * `REFERRAL_FAILED` otherwise. A binary built before this member has none; only this call fails.
+   */
+  getReferral(program: string): Promise<NativeReferral>;
+  /**
+   * Has the current person join with a referral code. Rejects as {@link getReferral} does; a code
+   * that does not count resolves.
+   */
+  applyReferralCode(code: string): Promise<NativeReferralCodeAnswer>;
   getTrackingAuthorizationStatus(): Promise<NativeTrackingAuthorizationStatus>;
   requestTrackingAuthorization(): Promise<NativeTrackingAuthorizationStatus>;
   setAdPersonalization(granted: boolean): Promise<void>;
@@ -1276,6 +1420,22 @@ export declare class VoidhashNativeClient extends HybridObject {
    * Voidhash refuses is dropped and reported as the `PUSH_TOPIC_CHOICE_REFUSED` diagnostic.
    */
   setTopic(topicId: string, subscribed: boolean): Promise<void>;
+  /**
+   * The person's inbox; the messages last read while Voidhash cannot be reached, rejecting without
+   * any. A binary built before this member has none of the inbox; only its calls fail.
+   */
+  getInboxMessages(): Promise<NativeInboxMessage[]>;
+  /**
+   * Stores that the current person read a message and delivers it in the background. A change
+   * Voidhash refuses is dropped and reported as the `INBOX_CHANGE_REFUSED` diagnostic.
+   */
+  markInboxMessageRead(messageId: string): Promise<void>;
+  /** The same for every unread message on this device, asked for only when it knows none. */
+  markInboxRead(): Promise<void>;
+  /** Deletes a message, stored and delivered as a read one. */
+  deleteInboxMessage(messageId: string): Promise<void>;
+  /** Messages as `inbox` events with this id until removed (`removeMeasurementListener`). */
+  onInboxMessages(subscriptionId: number): void;
   getPushPermission(): Promise<NativePushPermission>;
   /** Asks the end user; `provisional` asks iOS for quiet delivery without a prompt. */
   requestPushPermission(
@@ -1296,10 +1456,25 @@ export declare class VoidhashNativeClient extends HybridObject {
   setPushForegroundHandler(handled: boolean): void;
   answerPushForeground(requestId: number, show: boolean): void;
   trackAdRevenue(revenue: NativeAdRevenue): Promise<void>;
+  /**
+   * Merges a JSON object into the event defaults, but an object under
+   * `$set_once` in it keeps the values already set. A binary built before
+   * `$set_once` ignores it, as every name starting with `$`.
+   */
   setEventProperties(propertiesJson: string): Promise<void>;
   unsetEventProperty(name: string): Promise<void>;
   clearEventProperties(): Promise<void>;
   updateConversionValue(fine: number, coarse: string, lockWindow: boolean): Promise<string>;
+  /**
+   * `updateConversionValue()` for the re-engagement ad `tag` names, else the one that last opened
+   * the app. A binary built before this member has none; only this call fails.
+   */
+  updateReengagementConversionValue(
+    fine: number,
+    coarse: string,
+    lockWindow: boolean,
+    tag?: string,
+  ): Promise<string>;
   /** Switches observer mode; a purchase already in flight keeps its mode. */
   setReadOnly(readOnly: boolean): void;
   isReadOnly(): boolean;
@@ -1322,6 +1497,12 @@ export declare class VoidhashNativeClient extends HybridObject {
    */
   capture(eventName: string, propertiesJson: string): void;
   /**
+   * `capture` for an error the app does not survive: returns once the event is
+   * stored on the device, or after a quarter of a second. A binary built before
+   * this member has none; the facade then calls `capture`.
+   */
+  captureFatal(eventName: string, propertiesJson: string): void;
+  /**
    * Queues a `$screen` event for the screen `name`, stamped and ordered like
    * `capture`. The facade's screen tracker has already applied the app's
    * screen-tracking settings (`mapScreen`, whether route params are kept):
@@ -1342,6 +1523,11 @@ export declare class VoidhashNativeClient extends HybridObject {
   screenAt(name: string, propertiesJson: string, capturedAt: number): void;
   /** Sends person writes, receipts and events, waiting at most about two seconds. */
   flush(): Promise<NativeFlushStatus>;
+  /**
+   * Sends everything queued, however many batches that takes, waiting at most `timeoutMs`.
+   * Answers how many events, person writes and receipts are left.
+   */
+  flushBeforeExit(timeoutMs: number): Promise<number>;
   /** The active analytics session id; empty when there is none. Synchronous. */
   getSessionId(): string;
 

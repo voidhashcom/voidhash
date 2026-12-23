@@ -1,0 +1,18 @@
+java.lang.IllegalStateException: Could not continue
+	at com.habits.ui.PaywallScreen.main(r8-map-id-528fe826dd322970e5a0a4a04566a55a6ad03bb0d6f3f9bb69fae02cd64794ce:4)
+Caused by: c: The card was declined for 726 EUR
+	at b.a(r8-map-id-528fe826dd322970e5a0a4a04566a55a6ad03bb0d6f3f9bb69fae02cd64794ce:3)
+	at a.a(r8-map-id-528fe826dd322970e5a0a4a04566a55a6ad03bb0d6f3f9bb69fae02cd64794ce:7)
+	at a.a(r8-map-id-528fe826dd322970e5a0a4a04566a55a6ad03bb0d6f3f9bb69fae02cd64794ce:4)
+	at com.habits.ui.PaywallScreen.a(r8-map-id-528fe826dd322970e5a0a4a04566a55a6ad03bb0d6f3f9bb69fae02cd64794ce:1)
+	at java.base/java.lang.Iterable.forEach(Iterable.java:75)
+	at com.habits.ui.PaywallScreen.a(r8-map-id-528fe826dd322970e5a0a4a04566a55a6ad03bb0d6f3f9bb69fae02cd64794ce:2)
+	at com.habits.ui.PaywallScreen.main(r8-map-id-528fe826dd322970e5a0a4a04566a55a6ad03bb0d6f3f9bb69fae02cd64794ce:1)
+java.lang.IllegalStateException: Could not continue
+	at com.habits.ui.PaywallScreen.main(r8-map-id-528fe826dd322970e5a0a4a04566a55a6ad03bb0d6f3f9bb69fae02cd64794ce:4)
+Caused by: java.lang.IllegalArgumentException: A plan needs a name
+	at a.a(r8-map-id-528fe826dd322970e5a0a4a04566a55a6ad03bb0d6f3f9bb69fae02cd64794ce:5)
+	at com.habits.ui.PaywallScreen.a(r8-map-id-528fe826dd322970e5a0a4a04566a55a6ad03bb0d6f3f9bb69fae02cd64794ce:1)
+	at java.base/java.lang.Iterable.forEach(Iterable.java:75)
+	at com.habits.ui.PaywallScreen.a(r8-map-id-528fe826dd322970e5a0a4a04566a55a6ad03bb0d6f3f9bb69fae02cd64794ce:2)
+	at com.habits.ui.PaywallScreen.main(r8-map-id-528fe826dd322970e5a0a4a04566a55a6ad03bb0d6f3f9bb69fae02cd64794ce:1)

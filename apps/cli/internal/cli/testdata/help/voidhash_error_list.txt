@@ -1,0 +1,34 @@
+List the errors of the last days that are open, the latest first. --status shows the others, and
+--sort puts the most frequent or the ones most people had first.
+
+Usage:
+  voidhash error list [flags]
+
+Flags:
+      --app <app>              The app to act on: its id, slug, organization/slug or name (default:
+                               this directory's app, then your default app)
+      --app-version <version>  Only what happened in this version of the app
+      --days <days>            How many days to read, ending today, at most 90
+  -h, --help                   Show help for this command
+      --json                   Print the API objects as JSON, for scripts
+      --limit <limit>          How many errors to show, at most 100
+      --platform <platform>    Only what happened on this platform: ios, android, web
+  -q, --quiet                  Print only ids, one per line
+      --sort <last-seen|occurrences|people>
+                               What comes first
+      --status <open|resolved|ignored|all>
+                               Which errors to show
+      --test                   Errors sent with a test key, instead of production; a secret key
+                               always reads its own environment
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash error list
+  voidhash error list --sort people --days 7
+  voidhash error list --app-version 2.4.0 --platform ios
+  voidhash error list --status all --json

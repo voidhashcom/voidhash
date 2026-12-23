@@ -37,6 +37,9 @@ public protocol HybridVoidhashNativeClientSpec_protocol: HybridVoidhashNativeCli
   func getPersonState(forceFetch: Bool) throws -> any Promise<NativePersonState>
   func resetPersonCache() throws -> any Promise<Void>
   func getFeatureFlags(flagKeys: [String]?) throws -> any Promise<NativeFeatureFlagsResult>
+  func recordExposure(flagKey: String) throws -> Void
+  func setFlagContext(contextJson: String) throws -> any Promise<Void>
+  func overrideFeatureFlag(flagKey: String, valueJson: String?) throws -> any Promise<Void>
   func getFlow(location: String) throws -> any Promise<String>
   func getProducts() throws -> any Promise<[NativeProduct]>
   func purchase(productSlug: String, options: NativePurchaseOptions) throws -> any Promise<NativePurchaseResult>
@@ -66,7 +69,11 @@ public protocol HybridVoidhashNativeClientSpec_protocol: HybridVoidhashNativeCli
   func removeMeasurementListener(subscriptionId: Double) throws -> Void
   func claimInitialURL() throws -> Bool
   func handleDeepLink(url: String) throws -> any Promise<NativeDeepLink>
+  func redeem(url: String) throws -> any Promise<NativeRedemption>
+  func onRedemption(subscriptionId: Double) throws -> Void
   func createLink(options: NativeCreateLinkOptions) throws -> any Promise<NativeLink>
+  func getReferral(program: String) throws -> any Promise<NativeReferral>
+  func applyReferralCode(code: String) throws -> any Promise<NativeReferralCodeAnswer>
   func getTrackingAuthorizationStatus() throws -> any Promise<NativeTrackingAuthorizationStatus>
   func requestTrackingAuthorization() throws -> any Promise<NativeTrackingAuthorizationStatus>
   func setAdPersonalization(granted: Bool) throws -> any Promise<Void>
@@ -74,6 +81,11 @@ public protocol HybridVoidhashNativeClientSpec_protocol: HybridVoidhashNativeCli
   func unregisterPushToken() throws -> any Promise<Void>
   func getTopics() throws -> any Promise<[NativeTopic]>
   func setTopic(topicId: String, subscribed: Bool) throws -> any Promise<Void>
+  func getInboxMessages() throws -> any Promise<[NativeInboxMessage]>
+  func markInboxMessageRead(messageId: String) throws -> any Promise<Void>
+  func markInboxRead() throws -> any Promise<Void>
+  func deleteInboxMessage(messageId: String) throws -> any Promise<Void>
+  func onInboxMessages(subscriptionId: Double) throws -> Void
   func getPushPermission() throws -> any Promise<NativePushPermission>
   func requestPushPermission(openSettingsIfDenied: Bool, provisional: Bool) throws -> any Promise<NativePushPermission>
   func setPushEnabled(enabled: Bool) throws -> any Promise<Void>
@@ -87,13 +99,16 @@ public protocol HybridVoidhashNativeClientSpec_protocol: HybridVoidhashNativeCli
   func unsetEventProperty(name: String) throws -> any Promise<Void>
   func clearEventProperties() throws -> any Promise<Void>
   func updateConversionValue(fine: Double, coarse: String, lockWindow: Bool) throws -> any Promise<String>
+  func updateReengagementConversionValue(fine: Double, coarse: String, lockWindow: Bool, tag: String?) throws -> any Promise<String>
   func setReadOnly(readOnly: Bool) throws -> Void
   func isReadOnly() throws -> Bool
   func capture(eventName: String, propertiesJson: String) throws -> Void
+  func captureFatal(eventName: String, propertiesJson: String) throws -> Void
   func screen(name: String, propertiesJson: String) throws -> Void
   func captureAt(eventName: String, propertiesJson: String, capturedAt: Double) throws -> Void
   func screenAt(name: String, propertiesJson: String, capturedAt: Double) throws -> Void
   func flush() throws -> any Promise<NativeFlushStatus>
+  func flushBeforeExit(timeoutMs: Double) throws -> any Promise<Double>
   func getSessionId() throws -> String
   func presentFlow(location: String, presentation: NativeFlowPresentation, onAction: any Callback<(/* name */ String, /* argsJson */ String), any Promise<String>>) throws -> any Promise<String>
   func updateFlowInput(valuesJson: String) throws -> any Promise<Void>

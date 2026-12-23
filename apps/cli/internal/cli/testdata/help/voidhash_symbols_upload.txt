@@ -1,0 +1,51 @@
+Upload the symbols of a build, so the stacks of its errors and crashes show your own functions,
+files and lines. Run it after every release build; running it again sends only what is missing.
+
+Only names, files and line numbers are sent: never your source code, not even when a source map
+contains it, nor a dSYM's other debug information.
+
+How a stack finds its symbols:
+  dSYMs          by the id Xcode gives each build; no flags needed
+  R8 mapping     by the id R8 writes into it; pass --app-version and --build for a mapping without one
+  React Native   by --app-version and --build, or by --update-id for an over-the-air update
+  Web, server    by the script's name when it has a hash in it, by the --app-version your code sets, or by the ids --debug-ids writes
+
+--debug-ids changes the scripts and maps on disk: run it after the build and before you deploy. It
+adds one line in front of each script, so scripts with an integrity attribute need their hashes
+computed after it.
+
+Usage:
+  voidhash symbols upload [flags]
+
+Flags:
+      --app <app>              The app to act on: its id, slug, organization/slug or name (default:
+                               this directory's app, then your default app)
+      --app-version <version>  The app version the build is, as its users see it
+      --build <number>         The build number of that version
+      --debug-ids              Write an id into each script and its source map first; run it before
+                               you deploy
+      --dsym <folder>          A dSYM, or a folder with dSYMs such as an Xcode archive (can be
+                               repeated)
+  -h, --help                   Show help for this command
+      --json                   Print the API objects as JSON, for scripts
+      --mapping <file>         The mapping.txt file of R8 or ProGuard (can be repeated)
+      --platform <ios|android|web|node>
+                               The platform the source maps are for
+  -q, --quiet                  Print only ids, one per line
+      --sourcemaps <folder>    A source map, or a folder whose source maps to upload (can be
+                               repeated)
+      --update-id <id>         The id of the over-the-air update the source maps are for
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash symbols upload --sourcemaps dist/
+  voidhash symbols upload --sourcemaps dist/ --debug-ids
+  voidhash symbols upload --sourcemaps main.jsbundle.map --platform ios --app-version 2.4.0 --build 241
+  voidhash symbols upload --sourcemaps dist/ --platform android --update-id 5c1e8a2f-7f0b-4f5e-9a53-0d1f4e6b7a89
+  voidhash symbols upload --dsym build/App.xcarchive
+  voidhash symbols upload --mapping app/build/outputs/mapping/release/mapping.txt

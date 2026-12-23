@@ -18,6 +18,7 @@
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
 #include <NitroVoidhash/private/JNativeDeepLinkCampaign.hpp>
+#include <NitroVoidhash/private/JNativeReengagement.hpp>
 
 namespace margelo::nitro::voidhash {
 
@@ -27,10 +28,10 @@ namespace margelo::nitro::voidhash {
   struct JNativeDeepLink final : public jni::JavaClass<JNativeDeepLink> {
     static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/voidhash/NativeDeepLink;";
 
-    static jni::local_ref<JNativeDeepLink> create(jni::alias_ref<jni::JString> url, jni::alias_ref<jni::JString> path, jni::alias_ref<jni::JMap<jni::JString, jni::JString>> params, jboolean isDeferred, jni::alias_ref<JOptional<jni::JString>> linkId, jni::alias_ref<jni::JString> dataJson, jni::alias_ref<JOptional<JNativeDeepLinkCampaign>> campaign) {
+    static jni::local_ref<JNativeDeepLink> create(jni::alias_ref<jni::JString> url, jni::alias_ref<jni::JString> path, jni::alias_ref<jni::JMap<jni::JString, jni::JString>> params, jboolean isDeferred, jni::alias_ref<JOptional<jni::JString>> linkId, jni::alias_ref<jni::JString> dataJson, jni::alias_ref<JOptional<JNativeDeepLinkCampaign>> campaign, jni::alias_ref<JOptional<JNativeReengagement>> reengagement) {
       static const auto clazz = javaClassStatic();
-      static const auto create = clazz->getStaticMethod<JNativeDeepLink(jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JMap<jni::JString, jni::JString>>, jboolean, jni::alias_ref<JOptional<jni::JString>>, jni::alias_ref<jni::JString>, jni::alias_ref<JOptional<JNativeDeepLinkCampaign>>)>("fromCpp");
-      return create(clazz, url, path, params, isDeferred, linkId, dataJson, campaign);
+      static const auto create = clazz->getStaticMethod<JNativeDeepLink(jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JMap<jni::JString, jni::JString>>, jboolean, jni::alias_ref<JOptional<jni::JString>>, jni::alias_ref<jni::JString>, jni::alias_ref<JOptional<JNativeDeepLinkCampaign>>, jni::alias_ref<JOptional<JNativeReengagement>>)>("fromCpp");
+      return create(clazz, url, path, params, isDeferred, linkId, dataJson, campaign, reengagement);
     }
 
     jni::local_ref<jni::JString> getUrl() const {
@@ -65,6 +66,11 @@ namespace margelo::nitro::voidhash {
 
     jni::local_ref<JOptional<JNativeDeepLinkCampaign>> getCampaign() const {
       static const auto field = javaClassStatic()->getField<JOptional<JNativeDeepLinkCampaign>>("campaign");
+      return getFieldValue(field);
+    }
+
+    jni::local_ref<JOptional<JNativeReengagement>> getReengagement() const {
+      static const auto field = javaClassStatic()->getField<JOptional<JNativeReengagement>>("reengagement");
       return getFieldValue(field);
     }
   };

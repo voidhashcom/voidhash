@@ -17,10 +17,10 @@ namespace margelo::nitro {
   ::NitroVoidhash::NativeStore JSIConverter<::NitroVoidhash::NativeStore>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     const auto string = value.asString(runtime).utf8(runtime);
     switch (hashString(string)) {
-      case hashString("appStore"): return ::NitroVoidhash::NativeStore::fromRawValue(0);
-      case hashString("googlePlay"): return ::NitroVoidhash::NativeStore::fromRawValue(1);
-      case hashString("development"): return ::NitroVoidhash::NativeStore::fromRawValue(2);
-      case hashString("unknown"): return ::NitroVoidhash::NativeStore::fromRawValue(3);
+      case hashString("unknown"): return ::NitroVoidhash::NativeStore::fromRawValue(0);
+      case hashString("appStore"): return ::NitroVoidhash::NativeStore::fromRawValue(1);
+      case hashString("googlePlay"): return ::NitroVoidhash::NativeStore::fromRawValue(2);
+      case hashString("development"): return ::NitroVoidhash::NativeStore::fromRawValue(3);
       default: [[unlikely]]
         throw std::invalid_argument("Cannot convert \"" + string + "\" to enum NativeStore - invalid value!");
     }
@@ -28,10 +28,10 @@ namespace margelo::nitro {
 
   jsi::Value JSIConverter<::NitroVoidhash::NativeStore>::toJSI(jsi::Runtime& runtime, const ::NitroVoidhash::NativeStore& value) {
     switch (value.getRawValue()) {
-      case 0: return createJSIString<"appStore">(runtime);
-      case 1: return createJSIString<"googlePlay">(runtime);
-      case 2: return createJSIString<"development">(runtime);
-      case 3: return createJSIString<"unknown">(runtime);
+      case 0: return createJSIString<"unknown">(runtime);
+      case 1: return createJSIString<"appStore">(runtime);
+      case 2: return createJSIString<"googlePlay">(runtime);
+      case 3: return createJSIString<"development">(runtime);
       default: [[unlikely]]
         throw std::invalid_argument("Cannot convert NativeStore to JS - invalid value: " + std::to_string(value.getRawValue()) + "!");
     }
@@ -41,10 +41,10 @@ namespace margelo::nitro {
     if (!value.isString()) return false;
     const auto string = value.getString(runtime).utf8(runtime);
     switch (hashString(string)) {
+      case hashString("unknown"): return true;
       case hashString("appStore"): return true;
       case hashString("googlePlay"): return true;
       case hashString("development"): return true;
-      case hashString("unknown"): return true;
       default: return false;
     }
   }

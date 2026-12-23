@@ -8,6 +8,7 @@ import android.os.Bundle
 import com.voidhash.core.billing.BillingInAppMessageResult
 import com.voidhash.core.billing.BillingProductType
 import com.android.billingclient.api.Purchase
+import com.voidhash.sdk.analytics.ANALYTICS_SESSION_TIMEOUT_MS
 import com.voidhash.sdk.analytics.AdAttributionConsentStore
 import com.voidhash.sdk.analytics.AdConsentStore
 import com.voidhash.sdk.analytics.AnalyticsClient
@@ -23,14 +24,18 @@ import com.voidhash.sdk.analytics.stringSet
 import com.voidhash.sdk.analytics.DEFERRED_LINK
 import com.voidhash.sdk.analytics.LinkTracker
 import com.voidhash.sdk.analytics.PushDevices
+import com.voidhash.sdk.analytics.PUSH_ACTION_ID_PROPERTY
 import com.voidhash.sdk.analytics.PUSH_SEND_ID_DATA_KEY
 import com.voidhash.sdk.analytics.PUSH_SEND_ID_PROPERTY
+import com.voidhash.sdk.analytics.FEATURE_FLAG_READ_EVENT
+import com.voidhash.sdk.analytics.PastLaunch
 import com.voidhash.sdk.analytics.ProcessCrash
 import com.voidhash.sdk.analytics.ScreenSources
 import com.voidhash.sdk.analytics.ScreenTracker
 import com.voidhash.sdk.analytics.ScreenView
 import com.voidhash.sdk.api.DevelopmentPurchaseRequest
 import com.voidhash.sdk.api.FeatureFlag
+import com.voidhash.sdk.api.FlagExposure
 import com.voidhash.sdk.api.PaywallAnswer
 import com.voidhash.sdk.api.PurchaseFlowContext
 import com.voidhash.sdk.api.SYNC_TRANSACTION_INTENT_RESTORE
@@ -61,6 +66,7 @@ import com.voidhash.sdk.identity.IdentityStore
 import com.voidhash.sdk.identity.IdentityTokens
 import com.voidhash.sdk.identity.invalidDistinctIdReason
 import com.voidhash.sdk.identity.invalidGroupReason
+import com.voidhash.sdk.inbox.VoidhashInbox
 import com.voidhash.sdk.network.FRESHNESS_BUDGET_MS
 import com.voidhash.sdk.network.FailureClass
 import com.voidhash.sdk.network.OutboundGate
@@ -71,6 +77,7 @@ import com.voidhash.sdk.network.backoffDelayMs
 import com.voidhash.sdk.network.classifyFailure
 import com.voidhash.sdk.network.isAliasAlreadyIdentified
 import com.voidhash.sdk.network.isPersonNotFound
+import com.voidhash.sdk.network.formatIsoTimestamp
 import com.voidhash.sdk.api.TransactionSyncVerdict
 import com.voidhash.sdk.storage.sanitizeJsonObject
 import com.voidhash.sdk.transactions.AD_AGREEMENTS
@@ -84,6 +91,14 @@ import com.voidhash.sdk.transactions.PersonWriteKind
 import com.voidhash.sdk.transactions.PersonWriteOutbox
 import com.voidhash.sdk.transactions.TransactionOutbox
 import com.voidhash.sdk.transactions.isScalarTraitValue
+import com.voidhash.sdk.errors.CrashDetails
+import com.voidhash.sdk.errors.CrashTimeline
+import com.voidhash.sdk.errors.ERROR_EVENT
+import com.voidhash.sdk.errors.ErrorLimiter
+import com.voidhash.sdk.errors.UNKNOWN_PERSON
+import com.voidhash.sdk.errors.VoidhashErrorLevel
+import com.voidhash.sdk.errors.errorLimitKey
+import com.voidhash.sdk.errors.errorProperties
 import com.voidhash.sdk.flows.BundledFlows
 import com.voidhash.sdk.flows.FlowEngineCapabilities
 import com.voidhash.sdk.flows.FlowHost
@@ -100,6 +115,7 @@ import com.voidhash.sdk.flows.flowProperties
 import com.voidhash.sdk.platform.PlatformInfo
 import com.voidhash.sdk.push.PushChoice
 import com.voidhash.sdk.push.PushDevice
+import com.voidhash.sdk.push.PushDeliveries
 import com.voidhash.sdk.push.PushOpens
 import com.voidhash.sdk.push.PushTopics
 import com.voidhash.sdk.push.Topic
@@ -128,16 +144,19 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Collections
+import java.util.Date
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicInteger
@@ -251,6 +270,9 @@ internal const val LAST_SEEN_APP_RELEASE_CACHE_KEY = "voidhash:analytics:last-se
  */
 internal const val LAST_REPORTED_CRASH_CACHE_KEY = "voidhash:analytics:last-reported-crash"
 
+/** Longest an error that ends the app holds it up to be stored. */
+private const val FATAL_ERROR_WAIT_MS = 250L
+
 /** The backend's answer to a read of the person: [person], `null` when it has none. */
 internal data class PersonRefresh(val person: VoidhashPerson?)
 
@@ -275,6 +297,8 @@ private data class PendingAnalyticsCapture(
     val name: String,
     val properties: Map<String, Any?>,
     val capturedAt: Long,
+    val joinsSession: Boolean = true,
+    val fromHost: Boolean = false,
 )
 
 /** Calls, besides captures and screens, held for the successor of a client configured before the first unlock. */
@@ -514,6 +538,10 @@ class VoidhashClient internal constructor(
     private val platform: PlatformInfo? = null,
     screenTracking: ScreenTrackingOptions = ScreenTrackingOptions(),
     private val automaticLifecycleEvents: Boolean = true,
+    /** See [VoidhashOptions.crashReports]. */
+    private val crashReports: Boolean = false,
+    /** The process that runs, by which the version a crash happened in is told. */
+    private val processId: () -> Int = { android.os.Process.myPid() },
     /** Reads the crashes the system recorded for the app. */
     private val processCrashes: () -> List<ProcessCrash> = { emptyList() },
     private val clock: () -> Long = { System.currentTimeMillis() },
@@ -526,6 +554,8 @@ class VoidhashClient internal constructor(
     /** The interface revision the app was built against, by location slug. */
     private val flowRevisions: Map<String, Int> = emptyMap(),
     private val featureFlagOptions: FeatureFlagOptions = FeatureFlagOptions(),
+    /** Whether [overrideFeatureFlag] works: in a debuggable build, or with a test key. */
+    private val allowsFlagOverrides: Boolean = false,
     /** Builds the flow coordinator around the client; `null` when the app configured no renderer. */
     internal val previews: FlowPreviews? = null,
     flowCoordinatorFactory: ((FlowHost) -> FlowCoordinator)? = null,
@@ -557,6 +587,7 @@ class VoidhashClient internal constructor(
      */
     private val untilUnlock: DeferredUntilUnlock? = null,
     private val pushDevice: PushDevice? = null,
+    pushDeliveries: PushDeliveries? = null,
     /** See [VoidhashOptions.analyticsWhilePending]. */
     private val analyticsWhilePending: PendingAnalytics = PendingAnalytics.DROP,
     /** See [VoidhashOptions.grantConsentOnIdentify]. */
@@ -573,6 +604,8 @@ class VoidhashClient internal constructor(
     private val ioDispatcher: kotlinx.coroutines.CoroutineDispatcher = kotlinx.coroutines.Dispatchers.IO,
 ) {
     private val adConsentStore = AdConsentStore(cacheManager)
+    private val errorLimiter = ErrorLimiter()
+    private val crashTimeline = if (crashReports && enabled) CrashTimeline(cacheManager) else null
     private val readOnlyFlag = AtomicBoolean(readOnly)
     private val schemaRef = AtomicReference<RuntimeSchema?>(null)
 
@@ -646,8 +679,29 @@ class VoidhashClient internal constructor(
             foreground.value = value
         }
 
-    /** The current identity's latest flag evaluation; see [featureFlags]. */
+    /** The current identity's latest flag evaluation, before [flagOverrides]. */
+    @Volatile
+    private var evaluatedFlags: List<FeatureFlag> = emptyList()
+
+    /** What [overrideFeatureFlag] set, for whoever is signed in. */
+    private val flagOverrides = FlagOverrides()
+
+    /** What [setFlagContext] gave for the current identity. Changed with [identityMutex] held. */
+    @Volatile
+    private var flagContext = FlagContext.NONE
+
+    /** [evaluatedFlags] with [flagOverrides]; see [featureFlags]. Written by [showFlags] alone. */
     private val flagState = MutableStateFlow<List<FeatureFlag>>(emptyList())
+
+    /**
+     * What to report when the app reads a flag of [flagState] that an A/B test decides, by flag
+     * key. Apart from it, so a new token for an unchanged flag is no update to collectors.
+     */
+    @Volatile
+    private var flagExposures: Map<String, FlagExposure> = emptyMap()
+
+    /** The exposures of the current identity reported so far, so reading a flag again sends nothing. */
+    private val reportedExposures = Collections.newSetFromMap(ConcurrentHashMap<String, Boolean>())
 
     /**
      * Set when an open circuit or a paused key answered a person or flag read from the cache
@@ -869,7 +923,10 @@ class VoidhashClient internal constructor(
         // Registration can beat initialize and the background restore check.
         val store = installAttribution
         store?.prepare()
-        PushDevices(cacheManager, apiClient, identityStore::getDistinctId, scope, sdkClock, persistMeasurement, pushChoice) {
+        PushDevices(
+            cacheManager, apiClient, identityStore::getDistinctId, scope, sdkClock, persistMeasurement, pushChoice,
+            platform?.locales?.firstOrNull(),
+        ) {
             if (store?.enabled == true && adAttributionConsentStore.isGranted && !closed.get()) {
                 store.installId().takeIf { adAttributionConsentStore.isGranted && !closed.get() }
             } else null
@@ -878,14 +935,24 @@ class VoidhashClient internal constructor(
     private val pushTopics =
         PushTopics(cacheManager, apiClient, identityStore::getDistinctId, scope, sdkClock, diagnostics, persistMeasurement)
     private val pushChoice = PushChoice(cacheManager) { pushDevices.reconcile() }
-    private val pushOpens = PushOpens(cacheManager, scope) { reportPushOpened(it) }
+    private val pushOpens = PushOpens(cacheManager, scope) { reportPushOpened(it.id, it.actionId) }
     private val pushHandling = VoidhashPush(
-        enabled, closed::get, pushDevice, foreground, pushOpens, pushChoice, scope,
-        ::awaitWarmWhileLive, persistMeasurement, onWarning,
+        enabled, closed::get, pushDevice, foreground, pushOpens, pushChoice, pushDeliveries,
+        consentStore::isGranted, scope,
+        ::awaitWarmWhileLive, persistMeasurement, onWarning, onInboxPush = { inboxMessages.arrived() },
     )
+    private val inboxMessages: VoidhashInbox by lazy {
+        VoidhashInbox(
+            enabled, cacheManager, apiClient, identityStore::getDistinctId, foreground, scope, sdkClock, diagnostics,
+            ::awaitWarmWhileLive, persistMeasurement,
+        )
+    }
 
     /** Push notifications in the app: the permission, taps, and what shows while it is open. */
     val push: VoidhashPush get() = takenOverBy?.push ?: pushHandling
+
+    /** The messages in the current person's inbox, which your app shows. */
+    val inbox: VoidhashInbox get() = takenOverBy?.inbox ?: inboxMessages
 
     private val linkTracker = LinkTracker(
         cacheManager, apiClient, identityStore::getDistinctId, installAttribution, measurementConfig,
@@ -893,6 +960,9 @@ class VoidhashClient internal constructor(
         canAttribute = { !closed.get() && adAttributionConsentStore.isGranted },
         canCapture = { !closed.get() && consentStore.isGranted },
     )
+    private val redemptionLinks = Redemptions(
+        cacheManager, sdkClock, scope, ::awaitForeground, ::redeemLink, onWarning,
+    ).also { installAttribution?.onPlayReferrer = it::openInstallReferrer }
 
     private val storedDefaults = AtomicReference<Map<String, Any?>?>(null)
     private var eventDefaults: Map<String, Any?>
@@ -975,6 +1045,8 @@ class VoidhashClient internal constructor(
             if (bySdk) successor.setReadOnly(readOnlyFlag.get())
             // A host that collects `featureFlags` from the client it got before the unlock keeps
             // getting evaluations: the successor's.
+            successor.flagOverrides.addAll(flagOverrides)
+            successor.showFlags()
             successor.mirrorFeatureFlags(flagState)
             successor.mirrorPurchaseState(personState, transactionUpdateFlow)
             successor.pushHandling.takeHandlerOf(pushHandling)
@@ -1115,8 +1187,10 @@ class VoidhashClient internal constructor(
             }
         }
         announce(ClientEvent.Identity(distinctId, previousDistinctId, identityGeneration))
+        noteCrashTimeline(distinctId)
         pushDevices.reconcile()
         pushTopics.deliver()
+        inboxMessages.follow()
     }
 
     /** Announces the person cached for [distinctId], when it is the identity in effect. */
@@ -1178,13 +1252,133 @@ class VoidhashClient internal constructor(
 
     /**
      * Whether the flag [key] is enabled in the current identity's latest evaluation, read from
-     * memory without waiting: [FeatureFlagOptions.defaults] answers for a flag without an evaluated
+     * memory without waiting: [FeatureFlagOptions] has the default of a flag without an evaluated
      * value, and `false` for one without a default either. Never starts a request; use
-     * [getFeatureFlags] or [featureFlags] to get an evaluation.
+     * [getFeatureFlags] or [featureFlags] to get an evaluation. Reading a flag counts the person
+     * in its A/B test unless [recordsExposure] is `false`; see [getFeatureFlag].
      */
-    fun isFeatureEnabled(key: String): Boolean =
-        takenOverBy?.isFeatureEnabled(key)
-            ?: flagState.value.firstOrNull { it.key == key }?.enabled ?: featureFlagOptions.defaults[key] ?: false
+    @JvmOverloads
+    fun isFeatureEnabled(key: String, recordsExposure: Boolean = true): Boolean {
+        takenOverBy?.let { return it.isFeatureEnabled(key, recordsExposure) }
+        if (recordsExposure) recordExposure(key)
+        return (flagState.value.firstOrNull { it.key == key } ?: featureFlagOptions.defaultFlag(key))?.enabled ?: false
+    }
+
+    /**
+     * Counts the current person in the A/B test that decides the flag [key], from this moment.
+     * Call it where the flag changes something for them, after reading the flag with
+     * `recordsExposure = false` or among many. The test counts a person once, so calling it again
+     * is harmless.
+     *
+     * Returns at once and never throws. Nothing is recorded for a flag that is not evaluated yet
+     * or no A/B test decides, nor without analytics consent: someone who refused it is in no
+     * test's results. An exposure recorded offline is sent later, with the time it was recorded at.
+     */
+    fun recordExposure(key: String) {
+        takenOverBy?.let { return it.recordExposure(key) }
+        if (key !in flagOverrides) flagExposures[key]?.let(::reportExposure)
+    }
+
+    /**
+     * Evaluates flags with attributes Voidhash has not stored, such as the plan the end user just
+     * picked, for the targeting rules and A/B test audiences that name them. An attribute given
+     * here answers before the stored one of the same name; `null` counts as not set.
+     *
+     * ```kotlin
+     * voidhash.setFlagContext(mapOf("plan" to "pro", "seats" to 12))
+     * ```
+     *
+     * Each call replaces the context, and an empty one removes it. It is kept in memory only:
+     * until [reset], [signOut], a switch to another user or the app's next start. It is never
+     * saved to the person, recorded with events or used for access and flows;
+     * [setPersonAttributes] does the first.
+     *
+     * Returns once the flags were evaluated with it, after at most [FeatureFlagOptions.maxWaitMs]:
+     * when Voidhash cannot be reached, flags read as they last did and the next refresh uses the
+     * context. Throws `INVALID_ARGUMENT` for a context Voidhash would refuse: up to 100
+     * attributes, each text of up to 1024 characters, a number, a boolean or `null`, with names
+     * that do not start with `$`.
+     */
+    suspend fun setFlagContext(context: Map<String, Any?>) {
+        val traits = FlagContext.checked(context)
+        if (untilUnlock != null) {
+            return when (val admission = untilUnlock.admit { it.setFlagContext(traits) }) {
+                is DeferredUntilUnlock.Admission.Live -> admission.client.setFlagContext(traits)
+                DeferredUntilUnlock.Admission.Held -> Unit
+                DeferredUntilUnlock.Admission.Refused -> throw deviceLocked("set the flag context")
+            }
+        }
+        if (!enabled) return
+        if (closed.get()) throw clientShutDown()
+        awaitHeldCalls()
+        identityMutex.withLock {
+            awaitWarmWhileLive()
+            adoptPinnedDistinctId()
+            val distinctId = identityStore.getDistinctId()
+            val next = FlagContext.forPerson(traits, distinctId)
+            if (next.id != flagContext.id) {
+                flagContext = next
+                val contexts = "flags:$distinctId:context:"
+                cacheManager.getCacheKeys()
+                    .filter { it.startsWith(contexts) && (next.id.isEmpty() || !it.startsWith("$contexts${next.id}:")) }
+                    .forEach(cacheManager::delete)
+                showStoredFlags()
+            }
+        }
+        // A host hears of the flags also when they came from the cache.
+        announce(ClientEvent.Flags(readFlags(emptyList()).state))
+    }
+
+    /**
+     * Makes the flag [key] read as on or off in this app, to try what it changes, until
+     * [overrideFeatureFlag] with `null`. Every way to read the flag answers with it, and reading it
+     * counts nobody in an A/B test.
+     *
+     * It works only in a debuggable build or with a test publishable key (`vh_pk_test_`), so a
+     * released app cannot be made to ignore its flags; elsewhere the call is ignored and reported
+     * as the `FLAG_OVERRIDE_IGNORED` diagnostic. To change a flag for one person in production, add
+     * an override for them in Studio. Kept in memory until the app's next start, for whoever is
+     * signed in.
+     */
+    fun overrideFeatureFlag(key: String, isEnabled: Boolean) = overrideFlag(key, FeatureFlag(key, isEnabled, null))
+
+    /** Makes the flag [key] read as on with [variant], or as evaluated again with `null`. */
+    fun overrideFeatureFlag(key: String, variant: FeatureFlagVariant?) = overrideFlag(key, variant?.toFlag(key))
+
+    private fun overrideFlag(key: String, flag: FeatureFlag?) {
+        takenOverBy?.let { return it.overrideFlag(key, flag) }
+        if (closed.get() || (!enabled && untilUnlock == null)) return
+        if (!allowsFlagOverrides) {
+            diagnostics.emit(
+                VoidhashDiagnosticKind.EVICTION,
+                code = "FLAG_OVERRIDE_IGNORED",
+                operation = "featureFlags.override",
+                message = "Ignored the override of $key: overrides work only in a debuggable build " +
+                    "or with a test publishable key (vh_pk_test_)",
+            )
+            return
+        }
+        flagOverrides.set(key, flag)
+        showFlags()
+        val distinctId = identityStore.pinnedDistinctId ?: identityStore.storedDistinctId() ?: return
+        announce(ClientEvent.Flags(FlagsState(distinctId, identityGeneration, null, flagState.value, isStale = false)))
+    }
+
+    /** Makes [featureFlags] what was evaluated, with the overrides in effect. */
+    private fun showFlags() = synchronized(flagOverrides) {
+        flagState.value = flagOverrides.applyTo(evaluatedFlags)
+    }
+
+    private fun reportExposure(exposure: FlagExposure) {
+        if (!reportedExposures.add(exposure.id)) return
+        val taken = captureIfCollected(
+            FEATURE_FLAG_READ_EVENT,
+            mapOf(EXPOSURE_TOKEN_PROPERTY to exposure.token),
+            sdkClock.now(),
+        )
+        // Kept out by the consent, so a read after a grant still counts.
+        if (!taken) reportedExposures.remove(exposure.id)
+    }
 
     /**
      * The end user's analytics consent: the value last passed to [setAnalyticsConsent] on this
@@ -1316,6 +1510,7 @@ class VoidhashClient internal constructor(
                 lastForegroundRefreshAt.compareAndSet(NEVER_REFRESHED, sdkClock.elapsed())
             updateRetryTimer()
             startInstallAttribution()
+            redemptionLinks.start()
 
             // An externally injected schema bypasses cache and network. Otherwise
             // `resolveSchema` publishes through `publishSchema`, and a warm cache can
@@ -1341,7 +1536,7 @@ class VoidhashClient internal constructor(
             scope.launch { runQuietly("drain the transaction outbox") { drainOutbox() } }
             scope.launch { runQuietly("forget settled restores") { orchestrator.forgetSettledRestores() } }
             if (bootRefresh) scope.launch { runQuietly("preload cached state") { preload(distinctId) } }
-            if (automaticLifecycleEvents) {
+            if (automaticLifecycleEvents || crashReports) {
                 scope.launch {
                     // A process started in the background neither reads the records nor opens an
                     // analytics session for them: its first activity start does.
@@ -1355,24 +1550,68 @@ class VoidhashClient internal constructor(
     /**
      * Captures `$app_crashed` for the crashes the system recorded since the last one reported,
      * then remembers the newest. The event time is the crash's own; the app version is the running
-     * one, as Android's records do not name the version that crashed.
+     * one, as Android's records do not name the version that crashed. With crash reports on, the
+     * event also says what the crash was, and is recorded for who used the app then.
      *
      * With nothing remembered, only the running version's crashes count: an app that adds the SDK
-     * in an update must not report what the system remembers from before it.
+     * in an update must not report what the system remembers from before it. Crash reports know
+     * since when the SDK is there, and count from then.
      */
     private fun reportPastCrashes() {
         if (!consentStore.isGranted) return
         val reportedUpTo = cacheManager.getObject(LAST_REPORTED_CRASH_CACHE_KEY)?.value?.optLong("timestamp")
-            ?: platform?.lastUpdateTime
+            ?: platform?.lastUpdateTime?.let { minOf(it, crashTimeline?.startedAt()?.minus(1) ?: it) }
             ?: 0L
         val unreported = processCrashes().filter { it.timestamp > reportedUpTo }.sortedBy { it.timestamp }
         val newest = unreported.lastOrNull() ?: return
         for (crash in unreported) {
-            capture(AutomaticEvents.APP_CRASHED, mapOf("crash_kind" to crash.kind), crash.timestamp)
+            val details = crash.readDetails?.invoke()
+            if (details == null) {
+                captureIfCollected(AutomaticEvents.APP_CRASHED, mapOf("crash_kind" to crash.kind), crash.timestamp)
+            } else {
+                captureCrash(crash, details)
+            }
         }
         // As with the app release: the marker must never reach storage ahead of the events.
-        persistQueuedEvents()
-        if (consentStore.isGranted) rememberReportedCrashes(newest.timestamp)
+        analyticsClient.afterCaptured {
+            persistQueuedEvents()
+            if (consentStore.isGranted) rememberReportedCrashes(newest.timestamp)
+        }
+    }
+
+    private fun captureCrash(crash: ProcessCrash, details: CrashDetails) {
+        if (closed.get()) return
+        val then = crashTimeline?.at(crash.timestamp)
+        val isRunningVersion = platform?.lastUpdateTime?.let { crash.timestamp >= it } == true
+        analyticsClient.capture(
+            AutomaticEvents.APP_CRASHED,
+            buildMap {
+                put("crash_kind", crash.kind)
+                put("\$error_type", details.type)
+                put("\$error_message", details.message)
+                put("\$error_level", "fatal")
+                put("\$error_mechanism", "crash_report")
+                put("\$error_stack", details.frames)
+                put("\$error_occurred_at", formatIsoTimestamp(crash.timestamp))
+                if (then == null) put("\$process_person_profile", false)
+            },
+            scope,
+            capturedAt = crash.timestamp,
+            sendWhenFull = true,
+            pastLaunch = PastLaunch(
+                distinctId = then?.distinctId ?: UNKNOWN_PERSON,
+                // Another version is known only of a process the SDK ran in.
+                appVersion = if (isRunningVersion) platform?.appVersion
+                else then?.takeIf { it.processId == crash.processId }?.appVersion,
+                appBuild = platform?.appBuild?.takeIf { isRunningVersion },
+            ),
+        )
+    }
+
+    /** Notes that [distinctId] uses the app from now on, for the crashes a later launch hears of. */
+    private fun noteCrashTimeline(distinctId: String) {
+        if (crashTimeline == null || !consentStore.isGranted) return
+        crashTimeline.note(CrashTimeline.Entry(sdkClock.now(), distinctId, platform?.appVersion, processId()))
     }
 
     private fun rememberReportedCrashes(upTo: Long) {
@@ -1640,6 +1879,7 @@ class VoidhashClient internal constructor(
         outbox.endBackoff(distinctId)
         analyticsClient.endBackoff(distinctId)
         pushTopics.deliver()
+        inboxMessages.follow()
         scope.launch {
             runQuietly("deliver what waited for an identity token") { deliverQueued() }
             if (distinctId == identityStore.getDistinctId()) {
@@ -3067,6 +3307,7 @@ class VoidhashClient internal constructor(
             if (consentStore.isGranted) sessionManager.rotate() else sessionManager.discard()
             val distinctId = identityStore.getDistinctId()
             adoptIdentity(previousDistinctId, distinctId)
+            redemptionLinks.forgetResults()
             if (tcf != null) applyTcf(tcf.current(), reset = true)
             distinctId
         }
@@ -3160,8 +3401,11 @@ class VoidhashClient internal constructor(
      * an offline launch still gates features the way the last online session did. With nothing
      * cached the read waits at most [FeatureFlagOptions.maxWaitMs] (2 s) and then answers without
      * an evaluation, flagged expired; the evaluation carries on and lands in [featureFlags]. A
-     * requested key without an evaluated value is answered from [FeatureFlagOptions.defaults]
-     * when it has an entry there.
+     * requested key without an evaluated value is answered with its default in
+     * [FeatureFlagOptions] when it has one.
+     *
+     * It counts nobody in an A/B test, so it can load flags ahead of time: read a flag a test
+     * decides with [getFeatureFlag], or call [recordExposure] where the flag changes something.
      */
     suspend fun getFeatureFlags(keys: List<String> = emptyList()): List<FeatureFlag> =
         getFeatureFlagsState(keys).value
@@ -3170,6 +3414,21 @@ class VoidhashClient internal constructor(
     suspend fun getFeatureFlagsState(keys: List<String> = emptyList()): Stale<List<FeatureFlag>> {
         val read = readFlags(keys)
         return Stale(read.flags, read.isStale, read.isExpired)
+    }
+
+    /**
+     * Reads the flag [key] as [getFeatureFlags] does; `null` when it is unknown, or not evaluated
+     * yet and without a default.
+     *
+     * When an A/B test decides the flag, reading it counts the person in the test, once, from this
+     * moment. Read it where the flag changes something, or pass `recordsExposure = false` and call
+     * [recordExposure] there.
+     */
+    suspend fun getFeatureFlag(key: String, recordsExposure: Boolean = true): FeatureFlag? {
+        takenOverBy?.let { return it.getFeatureFlag(key, recordsExposure) }
+        val flag = readFlags(listOf(key)).flags.firstOrNull { it.key == key }
+        if (recordsExposure) flag?.exposure?.let(::reportExposure)
+        return flag
     }
 
     /** A flag read with the identity and generation it was made under. */
@@ -3199,35 +3458,53 @@ class VoidhashClient internal constructor(
         val generation = identityGeneration
         val epoch = identityEpoch.get()
         val distinctId = identityStore.getDistinctId()
-        val cacheKey = flagsCacheKey(distinctId, keys)
-        val exact = cacheManager.getArray(cacheKey)
-        val cached = exact ?: if (keys.isNotEmpty()) {
-            cacheManager.getArray(flagsCacheKey(distinctId, emptyList()))
+        val context = flagContext
+        val cacheKey = flagsCacheKey(distinctId, keys, context)
+        val cached = storedFlags(distinctId, keys, context)
+        val cachedFlags = cached?.value
+        // Evaluated before the context was given: it only stands in while Voidhash does not answer.
+        val withoutContext = if (cached == null && context !== FlagContext.NONE) {
+            storedFlags(distinctId, keys, FlagContext.NONE)?.value
         } else null
-        val cachedFlags = cached?.value?.let(::decodeFlags)?.let { flags ->
-            if (exact == null && keys.isNotEmpty()) flags.filter { it.key in keys } else flags
-        }
 
         val state = readThrough(
             key = cacheKey,
             cached = cachedFlags,
             isStale = needsRefresh(cached),
             isExpired = cached?.isExpired == true,
+            fallback = cachedFlags ?: withoutContext,
             coldWaitMs = featureFlagOptions.maxWaitMs.coerceAtLeast(0L),
         ) { refreshFlags(distinctId, keys) }
             .value
         if (surfaceAuthFailure) surfaceAuthenticationFailure(answeredWithNothing = state.value == null)
+        // Another context took effect meanwhile: a read answers for that one.
+        if (context.id != flagContext.id && isCurrentIdentity(distinctId, epoch)) return readFlags(keys, surfaceAuthFailure)
 
         // An evaluation served from the cache counts as the latest too, so `isFeatureEnabled` and
         // `featureFlags` agree with what this read answered, unless an identity switch reloaded
         // them for the next identity meanwhile.
         state.value?.let { flags ->
-            identityMutex.withLock { if (isCurrentIdentity(distinctId, epoch)) publishFlags(keys, flags) }
+            identityMutex.withLock {
+                if (isCurrentIdentity(distinctId, epoch) && context.id == flagContext.id) publishFlags(keys, flags)
+            }
         }
         return FlagsRead(
             FlagsState(distinctId, generation, keys.ifEmpty { null }, withDefaults(state.value ?: emptyList(), keys), state.isStale),
             state.isExpired,
         )
+    }
+
+    /**
+     * The evaluation of [keys] (every flag when empty) cached for [distinctId] and [context]: that
+     * of these keys, or else those of them in the one of every flag.
+     */
+    private fun storedFlags(distinctId: String, keys: List<String>, context: FlagContext): CacheHit<List<FeatureFlag>>? {
+        val exact = cacheManager.getArray(flagsCacheKey(distinctId, keys, context))
+        val hit = exact ?: if (keys.isEmpty()) null else cacheManager.getArray(flagsCacheKey(distinctId, emptyList(), context))
+        return hit?.run {
+            val flags = decodeFlags(value).filter { exact != null || it.key in keys }
+            CacheHit(flags, createdAt, staleAt, expiresAt, isStale, isExpired)
+        }
     }
 
     /**
@@ -3237,15 +3514,21 @@ class VoidhashClient internal constructor(
      * the check and this.
      */
     private fun publishFlags(keys: List<String>, flags: List<FeatureFlag>) {
-        flagState.update { current -> if (keys.isEmpty()) flags else current.filterNot { it.key in keys } + flags }
+        flagExposures = (if (keys.isEmpty()) emptyMap() else flagExposures - keys.toSet()) + exposuresOf(flags)
+        evaluatedFlags = if (keys.isEmpty()) flags else evaluatedFlags.filterNot { it.key in keys } + flags
+        showFlags()
     }
 
-    /** [evaluated] plus the default of each of [keys] that has a default and no evaluated value. */
-    private fun withDefaults(evaluated: List<FeatureFlag>, keys: List<String>): List<FeatureFlag> =
-        evaluated + keys.distinct().mapNotNull { key ->
-            val default = featureFlagOptions.defaults[key]
-            if (default == null || evaluated.any { it.key == key }) null else FeatureFlag(key, default, null)
+    /**
+     * What a read of [keys] answers: [evaluated] with the overrides in effect, plus the default of
+     * each key that has a default and no other value.
+     */
+    private fun withDefaults(evaluated: List<FeatureFlag>, keys: List<String>): List<FeatureFlag> {
+        val known = flagOverrides.applyTo(evaluated, keys)
+        return known + keys.distinct().mapNotNull { key ->
+            if (known.any { it.key == key }) null else featureFlagOptions.defaultFlag(key)
         }
+    }
 
     /**
      * Evaluates [keys] (every flag when empty) for [distinctId], then caches, publishes and
@@ -3253,22 +3536,29 @@ class VoidhashClient internal constructor(
      * an identify meanwhile owns the cache, [featureFlags] and the generation of the identity now
      * in effect. Checked and published under [identityMutex], as [cachePersonIfCurrent] does for
      * the person, so an evaluation that arrives as the identity switches is never the next
-     * identity's, nor cached after the switch dropped this one's.
+     * identity's, nor cached after the switch dropped this one's. The same holds for a context that
+     * [setFlagContext] replaced meanwhile; one made without a context stays the person's, for when
+     * there is none again.
      */
     private suspend fun refreshFlags(distinctId: String, keys: List<String>): List<FeatureFlag> {
         val epoch = identityEpoch.get()
         val creditedAt = targetingChangedAt
         val askedAt = sdkClock.elapsed()
-        val flags = apiClient.evaluateFlags(distinctId, keys)
+        val context = flagContext
+        val flags = apiClient.evaluateFlags(distinctId, keys, context = context.traits)
         identityMutex.withLock {
             if (!isCurrentIdentity(distinctId, epoch)) return@withLock
+            val isCurrent = context.id == flagContext.id
+            if (!isCurrent && context !== FlagContext.NONE) return@withLock
             cacheManager.set(
-                flagsCacheKey(distinctId, keys),
+                flagsCacheKey(distinctId, keys, context),
                 encodeFlags(flags),
                 staleTimeMs = staleTime(FLAGS_CACHE_STALE_TIME_MS, askedAt, creditedAt),
             )
+            if (!isCurrent) return@withLock
             publishFlags(keys, flags)
-            announce(ClientEvent.Flags(FlagsState(distinctId, identityGeneration, keys.ifEmpty { null }, flags, false)))
+            val shown = flagOverrides.applyTo(flags, keys)
+            announce(ClientEvent.Flags(FlagsState(distinctId, identityGeneration, keys.ifEmpty { null }, shown, false)))
         }
         return flags
     }
@@ -3279,17 +3569,130 @@ class VoidhashClient internal constructor(
      * identity, which is `initialize`'s to do.
      */
     private fun reloadFlagState() {
-        val distinctId = identityStore.pinnedDistinctId ?: identityStore.storedDistinctId()
-        val cached = distinctId?.let { cacheManager.getArray(flagsCacheKey(it, emptyList())) }
-        flagState.value = cached?.value?.let(::decodeFlags).orEmpty()
+        flagContext = flagContext.followedTo(identityStore.pinnedDistinctId ?: identityStore.storedDistinctId())
+        reportedExposures.clear()
+        showStoredFlags()
     }
+
+    /**
+     * Points [featureFlags] at what is cached for the current identity and context, or without that
+     * at what was evaluated for them before the context: an outage must not turn their flags back
+     * to the defaults.
+     */
+    private fun showStoredFlags() {
+        val distinctId = identityStore.pinnedDistinctId ?: identityStore.storedDistinctId()
+        val stored = distinctId?.let {
+            storedFlags(it, emptyList(), flagContext) ?: storedFlags(it, emptyList(), FlagContext.NONE)
+        }
+        val flags = stored?.value.orEmpty()
+        flagExposures = exposuresOf(flags)
+        evaluatedFlags = flags
+        showFlags()
+    }
+
+    private fun exposuresOf(flags: List<FeatureFlag>): Map<String, FlagExposure> =
+        flags.mapNotNull { flag -> flag.exposure?.let { flag.key to it } }.toMap()
 
     /**
      * Queues an analytics event. The name is trimmed; a blank one is ignored and reported as
      * `ANALYTICS_EVENT_INVALID`. Does nothing unless analytics consent is granted.
      */
     fun capture(name: String, properties: Map<String, Any?> = emptyMap()) {
-        capture(name, properties, sdkClock.now())
+        captureIfCollected(name, properties, sdkClock.now(), reportDenied = true)
+    }
+
+    /**
+     * [capture] for an event that happened at [timestamp], such as one your app recorded while it
+     * did not run the SDK. The time is by the device's clock, which Voidhash corrects when it is
+     * wrong. A time in the future becomes now, and Voidhash stores an event at most 24 hours before
+     * it arrives; both are reported as `EVENT_TIMESTAMP_ADJUSTED`. An event more than 30 minutes
+     * old belongs to no session.
+     *
+     * The event is recorded for the end user of now, with the groups and defaults of now.
+     */
+    fun capture(name: String, properties: Map<String, Any?> = emptyMap(), timestamp: Date) {
+        val now = sdkClock.now()
+        val problem = when {
+            // A clock read a moment apart is no mistake worth a report.
+            timestamp.time - now > 1_000 -> "is in the future, so now was used"
+            now - timestamp.time > MAX_EVENT_AGE_MS ->
+                "is more than 24 hours old; Voidhash stores the event 24 hours before it arrives"
+            else -> null
+        }
+        if (problem != null) {
+            diagnostics.emit(
+                VoidhashDiagnosticKind.EVICTION,
+                code = "EVENT_TIMESTAMP_ADJUSTED",
+                operation = "analytics.capture",
+                message = "The timestamp of ${name.trim()} $problem",
+            )
+        }
+        captureAt(name, properties, timestamp.time.coerceIn(0L, now), fromHost = false)
+    }
+
+    /** Records an event of [capturedAt], which joins the session of now unless it is older than one lasts. */
+    private fun captureAt(name: String, properties: Map<String, Any?>, capturedAt: Long, fromHost: Boolean) {
+        captureIfCollected(
+            name,
+            properties,
+            capturedAt,
+            reportDenied = true,
+            joinsSession = sdkClock.now() - capturedAt <= ANALYTICS_SESSION_TIMEOUT_MS,
+            fromHost = fromHost,
+        )
+    }
+
+    /**
+     * Starts measuring how long something takes. [VoidhashEventTimer.capture] records [name] with
+     * the time since this call as `$duration`, in milliseconds, and
+     * [VoidhashEventTimer.cancel] drops it.
+     *
+     * The clock is monotonic, so a changed device clock does not matter, and it counts all the
+     * time that passes, also while your app is in the background or the device sleeps. A timer does
+     * not survive the process. Nothing is recorded before its `capture`, which counts as any other
+     * event then, under the identity and the analytics consent of that moment.
+     */
+    fun startTimer(name: String): VoidhashEventTimer =
+        VoidhashEventTimer(sdkClock) { properties -> capture(name, properties) }
+
+    /**
+     * Reports an error the app handled itself, as an `$error` event Voidhash groups into issues:
+     * its type, message and stack, and up to three causes.
+     *
+     * Credentials, email addresses and similar are removed from its texts on the device. An error
+     * that repeats is sent five times and then once a minute, with a count of those left out. Does
+     * nothing unless analytics consent is granted. Never throws and never blocks.
+     *
+     * @param properties sent with the error; leave personal data out.
+     * @param fingerprint groups the error with every other of the same fingerprint, for errors
+     *   Voidhash groups too finely or too coarsely.
+     */
+    fun captureError(
+        error: Throwable,
+        properties: Map<String, Any?> = emptyMap(),
+        level: VoidhashErrorLevel = VoidhashErrorLevel.ERROR,
+        fingerprint: String? = null,
+    ) {
+        val now = sdkClock.now()
+        val captured = try {
+            val omitted = errorLimiter.admit(fingerprint ?: errorLimitKey(error), now) ?: return
+            errorProperties(error, properties, level, fingerprint, omitted)
+        } catch (failure: Exception) {
+            // An app's own exception class may throw from what is read of it.
+            onWarning("Failed to read an error to report: ${failure.javaClass.name}")
+            return
+        }
+        capture(ERROR_EVENT, captured, now)
+    }
+
+    /**
+     * [capture] for an error the app does not survive: returns once the event is stored on the
+     * device, or after a quarter of a second.
+     */
+    @VoidhashHostApi
+    fun captureFatal(name: String, properties: Map<String, Any?>) {
+        captureAt(name, properties, sdkClock.now(), fromHost = true)
+        runBlocking { withTimeoutOrNull(FATAL_ERROR_WAIT_MS) { analyticsClient.persistAndAwait() } }
     }
 
     /**
@@ -3319,15 +3722,16 @@ class VoidhashClient internal constructor(
         reportPushOpened(sendId)
     }
 
-    private fun reportPushOpened(sendId: String?) {
+    private fun reportPushOpened(sendId: String?, actionId: String? = null) {
         if (sendId.isNullOrBlank()) return
-        capture(AutomaticEvents.PUSH_OPENED, mapOf(PUSH_SEND_ID_PROPERTY to sendId))
+        val button = if (actionId == null) emptyMap() else mapOf(PUSH_ACTION_ID_PROPERTY to actionId)
+        capture(AutomaticEvents.PUSH_OPENED, mapOf(PUSH_SEND_ID_PROPERTY to sendId) + button)
     }
 
     /** [capture] for an event made at [capturedAt] (epoch millis) that a host held back until now. */
     @VoidhashHostApi
     fun capture(name: String, properties: Map<String, Any?>, capturedAt: Long) {
-        captureIfCollected(name, properties, capturedAt, reportDenied = true)
+        captureAt(name, properties, capturedAt, fromHost = true)
     }
 
     /** Whether a capture made now is held in memory until the end user decides on analytics. */
@@ -3346,6 +3750,8 @@ class VoidhashClient internal constructor(
         properties: Map<String, Any?>,
         capturedAt: Long,
         reportDenied: Boolean = false,
+        joinsSession: Boolean = true,
+        fromHost: Boolean = false,
     ): Boolean {
         when (name.trim()) {
             APP_INSTALL, APP_INSTALL_UPDATE -> return false
@@ -3353,7 +3759,11 @@ class VoidhashClient internal constructor(
         if (!enabled) {
             if (untilUnlock != null) {
                 val copied = properties.toMap()
-                untilUnlock.holdEvent { it.capture(name, copied, capturedAt) }?.capture(name, properties, capturedAt)
+                val record = { client: VoidhashClient ->
+                    client.captureIfCollected(name, copied, capturedAt, reportDenied, joinsSession, fromHost)
+                    Unit
+                }
+                untilUnlock.holdEvent(record)?.let(record)
             }
             return false
         }
@@ -3374,7 +3784,7 @@ class VoidhashClient internal constructor(
                     val copied = properties.toMap()
                     scope.launch {
                         cacheManager.awaitWarm()
-                        captureIfCollected(name, copied, capturedAt, reportDenied)
+                        captureIfCollected(name, copied, capturedAt, reportDenied, joinsSession, fromHost)
                     }
                     return true
                 }
@@ -3383,7 +3793,9 @@ class VoidhashClient internal constructor(
             }
             // Until the cache has loaded, the identity to attribute the event to is unknown.
             if (whilePending || (!analyticsCaptureReady && !cacheManager.isWarm)) {
-                pendingAnalytics.addLast(PendingAnalyticsCapture(name, properties.toMap(), capturedAt))
+                pendingAnalytics.addLast(
+                    PendingAnalyticsCapture(name, properties.toMap(), capturedAt, joinsSession, fromHost),
+                )
                 if (pendingAnalytics.size > PRE_INIT_ANALYTICS_BUFFER_CAP) {
                     val dropped = pendingAnalytics.removeFirst()
                     forgetGroupDigestsOf(listOf(dropped))
@@ -3403,7 +3815,15 @@ class VoidhashClient internal constructor(
                 return true
             }
             enableAnalyticsCapture(now = capturedAt)
-            analyticsClient.capture(name, properties, scope, capturedAt = capturedAt, sendWhenFull = initialized)
+            analyticsClient.capture(
+                name,
+                properties,
+                scope,
+                capturedAt = capturedAt,
+                sendWhenFull = initialized,
+                joinsSession = joinsSession,
+                fromHost = fromHost,
+            )
             return true
         }
     }
@@ -3446,6 +3866,8 @@ class VoidhashClient internal constructor(
                     scope,
                     capturedAt = held.capturedAt,
                     sendWhenFull = initialized,
+                    joinsSession = held.joinsSession,
+                    fromHost = held.fromHost,
                 )
             }
             pendingAnalytics.clear()
@@ -3529,6 +3951,38 @@ class VoidhashClient internal constructor(
             lastError = "Delivery is still in progress",
         )
     }
+
+    /**
+     * Sends everything queued and returns how much is left, for code the system stops as soon as
+     * it returns: a `Worker`, a `BroadcastReceiver`, a push service.
+     *
+     * Unlike [flush], which waits 2 seconds and sends a part, this waits until nothing is queued,
+     * nothing more gets through, or [timeoutMillis] passed. Everything is stored on the device
+     * first, so what is left goes out the next time the app runs.
+     *
+     * Returns the events, person changes and receipts Voidhash has not accepted yet.
+     */
+    @JvmOverloads
+    suspend fun flushBeforeExit(timeoutMillis: Long = 5_000): Int {
+        takenOverBy?.let { return it.flushBeforeExit(timeoutMillis) }
+        if (untilUnlock != null) return untilUnlock.pendingCaptures
+        if (!enabled || closed.get()) return 0
+        gate?.onNetworkChanged()
+        val delivery = scope.async {
+            probeAuthenticationIfDue()
+            // Sent before counted: a queue still being read from disk counts as empty.
+            var left = Int.MAX_VALUE
+            do {
+                val before = left
+                deliverQueued()
+                left = undelivered()
+            } while (left in 1 until before)
+        }
+        delivery.awaitWithin(timeoutMillis.coerceAtLeast(0))
+        return undelivered()
+    }
+
+    private fun undelivered(): Int = analyticsClient.unsentCount + personWrites.pending + outbox.pending
 
     /** Drains person writes and receipts, then flushes analytics; reports the analytics outcome. */
     private suspend fun deliverQueued(): FlushStatus {
@@ -3831,6 +4285,7 @@ class VoidhashClient internal constructor(
                 discardEventDefaults()
                 analyticsClient.discardQueued()
                 sessionManager.discard()
+                crashTimeline?.forget()
                 if (adAttributionConsentStore.isGranted) {
                     installAttribution?.discardAnalytics()
                     linkTracker.discardAnalytics()
@@ -3838,7 +4293,12 @@ class VoidhashClient internal constructor(
             }
             previous
         }
-        if (previous != consent) announce(ClientEvent.Consent(consent))
+        if (previous != consent) {
+            // Reads made before the change may not have been kept.
+            reportedExposures.clear()
+            announce(ClientEvent.Consent(consent))
+        }
+        pushHandling.onConsent()
         if (consent == AnalyticsConsent.GRANTED) {
             consentDeniedReported.set(false)
             if (previous != AnalyticsConsent.GRANTED && tcf != null) {
@@ -3852,9 +4312,11 @@ class VoidhashClient internal constructor(
             }
             // A crash from the time without consent stays unreported, as anything else skipped
             // meanwhile does.
-            if (previous != AnalyticsConsent.GRANTED && automaticLifecycleEvents) {
+            if (previous != AnalyticsConsent.GRANTED && (automaticLifecycleEvents || crashReports)) {
                 rememberReportedCrashes(sdkClock.now())
             }
+            // Before the storage has loaded, `initialize` notes it.
+            if (cacheManager.isWarm) identityStore.storedDistinctId()?.let(::noteCrashTimeline)
             // The release check left for this grant; before the warm-up the first capture or
             // `initialize` runs it.
             if (previous != AnalyticsConsent.GRANTED && cacheManager.isWarm) enableAnalyticsCapture()
@@ -4111,16 +4573,59 @@ class VoidhashClient internal constructor(
     /** Opened links, including a deferred route. The first collector receives links opened before it subscribed. */
     val deepLinks: Flow<DeepLink> get() = takenOverBy?.deepLinks ?: linkTracker.links
 
-    /** Routes [url] without changing the app's intent. Resolves configured short links in the background. */
+    /**
+     * Routes [url] without changing the app's intent. Resolves configured short links in the
+     * background. A link to a web purchase is redeemed instead: it answers with an empty path, does
+     * not reach [deepLinks], and [redemptions] says what came of it.
+     */
     suspend fun handleDeepLink(url: String): DeepLink {
         takenOverBy?.let { return it.handleDeepLink(url) }
         if (!enabled || closed.get()) return DeepLink(url, "")
+        redemptionUrl(url)?.let {
+            redemptionLinks.open(it)
+            return DeepLink(url, "")
+        }
         tcfReady?.await()
         return withContext(Dispatchers.Default) { linkTracker.open(url) }
     }
 
     internal fun openedLink(url: String) {
         if (enabled && !closed.get()) scope.launch { handleDeepLink(url) }
+    }
+
+    /**
+     * What came of links to web purchases the app was opened with, which the SDK redeems by itself:
+     * those that open an activity, those given to [handleDeepLink], and, where the install may be
+     * attributed (see [AdAttributionConsent]), the one that led to the store this install came from. The first collector receives results from before it subscribed.
+     */
+    val redemptions: Flow<RedemptionResult> get() = takenOverBy?.redemptions ?: redemptionLinks.results
+
+    /**
+     * Redeems a link to a web purchase your app got another way, such as from a scanned code: the
+     * purchase becomes the current person's, who needs no account. Links your app is opened with
+     * need no call; see [redemptions]. Redeeming the same link again as the same person answers the
+     * same, so it can be retried.
+     *
+     * @return what came of it, [RedemptionResult.Invalid] at once for an address that is no such link.
+     * @throws VoidhashException when Voidhash cannot be reached or refuses for now, and
+     *   `CLIENT_DISABLED` when the SDK is disabled.
+     */
+    suspend fun redeem(url: String): RedemptionResult {
+        takenOverBy?.let { return it.redeem(url) }
+        if (untilUnlock != null) throw deviceLocked("redeem a link")
+        if (!enabled) throw VoidhashException("CLIENT_DISABLED", "The SDK is disabled, so there is no one to redeem a link for")
+        return redeemLink(redemptionUrl(url) ?: return RedemptionResult.Invalid)
+    }
+
+    private suspend fun redeemLink(url: String): RedemptionResult {
+        awaitWarmWhileLive()
+        val (distinctId, epoch) = identityMutex.withLock {
+            adoptPinnedDistinctId()
+            identityStore.getDistinctId() to identityEpoch.get()
+        }
+        val result = apiClient.redeem(distinctId, url)
+        if (result is RedemptionResult.Redeemed) cachePersonIfCurrent(distinctId, epoch, result.person)
+        return result
     }
 
     /**
@@ -4157,6 +4662,52 @@ class VoidhashClient internal constructor(
             apiClient.createLink(identityStore.getDistinctId(), linkRequest(path, data, campaign, channel, preview))
         } catch (error: VoidhashException) {
             throw linkFailure(error)
+        }
+    }
+
+    /**
+     * Returns what the current person shares to invite friends with a referral program: their link
+     * and code, which stay the same, how many friends joined, and their own rewards.
+     *
+     * @param program the program's key, as Studio shows it.
+     * @throws VoidhashReferralException with the reason to act on, such as
+     *   [ReferralFailureReason.PROGRAM_NOT_FOUND] while the program is off.
+     * @throws VoidhashException with the code `INVALID_ARGUMENT` for a key no program can have, and
+     *   `CLIENT_DISABLED` when the SDK is disabled.
+     */
+    suspend fun getReferral(program: String): Referral {
+        takenOverBy?.let { return it.getReferral(program) }
+        return aboutReferrals { apiClient.referral(it, program) }
+    }
+
+    /**
+     * Has the current person join with the referral code a friend gave them. Upper and lower case,
+     * spaces and dashes don't matter, and entering a code again is safe.
+     *
+     * Ask for it before the paywall: only what the person does after joining earns the rewards.
+     *
+     * @return what came of the code. One that does not count is an answer, not an error.
+     * @throws VoidhashReferralException when the code was not entered, with the reason to act on,
+     *   such as [ReferralFailureReason.OFFLINE].
+     * @throws VoidhashException with the code `INVALID_ARGUMENT` for a code no person can have, and
+     *   `CLIENT_DISABLED` when the SDK is disabled.
+     */
+    suspend fun applyReferralCode(code: String): ReferralCodeAnswer {
+        takenOverBy?.let { return it.applyReferralCode(code) }
+        val answer = aboutReferrals { apiClient.applyReferralCode(it, code) }
+        // A reward without a waiting period may be theirs already.
+        if (answer == ReferralCodeAnswer.APPLIED) scope.launch { refreshPersonAfterPurchase() }
+        return answer
+    }
+
+    private suspend fun <T> aboutReferrals(request: suspend (distinctId: String) -> T): T {
+        if (untilUnlock != null) throw deviceLocked("use referrals")
+        if (!enabled) throw VoidhashException("CLIENT_DISABLED", "The SDK is disabled, so there is no one to refer")
+        awaitWarmWhileLive()
+        return try {
+            request(identityStore.getDistinctId())
+        } catch (error: VoidhashException) {
+            throw referralFailure(error)
         }
     }
 
@@ -4238,13 +4789,21 @@ class VoidhashClient internal constructor(
     }
 
     /** Merges defaults for future analytics events. Event values win. Names starting with $ are ignored. */
-    suspend fun setEventProperties(properties: Map<String, Any?>) {
-        takenOverBy?.let { return it.setEventProperties(properties) }
+    suspend fun setEventProperties(properties: Map<String, Any?>) = setEventProperties(properties, once = false)
+
+    /**
+     * [setEventProperties], which with [once] keeps the value of a property that is already set and
+     * only adds the others. A value holds until it is unset or cleared, also after a restart;
+     * [reset], [signOut] and a withdrawal of analytics consent clear it.
+     */
+    suspend fun setEventProperties(properties: Map<String, Any?>, once: Boolean) {
+        takenOverBy?.let { return it.setEventProperties(properties, once) }
         if (!enabled) return
         awaitWarmWhileLive()
         synchronized(pendingAnalyticsLock) {
             if (!consentStore.isGranted) return
-            val values = sanitizeJsonObject(eventDefaults + properties.filterKeys { !it.startsWith('$') })
+            val added = properties.filterKeys { !it.startsWith('$') && !(once && it in eventDefaults) }
+            val values = sanitizeJsonObject(eventDefaults + added)
             eventDefaults = values.fields()
             cacheManager.set(EVENT_DEFAULTS, values)
         }
@@ -4298,6 +4857,7 @@ class VoidhashClient internal constructor(
             if (attributionState.value == NO_CONSENT) attributionState.value = InstallAttribution("pending")
             installAttributionJob = scope.launch {
                 foreground.first { it }
+                launch { foreground.collect { if (it) linkTracker.reengagements.visited() } }
                 try {
                     attributeInstall(attribution)
                 } catch (error: CancellationException) {
@@ -4365,6 +4925,7 @@ class VoidhashClient internal constructor(
         publishStoredResult()
         store.readState()?.optJSONObject("deferred")?.let { linkTracker.deferred(it) }
         sendInstallEvents(store)
+        linkTracker.reengagements.resume()
         synchronized(pendingAnalyticsLock) {
             context.ensureActive()
             refreshAttribution(store)
@@ -5290,7 +5851,10 @@ class VoidhashClient internal constructor(
         return apiClient.getPerson(distinctId)
     }
 
-    /** Evaluates feature flags; an empty [keys] list evaluates every flag. */
+    /**
+     * Evaluates feature flags; an empty [keys] list evaluates every flag. Nothing here can report
+     * that a flag was read, so an A/B test that decides one counts [distinctId] right away.
+     */
     suspend fun evaluateFeatureFlags(
         distinctId: String,
         keys: List<String>,
@@ -5300,7 +5864,7 @@ class VoidhashClient internal constructor(
         if (!enabled) return emptyList()
         if (closed.get()) throw clientShutDown()
         requireDistinctId(distinctId)
-        return apiClient.evaluateFlags(distinctId, keys)
+        return apiClient.evaluateFlags(distinctId, keys, reportsExposure = false)
     }
 
     /**
@@ -5630,6 +6194,7 @@ class VoidhashClient internal constructor(
         gate?.onNetworkChanged()
         scope.launch {
             if (!probeAuthenticationIfDue()) return@launch
+            inboxMessages.refreshIfShown()
             runQuietly("reconcile purchases on foreground") { reconcileStore() }
             runQuietly("deliver queued data on foreground") { deliverQueued() }
             runQuietly("refresh on foreground") { preload(identityStore.getDistinctId(), staleOnly = true) }
@@ -5684,6 +6249,7 @@ class VoidhashClient internal constructor(
         if (!initialized) return
         scope.launch {
             if (!probeAuthenticationIfDue()) return@launch
+            inboxMessages.refreshIfShown()
             runQuietly("reconcile purchases on reconnect") { reconcileStore() }
             runQuietly("deliver queued data on reconnect") { deliverQueued() }
             runQuietly("refresh on reconnect") { preload(identityStore.getDistinctId(), staleOnly = true) }
@@ -5775,7 +6341,11 @@ class VoidhashClient internal constructor(
     private fun knownRevision(location: String): Int =
         (flowRevisions[location] ?: presentedRevisions[location] ?: 0).coerceAtLeast(0)
 
-    private fun flagsCacheKey(distinctId: String, keys: List<String>): String {
+    private fun flagsCacheKey(
+        distinctId: String,
+        keys: List<String>,
+        context: FlagContext = flagContext,
+    ): String {
         val scope = if (keys.isEmpty()) {
             "all"
         } else {
@@ -5785,7 +6355,8 @@ class VoidhashClient internal constructor(
                 },
             )
         }
-        return "flags:$distinctId:$scope"
+        // Under the same prefix, so every switch that drops or carries a person's flags takes these too.
+        return if (context.id.isEmpty()) "flags:$distinctId:$scope" else "flags:$distinctId:context:${context.id}:$scope"
     }
 
     /**
@@ -5815,6 +6386,7 @@ class VoidhashClient internal constructor(
                 .put("enabled", flag.enabled)
                 .put("variantKey", flag.variantKey ?: JSONObject.NULL)
                 .put("payload", flag.payload ?: JSONObject.NULL)
+                .putOpt("exposure", flag.exposure?.toJson())
         },
     )
 
@@ -5829,7 +6401,7 @@ class VoidhashClient internal constructor(
                 },
                 // Entries written before payloads were cached have none.
                 payload = flag.opt("payload").takeUnless { it === JSONObject.NULL },
-            )
+            ).also { it.exposure = FlagExposure.fromJson(flag.optJSONObject("exposure")) }
         }
 
     private fun personCacheKey(distinctId: String): String = "person:$distinctId"

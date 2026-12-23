@@ -1,0 +1,30 @@
+Errors and crashes your apps report, those that come from the same place as one: list them, see one
+with its stack and who had it, and resolve or ignore it.
+
+A resolved error opens again by itself when a newer version of the app has it. These are
+production's; pass --test for those of a test key.
+
+Usage:
+  voidhash error <command> [flags]
+
+Aliases:
+  error, errors
+
+Commands:
+  list         List the errors of the last days, the latest first.
+  view         Show an error: its stack, who had it, and in which versions.
+  occurrences  List the times an error happened, the latest first.
+  resolve      Mark an error as fixed.
+  ignore       Ignore an error. It stays ignored until you reopen it.
+  reopen       Open a resolved or ignored error again.
+
+Flags:
+  -h, --help  Show help for this command
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Run 'voidhash error <command> --help' for more about a command.

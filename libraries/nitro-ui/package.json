@@ -58,7 +58,7 @@
     "build": "tsx scripts/build.ts",
     "typecheck": "tsrs --noEmit -p tsconfig.json",
     "test": "vp test run -c vitest.unit.mts && pnpm run test:types",
-    "test:types": "tsx scripts/build.ts --declarations-only && tsrs --noEmit -p tests/types/tsconfig.json",
+    "test:types": "tsx scripts/build.ts --declarations-only && tsrs --noEmit -p tests/types/tsconfig.json && tsrs --noEmit -p tests/types/events/tsconfig.json && tsrs --noEmit -p tests/types/strict-events/tsconfig.json",
     "specs": "tsx scripts/derive-spec.ts && nitrogen --logLevel=\"debug\""
   },
   "dependencies": {

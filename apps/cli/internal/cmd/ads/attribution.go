@@ -48,6 +48,7 @@ func showSettings(app *cli.App, settings cli.Object[api.AttributionSettings], js
 		{Label: "Web page for links in the app", Value: orDash(s.AppLinkWebUrl)},
 		{Label: "iOS team", Value: orDash(s.IosTeamId)},
 		{Label: "Android certificates", Value: strings.Join(s.AndroidCertFingerprints, ", ")},
+		{Label: "Re-engagement", Value: reengagementText(s.Reengagement)},
 		{Label: "Apple conversion values", Value: strconv.FormatBool(s.ConversionValues.IsEnabled)},
 	}))
 	cli.PrintTable(app, []cli.Column[api.AttributionConversionRule]{
@@ -65,11 +66,20 @@ func showSettings(app *cli.App, settings cli.Object[api.AttributionSettings], js
 	return nil
 }
 
+func reengagementText(r api.ReengagementSettings) string {
+	text := fmt.Sprintf("credited for %d days", r.WindowDays)
+	if r.IgnoreActiveWithinDays != nil {
+		text += fmt.Sprintf(", for people away at least %d days", *r.IgnoreActiveWithinDays)
+	}
+	return text
+}
+
 func editAttribution(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{Use: "edit", Short: "Change only the measurement settings you pass.", Long: "Change SDK measurement for this app. Lists replace all entries. Pass an empty list or empty team id to clear it. Uninstall estimates check inactive production push tokens daily.",
 		Example: `voidhash ads attribution edit --uninstall-estimates
 voidhash ads attribution edit --conversion-values=false
-voidhash ads attribution edit --disabled-sources apple_ads,deferred_link`}
+voidhash ads attribution edit --disabled-sources apple_ads,deferred_link
+voidhash ads attribution edit --reengagement-window-days 14 --ignore-active-within-days 7`}
 	f := cmd.Flags()
 	estimates := f.Bool("uninstall-estimates", false, "Check for uninstalls daily (--uninstall-estimates=false to stop)")
 	values := f.Bool("conversion-values", false, "Update Apple conversion values (--conversion-values=false to stop)")
@@ -77,6 +87,8 @@ voidhash ads attribution edit --disabled-sources apple_ads,deferred_link`}
 	certs := f.StringSlice("android-certificates", nil, "SHA-256 signing certificate fingerprints for Android App Links")
 	team := f.String("ios-team-id", "", "App identifier prefix for iOS universal links")
 	web := f.String("app-link-web-url", "", "HTTPS page that links created in the app lead to without a store (empty to clear)")
+	window := f.Int("reengagement-window-days", 0, "How long a link that brings someone back is credited with what they buy, in `days` from 1 to 90")
+	active := f.Int("ignore-active-within-days", 0, "Credit a link only to people who had not used the app for this many `days`, 1 to 365 (0 counts everyone)")
 	rules := f.String("rules-file", "", "JSON array of conversion rules, or - for standard input")
 	defaults := f.Bool("default-rules", false, "Restore the default Apple conversion rules")
 	project := cli.AddProjectFlag(cmd)
@@ -107,6 +119,25 @@ voidhash ads attribution edit --disabled-sources apple_ads,deferred_link`}
 			} else {
 				body["appLinkWebUrl"] = *web
 			}
+		}
+		re := reports.Body{}
+		if f.Changed("reengagement-window-days") {
+			if *window < 1 || *window > 90 {
+				return cli.Usagef("--reengagement-window-days must be from 1 to 90.")
+			}
+			re["windowDays"] = *window
+		}
+		if f.Changed("ignore-active-within-days") {
+			if *active < 0 || *active > 365 {
+				return cli.Usagef("--ignore-active-within-days must be from 0 to 365.")
+			}
+			re["ignoreActiveWithinDays"] = nil
+			if *active > 0 {
+				re["ignoreActiveWithinDays"] = *active
+			}
+		}
+		if len(re) > 0 {
+			body["reengagement"] = re
 		}
 		cv := reports.Body{}
 		if f.Changed("conversion-values") {

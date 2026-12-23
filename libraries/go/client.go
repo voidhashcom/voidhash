@@ -65,6 +65,7 @@ type Client struct {
 	Projects       *ProjectsService
 	Products       *ProductsService
 	Credits        *CreditsService
+	Referrals      *ReferralsService
 	Flows          *FlowsService
 	Schema         *SchemaService
 	Notifications  *NotificationsService
@@ -73,6 +74,7 @@ type Client struct {
 	EventCapture   *EventCaptureService
 	PaymentSources *PaymentSourcesService
 	RefundRequests *RefundRequestsService
+	Redemptions    *RedemptionsService
 }
 
 // Option configures a [Client].
@@ -221,6 +223,7 @@ func NewWithTokenSource(source TokenSource, opts ...Option) (*Client, error) {
 	client.Projects = &ProjectsService{client: client}
 	client.Products = &ProductsService{client: client}
 	client.Credits = &CreditsService{client: client}
+	client.Referrals = &ReferralsService{client: client}
 	client.Flows = &FlowsService{client: client}
 	client.Schema = &SchemaService{client: client}
 	client.Notifications = &NotificationsService{client: client}
@@ -233,6 +236,7 @@ func NewWithTokenSource(source TokenSource, opts ...Option) (*Client, error) {
 	client.EventCapture = &EventCaptureService{client: client}
 	client.PaymentSources = &PaymentSourcesService{client: client}
 	client.RefundRequests = &RefundRequestsService{client: client}
+	client.Redemptions = &RedemptionsService{client: client}
 
 	return client, nil
 }

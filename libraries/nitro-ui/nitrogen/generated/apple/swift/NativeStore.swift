@@ -12,10 +12,10 @@
  */
 @_expose(Cxx)
 public enum NativeStore: Int32, CaseIterable, Sendable, CustomStringConvertible {
-  case `appstore` = 0
-  case `googleplay` = 1
-  case `development` = 2
-  case `unknown` = 3
+  case `unknown` = 0
+  case `appstore` = 1
+  case `googleplay` = 2
+  case `development` = 3
 
   public static func fromRawValue(_ value: Int32) -> Self {
     return Self(rawValue: value)!
@@ -29,14 +29,14 @@ public extension NativeStore {
    */
   init?(fromString string: String) {
     switch string {
+      case "unknown":
+        self = .unknown
       case "appStore":
         self = .appstore
       case "googlePlay":
         self = .googleplay
       case "development":
         self = .development
-      case "unknown":
-        self = .unknown
       default:
         return nil
     }
@@ -47,14 +47,14 @@ public extension NativeStore {
    */
   var stringValue: String {
     switch self {
+      case .unknown:
+        return "unknown"
       case .appstore:
         return "appStore"
       case .googleplay:
         return "googlePlay"
       case .development:
         return "development"
-      case .unknown:
-        return "unknown"
     }
   }
 

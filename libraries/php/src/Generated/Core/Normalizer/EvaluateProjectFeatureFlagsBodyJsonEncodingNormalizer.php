@@ -40,6 +40,9 @@ class EvaluateProjectFeatureFlagsBodyJsonEncodingNormalizer implements Denormali
         if (\array_key_exists('isPreview', $data) && \is_int($data['isPreview'])) {
             $data['isPreview'] = (bool) $data['isPreview'];
         }
+        if (\array_key_exists('isExposureRecorded', $data) && \is_int($data['isExposureRecorded'])) {
+            $data['isExposureRecorded'] = (bool) $data['isExposureRecorded'];
+        }
         if (\array_key_exists('personId', $data) && $data['personId'] !== null) {
             $object->setPersonId($data['personId']);
         }
@@ -90,6 +93,12 @@ class EvaluateProjectFeatureFlagsBodyJsonEncodingNormalizer implements Denormali
         elseif (\array_key_exists('isPreview', $data) && $data['isPreview'] === null) {
             $object->setIsPreview(null);
         }
+        if (\array_key_exists('isExposureRecorded', $data) && $data['isExposureRecorded'] !== null) {
+            $object->setIsExposureRecorded($data['isExposureRecorded']);
+        }
+        elseif (\array_key_exists('isExposureRecorded', $data) && $data['isExposureRecorded'] === null) {
+            $object->setIsExposureRecorded(null);
+        }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
@@ -126,6 +135,9 @@ class EvaluateProjectFeatureFlagsBodyJsonEncodingNormalizer implements Denormali
         }
         if ($data->isInitialized('isPreview')) {
             $dataArray['isPreview'] = $data->getIsPreview();
+        }
+        if ($data->isInitialized('isExposureRecorded')) {
+            $dataArray['isExposureRecorded'] = $data->getIsExposureRecorded();
         }
         return $dataArray;
     }

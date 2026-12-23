@@ -1,4 +1,6 @@
-List the latest push notifications with how many devices each reached, failed or skipped.
+List the latest push notifications. ACCEPTED counts the devices whose push service took it;
+DELIVERED the ones that told Voidhash they got it, which not every device can, so it is a lower
+bound. INBOX counts the people who got it in your app's inbox and READ those who read it there.
 
 Usage:
   voidhash push list [flags]
@@ -10,6 +12,8 @@ Flags:
       --json           Print the API objects as JSON, for scripts
       --limit <limit>  How many of the latest to show, at most 100
   -q, --quiet          Print only ids, one per line
+      --status <scheduled|pending|in_progress|succeeded|partial_failed|failed|no_recipients|held|not_sent|cancelled>
+                       Only the ones in this state
 
 Global flags:
   -d, --debug              Print each request and full error detail to standard error
@@ -19,4 +23,5 @@ Global flags:
 
 Examples:
   voidhash push list
+  voidhash push list --status scheduled
   voidhash push list --limit 50 --json

@@ -43,6 +43,12 @@ class AcceptedPushNotificationJsonEncodingNormalizer implements DenormalizerInte
         if (\array_key_exists('status', $data)) {
             $object->setStatus($data['status']);
         }
+        if (\array_key_exists('scheduledFor', $data) && $data['scheduledFor'] !== null) {
+            $object->setScheduledFor($data['scheduledFor']);
+        }
+        elseif (\array_key_exists('scheduledFor', $data) && $data['scheduledFor'] === null) {
+            $object->setScheduledFor(null);
+        }
         if (\array_key_exists('deviceCount', $data)) {
             $object->setDeviceCount($data['deviceCount']);
         }
@@ -64,6 +70,15 @@ class AcceptedPushNotificationJsonEncodingNormalizer implements DenormalizerInte
         if (\array_key_exists('droppedCount', $data)) {
             $object->setDroppedCount($data['droppedCount']);
         }
+        if (\array_key_exists('inboxExpiresAt', $data) && $data['inboxExpiresAt'] !== null) {
+            $object->setInboxExpiresAt($data['inboxExpiresAt']);
+        }
+        elseif (\array_key_exists('inboxExpiresAt', $data) && $data['inboxExpiresAt'] === null) {
+            $object->setInboxExpiresAt(null);
+        }
+        if (\array_key_exists('inboxCount', $data)) {
+            $object->setInboxCount($data['inboxCount']);
+        }
         if (\array_key_exists('unresolvedDistinctIds', $data)) {
             $values = [];
             foreach ($data['unresolvedDistinctIds'] as $value) {
@@ -78,12 +93,15 @@ class AcceptedPushNotificationJsonEncodingNormalizer implements DenormalizerInte
         $dataArray = [];
         $dataArray['id'] = $data->getId();
         $dataArray['status'] = $data->getStatus();
+        $dataArray['scheduledFor'] = $data->getScheduledFor();
         $dataArray['deviceCount'] = $data->getDeviceCount();
         $dataArray['heldCount'] = $data->getHeldCount();
         $dataArray['heldUntil'] = $data->getHeldUntil();
         $dataArray['cappedCount'] = $data->getCappedCount();
         $dataArray['unsubscribedCount'] = $data->getUnsubscribedCount();
         $dataArray['droppedCount'] = $data->getDroppedCount();
+        $dataArray['inboxExpiresAt'] = $data->getInboxExpiresAt();
+        $dataArray['inboxCount'] = $data->getInboxCount();
         $values = [];
         foreach ($data->getUnresolvedDistinctIds() as $value) {
             $values[] = $value;

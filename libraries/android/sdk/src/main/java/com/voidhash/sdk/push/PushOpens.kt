@@ -22,7 +22,7 @@ private const val REMEMBERED = 50
 internal class PushOpens(
     private val cache: CacheManager,
     private val scope: CoroutineScope,
-    private val record: (sendId: String) -> Unit,
+    private val record: (PushOpened) -> Unit,
 ) {
     private val waiting = ArrayDeque<PushOpened>()
     private val listeners = mutableSetOf<Channel<PushOpened>>()
@@ -58,7 +58,7 @@ internal class PushOpens(
 
     private fun deliver(push: PushOpened) {
         // Outside the lock: recording takes the client's own, which may be held while claiming.
-        record(push.id)
+        record(push)
         synchronized(this) {
             if (!claim("delivered", push.id)) return
             if (listeners.isEmpty()) {

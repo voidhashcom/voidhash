@@ -11,6 +11,7 @@ export {
   type VoidhashApiError,
 } from "./errors";
 export type {
+  VoidhashCaptureErrorOptions,
   VoidhashCaptureEvent,
   VoidhashCaptureResult,
   VoidhashEventCaptureEffectNamespace,

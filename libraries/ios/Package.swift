@@ -9,9 +9,12 @@ let package = Package(
     products: [
         .library(name: "VoidhashCore", targets: ["VoidhashCore"]),
         .library(name: "Voidhash", targets: ["Voidhash"]),
+        .library(
+            name: "VoidhashNotificationService", targets: ["VoidhashNotificationService"]),
     ],
     targets: [
         .target(name: "VoidhashCore", resources: [.copy("PrivacyInfo.xcprivacy")]),
         .target(name: "Voidhash", dependencies: ["VoidhashCore"]),
+        .target(name: "VoidhashNotificationService"),
     ]
 )

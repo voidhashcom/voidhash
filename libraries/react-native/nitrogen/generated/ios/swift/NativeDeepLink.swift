@@ -18,7 +18,7 @@ public extension NativeDeepLink {
   /**
    * Create a new instance of `NativeDeepLink`.
    */
-  init(url: String, path: String, params: Dictionary<String, String>, isDeferred: Bool, linkId: String?, dataJson: String, campaign: NativeDeepLinkCampaign?) {
+  init(url: String, path: String, params: Dictionary<String, String>, isDeferred: Bool, linkId: String?, dataJson: String, campaign: NativeDeepLinkCampaign?, reengagement: NativeReengagement?) {
     self.init(std.string(url), std.string(path), { () -> bridge.std__unordered_map_std__string__std__string_ in
       var __map = bridge.create_std__unordered_map_std__string__std__string_(params.count)
       for (__k, __v) in params {
@@ -34,6 +34,12 @@ public extension NativeDeepLink {
     }(), std.string(dataJson), { () -> bridge.std__optional_NativeDeepLinkCampaign_ in
       if let __unwrappedValue = campaign {
         return bridge.create_std__optional_NativeDeepLinkCampaign_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_NativeReengagement_ in
+      if let __unwrappedValue = reengagement {
+        return bridge.create_std__optional_NativeReengagement_(__unwrappedValue)
       } else {
         return .init()
       }
@@ -88,5 +94,10 @@ public extension NativeDeepLink {
   @inline(__always)
   var campaign: NativeDeepLinkCampaign? {
     return self.__campaign.value
+  }
+  
+  @inline(__always)
+  var reengagement: NativeReengagement? {
+    return self.__reengagement.value
   }
 }

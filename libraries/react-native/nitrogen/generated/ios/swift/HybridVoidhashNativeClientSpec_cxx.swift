@@ -548,6 +548,62 @@ open class HybridVoidhashNativeClientSpec_cxx {
   }
   
   @inline(__always)
+  public final func recordExposure(flagKey: std.string) -> bridge.Result_void_ {
+    do {
+      try self.__implementation.recordExposure(flagKey: String(flagKey))
+      return bridge.create_Result_void_()
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_void_(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func setFlagContext(contextJson: std.string) -> bridge.Result_std__shared_ptr_Promise_void___ {
+    do {
+      let __result = try self.__implementation.setFlagContext(contextJson: String(contextJson))
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_void__ in
+        let __promise = bridge.create_std__shared_ptr_Promise_void__()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_void__(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve() })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_void___(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_void___(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func overrideFeatureFlag(flagKey: std.string, valueJson: bridge.std__optional_std__string_) -> bridge.Result_std__shared_ptr_Promise_void___ {
+    do {
+      let __result = try self.__implementation.overrideFeatureFlag(flagKey: String(flagKey), valueJson: { () -> String? in
+        if bridge.has_value_std__optional_std__string_(valueJson) {
+          let __unwrapped = bridge.get_std__optional_std__string_(valueJson)
+          return String(__unwrapped)
+        } else {
+          return nil
+        }
+      }())
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_void__ in
+        let __promise = bridge.create_std__shared_ptr_Promise_void__()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_void__(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve() })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_void___(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_void___(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
   public final func getFlow(location: std.string) -> bridge.Result_std__shared_ptr_Promise_std__string___ {
     do {
       let __result = try self.__implementation.getFlow(location: String(location))
@@ -1111,6 +1167,36 @@ open class HybridVoidhashNativeClientSpec_cxx {
   }
   
   @inline(__always)
+  public final func redeem(url: std.string) -> bridge.Result_std__shared_ptr_Promise_NativeRedemption___ {
+    do {
+      let __result = try self.__implementation.redeem(url: String(url))
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_NativeRedemption__ in
+        let __promise = bridge.create_std__shared_ptr_Promise_NativeRedemption__()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_NativeRedemption__(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve(__result) })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_NativeRedemption___(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_NativeRedemption___(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func onRedemption(subscriptionId: Double) -> bridge.Result_void_ {
+    do {
+      try self.__implementation.onRedemption(subscriptionId: subscriptionId)
+      return bridge.create_Result_void_()
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_void_(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
   public final func createLink(options: NativeCreateLinkOptions) -> bridge.Result_std__shared_ptr_Promise_NativeLink___ {
     do {
       let __result = try self.__implementation.createLink(options: options)
@@ -1126,6 +1212,44 @@ open class HybridVoidhashNativeClientSpec_cxx {
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
       return bridge.create_Result_std__shared_ptr_Promise_NativeLink___(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func getReferral(program: std.string) -> bridge.Result_std__shared_ptr_Promise_NativeReferral___ {
+    do {
+      let __result = try self.__implementation.getReferral(program: String(program))
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_NativeReferral__ in
+        let __promise = bridge.create_std__shared_ptr_Promise_NativeReferral__()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_NativeReferral__(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve(__result) })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_NativeReferral___(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_NativeReferral___(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func applyReferralCode(code: std.string) -> bridge.Result_std__shared_ptr_Promise_NativeReferralCodeAnswer___ {
+    do {
+      let __result = try self.__implementation.applyReferralCode(code: String(code))
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_NativeReferralCodeAnswer__ in
+        let __promise = bridge.create_std__shared_ptr_Promise_NativeReferralCodeAnswer__()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_NativeReferralCodeAnswer__(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve(__result) })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_NativeReferralCodeAnswer___(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_NativeReferralCodeAnswer___(__exceptionPtr)
     }
   }
   
@@ -1265,6 +1389,99 @@ open class HybridVoidhashNativeClientSpec_cxx {
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
       return bridge.create_Result_std__shared_ptr_Promise_void___(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func getInboxMessages() -> bridge.Result_std__shared_ptr_Promise_std__vector_NativeInboxMessage____ {
+    do {
+      let __result = try self.__implementation.getInboxMessages()
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_std__vector_NativeInboxMessage___ in
+        let __promise = bridge.create_std__shared_ptr_Promise_std__vector_NativeInboxMessage___()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_std__vector_NativeInboxMessage___(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve({ () -> bridge.std__vector_NativeInboxMessage_ in
+              var __vector = bridge.create_std__vector_NativeInboxMessage_(__result.count)
+              for __item in __result {
+                __vector.push_back(__item)
+              }
+              return __vector
+            }()) })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_std__vector_NativeInboxMessage____(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_std__vector_NativeInboxMessage____(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func markInboxMessageRead(messageId: std.string) -> bridge.Result_std__shared_ptr_Promise_void___ {
+    do {
+      let __result = try self.__implementation.markInboxMessageRead(messageId: String(messageId))
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_void__ in
+        let __promise = bridge.create_std__shared_ptr_Promise_void__()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_void__(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve() })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_void___(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_void___(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func markInboxRead() -> bridge.Result_std__shared_ptr_Promise_void___ {
+    do {
+      let __result = try self.__implementation.markInboxRead()
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_void__ in
+        let __promise = bridge.create_std__shared_ptr_Promise_void__()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_void__(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve() })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_void___(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_void___(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func deleteInboxMessage(messageId: std.string) -> bridge.Result_std__shared_ptr_Promise_void___ {
+    do {
+      let __result = try self.__implementation.deleteInboxMessage(messageId: String(messageId))
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_void__ in
+        let __promise = bridge.create_std__shared_ptr_Promise_void__()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_void__(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve() })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_void___(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_void___(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func onInboxMessages(subscriptionId: Double) -> bridge.Result_void_ {
+    do {
+      try self.__implementation.onInboxMessages(subscriptionId: subscriptionId)
+      return bridge.create_Result_void_()
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_void_(__exceptionPtr)
     }
   }
   
@@ -1492,6 +1709,32 @@ open class HybridVoidhashNativeClientSpec_cxx {
   }
   
   @inline(__always)
+  public final func updateReengagementConversionValue(fine: Double, coarse: std.string, lockWindow: Bool, tag: bridge.std__optional_std__string_) -> bridge.Result_std__shared_ptr_Promise_std__string___ {
+    do {
+      let __result = try self.__implementation.updateReengagementConversionValue(fine: fine, coarse: String(coarse), lockWindow: lockWindow, tag: { () -> String? in
+        if bridge.has_value_std__optional_std__string_(tag) {
+          let __unwrapped = bridge.get_std__optional_std__string_(tag)
+          return String(__unwrapped)
+        } else {
+          return nil
+        }
+      }())
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_std__string__ in
+        let __promise = bridge.create_std__shared_ptr_Promise_std__string__()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_std__string__(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve(std.string(__result)) })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_std__string___(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_std__string___(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
   public final func setReadOnly(readOnly: Bool) -> bridge.Result_void_ {
     do {
       try self.__implementation.setReadOnly(readOnly: readOnly)
@@ -1518,6 +1761,17 @@ open class HybridVoidhashNativeClientSpec_cxx {
   public final func capture(eventName: std.string, propertiesJson: std.string) -> bridge.Result_void_ {
     do {
       try self.__implementation.capture(eventName: String(eventName), propertiesJson: String(propertiesJson))
+      return bridge.create_Result_void_()
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_void_(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func captureFatal(eventName: std.string, propertiesJson: std.string) -> bridge.Result_void_ {
+    do {
+      try self.__implementation.captureFatal(eventName: String(eventName), propertiesJson: String(propertiesJson))
       return bridge.create_Result_void_()
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
@@ -1574,6 +1828,25 @@ open class HybridVoidhashNativeClientSpec_cxx {
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
       return bridge.create_Result_std__shared_ptr_Promise_NativeFlushStatus___(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func flushBeforeExit(timeoutMs: Double) -> bridge.Result_std__shared_ptr_Promise_double___ {
+    do {
+      let __result = try self.__implementation.flushBeforeExit(timeoutMs: timeoutMs)
+      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_double__ in
+        let __promise = bridge.create_std__shared_ptr_Promise_double__()
+        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_double__(__promise)
+        __result
+          .then({ __result in __promiseHolder.resolve(__result) })
+          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
+        return __promise
+      }()
+      return bridge.create_Result_std__shared_ptr_Promise_double___(__resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_std__shared_ptr_Promise_double___(__exceptionPtr)
     }
   }
   

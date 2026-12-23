@@ -368,7 +368,25 @@ data class FeatureFlag(
     val enabled: Boolean,
     val variantKey: String?,
     val payload: Any? = null,
-)
+) {
+    /**
+     * What the SDK reports once the app reads this flag, while an A/B test that counts reads
+     * decides it. Not part of the flag's value: it differs between two equal evaluations.
+     */
+    internal var exposure: FlagExposure? = null
+}
+
+/** An A/B test's arm the server gave the end user: its [id], and the [token] that proves it. */
+internal class FlagExposure(val id: String, val token: String) {
+    fun toJson(): JSONObject = JSONObject().put("id", id).put("token", token)
+
+    companion object {
+        fun fromJson(json: JSONObject?): FlagExposure? {
+            val id = json?.optStringOrNull("id") ?: return null
+            return json.optStringOrNull("token")?.let { FlagExposure(id, it) }
+        }
+    }
+}
 
 /**
  * The compiled flow package of a paywall release, drawn by a native [com.voidhash.sdk.flows.FlowRenderer].

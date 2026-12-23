@@ -56,6 +56,10 @@ type results struct {
 	// ExposuresLeftOut are end users shown an arm whom an audience of new
 	// end users left out of every number, as they turned out not to be new.
 	ExposuresLeftOut int64 `json:"exposuresLeftOut"`
+	// ExposuresAtFetch are end users an experiment that counts flags once
+	// they are read counted at the fetch instead, as their app's SDK version
+	// cannot report reads. Nil for an experiment that counts fetches.
+	ExposuresAtFetch *int64 `json:"exposuresAtFetch"`
 }
 
 func (r results) of(armID string) (armResult, bool) {
@@ -194,6 +198,14 @@ func verdictLines(found experiment, arms []arm, measured results) []string {
 			people = "1 end user was"
 		}
 		lines = append(lines, people+" shown an arm but left out of these numbers: the audience takes only new end users, and they turned out not to be new.")
+	}
+	if fetched := measured.ExposuresAtFetch; fetched != nil && *fetched > 0 {
+		var counted int64
+		for _, one := range measured.Variants {
+			counted += one.Exposures
+		}
+		lines = append(lines, fmt.Sprintf("%d of %d end users (%.0f%%) were counted when their app fetched the flags, not when it read one: its version of the SDK can't report reads. Some may never have reached what the experiment changes, which makes a real difference look smaller.",
+			*fetched, counted, 100*float64(*fetched)/float64(max(counted, 1))))
 	}
 	return append(lines, "Revenue is as measured, without a significance test.")
 }

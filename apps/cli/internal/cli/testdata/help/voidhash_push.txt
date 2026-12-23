@@ -4,7 +4,8 @@ Usage:
   voidhash push <command> [flags]
 
 Commands:
-  send        Send a push notification to people's devices.
+  send        Send a push notification to people's devices, now or later.
+  cancel      Call off a push notification that is still scheduled.
   list        List the latest push notifications with how many devices each reached, failed or
               skipped.
   deliveries  Show how a push notification reached each device, and why deliveries failed.

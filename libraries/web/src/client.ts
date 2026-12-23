@@ -16,11 +16,14 @@ import {
   VoidhashNotInitializedError,
 } from "./errors";
 import {
+  announceOverridesEffect,
+  applyFlagContextEffect,
   applyTcf,
   boundedFlushEffect,
   createLinkEffect,
   createSdkRuntime,
   flushAnalyticsEffect,
+  evaluateForContextEffect,
   getFeatureFlagsEffect,
   flushIdentityEffect,
   getGroupsEffect,
@@ -47,6 +50,8 @@ import {
   resetEffect,
   resetGroupsEffect,
   retryIdentityEffect,
+  followInboxEffect,
+  resumeInboxEffect,
   retryTopicChoicesEffect,
   sendForPersonEffect,
   resolveVoidhashConfig,
@@ -87,10 +92,19 @@ import {
   invalidConsent,
   isPersonChoice,
 } from "./core/consent";
+import { errorReporters } from "./core/errors/client-reporters";
+import { ERROR_EVENT, makeErrorReporter, type ErrorReporter } from "./core/errors/error-reporter";
+import { observeUnhandledErrors } from "./core/errors/unhandled-errors";
 import { EventBus } from "./core/event-bus";
 import { retireFlowSubjects } from "./core/flow-subject";
 import { isJsonObject } from "./core/json";
-import { FeatureFlagService, isEnabledByDefault } from "./core/feature-flags/feature-flag-service";
+import {
+  FeatureFlagService,
+  isEnabledFlag,
+  isFlagDefault,
+  readFlag,
+  toFlagEntry,
+} from "./core/feature-flags/feature-flag-service";
 import {
   ANONYMOUS_DISTINCT_ID_PREFIX,
   isAnonymousDistinctId,
@@ -98,6 +112,14 @@ import {
 } from "./core/identity/anonymous-id";
 import { DISTINCT_ID_KEY, GROUPS_KEY, IdentityManager } from "./core/identity/identity-manager";
 import { personOperationsMistake } from "./core/identity/person-operations";
+import {
+  type AnalyticsEventName,
+  type AnalyticsEventProperties,
+  type AnalyticsEventTimer,
+  createEventTimer,
+  resolveEventTime,
+} from "./analytics-events";
+import { makeInbox } from "./core/inbox/inbox";
 import type { MethodBeforeInitialize } from "./methods-before-initialize";
 import type {
   AdAttributionConsent,
@@ -105,16 +127,21 @@ import type {
   AnalyticsConsent,
   AnalyticsFlushResult,
   AnalyticsFlushStatus,
+  FeatureFlagContext,
+  FeatureFlagDefault,
   FeatureFlagEntry,
   FeatureFlagKey,
+  FeatureFlagReadOptions,
   FeatureFlagsResult,
   FeatureFlagValue,
   Topic,
+  VoidhashCaptureErrorOptions,
   VoidhashClientOptions,
   VoidhashConsent,
   VoidhashCreateLinkOptions,
   VoidhashEventMap,
   VoidhashEventName,
+  VoidhashEventPropertiesOptions,
   VoidhashGroup,
   VoidhashGroupProperties,
   VoidhashLink,
@@ -125,7 +152,11 @@ import type {
   VoidhashTraits,
   VoidhashDiagnostic,
   ResolvedVoidhashConfig,
+  VoidhashInbox,
 } from "./types";
+
+/** What test publishable keys start with; production ones have only `vh_pk_`. */
+const TEST_KEY_PREFIX = "vh_pk_test_";
 
 /** How often the connectivity/visibility triggers are allowed to refresh. */
 const REFRESH_DEBOUNCE_MS = 60_000;
@@ -278,6 +309,10 @@ export class VoidhashWebClient {
   #identityManagerService = Option.none<IdentityManager["Service"]>();
 
   #tcf?: readonly [boolean, boolean];
+  readonly #errors: ErrorReporter;
+
+  /** The messages in the current person's inbox, which your app shows. */
+  readonly inbox: VoidhashInbox;
 
   constructor(options: VoidhashClientOptions) {
     this.#config = resolveVoidhashConfig(options);
@@ -288,6 +323,20 @@ export class VoidhashWebClient {
     this.#eventBus.on("identity-changed", retireFlowSubjects);
     this.#analyticsConsent = makeAnalyticsConsentState(this.#config);
     this.#runtime = createSdkRuntime(this.#config, this.#eventBus, this.#analyticsConsent);
+    this.inbox = makeInbox({
+      eventBus: this.#eventBus,
+      isInert: this.#isInert,
+      read: (effect, errorCode) => this.#whenReady(() => this.#runEffect(effect, errorCode)),
+      write: (effect, errorCode) =>
+        this.#inOrder(() => this.#whenReady(() => this.#runEffect(effect, errorCode))),
+    });
+    this.#errors = makeErrorReporter({
+      ignore: this.#config.errors.ignore,
+      // oxlint-disable-next-line effect/use-clock-service -- an error is reported synchronously, outside Effect.
+      now: Date.now,
+      send: (properties) => this.capture(ERROR_EVENT, properties),
+    });
+    errorReporters.set(this, this.#errors);
   }
 
   // Effect requires service type parameter
@@ -331,6 +380,11 @@ export class VoidhashWebClient {
 
     this.#state = "initializing";
     const config = this.#config;
+    if (config.errors.captureUnhandled) {
+      this.#listeners.push(
+        observeUnhandledErrors(config.errors.captureUnhandled, this.#errors.report),
+      );
+    }
 
     const initializePromise = this.#runtime
       .runPromise(
@@ -568,21 +622,76 @@ export class VoidhashWebClient {
    * `featureFlags.defaults` entry before it is evaluated, also while
    * `initialize()` runs, as a script tag starts the client. Throws before
    * `initialize()` and after `destroy()`. Without a publishable key it is
-   * always the default.
+   * always the default. Reading it counts the person in the flag's A/B test,
+   * see `getFeatureFlag()`.
    */
-  isFeatureEnabled(key: FeatureFlagKey) {
-    return this.#flagsForRead()?.isEnabled(key) ?? this.isFeatureEnabledByDefault(key);
+  isFeatureEnabled(key: FeatureFlagKey, options?: FeatureFlagReadOptions) {
+    const flags = this.#flagsForRead();
+    this.#recordRead(key, options);
+    return flags?.isEnabled(key) ?? isEnabledFlag(this.#config.featureFlags, key);
   }
 
   /**
    * The last evaluated entry of a flag, synchronously; `undefined` for a flag
-   * not evaluated yet or unknown, also while `initialize()` runs. Throws
-   * before `initialize()` and after `destroy()`.
+   * not evaluated yet or unknown, also while `initialize()` runs, unless its
+   * `featureFlags.defaults` entry names a variant: that variant's entry then.
+   * Throws before `initialize()` and after `destroy()`.
+   *
+   * When an A/B test decides the flag, reading it counts the person in the
+   * test, once, from this moment. Read it where the flag changes something,
+   * or pass `recordsExposure: false` and call `recordExposure()` there.
+   * Fetching flags, and reading many with `getFeatureFlags()`, counts nobody.
    */
-  // oxlint-disable-next-line effect/prefer-option-over-null -- the public API takes and returns plain values, so callers do not need Effect.
-  getFeatureVariant(key: FeatureFlagKey): FeatureFlagEntry | undefined {
+  getFeatureFlag(
+    key: FeatureFlagKey,
+    options?: FeatureFlagReadOptions,
+    // oxlint-disable-next-line effect/prefer-option-over-null -- the public API takes and returns plain values, so callers do not need Effect.
+  ): FeatureFlagEntry | undefined {
     const flags = this.#flagsForRead();
-    return flags && Option.getOrUndefined(flags.getVariant(key));
+    this.#recordRead(key, options);
+    return Option.getOrUndefined(
+      flags ? flags.getVariant(key) : readFlag(this.#config.featureFlags, key),
+    );
+  }
+
+  /** The same as `getFeatureFlag()`, which counts the person in the flag's A/B test. */
+  getFeatureVariant(
+    key: FeatureFlagKey,
+    options?: FeatureFlagReadOptions,
+    // oxlint-disable-next-line effect/prefer-option-over-null -- the public API takes and returns plain values, so callers do not need Effect.
+  ): FeatureFlagEntry | undefined {
+    return this.getFeatureFlag(key, options);
+  }
+
+  /**
+   * Counts the current person in the A/B test that decides a flag, from this
+   * moment. Call it where the flag changes something for them, after reading
+   * the flag with `recordsExposure: false` or among many. The test counts a
+   * person once, so calling it again is harmless.
+   *
+   * Returns at once and never throws. Nothing is recorded for a flag that is
+   * not evaluated yet or no A/B test decides, nor without analytics consent:
+   * someone who refused it is in no test's results. An exposure recorded
+   * offline is sent later, with the time it was recorded at.
+   */
+  recordExposure(key: FeatureFlagKey): void {
+    if (this.#state !== "ready" || this.#isDestroying()) return;
+    const exposure = Option.getOrUndefined(this.#featureFlagService)?.takeExposure(key);
+    if (!exposure) return;
+    const recorded = this.#runEffect(
+      trackEffect("$feature_flag_read", { exposureToken: exposure.token }),
+      "FAILED_TO_TRACK",
+    ).then(
+      // Kept out by the consent, so a read after a grant still counts.
+      (queued) => Option.isNone(queued) && exposure.release(),
+      exposure.release,
+    );
+    this.#eventsNotQueued.add(recorded);
+    void recorded.then(() => this.#eventsNotQueued.delete(recorded));
+  }
+
+  #recordRead(key: FeatureFlagKey, options?: FeatureFlagReadOptions) {
+    if (options?.recordsExposure !== false) this.recordExposure(key);
   }
 
   /**
@@ -590,14 +699,23 @@ export class VoidhashWebClient {
    * synchronously: the variant's value as configured in Voidhash, when it is
    * text and the flag is enabled. `null` when the flag is off, unknown or not
    * evaluated yet, when the variant's value is not text, before `initialize()`
-   * resolves, after `destroy()`, and without a publishable key. Never throws.
+   * and after `destroy()`. A flag that has no evaluated value answers with the
+   * variant its `featureFlags.defaults` entry names. Never throws.
    * Typed by the variant values the generated declaration file lists for the
-   * flag; a variant added since generation is not in that union.
+   * flag; a variant added since generation is not in that union. Reading it
+   * counts the person in the flag's A/B test, see `getFeatureFlag()`.
    */
-  // oxlint-disable-next-line effect/prefer-option-over-null -- the public API takes and returns plain values, so callers do not need Effect.
-  getVariantValue<K extends FeatureFlagKey>(key: K): FeatureFlagValue<K> | null {
-    if (this.#state !== "ready" || this.#isDestroying()) return null;
-    const entry = Option.flatMap(this.#featureFlagService, (service) => service.getVariant(key));
+  getVariantValue<K extends FeatureFlagKey>(
+    key: K,
+    options?: FeatureFlagReadOptions,
+    // oxlint-disable-next-line effect/prefer-option-over-null -- the public API takes and returns plain values, so callers do not need Effect.
+  ): FeatureFlagValue<K> | null {
+    if (this.#state === "idle" || this.#isDestroying()) return null;
+    this.#recordRead(key, options);
+    const entry = Option.match(this.#featureFlagService, {
+      onNone: () => readFlag(this.#config.featureFlags, key),
+      onSome: (service) => service.getVariant(key),
+    });
     return Option.getOrNull(
       Option.flatMap(entry, ({ enabled, payload }) =>
         enabled && P.isString(payload) ? Option.some<FeatureFlagValue<K>>(payload) : Option.none(),
@@ -605,6 +723,11 @@ export class VoidhashWebClient {
     );
   }
 
+  /**
+   * Evaluates flags, every flag when `keys` is omitted, answering from the
+   * last evaluation while it is fresh. It counts nobody in an A/B test, so it
+   * can load flags ahead of time; `getFeatureFlag()` reads one and counts.
+   */
   getFeatureFlags(keys?: ReadonlyArray<FeatureFlagKey>) {
     if (this.#isInert) return Promise.resolve(NO_FLAGS);
     return this.#whenReady(() =>
@@ -617,6 +740,84 @@ export class VoidhashWebClient {
     return this.#whenReady(() =>
       this.#runEffect(refreshFeatureFlagsEffect(keys), "FAILED_TO_REFRESH_FEATURE_FLAGS"),
     );
+  }
+
+  /**
+   * Evaluates flags with attributes Voidhash has not stored, such as the plan
+   * the end user just picked, for the targeting rules and A/B test audiences
+   * that name them. An attribute given here answers before the stored one of
+   * the same name; `null` counts as not set.
+   *
+   * ```ts
+   * await voidhash.setFlagContext({ plan: "pro", seats: 12 });
+   * ```
+   *
+   * Each call replaces the context, and `{}` removes it. It is kept in memory
+   * only: until `reset()`, `signOut()`, a switch to another user or the next
+   * page load. It is never saved to the person, recorded with events or used
+   * for access and flows; `setPersonAttributes()` does the first.
+   *
+   * Resolves once the flags were evaluated with it, after at most
+   * `featureFlags.maxWaitMs`: when Voidhash cannot be reached, flags read as
+   * they last did and the next refresh uses the context. Rejects with a
+   * {@link VoidhashInvalidArgumentError} for a context Voidhash would refuse:
+   * up to 100 attributes, each text of up to 1024 characters, a number, a
+   * boolean or `null`, with names that do not start with `$`.
+   */
+  setFlagContext(context: FeatureFlagContext): Promise<void> {
+    if (this.#isInert) return Promise.resolve();
+    const traits = { ...context };
+    const mistake = R.isEmptyRecord(traits) ? undefined : personOperationsMistake({ set: traits });
+    if (mistake) return Promise.reject(new VoidhashInvalidArgumentError(mistake));
+    return this.#orderedWrite(
+      "setFlagContext",
+      applyFlagContextEffect(traits),
+      "FAILED_TO_SET_FLAG_CONTEXT",
+    ).then(() =>
+      // Not in that order: `identify()` made next need not wait for the flags.
+      this.#whenReady(() =>
+        this.#runEffect(evaluateForContextEffect(), "FAILED_TO_GET_FEATURE_FLAGS"),
+      ),
+    );
+  }
+
+  /**
+   * Makes a flag read as `value` in this page, to try what it changes: on or
+   * off, or on with a variant. `null` removes the override. Every way to read
+   * the flag answers with it, and reading it counts nobody in an A/B test.
+   *
+   * ```ts
+   * voidhash.overrideFeatureFlag("new_checkout", { variantKey: "short" });
+   * ```
+   *
+   * It works only with a test publishable key (`vh_pk_test_`), so a released
+   * app cannot be made to ignore its flags; with another key the call is
+   * ignored and reported as the `FLAG_OVERRIDE_IGNORED` diagnostic. To change
+   * a flag for one person in production, add an override for them in Studio.
+   * Kept in memory until the next page load, for whoever is signed in. May be
+   * called before `initialize()`.
+   */
+  // oxlint-disable-next-line effect/prefer-option-over-null -- the public API takes and returns plain values, so callers do not need Effect.
+  overrideFeatureFlag(key: FeatureFlagKey, value: FeatureFlagDefault | null): void {
+    if (this.#isInert || this.#isDestroying()) return;
+    const isTestKey = this.#config.publishableKey.startsWith(TEST_KEY_PREFIX);
+    if (!isTestKey || !(value === null || isFlagDefault(value))) {
+      this.#reportDiagnostic({
+        code: "FLAG_OVERRIDE_IGNORED",
+        kind: "eviction",
+        message: isTestKey
+          ? `Ignored the override of ${key}: pass true, false, a variant such as { variantKey: "short" }, or null.`
+          : `Ignored the override of ${key}: overrides work only with a test publishable key (vh_pk_test_).`,
+        operation: "featureFlags.override",
+        retryable: false,
+      });
+      return;
+    }
+    const { overrides } = this.#config.featureFlags;
+    if (value === null) overrides.delete(key);
+    else overrides.set(key, toFlagEntry(key, value));
+    if (this.#state !== "ready") return;
+    void this.#runEffect(announceOverridesEffect(), "FAILED_TO_GET_FEATURE_FLAGS").catch(() => {});
   }
 
   /**
@@ -909,9 +1110,18 @@ export class VoidhashWebClient {
     );
   }
 
-  /** Adds defaults for later analytics events. Event values win and names starting with $ are ignored. */
-  setEventProperties(properties: Record<string, unknown>): Promise<void> {
-    return this.#orderedWrite("setEventProperties", eventPropertiesEffect(properties));
+  /**
+   * Adds defaults for later analytics events. Event values win and names starting with $ are
+   * ignored. With `{ once: true }` a property that already has a value keeps it.
+   */
+  setEventProperties(
+    properties: Record<string, unknown>,
+    options?: VoidhashEventPropertiesOptions,
+  ): Promise<void> {
+    return this.#orderedWrite(
+      "setEventProperties",
+      eventPropertiesEffect(properties, options?.once === true),
+    );
   }
 
   /** Removes one default without changing events already recorded. */
@@ -1027,23 +1237,28 @@ export class VoidhashWebClient {
    * diagnostic; an event that cannot be recorded, as on a server or after
    * `destroy()`, is reported as an `error` event.
    */
-  capture(
+  capture<Name extends AnalyticsEventName>(
+    eventName: Name,
+    properties?: AnalyticsEventProperties<Name>,
+    options?: VoidhashTrackOptions,
+  ): void {
+    this.#capture(eventName, properties, options);
+  }
+
+  #capture(
     eventName: string,
     properties?: Record<string, unknown>,
     options?: VoidhashTrackOptions,
   ): void {
     if (this.#isInert) return;
     if (!P.isString(eventName) || !Str.isNonEmpty(eventName.trim())) {
-      const diagnostic: VoidhashDiagnostic = {
+      this.#reportDiagnostic({
         code: "ANALYTICS_EVENT_INVALID",
         kind: "eviction",
         message: "Ignored an event with a blank name.",
         operation: "analytics.capture",
         retryable: false,
-      };
-      // As every diagnostic: a handler that throws cannot break the caller.
-      Result.try({ catch: (error) => error, try: () => this.#config.onDiagnostic?.(diagnostic) });
-      this.#eventBus.emit("diagnostic", diagnostic);
+      });
       return;
     }
     this.#recordEvent("capture", eventName, properties, options).catch((error: unknown) => {
@@ -1056,14 +1271,47 @@ export class VoidhashWebClient {
   }
 
   /**
+   * Starts measuring how long something takes. Its `capture()` records `eventName` with the time
+   * since this call as `$duration`, in milliseconds, and `cancel()` drops it.
+   *
+   * The clock is monotonic, so a changed device clock does not matter, and it runs on while the
+   * page is in the background. A timer lives in this page only: it does not survive a reload.
+   * Nothing is recorded before its `capture()`, which counts as any other event then, under the
+   * identity and the analytics consent of that moment.
+   */
+  startTimer<Name extends AnalyticsEventName>(eventName: Name): AnalyticsEventTimer<Name> {
+    return createEventTimer((properties) => this.#capture(eventName, properties));
+  }
+
+  /** Reports a mistake of the app. As every diagnostic, a handler that throws cannot break the caller. */
+  #reportDiagnostic(diagnostic: VoidhashDiagnostic) {
+    Result.try({ catch: (error) => error, try: () => this.#config.onDiagnostic?.(diagnostic) });
+    this.#eventBus.emit("diagnostic", diagnostic);
+  }
+
+  /**
+   * Reports an error your code handled, for Studio's **Errors**. Returns at once and never throws,
+   * whatever `error` is. It is an event: it needs analytics consent, waits for `initialize()`, and
+   * is kept offline, as with `capture()`.
+   *
+   * Credentials, email addresses and similar text are removed from the message before it is
+   * stored on the device, but not names or other text only you know is personal. An error in a
+   * loop is sent a few times and then once a minute, with the number left out.
+   */
+  captureError(error: unknown, options?: VoidhashCaptureErrorOptions): void {
+    if (this.#isInert) return;
+    this.#errors.report(error, options);
+  }
+
+  /**
    * Records a product event, as `capture()` does, and resolves once it is
    * queued. It never rejects because of the network; it rejects for a blank
    * name, on a server, and after `destroy()`.
    * @deprecated Use `capture()`, which returns at once and never throws.
    */
-  track(
-    eventName: string,
-    properties?: Record<string, unknown>,
+  track<Name extends AnalyticsEventName>(
+    eventName: Name,
+    properties?: AnalyticsEventProperties<Name>,
     options?: VoidhashTrackOptions,
   ): Promise<void> {
     if (this.#isInert) return Promise.resolve();
@@ -1296,14 +1544,30 @@ export class VoidhashWebClient {
     return this.#config.analytics.enabled ? this.#config.analyticsConsent : "denied";
   }
 
+  /** A flag's `featureFlags.defaults` entry, as on or off, or `false` without one. */
+  isFeatureEnabledByDefault(key: string): boolean {
+    return this.#config.featureFlags.defaults.get(key)?.enabled ?? false;
+  }
+
   /**
-   * What a flag reads as while it has no evaluated value: its
-   * `featureFlags.defaults` entry, or `false`. The React hook reads it, also
-   * before the client is ready.
+   * Whether a flag is on given what was `evaluated` for it, if anything: else
+   * its override, its `featureFlags.defaults` entry, or `false`. The React
+   * hooks read it, also before the client is ready.
    * @internal
    */
-  isFeatureEnabledByDefault(key: string): boolean {
-    return isEnabledByDefault(this.#config.featureFlags.defaults, key);
+  isFlagOn(key: string, evaluated?: FeatureFlagEntry): boolean {
+    return isEnabledFlag(this.#config.featureFlags, key, Option.fromUndefinedOr(evaluated));
+  }
+
+  /**
+   * As {@link isFlagOn}, the flag's entry, or `null` without one.
+   * @internal
+   */
+  // oxlint-disable-next-line effect/prefer-option-over-null -- the public API takes and returns plain values, so callers do not need Effect.
+  readFlagEntry(key: string, evaluated?: FeatureFlagEntry): FeatureFlagEntry | null {
+    return Option.getOrNull(
+      readFlag(this.#config.featureFlags, key, Option.fromUndefinedOr(evaluated)),
+    );
   }
 
   /**
@@ -1364,10 +1628,12 @@ export class VoidhashWebClient {
   }
 
   /**
-   * Evaluates the tracked flags again for the identity just switched to. In
+   * Evaluates the tracked flags again for the identity just switched to, whose
+   * inbox replaces the previous one's. In
    * the background: a slow network must not hold up identify or sign-out.
    */
   #refreshFlagsForNewIdentity() {
+    void this.#runEffect(followInboxEffect(), "FAILED_TO_FOLLOW_INBOX").catch(() => {});
     void this.#runEffect(refreshTrackedKeySetsEffect(), "FAILED_TO_REFRESH_FLAGS").catch(
       (error) => {
         this.#eventBus.emit("error", {
@@ -1407,11 +1673,10 @@ export class VoidhashWebClient {
     properties?: Record<string, unknown>,
     options?: VoidhashTrackOptions,
   ): Promise<void> {
-    const timedOptions = {
-      ...options,
-      // oxlint-disable-next-line effect/use-clock-service -- the time of the app's call, outside any Effect.
-      timestamp: options?.timestamp ?? new Date().toISOString(),
-    };
+    // oxlint-disable-next-line effect/use-clock-service -- the time of the app's call, outside any Effect.
+    const { at, isLate, problem } = resolveEventTime(options?.timestamp, Date.now());
+    if (problem) this.#reportDiagnostic(problem);
+    const timedOptions = { ...options, isLate, timestamp: at };
     const recorded = this.#limitCallsBeforeInitialize(method, (waiting) => {
       const record = () =>
         this.#whenReady(
@@ -1568,6 +1833,7 @@ export class VoidhashWebClient {
     const flushQueued = () => {
       void this.#runEffect(retryIdentityEffect(), "FAILED_TO_RETRY_IDENTITY").catch(() => {});
       void this.#runEffect(retryTopicChoicesEffect(), "FAILED_TO_RETRY_TOPICS").catch(() => {});
+      void this.#runEffect(resumeInboxEffect(), "FAILED_TO_RETRY_INBOX").catch(() => {});
       void this.#runEffect(resetAnalyticsBackoffEffect(), "FAILED_TO_RESET_BACKOFF")
         .then(() => this.#flushAnalyticsInternal())
         .catch(() => {});

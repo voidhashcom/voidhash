@@ -1,5 +1,5 @@
-Generate and check the type files of this directory's app: its product, location and perk slugs as
-types of your app's language, so a mistyped slug does not compile.
+Generate and check the type files of this directory's app: its product, location and perk slugs and
+its feature flag keys as types of your app's language, so a mistyped one does not compile.
 
 The files are listed under "types" in voidhash.json, each with its "language" (typescript, swift or
 kotlin) and "output" path. Without any, one TypeScript declaration file is written to
@@ -7,8 +7,16 @@ voidhash.gen.d.ts.
 
 A TypeScript file types the Voidhash SDKs the package.json in this directory depends on,
 @voidhash/react-native, @voidhash/nitro-ui and @voidhash/web, or @voidhash/react-native without any
-of them. It also lists the app's feature flag keys, leaving archived flags out, and the text values
+of them.
+
+Every file also lists the app's feature flag keys, leaving archived flags out, and the text values
 of their variants; a flag or variant added since the file was written is not in it.
+
+The files also type the app's analytics events: the names it sent in the last 90 days, in production
+or test, and the types of their properties, a property sent as several types taking each of them.
+TypeScript checks capture() and startTimer() with them; Swift and Kotlin get a function per event in
+a file beside the type file. An event or property that is not in the file yet is still accepted,
+unless a TypeScript entry has "events": "strict". "events": "off" leaves events out.
 
 Usage:
   voidhash types <command> [flags]

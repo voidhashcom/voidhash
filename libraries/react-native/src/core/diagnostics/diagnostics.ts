@@ -50,6 +50,13 @@ export const DIAGNOSTIC_CODES = {
    * granted again.
    */
   ANALYTICS_CONSENT_DENIED: "ANALYTICS_CONSENT_DENIED",
+  /**
+   * `beforeSend` threw or returned something else than an event or `null`, so its event was
+   * dropped, or it captured an event itself, which was ignored.
+   */
+  BEFORE_SEND_FAILED: "BEFORE_SEND_FAILED",
+  /** A `timestamp` given to `capture()` was changed, or is older than Voidhash stores. */
+  EVENT_TIMESTAMP_ADJUSTED: "EVENT_TIMESTAMP_ADJUSTED",
   /** The publishable key was rejected; outbound traffic is paused. */
   AUTHENTICATION_FAILED: "AUTHENTICATION_FAILED",
   /** The store could not say which ad brought the install yet; a later launch asks again. */

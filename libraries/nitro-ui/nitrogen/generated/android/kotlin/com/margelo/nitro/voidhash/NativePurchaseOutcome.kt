@@ -17,8 +17,8 @@ import com.facebook.proguard.annotations.DoNotStrip
 @Keep
 enum class NativePurchaseOutcome(@DoNotStrip @Keep val value: Int) {
   PENDING(0),
-  PURCHASED(1),
-  CANCELLED(2);
+  CANCELLED(1),
+  PURCHASED(2);
 
   /**
    * Get the String value this NativePurchaseOutcome represents.
@@ -27,8 +27,8 @@ enum class NativePurchaseOutcome(@DoNotStrip @Keep val value: Int) {
     get() =
       when (this) {
         PENDING -> "pending"
-        PURCHASED -> "purchased"
         CANCELLED -> "cancelled"
+        PURCHASED -> "purchased"
       }
 
   override fun toString(): String = stringValue
@@ -41,8 +41,8 @@ enum class NativePurchaseOutcome(@DoNotStrip @Keep val value: Int) {
     fun fromString(value: String): NativePurchaseOutcome? =
       when (value) {
         "pending" -> PENDING
-        "purchased" -> PURCHASED
         "cancelled" -> CANCELLED
+        "purchased" -> PURCHASED
         else -> null
       }
   }

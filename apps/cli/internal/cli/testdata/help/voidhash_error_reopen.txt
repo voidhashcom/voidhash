@@ -1,0 +1,24 @@
+Open a resolved or ignored error again.
+
+Usage:
+  voidhash error reopen <error> [flags]
+
+Arguments:
+  error  The error's id, error_..., from 'voidhash error list'
+
+Flags:
+      --app <app>  The app to act on: its id, slug, organization/slug or name (default: this
+                   directory's app, then your default app)
+  -h, --help       Show help for this command
+      --json       Print the API objects as JSON, for scripts
+      --test       Errors sent with a test key, instead of production; a secret key always reads its
+                   own environment
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash error reopen error_u3Yk0mVq2sB8xWc1ZrT5dA

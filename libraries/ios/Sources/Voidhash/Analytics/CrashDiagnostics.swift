@@ -6,13 +6,17 @@ import Foundation
 
 /// A crash the operating system recorded for this app.
 ///
-/// Holds when it happened and the release it happened in, and nothing else: a report's stack,
-/// thread and exception data can hold private data and is never read.
+/// Holds when it happened and the release it happened in, and nothing else unless the app turned
+/// crash reports on: a report's stack and exception can hold private data and are otherwise never
+/// read.
 struct CrashDiagnostic: Sendable, Equatable {
     /// End of the report's time window, in epoch milliseconds.
     let occurredAt: Double
     /// The app version the report names.
     let appVersion: String
+    /// Start of the report's time window, in epoch milliseconds.
+    var began: Double?
+    var details: CrashDetails?
 }
 
 /// Handle returned by ``CrashDiagnosticObserving/subscribe(_:)``; cancelling stops the deliveries.
@@ -25,8 +29,10 @@ protocol CrashDiagnosticSubscription: Sendable {
 /// The operating system records crashes itself: nothing here installs a signal or exception
 /// handler in the app, which would conflict with its crash reporters.
 protocol CrashDiagnosticObserving: Sendable {
-    func subscribe(_ handler: @escaping @Sendable ([CrashDiagnostic]) -> Void)
-        -> any CrashDiagnosticSubscription
+    /// - Parameter readsDetails: Whether to read what each report says of the crash.
+    func subscribe(
+        readsDetails: Bool, _ handler: @escaping @Sendable ([CrashDiagnostic]) -> Void
+    ) -> any CrashDiagnosticSubscription
 }
 
 /// Observer that never reports anything: where the platform has no MetricKit crash reports.
@@ -35,9 +41,9 @@ struct NoopCrashDiagnosticObserver: CrashDiagnosticObserving {
         func cancel() {}
     }
 
-    func subscribe(_ handler: @escaping @Sendable ([CrashDiagnostic]) -> Void)
-        -> any CrashDiagnosticSubscription
-    {
+    func subscribe(
+        readsDetails: Bool, _ handler: @escaping @Sendable ([CrashDiagnostic]) -> Void
+    ) -> any CrashDiagnosticSubscription {
         return Subscription()
     }
 }
@@ -55,9 +61,11 @@ struct NoopCrashDiagnosticObserver: CrashDiagnosticObserving {
             private static let queue = DispatchQueue(
                 label: "com.voidhash.metrickit", qos: .utility)
             private let handler: @Sendable ([CrashDiagnostic]) -> Void
+            private let readsDetails: Bool
 
-            init(handler: @escaping @Sendable ([CrashDiagnostic]) -> Void) {
+            init(readsDetails: Bool, handler: @escaping @Sendable ([CrashDiagnostic]) -> Void) {
                 self.handler = handler
+                self.readsDetails = readsDetails
                 super.init()
                 Subscriber.queue.async { MXMetricManager.shared.add(self) }
             }
@@ -71,19 +79,42 @@ struct NoopCrashDiagnosticObserver: CrashDiagnosticObserving {
                     (payload.crashDiagnostics ?? []).map { crash in
                         CrashDiagnostic(
                             occurredAt: payload.timeStampEnd.timeIntervalSince1970 * 1000,
-                            appVersion: crash.applicationVersion)
+                            appVersion: crash.applicationVersion,
+                            began: payload.timeStampBegin.timeIntervalSince1970 * 1000,
+                            details: readsDetails ? Subscriber.details(of: crash) : nil)
                     }
                 }
                 if !crashes.isEmpty {
                     handler(crashes)
                 }
             }
+
+            private static func details(of crash: MXCrashDiagnostic) -> CrashDetails {
+                var (type, message) = CrashDetails.describe(
+                    exceptionType: crash.exceptionType?.intValue, signal: crash.signal?.intValue,
+                    terminationReason: crash.terminationReason)
+                var processId: Int32?
+                if #available(iOS 17.0, *) {
+                    processId = crash.metaData.pid
+                    if let reason = crash.exceptionReason {
+                        type = reason.exceptionName
+                        message = ErrorRedaction.redact(reason.composedMessage)
+                    }
+                }
+                return CrashDetails(
+                    type: type, message: message,
+                    frames: CrashStack.frames(
+                        json: crash.callStackTree.jsonRepresentation(),
+                        executable: Bundle.main.object(
+                            forInfoDictionaryKey: "CFBundleExecutable") as? String),
+                    appBuild: crash.metaData.applicationBuildVersion, processId: processId)
+            }
         }
 
-        func subscribe(_ handler: @escaping @Sendable ([CrashDiagnostic]) -> Void)
-            -> any CrashDiagnosticSubscription
-        {
-            return Subscriber(handler: handler)
+        func subscribe(
+            readsDetails: Bool, _ handler: @escaping @Sendable ([CrashDiagnostic]) -> Void
+        ) -> any CrashDiagnosticSubscription {
+            return Subscriber(readsDetails: readsDetails, handler: handler)
         }
     }
 #endif

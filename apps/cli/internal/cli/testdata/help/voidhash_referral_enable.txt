@@ -1,0 +1,24 @@
+Turn a referral program on, so friends can join. Voidhash knows people from the first release of
+your app with its SDK, so wait a week after that release: until then, long-time users look new.
+
+Usage:
+  voidhash referral enable [program] [flags]
+
+Arguments:
+  program  The program's key, name or id
+
+Flags:
+      --app <app>  The app to act on: its id, slug, organization/slug or name (default: this
+                   directory's app, then your default app)
+  -h, --help       Show help for this command
+      --json       Print the API objects as JSON, for scripts
+  -q, --quiet      Print only ids, one per line
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash referral enable friends

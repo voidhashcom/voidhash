@@ -37,10 +37,10 @@ namespace margelo::nitro::voidhash {
   struct JNativeClientConfiguration final : public jni::JavaClass<JNativeClientConfiguration> {
     static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/voidhash/NativeClientConfiguration;";
 
-    static jni::local_ref<JNativeClientConfiguration> create(jni::alias_ref<jni::JString> publishableKey, jni::alias_ref<jni::JString> baseUrl, jni::alias_ref<JOptional<jni::JString>> ingestUrl, jboolean debug, jboolean developmentMode, jni::alias_ref<JOptional<jni::JString>> distinctId, jboolean readOnly, jni::alias_ref<JNativeAnalyticsConsent> analyticsConsent, jni::alias_ref<JOptional<JNativeAnalyticsConsent>> chosenAnalyticsConsent, jni::alias_ref<JNativePendingAnalytics> analyticsWhilePending, jboolean grantConsentOnIdentify, jboolean automaticLifecycleEvents, jboolean installAttribution, jboolean collectAdvertisingId, jboolean tcfConsent, jboolean automaticDeepLinks, jboolean conversionValues, jni::alias_ref<JOptional<JNativeAdAttributionConsent>> adAttributionConsent, jni::alias_ref<JOptional<JNativeAdAttributionConsent>> chosenAdAttributionConsent, jni::alias_ref<JOptional<jni::JString>> metaAppId, jni::alias_ref<jni::JArrayClass<jni::JString>> preloadLocations, jni::alias_ref<jni::JArrayClass<JNativeFlowRevision>> flowRevisions, jni::alias_ref<jni::JArrayClass<JNativeFlowCapability>> flowCapabilities, jni::alias_ref<JNativeFlowRuntime> flowRuntime, jni::alias_ref<JNativeFlowLoading> flowLoading, jboolean screenTrackingEnabled, jni::alias_ref<JOptional<jni::JDouble>> featureFlagMaxWaitMs, jni::alias_ref<JOptional<jni::JMap<jni::JString, jni::JBoolean>>> featureFlagDefaults, jni::alias_ref<JOptional<jni::JString>> internalSchemaJson, jni::alias_ref<JNativeAppStoreMessages> appStoreMessages, jni::alias_ref<JNativePurchaseIntents> purchaseIntents, jni::alias_ref<jni::JString> sdkVersion) {
+    static jni::local_ref<JNativeClientConfiguration> create(jni::alias_ref<jni::JString> publishableKey, jni::alias_ref<jni::JString> baseUrl, jni::alias_ref<JOptional<jni::JString>> ingestUrl, jboolean debug, jboolean developmentMode, jni::alias_ref<JOptional<jni::JString>> distinctId, jboolean readOnly, jni::alias_ref<JNativeAnalyticsConsent> analyticsConsent, jni::alias_ref<JOptional<JNativeAnalyticsConsent>> chosenAnalyticsConsent, jni::alias_ref<JNativePendingAnalytics> analyticsWhilePending, jboolean grantConsentOnIdentify, jboolean automaticLifecycleEvents, jni::alias_ref<JOptional<jni::JBoolean>> crashReports, jboolean installAttribution, jboolean collectAdvertisingId, jboolean tcfConsent, jboolean automaticDeepLinks, jboolean conversionValues, jni::alias_ref<JOptional<jni::JString>> appGroup, jni::alias_ref<JOptional<JNativeAdAttributionConsent>> adAttributionConsent, jni::alias_ref<JOptional<JNativeAdAttributionConsent>> chosenAdAttributionConsent, jni::alias_ref<JOptional<jni::JString>> metaAppId, jni::alias_ref<JOptional<jni::JString>> nativeEventsJson, jni::alias_ref<jni::JArrayClass<jni::JString>> preloadLocations, jni::alias_ref<jni::JArrayClass<JNativeFlowRevision>> flowRevisions, jni::alias_ref<jni::JArrayClass<JNativeFlowCapability>> flowCapabilities, jni::alias_ref<JNativeFlowRuntime> flowRuntime, jni::alias_ref<JNativeFlowLoading> flowLoading, jboolean screenTrackingEnabled, jni::alias_ref<JOptional<jni::JDouble>> featureFlagMaxWaitMs, jni::alias_ref<JOptional<jni::JMap<jni::JString, jni::JBoolean>>> featureFlagDefaults, jni::alias_ref<JOptional<jni::JString>> featureFlagVariantDefaultsJson, jni::alias_ref<JOptional<jni::JString>> internalSchemaJson, jni::alias_ref<JNativeAppStoreMessages> appStoreMessages, jni::alias_ref<JNativePurchaseIntents> purchaseIntents, jni::alias_ref<jni::JString> sdkVersion) {
       static const auto clazz = javaClassStatic();
-      static const auto create = clazz->getStaticMethod<JNativeClientConfiguration(jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<JOptional<jni::JString>>, jboolean, jboolean, jni::alias_ref<JOptional<jni::JString>>, jboolean, jni::alias_ref<JNativeAnalyticsConsent>, jni::alias_ref<JOptional<JNativeAnalyticsConsent>>, jni::alias_ref<JNativePendingAnalytics>, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jboolean, jni::alias_ref<JOptional<JNativeAdAttributionConsent>>, jni::alias_ref<JOptional<JNativeAdAttributionConsent>>, jni::alias_ref<JOptional<jni::JString>>, jni::alias_ref<jni::JArrayClass<jni::JString>>, jni::alias_ref<jni::JArrayClass<JNativeFlowRevision>>, jni::alias_ref<jni::JArrayClass<JNativeFlowCapability>>, jni::alias_ref<JNativeFlowRuntime>, jni::alias_ref<JNativeFlowLoading>, jboolean, jni::alias_ref<JOptional<jni::JDouble>>, jni::alias_ref<JOptional<jni::JMap<jni::JString, jni::JBoolean>>>, jni::alias_ref<JOptional<jni::JString>>, jni::alias_ref<JNativeAppStoreMessages>, jni::alias_ref<JNativePurchaseIntents>, jni::alias_ref<jni::JString>)>("fromCpp");
-      return create(clazz, publishableKey, baseUrl, ingestUrl, debug, developmentMode, distinctId, readOnly, analyticsConsent, chosenAnalyticsConsent, analyticsWhilePending, grantConsentOnIdentify, automaticLifecycleEvents, installAttribution, collectAdvertisingId, tcfConsent, automaticDeepLinks, conversionValues, adAttributionConsent, chosenAdAttributionConsent, metaAppId, preloadLocations, flowRevisions, flowCapabilities, flowRuntime, flowLoading, screenTrackingEnabled, featureFlagMaxWaitMs, featureFlagDefaults, internalSchemaJson, appStoreMessages, purchaseIntents, sdkVersion);
+      static const auto create = clazz->getStaticMethod<JNativeClientConfiguration(jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<JOptional<jni::JString>>, jboolean, jboolean, jni::alias_ref<JOptional<jni::JString>>, jboolean, jni::alias_ref<JNativeAnalyticsConsent>, jni::alias_ref<JOptional<JNativeAnalyticsConsent>>, jni::alias_ref<JNativePendingAnalytics>, jboolean, jboolean, jni::alias_ref<JOptional<jni::JBoolean>>, jboolean, jboolean, jboolean, jboolean, jboolean, jni::alias_ref<JOptional<jni::JString>>, jni::alias_ref<JOptional<JNativeAdAttributionConsent>>, jni::alias_ref<JOptional<JNativeAdAttributionConsent>>, jni::alias_ref<JOptional<jni::JString>>, jni::alias_ref<JOptional<jni::JString>>, jni::alias_ref<jni::JArrayClass<jni::JString>>, jni::alias_ref<jni::JArrayClass<JNativeFlowRevision>>, jni::alias_ref<jni::JArrayClass<JNativeFlowCapability>>, jni::alias_ref<JNativeFlowRuntime>, jni::alias_ref<JNativeFlowLoading>, jboolean, jni::alias_ref<JOptional<jni::JDouble>>, jni::alias_ref<JOptional<jni::JMap<jni::JString, jni::JBoolean>>>, jni::alias_ref<JOptional<jni::JString>>, jni::alias_ref<JOptional<jni::JString>>, jni::alias_ref<JNativeAppStoreMessages>, jni::alias_ref<JNativePurchaseIntents>, jni::alias_ref<jni::JString>)>("fromCpp");
+      return create(clazz, publishableKey, baseUrl, ingestUrl, debug, developmentMode, distinctId, readOnly, analyticsConsent, chosenAnalyticsConsent, analyticsWhilePending, grantConsentOnIdentify, automaticLifecycleEvents, crashReports, installAttribution, collectAdvertisingId, tcfConsent, automaticDeepLinks, conversionValues, appGroup, adAttributionConsent, chosenAdAttributionConsent, metaAppId, nativeEventsJson, preloadLocations, flowRevisions, flowCapabilities, flowRuntime, flowLoading, screenTrackingEnabled, featureFlagMaxWaitMs, featureFlagDefaults, featureFlagVariantDefaultsJson, internalSchemaJson, appStoreMessages, purchaseIntents, sdkVersion);
     }
 
     jni::local_ref<jni::JString> getPublishableKey() const {
@@ -103,6 +103,11 @@ namespace margelo::nitro::voidhash {
       return getFieldValue(field);
     }
 
+    jni::local_ref<JOptional<jni::JBoolean>> getCrashReports() const {
+      static const auto field = javaClassStatic()->getField<JOptional<jni::JBoolean>>("crashReports");
+      return getFieldValue(field);
+    }
+
     jboolean getInstallAttribution() const {
       static const auto field = javaClassStatic()->getField<jboolean>("installAttribution");
       return getFieldValue(field);
@@ -128,6 +133,11 @@ namespace margelo::nitro::voidhash {
       return getFieldValue(field);
     }
 
+    jni::local_ref<JOptional<jni::JString>> getAppGroup() const {
+      static const auto field = javaClassStatic()->getField<JOptional<jni::JString>>("appGroup");
+      return getFieldValue(field);
+    }
+
     jni::local_ref<JOptional<JNativeAdAttributionConsent>> getAdAttributionConsent() const {
       static const auto field = javaClassStatic()->getField<JOptional<JNativeAdAttributionConsent>>("adAttributionConsent");
       return getFieldValue(field);
@@ -140,6 +150,11 @@ namespace margelo::nitro::voidhash {
 
     jni::local_ref<JOptional<jni::JString>> getMetaAppId() const {
       static const auto field = javaClassStatic()->getField<JOptional<jni::JString>>("metaAppId");
+      return getFieldValue(field);
+    }
+
+    jni::local_ref<JOptional<jni::JString>> getNativeEventsJson() const {
+      static const auto field = javaClassStatic()->getField<JOptional<jni::JString>>("nativeEventsJson");
       return getFieldValue(field);
     }
 
@@ -180,6 +195,11 @@ namespace margelo::nitro::voidhash {
 
     jni::local_ref<JOptional<jni::JMap<jni::JString, jni::JBoolean>>> getFeatureFlagDefaults() const {
       static const auto field = javaClassStatic()->getField<JOptional<jni::JMap<jni::JString, jni::JBoolean>>>("featureFlagDefaults");
+      return getFieldValue(field);
+    }
+
+    jni::local_ref<JOptional<jni::JString>> getFeatureFlagVariantDefaultsJson() const {
+      static const auto field = javaClassStatic()->getField<JOptional<jni::JString>>("featureFlagVariantDefaultsJson");
       return getFieldValue(field);
     }
 

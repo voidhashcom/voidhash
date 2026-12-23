@@ -29,6 +29,17 @@ export type InstallAttribution = DeepLinkCampaign & {
     | { readonly status: "unavailable"; readonly reason?: "consent" }
   );
 
+/**
+ * The link brought back someone who already had the app. What they buy until `creditedUntil` is
+ * credited to it apart from their install, which keeps its own credit.
+ */
+export interface DeepLinkReengagement {
+  /** The campaign's name, else its id. Absent when the link names none. */
+  readonly campaign?: string;
+  /** Epoch milliseconds. */
+  readonly creditedUntil: number;
+}
+
 /** A route opened directly or supplied after installation. Route on path, as replay can omit the URL. */
 export interface DeepLink {
   readonly url: string;
@@ -38,6 +49,8 @@ export interface DeepLink {
   readonly linkId?: string;
   readonly data: Readonly<Record<string, unknown>>;
   readonly campaign?: DeepLinkCampaign;
+  /** Set when the link brought the person back, with attribution consent. */
+  readonly reengagement?: DeepLinkReengagement;
 }
 
 /** Earnings for one impression in millionths of an ISO 4217 currency unit. */
@@ -64,3 +77,18 @@ export type TrackingAuthorizationStatus =
 export type PushProvider = "apns" | "fcm" | "expo";
 /** Coarse conversion level reported to Apple. */
 export type ConversionValue = "low" | "medium" | "high";
+/** Whose postbacks report a conversion value, and whether Apple sends it now. */
+export interface ConversionValueOptions {
+  /** End the current window, so Apple sends its postback without waiting for the rest of it. */
+  readonly lockWindow?: boolean;
+  /**
+   * `install`, the default, or `reengagement` for the ad on Apple's network that last brought the
+   * person back. Re-engagement values need iOS 18.
+   */
+  readonly target?: "install" | "reengagement";
+  /**
+   * The re-engagement ad's tag, the `AdAttributionKitReengagementOpen` parameter of the link it
+   * opened. Only needed when your app does not pass its links to the SDK.
+   */
+  readonly tag?: string;
+}

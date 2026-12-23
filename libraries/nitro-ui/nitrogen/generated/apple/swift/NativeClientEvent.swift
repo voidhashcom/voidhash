@@ -22,10 +22,12 @@ public struct NativeClientEvent: Equatable, Hashable, Sendable {
   public let subscriptionId: Double?
   public let attribution: NativeInstallAttribution?
   public let deepLink: NativeDeepLink?
+  public let redemption: NativeRedemption?
   public let push: NativePush?
   public let pushRequestId: Double?
+  public let inbox: [NativeInboxMessage]?
 
-  public init(type: NativeClientEventType, identity: NativeIdentityChange?, person: NativePersonState?, flags: NativeFeatureFlagsResult?, schemaJson: String?, consent: NativeAnalyticsConsent?, diagnostic: NativeDiagnostic?, transaction: NativeTransactionUpdate?, purchaseIntent: NativePurchaseIntent?, subscriptionId: Double?, attribution: NativeInstallAttribution?, deepLink: NativeDeepLink?, push: NativePush?, pushRequestId: Double?) {
+  public init(type: NativeClientEventType, identity: NativeIdentityChange?, person: NativePersonState?, flags: NativeFeatureFlagsResult?, schemaJson: String?, consent: NativeAnalyticsConsent?, diagnostic: NativeDiagnostic?, transaction: NativeTransactionUpdate?, purchaseIntent: NativePurchaseIntent?, subscriptionId: Double?, attribution: NativeInstallAttribution?, deepLink: NativeDeepLink?, redemption: NativeRedemption?, push: NativePush?, pushRequestId: Double?, inbox: [NativeInboxMessage]?) {
     self.type = type
     self.identity = identity
     self.person = person
@@ -38,13 +40,15 @@ public struct NativeClientEvent: Equatable, Hashable, Sendable {
     self.subscriptionId = subscriptionId
     self.attribution = attribution
     self.deepLink = deepLink
+    self.redemption = redemption
     self.push = push
     self.pushRequestId = pushRequestId
+    self.inbox = inbox
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ type: NativeClientEventType, _ identity: NativeIdentityChange?, _ person: NativePersonState?, _ flags: NativeFeatureFlagsResult?, _ schemaJson: String?, _ consent: NativeAnalyticsConsent?, _ diagnostic: NativeDiagnostic?, _ transaction: NativeTransactionUpdate?, _ purchaseIntent: NativePurchaseIntent?, _ subscriptionId: Double?, _ attribution: NativeInstallAttribution?, _ deepLink: NativeDeepLink?, _ push: NativePush?, _ pushRequestId: Double?) -> Self {
-    return Self(type: type, identity: identity, person: person, flags: flags, schemaJson: schemaJson, consent: consent, diagnostic: diagnostic, transaction: transaction, purchaseIntent: purchaseIntent, subscriptionId: subscriptionId, attribution: attribution, deepLink: deepLink, push: push, pushRequestId: pushRequestId)
+  public static func init_cxx(_ type: NativeClientEventType, _ identity: NativeIdentityChange?, _ person: NativePersonState?, _ flags: NativeFeatureFlagsResult?, _ schemaJson: String?, _ consent: NativeAnalyticsConsent?, _ diagnostic: NativeDiagnostic?, _ transaction: NativeTransactionUpdate?, _ purchaseIntent: NativePurchaseIntent?, _ subscriptionId: Double?, _ attribution: NativeInstallAttribution?, _ deepLink: NativeDeepLink?, _ redemption: NativeRedemption?, _ push: NativePush?, _ pushRequestId: Double?, _ inbox: [NativeInboxMessage]?) -> Self {
+    return Self(type: type, identity: identity, person: person, flags: flags, schemaJson: schemaJson, consent: consent, diagnostic: diagnostic, transaction: transaction, purchaseIntent: purchaseIntent, subscriptionId: subscriptionId, attribution: attribution, deepLink: deepLink, redemption: redemption, push: push, pushRequestId: pushRequestId, inbox: inbox)
   }
 
   @_spi(NitroCxx)
@@ -108,6 +112,11 @@ public struct NativeClientEvent: Equatable, Hashable, Sendable {
   }
 
   @_spi(NitroCxx)
+  public borrowing func getRedemption_cxx() -> NativeRedemption? {
+    return self.redemption
+  }
+
+  @_spi(NitroCxx)
   public borrowing func getPush_cxx() -> NativePush? {
     return self.push
   }
@@ -115,5 +124,10 @@ public struct NativeClientEvent: Equatable, Hashable, Sendable {
   @_spi(NitroCxx)
   public borrowing func getPushRequestId_cxx() -> Double? {
     return self.pushRequestId
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getInbox_cxx() -> [NativeInboxMessage]? {
+    return self.inbox
   }
 }

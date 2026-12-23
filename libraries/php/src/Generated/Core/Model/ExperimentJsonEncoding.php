@@ -103,6 +103,12 @@ class ExperimentJsonEncoding
      */
     protected $audience;
     /**
+     * When the feature flags an experiment's arms set count an end user: `read` once their app reads one of the flags, which new experiments do, or `fetch` as soon as the app is answered with them, read or not. An app whose SDK can't report reads counts at the fetch either way. It says nothing about paywall locations, which count when a paywall is shown.
+     *
+     * @var string
+     */
+    protected $flagExposure;
+    /**
      * When the experiment last started or resumed, as an ISO 8601 timestamp; null while it is a draft. Results count from then.
      *
      * @var string|null
@@ -460,6 +466,28 @@ class ExperimentJsonEncoding
     {
         $this->initialized['audience'] = true;
         $this->audience = $audience;
+        return $this;
+    }
+    /**
+     * When the feature flags an experiment's arms set count an end user: `read` once their app reads one of the flags, which new experiments do, or `fetch` as soon as the app is answered with them, read or not. An app whose SDK can't report reads counts at the fetch either way. It says nothing about paywall locations, which count when a paywall is shown.
+     *
+     * @return string
+     */
+    public function getFlagExposure(): string
+    {
+        return $this->flagExposure;
+    }
+    /**
+     * When the feature flags an experiment's arms set count an end user: `read` once their app reads one of the flags, which new experiments do, or `fetch` as soon as the app is answered with them, read or not. An app whose SDK can't report reads counts at the fetch either way. It says nothing about paywall locations, which count when a paywall is shown.
+     *
+     * @param string $flagExposure
+     *
+     * @return self
+     */
+    public function setFlagExposure(string $flagExposure): self
+    {
+        $this->initialized['flagExposure'] = true;
+        $this->flagExposure = $flagExposure;
         return $this;
     }
     /**

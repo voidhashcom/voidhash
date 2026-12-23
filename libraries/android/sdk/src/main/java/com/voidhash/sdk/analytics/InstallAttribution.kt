@@ -25,7 +25,7 @@ private const val STATUS_PENDING = "pending"
 
 /** The referrers were read and the touch they carried is stored in the state, not delivered yet. */
 private const val STATUS_READ = "read"
-private const val STATUS_DONE = "done"
+internal const val STATUS_DONE = "done"
 
 /**
  * The once-per-install read of the store referrers: what is asked, what the answer means, and the
@@ -69,6 +69,10 @@ internal class InstallAttribution(
     val deviceFacts: suspend (PlatformInfo, Set<String>) -> JSONObject,
 ) {
     private val launchedAt = now()
+
+    /** Hears Google Play's referrer as soon as it was read, before the answer is stored. */
+    @Volatile
+    var onPlayReferrer: (PlayReferrerDetails) -> Unit = {}
 
     @Synchronized
     fun prepare() {
@@ -126,7 +130,11 @@ internal class InstallAttribution(
         context.ensureActive()
         if (TOUCH_SOURCE_PLAY !in disabled && !sources.has(TOUCH_SOURCE_PLAY)) {
             when (val answer = readPlayReferrer(playConnection())) {
-                is PlayReferrerAnswer.Found -> sources.put(TOUCH_SOURCE_PLAY, answer.details.answer(opened))
+                is PlayReferrerAnswer.Found -> {
+                    context.ensureActive()
+                    onPlayReferrer(answer.details)
+                    sources.put(TOUCH_SOURCE_PLAY, answer.details.answer(opened))
+                }
                 is PlayReferrerAnswer.Refused -> {
                     sources.put(TOUCH_SOURCE_PLAY, sourceAnswer(null, false))
                     if (deferred == null) diagnostics.emit(

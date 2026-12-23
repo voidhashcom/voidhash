@@ -16,6 +16,7 @@ actor Measurement {
     let collectAdvertisingId: Bool
     let conversions: ConversionValues
     private let push: PushRegistration
+    let referralDeviceId: @Sendable () -> String?
     let updates = UpdateBroadcaster<InstallAttribution>(replaysLatest: true)
     let links = UpdateBroadcaster<DeepLink>(keepsWhileUnsubscribed: 100)
     var state = InstallMeasurement.State(status: .pending, attempts: 0)
@@ -29,6 +30,8 @@ actor Measurement {
     private var refresh: Task<Void, Never>?
     private var closed = false
     var generation = 0
+    var adOpenReport: Task<Void, Never>?
+    var reportingAdOpens = false
     private var current: InstallAttribution?
     /// Run when Voidhash credits the install to another ad than this person was targeted by.
     private var creditedAdChanged: @Sendable () async -> Void = {}
@@ -44,7 +47,8 @@ actor Measurement {
         analytics: AnalyticsClient, sessions: AnalyticsSessionManager,
         consent: AdAttributionConsentState,
         clock: any VoidhashClock, gate: OutboundGate, collectAdvertisingId: Bool,
-        conversions: ConversionValues, push: PushRegistration
+        conversions: ConversionValues, push: PushRegistration,
+        referralDeviceId: @escaping @Sendable () -> String?
     ) {
         self.cache = cache
         self.legacy = legacy
@@ -58,6 +62,7 @@ actor Measurement {
         self.collectAdvertisingId = collectAdvertisingId
         self.conversions = conversions
         self.push = push
+        self.referralDeviceId = referralDeviceId
     }
 
     var allowed: Bool { !closed && consent.value == .granted && !Task.isCancelled }
@@ -195,12 +200,13 @@ actor Measurement {
     }
 
     func start(
-        reader: InstallMeasurement, answered: (@Sendable () async -> Void)?,
+        reader: InstallMeasurement, isVisible: Bool, answered: (@Sendable () async -> Void)?,
         creditedAdChanged: @escaping @Sendable () async -> Void
     ) async {
         self.creditedAdChanged = creditedAdChanged
         await ready()
         guard active else { return }
+        if isVisible { markUse(clock.now()) }
         let pending = state.pendingLinks ?? []
         for link in pending where !resolving.contains(link) {
             await resume(link)
@@ -240,6 +246,7 @@ actor Measurement {
             publish(.init(status: .unavailable))
         }
         await report()
+        await reportAdOpens()
     }
 
     func credit() async {
@@ -283,11 +290,13 @@ actor Measurement {
             device: headers.device, collectAdvertisingId: collectAdvertisingId, consent: consent)
         guard allowed, epoch == generation else { return }
         facts = updated
-        await conversions.retry()
+        markUse(clock.now())
+        await conversions.foreground()
         if state.status != .pending { await report() }
         for link in state.pendingLinks ?? [] where !resolving.contains(link) {
             await resume(link)
         }
+        await reportAdOpens()
     }
 
     private func snapshot() -> [String: JSONValue]? {
@@ -521,6 +530,8 @@ actor Measurement {
         delivery = nil
         refresh?.cancel()
         refresh = nil
+        adOpenReport?.cancel()
+        adOpenReport = nil
         for request in linkRequests.values { request.cancel() }
         linkRequests.removeAll()
     }

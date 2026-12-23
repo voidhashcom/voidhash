@@ -40,6 +40,9 @@ class PushNotificationJsonEncodingNormalizer implements DenormalizerInterface, N
         if (\array_key_exists('isMessagePurged', $data) && \is_int($data['isMessagePurged'])) {
             $data['isMessagePurged'] = (bool) $data['isMessagePurged'];
         }
+        if (\array_key_exists('isInboxOnly', $data) && \is_int($data['isInboxOnly'])) {
+            $data['isInboxOnly'] = (bool) $data['isInboxOnly'];
+        }
         if (\array_key_exists('isTransactional', $data) && \is_int($data['isTransactional'])) {
             $data['isTransactional'] = (bool) $data['isTransactional'];
         }
@@ -72,8 +75,29 @@ class PushNotificationJsonEncodingNormalizer implements DenormalizerInterface, N
             }
             $object->setUnresolvedDistinctIds($values_1);
         }
+        if (\array_key_exists('cohortId', $data) && $data['cohortId'] !== null) {
+            $object->setCohortId($data['cohortId']);
+        }
+        elseif (\array_key_exists('cohortId', $data) && $data['cohortId'] === null) {
+            $object->setCohortId(null);
+        }
+        if (\array_key_exists('scheduledFor', $data) && $data['scheduledFor'] !== null) {
+            $object->setScheduledFor($data['scheduledFor']);
+        }
+        elseif (\array_key_exists('scheduledFor', $data) && $data['scheduledFor'] === null) {
+            $object->setScheduledFor(null);
+        }
+        if (\array_key_exists('stopReason', $data) && $data['stopReason'] !== null) {
+            $object->setStopReason($data['stopReason']);
+        }
+        elseif (\array_key_exists('stopReason', $data) && $data['stopReason'] === null) {
+            $object->setStopReason(null);
+        }
         if (\array_key_exists('deviceCount', $data)) {
             $object->setDeviceCount($data['deviceCount']);
+        }
+        if (\array_key_exists('deliveredCount', $data)) {
+            $object->setDeliveredCount($data['deliveredCount']);
         }
         if (\array_key_exists('succeededCount', $data)) {
             $object->setSucceededCount($data['succeededCount']);
@@ -101,6 +125,21 @@ class PushNotificationJsonEncodingNormalizer implements DenormalizerInterface, N
         }
         if (\array_key_exists('droppedCount', $data)) {
             $object->setDroppedCount($data['droppedCount']);
+        }
+        if (\array_key_exists('isInboxOnly', $data)) {
+            $object->setIsInboxOnly($data['isInboxOnly']);
+        }
+        if (\array_key_exists('inboxExpiresAt', $data) && $data['inboxExpiresAt'] !== null) {
+            $object->setInboxExpiresAt($data['inboxExpiresAt']);
+        }
+        elseif (\array_key_exists('inboxExpiresAt', $data) && $data['inboxExpiresAt'] === null) {
+            $object->setInboxExpiresAt(null);
+        }
+        if (\array_key_exists('inboxCount', $data)) {
+            $object->setInboxCount($data['inboxCount']);
+        }
+        if (\array_key_exists('inboxReadCount', $data)) {
+            $object->setInboxReadCount($data['inboxReadCount']);
         }
         if (\array_key_exists('topicId', $data) && $data['topicId'] !== null) {
             $object->setTopicId($data['topicId']);
@@ -146,7 +185,11 @@ class PushNotificationJsonEncodingNormalizer implements DenormalizerInterface, N
             $values_1[] = $value_1;
         }
         $dataArray['unresolvedDistinctIds'] = $values_1;
+        $dataArray['cohortId'] = $data->getCohortId();
+        $dataArray['scheduledFor'] = $data->getScheduledFor();
+        $dataArray['stopReason'] = $data->getStopReason();
         $dataArray['deviceCount'] = $data->getDeviceCount();
+        $dataArray['deliveredCount'] = $data->getDeliveredCount();
         $dataArray['succeededCount'] = $data->getSucceededCount();
         $dataArray['failedCount'] = $data->getFailedCount();
         $dataArray['skippedCount'] = $data->getSkippedCount();
@@ -155,6 +198,10 @@ class PushNotificationJsonEncodingNormalizer implements DenormalizerInterface, N
         $dataArray['cappedCount'] = $data->getCappedCount();
         $dataArray['unsubscribedCount'] = $data->getUnsubscribedCount();
         $dataArray['droppedCount'] = $data->getDroppedCount();
+        $dataArray['isInboxOnly'] = $data->getIsInboxOnly();
+        $dataArray['inboxExpiresAt'] = $data->getInboxExpiresAt();
+        $dataArray['inboxCount'] = $data->getInboxCount();
+        $dataArray['inboxReadCount'] = $data->getInboxReadCount();
         $dataArray['topicId'] = $data->getTopicId();
         $dataArray['isTransactional'] = $data->getIsTransactional();
         $dataArray['idempotencyKey'] = $data->getIdempotencyKey();
