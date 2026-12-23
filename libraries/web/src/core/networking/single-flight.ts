@@ -30,10 +30,9 @@ export const makeSingleFlight = Effect.sync(() => {
       inFlight.set(key, deferred);
 
       return Effect.exit(work).pipe(
-        // oxlint-disable-next-line effect/casting-awareness -- erases the type on the way into the heterogeneous registry; see the note above `make`.
-        Effect.tap((exit) => Deferred.done(deferred, exit as Exit.Exit<unknown, unknown>)),
         Effect.flatMap((exit) =>
-          Exit.isSuccess(exit) ? Effect.succeed(exit.value) : Effect.failCause(exit.cause),
+          // oxlint-disable-next-line effect/casting-awareness -- erases the type on the way into the heterogeneous registry; see the note above `make`.
+          Effect.andThen(Deferred.done(deferred, exit as Exit.Exit<unknown, unknown>), exit),
         ),
         // Runs on every outcome, interruption included. A leader whose fiber is
         // torn down would otherwise leave its joiners waiting on a deferred

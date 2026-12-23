@@ -189,7 +189,7 @@ func run(cmd *cobra.Command, app *cli.App, projectFlag string, yes bool) error {
 		}
 	}
 	steps = append(steps,
-		"Create your products, perks and paywall locations ('voidhash product create', 'voidhash perk create', 'voidhash location create').",
+		"Create your products, perks and locations ('voidhash product create', 'voidhash perk create', 'voidhash location create').",
 		"Check what the app still needs with 'voidhash status'.",
 	)
 	if len(plan.types) > 0 {

@@ -2,7 +2,7 @@
 // @voidhash:version sha256:flows
 // @voidhash:fetched-at 2026-11-11T12:00:00.000Z
 //
-// The slugs of the app's products, paywall locations and perks, as types.
+// The slugs of the app's products, locations and perks, as types.
 // The Voidhash SDK takes a slug as a String: pass a case's rawValue, for example
 //
 //   try await voidhash.presentFlow(location: VoidhashLocationSlug.onboarding.rawValue)
@@ -22,7 +22,7 @@ public enum VoidhashProductSlug: String, CaseIterable, Sendable {
     case pro = "pro"
 }
 
-/// The slugs of the app's paywall locations.
+/// The slugs of the app's locations.
 public enum VoidhashLocationSlug: String, CaseIterable, Sendable {
     case onboarding = "onboarding"
     case settingsUpgrade = "settings-upgrade"
@@ -64,20 +64,20 @@ public enum OnboardingFlow {
         }
     }
 
-    /// What the app reads back, however the flow ended.
+    /// What the app reads back, however the flow ended; an answer nobody gave is nil.
     public struct Output: FlowOutput, Equatable {
-        public var goal: String
-        public var minutes: Double
-        public var reminders: Bool
-        public var interests: [String]
-        public var skipped: [String]
+        public var goal: String?
+        public var minutes: Double?
+        public var reminders: Bool?
+        public var interests: [String]?
+        public var skipped: [String]?
 
         public init(flowValues: [String: FlowValue]) {
-            self.goal = flowValues["goal"]?.stringValue ?? "none"
-            self.minutes = flowValues["minutes"]?.numberValue ?? 15
-            self.reminders = flowValues["reminders"]?.boolValue ?? false
-            self.interests = flowValues["interests"]?.listValue ?? ["yoga", "sleep \"well\""]
-            self.skipped = flowValues["skipped"]?.listValue ?? []
+            self.goal = flowValues["goal"]?.stringValue
+            self.minutes = flowValues["minutes"]?.numberValue
+            self.reminders = flowValues["reminders"]?.boolValue
+            self.interests = flowValues["interests"]?.listValue
+            self.skipped = flowValues["skipped"]?.listValue
         }
     }
 

@@ -221,7 +221,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AnalyticsReportInsights($projectId, $requestBody), $fetch);
     }
     /**
-     * Computes up to 20 of the built-in charts over a time range: revenue, subscribers, trials, churn, audience, paywalls, acquisition, web, app, locations, push and data health. Each result carries the caller's `key`, the absolute range it covered and a `shape` saying how to read it: `series`, `table`, `funnel`, `cohorts`, `curves`, `histogram`, `heatmap`, `flow`, `stats`, `points`, `markers` or `options`. Money is in integer minor units of `currency`, the organization's reporting currency. A chart reads only the filters and options that apply to it. A secret key reports its own environment; a person's own credentials choose with `x-environment`: `production` (the default), `test` or `all`. Fails with `invalid_request` (`invalid_report_request` or `invalid_time_range`) with a message saying what to change.
+     * Computes up to 20 of the built-in charts over a time range: revenue, subscribers, trials, churn, audience, flows, acquisition, web, app, locations, push and data health. Each result carries the caller's `key`, the absolute range it covered and a `shape` saying how to read it: `series`, `table`, `funnel`, `cohorts`, `curves`, `histogram`, `heatmap`, `flow`, `stats`, `points`, `markers` or `options`. Money is in integer minor units of `currency`, the organization's reporting currency. A chart reads only the filters and options that apply to it. A secret key reports its own environment; a person's own credentials choose with `x-environment`: `production` (the default), `test` or `all`. Fails with `invalid_request` (`invalid_report_request` or `invalid_time_range`) with a message saying what to change.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param \Voidhash\Generated\Core\Model\ChartsReportBodyJsonEncoding $requestBody
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
@@ -970,609 +970,6 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SessionGet(), $fetch);
     }
     /**
-     * Lists your active dev sessions in the project. Only a person can use dev sessions; a project secret key gets `permission_denied` (`person_credential_required`).
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param array{
-     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
-     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
-     * } $queryParameters
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentDevSessionsListBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentDevSessionsListUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentDevSessionsListForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentDevSessionsListNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentDevSessionsListInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdComponentDevSessionsGetResponse200 : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentDevSessionsList(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentDevSessionsList($projectId, $queryParameters), $fetch);
-    }
-    /**
-     * Registers a run, replacing your previous session in the project: its server's loopback origin (`http://127.0.0.1:<port>`), its random token and the components it serves. Only a person who may change the project's paywalls can do this. Fails with `invalid_request` (`invalid_dev_session`) naming every problem.
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param \Voidhash\Generated\Core\Model\CreateDevSessionBodyJsonEncoding $requestBody
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentDevSessionsCreateBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentDevSessionsCreateUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentDevSessionsCreateForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentDevSessionsCreateNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentDevSessionsCreateInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\DevSessionJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentDevSessionsCreate(string $projectId, \Voidhash\Generated\Core\Model\CreateDevSessionBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentDevSessionsCreate($projectId, $requestBody), $fetch);
-    }
-    /**
-     * Ends a session, as a run does when it stops. Ending a session that already ended, expired or was replaced changes nothing.
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $devSessionId
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentDevSessionsDeleteBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentDevSessionsDeleteUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentDevSessionsDeleteForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentDevSessionsDeleteNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentDevSessionsDeleteInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentDevSessionsDelete(string $projectId, string $devSessionId, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentDevSessionsDelete($projectId, $devSessionId), $fetch);
-    }
-    /**
-     * Reads one of your active dev sessions. Fails with `not_found` (`dev_session_not_found`) once it expired, ended or was replaced.
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $devSessionId
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentDevSessionsGetBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentDevSessionsGetUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentDevSessionsGetForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentDevSessionsGetNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentDevSessionsGetInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\DevSessionJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentDevSessionsGet(string $projectId, string $devSessionId, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentDevSessionsGet($projectId, $devSessionId), $fetch);
-    }
-    /**
-     * The run's heartbeat: records the components it serves now and extends the session. Fails with `not_found` (`dev_session_not_found`) once the session expired, ended or was replaced, and `invalid_request` (`invalid_dev_session`).
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $devSessionId
-     * @param \Voidhash\Generated\Core\Model\UpdateDevSessionBodyJsonEncoding $requestBody
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentDevSessionsUpdateBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentDevSessionsUpdateUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentDevSessionsUpdateForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentDevSessionsUpdateNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentDevSessionsUpdateInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\DevSessionJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentDevSessionsUpdate(string $projectId, string $devSessionId, \Voidhash\Generated\Core\Model\UpdateDevSessionBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentDevSessionsUpdate($projectId, $devSessionId, $requestBody), $fetch);
-    }
-    /**
-     * Reads the publisher of the project's organization. Fails with `not_found` (`publisher_not_found`) until an organization admin claims a namespace.
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetPublisherBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetPublisherUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetPublisherForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetPublisherNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetPublisherInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\RegistryPublisherJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentRegistryGetPublisher(string $projectId, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentRegistryGetPublisher($projectId), $fetch);
-    }
-    /**
-     * Claims a namespace for the project's organization, or renames it before anything is published; claiming the current namespace again changes nothing. Only a person who is an organization admin can do this. A namespace has lowercase letters, digits and dashes, at most 39 characters, and `core`, `project`, `voidhash` and `vh` are reserved. Fails with `invalid_request` (`invalid_namespace`) for any other namespace. Fails with `conflict` (`namespace_taken`) when another organization has the namespace, and `conflict` (`namespace_in_use`) when components are already published under the current one.
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param \Voidhash\Generated\Core\Model\UpsertRegistryPublisherBodyJsonEncoding $requestBody
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryUpsertPublisherBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryUpsertPublisherUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryUpsertPublisherForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryUpsertPublisherNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryUpsertPublisherConflictException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryUpsertPublisherInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\RegistryPublisherJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentRegistryUpsertPublisher(string $projectId, \Voidhash\Generated\Core\Model\UpsertRegistryPublisherBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentRegistryUpsertPublisher($projectId, $requestBody), $fetch);
-    }
-    /**
-     * Lists the components of the organization's registry, then Voidhash's own components (`voidhash/<name>`), which every project can install, with this project's install of each, or the one with a `slug` (`<publisher>/<name>`).
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param array{
-     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
-     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
-     *    "slug"?: string, //Only the component with this full name, `<publisher>/<name>`; the page then holds at most one.
-     * } $queryParameters
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryListBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryListUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryListForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryListNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryListInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdRegistryComponentsGetResponse200 : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentRegistryList(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentRegistryList($projectId, $queryParameters), $fetch);
-    }
-    /**
-     * Publishes a component bundle as a new version, creating the registry component, owned by this project, on its first version. The bundle must pass the automated checks: the definition schema, the module and its agreement with the definition, size limits, the panel module when the definition declares one, and the conformance suite. Fails with `invalid_request` (`conformance_failed`) when the conformance suite fails, and `invalid_request` (`invalid_bundle`) when another check fails. Only people who may publish paywalls in the owner project, and organization admins, can publish versions of an existing component. Publishing the same bundle again returns the existing version. Fails with `conflict` (`publisher_required`) before a namespace is claimed, `conflict` (`version_already_published`) when the version exists with other contents, and `unavailable` (`component_checks_unavailable`) when the conformance checks could not run.
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param \Voidhash\Generated\Core\Model\CreatePublishedComponentBundleVersionBodyJsonEncoding $requestBody
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryCreateVersionFromBundleBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryCreateVersionFromBundleUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryCreateVersionFromBundleForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryCreateVersionFromBundleNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryCreateVersionFromBundleConflictException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryCreateVersionFromBundleInternalServerErrorException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryCreateVersionFromBundleServiceUnavailableException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PublishedComponentVersionJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentRegistryCreateVersionFromBundle(string $projectId, \Voidhash\Generated\Core\Model\CreatePublishedComponentBundleVersionBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentRegistryCreateVersionFromBundle($projectId, $requestBody), $fetch);
-    }
-    /**
-     * Publishes a ready version of one of the project's own components to the organization's registry, sharing its module and editor panel. Fails with `not_found` (`component_version_not_found`) unless the version is ready and its component exists, `invalid_request` (`invalid_component_version`, `conformance_failed`), and like publishing a bundle with `conflict` (`publisher_required`, `version_already_published`) and `unavailable` (`component_checks_unavailable`).
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param \Voidhash\Generated\Core\Model\CreatePublishedComponentPromotionVersionBodyJsonEncoding $requestBody
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryCreateVersionFromComponentBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryCreateVersionFromComponentUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryCreateVersionFromComponentForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryCreateVersionFromComponentNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryCreateVersionFromComponentConflictException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryCreateVersionFromComponentInternalServerErrorException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryCreateVersionFromComponentServiceUnavailableException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PublishedComponentVersionJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentRegistryCreateVersionFromComponent(string $projectId, \Voidhash\Generated\Core\Model\CreatePublishedComponentPromotionVersionBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentRegistryCreateVersionFromComponent($projectId, $requestBody), $fetch);
-    }
-    /**
-     * Reads one registry component. Fails with `not_found` (`registry_component_not_found`).
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $registryComponentId The registry component's id, `cmp_pkg_...`.
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PublishedComponentJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentRegistryGet(string $projectId, string $registryComponentId, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentRegistryGet($projectId, $registryComponentId), $fetch);
-    }
-    /**
-     * Deprecates a whole component (no new installs or inserts) with an optional `deprecationMessage`, or lifts it; only people who may publish paywalls in the owner project, and organization admins, can. `ownerProjectId` transfers the component to another project of the organization, whose people who may publish paywalls can then publish, deprecate and yank; only a person who is an organization admin can transfer. Fails with `not_found` (`registry_component_not_found`) and `invalid_request` (`invalid_owner_project`) for an owner project outside the organization, and `invalid_request` (`deprecation_message_without_deprecation`) for a deprecation message without a deprecation.
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $registryComponentId The registry component's id, `cmp_pkg_...`.
-     * @param \Voidhash\Generated\Core\Model\UpdatePublishedComponentBodyJsonEncoding $requestBody
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryUpdateBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryUpdateUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryUpdateForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryUpdateNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryUpdateConflictException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryUpdateInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PublishedComponentJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentRegistryUpdate(string $projectId, string $registryComponentId, \Voidhash\Generated\Core\Model\UpdatePublishedComponentBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentRegistryUpdate($projectId, $registryComponentId, $requestBody), $fetch);
-    }
-    /**
-     * Lists a registry component's versions, newest first by semantic version, with where each is used across the organization, or the one published as `version`. Fails with `not_found` (`registry_component_not_found`).
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $registryComponentId The registry component's id, `cmp_pkg_...`.
-     * @param array{
-     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
-     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
-     *    "version"?: string, //Only the version published as this semantic version; the page then holds at most one.
-     * } $queryParameters
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryListVersionsBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryListVersionsUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryListVersionsForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryListVersionsNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryListVersionsInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdRegistryComponentsRegistryComponentIdVersionsGetResponse200 : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentRegistryListVersions(string $projectId, string $registryComponentId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentRegistryListVersions($projectId, $registryComponentId, $queryParameters), $fetch);
-    }
-    /**
-     * Reads one version of a registry component. Fails with `not_found` (`registry_component_not_found`, `registry_component_version_not_found`).
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $registryComponentId The registry component's id, `cmp_pkg_...`.
-     * @param string $versionId The id of the registry component's version, `cmp_pkg_ver_...`.
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetVersionBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetVersionUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetVersionForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetVersionNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetVersionInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PublishedComponentVersionJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentRegistryGetVersion(string $projectId, string $registryComponentId, string $versionId, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentRegistryGetVersion($projectId, $registryComponentId, $versionId), $fetch);
-    }
-    /**
-     * Deprecates (`status: deprecated`), restores (`ready`) or yanks (`yanked`) a version, with an optional `statusMessage` for installers. Deprecated and yanked versions cannot be newly installed, inserted or published; paywalls already published with them keep working. Only people who may publish paywalls in the owner project, and organization admins, can. Fails with `not_found` (`registry_component_version_not_found`) and `conflict` (`version_yanked`) when restoring or deprecating a yanked version: a yank is final.
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $registryComponentId The registry component's id, `cmp_pkg_...`.
-     * @param string $versionId The id of the registry component's version, `cmp_pkg_ver_...`.
-     * @param \Voidhash\Generated\Core\Model\UpdatePublishedComponentVersionBodyJsonEncoding $requestBody
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryUpdateVersionBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryUpdateVersionUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryUpdateVersionForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryUpdateVersionNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryUpdateVersionConflictException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryUpdateVersionInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PublishedComponentVersionJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentRegistryUpdateVersion(string $projectId, string $registryComponentId, string $versionId, \Voidhash\Generated\Core\Model\UpdatePublishedComponentVersionBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentRegistryUpdateVersion($projectId, $registryComponentId, $versionId, $requestBody), $fetch);
-    }
-    /**
-     * Reads a file the version `versionId` ships, base64 encoded: its `icon`, a preview `thumbnail` (`state` names which), its `readme` or its `agent_guide`. Fails with `not_found` (`registry_component_version_not_found`), and `not_found` (`registry_component_file_not_found`) when the version has no such file.
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $registryComponentId The registry component's id, `cmp_pkg_...`.
-     * @param string $file Which file to read: `icon`, `thumbnail`, `readme` or `agent_guide`.
-     * @param array{
-     *    "versionId": string, //The id of the version whose file to read, `cmp_pkg_ver_...`.
-     *    "state"?: string, //For a `thumbnail`, the preview state it shows; one of the version's `thumbnailStates`.
-     * } $queryParameters
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetVersionFileBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetVersionFileUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetVersionFileForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetVersionFileNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetVersionFileInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PublishedComponentFileJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentRegistryGetVersionFile(string $projectId, string $registryComponentId, string $file, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentRegistryGetVersionFile($projectId, $registryComponentId, $file, $queryParameters), $fetch);
-    }
-    /**
-     * Shows what installing the component into the project, or updating its install, would do: the version the range resolves to, the capabilities it adds, and the props and events it adds, removes or changes. Nothing changes. Fails with `invalid_request` (`invalid_version_range`) and `conflict` (`no_matching_version`, `no_installable_version`, `registry_component_deprecated`).
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $registryComponentId The registry component's id, `cmp_pkg_...`.
-     * @param array{
-     *    "versionRange"?: string, //The version range to review: `*`, an exact version such as `1.2.0`, `^1.2.0` (same major version) or `~1.2.0` (same minor version). Defaults to the install's range, or for a new install `^` the newest ready version.
-     * } $queryParameters
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetInstallReviewBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetInstallReviewUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetInstallReviewForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetInstallReviewNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetInstallReviewConflictException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetInstallReviewInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PublishedComponentInstallReviewJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentRegistryGetInstallReview(string $projectId, string $registryComponentId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentRegistryGetInstallReview($projectId, $registryComponentId, $queryParameters), $fetch);
-    }
-    /**
-     * Lists the components installed in the project, from the organization's registry and Voidhash's own, with the version updating each would move to (`availableUpdate`, null when current). Only installed components can be newly placed in the project's flows.
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param array{
-     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
-     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
-     * } $queryParameters
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryListInstallsBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryListInstallsUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryListInstallsForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryListInstallsNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryListInstallsInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdComponentInstallsGetResponse200 : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentRegistryListInstalls(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentRegistryListInstalls($projectId, $queryParameters), $fetch);
-    }
-    /**
-     * Installs a registry component into the project at the newest ready version in `versionRange`. Fails with `conflict` (`consent_required`), changing nothing, until `consent` accepts the reviewed version and every capability it asks for (see the install review). Also fails with `not_found` (`registry_component_not_found`), `invalid_request` (`invalid_version_range`) and `conflict` (`already_installed`, `registry_component_deprecated`, `no_matching_version`, `no_installable_version`).
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param \Voidhash\Generated\Core\Model\CreatePublishedComponentInstallBodyJsonEncoding $requestBody
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryCreateInstallBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryCreateInstallUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryCreateInstallForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryCreateInstallNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryCreateInstallConflictException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryCreateInstallInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PublishedComponentInstallJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentRegistryCreateInstall(string $projectId, \Voidhash\Generated\Core\Model\CreatePublishedComponentInstallBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentRegistryCreateInstall($projectId, $requestBody), $fetch);
-    }
-    /**
-     * Uninstalls a registry component from the project. Published paywalls keep working; paywalls that still place it cannot be published again until it is installed again. Fails with `not_found` (`component_install_not_found`).
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $installId The install's id, `cmp_inst_...`.
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryDeleteInstallBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryDeleteInstallUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryDeleteInstallForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryDeleteInstallNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryDeleteInstallInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentRegistryDeleteInstall(string $projectId, string $installId, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentRegistryDeleteInstall($projectId, $installId), $fetch);
-    }
-    /**
-     * Reads one install. Fails with `not_found` (`component_install_not_found`).
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $installId The install's id, `cmp_inst_...`.
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetInstallBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetInstallUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetInstallForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetInstallNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryGetInstallInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PublishedComponentInstallJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentRegistryGetInstall(string $projectId, string $installId, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentRegistryGetInstall($projectId, $installId), $fetch);
-    }
-    /**
-     * Moves an install to the newest ready version in its range, or in a new `versionRange`. Placed instances keep their version until they are moved. Fails with `not_found` (`component_install_not_found`) and like installing with `conflict` (`consent_required`, `no_matching_version`, `no_installable_version`) and `invalid_request` (`invalid_version_range`).
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $installId The install's id, `cmp_inst_...`.
-     * @param \Voidhash\Generated\Core\Model\UpdatePublishedComponentInstallBodyJsonEncoding $requestBody
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryUpdateInstallBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryUpdateInstallUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryUpdateInstallForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryUpdateInstallNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryUpdateInstallConflictException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentRegistryUpdateInstallInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PublishedComponentInstallJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentRegistryUpdateInstall(string $projectId, string $installId, \Voidhash\Generated\Core\Model\UpdatePublishedComponentInstallBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentRegistryUpdateInstall($projectId, $installId, $requestBody), $fetch);
-    }
-    /**
-     * Lists the project's components with their newest and newest ready version, or the one with a `slug`.
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param array{
-     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
-     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
-     *    "slug"?: string, //Only the component with this slug; the page then holds at most one.
-     * } $queryParameters
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsListBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsListUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsListForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsListNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsListInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdComponentsGetResponse200 : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentsList(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentsList($projectId, $queryParameters), $fetch);
-    }
-    /**
-     * Uploads a prebuilt module as a new `ready` version of the component its `slug` names, creating the component on its first upload. The module must be a WebAssembly binary of at most 2 MiB carrying a valid `vh.manifest` section (a guest ABI 1 manifest or an ABI 2 component definition); a definition that declares an editor panel needs its panel module in `panelBase64`. Without a `slug` the manifest's name is used. A version that fails the conformance checks is kept so its findings can be read, but cannot be placed. Fails with `invalid_request` (`invalid_slug`, `invalid_module`, `invalid_panel_module`) naming every problem, and `unavailable` (`component_checks_unavailable`) when the conformance checks could not run; nothing is stored then, so try again. Uploads count with source builds against the project's 60 component builds an hour, 120 for all of an organization's projects. Fails with `rate_limited` (`component_build_rate_limited`) past that, with a `Retry-After` header in seconds, and with `conflict` (`component_limit_reached`) for a new component once the project holds 500.
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param \Voidhash\Generated\Core\Model\CreatePaywallComponentModuleVersionBodyJsonEncoding $requestBody
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsCreateVersionFromModuleBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsCreateVersionFromModuleUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsCreateVersionFromModuleForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsCreateVersionFromModuleNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsCreateVersionFromModuleConflictException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsCreateVersionFromModuleTooManyRequestsException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsCreateVersionFromModuleInternalServerErrorException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsCreateVersionFromModuleServiceUnavailableException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallComponentVersionJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentsCreateVersionFromModule(string $projectId, \Voidhash\Generated\Core\Model\CreatePaywallComponentModuleVersionBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentsCreateVersionFromModule($projectId, $requestBody), $fetch);
-    }
-    /**
-     * Submits a Rust crate as a new version of the component its `slug` names, creating the component on its first version, and answers 202 while the server builds it in the background. The version starts `queued`; read it with `getVersion` until it is `ready` or `failed`. Fails with `invalid_request` (`invalid_slug`, `invalid_source`) naming every problem with the slug or the crate. A project may have 4 source builds waiting or running at once, and all of an organization's projects 10; source builds and module uploads together may start 60 an hour per project and 120 per organization. Fails with `rate_limited` (`component_builds_in_progress`) while too many are waiting or running, `rate_limited` (`component_build_rate_limited`) past the hourly budget, each with a `Retry-After` header in seconds, and with `conflict` (`component_limit_reached`) for a new component once the project holds 500.
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param \Voidhash\Generated\Core\Model\CreatePaywallComponentSourceVersionBodyJsonEncoding $requestBody
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsCreateVersionFromSourceBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsCreateVersionFromSourceUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsCreateVersionFromSourceForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsCreateVersionFromSourceNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsCreateVersionFromSourceConflictException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsCreateVersionFromSourceTooManyRequestsException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsCreateVersionFromSourceInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallComponentVersionJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentsCreateVersionFromSource(string $projectId, \Voidhash\Generated\Core\Model\CreatePaywallComponentSourceVersionBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentsCreateVersionFromSource($projectId, $requestBody), $fetch);
-    }
-    /**
-     * Deletes a component: it is no longer listed and can no longer be inserted or published. Published paywalls keep working, and a new version under the same slug brings it back. Fails with `not_found` (`component_not_found`).
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $componentId The component's id, `cmp_...`.
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsDeleteBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsDeleteUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsDeleteForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsDeleteNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsDeleteInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentsDelete(string $projectId, string $componentId, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentsDelete($projectId, $componentId), $fetch);
-    }
-    /**
-     * Reads one component. Fails with `not_found` (`component_not_found`).
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $componentId The component's id, `cmp_...`.
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsGetBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsGetUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsGetForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsGetNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsGetInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallComponentJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentsGet(string $projectId, string $componentId, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentsGet($projectId, $componentId), $fetch);
-    }
-    /**
-     * Renames a component or moves it to another editor group; `category: null` moves it back to the project's default group. Fails with `invalid_request` (`invalid_component`) for a title outside 1 to 255 characters or a category over 64. Fails with `not_found` (`component_not_found`).
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $componentId The component's id, `cmp_...`.
-     * @param \Voidhash\Generated\Core\Model\UpdatePaywallComponentBodyJsonEncoding $requestBody
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsUpdateBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsUpdateUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsUpdateForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsUpdateNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsUpdateInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallComponentJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentsUpdate(string $projectId, string $componentId, \Voidhash\Generated\Core\Model\UpdatePaywallComponentBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentsUpdate($projectId, $componentId, $requestBody), $fetch);
-    }
-    /**
-     * Lists a component's versions, newest first, or the one with a `version` number. Fails with `not_found` (`component_not_found`).
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $componentId The component's id, `cmp_...`.
-     * @param array{
-     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
-     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
-     *    "version"?: int, //Only the version with this number, counted from 1.
-     * } $queryParameters
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsListVersionsBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsListVersionsUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsListVersionsForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsListVersionsNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsListVersionsInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdComponentsComponentIdVersionsGetResponse200 : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentsListVersions(string $projectId, string $componentId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentsListVersions($projectId, $componentId, $queryParameters), $fetch);
-    }
-    /**
-     * Reads one version with its build status, build log and, for Rust sources, its crate files. Versions stay readable after their component is deleted, since published paywalls may still embed them. Fails with `not_found` (`component_version_not_found`).
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $componentId The component's id, `cmp_...`.
-     * @param string $versionId The id of the component's version, `cmp_ver_...`.
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsGetVersionBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsGetVersionUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsGetVersionForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsGetVersionNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsGetVersionInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallComponentVersionDetailJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentsGetVersion(string $projectId, string $componentId, string $versionId, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentsGetVersion($projectId, $componentId, $versionId), $fetch);
-    }
-    /**
-     * Deprecates a version (`isDeprecated: true`) or lifts its deprecation. A deprecated version cannot be newly inserted or published; placed instances keep rendering and published paywalls keep working. Fails with `not_found` (`component_version_not_found`).
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $componentId The component's id, `cmp_...`.
-     * @param string $versionId The id of the component's version, `cmp_ver_...`.
-     * @param \Voidhash\Generated\Core\Model\UpdatePaywallComponentVersionBodyJsonEncoding $requestBody
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsUpdateVersionBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsUpdateVersionUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsUpdateVersionForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsUpdateVersionNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsUpdateVersionInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallComponentVersionJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentsUpdateVersion(string $projectId, string $componentId, string $versionId, \Voidhash\Generated\Core\Model\UpdatePaywallComponentVersionBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentsUpdateVersion($projectId, $componentId, $versionId, $requestBody), $fetch);
-    }
-    /**
-     * Lists the component versions the project's published paywalls embed, project and registry components alike, with how many published paywalls embed each, so deprecated, deleted or yanked components can be found where they are still live.
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param array{
-     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
-     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
-     * } $queryParameters
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsListUsesBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsListUsesUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsListUsesForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsListUsesNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\ComponentsListUsesInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdComponentUsesGetResponse200 : \Psr\Http\Message\ResponseInterface)
-     */
-    public function componentsListUses(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ComponentsListUses($projectId, $queryParameters), $fetch);
-    }
-    /**
      * Lists the project's credit currencies, oldest first, archived ones included. Fails with `invalid_request` (`invalid_cursor`) for a cursor this list did not return.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param array{
@@ -1924,7 +1321,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ExperimentsUpdate($projectId, $experimentId, $requestBody), $fetch);
     }
     /**
-     * Archives a draft or concluded experiment; its status stays as it was. Fails with `conflict` (`experiment_in_progress`) while it runs or is paused, because its paywall locations would then show nothing; conclude it first.
+     * Archives a draft or concluded experiment; its status stays as it was. Fails with `conflict` (`experiment_in_progress`) while it runs or is paused, because its locations would then show nothing; conclude it first.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $experimentId The experiment's id, `exp_...`.
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
@@ -1959,7 +1356,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ExperimentsUnarchive($projectId, $experimentId), $fetch);
     }
     /**
-     * Starts a draft experiment, or resumes a paused one: each of its paywall locations starts splitting end users between the arms, and each feature flag it sets takes the value of the end user's arm. Starting a draft records, for each arm at each location, the paywall's build deployed to each environment, which the arm keeps whatever is deployed later; resuming keeps what was recorded. Fails with `conflict` (`experiment_already_running`, `experiment_concluded` or `experiment_archived`) when the experiment is running, concluded or archived, and `conflict` (`experiment_not_startable`) when a placed paywall has no deployed build or is not made for the location it is placed at, a location runs another experiment, or another running or paused experiment sets one of its flags. Fails with `permission_denied` (`permission_denied`) when the experiment shows paywalls at locations and the caller may not publish paywalls (`project:paywalls:publish`), since it decides what those locations show; one that only sets feature flags needs no more than the experiments permission.
+     * Starts a draft experiment, or resumes a paused one: each of its locations starts splitting end users between the arms, and each feature flag it sets takes the value of the end user's arm. Starting a draft records, for each arm at each location, the flow's build deployed to each environment, which the arm keeps whatever is deployed later; resuming keeps what was recorded. Fails with `conflict` (`experiment_already_running`, `experiment_concluded` or `experiment_archived`) when the experiment is running, concluded or archived, and `conflict` (`experiment_not_startable`) when a placed flow has no deployed build or is not made for the location it is placed at, a location runs another experiment, or another running or paused experiment sets one of its flags. Fails with `permission_denied` (`permission_denied`) when the experiment shows flows at locations and the caller may not publish flows (`project:paywalls:publish`), since it decides what those locations show; one that only sets feature flags needs no more than the experiments permission.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $experimentId The experiment's id, `exp_...`.
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
@@ -1977,7 +1374,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ExperimentsStart($projectId, $experimentId), $fetch);
     }
     /**
-     * Pauses a running experiment: every end user sees the control arm, and gets its flag values, until it is started again. Fails with `conflict` (`experiment_not_running`) unless it is running. Pausing needs only the experiments permission, also for an experiment that shows paywalls: the control's paywalls were published when it started.
+     * Pauses a running experiment: every end user sees the control arm, and gets its flag values, until it is started again. Fails with `conflict` (`experiment_not_running`) unless it is running. Pausing needs only the experiments permission, also for an experiment that shows flows: the control's flows were published when it started.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $experimentId The experiment's id, `exp_...`.
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
@@ -1995,7 +1392,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ExperimentsPause($projectId, $experimentId), $fetch);
     }
     /**
-     * Ends an experiment for good: the winning arm, or the control without one, becomes the paywall shown at each of its locations, and each feature flag it set goes on giving that arm's value to everyone the flag's own rules and overrides do not name. Each location then shows its paywall as any other showing does: the paywall's deployed build by default (`rollOut: live_build`), even when the arm ran another one, which `rolloutDifferences` then lists; with `rollOut: tested_build`, the build the arm ran is first deployed to each environment where it is not the deployed one, which changes the paywall everywhere it is shown there. Fails with `conflict` (`experiment_build_not_deployed`) when such a deploy is refused, leaving the experiment running. Fails with `conflict` (`experiment_not_started`) for a draft, `conflict` (`experiment_concluded`) when already concluded, and `invalid_request` (`experiment_variant_not_found`) when the winner is not one of its arms. Fails with `permission_denied` (`permission_denied`) when the experiment shows paywalls at locations and the caller may not publish paywalls (`project:paywalls:publish`), since it decides what those locations show; one that only sets feature flags needs no more than the experiments permission.
+     * Ends an experiment for good: the winning arm, or the control without one, becomes the flow shown at each of its locations, and each feature flag it set goes on giving that arm's value to everyone the flag's own rules and overrides do not name. Each location then shows its flow as any other showing does: the flow's deployed build by default (`rollOut: live_build`), even when the arm ran another one, which `rolloutDifferences` then lists; with `rollOut: tested_build`, the build the arm ran is first deployed to each environment where it is not the deployed one, which changes the flow everywhere it is shown there. Fails with `conflict` (`experiment_build_not_deployed`) when such a deploy is refused, leaving the experiment running. Fails with `conflict` (`experiment_not_started`) for a draft, `conflict` (`experiment_concluded`) when already concluded, and `invalid_request` (`experiment_variant_not_found`) when the winner is not one of its arms. Fails with `permission_denied` (`permission_denied`) when the experiment shows flows at locations and the caller may not publish flows (`project:paywalls:publish`), since it decides what those locations show; one that only sets feature flags needs no more than the experiments permission.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $experimentId The experiment's id, `exp_...`.
      * @param \Voidhash\Generated\Core\Model\ConcludeExperimentBodyJsonEncoding $requestBody
@@ -2014,7 +1411,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ExperimentsConclude($projectId, $experimentId, $requestBody), $fetch);
     }
     /**
-     * Lists the experiment's arms with their weights, the paywall each shows at each location and the value each gives the feature flags the experiment sets.
+     * Lists the experiment's arms with their weights, the flow each shows at each location and the value each gives the feature flags the experiment sets.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $experimentId The experiment's id, `exp_...`.
      * @param array{
@@ -2035,7 +1432,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ExperimentsListVariants($projectId, $experimentId, $queryParameters), $fetch);
     }
     /**
-     * Replaces the experiment's arms, placements and flag values with the ones given and answers all of them. Name an existing arm's `id` to keep it, so end users in it stay there. Exactly one arm is the control and the weights total 100. An arm may show paywalls, give feature flags a value (`flagValues`), or both; a flag one arm gives a value, every arm must, and it has to be one of the project's own flags, not archived. An arm shows a paywall only at a location the paywall is made for (`paywalls.addLocation`); placing one elsewhere is `invalid_variants`. While it is paused, an arm saved with the same paywall at a location keeps its build there; one given another paywall, or a new location, keeps that paywall's deployed build, and the change is recorded in the arm's `buildChanges`. Fails with `invalid_request` (`invalid_variants`, `experiment_variant_not_found`, `paywall_not_found`, `paywall_location_not_found`), with `conflict` (`experiment_variants_locked`) while it runs (pause it first), and with `conflict` (`experiment_concluded` or `experiment_archived`) once it concluded or is archived: its arms are then the record of what it compared. Fails with `permission_denied` (`permission_denied`) when it is paused and the change gives its control other paywalls, which its locations then show, and the caller may not publish paywalls (`project:paywalls:publish`).
+     * Replaces the experiment's arms, placements and flag values with the ones given and answers all of them. Name an existing arm's `id` to keep it, so end users in it stay there. Exactly one arm is the control and the weights total 100. An arm may show flows, give feature flags a value (`flagValues`), or both; a flag one arm gives a value, every arm must, and it has to be one of the project's own flags, not archived. An arm shows a flow only at a location the flow is made for (`flows.addLocation`); placing one elsewhere is `invalid_variants`. While it is paused, an arm saved with the same flow at a location keeps its build there; one given another flow, or a new location, keeps that flow's deployed build, and the change is recorded in the arm's `buildChanges`. Fails with `invalid_request` (`invalid_variants`, `experiment_variant_not_found`, `flow_not_found`, `location_not_found`), with `conflict` (`experiment_variants_locked`) while it runs (pause it first), and with `conflict` (`experiment_concluded` or `experiment_archived`) once it concluded or is archived: its arms are then the record of what it compared. Fails with `permission_denied` (`permission_denied`) when it is paused and the change gives its control other flows, which its locations then show, and the caller may not publish flows (`project:paywalls:publish`).
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $experimentId The experiment's id, `exp_...`.
      * @param \Voidhash\Generated\Core\Model\ReplaceExperimentVariantsBodyJsonEncoding $requestBody
@@ -2054,7 +1451,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\ExperimentsReplaceVariants($projectId, $experimentId, $requestBody), $fetch);
     }
     /**
-     * Deploys a build of the paywall an arm shows at a location to that arm alone, in one environment or both, while the experiment runs or is paused: the arm shows it from now on, as shipping a fix to one arm needs. Deploying the paywall itself never changes an arm, which keeps the build it started with. The build must be a ready build of the same paywall that was deployed to each environment named before, normally its deployed build, and fit the location. Deploying the build the arm keeps changes nothing. Recorded in the arm's `buildChanges` and the audit log; results go on counting everyone in the arm. Fails with `not_found` (`experiment_not_found`) when the project has no such experiment, `not_found` (`experiment_variant_not_found`) when the experiment has no such arm, `invalid_request` (`invalid_build`) for a build that does not qualify, naming `paywallLocationId` when the arm shows no paywall at that location and `buildId` otherwise, `conflict` (`paywall_build_withdrawn`) for a withdrawn build, `conflict` (`experiment_not_started`) for a draft, `conflict` (`experiment_concluded` or `experiment_archived`), and `permission_denied` (`permission_denied`) when the caller may not publish paywalls (`project:paywalls:publish`).
+     * Deploys a build of the flow an arm shows at a location to that arm alone, in one environment or both, while the experiment runs or is paused: the arm shows it from now on, as shipping a fix to one arm needs. Deploying the flow itself never changes an arm, which keeps the build it started with. The build must be a ready build of the same flow that was deployed to each environment named before, normally its deployed build, and fit the location. Deploying the build the arm keeps changes nothing. Recorded in the arm's `buildChanges` and the audit log; results go on counting everyone in the arm. Fails with `not_found` (`experiment_not_found`) when the project has no such experiment, `not_found` (`experiment_variant_not_found`) when the experiment has no such arm, `invalid_request` (`invalid_build`) for a build that does not qualify, naming `locationId` when the arm shows no flow at that location and `buildId` otherwise, `conflict` (`flow_build_withdrawn`) for a withdrawn build, `conflict` (`experiment_not_started`) for a draft, `conflict` (`experiment_concluded` or `experiment_archived`), and `permission_denied` (`permission_denied`) when the caller may not publish flows (`project:paywalls:publish`).
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $experimentId The experiment's id, `exp_...`.
      * @param string $variantId The arm's id, `exp_var_...`.
@@ -2970,7 +2367,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaymentProviderProductsMove($projectId, $paymentProviderId, $mappingId, $requestBody), $fetch);
     }
     /**
-     * Makes the mapping's product sell this store product on this provider: apps are offered it and paywalls list its offers from then on. The store product it sold before is no longer offered to new buyers; people who bought it keep their access and their purchases still count for the product. Selling the one already sold changes nothing. Fails with `conflict` (`product_mapping_inactive`) for an earlier link: link it to the product again first with `activate`. Fails with `not_found` (`product_mapping_not_found`).
+     * Makes the mapping's product sell this store product on this provider: apps are offered it and flows list its offers from then on. The store product it sold before is no longer offered to new buyers; people who bought it keep their access and their purchases still count for the product. Selling the one already sold changes nothing. Fails with `conflict` (`product_mapping_inactive`) for an earlier link: link it to the product again first with `activate`. Fails with `not_found` (`product_mapping_not_found`).
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $paymentProviderId The id of the project's payment provider connection, `pp_conf_...`.
      * @param string $mappingId The mapping's id, `pp_prod_...`.
@@ -3071,7 +2468,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaymentSourcesCancelSubscription($projectId, $paymentProviderId, $externalId, $requestBody), $fetch);
     }
     /**
-     * Lists the project's paywall locations, newest first, with what each shows now, and what it shows apps using a test key when that differs: all of them, only archived ones (`isArchived=true`) or only the others (`isArchived=false`), or the one with a `slug`.
+     * Lists the project's locations, newest first, with what each shows now, and what it shows apps using a test key when that differs: all of them, only archived ones (`isArchived=true`) or only the others (`isArchived=false`), or the one with a `slug`.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param array{
      *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
@@ -3080,704 +2477,684 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
      *    "slug"?: string, //Only the location with this slug; the page then holds at most one.
      * } $queryParameters
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsListBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsListUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsListForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsListNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsListInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsListBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsListUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsListForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsListNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsListInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPaywallLocationsGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdLocationsGetResponse200 : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallLocationsList(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    public function locationsList(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallLocationsList($projectId, $queryParameters), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\LocationsList($projectId, $queryParameters), $fetch);
     }
     /**
-     * Creates a location showing nothing. Apps ask for it by its slug, which cannot change afterwards. Fails with `conflict` (`paywall_location_slug_taken`) when the slug is in use, and `conflict` (`location_limit_reached`) when the project already has 500 locations that are not archived.
+     * Creates a location showing nothing. Apps ask for it by its slug, which cannot change afterwards. Fails with `conflict` (`location_slug_taken`) when the slug is in use, and `conflict` (`location_limit_reached`) when the project already has 500 locations that are not archived.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param \Voidhash\Generated\Core\Model\CreatePaywallLocationBodyJsonEncoding $requestBody
+     * @param \Voidhash\Generated\Core\Model\CreateLocationBodyJsonEncoding $requestBody
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsCreateBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsCreateUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsCreateForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsCreateNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsCreateConflictException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsCreateInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsCreateBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsCreateUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsCreateForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsCreateNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsCreateConflictException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsCreateInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallLocationJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\LocationJsonEncoding : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallLocationsCreate(string $projectId, \Voidhash\Generated\Core\Model\CreatePaywallLocationBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    public function locationsCreate(string $projectId, \Voidhash\Generated\Core\Model\CreateLocationBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallLocationsCreate($projectId, $requestBody), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\LocationsCreate($projectId, $requestBody), $fetch);
     }
     /**
-     * Reads one location, archived or not, with what it shows now, and what it shows apps using a test key when that differs. Fails with `not_found` (`paywall_location_not_found`).
+     * Reads one location, archived or not, with what it shows now, and what it shows apps using a test key when that differs. Fails with `not_found` (`location_not_found`).
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallLocationId The location's id, `pw_loc_...`.
+     * @param string $locationId The location's id, `pw_loc_...`.
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsGetBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsGetUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsGetForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsGetNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsGetInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsGetBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsGetUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsGetForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsGetNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsGetInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallLocationJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\LocationJsonEncoding : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallLocationsGet(string $projectId, string $paywallLocationId, string $fetch = self::FETCH_OBJECT)
+    public function locationsGet(string $projectId, string $locationId, string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallLocationsGet($projectId, $paywallLocationId), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\LocationsGet($projectId, $locationId), $fetch);
     }
     /**
      * Changes a location's name or description; `description: null` clears it. The slug cannot change, because apps ask for the location by it.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallLocationId The location's id, `pw_loc_...`.
-     * @param \Voidhash\Generated\Core\Model\UpdatePaywallLocationBodyJsonEncoding $requestBody
+     * @param string $locationId The location's id, `pw_loc_...`.
+     * @param \Voidhash\Generated\Core\Model\UpdateLocationBodyJsonEncoding $requestBody
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsUpdateBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsUpdateUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsUpdateForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsUpdateNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsUpdateInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsUpdateBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsUpdateUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsUpdateForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsUpdateNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsUpdateInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallLocationJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\LocationJsonEncoding : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallLocationsUpdate(string $projectId, string $paywallLocationId, \Voidhash\Generated\Core\Model\UpdatePaywallLocationBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    public function locationsUpdate(string $projectId, string $locationId, \Voidhash\Generated\Core\Model\UpdateLocationBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallLocationsUpdate($projectId, $paywallLocationId, $requestBody), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\LocationsUpdate($projectId, $locationId, $requestBody), $fetch);
     }
     /**
-     * Sets what an app provides at the location: the inputs it passes to a flow, the outputs and outcomes it reads back and the app actions it handles. Send every part, including the ones the interface has already. Changes only add, so app versions already released keep working: a part can be added or marked `deprecated`, never removed or given another type. Every flow made for the location follows the new interface at once; `affectedFlows` says which designs still use a part the change deprecated, and where, which blocks their release until changed. Each change moves the interface to its next `revision`; setting the interface it already has changes nothing. Fails with `invalid_request` (`paywall_location_interface_invalid`) when a part is removed, retyped or badly named, saying which, and with `conflict` (`paywall_location_interface_changed`) when the interface changed since it was read.
+     * Sets what an app provides at the location: the inputs it passes to a flow, the outputs and outcomes it reads back and the app actions it handles. Send every part, including the ones the interface has already. Changes only add, so app versions already released keep working: a part can be added or marked `deprecated`, never removed or given another type. Every flow made for the location follows the new interface at once; `affectedFlows` says which designs still use a part the change deprecated, and where, which blocks their release until changed. Each change moves the interface to its next `revision`; setting the interface it already has changes nothing. Fails with `invalid_request` (`location_interface_invalid`) when a part is removed, retyped or badly named, saying which, and with `conflict` (`location_interface_changed`) when the interface changed since it was read.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallLocationId The location's id, `pw_loc_...`.
-     * @param \Voidhash\Generated\Core\Model\SetPaywallLocationInterfaceBody $requestBody
+     * @param string $locationId The location's id, `pw_loc_...`.
+     * @param \Voidhash\Generated\Core\Model\SetLocationInterfaceBody $requestBody
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsSetInterfaceBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsSetInterfaceUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsSetInterfaceForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsSetInterfaceNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsSetInterfaceConflictException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsSetInterfaceInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsSetInterfaceBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsSetInterfaceUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsSetInterfaceForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsSetInterfaceNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsSetInterfaceConflictException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsSetInterfaceInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallLocationInterfaceSet : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\LocationInterfaceSet : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallLocationsSetInterface(string $projectId, string $paywallLocationId, \Voidhash\Generated\Core\Model\SetPaywallLocationInterfaceBody $requestBody, string $fetch = self::FETCH_OBJECT)
+    public function locationsSetInterface(string $projectId, string $locationId, \Voidhash\Generated\Core\Model\SetLocationInterfaceBody $requestBody, string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallLocationsSetInterface($projectId, $paywallLocationId, $requestBody), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\LocationsSetInterface($projectId, $locationId, $requestBody), $fetch);
     }
     /**
-     * Archives a location and ends what it shows in both environments, so apps asking for it get no paywall. Archiving an archived location changes nothing. Fails with `conflict` (`paywall_location_test_running`) while a running A/B test holds the location: pause or conclude the test first.
+     * Archives a location and ends what it shows in both environments, so apps asking for it get no flow. Archiving an archived location changes nothing. Fails with `conflict` (`location_test_running`) while a running A/B test holds the location: pause or conclude the test first.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallLocationId The location's id, `pw_loc_...`.
+     * @param string $locationId The location's id, `pw_loc_...`.
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsArchiveBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsArchiveUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsArchiveForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsArchiveNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsArchiveConflictException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsArchiveInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsArchiveBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsArchiveUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsArchiveForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsArchiveNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsArchiveConflictException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsArchiveInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallLocationJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\LocationJsonEncoding : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallLocationsArchive(string $projectId, string $paywallLocationId, string $fetch = self::FETCH_OBJECT)
+    public function locationsArchive(string $projectId, string $locationId, string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallLocationsArchive($projectId, $paywallLocationId), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\LocationsArchive($projectId, $locationId), $fetch);
     }
     /**
-     * Ends the location's placement, so apps asking for it get no paywall. With `environment=test` it ends test's own showing instead, so apps using a test key get what production shows again. Clearing an environment that has no showing changes nothing. Fails with `conflict` (`paywall_location_test_running`) while a running A/B test holds the location there: pause the test first (`experiments.pause`), which shows everyone its control arm, then clear it; resuming the test takes the location over again.
+     * Ends the location's placement, so apps asking for it get no flow. With `environment=test` it ends test's own showing instead, so apps using a test key get what production shows again. Clearing an environment that has no showing changes nothing. Fails with `conflict` (`location_test_running`) while a running A/B test holds the location there: pause the test first (`experiments.pause`), which shows everyone its control arm, then clear it; resuming the test takes the location over again.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallLocationId The location's id, `pw_loc_...`.
+     * @param string $locationId The location's id, `pw_loc_...`.
      * @param array{
      *    "environment"?: string, //The environment whose showing is meant: `production`, the default, or `test`, which only apps using a test key see. Test follows production until it is given a showing of its own, and clearing test's goes back to following production.
      * } $queryParameters
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsClearShowingBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsClearShowingUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsClearShowingForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsClearShowingNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsClearShowingConflictException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsClearShowingInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsClearShowingBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsClearShowingUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsClearShowingForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsClearShowingNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsClearShowingConflictException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsClearShowingInternalServerErrorException
      *
      * @return ($fetch is 'object' ? null : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallLocationsClearShowing(string $projectId, string $paywallLocationId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    public function locationsClearShowing(string $projectId, string $locationId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallLocationsClearShowing($projectId, $paywallLocationId, $queryParameters), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\LocationsClearShowing($projectId, $locationId, $queryParameters), $fetch);
     }
     /**
-     * Places a paywall at the location: from now on, end users see its deployed build there. This ends the location's previous placement, a paused experiment's included. With `environment=test` only apps using a test key see it, and production keeps what it shows; until a location has a test showing, test keys get production's. Placing the paywall the environment already shows changes nothing. Fails with `not_found` (`paywall_not_found`) when the project has no such paywall, and with `conflict` (`paywall_not_deployed`) when the paywall has no deployed build, `conflict` (`paywall_interface_mismatch`) when its deployed flow asks more of the app than the location's interface offers, `conflict` (`paywall_location_archived`) when the location is archived, or `conflict` (`paywall_location_test_running`) while an experiment runs there: pause it first.
+     * Places a flow at the location: from now on, end users see its deployed build there. This ends the location's previous placement, a paused experiment's included. With `environment=test` only apps using a test key see it, and production keeps what it shows; until a location has a test showing, test keys get production's. Placing the flow the environment already shows changes nothing. Fails with `not_found` (`flow_not_found`) when the project has no such flow, and with `conflict` (`flow_not_deployed`) when the flow has no deployed build, `conflict` (`flow_interface_mismatch`) when its deployed flow asks more of the app than the location's interface offers, `conflict` (`location_archived`) when the location is archived, or `conflict` (`location_test_running`) while an experiment runs there: pause it first.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallLocationId The location's id, `pw_loc_...`.
-     * @param \Voidhash\Generated\Core\Model\SetPaywallLocationShowingBodyJsonEncoding $requestBody
+     * @param string $locationId The location's id, `pw_loc_...`.
+     * @param \Voidhash\Generated\Core\Model\SetLocationShowingBodyJsonEncoding $requestBody
      * @param array{
      *    "environment"?: string, //The environment whose showing is meant: `production`, the default, or `test`, which only apps using a test key see. Test follows production until it is given a showing of its own, and clearing test's goes back to following production.
      * } $queryParameters
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsSetShowingBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsSetShowingUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsSetShowingForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsSetShowingNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsSetShowingConflictException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsSetShowingInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsSetShowingBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsSetShowingUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsSetShowingForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsSetShowingNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsSetShowingConflictException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsSetShowingInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallLocationShowingJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\LocationShowingJsonEncoding : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallLocationsSetShowing(string $projectId, string $paywallLocationId, \Voidhash\Generated\Core\Model\SetPaywallLocationShowingBodyJsonEncoding $requestBody, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    public function locationsSetShowing(string $projectId, string $locationId, \Voidhash\Generated\Core\Model\SetLocationShowingBodyJsonEncoding $requestBody, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallLocationsSetShowing($projectId, $paywallLocationId, $requestBody, $queryParameters), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\LocationsSetShowing($projectId, $locationId, $requestBody, $queryParameters), $fetch);
     }
     /**
-     * Lists what the location has shown in either environment, most recently started first: one entry for each paywall build or experiment it showed, where and when. An environment's current one, if any, has a null `endedAt`.
+     * Lists what the location has shown in either environment, most recently started first: one entry for each flow build or experiment it showed, where and when. An environment's current one, if any, has a null `endedAt`.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallLocationId The location's id, `pw_loc_...`.
+     * @param string $locationId The location's id, `pw_loc_...`.
      * @param array{
      *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
      *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
      * } $queryParameters
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsListShowingsBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsListShowingsUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsListShowingsForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsListShowingsNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsListShowingsInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsListShowingsBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsListShowingsUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsListShowingsForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsListShowingsNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsListShowingsInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPaywallLocationsPaywallLocationIdShowingsGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdLocationsLocationIdShowingsGetResponse200 : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallLocationsListShowings(string $projectId, string $paywallLocationId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    public function locationsListShowings(string $projectId, string $locationId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallLocationsListShowings($projectId, $paywallLocationId, $queryParameters), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\LocationsListShowings($projectId, $locationId, $queryParameters), $fetch);
     }
     /**
-     * Reads what the location answers a new anonymous person in production, in the shape the SDK's `resolvePaywall` returns, for an app at `interfaceRevision`: what it shows everyone, never a pin or rule, and the control arm of an A/B test there, running or paused. It is what an app ships to show when it cannot reach Voidhash. It names the build the location shows, or the earlier build resolve serves instead to an app at an older revision, or while the build shown is withdrawn (`withdrawnBuild` names it then). The build is chosen for an SDK that shows every build; `requirements` says what an app's SDK needs to show it. A test key gets the same answer as a production key: production's. Fails with `conflict` (`paywall_location_archived`) for an archived location, `conflict` (`paywall_location_shows_nothing`) when the location shows nothing, `conflict` (`paywall_release_withdrawn`) when its build is withdrawn and no earlier build can be served instead, and `conflict` (`paywall_interface_revision_unsupported`) when no build of it can be shown by an app at that revision.
+     * Reads what the location answers a new anonymous person in production, in the shape the SDK's `resolvePaywall` returns, for an app at `interfaceRevision`: what it shows everyone, never a pin or rule, and the control arm of an A/B test there, running or paused. It is what an app ships to show when it cannot reach Voidhash. It names the build the location shows, or the earlier build resolve serves instead to an app at an older revision, or while the build shown is withdrawn (`withdrawnBuild` names it then). The build is chosen for an SDK that shows every build; `requirements` says what an app's SDK needs to show it. A test key gets the same answer as a production key: production's. Fails with `conflict` (`location_archived`) for an archived location, `conflict` (`location_shows_nothing`) when the location shows nothing, `conflict` (`flow_release_withdrawn`) when its build is withdrawn and no earlier build can be served instead, and `conflict` (`flow_interface_revision_unsupported`) when no build of it can be shown by an app at that revision.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallLocationId The location's id, `pw_loc_...`.
+     * @param string $locationId The location's id, `pw_loc_...`.
      * @param array{
      *    "interfaceRevision"?: int, //The revision of the location's interface the app presents it at, as its SDK reports it: the one in `flowRevisions` or the generated types. Defaults to 0, an app that names none.
      * } $queryParameters
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsGetDefaultAnswerBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsGetDefaultAnswerUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsGetDefaultAnswerForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsGetDefaultAnswerNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsGetDefaultAnswerConflictException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsGetDefaultAnswerInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsGetDefaultAnswerBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsGetDefaultAnswerUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsGetDefaultAnswerForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsGetDefaultAnswerNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsGetDefaultAnswerConflictException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsGetDefaultAnswerInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallLocationDefaultAnswerJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\LocationDefaultAnswerJsonEncoding : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallLocationsGetDefaultAnswer(string $projectId, string $paywallLocationId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    public function locationsGetDefaultAnswer(string $projectId, string $locationId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallLocationsGetDefaultAnswer($projectId, $paywallLocationId, $queryParameters), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\LocationsGetDefaultAnswer($projectId, $locationId, $queryParameters), $fetch);
     }
     /**
-     * Lists the end users pinned to a paywall at the location, newest first: each is shown their pin's paywall whatever the location shows everyone else. Both environments unless `environment` names one.
+     * Lists the end users pinned to a flow at the location, newest first: each is shown their pin's flow whatever the location shows everyone else. Both environments unless `environment` names one.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallLocationId The location's id, `pw_loc_...`.
+     * @param string $locationId The location's id, `pw_loc_...`.
      * @param array{
      *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
      *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
      *    "environment"?: string, //Only the pins of one environment: `production` or `test`. Omitted, both are listed.
      * } $queryParameters
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsListPinsBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsListPinsUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsListPinsForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsListPinsNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsListPinsInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsListPinsBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsListPinsUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsListPinsForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsListPinsNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsListPinsInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPaywallLocationsPaywallLocationIdPinsGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdLocationsLocationIdPinsGetResponse200 : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallLocationsListPins(string $projectId, string $paywallLocationId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    public function locationsListPins(string $projectId, string $locationId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallLocationsListPins($projectId, $paywallLocationId, $queryParameters), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\LocationsListPins($projectId, $locationId, $queryParameters), $fetch);
     }
     /**
-     * Removes one end user's pin in an `environment`, so they see what the location shows everyone else again. Fails with `not_found` (`paywall_location_pin_not_found`) when there is none.
+     * Removes one end user's pin in an `environment`, so they see what the location shows everyone else again. Fails with `not_found` (`location_pin_not_found`) when there is none.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallLocationId The location's id, `pw_loc_...`.
+     * @param string $locationId The location's id, `pw_loc_...`.
      * @param string $identity The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`. The type is `person_id`, `distinct_id` or `email`.
      * @param array{
      *    "environment"?: string, //The environment the pin is for: `production`, the default, which answers every app, or `test`, which answers apps using a test key only and wins there.
      * } $queryParameters
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsRemovePinBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsRemovePinUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsRemovePinForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsRemovePinNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsRemovePinInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsRemovePinBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsRemovePinUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsRemovePinForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsRemovePinNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsRemovePinInternalServerErrorException
      *
      * @return ($fetch is 'object' ? null : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallLocationsRemovePin(string $projectId, string $paywallLocationId, string $identity, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    public function locationsRemovePin(string $projectId, string $locationId, string $identity, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallLocationsRemovePin($projectId, $paywallLocationId, $identity, $queryParameters), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\LocationsRemovePin($projectId, $locationId, $identity, $queryParameters), $fetch);
     }
     /**
-     * Pins one end user, `{identityType}:{identityValue}` in the path, to a paywall at the location: they see its deployed build there whatever the location shows everyone else, and are outside an A/B test running there. Replaces the end user's pin in that `environment`, answering 201 when there was none. A `production` pin answers every app; a `test` pin answers apps using a test key only and wins there. A pin shows only where the location shows something in that environment. Fails with `invalid_request` (`invalid_identity`) for an identity that is blank or longer than 255 characters, `not_found` (`paywall_not_found`) when the project has no such paywall, and `conflict` (`paywall_not_deployed`) when the paywall has no deployed build, `conflict` (`paywall_interface_mismatch`) when its deployed flow asks more of the app than the location's interface offers, `conflict` (`paywall_location_archived`) when the location is archived, or `conflict` (`paywall_location_pin_limit`) when the location already holds 200 pins.
+     * Pins one end user, `{identityType}:{identityValue}` in the path, to a flow at the location: they see its deployed build there whatever the location shows everyone else, and are outside an A/B test running there. Replaces the end user's pin in that `environment`, answering 201 when there was none. A `production` pin answers every app; a `test` pin answers apps using a test key only and wins there. A pin shows only where the location shows something in that environment. Fails with `invalid_request` (`invalid_identity`) for an identity that is blank or longer than 255 characters, `not_found` (`flow_not_found`) when the project has no such flow, and `conflict` (`flow_not_deployed`) when the flow has no deployed build, `conflict` (`flow_interface_mismatch`) when its deployed flow asks more of the app than the location's interface offers, `conflict` (`location_archived`) when the location is archived, or `conflict` (`location_pin_limit`) when the location already holds 200 pins.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallLocationId The location's id, `pw_loc_...`.
+     * @param string $locationId The location's id, `pw_loc_...`.
      * @param string $identity The end user, as `{identityType}:{identityValue}` with the value percent-encoded, such as `email:alice@example.com`. The type is `person_id`, `distinct_id` or `email`.
-     * @param \Voidhash\Generated\Core\Model\PutPaywallLocationPinBodyJsonEncoding $requestBody
+     * @param \Voidhash\Generated\Core\Model\PutLocationPinBodyJsonEncoding $requestBody
      * @param array{
      *    "environment"?: string, //The environment the pin is for: `production`, the default, which answers every app, or `test`, which answers apps using a test key only and wins there.
      * } $queryParameters
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsUpsertPinBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsUpsertPinUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsUpsertPinForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsUpsertPinNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsUpsertPinConflictException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsUpsertPinInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsUpsertPinBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsUpsertPinUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsUpsertPinForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsUpsertPinNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsUpsertPinConflictException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsUpsertPinInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallLocationPinJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\LocationPinJsonEncoding : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallLocationsUpsertPin(string $projectId, string $paywallLocationId, string $identity, \Voidhash\Generated\Core\Model\PutPaywallLocationPinBodyJsonEncoding $requestBody, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    public function locationsUpsertPin(string $projectId, string $locationId, string $identity, \Voidhash\Generated\Core\Model\PutLocationPinBodyJsonEncoding $requestBody, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallLocationsUpsertPin($projectId, $paywallLocationId, $identity, $requestBody, $queryParameters), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\LocationsUpsertPin($projectId, $locationId, $identity, $requestBody, $queryParameters), $fetch);
     }
     /**
-     * Lists the location's rules in the order they are read: each shows the end users all its conditions hold for another paywall than the location shows everyone else. Both environments unless `environment` names one.
+     * Lists the location's rules in the order they are read: each shows the end users all its conditions hold for another flow than the location shows everyone else. Both environments unless `environment` names one.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallLocationId The location's id, `pw_loc_...`.
+     * @param string $locationId The location's id, `pw_loc_...`.
      * @param array{
      *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
      *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
      *    "environment"?: string, //Only the rules of one environment: `production` or `test`. Omitted, both are listed, production's first.
      * } $queryParameters
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsListRulesBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsListRulesUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsListRulesForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsListRulesNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsListRulesInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsListRulesBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsListRulesUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsListRulesForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsListRulesNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsListRulesInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPaywallLocationsPaywallLocationIdRulesGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdLocationsLocationIdRulesGetResponse200 : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallLocationsListRules(string $projectId, string $paywallLocationId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    public function locationsListRules(string $projectId, string $locationId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallLocationsListRules($projectId, $paywallLocationId, $queryParameters), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\LocationsListRules($projectId, $locationId, $queryParameters), $fetch);
     }
     /**
-     * Replaces the rules of the location in one `environment`, in the order given; an empty list removes them. The first rule whose conditions all hold for an end user and their app shows them its paywall's deployed build, in place of what the location shows everyone else, and keeps them out of an A/B test running there. Conditions are those of a feature flag's rule. Pins are read before rules. A `production` rule answers every app; a `test` rule answers apps using a test key only and is read first there. A rule shows only where the location shows something in that environment. Fails with `invalid_request` (`invalid_rules`) for a rule without conditions or with one that can't be read, `not_found` (`paywall_not_found`) when the project has no such paywall, and `conflict` (`paywall_not_deployed`) when a paywall has no deployed build, `conflict` (`paywall_interface_mismatch`) when a paywall's deployed flow asks more of the app than the location's interface offers, or `conflict` (`paywall_location_archived`) when the location is archived.
+     * Replaces the rules of the location in one `environment`, in the order given; an empty list removes them. The first rule whose conditions all hold for an end user and their app shows them its flow's deployed build, in place of what the location shows everyone else, and keeps them out of an A/B test running there. Conditions are those of a feature flag's rule. Pins are read before rules. A `production` rule answers every app; a `test` rule answers apps using a test key only and is read first there. A rule shows only where the location shows something in that environment. Fails with `invalid_request` (`invalid_rules`) for a rule without conditions or with one that can't be read, `not_found` (`flow_not_found`) when the project has no such flow, and `conflict` (`flow_not_deployed`) when a flow has no deployed build, `conflict` (`flow_interface_mismatch`) when a flow's deployed flow asks more of the app than the location's interface offers, or `conflict` (`location_archived`) when the location is archived.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallLocationId The location's id, `pw_loc_...`.
-     * @param \Voidhash\Generated\Core\Model\ReplacePaywallLocationRulesBodyJsonEncoding $requestBody
+     * @param string $locationId The location's id, `pw_loc_...`.
+     * @param \Voidhash\Generated\Core\Model\ReplaceLocationRulesBodyJsonEncoding $requestBody
      * @param array{
      *    "environment"?: string, //The environment whose rules are replaced: `production`, the default, whose rules answer every app, or `test`, whose rules answer apps using a test key only and are read first there.
      * } $queryParameters
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsReplaceRulesBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsReplaceRulesUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsReplaceRulesForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsReplaceRulesNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsReplaceRulesConflictException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallLocationsReplaceRulesInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsReplaceRulesBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsReplaceRulesUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsReplaceRulesForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsReplaceRulesNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsReplaceRulesConflictException
+     * @throws \Voidhash\Generated\Core\Exception\LocationsReplaceRulesInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallLocationRulesJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\LocationRulesJsonEncoding : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallLocationsReplaceRules(string $projectId, string $paywallLocationId, \Voidhash\Generated\Core\Model\ReplacePaywallLocationRulesBodyJsonEncoding $requestBody, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    public function locationsReplaceRules(string $projectId, string $locationId, \Voidhash\Generated\Core\Model\ReplaceLocationRulesBodyJsonEncoding $requestBody, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallLocationsReplaceRules($projectId, $paywallLocationId, $requestBody, $queryParameters), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\LocationsReplaceRules($projectId, $locationId, $requestBody, $queryParameters), $fetch);
     }
     /**
-     * Lists the project's paywalls, newest first: all of them, only archived ones (`isArchived=true`) or only the others (`isArchived=false`), or the one with a `slug`.
+     * Lists the project's flows, newest first: all of them, only archived ones (`isArchived=true`) or only the others (`isArchived=false`), or the one with a `slug`.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param array{
      *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
      *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
-     *    "isArchived"?: string, //`true` for only archived paywalls, `false` for only the others; omitted, both are listed.
-     *    "slug"?: string, //Only the paywall with this slug; the page then holds at most one.
+     *    "isArchived"?: string, //`true` for only archived flows, `false` for only the others; omitted, both are listed.
+     *    "slug"?: string, //Only the flow with this slug; the page then holds at most one.
      * } $queryParameters
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsListBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsListUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsListForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsListNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsListInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsListBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsListUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsListForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsListNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsListInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPaywallsGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdFlowsGetResponse200 : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallsList(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    public function flowsList(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallsList($projectId, $queryParameters), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\FlowsList($projectId, $queryParameters), $fetch);
     }
     /**
-     * Creates a paywall, or an onboarding flow with `kind: onboarding`, whose design is one empty screen, or a copy of a `template` from `paywall_templates.list`, selling the project's products chosen in `templateProducts` and linking to the addresses in `templateLinks`. Either way it is made for no location and has no builds. The slug cannot change afterwards. Fails with `conflict` (`paywall_slug_taken`) when the slug is in use, and `invalid_request` (`paywall_template_not_found`) when there is no such template for the flow's purpose, and `invalid_request` (`paywall_template_choice_invalid`) when `templateProducts` or `templateLinks` names a product or link the template does not have, a product that is not the project's, or an address that is not a web page's, and `conflict` (`flow_limit_reached`) when the project already holds 1,000 flows, archived ones included.
+     * Creates a flow whose design is one empty screen, or a copy of a `template` from `flow_templates.list`, selling the project's products chosen in `templateProducts` and linking to the addresses in `templateLinks`. Either way it is made for no location and has no builds. The slug cannot change afterwards. Fails with `conflict` (`flow_slug_taken`) when the slug is in use, and `invalid_request` (`flow_template_not_found`) when there is no such template, and `invalid_request` (`flow_template_choice_invalid`) when `templateProducts` or `templateLinks` names a product or link the template does not have, a product that is not the project's, or an address that is not a web page's, and `conflict` (`flow_limit_reached`) when the project already holds 1,000 flows, archived ones included.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param \Voidhash\Generated\Core\Model\CreatePaywallBodyJsonEncoding $requestBody
+     * @param \Voidhash\Generated\Core\Model\CreateFlowBodyJsonEncoding $requestBody
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsCreateBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsCreateUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsCreateForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsCreateNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsCreateConflictException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsCreateInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsCreateBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsCreateUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsCreateForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsCreateNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsCreateConflictException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsCreateInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\FlowJsonEncoding : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallsCreate(string $projectId, \Voidhash\Generated\Core\Model\CreatePaywallBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    public function flowsCreate(string $projectId, \Voidhash\Generated\Core\Model\CreateFlowBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallsCreate($projectId, $requestBody), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\FlowsCreate($projectId, $requestBody), $fetch);
     }
     /**
-     * Deletes a paywall for good, archived or not, with its builds. This cannot be undone. Fails with `conflict` (`paywall_in_use`) while a location shows the paywall, a location's rule or pin names it, or an A/B test that is not concluded or archived places it, for production or test keys; the message names each place, and `listUses` lists them beforehand. Archive it to keep it instead: archiving keeps every location working.
+     * Deletes a flow for good, archived or not, with its builds. This cannot be undone. Fails with `conflict` (`flow_in_use`) while a location shows the flow, a location's rule or pin names it, or an A/B test that is not concluded or archived places it, for production or test keys; the message names each place, and `listUses` lists them beforehand. Archive it to keep it instead: archiving keeps every location working.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallId The paywall's id, `pw_...`.
+     * @param string $flowId The flow's id, `pw_...`.
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsDeleteBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsDeleteUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsDeleteForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsDeleteNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsDeleteConflictException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsDeleteInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsDeleteBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsDeleteUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsDeleteForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsDeleteNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsDeleteConflictException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsDeleteInternalServerErrorException
      *
      * @return ($fetch is 'object' ? null : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallsDelete(string $projectId, string $paywallId, string $fetch = self::FETCH_OBJECT)
+    public function flowsDelete(string $projectId, string $flowId, string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallsDelete($projectId, $paywallId), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\FlowsDelete($projectId, $flowId), $fetch);
     }
     /**
-     * Reads one paywall, archived or not. Fails with `not_found` (`paywall_not_found`).
+     * Reads one flow, archived or not. Fails with `not_found` (`flow_not_found`).
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallId The paywall's id, `pw_...`.
+     * @param string $flowId The flow's id, `pw_...`.
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsGetBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsGetUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsGetForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsGetNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsGetInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsGetBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsGetUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsGetForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsGetNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsGetInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\FlowJsonEncoding : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallsGet(string $projectId, string $paywallId, string $fetch = self::FETCH_OBJECT)
+    public function flowsGet(string $projectId, string $flowId, string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallsGet($projectId, $paywallId), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\FlowsGet($projectId, $flowId), $fetch);
     }
     /**
-     * Renames a paywall. Its slug and kind cannot change, and its design is edited in the studio or with the MCP paywall tools.
+     * Updates a flow's name or hard paywall setting. The slug is fixed. Edit the design, including link addresses, in Studio or with the MCP tool `edit_flow`.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallId The paywall's id, `pw_...`.
-     * @param \Voidhash\Generated\Core\Model\UpdatePaywallBodyJsonEncoding $requestBody
+     * @param string $flowId The flow's id, `pw_...`.
+     * @param \Voidhash\Generated\Core\Model\UpdateFlowBodyJsonEncoding $requestBody
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsUpdateBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsUpdateUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsUpdateForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsUpdateNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsUpdateInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsUpdateBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsUpdateUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsUpdateForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsUpdateNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsUpdateInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\FlowJsonEncoding : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallsUpdate(string $projectId, string $paywallId, \Voidhash\Generated\Core\Model\UpdatePaywallBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    public function flowsUpdate(string $projectId, string $flowId, \Voidhash\Generated\Core\Model\UpdateFlowBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallsUpdate($projectId, $paywallId, $requestBody), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\FlowsUpdate($projectId, $flowId, $requestBody), $fetch);
     }
     /**
-     * Creates a paywall in the same project whose design is a copy of this paywall's current one: every screen, layer, component, variable, logic, translation and setting. The copy is made for the same locations and uses the same images, fonts, components and products, which belong to the project. It has no builds, and no location shows it, so nobody sees it until a build of it is deployed and shown. Named after the paywall with "copy" and a free slug unless `name` and `slug` are given. Archived paywalls can be duplicated too; the copy is not archived. Fails with `conflict` (`paywall_slug_taken`) when the `slug` given is in use, and `conflict` (`flow_limit_reached`) when the project already holds 1,000 flows.
+     * Creates a flow in the same project whose design is a copy of this flow's current one: every screen, layer, component, variable, logic, translation and setting. The copy is made for the same locations and uses the same images, fonts, components and products, which belong to the project. It has no builds, and no location shows it, so nobody sees it until a build of it is deployed and shown. Named after the flow with "copy" and a free slug unless `name` and `slug` are given. Archived flows can be duplicated too; the copy is not archived. Fails with `conflict` (`flow_slug_taken`) when the `slug` given is in use, and `conflict` (`flow_limit_reached`) when the project already holds 1,000 flows.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallId The paywall's id, `pw_...`.
-     * @param \Voidhash\Generated\Core\Model\DuplicatePaywallBodyJsonEncoding $requestBody
+     * @param string $flowId The flow's id, `pw_...`.
+     * @param \Voidhash\Generated\Core\Model\DuplicateFlowBodyJsonEncoding $requestBody
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsDuplicateBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsDuplicateUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsDuplicateForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsDuplicateNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsDuplicateConflictException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsDuplicateInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsDuplicateBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsDuplicateUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsDuplicateForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsDuplicateNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsDuplicateConflictException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsDuplicateInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\FlowJsonEncoding : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallsDuplicate(string $projectId, string $paywallId, \Voidhash\Generated\Core\Model\DuplicatePaywallBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    public function flowsDuplicate(string $projectId, string $flowId, \Voidhash\Generated\Core\Model\DuplicateFlowBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallsDuplicate($projectId, $paywallId, $requestBody), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\FlowsDuplicate($projectId, $flowId, $requestBody), $fetch);
     }
     /**
-     * Lists where the paywall is in use: each location that shows it, each location whose rules or pinned people name it, for production or test keys, and each A/B test that is not concluded or archived and places it. A paywall with any use cannot be deleted; empty when it can.
+     * Lists where the flow is in use: each location that shows it, each location whose rules or pinned people name it, for production or test keys, and each A/B test that is not concluded or archived and places it. A flow with any use cannot be deleted; empty when it can.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallId The paywall's id, `pw_...`.
+     * @param string $flowId The flow's id, `pw_...`.
      * @param array{
      *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
      *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
      * } $queryParameters
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsListUsesBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsListUsesUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsListUsesForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsListUsesNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsListUsesInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsListUsesBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsListUsesUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsListUsesForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsListUsesNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsListUsesInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPaywallsPaywallIdUsesGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdFlowsFlowIdUsesGetResponse200 : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallsListUses(string $projectId, string $paywallId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    public function flowsListUses(string $projectId, string $flowId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallsListUses($projectId, $paywallId, $queryParameters), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\FlowsListUses($projectId, $flowId, $queryParameters), $fetch);
     }
     /**
-     * Archives a paywall. Locations showing it keep showing its deployed build, and `unarchive` restores it. Archiving an archived paywall changes nothing.
+     * Archives a flow. Locations showing it keep showing its deployed build, and `unarchive` restores it. Archiving an archived flow changes nothing.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallId The paywall's id, `pw_...`.
+     * @param string $flowId The flow's id, `pw_...`.
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsArchiveBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsArchiveUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsArchiveForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsArchiveNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsArchiveInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsArchiveBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsArchiveUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsArchiveForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsArchiveNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsArchiveInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\FlowJsonEncoding : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallsArchive(string $projectId, string $paywallId, string $fetch = self::FETCH_OBJECT)
+    public function flowsArchive(string $projectId, string $flowId, string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallsArchive($projectId, $paywallId), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\FlowsArchive($projectId, $flowId), $fetch);
     }
     /**
-     * Restores an archived paywall. Unarchiving a paywall that is not archived changes nothing.
+     * Restores an archived flow. Unarchiving a flow that is not archived changes nothing.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallId The paywall's id, `pw_...`.
+     * @param string $flowId The flow's id, `pw_...`.
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsUnarchiveBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsUnarchiveUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsUnarchiveForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsUnarchiveNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsUnarchiveInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsUnarchiveBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsUnarchiveUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsUnarchiveForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsUnarchiveNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsUnarchiveInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\FlowJsonEncoding : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallsUnarchive(string $projectId, string $paywallId, string $fetch = self::FETCH_OBJECT)
+    public function flowsUnarchive(string $projectId, string $flowId, string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallsUnarchive($projectId, $paywallId), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\FlowsUnarchive($projectId, $flowId), $fetch);
     }
     /**
-     * Lists the paywall's 50 most recent builds, newest first, whatever their status. The one deployed to production has `isDeployed: true`, and the one apps using a test key are shown `isDeployedInTest: true`. `isWithdrawn=true` lists every withdrawn build instead, however old, so one can be found to restore.
+     * Lists the flow's 50 most recent builds, newest first, whatever their status. The one deployed to production has `isDeployed: true`, and the one apps using a test key are shown `isDeployedInTest: true`. `isWithdrawn=true` lists every withdrawn build instead, however old.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallId The paywall's id, `pw_...`.
+     * @param string $flowId The flow's id, `pw_...`.
      * @param array{
      *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
      *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
-     *    "isWithdrawn"?: string, //`true` for every withdrawn build of the paywall, however old; `false` for the others among its 50 most recent; omitted, its 50 most recent builds.
+     *    "isWithdrawn"?: string, //`true` for every withdrawn build of the flow, however old; `false` for the others among its 50 most recent; omitted, its 50 most recent builds.
      * } $queryParameters
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsListBuildsBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsListBuildsUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsListBuildsForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsListBuildsNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsListBuildsInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsListBuildsBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsListBuildsUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsListBuildsForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsListBuildsNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsListBuildsInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPaywallsPaywallIdBuildsGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdFlowsFlowIdBuildsGetResponse200 : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallsListBuilds(string $projectId, string $paywallId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    public function flowsListBuilds(string $projectId, string $flowId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallsListBuilds($projectId, $paywallId, $queryParameters), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\FlowsListBuilds($projectId, $flowId, $queryParameters), $fetch);
     }
     /**
-     * Starts building the paywall's current design in the background and answers 202 with the build `building`; read it with `getBuild` until it is `ready` or `failed`, then deploy it. The build compiles what the paywall may exchange with apps as its locations give it now, and is `failed` at once, with what to change, while two of its locations conflict. Fails with `conflict` (`paywall_document_changed`) when the design has changed since the `documentVersion` given; nothing is built then. A person or a project secret key with permission to edit paywalls can start a build; the build records which. Deploying it takes permission to publish paywalls. A project may start 120 builds an hour, and all projects of an organization 600 together. Fails with `rate_limited` (`paywall_build_rate_limited`) past that, with a `Retry-After` header in seconds, and with `conflict` (`flow_build_limit_reached`) once the paywall was built 10,000 times; a duplicate of it can be built.
+     * Starts building the flow's current design in the background and answers 202 with the build `building`; read it with `getBuild` until it is `ready` or `failed`, then deploy it. The build compiles what the flow may exchange with apps as its locations give it now, and is `failed` at once, with what to change, while two of its locations conflict. Fails with `conflict` (`flow_document_changed`) when the design has changed since the `documentVersion` given; nothing is built then. A person or a project secret key with permission to edit flows can start a build; the build records which. Deploying it takes permission to publish flows. A project may start 120 builds an hour, and all projects of an organization 600 together. Fails with `rate_limited` (`flow_build_rate_limited`) past that, with a `Retry-After` header in seconds, and with `conflict` (`flow_build_limit_reached`) once the flow was built 10,000 times; a duplicate of it can be built.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallId The paywall's id, `pw_...`.
-     * @param \Voidhash\Generated\Core\Model\CreatePaywallBuildBodyJsonEncoding $requestBody
+     * @param string $flowId The flow's id, `pw_...`.
+     * @param \Voidhash\Generated\Core\Model\CreateFlowBuildBodyJsonEncoding $requestBody
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsCreateBuildBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsCreateBuildUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsCreateBuildForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsCreateBuildNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsCreateBuildConflictException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsCreateBuildTooManyRequestsException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsCreateBuildInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsCreateBuildBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsCreateBuildUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsCreateBuildForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsCreateBuildNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsCreateBuildConflictException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsCreateBuildTooManyRequestsException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsCreateBuildInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallBuildJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\FlowBuildJsonEncoding : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallsCreateBuild(string $projectId, string $paywallId, \Voidhash\Generated\Core\Model\CreatePaywallBuildBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    public function flowsCreateBuild(string $projectId, string $flowId, \Voidhash\Generated\Core\Model\CreateFlowBuildBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallsCreateBuild($projectId, $paywallId, $requestBody), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\FlowsCreateBuild($projectId, $flowId, $requestBody), $fetch);
     }
     /**
-     * Reads one build of the paywall. Fails with `not_found` (`paywall_build_not_found`) when the paywall has no such build.
+     * Reads one build of the flow. Fails with `not_found` (`flow_build_not_found`) when the flow has no such build.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallId The paywall's id, `pw_...`.
+     * @param string $flowId The flow's id, `pw_...`.
      * @param string $buildId The build's id, `pw_build_...`.
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsGetBuildBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsGetBuildUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsGetBuildForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsGetBuildNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsGetBuildInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsGetBuildBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsGetBuildUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsGetBuildForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsGetBuildNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsGetBuildInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallBuildJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\FlowBuildJsonEncoding : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallsGetBuild(string $projectId, string $paywallId, string $buildId, string $fetch = self::FETCH_OBJECT)
+    public function flowsGetBuild(string $projectId, string $flowId, string $buildId, string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallsGetBuild($projectId, $paywallId, $buildId), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\FlowsGetBuild($projectId, $flowId, $buildId), $fetch);
     }
     /**
-     * Deploys a ready build to both production and test: every location showing the paywall shows it from now on, to every app, and deploying an older build rolls back to it. Test follows production again afterwards. To deploy to one environment only, use `setEnvironment`. Fails with `conflict` (`paywall_build_not_ready`) while the build is `building` or after it `failed`, `conflict` (`paywall_build_withdrawn`) while it is withdrawn (`restoreBuild` restores it), and `conflict` (`paywall_build_components_unavailable`) when a component it embeds was yanked, deprecated, deleted or uninstalled since it was built; the message names each one.
+     * Deploys a ready build to both production and test: every location showing the flow shows it from now on, to every app, and deploying an older build rolls back to it. Test follows production again afterwards. To deploy to one environment only, use `setEnvironment`. Fails with `conflict` (`flow_build_not_ready`) while the build is `building` or after it `failed`, `conflict` (`flow_build_withdrawn`) when its package has been withdrawn and `conflict` (`flow_interface_mismatch`) when it does not fit a location where it would be shown.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallId The paywall's id, `pw_...`.
+     * @param string $flowId The flow's id, `pw_...`.
      * @param string $buildId The build's id, `pw_build_...`.
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsDeployBuildBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsDeployBuildUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsDeployBuildForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsDeployBuildNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsDeployBuildConflictException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsDeployBuildInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsDeployBuildBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsDeployBuildUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsDeployBuildForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsDeployBuildNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsDeployBuildConflictException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsDeployBuildInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallBuildJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\FlowBuildJsonEncoding : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallsDeployBuild(string $projectId, string $paywallId, string $buildId, string $fetch = self::FETCH_OBJECT)
+    public function flowsDeployBuild(string $projectId, string $flowId, string $buildId, string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallsDeployBuild($projectId, $paywallId, $buildId), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\FlowsDeployBuild($projectId, $flowId, $buildId), $fetch);
     }
     /**
-     * Says what withdrawing a ready build changes, before `withdrawBuild`, or for a withdrawn build what it changed: each location whose showing, rules or pins serve it to production or test keys while it is deployed there, and each arm of a running or paused A/B test that keeps it, with the build each serves apps instead (`servedBuildNumber`), or null when they are shown no paywall there. Arms are left out when the credential cannot read experiments. A build `building` or `failed` was never served, so it lists no place. Fails with `not_found` (`paywall_build_not_found`) when the paywall has no such build.
+     * Says what withdrawing a ready build changes, before `withdrawBuild`, or for a withdrawn build what it changed: each location whose showing, rules or pins serve it to production or test keys while it is deployed there, and each arm of a running or paused A/B test that keeps it, with the build each serves apps instead (`servedBuildNumber`), or null when they are shown no flow there. Arms are left out when the credential cannot read experiments. A build `building` or `failed` was never served, so it lists no place. Fails with `not_found` (`flow_build_not_found`) when the flow has no such build.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallId The paywall's id, `pw_...`.
+     * @param string $flowId The flow's id, `pw_...`.
      * @param string $buildId The build's id, `pw_build_...`.
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsGetBuildWithdrawalBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsGetBuildWithdrawalUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsGetBuildWithdrawalForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsGetBuildWithdrawalNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsGetBuildWithdrawalInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsGetBuildWithdrawalBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsGetBuildWithdrawalUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsGetBuildWithdrawalForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsGetBuildWithdrawalNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsGetBuildWithdrawalInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallBuildWithdrawalJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\FlowBuildWithdrawalJsonEncoding : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallsGetBuildWithdrawal(string $projectId, string $paywallId, string $buildId, string $fetch = self::FETCH_OBJECT)
+    public function flowsGetBuildWithdrawal(string $projectId, string $flowId, string $buildId, string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallsGetBuildWithdrawal($projectId, $paywallId, $buildId), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\FlowsGetBuildWithdrawal($projectId, $flowId, $buildId), $fetch);
     }
     /**
-     * Withdraws a ready build as bad, in production and test at once: from now on no app is served it, whether through a location's showing, rules or pins or an A/B test arm, nor as the earlier build apps that cannot show a newer one fall back to. Wherever it is placed, apps are served the most recent earlier build deployed there that is not withdrawn and fits, an arm preferring the builds it kept before, or no paywall when there is none; `getBuildWithdrawal` lists each place and what it serves first. Nothing deployed or placed changes, and the build cannot be deployed, nor an arm moved to it, until `restoreBuild` restores it. Apps resolving the paywall are told its package hash, so one does not show the copy it holds instead. Withdrawing a withdrawn build changes nothing. Takes permission to publish paywalls and is recorded in the audit log. Fails with `conflict` (`paywall_build_not_ready`) while the build is `building` or after it `failed`, and `conflict` (`paywall_withdrawal_limit`) when the paywall has 100 builds withdrawn.
+     * Permanently withdraws a ready build's package in production and test. Locations and test arms serve an eligible earlier build or no flow. Use `getBuildWithdrawal` to check the impact. Apps receive the withdrawn package hash so they can refuse cached copies. To ship a fix, change the package and deploy a new build with a different digest. Repeating a withdrawal changes nothing. Requires permission to publish flows and records the withdrawal in the audit log. Fails with `conflict` (`flow_build_not_ready`) for a build in progress or a failed build, or `conflict` (`flow_withdrawal_limit`) after 100 withdrawn builds.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallId The paywall's id, `pw_...`.
+     * @param string $flowId The flow's id, `pw_...`.
      * @param string $buildId The build's id, `pw_build_...`.
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsWithdrawBuildBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsWithdrawBuildUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsWithdrawBuildForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsWithdrawBuildNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsWithdrawBuildConflictException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsWithdrawBuildInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsWithdrawBuildBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsWithdrawBuildUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsWithdrawBuildForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsWithdrawBuildNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsWithdrawBuildConflictException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsWithdrawBuildInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallBuildJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\FlowBuildJsonEncoding : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallsWithdrawBuild(string $projectId, string $paywallId, string $buildId, string $fetch = self::FETCH_OBJECT)
+    public function flowsWithdrawBuild(string $projectId, string $flowId, string $buildId, string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallsWithdrawBuild($projectId, $paywallId, $buildId), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\FlowsWithdrawBuild($projectId, $flowId, $buildId), $fetch);
     }
     /**
-     * Restores a withdrawn build: wherever it is placed it is served again, and it can be deployed. Restoring a build that is not withdrawn changes nothing. Takes permission to publish paywalls and is recorded in the audit log. Fails with `conflict` (`paywall_build_not_ready`) while the build is `building` or after it `failed`.
+     * Deploys a ready build to one environment: every location showing the flow shows it there from now on, and the other environment keeps its build. Setting `test` lets a build be tried with a test key before end users get it; setting `production` with the build `test` has promotes it, and test follows production again. Test follows production until a build is set for test alone, and again once it is given production's build; while it has a build of its own, setting `production` leaves it in place. Setting an older build rolls that environment back to it. Setting the build the environment has already changes nothing, so repeating the request is safe. Answers the deployed build, and takes permission to publish flows in either environment. Fails with `not_found` (`flow_not_found`) when the project has no such flow, `not_found` (`flow_build_not_found`) when the flow has no such build, `conflict` (`flow_build_not_ready`) while the build is `building` or after it `failed`, `conflict` (`flow_build_withdrawn`) when its package has been withdrawn and `conflict` (`flow_interface_mismatch`) when it does not fit a location where it would be shown.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallId The paywall's id, `pw_...`.
-     * @param string $buildId The build's id, `pw_build_...`.
-     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsRestoreBuildBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsRestoreBuildUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsRestoreBuildForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsRestoreBuildNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsRestoreBuildConflictException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsRestoreBuildInternalServerErrorException
-     *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallBuildJsonEncoding : \Psr\Http\Message\ResponseInterface)
-     */
-    public function paywallsRestoreBuild(string $projectId, string $paywallId, string $buildId, string $fetch = self::FETCH_OBJECT)
-    {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallsRestoreBuild($projectId, $paywallId, $buildId), $fetch);
-    }
-    /**
-     * Deploys a ready build to one environment: every location showing the paywall shows it there from now on, and the other environment keeps its build. Setting `test` lets a build be tried with a test key before end users get it; setting `production` with the build `test` has promotes it, and test follows production again. Test follows production until a build is set for test alone, and again once it is given production's build; while it has a build of its own, setting `production` leaves it in place. Setting an older build rolls that environment back to it. Setting the build the environment has already changes nothing, so repeating the request is safe. Answers the deployed build, and takes permission to publish paywalls in either environment. Fails with `not_found` (`paywall_not_found`) when the project has no such paywall, `not_found` (`paywall_build_not_found`) when the paywall has no such build, `conflict` (`paywall_build_not_ready`) while the build is `building` or after it `failed`, `conflict` (`paywall_build_withdrawn`) while it is withdrawn, and `conflict` (`paywall_build_components_unavailable`) when a component it embeds was yanked, deprecated, deleted or uninstalled since it was built, or it does not fit a location it would be shown at in that environment.
-     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallId The paywall's id, `pw_...`.
+     * @param string $flowId The flow's id, `pw_...`.
      * @param string $environment The environment to deploy to: `production`, which apps using a production key are shown, or `test`, which only apps using a test key are shown.
-     * @param \Voidhash\Generated\Core\Model\SetPaywallEnvironmentBodyJsonEncoding $requestBody
+     * @param \Voidhash\Generated\Core\Model\SetFlowEnvironmentBodyJsonEncoding $requestBody
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsSetEnvironmentBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsSetEnvironmentUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsSetEnvironmentForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsSetEnvironmentNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsSetEnvironmentConflictException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsSetEnvironmentInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsSetEnvironmentBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsSetEnvironmentUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsSetEnvironmentForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsSetEnvironmentNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsSetEnvironmentConflictException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsSetEnvironmentInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallBuildJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\FlowBuildJsonEncoding : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallsSetEnvironment(string $projectId, string $paywallId, string $environment, \Voidhash\Generated\Core\Model\SetPaywallEnvironmentBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
+    public function flowsSetEnvironment(string $projectId, string $flowId, string $environment, \Voidhash\Generated\Core\Model\SetFlowEnvironmentBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallsSetEnvironment($projectId, $paywallId, $environment, $requestBody), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\FlowsSetEnvironment($projectId, $flowId, $environment, $requestBody), $fetch);
     }
     /**
-     * Lists the locations the paywall is made for, in order. A paywall is shown, placed by an A/B test, pinned or matched by a rule only at one of them, and what it may exchange with apps comes from their interfaces: every input and output any of them declares, and only the outcomes and app actions all of them declare. Each location lists its `conflicts` with the others, which make a build of the paywall fail until fixed.
+     * Lists the locations the flow is made for, in order. A flow is shown, placed by an A/B test, pinned or matched by a rule only at one of them, and what it may exchange with apps comes from their interfaces: every input and output any of them declares, and only the outcomes and app actions all of them declare. Each location lists its `conflicts` with the others, which make a build of the flow fail until fixed.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallId The paywall's id, `pw_...`.
+     * @param string $flowId The flow's id, `pw_...`.
      * @param array{
      *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
      *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
      * } $queryParameters
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsListLocationsBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsListLocationsUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsListLocationsForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsListLocationsNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsListLocationsInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsListLocationsBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsListLocationsUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsListLocationsForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsListLocationsNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsListLocationsInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPaywallsPaywallIdLocationsGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdFlowsFlowIdLocationsGetResponse200 : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallsListLocations(string $projectId, string $paywallId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    public function flowsListLocations(string $projectId, string $flowId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallsListLocations($projectId, $paywallId, $queryParameters), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\FlowsListLocations($projectId, $flowId, $queryParameters), $fetch);
     }
     /**
-     * Stops making the paywall for a location; removing one it is not made for changes nothing. Fails with `conflict` (`paywall_location_in_use`) while the paywall is shown, placed by an A/B test, pinned or matched by a rule there, and `conflict` (`paywall_location_required`) while the paywall's design uses something only that location provides: an input it reads or an output it writes that no other of its locations declares, or, for its last location, an app action it calls or an outcome it ends with; the message says what to change. A paywall made for no location exchanges nothing with apps.
+     * Stops making the flow for a location; removing one it is not made for changes nothing. Fails with `conflict` (`location_in_use`) while the flow is shown, placed by an A/B test, pinned or matched by a rule there, and `conflict` (`location_required`) while the flow's design uses something only that location provides: an input it reads or an output it writes that no other of its locations declares, or, for its last location, an app action it calls or an outcome it ends with; the message says what to change. A flow made for no location exchanges nothing with apps.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallId The paywall's id, `pw_...`.
-     * @param string $paywallLocationId The location's id, `pw_loc_...`.
+     * @param string $flowId The flow's id, `pw_...`.
+     * @param string $locationId The location's id, `pw_loc_...`.
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsRemoveLocationBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsRemoveLocationUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsRemoveLocationForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsRemoveLocationNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsRemoveLocationConflictException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsRemoveLocationInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsRemoveLocationBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsRemoveLocationUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsRemoveLocationForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsRemoveLocationNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsRemoveLocationConflictException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsRemoveLocationInternalServerErrorException
      *
      * @return ($fetch is 'object' ? null : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallsRemoveLocation(string $projectId, string $paywallId, string $paywallLocationId, string $fetch = self::FETCH_OBJECT)
+    public function flowsRemoveLocation(string $projectId, string $flowId, string $locationId, string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallsRemoveLocation($projectId, $paywallId, $paywallLocationId), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\FlowsRemoveLocation($projectId, $flowId, $locationId), $fetch);
     }
     /**
-     * Makes the paywall for a location, after the others, answering 201; adding one it is already made for answers 200 and changes nothing. Fails with `not_found` (`paywall_location_not_found`) when the project has no such location or it is archived, and `conflict` (`paywall_location_incompatible`) when the location conflicts with one the paywall is already made for (an input or output both declare with another type or default, or an app action both declare with other arguments or reply), or lacks an app action, outcome, input or output the paywall's design uses; the message says what to change on which location.
+     * Makes the flow for a location, after the others, answering 201; adding one it is already made for answers 200 and changes nothing. Fails with `not_found` (`location_not_found`) when the project has no such location or it is archived, and `conflict` (`location_incompatible`) when the location conflicts with one the flow is already made for (an input or output both declare with another type or default, or an app action both declare with other arguments or reply), or lacks an app action, outcome, input or output the flow's design uses; the message says what to change on which location.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
-     * @param string $paywallId The paywall's id, `pw_...`.
-     * @param string $paywallLocationId The location's id, `pw_loc_...`.
+     * @param string $flowId The flow's id, `pw_...`.
+     * @param string $locationId The location's id, `pw_loc_...`.
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsAddLocationBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsAddLocationUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsAddLocationForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsAddLocationNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsAddLocationConflictException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallsAddLocationInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsAddLocationBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsAddLocationUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsAddLocationForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsAddLocationNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsAddLocationConflictException
+     * @throws \Voidhash\Generated\Core\Exception\FlowsAddLocationInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaywallSupportedLocationJsonEncoding : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\FlowSupportedLocationJsonEncoding : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallsAddLocation(string $projectId, string $paywallId, string $paywallLocationId, string $fetch = self::FETCH_OBJECT)
+    public function flowsAddLocation(string $projectId, string $flowId, string $locationId, string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallsAddLocation($projectId, $paywallId, $paywallLocationId), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\FlowsAddLocation($projectId, $flowId, $locationId), $fetch);
     }
     /**
-     * Lists the templates a new paywall can start from (`template` of `paywalls.create`), all of them or those for one `kind`. Each names the product slugs its design sells.
+     * Lists the templates a new flow can start from (`template` of `flows.create`). Each names the product slugs its design sells.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param array{
      *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
      *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
-     *    "kind"?: string, //Only the templates for flows of this purpose: `paywall`, `onboarding`, `feedback`, `reactivation` or `custom`.
      * } $queryParameters
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
-     * @throws \Voidhash\Generated\Core\Exception\PaywallTemplatesListBadRequestException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallTemplatesListUnauthorizedException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallTemplatesListForbiddenException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallTemplatesListNotFoundException
-     * @throws \Voidhash\Generated\Core\Exception\PaywallTemplatesListInternalServerErrorException
+     * @throws \Voidhash\Generated\Core\Exception\FlowTemplatesListBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\FlowTemplatesListUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\FlowTemplatesListForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\FlowTemplatesListNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\FlowTemplatesListInternalServerErrorException
      *
-     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdPaywallTemplatesGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdFlowTemplatesGetResponse200 : \Psr\Http\Message\ResponseInterface)
      */
-    public function paywallTemplatesList(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    public function flowTemplatesList(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
     {
-        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaywallTemplatesList($projectId, $queryParameters), $fetch);
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\FlowTemplatesList($projectId, $queryParameters), $fetch);
     }
     /**
      * Lists the project's perks, or the one with a `slug`.
@@ -5039,7 +4416,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\RefundRequestsSetPreference($projectId, $requestBody), $fetch);
     }
     /**
-     * Reads the project's products, perks, paywall locations, enabled providers and the natively rendered components of its deployed paywalls. The `ETag` is a `sha256:<hex>` hash of the response, which changes with anything in it, including what the version leaves out. Answers `304` without a body when `If-None-Match` names the current `ETag`.
+     * Reads the project's products, perks, locations, enabled providers and the natively rendered components of its deployed flows. The `ETag` is a `sha256:<hex>` hash of the response, which changes with anything in it, including what the version leaves out. Answers `304` without a body when `If-None-Match` names the current `ETag`.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param array{
      *    "if-none-match"?: string, //The `ETag` of a previous response, or several separated by commas; when the response would be the same, the answer is `304` without a body.
@@ -5503,7 +4880,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SdkPollFlowPreview($requestBody, $headerParameters), $fetch);
     }
     /**
-     * Resolves what a paywall location shows the person: the paywall and its deployed build (`paywallRelease`), with where to download it. Answers null when the location does not exist, shows nothing, or shows a build this version of the SDK cannot display.
+     * Resolves what a paywall location shows the person: the paywall and its deployed build (`paywallRelease`), with where to download it. Requires a publishable key, a fresh x-nonce and a complete installation report. Answers null without a compatible, approved build and signed assignment for this app.
      * @param \Voidhash\Generated\Core\Model\SdkResolvePaywallBodyJsonEncoding $requestBody
      * @param array{
      *    "x-distinct-id": string, //The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
@@ -5527,10 +4904,15 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
      *    "x-sdk": string, //The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
      *    "x-sdk-version": string, //The version of the SDK making the request, such as `1.4.0`.
      *    "x-storefront"?: string, //The app store storefront (country) the end user buys from, when the SDK knows it.
-     *    "x-ui-package-abi"?: string, //The newest flow package format version the SDK's paywall engine reads.
-     *    "x-ui-guest-abi"?: string, //The newest component guest ABI version the SDK's paywall engine runs. Without it the other engine headers are ignored and only releases a guest ABI 1 engine without native components can show are served.
+     *    "x-ui-family"?: string, //The installed flow family, flow:1.
+     *    "x-ui-features"?: string, //Comma-separated installed features. Include closed-logic and only supported extensions from as-ports-1, as-buffer-1, as-draw-1, as-draw-2, closed-accessibility-1, closed-accessibility-2, keyed-paging-1, feedback-1 and store-results.
+     *    "x-ui-package-abi"?: string, //The exact installed flow package format, 19.
+     *    "x-ui-package-flags"?: string, //The exact supported package flags, 1.
+     *    "x-ui-guest-abi"?: string, //The installed guest ABI, 5 or 0 without a guest interpreter.
+     *    "x-ui-draw-list"?: string, //Installed draw list version, 0, 2 or 3. Weighted text requires 3.
+     *    "x-ui-subject-generation"?: string, //Opaque local identity generation. Rotate on sign-out or identity change and reject replies from previous generations.
      *    "x-ui-native-components"?: string, //The native components the SDK's paywall engine provides, as comma-separated `id@version` entries.
-     *    "x-ui-runtime-bridge"?: string, //The newest runtime bridge version the SDK's paywall engine hosts, sent only when it runs the flow runtime as a downloaded module. Such an engine reads no package format itself: a release is served when a runtime module for it exists on a bridge the engine hosts, and `x-ui-package-abi` is not checked.
+     *    "x-ui-runtime-bridge"?: string, //Omit for linked renderers. Module bridge 2 uses separate framing. Downloaded runtimes are disabled.
      * } $headerParameters
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
      * @throws \Voidhash\Generated\Core\Exception\SdkResolvePaywallBadRequestException
@@ -5545,7 +4927,7 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\SdkResolvePaywall($requestBody, $headerParameters), $fetch);
     }
     /**
-     * Reads the project's products, perks and paywall locations, keyed by slug, in the shape the SDKs use, with the schema's version. The `ETag` is a `sha256:<hex>` hash of the response, which changes with anything in it, including the products' ids, which the version leaves out. Answers `304` without a body when `If-None-Match` names the current `ETag`. `schema.get` serves the same schema to the management API.
+     * Reads the project's products, perks and locations, keyed by slug, in the shape the SDKs use, with the schema's version. The `ETag` is a `sha256:<hex>` hash of the response, which changes with anything in it, including the products' ids, which the version leaves out. Answers `304` without a body when `If-None-Match` names the current `ETag`. `schema.get` serves the same schema to the management API.
      * @param array{
      *    "x-distinct-id": string, //The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
      *    "x-distinct-id-encoding"?: string, //`percent` when `x-distinct-id` holds the RFC 3986 percent-encoded UTF-8 form of an id that is not printable ASCII; leave it out when the header holds the id as is.
@@ -6356,9 +5738,9 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
      * @param array{
      *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
      *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
-     *    "entityType"?: string, //Only entries about this kind of entity, such as `product`, `paywall`, `feature_flag` or `api_key`.
+     *    "entityType"?: string, //Only entries about this kind of entity, such as `product`, `feature_flag` or `api_key`.
      *    "entityId"?: string, //Only entries about the entity with this id.
-     *    "parentEntityId"?: string, //Only entries about entities that belong to this one, such as every build of a paywall.
+     *    "parentEntityId"?: string, //Only entries about entities that belong to this one, such as every build of a flow.
      * } $queryParameters
      * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
      * @throws \Voidhash\Generated\Core\Exception\AuditLogListBadRequestException

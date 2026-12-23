@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 /// A prop value in the flow commit protocol's encoding (views protocol, "Values").
@@ -78,14 +79,21 @@ package struct ViewFrame: Equatable, Sendable {
     package var rect: CGRect {
         let finite = { (value: Float) -> CGFloat in value.isFinite ? CGFloat(value) : 0 }
         return CGRect(
-            x: finite(x), y: finite(y), width: max(0, finite(width)), height: max(0, finite(height)))
+            x: finite(x), y: finite(y), width: max(0, finite(width)), height: max(0, finite(height))
+        )
     }
+}
+
+/// Stable ids in the haptics v1 operation.
+package enum HapticEffect: UInt8, Sendable {
+    case tick = 1, light = 2, medium = 3, success = 4, warning = 5, error = 6
 }
 
 /// One view operation of a batch (views protocol, "Operation batches").
 package enum ViewOperation: Equatable, Sendable {
     /// Release every view except the root; the whole tree follows.
     case reset
+    case haptic(HapticEffect)
     case create(id: Int32, kind: UInt8)
     /// Props to merge; `.null` returns a key to its default.
     case props(id: Int32, props: [String: PropValue])
@@ -149,6 +157,7 @@ package enum OperationBatchError: Error, Equatable, CustomStringConvertible {
     case wrongMagic
     case unsupportedVersion(UInt16)
     case truncated
+    case invalid
 
     package var description: String {
         switch self {
@@ -156,6 +165,8 @@ package enum OperationBatchError: Error, Equatable, CustomStringConvertible {
             return "the view operation batch has the wrong magic"
         case .unsupportedVersion(let version):
             return "view operation batch version \(version) is not supported"
+        case .invalid:
+            return "invalid view operation batch"
         case .truncated:
             return "the view operation batch is truncated"
         }
@@ -172,11 +183,12 @@ package enum OperationBatch {
     /// Magic, version, flags and operation count.
     package static let headerBytes = 12
 
-    /// The decoded operations, and a reason for every operation whose payload could not be
-    /// read (it is skipped; the rest of the batch applies).
-    package static func decode(_ bytes: [UInt8]) throws -> (
-        operations: [ViewOperation], skipped: [String]
-    ) {
+    package struct DecodedBatch {
+        package let operations: [ViewOperation]
+    }
+
+    /// Reject the whole batch when a known operation is malformed.
+    package static func decode(_ bytes: [UInt8]) throws -> DecodedBatch {
         var reader = ByteReader(bytes[...])
         guard let magic = reader.u32() else {
             throw OperationBatchError.truncated
@@ -187,11 +199,10 @@ package enum OperationBatch {
         guard let version = reader.u16(), reader.u16() != nil, let count = reader.u32() else {
             throw OperationBatchError.truncated
         }
-        guard version == Self.version else {
+        guard version == Self.version || version == 2 || version == 3 || version == 4 else {
             throw OperationBatchError.unsupportedVersion(version)
         }
         var operations: [ViewOperation] = []
-        var skipped: [String] = []
         operations.reserveCapacity(Int(min(count, 65_536)))
         for _ in 0..<count {
             guard let code = reader.u8(), let length = reader.u32(),
@@ -206,10 +217,26 @@ package enum OperationBatch {
             case .unknown:
                 break
             case .malformed:
-                skipped.append("operation \(code) has a malformed payload")
+                throw OperationBatchError.invalid
             }
         }
-        return (operations, skipped)
+        guard reader.remaining == 0 else { throw OperationBatchError.invalid }
+        let extended = operations.contains { op in
+            if case .canvas(_, _, let list) = op { return list.first == 0 }
+            return false
+        }
+        let paging = operations.contains { op in
+            if case .props(_, let props) = op { return props["pageStops"] != nil }
+            return false
+        }
+        let haptic = operations.contains { op in
+            if case .haptic = op { return true }
+            return false
+        }
+        guard version == (haptic ? 4 : paging ? 3 : extended ? 2 : Self.version) else {
+            throw OperationBatchError.unsupportedVersion(version)
+        }
+        return DecodedBatch(operations: operations)
     }
 
     private enum Decoded {
@@ -235,7 +262,8 @@ package enum OperationBatch {
             guard let id = reader.i32(), let x = reader.f32(), let y = reader.f32(),
                 let width = reader.f32(), let height = reader.f32()
             else { return .malformed }
-            return .operation(.frame(id: id, frame: ViewFrame(x: x, y: y, width: width, height: height)))
+            return .operation(
+                .frame(id: id, frame: ViewFrame(x: x, y: y, width: width, height: height)))
         case 5:
             guard let id = reader.i32(), let count = reader.u32(),
                 Int(count) <= reader.remaining / 4
@@ -280,6 +308,11 @@ package enum OperationBatch {
                         id: id, base: base, revision: revision,
                         selectionBase: Int(selectionBase), selectionExtent: Int(selectionExtent),
                         text: text)))
+        case 11:
+            guard let id = reader.u8(), let effect = HapticEffect(rawValue: id) else {
+                return .malformed
+            }
+            return .operation(.haptic(effect))
         default:
             return .unknown
         }
@@ -331,7 +364,7 @@ package struct ByteReader {
         guard let length = u32(), let bytes = take(Int(length)) else {
             return nil
         }
-        return String(decoding: bytes, as: UTF8.self)
+        return String(bytes: bytes, encoding: .utf8)
     }
 
     /// A value in the commit protocol's encoding; `nil` when malformed or of a tag that never
@@ -345,7 +378,9 @@ package struct ByteReader {
         case 1: return .null
         case 2: return .bool(false)
         case 3: return .bool(true)
-        case 4: return f64().map(PropValue.number)
+        case 4:
+            guard let number = f64(), number.isFinite else { return nil }
+            return .number(number)
         case 5: return string().map(PropValue.string)
         case 6:
             guard let count = u32(), Int(count) <= remaining else { return nil }
@@ -367,6 +402,109 @@ package struct ByteReader {
             return .object(entries)
         default:
             return nil
+        }
+    }
+}
+
+/// Preflight against the last accepted tree. No UIKit object is touched until
+/// every reference and every intermediate reparenting is safe.
+struct ViewTopology {
+    private var masks: [Int32: DrawList.Mask] = [:]
+    private var kinds: [Int32: UInt8] = [0: 1]
+    private var parents: [Int32: Int32] = [:]
+    private var children: [Int32: [Int32]] = [:]
+
+    mutating func accept(_ bytes: [UInt8], snapshot: Bool = false) throws -> [ViewOperation] {
+        let batch = try OperationBatch.decode(bytes)
+        guard !batch.operations.isEmpty,
+            !snapshot || batch.operations.first == .reset
+        else { throw OperationBatchError.invalid }
+        var next = self
+        var unplaced = Set<Int32>()
+        var assigned = Set<Int32>()
+        var operations = batch.operations
+        for (index, op) in batch.operations.enumerated() {
+            switch op {
+            case .haptic:
+                guard !snapshot, index == batch.operations.count - 1 else {
+                    throw OperationBatchError.invalid
+                }
+            case .reset:
+                guard index == 0 else { throw OperationBatchError.invalid }
+                next = ViewTopology()
+            case .create(let id, let kind):
+                guard next.kinds[id] == nil, (1...11).contains(kind) else {
+                    throw OperationBatchError.invalid
+                }
+                next.kinds[id] = kind
+                unplaced.insert(id)
+            case .delete(let id):
+                guard id != 0, next.kinds.removeValue(forKey: id) != nil else {
+                    throw OperationBatchError.invalid
+                }
+                next.masks[id] = nil
+                next.parents[id] = nil
+                next.detachChildren(of: id)
+                unplaced.remove(id)
+            case .children(let id, let ids):
+                guard next.kinds[id] != nil else { throw OperationBatchError.invalid }
+                next.detachChildren(of: id)
+                for child in ids {
+                    guard child != 0, next.kinds[child] != nil, assigned.insert(child).inserted
+                    else {
+                        throw OperationBatchError.invalid
+                    }
+                    var ancestor: Int32? = id
+                    while let current = ancestor {
+                        guard child != current else { throw OperationBatchError.invalid }
+                        ancestor = next.parents[current]
+                    }
+                    next.parents[child] = id
+                }
+                next.children[id] = ids
+            case .props(let id, let props):
+                guard next.kinds[id] != nil else { throw OperationBatchError.invalid }
+                if let stops = props["pageStops"] {
+                    guard next.kinds[id] == 5, stops == .null || PageStops(stops) != nil else {
+                        throw OperationBatchError.invalid
+                    }
+                }
+            case .frame(let id, let frame):
+                guard next.kinds[id] != nil, frame.x.isFinite, frame.y.isFinite,
+                    frame.width.isFinite, frame.height.isFinite, frame.width >= 0, frame.height >= 0
+                else { throw OperationBatchError.invalid }
+                unplaced.remove(id)
+            case .canvas(let id, let images, let list):
+                guard next.kinds[id] == 8 else { throw OperationBatchError.invalid }
+                if list.starts(with: [0, 2, 255]) || list.starts(with: [0, 3, 255]) {
+                    guard images.isEmpty, var mask = next.masks[id] else {
+                        throw OperationBatchError.invalid
+                    }
+                    try mask.patch(list)
+                    next.masks[id] = mask
+                    operations[index] = .canvas(id: id, images: mask.images, drawList: mask.list)
+                } else {
+                    next.masks[id] =
+                        list.first == 0 ? try DrawList.validate(list, images: images) : nil
+                }
+            case .textFocus(let id), .textBlur(let id):
+                guard next.kinds[id] == 9 else { throw OperationBatchError.invalid }
+            case .textSet(let set):
+                guard next.kinds[set.id] == 9, set.selectionBase <= set.text.utf16.count,
+                    set.selectionExtent <= set.text.utf16.count
+                else { throw OperationBatchError.invalid }
+            }
+        }
+        guard unplaced.isEmpty, next.parents.count == next.kinds.count - 1 else {
+            throw OperationBatchError.invalid
+        }
+        self = next
+        return operations
+    }
+
+    private mutating func detachChildren(of id: Int32) {
+        for child in children.removeValue(forKey: id) ?? [] where parents[child] == id {
+            parents[child] = nil
         }
     }
 }

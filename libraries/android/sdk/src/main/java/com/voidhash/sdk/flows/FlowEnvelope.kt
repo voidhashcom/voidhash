@@ -1,10 +1,12 @@
 package com.voidhash.sdk.flows
 
-import com.voidhash.core.paywall.PaywallBridge
+import com.voidhash.core.flow.FlowBridgeContract
 import com.voidhash.sdk.VoidhashException
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
+import java.net.URI
+import java.net.URISyntaxException
 import java.util.TimeZone
 import kotlin.random.Random
 
@@ -35,6 +37,7 @@ object FlowEnvelope {
         "close",
         "purchase",
         "restore",
+        "refresh",
         "openExternal",
         "log",
         "finish",
@@ -44,6 +47,7 @@ object FlowEnvelope {
         "screen",
         "state",
         "appAction",
+        "background",
     )
 
     /** Types whose payload carries required fields, so an absent payload is invalid. */
@@ -74,15 +78,15 @@ object FlowEnvelope {
         val json = parseJson(raw) as? JSONObject
             ?: throw FlowEnvelopeParseException(
                 "INVALID_ENVELOPE",
-                "Invalid paywall bridge payload: expected object envelope",
+                "Invalid flow bridge payload: expected object envelope",
             )
 
         // Strict integer match: a stringified "1" is a different wire contract.
         val version = json.opt("version")
-        if (version !is Int || version != PaywallBridge.VERSION) {
+        if (version !is Int || version != FlowBridgeContract.VERSION) {
             throw FlowEnvelopeParseException(
                 "UNSUPPORTED_VERSION",
-                "Unsupported paywall bridge version: $version",
+                "Unsupported flow bridge version: $version",
             )
         }
 
@@ -90,7 +94,7 @@ object FlowEnvelope {
         if (type !is String || type !in INBOUND_TYPES) {
             throw FlowEnvelopeParseException(
                 "UNSUPPORTED_TYPE",
-                "Unsupported paywall bridge message type: $type",
+                "Unsupported flow bridge message type: $type",
             )
         }
 
@@ -99,7 +103,7 @@ object FlowEnvelope {
             if (value !is String || value.isEmpty()) {
                 throw FlowEnvelopeParseException(
                     "INVALID_ENVELOPE",
-                    "Invalid paywall bridge payload: 'requestId' must be a non-empty string when present",
+                    "Invalid flow bridge payload: 'requestId' must be a non-empty string when present",
                 )
             }
             value
@@ -119,7 +123,7 @@ object FlowEnvelope {
         val value = runCatching { tokener.nextValue() }.getOrElse {
             throw FlowEnvelopeParseException(
                 "INVALID_JSON",
-                "Invalid paywall bridge payload: failed to parse JSON",
+                "Invalid flow bridge payload: failed to parse JSON",
             )
         }
         // `nextValue` happily stops at the first token, so trailing content is
@@ -127,7 +131,7 @@ object FlowEnvelope {
         if (runCatching { tokener.nextClean() }.getOrDefault(0.toChar()) != 0.toChar()) {
             throw FlowEnvelopeParseException(
                 "INVALID_JSON",
-                "Invalid paywall bridge payload: failed to parse JSON",
+                "Invalid flow bridge payload: failed to parse JSON",
             )
         }
         return value
@@ -145,8 +149,16 @@ object FlowEnvelope {
             ?: throw invalidPayload(type, "payload must be an object")
 
         when (type) {
-            "purchase" -> requireNonEmptyString(payload, "productId", type)
-            "openExternal" -> requireNonEmptyString(payload, "url", type)
+            "purchase" -> {
+                requireNonEmptyString(payload, "productId", type)
+                if (payload.has("offerId")) requireNonEmptyString(payload, "offerId", type)
+            }
+            "openExternal" -> {
+                val url = payload.opt("url") as? String
+                if (url == null || FlowLinkPolicy.origin(url) == null && !FlowLinkPolicy.external(url)) {
+                    throw invalidPayload(type, "expected an https, mailto or tel link")
+                }
+            }
             "log" -> {
                 val level = payload.opt("level")
                 if (level !is String || level !in LOG_LEVELS) {
@@ -156,6 +168,9 @@ object FlowEnvelope {
             }
             "finish" -> {
                 if (payload.opt("result") !is String) throw invalidPayload(type, "'result' must be a string")
+                if (payload.getString("result") in setOf("purchased", "restored")) {
+                    throw invalidPayload(type, "Only the store can report this result")
+                }
                 requireOptionalObject(payload, "variables", type)
                 requireOptionalObject(payload, "output", type)
             }
@@ -178,7 +193,7 @@ object FlowEnvelope {
                 if (payload.opt("name") !is String) throw invalidPayload(type, "'name' must be a string")
             }
             "state" -> {
-                if (payload.opt("variables") !is JSONObject) throw invalidPayload(type, "'variables' must be an object")
+                requireOptionalObject(payload, "variables", type)
                 requireOptionalObject(payload, "output", type)
             }
         }
@@ -201,7 +216,7 @@ object FlowEnvelope {
 
     private fun invalidPayload(type: String, reason: String) = FlowEnvelopeParseException(
         "INVALID_PAYLOAD",
-        "Invalid paywall bridge payload for '$type': $reason",
+        "Invalid flow bridge payload for '$type': $reason",
     )
 
     /** Serializes an in-progress or terminal purchase status. */
@@ -210,8 +225,12 @@ object FlowEnvelope {
         requestId: String? = null,
         productId: String? = null,
         error: String? = null,
+        reason: String? = null,
+        locked: Boolean? = null,
     ): String {
         val payload = JSONObject().put("status", status)
+        reason?.let { payload.put("reason", it) }
+        locked?.let { payload.put("locked", it) }
         productId?.let { payload.put("productId", it) }
         error?.let { payload.put("error", it) }
         return envelope("status", requestId, payload)
@@ -250,11 +269,11 @@ object FlowEnvelope {
 
     /** Serializes the app's reply to the `appAction` the flow sent as [requestId]. */
     fun appActionReply(requestId: String, value: JSONObject): String =
-        envelope("response", requestId, JSONObject().put("ok", true).put("value", value))
+        envelope("response", requestId, JSONObject().put("ok", true).put("status", "ok").put("value", value))
 
     /** Serializes the failure of the `appAction` the flow sent as [requestId]. */
-    fun appActionFailure(requestId: String, error: String): String =
-        envelope("response", requestId, JSONObject().put("ok", false).put("error", error))
+    fun appActionFailure(requestId: String, error: String, status: String = "failed"): String =
+        envelope("response", requestId, JSONObject().put("ok", false).put("status", status).put("error", error))
 
     /**
      * Serializes the `products` message, which sends a flow on screen its [products] again, as
@@ -297,10 +316,66 @@ object FlowEnvelope {
 
     internal fun envelope(type: String, requestId: String?, payload: JSONObject): String {
         val json = JSONObject()
-            .put("version", PaywallBridge.VERSION)
+            .put("version", FlowBridgeContract.VERSION)
             .put("type", type)
         requestId?.let { json.put("requestId", it) }
         json.put("payload", payload)
-        return PaywallBridge.escapeNonAscii(json.toString())
+        return FlowBridgeContract.escapeNonAscii(json.toString())
+    }
+}
+
+/** Match the exact HTTPS authority before Android's Uri parser handles the link. */
+internal object FlowLinkPolicy {
+    fun origin(raw: String, registration: Boolean = false): String? {
+        val uri = try {
+            URI(raw)
+        } catch (_: URISyntaxException) {
+            return null
+        }
+        val host = uri.host ?: return null
+        if (!uri.scheme.equals("https", ignoreCase = true) || host.contains(':')) return null
+        val port = if (uri.port == -1) 443 else uri.port
+        if (port !in 1..65535) return null
+        val authority = if (uri.port == -1) host else "$host:$port"
+        if (uri.rawAuthority != authority) return null
+        if (registration && (uri.rawPath !in listOf("", "/") || uri.rawQuery != null || uri.rawFragment != null)) {
+            return null
+        }
+        return "${host.lowercase()}:$port"
+    }
+
+    /**
+     * Whether a signed flow may open [raw]: an HTTPS link [origin] accepts, or a `mailto:` or
+     * `tel:` address, of at most [MAX_EXTERNAL_BYTES] UTF-8 bytes.
+     */
+    fun external(raw: String): Boolean {
+        if (raw.toByteArray(Charsets.UTF_8).size > MAX_EXTERNAL_BYTES) return false
+        val uri = try {
+            URI(raw)
+        } catch (_: URISyntaxException) {
+            return false
+        }
+        return when (uri.scheme?.lowercase()) {
+            "https" -> origin(raw) != null
+            "mailto", "tel" -> uri.isOpaque && !uri.schemeSpecificPart.isNullOrEmpty()
+            else -> false
+        }
+    }
+
+    /** The longest address a signed flow may open, in UTF-8 bytes. */
+    const val MAX_EXTERNAL_BYTES = 2048
+
+    /**
+     * Whether the app opens [raw] now: only while [active]; an HTTPS link that is [written] in the
+     * signed flow, or on one of the app's registered [origins]; a `mailto:` or `tel:` address a
+     * flow may open ([external]) without either.
+     */
+    fun permits(raw: String, origins: List<String>, active: Boolean, written: Boolean = false): Boolean {
+        if (!active) return false
+        if (raw.startsWith("mailto:", ignoreCase = true) || raw.startsWith("tel:", ignoreCase = true)) {
+            return external(raw)
+        }
+        val target = origin(raw) ?: return false
+        return written || origins.any { origin(it, registration = true) == target }
     }
 }

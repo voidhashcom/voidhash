@@ -18,6 +18,88 @@ The package is ES modules only. A site without a bundler loads the script-tag bu
 includes `effect`, from `https://cdn.voidhash.com/web/latest/voidhash.global.js` instead; see
 <https://voidhash.com/docs/sdks/web/script-tag>.
 
+## Show a compiled flow
+
+Present a flow at a location so the SDK can verify its signed delivery. For app-supplied
+bytes, `presentFlow(bytes, options)` from `@voidhash/web/flows` returns the outcome `"unavailable"`.
+Importing the analytics client loads no renderer code or WebAssembly.
+
+Serve the bundled Wasm asset as `application/wasm`. If your bundler does not copy
+it, serve `dist/customer-web/surface_bg.wasm` from the installed package and pass
+its URL as `wasmUrl`. The page must allow WebAssembly and blob images. WebGPU is
+optional.
+
+## Present a flow at a location
+
+Location delivery is gated on signed assignments. This release has no production
+verification keys. It declines unsigned responses and cannot show a live location
+until signing is available. Web flows can show screens, open links and record events
+and attributes. A flow that sells is shown with its prices and purchases as unavailable:
+nothing is charged, and the rest of the flow works.
+
+Use the same publishable key and API origin as your initialized client. If the
+client uses a custom origin, pass that origin as `baseUrl` here too. A mismatch
+throws before any requests are sent. Keep `generation` stable across reloads. It
+isn’t a secret. Signing in, signing out or changing `generation` forces a new request
+the next time you present, so the next flow is the one chosen for the new person.
+
+A flow that is open stays open, with its answers, when the person signs in or out.
+From then on its prices, purchases and restores are for the person who is signed in.
+A checkout that is already under way stays with the person who started it, and
+`onPurchase` names them in `distinctId`. A flow that is still loading closes. To
+close an open flow on sign-out, abort the `signal` you passed to `present`.
+
+The SDK draws a close button of its own while a flow loads, and then only on a screen with no way out.
+Escape and the browser's Back go back one screen in the flow and close it from its first. A flow
+marked in Studio as one that can't be closed shows no close button and stays open on Escape. The
+browser's Back keeps it open once, and the next Back without a touch in the flow leaves the page
+(Chrome on Android may need a third); a browser that closes dialogs without asking and doesn't
+support `closedby` ends the flow instead.
+
+The flow waits for your `beginCheckout`, `lookupAttempt` and `restoreAccess`, without a time
+limit, so each of them must answer in the end, also when it fails.
+
+```ts
+import { createFlowPresenter } from "@voidhash/web/flows";
+
+const flows = createFlowPresenter(voidhash, {
+  publishableKey,
+  generation: session.generation,
+  linkOrigins: ["https://example.com"],
+});
+
+const { outcome, output, productId } = await flows.present("onboarding");
+```
+
+`outcome` is `"purchased"` or `"restored"` when that ended the flow, `"dismissed"` when it was
+closed, and otherwise the result the flow finished with. `output` holds the flow’s outputs by name,
+also after a purchase or a close; an answer nobody gave is left out. `"unavailable"` and `"notAssigned"` mean nothing was shown.
+
+The SDK saves a flow’s answers in the browser for each person and flow, for 90 days after the last
+change. Presenting the flow again starts on the first screen with those answers and the inputs you
+pass now. Finishing the flow clears its answers, and so does a purchase or restore that ends it.
+Someone who signs in while a flow is open keeps their answers. After a sign-out, or when another
+person signs in, the flow starts without them. When a flow is open in two tabs, only one of them
+saves. When storage is blocked or full, nothing is saved and the flow still works.
+
+A press opens a link in a new tab, only while the flow is in front. HTTPS addresses written in the
+flow need no setup. An address a flow works out while it runs opens only on an HTTPS origin you
+list in `linkOrigins`. Web flows can’t open `mailto:` or `tel:` links.
+
+The SDK sends tracked events to `capture()` and updates person attributes through
+`setPersonAttributes()`. It ignores names starting with `$`.
+
+Call `flows.preload("onboarding")` to stage a package without showing it. A staged
+flow can show offline to the same person and session for up to seven days after
+Voidhash last assigned it, whatever the device’s clock says. If a newly deployed
+build can’t be downloaded, the build shown before it stays available while its own
+assignment is valid.
+The presenter uses Web Locks, IndexedDB and local storage on the initiating
+origin. A flow shows in every tab, also when that storage is blocked or full,
+but then it can't show offline later. A flow that records an attempt, such as
+a wheel that draws a prize, needs working storage and shows in one tab at a
+time; otherwise the outcome is `"unavailable"`.
+
 ## Create the client
 
 Create one client for the app, in a module of its own, and import it wherever you record events or

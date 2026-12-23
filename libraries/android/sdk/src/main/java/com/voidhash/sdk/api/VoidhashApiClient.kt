@@ -41,6 +41,7 @@ import org.json.JSONObject
 import java.io.IOException
 import java.net.URLEncoder
 import java.util.Collections
+import java.util.UUID
 
 private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
 
@@ -169,10 +170,19 @@ class VoidhashApiClient(
         requestJson("PUT", path, id, payload, circuit = "push:$host") { Unit }
     }
 
-    /** A preview uses a fresh anonymous id, never the app's signed-in person. */
-    internal suspend fun preview(distinctId: String, payload: JSONObject): JSONObject {
+    /**
+     * A preview uses a fresh anonymous id, never the app's signed-in person. [nonce] is what the
+     * answer's lease must repeat.
+     */
+    internal suspend fun preview(
+        distinctId: String,
+        payload: JSONObject,
+        nonce: String = UUID.randomUUID().toString(),
+    ): JSONObject {
         val path = if (payload.has("token")) "/api/v1/sdk/flow-previews/poll" else "/api/v1/sdk/flow-previews"
-        return requestJson("POST", path, distinctId, payload) { json -> requireBody(json, path) }
+        return requestJson("POST", path, distinctId, payload, extraHeaders = mapOf("x-nonce" to nonce)) { json ->
+            requireBody(json, path)
+        }
     }
 
     /** Fetches the runtime schema for the current app. */
@@ -199,12 +209,22 @@ class VoidhashApiClient(
      * to the app; the SDK's own cached resolves do. Without it, the backend counts the person in
      * the A/B test on resolving.
      */
-    suspend fun resolvePaywallRaw(
+    suspend fun resolveFlowRaw(
         distinctId: String,
         locationSlug: String,
         engine: FlowEngineCapabilities? = null,
         interfaceRevision: Int = 0,
         reportsExposure: Boolean = false,
+    ): JSONObject? = resolveFlowRaw(distinctId, locationSlug, engine, interfaceRevision, reportsExposure, null)
+
+    internal suspend fun resolveFlowRaw(
+        distinctId: String,
+        locationSlug: String,
+        engine: FlowEngineCapabilities?,
+        interfaceRevision: Int,
+        reportsExposure: Boolean,
+        nonce: String?,
+        generation: String? = null,
     ): JSONObject? {
         val path = "/api/v1/sdk/resolve-paywall"
         val payload = JSONObject().put("locationSlug", locationSlug).put("attribution", targetingAttribution(distinctId))
@@ -212,16 +232,20 @@ class VoidhashApiClient(
         if (interfaceRevision > 0) payload.put("interfaceRevision", interfaceRevision)
         // Left out when false, as SDKs before it sent it: the backend's default.
         if (reportsExposure) payload.put("reportsExposure", true)
+        val extra = engine?.headers().orEmpty()
+        val reported = (if (nonce == null) extra else extra + ("x-nonce" to nonce)) +
+            // The subject generation a signed answer is bound to; see `FlowSubjectGeneration`.
+            (if (generation == null) emptyMap() else mapOf("x-ui-subject-generation" to generation))
         return requestJson(
             "POST", path, distinctId, payload,
-            extraHeaders = engine?.headers().orEmpty(),
+            extraHeaders = reported,
             // Without a token Voidhash answers with what anyone would be shown.
             isTokenOptional = true,
         ) { json ->
             // Only the JSON `null` says nothing is showing. `{}` or an error document would
-            // otherwise be cached as "no paywall" over a location that has one.
+            // otherwise be cached as "no flow" over a location that has one.
             if (json != null && (json.optJSONObject("location") == null || json.optJSONObject("showing") == null)) {
-                throw malformed(200, "The Voidhash API returned a paywall without a location or a showing")
+                throw malformed(200, "The Voidhash API returned a flow without a location or a showing")
             }
             json
         }
@@ -353,13 +377,13 @@ class VoidhashApiClient(
      * Resolves the paywall configured for [locationSlug]; `null` when nothing is showing. Nothing
      * is cached or reported: the backend counts the person in an A/B test on resolving.
      */
-    suspend fun resolvePaywall(
+    suspend fun resolveFlow(
         distinctId: String,
         locationSlug: String,
         engine: FlowEngineCapabilities? = null,
         interfaceRevision: Int = 0,
-    ): ResolvedPaywall? =
-        resolvePaywallRaw(distinctId, locationSlug, engine, interfaceRevision)?.let(ResolvedPaywall::fromJson)
+    ): ResolvedFlow? =
+        resolveFlowRaw(distinctId, locationSlug, engine, interfaceRevision)?.let(ResolvedFlow::fromJson)
 
     /** Syncs a store transaction; returns whether the backend accepted it. */
     suspend fun syncTransaction(distinctId: String, request: SyncTransactionRequest): Boolean =

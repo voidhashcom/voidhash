@@ -38,9 +38,11 @@ for life. Use a test key in staging and tests, and a production key in
 production.
 
 Resources: `$client->auth`, `apiKeys`, `persons`, `perks`, `organizations`,
-`projects`, `products`, `credits`, `paywalls`, `paymentSources`, `refundRequests`, `schema`,
+`projects`, `products`, `credits`, `paymentSources`, `refundRequests`, `schema`,
 `notifications`, `users`, `webhooks` and `eventCapture`. Lists return every
 item, following the pages for you; `credits->transactions` returns the latest 100.
+
+Use the generated client for flow management. Call `flowsList`, `locationsList` and `flowTemplatesList` to list flows, locations and templates in a project.
 
 The secret key is sent as `Authorization: Bearer`. Calls about an app's
 data are made in the key's app, which the client asks the API for once,

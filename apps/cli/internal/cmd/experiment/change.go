@@ -48,7 +48,7 @@ func newCreate(app *cli.App) *cobra.Command {
 		Short: "Set up an experiment as a draft, optionally with its arms.",
 		Long: `Set up an experiment as a draft, optionally with its arms. Nothing changes for end users until it is started.
 
-An arm shows a paywall at a paywall location (--arm NAME=PAYWALL with --location, or NAME=LOCATION:PAYWALL), gives feature flags a value (--flag KEY=VALUE,VALUE, one value per arm), or both. The first arm is the control unless --control names another.
+An arm shows a flow at a location (--arm NAME=FLOW with --location, or NAME=LOCATION:FLOW), gives feature flags a value (--flag KEY=VALUE,VALUE, one value per arm), or both. The first arm is the control unless --control names another.
 
 Without an audience it enrolls everyone who reaches it. --people, --new-within, --when, --in and --enroll set one: which end users by when they were first seen, the conditions (written as a flag rule's) and static cohorts they must match, and the share of them it takes. Anyone it leaves out gets what they would without it.`,
 		Example: `voidhash experiment create --name "Annual-first onboarding" --arm 'Control=monthly' --arm 'Annual first=annual' --location onboarding-end
@@ -78,7 +78,7 @@ voidhash experiment create --name "New users on iOS" --new-within 7 --when 'plat
 		if err != nil {
 			return err
 		}
-		// Read the audience and find the paywalls and flags first, so a typo creates nothing.
+		// Read the audience and find the flows and flags first, so a typo creates nothing.
 		var enrolls *audience
 		if who.given() {
 			next, err := who.apply(everyoneAudience)
@@ -129,7 +129,7 @@ voidhash experiment create --name "New users on iOS" --new-within 7 --when 'plat
 		lines := []string{fmt.Sprintf("Created %s as a draft.", created.Value.Name), "Next:"}
 		if variants == nil {
 			lines = append(lines,
-				fmt.Sprintf("  Give each arm a paywall: 'voidhash experiment edit %s %s'", id, armsUsage),
+				fmt.Sprintf("  Give each arm a flow: 'voidhash experiment edit %s %s'", id, armsUsage),
 				fmt.Sprintf("  Or a value for a flag: 'voidhash experiment edit %s %s'", id, flagsUsage),
 			)
 		}
@@ -316,7 +316,7 @@ func newStart(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "start",
 		Short: "Start or resume an experiment.",
-		Long:  "Start or resume an experiment at its paywall locations and on the flags it sets: end users who reach them are split between the arms. Asks first; --yes skips that.",
+		Long:  "Start or resume an experiment at its locations and on the flags it sets: end users who reach them are split between the arms. Asks first; --yes skips that.",
 		Example: `voidhash experiment start "Annual-first onboarding"
 voidhash experiment start exp_123 --yes`,
 	}
@@ -363,15 +363,15 @@ voidhash experiment start exp_123 --yes`,
 		}
 		for _, one := range arms.Items {
 			for _, shown := range one.Placements {
-				locationIDs = add(locationIDs, shown.PaywallLocationID)
+				locationIDs = add(locationIDs, shown.LocationID)
 			}
 			for _, value := range one.FlagValues {
 				flagIDs = add(flagIDs, value.FeatureFlagID)
 			}
 		}
 		if len(locationIDs) == 0 && len(flagIDs) == 0 {
-			return cli.Failf("%s has no paywalls placed and sets no flag, so starting it would change nothing.", found.Name).
-				WithHint(fmt.Sprintf("Give each arm a paywall: 'voidhash experiment edit %s %s', or a value for a flag: 'voidhash experiment edit %s %s'.",
+			return cli.Failf("%s has no flows placed and sets no flag, so starting it would change nothing.", found.Name).
+				WithHint(fmt.Sprintf("Give each arm a flow: 'voidhash experiment edit %s %s', or a value for a flag: 'voidhash experiment edit %s %s'.",
 					found.ID, armsUsage, found.ID, flagsUsage))
 		}
 		// Who is split: whoever reaches a location, and whoever's app reads a flag it sets.
@@ -400,7 +400,7 @@ voidhash experiment start exp_123 --yes`,
 		if found.Status == "paused" {
 			verb, done = "Resume", "Resumed"
 		}
-		// A test starting keeps each placed paywall's live build; a withdrawn one is not served.
+		// A test starting keeps each placed flow's live build; a withdrawn one is not served.
 		if found.Status == "draft" && len(locationIDs) > 0 {
 			places, err := listPlaces(ctx, app, projectID)
 			if err != nil {
@@ -409,17 +409,17 @@ voidhash experiment start exp_123 --yes`,
 			warned := map[string]bool{}
 			for _, one := range arms.Items {
 				for _, shown := range one.Placements {
-					if warned[shown.PaywallID] {
+					if warned[shown.FlowID] {
 						continue
 					}
-					warned[shown.PaywallID] = true
-					builds, err := paywalls.ListBuilds(ctx, app, projectID, shown.PaywallID)
+					warned[shown.FlowID] = true
+					builds, err := paywalls.ListBuilds(ctx, app, projectID, shown.FlowID)
 					if err != nil {
 						return err
 					}
 					if live, ok := paywalls.DeployedBuild(builds.Items); ok {
 						if warning := paywalls.WithdrawnLiveWarning(live); warning != "" {
-							app.Warnf("%s: %s", slugOf(places.paywalls, shown.PaywallID), warning)
+							app.Warnf("%s: %s", slugOf(places.flows, shown.FlowID), warning)
 						}
 					}
 				}
@@ -438,7 +438,7 @@ voidhash experiment start exp_123 --yes`,
 		})
 		if err != nil {
 			return cli.APIError(err, map[string]string{
-				"experiment_not_startable": "Deploy each placed paywall ('voidhash paywall deploy'), or conclude the other experiment at that location or on that flag.",
+				"experiment_not_startable": "Deploy each placed flow ('voidhash flow deploy'), or conclude the other experiment at that location or on that flag.",
 				"experiment_archived":      fmt.Sprintf("Restore it first: 'voidhash experiment restore %s'.", found.ID),
 			})
 		}
@@ -576,16 +576,16 @@ func newConclude(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "conclude",
 		Short: "End an experiment for good with a winner.",
-		Long: `End an experiment for good with a winner: its paywalls show to everyone at its locations, and the flags it set give its values to everyone their own rules and overrides don't name. It can never run again. Shows the results and asks first; --yes skips the question.
+		Long: `End an experiment for good with a winner: its flows show to everyone at its locations, and the flags it set give its values to everyone their own rules and overrides don't name. It can never run again. Shows the results and asks first; --yes skips the question.
 
-Each location then shows its paywall's deployed build, as everywhere else the paywall is shown. When the winner ran another build (one was deployed while the experiment ran), the question says so. --roll-out tested deploys the build the winner ran first instead, which changes the paywall everywhere it is shown in that environment.`,
+Each location then shows its flow's deployed build, as everywhere else the flow is shown. When the winner ran another build (one was deployed while the experiment ran), the question says so. --roll-out tested deploys the build the winner ran first instead, which changes the flow everywhere it is shown in that environment.`,
 		Example: `voidhash experiment conclude "Annual-first onboarding" --winner "Annual first"
 voidhash experiment conclude exp_123 --winner control --yes
 voidhash experiment conclude exp_123 --winner "Annual first" --roll-out tested`,
 	}
 	cli.SetArgs(cmd, experimentArg)
 	winner := cmd.Flags().String("winner", "", "The winning `arm` by name (default: the control)")
-	rollOut := cli.AddChoiceFlag(cmd, "roll-out", "", []string{"live", "tested"}, "live", "Which build the locations show afterwards: the paywall's deployed build (live) or the build the winner ran, deployed first (tested)")
+	rollOut := cli.AddChoiceFlag(cmd, "roll-out", "", []string{"live", "tested"}, "live", "Which build the locations show afterwards: the flow's deployed build (live) or the build the winner ran, deployed first (tested)")
 	project := cli.AddProjectFlag(cmd)
 	yes := cli.AddYesFlag(cmd)
 	output := cli.AddOutputFlags(cmd)
@@ -641,7 +641,7 @@ voidhash experiment conclude exp_123 --winner "Annual first" --roll-out tested`,
 			app.Notef("%s", cli.PrintableLines(strings.Join(builds, "\n")))
 		}
 		if err := app.ConfirmChange(ctx, *yes, fmt.Sprintf(
-			"Conclude %s in %s with %s as the winner? Its paywalls show to everyone at its locations, the flags it set give its values to everyone their own rules and overrides don't name, and it can never run again.",
+			"Conclude %s in %s with %s as the winner? Its flows show to everyone at its locations, the flags it set give its values to everyone their own rules and overrides don't name, and it can never run again.",
 			found.Name, target.Label(), chosen.Name)); err != nil {
 			return err
 		}
@@ -757,7 +757,7 @@ func newRestore(app *cli.App) *cobra.Command {
 
 // rolloutLines says, for each location of the winner (the control's where the
 // winner has none) and environment where the build the arm ran is not the
-// paywall's deployed build, which build the location shows afterwards.
+// flow's deployed build, which build the location shows afterwards.
 func rolloutLines(arms []arm, winner arm, rollOut string) []string {
 	var control arm
 	for _, one := range arms {
@@ -769,7 +769,7 @@ func rolloutLines(arms []arm, winner arm, rollOut string) []string {
 	for _, shown := range control.Placements {
 		taken := false
 		for _, kept := range placed {
-			taken = taken || kept.PaywallLocationID == shown.PaywallLocationID
+			taken = taken || kept.LocationID == shown.LocationID
 		}
 		if !taken {
 			placed = append(placed, shown)
@@ -793,12 +793,12 @@ func rolloutLines(arms []arm, winner arm, rollOut string) []string {
 				deployedLabel = fmt.Sprintf("build #%d", *deployed)
 			}
 			if rollOut == "tested" {
-				lines = append(lines, fmt.Sprintf("The arm ran build #%d at %s in %s, but %s is deployed: build #%d is deployed to %s first, so every location showing the paywall there shows it too.",
-					*kept, shown.PaywallLocationID, environment.name, deployedLabel, *kept, environment.name))
+				lines = append(lines, fmt.Sprintf("The arm ran build #%d at %s in %s, but %s is deployed: build #%d is deployed to %s first, so every location showing the flow there shows it too.",
+					*kept, shown.LocationID, environment.name, deployedLabel, *kept, environment.name))
 				continue
 			}
-			lines = append(lines, fmt.Sprintf("The arm ran build #%d at %s in %s, but %s is deployed, which the location shows afterwards, as everywhere else the paywall is shown. --roll-out tested deploys build #%d first instead.",
-				*kept, shown.PaywallLocationID, environment.name, deployedLabel, *kept))
+			lines = append(lines, fmt.Sprintf("The arm ran build #%d at %s in %s, but %s is deployed, which the location shows afterwards, as everywhere else the flow is shown. --roll-out tested deploys build #%d first instead.",
+				*kept, shown.LocationID, environment.name, deployedLabel, *kept))
 		}
 	}
 	return lines
@@ -808,17 +808,17 @@ func rolloutLines(arms []arm, winner arm, rollOut string) []string {
 func newDeployArm(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "deploy-arm",
-		Short: "Move one arm of a running experiment to another build of its paywall.",
-		Long: `Move one arm of a running or paused experiment to another build of the paywall it shows at a location, such as a build that fixes a crash: the arm's end users get it on their next visit. Every arm keeps the build its paywall had deployed when the experiment started, and 'voidhash paywall deploy' never changes it; this is how one changes.
+		Short: "Move one arm of a running experiment to another build of its flow.",
+		Long: `Move one arm of a running or paused experiment to another build of the flow it shows at a location, such as a build that fixes a crash: the arm's end users get it on their next visit. Every arm keeps the build its flow had deployed when the experiment started, and 'voidhash flow deploy' never changes it; this is how one changes.
 
-The build must be a ready build of the same paywall deployed to that environment before; without --build, the paywall's deployed build. Without --env, both environments. Results go on counting everyone in the arm, and the move is recorded with it. Asks first; --yes skips the question. Needs permission to publish paywalls.`,
+The build must be a ready build of the same flow deployed to that environment before; without --build, the flow's deployed build. Without --env, both environments. Results go on counting everyone in the arm, and the move is recorded with it. Asks first; --yes skips the question. Needs permission to publish flows.`,
 		Example: `voidhash experiment deploy-arm "Annual-first onboarding" --arm "Annual first"
 voidhash experiment deploy-arm exp_123 --arm control --location onboarding-end --build 4 --env production --yes`,
 	}
 	cli.SetArgs(cmd, experimentArg)
 	armName := cmd.Flags().String("arm", "", "The `arm` by name, or control")
-	location := cmd.Flags().String("location", "", "The `location` the arm shows the paywall at (needed when it shows one at several)")
-	buildFlag := cmd.Flags().String("build", "", "The build `number` or id (default: the paywall's deployed build)")
+	location := cmd.Flags().String("location", "", "The `location` the arm shows the flow at (needed when it shows one at several)")
+	buildFlag := cmd.Flags().String("build", "", "The build `number` or id (default: the flow's deployed build)")
 	env := cli.AddChoiceFlag(cmd, "env", "", []string{"production", "test"}, "", "Change this environment only (default: both)")
 	project := cli.AddProjectFlag(cmd)
 	yes := cli.AddYesFlag(cmd)
@@ -857,22 +857,22 @@ voidhash experiment deploy-arm exp_123 --arm control --location onboarding-end -
 		}
 		var shown []placement
 		for _, one := range chosen.Placements {
-			if *location == "" || *location == one.PaywallLocationID || *location == slugOf(where.locations, one.PaywallLocationID) {
+			if *location == "" || *location == one.LocationID || *location == slugOf(where.locations, one.LocationID) {
 				shown = append(shown, one)
 			}
 		}
 		if len(shown) != 1 {
-			return cli.Usagef("%s shows a paywall at %d of the locations named; name one with --location.", chosen.Name, len(shown)).
+			return cli.Usagef("%s shows a flow at %d of the locations named; name one with --location.", chosen.Name, len(shown)).
 				WithHint(fmt.Sprintf("'voidhash experiment view %s' lists where each arm shows what.", found.ID))
 		}
 		placed := shown[0]
 		builds, err := cli.ListAll[paywalls.Build](ctx, app, func(c *api.Client, page cli.Page) (*http.Response, error) {
-			return c.PaywallsListBuilds(ctx, projectID, placed.PaywallID, &api.PaywallsListBuildsParams{Cursor: page.Cursor, Limit: page.Limit})
+			return c.FlowsListBuilds(ctx, projectID, placed.FlowID, &api.FlowsListBuildsParams{Cursor: page.Cursor, Limit: page.Limit})
 		})
 		if err != nil {
 			return err
 		}
-		paywallName := slugOf(where.paywalls, placed.PaywallID)
+		flowName := slugOf(where.flows, placed.FlowID)
 		index := -1
 		if *buildFlag != "" {
 			index = paywalls.FindBuild(builds.Items, *buildFlag)
@@ -885,8 +885,8 @@ voidhash experiment deploy-arm exp_123 --arm control --location onboarding-end -
 		}
 		if index < 0 {
 			return &cli.UserError{
-				Message:  fmt.Sprintf("%s has no such build to deploy to %s.", paywallName, chosen.Name),
-				Hint:     fmt.Sprintf("'voidhash paywall view %s' lists its recent builds; name one with --build.", paywallName),
+				Message:  fmt.Sprintf("%s has no such build to deploy to %s.", flowName, chosen.Name),
+				Hint:     fmt.Sprintf("'voidhash flow view %s' lists its recent builds; name one with --build.", flowName),
 				ExitCode: cli.ExitNotFound,
 			}
 		}
@@ -895,13 +895,13 @@ voidhash experiment deploy-arm exp_123 --arm control --location onboarding-end -
 		if *env != "" {
 			in = *env
 		}
-		if err := app.ConfirmChange(ctx, *yes, fmt.Sprintf("Deploy %s of %s to %s of %s at %s, in %s? The arm's end users see it on their next visit; the paywall's other locations and arms are unchanged.",
-			paywalls.BuildLabel(build.Number), paywallName, chosen.Name, found.Name, slugOf(where.locations, placed.PaywallLocationID), in)); err != nil {
+		if err := app.ConfirmChange(ctx, *yes, fmt.Sprintf("Deploy %s of %s to %s of %s at %s, in %s? The arm's end users see it on their next visit; the flow's other locations and arms are unchanged.",
+			paywalls.BuildLabel(build.Number), flowName, chosen.Name, found.Name, slugOf(where.locations, placed.LocationID), in)); err != nil {
 			return err
 		}
-		body := api.ExperimentsDeployVariantJSONRequestBody{PaywallLocationId: placed.PaywallLocationID, BuildId: build.ID}
+		body := api.ExperimentsDeployVariantJSONRequestBody{LocationId: placed.LocationID, BuildId: build.ID}
 		if *env != "" {
-			environment := api.PaywallLocationEnvironment(*env)
+			environment := api.LocationEnvironment(*env)
 			body.Environment = &environment
 		}
 		deployed, err := cli.Fetch[arm](ctx, app, func(c *api.Client) (*http.Response, error) {
@@ -909,13 +909,13 @@ voidhash experiment deploy-arm exp_123 --arm control --location onboarding-end -
 		})
 		if err != nil {
 			return cli.APIError(err, map[string]string{
-				"invalid_build":           fmt.Sprintf("Deploy the build to that environment first ('voidhash paywall deploy %s --build %d'), or name another with --build.", paywallName, build.Number),
-				"experiment_not_started":  fmt.Sprintf("A draft keeps no build; its arms keep the builds deployed when it starts: 'voidhash experiment start %s'.", found.ID),
-				"paywall_build_withdrawn": fmt.Sprintf("Restore it first ('voidhash paywall restore %s --build %d'), or name another with --build.", paywallName, build.Number),
+				"invalid_build":          fmt.Sprintf("Deploy the build to that environment first ('voidhash flow deploy %s --build %d'), or name another with --build.", flowName, build.Number),
+				"experiment_not_started": fmt.Sprintf("A draft keeps no build; its arms keep the builds deployed when it starts: 'voidhash experiment start %s'.", found.ID),
+				"flow_build_withdrawn":   fmt.Sprintf("Change the design and build again with 'voidhash flow build %s'.", flowName),
 			})
 		}
 		return app.PrintItem(mode, deployed, fmt.Sprintf("Deployed %s to %s at %s in %s. Results go on counting everyone in the arm.",
-			paywalls.BuildLabel(build.Number), chosen.Name, slugOf(where.locations, placed.PaywallLocationID), in))
+			paywalls.BuildLabel(build.Number), chosen.Name, slugOf(where.locations, placed.LocationID), in))
 	}
 	return cmd
 }

@@ -610,8 +610,8 @@ namespace margelo::nitro::voidhash {
       return __promise;
     }();
   }
-  std::shared_ptr<Promise<std::string>> JHybridVoidhashNativeClientSpec::getPaywall(const std::string& location) {
-    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* location */)>("getPaywall");
+  std::shared_ptr<Promise<std::string>> JHybridVoidhashNativeClientSpec::getFlow(const std::string& location) {
+    static const auto method = _javaPart->javaClassStatic()->getMethod<jni::local_ref<JPromise::javaobject>(jni::alias_ref<jni::JString> /* location */)>("getFlow");
     auto __result = method(_javaPart, jni::make_jstring(location));
     return [&]() {
       auto __promise = Promise<std::string>::create();

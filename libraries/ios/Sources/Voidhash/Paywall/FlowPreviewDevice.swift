@@ -18,7 +18,8 @@
 
         func present(
             renderer: any FlowRenderer, client: VoidhashApiClient, headers: SdkHeaderFactory,
-            session: URLSession
+            session: URLSession, trust: FlowDeliveryTrust, now: @escaping @Sendable () -> Double,
+            log: VoidhashWarningHandler
         ) throws {
             guard !closed else { throw FlowError.disabled }
             guard panel == nil else { return }
@@ -26,7 +27,12 @@
                 top.viewIfLoaded?.window != nil, top.presentedViewController == nil
             else { throw FlowError.presentationFailed("Open previews from a visible screen.") }
             let panel = FlowPreviewPanel(
-                renderer: renderer, client: client, headers: headers, session: session)
+                renderer: renderer, client: client, headers: headers, session: session, trust: trust, now: now)
+            if headers.isDebugBuild {
+                log(trust.checksPreviews
+                    ? "Device preview shows only builds signed for this device."
+                    : "Device preview checks a build's contents, not its signature: this SDK version has no signing key for the \(trust.environment) environment.")
+            }
             panel.modalPresentationStyle = .fullScreen
             self.panel = panel
             top.present(panel, animated: true)
@@ -101,9 +107,11 @@
         private let client: VoidhashApiClient
         private let headers: SdkHeaderFactory
         private let session: URLSession
+        private let now: @Sendable () -> Double
         private let distinctId = "vh_anon_" + UUID().uuidString.lowercased()
         private var credentials: Session?
         private var lastDelivery: String?
+        private var lease: FlowPreviewLease
         private var pollTask: Task<Void, Never>?
         private var ended = false
         private var closed = false
@@ -114,11 +122,16 @@
         private let retry = UIButton(type: .system)
         private let restart = UIButton(type: .system)
 
-        init(renderer: any FlowRenderer, client: VoidhashApiClient, headers: SdkHeaderFactory, session: URLSession) {
+        init(
+            renderer: any FlowRenderer, client: VoidhashApiClient, headers: SdkHeaderFactory, session: URLSession,
+            trust: FlowDeliveryTrust, now: @escaping @Sendable () -> Double
+        ) {
             self.renderer = renderer
             self.client = client
             self.headers = headers
             self.session = session
+            self.now = now
+            lease = FlowPreviewLease(trust: trust)
             super.init(nibName: nil, bundle: nil)
         }
 
@@ -218,6 +231,7 @@
                         try await Task.sleep(nanoseconds: interval)
                     } catch {
                         guard !Task.isCancelled else { return }
+                        await self?.endExpiredPreview()
                         failures += 1
                         if failures >= 4 {
                             await self?.end("Couldn’t connect", "Check your network and the app’s publishable key, then try again.")
@@ -246,7 +260,8 @@
                 return 1_000_000_000
             }
             var body = credentials.body
-            if let lastDelivery { body["lastDeliveryId"] = .string(lastDelivery) }
+            // Without the id the server delivers the same build again, with a new lease.
+            if let lastDelivery, !lease.needsRenewal(now: now()) { body["lastDeliveryId"] = .string(lastDelivery) }
             let data = try await client.flowPreview(headers: requestHeaders, body: body)
             try Task.checkCancellation()
             let update = try JSONDecoder().decode(Update.self, from: data)
@@ -256,16 +271,37 @@
                 await end("Preview ended", "Start a new session to pair this device again.")
                 return nil
             case .withdrawn:
+                lease.drop()
                 await clear()
                 status("Build withdrawn", "Send another build from Studio to continue.")
             case .paired:
-                if let delivery = update.delivery, delivery.id != lastDelivery {
-                    try await show(delivery)
-                    lastDelivery = delivery.id
+                if let delivery = update.delivery {
+                    let allowed = lease.accept(
+                        delivery,
+                        for: .init(
+                            code: credentials.code, token: credentials.token, distinctId: distinctId,
+                            nonce: requestHeaders["x-nonce"] ?? ""),
+                        now: now())
+                    if delivery.id != lastDelivery {
+                        if allowed { try await show(delivery) } else { await refuse() }
+                        lastDelivery = delivery.id
+                    }
                 }
             case .waiting: break
             }
+            await endExpiredPreview()
             return lastDelivery == nil ? 1_000_000_000 : 2_000_000_000
+        }
+
+        private func refuse() async {
+            lease.drop()
+            await clear()
+            status("Couldn’t check this build",
+                "This build couldn’t be confirmed as sent to this device. Send it again from Studio.")
+        }
+
+        private func endExpiredPreview() async {
+            if lease.isExpired(now: now()) { await refuse() }
         }
 
         private func show(_ build: FlowPreviewBuild) async throws {
@@ -275,6 +311,7 @@
             do {
                 let bytes = try await Self.download(build.flowPackage, using: session)
                 try Task.checkCancellation()
+                guard !lease.isExpired(now: now()) else { return await refuse() }
                 let run = FlowPreviewRun(
                     panel: self, build: build, bytes: bytes, renderer: renderer, session: session)
                 self.run = run
@@ -287,7 +324,7 @@
         }
 
         private nonisolated static func download(
-            _ package: SdkResolvedPaywall.FlowPackage, using session: URLSession
+            _ package: SdkResolvedFlow.FlowPackage, using session: URLSession
         ) async throws -> Data {
             guard let url = URL(string: package.url) else { throw FlowError.unavailable }
             let data = try await FlowPackageStore.download(using: session)(url)
@@ -321,6 +358,7 @@
             endSession()
             ended = false
             lastDelivery = nil
+            lease.drop()
             status("Preview on device", "Connecting to Studio…")
             resume()
         }

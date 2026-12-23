@@ -65,7 +65,7 @@ voidhash integrate --app acme/app --agent codex --yes --json`,
 	flags.StringVar(&opts.model, "model", "", "The model the agent works with, named as that agent names its models (default: the one the agent is set up with)")
 	flags.StringVar(&opts.perk, "perk", "", "The slug of the perk the app gates on; created when the app has none by it")
 	flags.StringVar(&opts.product, "product", "", "The slug of the product the app sells; created as a monthly subscription when the app has none by it")
-	flags.StringVar(&opts.location, "location", "", "The slug of the paywall location the app presents; created when the app has none by it")
+	flags.StringVar(&opts.location, "location", "", "The slug of the location the app presents; created when the app has none by it")
 	checks := cli.AddStringsFlag(cmd, "check", "", "A command that must pass, instead of the app's typecheck or build")
 	flags.BoolVar(&opts.allowDirty, "allow-dirty", false, "Run although git shows uncommitted changes, or this is not a git repository")
 	flags.BoolVar(&opts.restart, "restart", false, "Forget an earlier run here and start over")

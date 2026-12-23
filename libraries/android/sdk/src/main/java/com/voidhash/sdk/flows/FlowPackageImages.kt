@@ -30,9 +30,8 @@ private class UnreadablePackage : Exception()
  * @property urls every image URL a node of the package can show, as `images` of its `META`
  *   section lists them.
  * @property sha256 the lowercase hex SHA-256 its build recorded for each uploaded image the
- *   package shows, by URL (`META` `imageSha256`). An image URL missing here was typed by a
- *   designer or is worked out on the device, or the package was built before builds recorded
- *   hashes: it is shown unverified.
+ *   package shows, by URL (`META` `imageSha256`). Inline images are listed verbatim.
+ *   Only packages before ABI 19 may list a remote image without its digest.
  */
 class FlowPackageImages(val urls: List<String> = emptyList(), val sha256: Map<String, String> = emptyMap()) {
     override fun equals(other: Any?): Boolean = other is FlowPackageImages && other.urls == urls && other.sha256 == sha256
@@ -52,27 +51,22 @@ class FlowPackageImages(val urls: List<String> = emptyList(), val sha256: Map<St
          * beyond what the bytes left could hold.
          */
         fun of(bytes: ByteArray): FlowPackageImages = try {
-            val reader = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
-            if (reader.int != PACKAGE_MAGIC) throw UnreadablePackage()
-            // The ABI version and the flags: the section layout read here is the same in every version.
-            reader.skip(4)
-            var strings: ByteBuffer? = null
-            var meta: ByteBuffer? = null
-            repeat(reader.count(SECTION_HEADER_BYTES)) {
-                val tag = ByteArray(4).also(reader::get).toString(Charsets.US_ASCII)
-                val body = reader.section()
-                when (tag) {
-                    "STRS" -> strings = body
-                    "META" -> meta = body
-                }
-            }
-            val table = readStrings(strings ?: throw UnreadablePackage())
-            imagesOf(meta ?: throw UnreadablePackage(), table)
+            readTables(bytes) { abi, strings, meta -> imagesOf(meta, strings, abi) }
         } catch (error: UnreadablePackage) {
             FlowPackageImages()
         } catch (error: RuntimeException) {
             // A buffer read past its end, or anything else a malformed package trips.
             FlowPackageImages()
+        }
+
+        /** Validates bytes from any renderer source, including the SDK host and inline media. */
+        fun verifyImage(url: String, image: ByteArray, sha256: String?) {
+            if (image.size > MAX_FLOW_IMAGE_BYTES) throw FlowImageMismatchException()
+            val type = imageType(image) ?: throw FlowImageMismatchException()
+            if (url.startsWith("data:") && !url.substringAfter(':').substringBefore(',').substringBefore(';').equals(type, true)) {
+                throw FlowImageMismatchException()
+            }
+            verify(image, sha256)
         }
 
         /**
@@ -91,6 +85,93 @@ class FlowPackageImages(val urls: List<String> = emptyList(), val sha256: Map<St
  * damaged at rest or on the way. The image is not shown and not kept.
  */
 class FlowImageMismatchException : IOException("its bytes are not the ones the flow's build recorded")
+
+/** The languages a flow package is written in, read without the renderer. */
+internal object FlowPackageLanguages {
+    /**
+     * The languages of the package [bytes] as locale tags: the one it falls back to first. Empty
+     * for a package this reader cannot make sense of; the renderer reports one it cannot show.
+     */
+    fun of(bytes: ByteArray): List<String> = try {
+        readTables(bytes) { _, strings, meta ->
+            if (meta.get().toInt() != VALUE_OBJECT) throw UnreadablePackage()
+            fun string(): String {
+                if (meta.get().toInt() != VALUE_STRING) throw UnreadablePackage()
+                return strings.getOrNull(meta.int) ?: throw UnreadablePackage()
+            }
+            var fallback: String? = null
+            var languages = emptyList<String>()
+            repeat(meta.count(OBJECT_ENTRY_BYTES)) {
+                when (strings.getOrNull(meta.int) ?: throw UnreadablePackage()) {
+                    "defaultLocale" -> fallback = string()
+                    "locales" -> {
+                        if (meta.get().toInt() != VALUE_ARRAY) throw UnreadablePackage()
+                        languages = List(meta.count(STRING_VALUE_BYTES)) { string() }
+                    }
+                    else -> skipValue(meta, depth = 1)
+                }
+            }
+            fallback?.let { (listOf(it) + languages).distinct() }.orEmpty()
+        }
+    } catch (error: UnreadablePackage) {
+        emptyList()
+    } catch (error: RuntimeException) {
+        emptyList()
+    }
+}
+
+/** The addresses a flow package is written with, read without the renderer. */
+internal object FlowPackageLinks {
+    /**
+     * The addresses written into the package [bytes] (`META` `links`), which its links may open:
+     * they are part of the bytes the server signed. Empty for a package this reader cannot make
+     * sense of.
+     */
+    fun of(bytes: ByteArray): Set<String> = try {
+        readTables(bytes) { _, strings, meta ->
+            if (meta.get().toInt() != VALUE_OBJECT) throw UnreadablePackage()
+            val links = HashSet<String>()
+            repeat(meta.count(OBJECT_ENTRY_BYTES)) {
+                if (strings.getOrNull(meta.int) != "links") {
+                    skipValue(meta, depth = 1)
+                    return@repeat
+                }
+                if (meta.get().toInt() != VALUE_OBJECT) throw UnreadablePackage()
+                repeat(meta.count(4 + STRING_VALUE_BYTES)) {
+                    // The link's name, then its address.
+                    meta.skip(4)
+                    if (meta.get().toInt() != VALUE_STRING) throw UnreadablePackage()
+                    links += strings.getOrNull(meta.int) ?: throw UnreadablePackage()
+                }
+            }
+            links
+        }
+    } catch (error: UnreadablePackage) {
+        emptySet()
+    } catch (error: RuntimeException) {
+        emptySet()
+    }
+}
+
+/** Finds the package's format version, string table and metadata for [read]. */
+private fun <T> readTables(bytes: ByteArray, read: (abi: Int, strings: List<String>, meta: ByteBuffer) -> T): T {
+    val reader = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+    if (reader.int != PACKAGE_MAGIC) throw UnreadablePackage()
+    // The ABI version and the flags: the section layout read here is the same in every version.
+    val abi = reader.short.toInt() and 0xffff
+    reader.skip(2)
+    var strings: ByteBuffer? = null
+    var meta: ByteBuffer? = null
+    repeat(reader.count(SECTION_HEADER_BYTES)) {
+        val tag = ByteArray(4).also(reader::get).toString(Charsets.US_ASCII)
+        val body = reader.section()
+        when (tag) {
+            "STRS" -> strings = body
+            "META" -> meta = body
+        }
+    }
+    return read(abi, readStrings(strings ?: throw UnreadablePackage()), meta ?: throw UnreadablePackage())
+}
 
 /** A section's tag and length. */
 private const val SECTION_HEADER_BYTES = 8
@@ -141,7 +222,7 @@ private fun readStrings(section: ByteBuffer): List<String> = List(section.count(
 }
 
 /** The `images` and `imageSha256` of the metadata object in [meta]; none without them. */
-private fun imagesOf(meta: ByteBuffer, strings: List<String>): FlowPackageImages {
+private fun imagesOf(meta: ByteBuffer, strings: List<String>, abi: Int): FlowPackageImages {
     if (meta.get().toInt() != VALUE_OBJECT) throw UnreadablePackage()
     fun string(): String {
         if (meta.get().toInt() != VALUE_STRING) throw UnreadablePackage()
@@ -159,13 +240,17 @@ private fun imagesOf(meta: ByteBuffer, strings: List<String>): FlowPackageImages
                 if (meta.get().toInt() != VALUE_OBJECT) throw UnreadablePackage()
                 repeat(meta.count(4 + STRING_VALUE_BYTES)) {
                     val url = strings.getOrNull(meta.int) ?: throw UnreadablePackage()
-                    sha256[url] = string().lowercase()
+                    val hash = string().lowercase()
+                    if (hash.length != 64 || hash.any { it !in '0'..'9' && it !in 'a'..'f' } || url in sha256) throw UnreadablePackage()
+                    sha256[url] = hash
                 }
             }
             else -> skipValue(meta, depth = 1)
         }
     }
-    return FlowPackageImages(urls, sha256)
+    // Embedded media is pinned by the package itself. Only legacy packages allow
+    // listed remote images without an upload digest.
+    return FlowPackageImages(urls.distinct().filter { abi < 19 || it.startsWith("data:") || it in sha256 }, sha256)
 }
 
 private fun skipValue(reader: ByteBuffer, depth: Int) {

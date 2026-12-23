@@ -14,19 +14,29 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.concurrent.ConcurrentHashMap
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
-/** Packages kept on disk; the least recently used beyond this are deleted. */
+/**
+ * Packages kept on disk besides the ones locations last showed; the least recently used beyond this
+ * are deleted.
+ */
 private const val MAX_CACHED_PACKAGES = 8
 
 /** A package larger than this is refused rather than held in memory. */
 internal const val MAX_FLOW_PACKAGE_BYTES = 16 * 1024 * 1024
 
-/** How many withdrawn packages the store refuses on its own, newest first. */
-private const val MAX_WITHDRAWN_PACKAGES = 100
+/**
+ * How many withdrawn packages are remembered, newest first. Far more than an app ever withdraws, so
+ * forgetting the oldest never brings a package back in practice.
+ */
+internal const val MAX_WITHDRAWN_PACKAGES = 1000
+
+/** Cache key of the package each location last showed, by location. */
+private const val SHOWN_PACKAGES_CACHE_KEY = "paywall-packages:shown"
 
 /** Cache key of the packages withdrawn as bad, newest first. */
 private const val WITHDRAWN_PACKAGES_CACHE_KEY = "paywall-packages:withdrawn"
@@ -45,7 +55,7 @@ internal enum class FlowPackageFailure {
 
 /** What [FlowPackageStore.load] came to. */
 internal sealed class FlowPackageLoad {
-    /** The verified bytes of a package; [fromCache] when they were already on the device, a fallback included. */
+    /** The verified bytes of a package; [fromCache] when they were already on the device, never another release. */
     class Loaded(val bytes: ByteArray, val fromCache: Boolean) : FlowPackageLoad()
 
     /** No verified package could be had; [failure] says why the one asked for could not. */
@@ -59,16 +69,9 @@ private class PackageIntegrityException(message: String) : IOException(message)
  * Downloads flow packages and keeps them on disk, content-addressed by their SHA-256.
  *
  * Every package is verified against the hash its release names, on download and again when it
- * is read back, so a truncated or tampered file is never handed to a renderer. The last package
- * that loaded for a location is remembered, so a location whose newest package cannot be
- * downloaded — the device is offline, the host is unreachable — shows the previous one instead.
- *
- * Never a withdrawn one, though. A resolve answer lists the packages withdrawn as bad at its
- * location ([answered]): the location forgets one it last showed, whose file is deleted unless
- * another location still shows it, and the store keeps the most recent [MAX_WITHDRAWN_PACKAGES]
- * hashes, which it refuses to hand out, as a fallback or as the package an answer names, since
- * an answer cached under another key may still name one. An answer serving a hash again takes it
- * off that list: a withdrawal can be reversed.
+ * is read back. Downloads only stage bytes. The answer in the client's scoped cache
+ * pins these bytes, including their media manifest, by digest. An unsigned resolve cannot
+ * authorize a different showing, even if the package is identical.
  *
  * @param directory where packages are stored; a cache directory, since everything in it can be
  *   downloaded again.
@@ -86,40 +89,48 @@ internal class FlowPackageStore(
      */
     private val onLoaded: (sha256: String, bytes: ByteArray) -> Unit = { _, _ -> },
 ) {
-    /**
-     * Guards the withdrawn list with what locations remember: a package [load] remembers is
-     * checked against the list under it, and [answered] updates the list and forgets packages
-     * under it, so a withdrawal arriving during a load never leaves the withdrawn package kept.
-     */
     private val withdrawnLock = Any()
+    private val shownLock = Any()
+    private val refusedHashes = ConcurrentHashMap.newKeySet<String>()
 
     /**
-     * The verified bytes of [reference], downloading them unless they are cached. Falls back to
-     * the last package loaded for [locationSlug] when [reference] is unavailable; fails when there
-     * is none either. Neither may be a package [withdrawn], the list of the answer naming
-     * [reference], or the store's own list names.
+     * Keeps the package [locationSlug] just showed until a newer one has been shown there: it stands
+     * in while a newer build cannot be downloaded.
      */
+    fun shown(locationSlug: String, sha256: String) {
+        synchronized(shownLock) {
+            val packages = shownPackages()
+            if (packages.optString(locationSlug) == sha256.lowercase()) return
+            cacheManager.set(SHOWN_PACKAGES_CACHE_KEY, packages.put(locationSlug, sha256.lowercase()))
+        }
+    }
+
+    /** A copy of the hash of the package each location last showed. */
+    private fun shownPackages(): JSONObject =
+        JSONObject(cacheManager.getObject(SHOWN_PACKAGES_CACHE_KEY)?.value?.toString() ?: "{}")
+
+    /** A renderer rejected this digest. Refuse it for this SDK session, including staged copies. */
+    fun quarantine(sha256: String) {
+        refusedHashes.add(sha256.lowercase())
+    }
+
+    /** Only the requested digest can satisfy a load. */
     suspend fun load(
         locationSlug: String,
         reference: FlowPackageReference,
         withdrawn: Collection<String> = emptyList(),
     ): FlowPackageLoad = withContext(ioDispatcher) {
-        val refused = withdrawnPackages() + withdrawn.map(String::lowercase)
-        val failure = if (reference.sha256 in refused) {
-            onWarning("The paywall package for \"$locationSlug\" was withdrawn and is not shown")
+        val refused = withdrawn.map(String::lowercase)
+        val failure = if (reference.sha256 in refused || isWithdrawn(reference.sha256)) {
+            onWarning("The flow package for \"$locationSlug\" was withdrawn and is not shown")
             FlowPackageFailure.WITHDRAWN
         } else {
             try {
                 val cached = readVerified(reference.sha256)
                 val bytes = cached ?: fetch(reference)
                 // Withdrawn while it was read or downloaded: not kept, and not shown.
-                val withdrawnMeanwhile = synchronized(withdrawnLock) {
-                    (reference.sha256 in withdrawnPackages()).also { withdrawnNow ->
-                        if (!withdrawnNow) rememberLocation(locationSlug, reference.sha256)
-                    }
-                }
-                if (withdrawnMeanwhile) {
-                    deleteUnlessShown(reference.sha256)
+                if (isWithdrawn(reference.sha256)) {
+                    packageFile(reference.sha256).delete()
                     return@withContext FlowPackageLoad.Failed(FlowPackageFailure.WITHDRAWN)
                 }
                 onLoaded(reference.sha256, bytes)
@@ -127,51 +138,34 @@ internal class FlowPackageStore(
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                onWarning("Failed to load the paywall package for \"$locationSlug\": ${error.message}")
+                onWarning("Failed to load the flow package for \"$locationSlug\": ${error.message}")
                 if (error is PackageIntegrityException) FlowPackageFailure.INTEGRITY else FlowPackageFailure.DOWNLOAD
             }
         }
 
-        val previous = rememberedSha256(locationSlug)
-            ?.takeIf { it != reference.sha256 && it !in refused }
-            ?: return@withContext FlowPackageLoad.Failed(failure)
-        val fallback = readVerified(previous) ?: return@withContext FlowPackageLoad.Failed(failure)
-        onWarning("Showing the previously loaded paywall package for \"$locationSlug\"")
-        onLoaded(previous, fallback)
-        FlowPackageLoad.Loaded(fallback, fromCache = true)
+        FlowPackageLoad.Failed(if (isWithdrawn(reference.sha256)) FlowPackageFailure.WITHDRAWN else failure)
     }
 
-    /**
-     * Takes in what an answer for [locationSlug] says about packages: it serves [serving], and
-     * [withdrawn] are withdrawn. The location forgets a package it last showed that is withdrawn,
-     * and its file is deleted unless another location still shows it.
-     */
+    /** Unsigned answers can add withdrawals but cannot restore a digest. */
+    @Suppress("UNUSED_PARAMETER")
     suspend fun answered(locationSlug: String, serving: String?, withdrawn: List<String>) {
         val listed = withdrawn.map(String::lowercase)
-        val served = serving?.lowercase()
-        // Most answers list nothing and serve a package that was never withdrawn.
-        if (listed.isEmpty() && (served == null || served !in withdrawnPackages())) return
+        if (listed.isEmpty()) return
+        // Block prepared views immediately, even while the disk write waits for a worker.
+        refusedHashes.addAll(listed)
         withContext(ioDispatcher) {
-            val forgotten = synchronized(withdrawnLock) {
+            synchronized(withdrawnLock) {
                 val known = withdrawnPackages()
-                val updated = (listed + known).distinct().filter { it != served }.take(MAX_WITHDRAWN_PACKAGES)
+                val updated = (listed + known).distinct().take(MAX_WITHDRAWN_PACKAGES)
                 if (updated != known) cacheManager.set(WITHDRAWN_PACKAGES_CACHE_KEY, JSONArray(updated))
-                rememberedSha256(locationSlug)?.takeIf { it in listed }?.also { cacheManager.delete(locationKey(locationSlug)) }
             }
-            forgotten?.let(::deleteUnlessShown)
+            listed.filter { it.matches(Regex("[a-f0-9]{64}")) }.forEach { packageFile(it).delete() }
         }
     }
 
-    /** Whether an answer listed [sha256] as withdrawn: no package it names is shown, not even one an app bundles. */
-    fun isWithdrawn(sha256: String): Boolean = sha256.lowercase() in withdrawnPackages()
-
-    /** Deletes the package [sha256] names unless a location still remembers it. */
-    private fun deleteUnlessShown(sha256: String) {
-        val stillShown = cacheManager.getCacheKeys()
-            .filter { it.startsWith(LOCATION_KEY_PREFIX) }
-            .any { key -> cacheManager.getObject(key)?.value?.optString("sha256") == sha256 }
-        if (!stillShown) packageFile(sha256).delete()
-    }
+    /** Withdrawal applies across locations, including bundled and already prepared packages. */
+    fun isWithdrawn(sha256: String): Boolean =
+        sha256.lowercase() in refusedHashes || sha256.lowercase() in withdrawnPackages()
 
     /** The packages withdrawn as bad that this store knows of, newest first. */
     private fun withdrawnPackages(): List<String> {
@@ -196,11 +190,11 @@ internal class FlowPackageStore(
         val bytes = try {
             file.readBytes()
         } catch (error: IOException) {
-            onWarning("Failed to read a cached paywall package: ${error.message}")
+            onWarning("Failed to read a cached flow package: ${error.message}")
             return null
         }
         if (sha256Hex(bytes) != sha256) {
-            onWarning("Discarding a cached paywall package that does not match its hash")
+            onWarning("Discarding a cached flow package that does not match its hash")
             file.delete()
             return null
         }
@@ -225,33 +219,23 @@ internal class FlowPackageStore(
             prune()
         } catch (error: IOException) {
             // The bytes are verified and in memory; only the offline fallback is lost.
-            onWarning("Failed to cache a paywall package: ${error.message}")
+            onWarning("Failed to cache a flow package: ${error.message}")
         }
     }
 
     private fun prune() {
         val packages = directory.listFiles { file -> file.name.endsWith(PACKAGE_SUFFIX) } ?: return
-        packages.sortedByDescending(File::lastModified)
+        val shown = shownPackages().let { all -> all.keys().asSequence().map { all.optString(it) + PACKAGE_SUFFIX }.toSet() }
+        packages.filter { it.name !in shown }
+            .sortedByDescending(File::lastModified)
             .drop(MAX_CACHED_PACKAGES)
             .forEach(File::delete)
     }
 
-    private fun rememberLocation(locationSlug: String, sha256: String) {
-        val key = locationKey(locationSlug)
-        if (rememberedSha256(locationSlug) == sha256) return
-        cacheManager.set(key, JSONObject().put("sha256", sha256))
-    }
-
-    private fun rememberedSha256(locationSlug: String): String? =
-        cacheManager.getObject(locationKey(locationSlug))?.value?.optString("sha256")?.takeIf { it.length == 64 }
-
     private fun packageFile(sha256: String) = File(directory, sha256 + PACKAGE_SUFFIX)
-
-    private fun locationKey(locationSlug: String) = LOCATION_KEY_PREFIX + locationSlug
 
     companion object {
         private const val PACKAGE_SUFFIX = ".vhfp"
-        private const val LOCATION_KEY_PREFIX = "paywall-package:"
 
         /** Lowercase hex SHA-256 of [bytes]. */
         fun sha256Hex(bytes: ByteArray): String = hex(MessageDigest.getInstance("SHA-256").digest(bytes))
@@ -272,14 +256,14 @@ internal const val FLOW_PACKAGE_DOWNLOAD_TIMEOUT_MS = 20_000L
  * at most [MAX_FLOW_PACKAGE_BYTES].
  *
  * The download passes through [gate] under a breaker of its own per package host, so while that
- * host is failing a presentation falls back to the last package at once instead of waiting out
+ * host is failing a presentation fails at once instead of waiting out
  * another download.
  */
 internal fun downloadFlowPackage(httpClient: Call.Factory, url: String, gate: OutboundGate? = null): ByteArray =
     downloadFlowAsset(
         httpClient, url, gate,
         breaker = "packages",
-        operation = "paywall.package",
+        operation = "flow.package",
         what = "package",
         maxBytes = MAX_FLOW_PACKAGE_BYTES,
         timeoutMs = FLOW_PACKAGE_DOWNLOAD_TIMEOUT_MS,
@@ -306,6 +290,7 @@ internal fun downloadFlowAsset(
     maxBytes: Int,
     timeoutMs: Long,
     pinned: Boolean = false,
+    onCall: ((Call) -> Unit)? = null,
 ): ByteArray {
     // Refused before any request, and not counted against the host: the URL is the problem.
     var current = FlowUrlPolicy.permitted(url, pinned) ?: throw IOException("$what URL refused: flows download only over https, from hosts on the internet")
@@ -325,6 +310,7 @@ internal fun downloadFlowAsset(
             val call = client.newCall(Request.Builder().url(current).get().build())
             val remainingMs = TimeUnit.NANOSECONDS.toMillis(deadline - System.nanoTime())
             if (remainingMs <= 0) throw IOException("$what download timed out")
+            onCall?.invoke(call)
             call.timeout().timeout(remainingMs, TimeUnit.MILLISECONDS)
             try {
                 call.execute().use { response ->
@@ -364,7 +350,7 @@ internal fun downloadFlowAsset(
                     }.also { gate?.breaker?.recordSuccess(permit, operation) }
                 }
             } catch (error: IOException) {
-                if (hostFailed) gate?.recordHostFailure(permit, operation)
+                if (hostFailed && (onCall == null || !call.isCanceled())) gate?.recordHostFailure(permit, operation)
                 throw error
             }
         }

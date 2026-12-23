@@ -31,8 +31,11 @@ internal interface PushDevice {
     /** Whether the app is starting and has shown nothing yet. */
     val isLaunching: Boolean
 
-    /** The permission now; `null` when only an open activity could tell a refusal from no question. */
-    suspend fun permission(): PushPermission?
+    /**
+     * The permission now, read above [activity] or else the open one; `null` when only an activity
+     * could tell a refusal from no question.
+     */
+    suspend fun permission(activity: Activity? = null): PushPermission?
 
     suspend fun request(activity: Activity): PermissionAnswer
 
@@ -83,14 +86,14 @@ internal class AndroidPushDevice(
     private val notifications: NotificationManager?
         get() = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
 
-    override suspend fun permission(): PushPermission? {
+    override suspend fun permission(activity: Activity?): PushPermission? {
         if (sdk < Build.VERSION_CODES.TIRAMISU) {
             // Before Android 7 notifications cannot be turned off per app through a public API.
             val allowed = sdk < Build.VERSION_CODES.N || notifications?.areNotificationsEnabled() != false
             return if (allowed) PushPermission.GRANTED else PushPermission.DENIED
         }
         if (isGranted()) return PushPermission.GRANTED
-        return currentActivity()?.let { refusal(it) }
+        return (activity ?: currentActivity())?.let { refusal(it) }
     }
 
     private fun isGranted(): Boolean =

@@ -11,9 +11,9 @@ class AuditLogList extends \Voidhash\Generated\Core\Runtime\Client\BaseEndpoint 
      * @param array{
      *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
      *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
-     *    "entityType"?: string, //Only entries about this kind of entity, such as `product`, `paywall`, `feature_flag` or `api_key`.
+     *    "entityType"?: string, //Only entries about this kind of entity, such as `product`, `feature_flag` or `api_key`.
      *    "entityId"?: string, //Only entries about the entity with this id.
-     *    "parentEntityId"?: string, //Only entries about entities that belong to this one, such as every build of a paywall.
+     *    "parentEntityId"?: string, //Only entries about entities that belong to this one, such as every build of a flow.
      * } $queryParameters
      */
     public function __construct(string $projectId, array $queryParameters = [])

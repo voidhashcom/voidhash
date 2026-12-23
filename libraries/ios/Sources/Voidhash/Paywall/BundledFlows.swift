@@ -6,11 +6,14 @@ import VoidhashCore
 struct BundledFlow: Sendable, Equatable {
     /// The answer the flow stands for: the location, showing, paywall and release its events and
     /// purchases name, and its package. It never carries an exposure token.
-    let answer: SdkResolvedPaywall
+    let answer: SdkResolvedFlow
     /// The package's bytes, which hash to the SHA-256 the answer names.
     let package: Data
 
-    init(answer: SdkResolvedPaywall, package: Data) {
+    let notAfter: Date?
+
+    init(answer: SdkResolvedFlow, package: Data, notAfter: Date? = nil) {
+        self.notAfter = notAfter
         self.answer = answer
         self.package = package
     }
@@ -32,7 +35,8 @@ struct BundledFlow: Sendable, Equatable {
 /// A bundled flow is used only when the device has no answer for the location, cached or fresh,
 /// and cannot get one; never when Voidhash answered that the location shows nothing, however long
 /// ago; never when its revision is not the one the app presents; never when its package is
-/// withdrawn, which any answer since may have said, or is one the renderer cannot read. Nothing is
+/// withdrawn, which any answer since may have said, or is one the renderer cannot read; and never
+/// for a package of format 19 or later, which is shown only under a signed assignment. Nothing is
 /// read until a presentation needs it.
 struct BundledFlows: Sendable {
     /// The folder's name in the main bundle.
@@ -88,10 +92,12 @@ struct BundledFlows: Sendable {
                 "it was taken for revision \(bundledRevision) of the location's interface, and the app presents revision \(revision)"
             )
         }
+        var expiry: Date?
         if let value = object["notAfter"] {
             guard let text = value as? String, let notAfter = Self.timestamp(text) else {
                 return skip("its notAfter is not a timestamp such as 2026-12-31T00:00:00Z")
             }
+            expiry = notAfter
             guard now <= notAfter else {
                 return skip("it is past its notAfter")
             }
@@ -104,15 +110,20 @@ struct BundledFlows: Sendable {
             object["showing"] = showing
         }
         guard let cleaned = try? JSONSerialization.data(withJSONObject: object),
-            let answer = try? JSONDecoder().decode(SdkResolvedPaywall.self, from: cleaned)
+            let answer = try? JSONDecoder().decode(SdkResolvedFlow.self, from: cleaned)
         else {
             return skip("\(location).json is not a resolve answer")
         }
         guard answer.location.slug == location else {
             return skip("\(location).json is the answer for \"\(answer.location.slug)\"")
         }
-        guard let flowPackage = answer.showing.paywallRelease?.flowPackage else {
+        guard let flowPackage = answer.showing.flowRelease?.flowPackage else {
             return skip("its answer names no flow package")
+        }
+        // A flow of format 19 is shown only under a signed, live assignment for this
+        // installation, which a file in the app cannot carry.
+        guard flowPackage.abiVersion < 19 else {
+            return skip("a flow of package format \(flowPackage.abiVersion) is shown only when Voidhash assigns it")
         }
         let file = directory.appendingPathComponent("\(location).vhfp")
         guard
@@ -125,7 +136,7 @@ struct BundledFlows: Sendable {
         guard FlowPackageStore.sha256(package) == flowPackage.sha256.lowercased() else {
             return skip("\(location).vhfp does not match the SHA-256 its answer names")
         }
-        return BundledFlow(answer: answer, package: package)
+        return BundledFlow(answer: answer, package: package, notAfter: expiry)
     }
 
     /// A JSON value that is a whole number from 0 up, as Android reads it too: `absent` when

@@ -1,5 +1,5 @@
 // Package types holds `voidhash types`: the type files generated from a
-// project's products, paywall locations and perks.
+// project's products, locations and perks.
 package types
 
 import (
@@ -30,7 +30,7 @@ func New(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "types",
 		Short: "Generate and check the type files of the app's slugs.",
-		Long: `Generate and check the type files of this directory's app: its product, paywall location and perk slugs as types of your app's language, so a mistyped slug does not compile.
+		Long: `Generate and check the type files of this directory's app: its product, location and perk slugs as types of your app's language, so a mistyped slug does not compile.
 
 ` + configured,
 	}
@@ -170,10 +170,10 @@ type projectSchema struct {
 				Type nativeType `json:"type"`
 			} `json:"payload"`
 		} `json:"events"`
-		Paywalls []struct {
+		Flows []struct {
 			Slug string `json:"slug"`
 			Name string `json:"name"`
-		} `json:"paywalls"`
+		} `json:"flows"`
 	} `json:"nativeComponents"`
 }
 
@@ -246,6 +246,9 @@ func fetchSchema(ctx context.Context, app *cli.App, projectID string) (codegen.S
 	}
 	var natives []codegen.NativeComponent
 	for _, declared := range fetched.Value.NativeComponents {
+		if declared.Flows == nil {
+			return codegen.Schema{}, "", cli.Failf("The schema for native component %q is missing its flows.", declared.Name)
+		}
 		native := codegen.NativeComponent{Name: declared.Name, ID: declared.ID, Version: declared.Version}
 		for _, prop := range declared.Props {
 			native.Props = append(native.Props, codegen.NativeProp{Key: prop.Key, Type: prop.Type.codegen(), Writable: prop.IsWritable})
@@ -257,8 +260,8 @@ func fetchSchema(ctx context.Context, app *cli.App, projectID string) (codegen.S
 			}
 			native.Events = append(native.Events, converted)
 		}
-		for _, paywall := range declared.Paywalls {
-			native.Paywalls = append(native.Paywalls, codegen.NativePaywall{Slug: paywall.Slug, Name: paywall.Name})
+		for _, flow := range declared.Flows {
+			native.Flows = append(native.Flows, codegen.NativeFlow{Slug: flow.Slug, Name: flow.Name})
 		}
 		natives = append(natives, native)
 	}
@@ -381,7 +384,7 @@ func bindsNatives(targets []target) bool {
 	return false
 }
 
-// nativeConflict is the error of paywalls using one native component name
+// nativeConflict is the error of flows using one native component name
 // at different versions, which no single view can serve.
 func nativeConflict(schema codegen.Schema) error {
 	conflicts := codegen.NativeConflicts(schema)
@@ -392,23 +395,23 @@ func nativeConflict(schema codegen.Schema) error {
 	for _, conflict := range conflicts {
 		var versions []string
 		for _, version := range conflict.Versions {
-			var paywalls []string
-			for _, paywall := range version.Paywalls {
-				paywalls = append(paywalls, fmt.Sprintf("%q (%s)", paywall.Name, paywall.Slug))
+			var flows []string
+			for _, flow := range version.Flows {
+				flows = append(flows, fmt.Sprintf("%q (%s)", flow.Name, flow.Slug))
 			}
-			versions = append(versions, fmt.Sprintf("version %s in %s", version.Version, strings.Join(paywalls, ", ")))
+			versions = append(versions, fmt.Sprintf("version %s in %s", version.Version, strings.Join(flows, ", ")))
 		}
 		described = append(described, fmt.Sprintf("The native component %q has %s; one view cannot serve both.", conflict.Name, strings.Join(versions, " and ")))
 	}
 	return cli.Failf("%s", strings.Join(described, "\n")).
-		WithHint("Make the component's properties and events the same in each paywall and deploy it, or give one of them another native name.")
+		WithHint("Make the component's properties and events the same in each flow and deploy it, or give one of them another native name.")
 }
 
 // noteUntypedNatives says that TypeScript files type no native components,
 // when the project has some and no file of another language is configured.
 func noteUntypedNatives(app *cli.App, schema codegen.Schema, targets []target) {
 	if len(schema.NativeComponents) > 0 && !bindsNatives(targets) {
-		app.Notef("The app's paywalls have components the app can render with its own views. Swift and Kotlin files get bindings for them; TypeScript files do not, since React Native apps cannot provide such views yet.")
+		app.Notef("The app's flows have components the app can render with its own views. Swift and Kotlin files get bindings for them; TypeScript files do not, since React Native apps cannot provide such views yet.")
 	}
 }
 
@@ -482,7 +485,7 @@ func newGenerate(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "generate",
 		Short: "Write the type files from the app as it is now.",
-		Long: `Write the type files of this directory's app from its products, paywall locations and perks as they are now.
+		Long: `Write the type files of this directory's app from its products, locations and perks as they are now.
 
 ` + configured + `
 
@@ -643,7 +646,7 @@ voidhash types check --language kotlin`,
 			return err
 		}
 		// Native bindings need the schema itself: which components it has,
-		// and whether paywalls disagree on one.
+		// and whether flows disagree on one.
 		var schema codegen.Schema
 		var current string
 		if bindsNatives(targets) {

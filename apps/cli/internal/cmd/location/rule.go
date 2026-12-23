@@ -14,14 +14,14 @@ import (
 	"github.com/voidhashcom/voidhash/libraries/go/api"
 )
 
-// rule shows a paywall to everyone its conditions hold for. Position counts
+// rule shows a flow to everyone its conditions hold for. Position counts
 // from 0 within the rule's environment.
 type rule struct {
 	ID          string      `json:"id"`
 	Environment string      `json:"environment"`
 	Position    int         `json:"position"`
 	Name        *string     `json:"name"`
-	PaywallID   string      `json:"paywallId"`
+	FlowID      string      `json:"flowId"`
 	Conditions  []condition `json:"conditions"`
 }
 
@@ -30,7 +30,7 @@ type rule struct {
 type ruleBody struct {
 	Conditions []condition `json:"conditions"`
 	Name       *string     `json:"name"`
-	PaywallID  string      `json:"paywallId"`
+	FlowID     string      `json:"flowId"`
 }
 
 func bodyOf(existing rule) ruleBody {
@@ -41,12 +41,12 @@ func bodyOf(existing rule) ruleBody {
 		}
 		conditions[index] = asked
 	}
-	return ruleBody{Conditions: conditions, Name: existing.Name, PaywallID: existing.PaywallID}
+	return ruleBody{Conditions: conditions, Name: existing.Name, FlowID: existing.FlowID}
 }
 
 func listRules(ctx context.Context, app *cli.App, projectID, locationID string) (cli.List[rule], error) {
 	return cli.ListAll[rule](ctx, app, func(c *api.Client, page cli.Page) (*http.Response, error) {
-		return c.PaywallLocationsListRules(ctx, projectID, locationID, &api.PaywallLocationsListRulesParams{Cursor: page.Cursor, Limit: page.Limit})
+		return c.LocationsListRules(ctx, projectID, locationID, &api.LocationsListRulesParams{Cursor: page.Cursor, Limit: page.Limit})
 	})
 }
 
@@ -57,16 +57,16 @@ func replaceRules(ctx context.Context, app *cli.App, projectID, locationID, env 
 	return cli.Fetch[struct {
 		Rules []rule `json:"rules"`
 	}](ctx, app, func(c *api.Client) (*http.Response, error) {
-		return c.PaywallLocationsReplaceRulesWithBody(ctx, projectID, locationID,
-			&api.PaywallLocationsReplaceRulesParams{Environment: environmentOf(env)},
+		return c.LocationsReplaceRulesWithBody(ctx, projectID, locationID,
+			&api.LocationsReplaceRulesParams{Environment: environmentOf(env)},
 			paywalls.JSONContentType, paywalls.JSONBody(map[string]any{"rules": rules}))
 	})
 }
 
 // describeRule is a rule as a line: "1. everyone whose country is DE or AT
 // → Annual upsell (Germany)".
-func describeRule(one rule, all []paywalls.Paywall) string {
-	line := fmt.Sprintf("%d. everyone whose %s → %s", one.Position+1, describeConditions(one.Conditions), paywalls.PaywallName(all, one.PaywallID))
+func describeRule(one rule, all []paywalls.Flow) string {
+	line := fmt.Sprintf("%d. everyone whose %s → %s", one.Position+1, describeConditions(one.Conditions), paywalls.FlowName(all, one.FlowID))
 	if one.Environment == "test" {
 		line += ", test keys only"
 	}
@@ -82,26 +82,28 @@ const ruleEnvUsage = "Whose apps the rule answers: production (the default), who
 func newRule(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "rule",
-		Short: "Show another paywall at a location to the end users a rule matches.",
-		Long:  "Show another paywall at a location to the end users a rule matches: add a rule with --when conditions, or remove one. Rules are read in order after pins, and the first that matches decides; 'voidhash location view' lists them.",
+		Short: "Manage rules for showing flows at a location.",
+		Long:  "Pins take priority over rules. The first matching rule wins. Run 'voidhash location view' to see the order.",
 	}
 	cmd.AddCommand(newRuleAdd(app), newRuleRemove(app))
 	return cmd
 }
 
-// newRuleAdd creates `voidhash location rule add <location> <paywall> --when … [--name] [--first] [--env]`.
+// newRuleAdd creates `voidhash location rule add <location> <flow> --when … [--name] [--first] [--env]`.
 func newRuleAdd(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "add",
-		Short: "Show another paywall at a location to everyone its --when conditions hold for.",
-		Long: `Show another paywall at a location to everyone its --when conditions hold for, in place of what the location shows everyone else; they are outside an experiment running there. Rules are read in order after pins, and the first that matches decides. With --env test, only apps using a test key are answered. A paywall not yet made for the location is made for it first, as the dashboard does. That applies in every environment, --env test included, as a paywall's locations are not per environment; it changes no build and nothing any app is served: what the paywall's design may exchange with apps follows the location from its next build. A location whose interface doesn't fit the paywall's design is refused with what to change.
+		Short: "Show a flow to people who match all --when conditions.",
+		Long: `Add a rule for people who match every --when condition. Pins take priority. The first matching rule wins and excludes the person from the experiment there. Use --env test for apps using a test key only.
 
-A condition is '<what> <how> [<values>]'. What is platform, app_version, os_version, country, locale or trait:<key>. How is in, not in, >=, <, is set or is not set. Values are separated by commas. Repeat --when; all conditions must hold.`,
+Write conditions as '<attribute> <operator> [<values>]'. Use platform, app_version, os_version, country, locale or trait:<key>. Operators are in, not in, >=, <, is set and is not set. Separate values with commas.
+
+If needed, the CLI adds the location to the flow in both environments, even with --env test. Its interface applies from the next build. Incompatible locations are rejected.`,
 		Example: `voidhash location rule add home annual --when 'country in DE,AT' --name Germany
 voidhash location rule add home pro --when 'app_version >= 2.4' --when 'trait:beta is set' --first
 voidhash location rule add home pro --when 'platform in ios' --env test`,
 	}
-	cli.SetArgs(cmd, locationArg, paywallArg)
+	cli.SetArgs(cmd, locationArg, flowArg)
 	when := cli.AddStringsFlag(cmd, "when", "", "A `condition` the rule matches by, such as 'country in DE,AT' or 'trait:beta is set'; all of them must hold")
 	name := cmd.Flags().String("name", "", "A name for the rule")
 	first := cmd.Flags().Bool("first", false, "Read it before the location's other rules instead of after them")
@@ -114,7 +116,7 @@ voidhash location rule add home pro --when 'platform in ios' --env test`,
 		if err != nil {
 			return err
 		}
-		const usage = "voidhash location rule add <location> <paywall> --when <condition> [--env test]"
+		const usage = "voidhash location rule add <location> <flow> --when <condition> [--env test]"
 		conditions := make([]condition, len(*when))
 		for index, typed := range *when {
 			if conditions[index], err = parseCondition(typed); err != nil {
@@ -143,7 +145,7 @@ voidhash location rule add home pro --when 'platform in ios' --env test`,
 		if err != nil {
 			return err
 		}
-		added := ruleBody{Conditions: conditions, PaywallID: chosen.paywall.Id}
+		added := ruleBody{Conditions: conditions, FlowID: chosen.flow.Id}
 		if *name != "" {
 			added.Name = name
 		}
@@ -159,7 +161,7 @@ voidhash location rule add home pro --when 'platform in ios' --env test`,
 		if !*first {
 			rules = append(rules, added)
 		}
-		if err := makeFor(ctx, app, projectID, chosen.paywall, location); err != nil {
+		if err := makeFor(ctx, app, projectID, chosen.flow, location); err != nil {
 			return err
 		}
 		saved, err := replaceRules(ctx, app, projectID, location.ID, *env, rules)
@@ -184,9 +186,9 @@ voidhash location rule add home pro --when 'platform in ios' --env test`,
 			return nil
 		}
 		lines := []string{fmt.Sprintf("%s now shows %s to everyone whose %s%s. It is rule %d of %d; the first rule that matches decides.",
-			label(location), paywallLabel(chosen.paywall), describeConditions(conditions), testSuffix(*env, ", in apps using a test key"), position, len(saved.Value.Rules))}
+			label(location), flowLabel(chosen.flow), describeConditions(conditions), testSuffix(*env, ", in apps using a test key"), position, len(saved.Value.Rules))}
 		if location.Showing == nil && (*env != "test" || location.TestShowing == nil) {
-			lines = append(lines, fmt.Sprintf("%s shows nothing, and a rule shows only where the location shows something: 'voidhash location show %s <paywall>'.",
+			lines = append(lines, fmt.Sprintf("%s shows nothing. To activate the rule, set a default flow with 'voidhash location show %s <flow>'.",
 				label(location), location.Slug))
 		}
 		lines = append(lines, fmt.Sprintf("  Undo it: 'voidhash location rule remove %s %d%s'", location.Slug, position, testSuffix(*env, " --env test")))

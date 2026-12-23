@@ -50,12 +50,12 @@ class SchemaNativeComponentJsonEncodingNormalizer implements DenormalizerInterfa
         if (\array_key_exists('name', $data)) {
             $object->setName($data['name']);
         }
-        if (\array_key_exists('paywalls', $data)) {
+        if (\array_key_exists('flows', $data)) {
             $values_1 = [];
-            foreach ($data['paywalls'] as $value_1) {
-                $values_1[] = $this->denormalizer->denormalize($value_1, \Voidhash\Generated\Core\Model\SchemaNativeComponentPaywallJsonEncoding::class, 'json', $context);
+            foreach ($data['flows'] as $value_1) {
+                $values_1[] = $this->denormalizer->denormalize($value_1, \Voidhash\Generated\Core\Model\SchemaNativeComponentFlowJsonEncoding::class, 'json', $context);
             }
-            $object->setPaywalls($values_1);
+            $object->setFlows($values_1);
         }
         if (\array_key_exists('props', $data)) {
             $values_2 = [];
@@ -80,10 +80,10 @@ class SchemaNativeComponentJsonEncodingNormalizer implements DenormalizerInterfa
         $dataArray['id'] = $data->getId();
         $dataArray['name'] = $data->getName();
         $values_1 = [];
-        foreach ($data->getPaywalls() as $value_1) {
+        foreach ($data->getFlows() as $value_1) {
             $values_1[] = $this->normalizer->normalize($value_1, 'json', $context);
         }
-        $dataArray['paywalls'] = $values_1;
+        $dataArray['flows'] = $values_1;
         $values_2 = [];
         foreach ($data->getProps() as $value_2) {
             $values_2[] = $this->normalizer->normalize($value_2, 'json', $context);

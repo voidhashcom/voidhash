@@ -1,5 +1,5 @@
 import Foundation
-import VoidhashCore
+@_spi(VoidhashFlows) import VoidhashCore
 
 /// Actions available to flows by default. An explicit list at setup restricts them.
 ///
@@ -22,8 +22,8 @@ public enum FlowError: Error, Sendable, Equatable, CustomStringConvertible {
     case disabled
     /// No published flow is assigned to the location for the current person.
     case notAssigned
-    /// Nothing is cached for the location and the backend cannot be reached, or the flow's
-    /// package could not be downloaded.
+    /// Nothing is cached for the location and the backend cannot be reached, the flow's package
+    /// could not be downloaded, or the build on screen was withdrawn.
     case unavailable
     /// This SDK build cannot find its native renderer.
     case rendererMissing
@@ -32,9 +32,9 @@ public enum FlowError: Error, Sendable, Equatable, CustomStringConvertible {
     /// There was nothing to present from, the renderer could not show the flow, or it could no
     /// longer draw a flow it was showing.
     case presentationFailed(String)
-    /// The store has no price for a product the flow sells, so the flow is not shown: `missing`
-    /// names the products it did not return, every one the flow sells when the lookup itself
-    /// failed, and `lookupError` describes that failure.
+    /// The store answered and has none of the products the flow sells, so the flow is not shown:
+    /// `missing` names them. A store that is slow or cannot be reached does not keep a flow from
+    /// being shown, so `lookupError`, which would describe such a failure, is `nil`.
     case productsUnavailable(missing: [String], lookupError: String?)
 
     public var description: String {
@@ -64,19 +64,27 @@ public enum FlowError: Error, Sendable, Equatable, CustomStringConvertible {
     }
 }
 
-/// Keeps a flow's variables between presentations, keyed by flow. These are the flow's own
-/// working state, replayed to it when it is presented again; an app reads a flow's outputs from
+/// Keeps the answers a person gave a flow between presentations. They are the runtime's own
+/// record, handed back to it when the flow is presented again; an app reads a flow's outputs from
 /// its ``FlowResult``.
 struct FlowStateStore: Sendable {
-    var load: @Sendable (_ key: String) async -> [String: JSONValue]?
-    var save: @Sendable (_ key: String, _ variables: [String: JSONValue]) async -> Void
-    var clear: @Sendable (_ key: String) async -> Void
+    /// Whose answers are saved now: the distinct id in effect, `nil` while there is none.
+    var person: @Sendable () async -> String?
+    var load: @Sendable (_ person: String, _ key: String) async -> [String: JSONValue]?
+    /// Saves nothing once someone else is in effect.
+    var save: @Sendable (_ person: String, _ key: String, _ variables: [String: JSONValue]) async -> Void
+    var clear: @Sendable (_ person: String, _ key: String) async -> Void
 
     init(
-        load: @escaping @Sendable (_ key: String) async -> [String: JSONValue]?,
-        save: @escaping @Sendable (_ key: String, _ variables: [String: JSONValue]) async -> Void,
-        clear: @escaping @Sendable (_ key: String) async -> Void
+        person: @escaping @Sendable () async -> String?,
+        load: @escaping @Sendable (_ person: String, _ key: String) async -> [String: JSONValue]?,
+        save:
+            @escaping @Sendable (
+                _ person: String, _ key: String, _ variables: [String: JSONValue]
+            ) async -> Void,
+        clear: @escaping @Sendable (_ person: String, _ key: String) async -> Void
     ) {
+        self.person = person
         self.load = load
         self.save = save
         self.clear = clear
@@ -87,6 +95,10 @@ struct FlowStateStore: Sendable {
 /// purchase, analytics and person APIs.
 struct FlowHost: Sendable {
     var capabilities: Set<FlowCapability>
+    let liveFeedback: Bool
+    let commerce: FlowCommerce
+    /// The store products a flow can offer. Throws while it is not known which products the
+    /// project has; ``FlowCoordinator/productsKnown()`` is called once it is.
     var getProducts: @Sendable () async throws -> [VoidhashProduct]
     /// Buys a product the flow chose, with the offer the flow names (`nil` for the automatic
     /// choice), naming the paywall it was started from so its revenue is credited to it. An
@@ -94,7 +106,7 @@ struct FlowHost: Sendable {
     /// price instead.
     var purchase:
         @Sendable (
-            VoidhashProduct, _ offerId: String?, _ paywallContext: SdkPurchasePaywallContext
+            VoidhashProduct, _ offerId: String?, _ flowContext: SdkPurchaseFlowContext
         ) async throws -> VoidhashPurchaseResult
     /// Restores the end user's purchases and reads the person from Voidhash after it; throws when
     /// no restore ran or that read failed.
@@ -112,7 +124,9 @@ struct FlowHost: Sendable {
     /// Yields each time the app becomes active again, when a permission the user changed in the
     /// system settings meanwhile is read again; it finishes with the presentation's task.
     var becameActive: @Sendable () -> AsyncStream<Void>
-    var openUrl: @Sendable (String) async -> Void
+    /// Opens a link; `written` when its address is one the signed flow holds, rather than one it
+    /// worked out while it ran.
+    var openUrl: @Sendable (String, _ written: Bool) async -> Void
     var state: FlowStateStore
     /// Locale identifier reported to the flow.
     var locale: String?
@@ -120,9 +134,11 @@ struct FlowHost: Sendable {
 
     init(
         capabilities: Set<FlowCapability>,
+        liveFeedback: Bool = false,
+        commerce: FlowCommerce,
         getProducts: @escaping @Sendable () async throws -> [VoidhashProduct],
         purchase:
-            @escaping @Sendable (VoidhashProduct, String?, SdkPurchasePaywallContext) async throws
+            @escaping @Sendable (VoidhashProduct, String?, SdkPurchaseFlowContext) async throws
             -> VoidhashPurchaseResult,
         restorePurchases: @escaping @Sendable () async throws -> FlowRestore,
         capture: @escaping @Sendable (String, [String: JSONValue]) async -> Void,
@@ -131,12 +147,14 @@ struct FlowHost: Sendable {
         permissionStatus: @escaping @Sendable (String) async -> FlowPermissionStatus,
         requestPermission: @escaping @Sendable (String) async -> FlowPermissionResult,
         becameActive: @escaping @Sendable () -> AsyncStream<Void> = { AsyncStream { $0.finish() } },
-        openUrl: @escaping @Sendable (String) async -> Void,
+        openUrl: @escaping @Sendable (String, Bool) async -> Void,
         state: FlowStateStore,
         locale: String?,
         warn: @escaping VoidhashWarningHandler
     ) {
         self.capabilities = capabilities
+        self.liveFeedback = liveFeedback
+        self.commerce = commerce
         self.getProducts = getProducts
         self.purchase = purchase
         self.restorePurchases = restorePurchases
@@ -182,11 +200,84 @@ struct FlowRestore: Sendable {
     }
 }
 
+/// A display check follows the show task through runtime preparation and is
+/// captured by its view for subsequent window attachments.
+@_spi(VoidhashFlows)
+public struct FlowDisplay: Sendable {
+    @TaskLocal public static var current = FlowDisplay()
+    public var allowed: @Sendable () -> Bool = { true }
+    public var quarantine: @Sendable () -> Void = {}
+    public var elapsed: @Sendable () -> TimeInterval = { 0 }
+    public var cancelLoading: FlowLoadingCancelledHandler?
+    /// The journal scope of a signed assignment, a JSON array of five strings; `nil` for an
+    /// unsigned one, which a renderer of signed flows refuses to load.
+    public var journalScope: String?
+    /// The app calls the app registered for this presentation, which the flow may call.
+    public var endpoints: [String] = []
+    /// Where the renderer vouches for the purchases and restores the end user pressed.
+    public var presses = FlowPresses()
+    /// The directory of the attempt journal; `nil` for the app's own. Only Studio's on-device
+    /// preview names one, a temporary directory removed when the preview ends.
+    public var journalDirectory: URL?
+    /// The flow's `configure`, which the renderer hands the loaded flow before it draws its first
+    /// frame; `nil` when there is none to wait for, and the flow is configured once it sends
+    /// `ready`. Whoever asks is taken to deliver it: the first `ready` is then not answered.
+    public var configuration: @Sendable () async -> String? = { nil }
+}
+
+/// The purchases and restores of one presentation that followed an ordinary press on the
+/// flow's own control. A signed flow starts a checkout only for a request the renderer vouched
+/// for, once: a timer, a gesture, an app reply or restored state is never a press.
+@_spi(VoidhashFlows)
+public final class FlowPresses: @unchecked Sendable {
+    private let lock = NSLock()
+    private var vouched: Set<String> = []
+
+    public init() {}
+
+    /// Vouches that the flow asked for checkout request `requestId` in answer to a press.
+    public func vouch(_ requestId: String) {
+        lock.lock()
+        defer { lock.unlock() }
+        vouched.insert(requestId)
+    }
+
+    /// Whether request `requestId` was vouched for; a vouch is spent by its first check.
+    func spend(_ requestId: String) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return vouched.remove(requestId) != nil
+    }
+}
+
+/// A resolver may authorize an alternative for one request. Disabled by default.
+/// Preflight runs before any presentation state or exposure is created.
+struct AuthorizedFlowAlternative: Sendable {
+    let preferredBytes: Data
+    let admit: @Sendable (Data) -> Bool
+    let alternative: @Sendable () -> FlowAssignment
+}
+
+struct FlowAssignment: Sendable {
+    let answer: SdkResolvedFlow
+    var bundled: Data?
+    var allowed: @Sendable () -> Bool = { true }
+    var confirm: @Sendable () async -> Void = {}
+    var quarantine: @Sendable () -> Void = {}
+    var authorizedAlternative: AuthorizedFlowAlternative?
+    /// The choice journal scope of a signed assignment; `nil` for an unsigned one.
+    var journalScope: String?
+    /// The flow this device showed here before, with an assignment of its own, for while this
+    /// one's package cannot be downloaded; `nil` when there is none it may still show.
+    var previous: @Sendable () async -> FlowAssignment? = { nil }
+}
+
 /// Presents flows and answers every message they send.
 ///
-/// A flow that sells products is presented only once the store has returned every one of them:
-/// they are looked up while its package loads. A flow asks for work by message: `ready` is
-/// answered with a `configure` envelope (those products, granted capabilities, saved state), `purchase` and `restore` run through the host's single
+/// The first screen can appear while products load. The `configure` envelope provides the
+/// current products, granted capabilities and saved state; the renderer asks for it before it
+/// draws the first frame, and a presenter that does not gets it in answer to `ready`. Later
+/// product snapshots update the available quotes. Both `purchase` and `restore` run through the host's single
 /// purchase and restore entry points and report their progress, and `finish`, `close`, a
 /// completed purchase or restore end the flow with a ``FlowResult``. An `appAction` runs the
 /// handler the presentation registered for it and is answered with its reply. Permissions,
@@ -205,18 +296,18 @@ actor FlowCoordinator {
     /// `withdrawn` lists.
     typealias PackageLoader =
         @Sendable (
-            _ location: String, _ package: SdkResolvedPaywall.FlowPackage, _ withdrawn: [String]
+            _ location: String, _ package: SdkResolvedFlow.FlowPackage, _ withdrawn: [String]
         ) async throws -> LoadedFlowPackage
 
     /// Resolves what is assigned to a location for an app built against `revision` of the
     /// location's interface.
     typealias PaywallResolver =
-        @Sendable (_ location: String, _ revision: Int) async throws -> SdkResolvedPaywall?
+        @Sendable (_ location: String, _ revision: Int) async throws -> FlowAssignment?
 
     /// The flow the app bundles for a location at `revision` of its interface, for a
     /// presentation whose location could not be resolved; `nil` when there is none to show.
     typealias BundledFlowLoader =
-        @Sendable (_ location: String, _ revision: Int) async -> BundledFlow?
+        @Sendable (_ location: String, _ revision: Int) async -> FlowAssignment?
 
     /// How a presentation ended, or why nothing was presented.
     private typealias Ending = Result<FlowResult, FlowError>
@@ -228,20 +319,45 @@ actor FlowCoordinator {
         var waiters: [String: CheckedContinuation<FlowPermissionResult, Never>] = [:]
     }
 
+    /// The `state` messages of a flow no one read yet, in the order it sent them. Kept beside the
+    /// other messages, so what the flow reports as it leaves the screen is never behind one that
+    /// takes its time.
+    private final class ReportedStates: @unchecked Sendable {
+        private let lock = NSLock()
+        private var messages: [String] = []
+
+        func add(_ message: String) {
+            lock.withLock { messages.append(message) }
+        }
+
+        func take() -> [String] {
+            return lock.withLock {
+                defer { messages = [] }
+                return messages
+            }
+        }
+    }
+
     /// One flow handed to the presenter. Only one holds the screen at a time.
     private final class Session {
         let id: Int
         let location: String
-        let paywallId: String?
+        let flowId: String?
         /// What the presentation reports to analytics.
         let report: FlowPresentationReport
         /// The paywall a purchase started here names.
-        let paywallContext: SdkPurchasePaywallContext
-        /// Key of the flow's saved state.
+        let flowContext: SdkPurchaseFlowContext
+        /// Key of the flow's saved answers.
         let stateKey: String
+        /// Whose saved answers the flow reads and writes; `nil` before it is configured, and once
+        /// someone else took over.
+        var keeper: String?
+        /// The answers as the runtime last reported them, or as they were saved before.
+        var answers: [String: JSONValue]?
+        /// Reads the saved answers, while that is under way.
+        var answersReading: Task<Void, Never>?
         let productIds: [String]
-        /// The products the flow sells, as the store returned them before it was presented and
-        /// since read again after a purchase or restore.
+        /// The products the flow sells, as the store last returned each. Empty until prices arrive.
         var products: [VoidhashProduct]
         /// Paywalls end after a purchase or restore; onboarding flows continue.
         let shouldEndFlowOnPurchase: Bool
@@ -256,28 +372,53 @@ actor FlowCoordinator {
         var input: [String: FlowValue]
         /// Whether the flow has its `configure`: from then on a changed input is sent to it.
         var isConfigured = false
+        /// Whether the flow has its `configure` from before its first frame, and has not sent the
+        /// `ready` that asks for it yet.
+        var isConfiguredBeforeReady = false
         /// The outputs the flow last reported.
         var output: [String: FlowValue] = [:]
+        let states = ReportedStates()
         /// App action handlers still running, by the `requestId` of their call; cancelled when
         /// the flow ends.
         var appActions: [String: Task<Void, Never>] = [:]
         /// How the flow ended, set as soon as that is decided: its messages are ignored from
-        /// then on. The caller hears it once the flow has left the screen.
+        /// then on, other than the answers it still reports. The caller hears it once the flow has
+        /// left the screen.
         var result: Ending?
         /// The presenter showing the flow; yields whether it got on screen.
         var presentation: Task<Bool, any Error>?
+        let assignment: FlowAssignment
+        /// The addresses written in the flow, which open without the app listing them.
+        let links: Set<String>
+        /// The words for how long a plan or an offer runs, in the language the flow shows.
+        let words: FlowPeriodWords
+        var displayDeadline: Task<Void, Never>?
         /// Takes the flow off the screen and then returns `result` to the caller.
         var ending: Task<Void, Never>?
         var continuation: CheckedContinuation<Ending, Never>?
+        var grantWait: Task<SdkPerson?, any Error>?
+        var requests: Set<String> = []
+        var deadlines: [String: Task<Void, Never>] = [:]
+        /// The lookup of the products that ran alongside the package, while its answer is still to
+        /// be sent to the flow.
+        var productLookup: Task<[VoidhashProduct], any Error>?
+        /// Whether a purchase or restore of this flow is running.
         var actionInFlight = false
+        var revision = UUID().uuidString
+        var storeStatus = PaywallBridgeStatus.loading
+        /// Never locked: a purchase that waits, or whose result is unknown, holds up no other. The
+        /// store refuses what the end user has, and the transaction observer takes a late result.
+        var commerce: [String: Any] {
+            [
+                "commerceRevision": revision, "storeStatus": storeStatus.rawValue, "locked": false,
+                "quotes": products.flatMap { $0.flowQuotes(in: words) },
+            ]
+        }
         /// Answers the flow's `ready`; a purchase or restore waits for it.
         var configuring: Task<Void, Never>?
         /// Reads the store's products again after the last purchase or restore and sends them to
         /// the flow; cancelled by the next one and when the flow ends.
         var productRefresh: Task<Void, Never>?
-        /// Reads the person again after a restore whose access had not landed yet; cancelled
-        /// when the flow ends.
-        var grantWait: Task<SdkPerson?, any Error>?
         /// Feeds the flow's messages to the coordinator; finished when the session ends, which
         /// ends the task reading them.
         var messages: AsyncStream<String>.Continuation?
@@ -287,20 +428,28 @@ actor FlowCoordinator {
         /// The permission statuses the flow was last told, by name; read again whenever the app
         /// becomes active, until the flow ends.
         var permissionStatuses: [String: String] = [:]
+        /// The read of the statuses that ran alongside the package.
+        var permissionLookup: Task<[String: String], Never>?
         var permissionWatch: Task<Void, Never>?
+        /// The checkout requests the renderer vouched an ordinary press for.
+        let presses = FlowPresses()
 
         init(
-            id: Int, location: String, paywallId: String?, report: FlowPresentationReport,
-            paywallContext: SdkPurchasePaywallContext, stateKey: String, productIds: [String],
+            id: Int, location: String, flowId: String?, report: FlowPresentationReport,
+            assignment: FlowAssignment, links: Set<String>, words: FlowPeriodWords,
+            flowContext: SdkPurchaseFlowContext, stateKey: String, productIds: [String],
             products: [VoidhashProduct], shouldEndFlowOnPurchase: Bool,
             screensWithoutExit: Set<Int>, input: [String: FlowValue],
             actions: [String: FlowActionHandler]
         ) {
             self.id = id
             self.location = location
-            self.paywallId = paywallId
+            self.flowId = flowId
+            self.assignment = assignment
+            self.links = links
+            self.words = words
             self.report = report
-            self.paywallContext = paywallContext
+            self.flowContext = flowContext
             self.stateKey = stateKey
             self.productIds = productIds
             self.products = products
@@ -339,11 +488,14 @@ actor FlowCoordinator {
 
     private let presenter: (any FlowPresenting)?
     private let loadPackage: PackageLoader
-    private let resolvePaywall: PaywallResolver
+    private let resolveFlow: PaywallResolver
     private let host: FlowHost
     private let presentationDeadline: @Sendable () async -> Void
     /// Returns once a purchase or restore has waited its time for the store's products read again.
     private let productRefreshBudget: @Sendable () async -> Void
+    /// Returns once a flow ready to be shown has waited its time for the store's first answer.
+    private let productLookupBudget: @Sendable () async -> Void
+    private let appReplyDeadline: @Sendable (UInt64) async throws -> Void
     /// Monotonic milliseconds, which a presentation's load time is measured in.
     private let now: @Sendable () -> Double
     private let bundledFlow: BundledFlowLoader?
@@ -371,23 +523,27 @@ actor FlowCoordinator {
     ///   - presenter: The renderer's presenter. A build without a renderer passes `nil` and
     ///     every presentation fails with ``FlowError/rendererMissing``.
     ///   - loadPackage: Loads a flow package's verified bytes.
-    ///   - resolvePaywall: Resolves what is assigned to a location for the interface revision
+    ///   - resolveFlow: Resolves what is assigned to a location for the interface revision
     ///     the presentation names; throws when nothing is cached and the backend cannot be
     ///     reached.
     ///   - host: What flows can reach in the app.
     ///   - presentationDeadline: Returns once a presentation has had its time to reach the
-    ///     presenter, ``NetworkPolicy/flowPresentationDeadlineSeconds`` unless a test says
+    ///     screen, ``NetworkPolicy/flowPresentationDeadlineSeconds`` unless a test says
     ///     otherwise.
     ///   - productRefreshBudget: Returns once a purchase or restore in a flow that goes on has
     ///     waited long enough for the products read again before the flow hears its result,
     ///     ``NetworkPolicy/flowProductRefreshBudgetSeconds`` unless a test says otherwise.
+    ///   - productLookupBudget: Returns once a flow that is ready to be shown has waited long
+    ///     enough for the products it sells, and once more for what else it is configured with,
+    ///     ``NetworkPolicy/flowProductLookupBudgetSeconds`` unless a test says otherwise.
+    ///   - appReplyDeadline: Waits the requested milliseconds unless cancelled by a reply.
     ///   - now: Monotonic milliseconds, for the load time a presentation reports.
-    ///   - bundledFlow: The flow the app bundles for a location, shown when `resolvePaywall`
+    ///   - bundledFlow: The flow the app bundles for a location, shown when `resolveFlow`
     ///     throws and the presenter reads its package; `nil` for none.
     init(
         presenter: (any FlowPresenting)?,
         loadPackage: @escaping PackageLoader,
-        resolvePaywall: @escaping PaywallResolver,
+        resolveFlow: @escaping PaywallResolver,
         host: FlowHost,
         presentationDeadline: @escaping @Sendable () async -> Void = {
             await NetworkPolicy.sleep(
@@ -397,15 +553,24 @@ actor FlowCoordinator {
             await NetworkPolicy.sleep(
                 milliseconds: NetworkPolicy.flowProductRefreshBudgetSeconds * 1000)
         },
+        productLookupBudget: @escaping @Sendable () async -> Void = {
+            await NetworkPolicy.sleep(
+                milliseconds: NetworkPolicy.flowProductLookupBudgetSeconds * 1000)
+        },
+        appReplyDeadline: @escaping @Sendable (UInt64) async throws -> Void = {
+            try await Task.sleep(nanoseconds: $0 * 1_000_000)
+        },
         now: @escaping @Sendable () -> Double = { SystemVoidhashClock().monotonicNow() },
         bundledFlow: BundledFlowLoader? = nil
     ) {
         self.presenter = presenter
         self.loadPackage = loadPackage
-        self.resolvePaywall = resolvePaywall
+        self.resolveFlow = resolveFlow
         self.host = host
         self.presentationDeadline = presentationDeadline
         self.productRefreshBudget = productRefreshBudget
+        self.productLookupBudget = productLookupBudget
+        self.appReplyDeadline = appReplyDeadline
         self.now = now
         self.bundledFlow = bundledFlow
     }
@@ -415,7 +580,7 @@ actor FlowCoordinator {
     ///
     /// - Parameter withdrawn: The packages the answer naming `release` lists as withdrawn.
     func preload(
-        location: String, release: SdkResolvedPaywall.Release, withdrawn: [String] = []
+        location: String, release: SdkResolvedFlow.Release, withdrawn: [String] = []
     ) async throws {
         guard let presenter, let flowPackage = release.flowPackage,
             presenter.supportsFlowPackage(flowPackage)
@@ -433,11 +598,11 @@ actor FlowCoordinator {
     /// or keeps it from being shown while it is still loading; the presentation then ends as
     /// ``FlowResult/dismissed``.
     ///
-    /// A flow not handed to the presenter within
+    /// A flow without a displayed, configured frame within
     /// ``NetworkPolicy/flowPresentationDeadlineSeconds`` of this call is not shown, then or
     /// later: by then the user is doing something else. The presentation fails with
     /// ``FlowError/unavailable``, while its package is still downloaded and cached for the next
-    /// one. Once the presenter has the flow, no deadline applies.
+    /// one. Once the configured flow is visible, no deadline applies.
     ///
     /// - Parameters:
     ///   - location: The slug of the location.
@@ -447,9 +612,10 @@ actor FlowCoordinator {
     ///   - actions: Handlers of the app actions the flow may call, by name. A handler runs on a
     ///     task that is cancelled when the flow ends. A call with no handler, and a handler
     ///     that throws, fail the call in the flow.
-    /// A flow that sells products is not shown unless the store returns every one of them: it
-    /// fails with ``FlowError/productsUnavailable(missing:lookupError:)``. The deadline includes
-    /// that lookup.
+    ///
+    /// The products the flow sells are looked up while its package loads. A flow whose products the
+    /// store does not have fails with ``FlowError/productsUnavailable(missing:lookupError:)``; one
+    /// whose store is slow or cannot be reached is shown, and gets its prices once they arrive.
     ///
     /// - Throws: ``FlowError`` when the flow could not be presented, or could no longer be
     ///   drawn while it was shown.
@@ -475,7 +641,7 @@ actor FlowCoordinator {
             guard !Task.isCancelled else {
                 return
             }
-            self.presentationTookTooLong(id, location: location)
+            await self.presentationTookTooLong(id, location: location)
         }
         // Ended on every path of `present(id:request:presenter:)`.
         presenter.beginLoading(presentation: id, locationSlug: location) { [weak self] in
@@ -498,7 +664,7 @@ actor FlowCoordinator {
     private struct Loaded {
         let session: Session
         let package: Data
-        let flowPackage: SdkResolvedPaywall.FlowPackage
+        let flowPackage: SdkResolvedFlow.FlowPackage
     }
 
     /// What a presentation was asked to show.
@@ -526,7 +692,7 @@ actor FlowCoordinator {
         }
         let session: Session
         let package: Data
-        let flowPackage: SdkResolvedPaywall.FlowPackage
+        let flowPackage: SdkResolvedFlow.FlowPackage
         switch loaded {
         case .success(let loaded):
             (session, package, flowPackage) = (loaded.session, loaded.package, loaded.flowPackage)
@@ -548,13 +714,14 @@ actor FlowCoordinator {
             await presenter.endLoading(presentation: id)
             return presentation.cancelledResult
         }
-        // The presenter has the flow from here on, and with it the deadline is met.
-        presentation.deadline?.cancel()
+        // Keep the original deadline through module preparation and display.
+        session.displayDeadline = presentation.deadline
         pending[id] = nil
         active = session
 
-        // The flow announces `ready` once it is on screen, through the handler registered
-        // here, and is configured in answer.
+        // The presenter asks for the configuration before the flow's first frame. The flow
+        // announces `ready` with that frame, through the handler registered here, and is
+        // configured in answer when the presenter did not ask.
         let onBridgeEvent = messageHandler(for: session)
         let onDismiss: FlowDismissedHandler = { [weak self] in
             Task { await self?.presenterDidDismiss(sessionId: id) }
@@ -566,15 +733,25 @@ actor FlowCoordinator {
         // whether that one needs the close control before the flow is on screen, so the control
         // is simply there from the first frame.
         session.showsFallbackClose = session.screensWithoutExit.contains(0)
-        await presenter.showFallbackClose(
-            session.showsFallbackClose, locationSlug: request.location)
+        let showsFallbackClose = session.showsFallbackClose
         // On its own task, so cancelling the caller cannot interrupt the presentation halfway
         // and ending the session can wait for it.
         let location = request.location
+        let display = FlowDisplay(
+            allowed: session.assignment.allowed, quarantine: session.assignment.quarantine,
+            elapsed: { [now, start = session.report.startedAt] in (now() - start) / 1000 },
+            cancelLoading: { [weak self] in Task { await self?.endUserLeftLoading(id) } },
+            journalScope: session.assignment.journalScope, endpoints: session.actions.keys.sorted(),
+            presses: session.presses,
+            configuration: { [weak self] in await self?.firstConfiguration(sessionId: id) })
         let showing = Task {
-            try await presenter.show(
-                locationSlug: location, package: package, flowPackage: flowPackage,
-                onBridgeEvent: onBridgeEvent, onDismiss: onDismiss, onFailure: onFailure)
+            await presenter.showFallbackClose(showsFallbackClose, locationSlug: location)
+            guard !Task.isCancelled, display.allowed() else { return false }
+            return try await FlowDisplay.$current.withValue(display) {
+                try await presenter.show(
+                    locationSlug: location, package: package, flowPackage: flowPackage,
+                    onBridgeEvent: onBridgeEvent, onDismiss: onDismiss, onFailure: onFailure)
+            }
         }
         session.presentation = showing
         // The presenter shows the flow in place of its loading state, or takes that down when
@@ -642,6 +819,48 @@ actor FlowCoordinator {
         await reporting?.value
     }
 
+    /// Waits until the saved answers being read for the flow are read. Test affordance.
+    func savedAnswersRead() async {
+        await active?.answersReading?.value
+    }
+
+    /// The identity changed from `previous` to `person`, the `same` one when they signed in. The
+    /// flow on screen keeps its answers. They are saved on for that same person; for anyone else,
+    /// or for nobody, they are saved no more.
+    func personChanged(from previous: String, to person: String, same: Bool) async {
+        guard let session = active else {
+            return
+        }
+        // What the store offers can depend on who asks: the flow is told what it offers now.
+        if session.productIds.isEmpty || session.result != nil {
+            // It sells nothing, or is over.
+        } else if session.isConfigured {
+            session.productRefresh?.cancel()
+            session.productRefresh = Task { await self.sendProductsAgain(to: session) }
+        } else {
+            session.productLookup?.cancel()
+            session.productLookup = nil
+            session.storeStatus = .loading
+        }
+        guard session.keeper == previous else {
+            return
+        }
+        session.keeper = same ? person : nil
+        await host.state.clear(previous, session.stateKey)
+        if same, let answers = session.answers {
+            await host.state.save(person, session.stateKey, answers)
+        }
+    }
+
+    /// The flow is done: its next presentation starts afresh.
+    private func forgetAnswers(_ session: Session) async {
+        guard let person = session.keeper else {
+            return
+        }
+        session.keeper = nil
+        await host.state.clear(person, session.stateKey)
+    }
+
     /// Changes inputs of the flow on screen; does nothing when none is shown. A flow that is
     /// not configured yet receives them with its configuration.
     func updateInput(_ values: [String: FlowValue]) {
@@ -681,6 +900,39 @@ actor FlowCoordinator {
             return
         }
         await end(active, outcome: FlowResult.dismissed, as: .app)
+    }
+
+    /// Called once the device learned which packages are withdrawn: a flow on screen whose own is
+    /// among them ends as ``FlowError/unavailable``. Its saved answers stay.
+    func packagesWithdrawn() async {
+        guard let active else { return }
+        await endIfWithdrawn(active)
+    }
+
+    /// Whether the flow on screen sells products and has none yet.
+    var awaitsProducts: Bool {
+        guard let active, active.result == nil else { return false }
+        return active.products.isEmpty && active.storeStatus != .ready
+    }
+
+    /// Called once the device learned which products the project has: a flow on screen without
+    /// prices, because they could not be asked for before, reads them now. One that is not
+    /// configured yet reads them when it is.
+    func productsKnown() async {
+        guard let active, active.result == nil, active.productRefresh != nil,
+            active.storeStatus != .ready
+        else {
+            return
+        }
+        await refreshProducts(active)
+    }
+
+    /// A purchase or restore under way settles first, and ends the flow in its place if it does.
+    private func endIfWithdrawn(_ session: Session) async {
+        guard session.result == nil, !session.actionInFlight, !session.assignment.allowed() else {
+            return
+        }
+        await end(session, with: .failure(.unavailable), as: .error)
     }
 
     /// Ends every flow of a client that was shut down, which is no way to keep one: the flow on
@@ -750,15 +1002,17 @@ actor FlowCoordinator {
         id: Int, request: Request, presenter: any FlowPresenting, report: FlowPresentationReport
     ) async -> Result<Loaded, FlowError> {
         let location = request.location
-        let resolved: SdkResolvedPaywall?
+        var assignment: FlowAssignment?
         // The package the app bundles, when the location could not be resolved.
         var bundled: Data?
         do {
-            resolved = try await resolvePaywall(location, request.revision)
+            assignment = try await resolveFlow(location, request.revision)
         } catch {
             host.warn("Flow \"\(location)\" is unavailable: \(describe(error))")
-            guard let flow = await bundledFlow?(location, request.revision),
-                let flowPackage = flow.answer.showing.paywallRelease?.flowPackage
+            guard (error as? FlowActionError)?.code == "FLOW_UNAVAILABLE",
+                let flow = await bundledFlow?(location, request.revision),
+                let bytes = flow.bundled,
+                let flowPackage = flow.answer.showing.flowRelease?.flowPackage
             else {
                 return .failure(.unavailable)
             }
@@ -771,17 +1025,56 @@ actor FlowCoordinator {
                 return .failure(.unavailable)
             }
             host.warn("Showing the flow bundled with the app for \"\(location)\"")
-            resolved = flow.answer
-            bundled = flow.package
+            assignment = flow
+            bundled = bytes
         }
-        guard let showing = resolved?.showing, let release = showing.paywallRelease else {
+        if let preferred = assignment, let choice = preferred.authorizedAlternative {
+            guard bundled == nil, preferred.allowed(), pending[id]?.isCancelled == false,
+                let primary = preferred.answer.showing.flowRelease?.flowPackage,
+                primary.abiVersion == 19,
+                primary.sha256 == FlowPackageStore.sha256(choice.preferredBytes),
+                preferred.answer.withdrawnPackages?.contains(primary.sha256) != true
+            else { return .failure(.unavailable) }
+            if !choice.admit(choice.preferredBytes) || !presenter.supportsFlowPackage(primary) {
+                let alternative = choice.alternative()
+                guard preferred.allowed(), let fallback = alternative.answer.showing.flowRelease?.flowPackage,
+                    fallback.sha256 != primary.sha256,
+                    preferred.answer.withdrawnPackages?.contains(fallback.sha256) != true,
+                    alternative.answer.withdrawnPackages?.contains(fallback.sha256) != true
+                else { return .failure(.unavailable) }
+                assignment = alternative
+            }
+        }
+        guard let assignment else {
             return .failure(.notAssigned)
         }
-        guard let flowPackage = release.flowPackage, let answer = resolved else {
+        return await load(
+            assignment, bundled: bundled, id: id, request: request, presenter: presenter,
+            report: report)
+    }
+
+    /// Loads the package `assignment` names, or `bundled`, and what the flow in it needs. When
+    /// the package cannot be downloaded now, the flow shown here before stands in, under the
+    /// assignment of its own, and is the one reported on.
+    private func load(
+        _ assignment: FlowAssignment, bundled: Data?, id: Int, request: Request,
+        presenter: any FlowPresenting, report: FlowPresentationReport
+    ) async -> Result<Loaded, FlowError> {
+        let location = request.location
+        guard let release = assignment.answer.showing.flowRelease else {
+            return .failure(.notAssigned)
+        }
+        let answer = assignment.answer
+        let showing = answer.showing
+        guard let flowPackage = release.flowPackage else {
             host.warn("The release assigned to \"\(location)\" has no flow package")
             return .failure(.notAssigned)
         }
         report.show(answer)
+        guard assignment.allowed() else {
+            report.loadFailure = .other
+            return .failure(.unavailable)
+        }
         guard presenter.supportsFlowPackage(flowPackage) else {
             let error = FlowError.unsupportedPackage(abiVersion: flowPackage.abiVersion)
             host.warn("Flow \"\(location)\": \(error)")
@@ -792,10 +1085,16 @@ actor FlowCoordinator {
         // The products the flow sells are looked up while its package loads; a flow that sells
         // none does not wait on the store.
         let productIds = flowPackage.productIds
-        let productLookup =
+        var productLookup =
             productIds.isEmpty ? nil : Task { [host] in try await host.getProducts() }
-        defer { productLookup?.cancel() }
-
+        // The app answers for its permissions, which can take its time.
+        var permissionLookup =
+            grantedPermissions.isEmpty ? nil : Task { await self.permissionStatuses() }
+        // A session takes the lookups over; until then a presentation that ends here ends them too.
+        defer {
+            productLookup?.cancel()
+            permissionLookup?.cancel()
+        }
         let package: Data
         do {
             if let bundled {
@@ -809,6 +1108,18 @@ actor FlowCoordinator {
             }
         } catch {
             host.warn("Flow \"\(location)\" is unavailable: \(describe(error))")
+            if (error as? FlowPackageLoadError)?.failure == .download, assignment.allowed(),
+                let previous = await assignment.previous()
+            {
+                host.warn("Showing the build \"\(location)\" showed before")
+                if case .success(let loaded) = await load(
+                    previous, bundled: nil, id: id, request: request, presenter: presenter,
+                    report: report)
+                {
+                    return .success(loaded)
+                }
+                report.show(answer)
+            }
             switch (error as? FlowPackageLoadError)?.failure {
             case .download?:
                 report.loadFailure = .packageDownloadFailed
@@ -820,39 +1131,68 @@ actor FlowCoordinator {
             return .failure(.unavailable)
         }
 
-        var products: [VoidhashProduct] = []
-        if let productLookup {
-            switch await productLookup.result {
-            case .success(let found):
-                products = productIds.compactMap { FlowCoordinator.findProduct(found, id: $0) }
-                let missing = productIds.filter { FlowCoordinator.findProduct(found, id: $0) == nil }
-                if !missing.isEmpty {
-                    let error = FlowError.productsUnavailable(missing: missing, lookupError: nil)
-                    host.warn("Flow \"\(location)\" is not shown: \(error)")
-                    report.loadFailure = .productsUnavailable
-                    return .failure(error)
-                }
-            case .failure(let error):
-                let error = FlowError.productsUnavailable(
-                    missing: productIds, lookupError: describe(error))
-                host.warn("Flow \"\(location)\" is not shown: \(error)")
-                report.loadFailure = .productsUnavailable
-                return .failure(error)
-            }
+        guard assignment.allowed(), pending[id]?.isCancelled == false else {
+            report.loadFailure = .other
+            return .failure(.unavailable)
         }
-
-        let paywallId = showing.paywallId ?? showing.paywall?.id
+        let found = await answered(productLookup)
+        let products = productIds.compactMap { id in
+            Self.findProduct((try? found?.get()) ?? [], id: id)
+        }
+        if case .success? = found, products.isEmpty {
+            let error = FlowError.productsUnavailable(missing: productIds, lookupError: nil)
+            host.warn("Flow \"\(location)\" is not shown: \(error)")
+            report.loadFailure = .productsUnavailable
+            return .failure(error)
+        }
+        let flowId = showing.flowId ?? showing.flow?.id
         let session = Session(
-            id: id, location: location, paywallId: paywallId, report: report,
-            paywallContext: SdkPurchasePaywallContext(
-                showingId: showing.id, placement: location, paywallId: paywallId,
-                paywallReleaseId: showing.paywallReleaseId ?? release.releaseId,
+            id: id, location: location, flowId: flowId, report: report,
+            assignment: assignment, links: FlowPackageMetadata.links(in: package),
+            words: FlowPeriodWords(
+                device: host.locale, languages: FlowPackageMetadata.languages(in: package)),
+            flowContext: SdkPurchaseFlowContext(
+                showingId: showing.id, placement: location, flowId: flowId,
+                flowReleaseId: showing.flowReleaseId ?? release.releaseId,
                 source: bundled == nil ? nil : "bundled"),
-            stateKey: paywallId ?? location, productIds: productIds, products: products,
+            stateKey: flowId ?? location, productIds: productIds, products: products,
             shouldEndFlowOnPurchase: flowPackage.shouldEndFlowOnPurchase ?? true,
             screensWithoutExit: Set(flowPackage.screensWithoutExit ?? []),
             input: request.input, actions: request.actions)
+        if productIds.isEmpty || !products.isEmpty { session.storeStatus = .ready }
+        // The store has not answered yet: the flow gets what it says once it is configured.
+        if found == nil {
+            session.productLookup = productLookup
+            productLookup = nil
+        }
+        session.permissionLookup = permissionLookup
+        permissionLookup = nil
         return .success(Loaded(session: session, package: package, flowPackage: flowPackage))
+    }
+
+    /// What `lookup` came back with, or `nil` when it has not within ``productLookupBudget`` or
+    /// before the calling task was cancelled.
+    private func answered<Value: Sendable>(_ lookup: Task<Value, any Error>?) async
+        -> Result<Value, any Error>?
+    {
+        guard let lookup else {
+            return nil
+        }
+        let (answers, answer) = AsyncStream<Result<Value, any Error>?>.makeStream()
+        let waiting = Task { answer.yield(await lookup.result) }
+        let budget = Task { [productLookupBudget] in
+            await productLookupBudget()
+            answer.yield(nil)
+        }
+        defer {
+            answer.finish()
+            waiting.cancel()
+            budget.cancel()
+        }
+        for await result in answers {
+            return result
+        }
+        return nil
     }
 
     /// The task awaiting presentation `id` was cancelled.
@@ -866,7 +1206,13 @@ actor FlowCoordinator {
 
     /// The end user left the presenter's loading state while presentation `id` waited: it ends
     /// as ``FlowResult/dismissed``, cancelled by the end user, as when the app cancels it.
-    private func endUserLeftLoading(_ id: Int) {
+    private func endUserLeftLoading(_ id: Int) async {
+        if let session = session(id), !session.report.isViewed {
+            session.presentation?.cancel()
+            report(session.report.cancelled(by: .endUser, at: now()))
+            await end(session, with: Self.dismissedUnshown, as: .system)
+            return
+        }
         guard let presentation = pending[id], !presentation.isCancelled else {
             return
         }
@@ -874,8 +1220,14 @@ actor FlowCoordinator {
         cancel(presentation)
     }
 
-    /// Presentation `id` has not reached the presenter in the time it had.
-    private func presentationTookTooLong(_ id: Int, location: String) {
+    /// Presentation `id` has not displayed its first configured frame.
+    private func presentationTookTooLong(_ id: Int, location: String) async {
+        if let session = session(id), !session.report.isViewed {
+            session.presentation?.cancel()
+            report(session.report.failed(.timeout, at: now()))
+            await end(session, with: .failure(.unavailable), as: .error)
+            return
+        }
         guard let presentation = pending[id], !presentation.isCancelled else {
             return
         }
@@ -931,33 +1283,42 @@ actor FlowCoordinator {
     ///
     /// The flow's messages are ignored from the first call on. The caller of
     /// ``present(location:revision:input:actions:)`` hears the result only after the dismissal
-    /// completed, so whatever it presents next does not run into the dismissal. The app action
+    /// completed, so whatever it presents next does not run into the dismissal, and with the
+    /// answers the flow reported as it left when it did not end itself. The app action
     /// handlers still running are cancelled: nothing is left to answer. The first call reports
     /// `ending` to analytics.
     private func end(
         _ session: Session, with result: Ending, as ending: FlowPresentationReport.Ending
     ) async {
         if session.ending == nil {
+            session.displayDeadline?.cancel()
+            if !session.report.isViewed { session.presentation?.cancel() }
             report(session.report.ended(ending, at: now()))
             session.result = result
             for handling in session.appActions.values {
                 handling.cancel()
             }
             session.appActions = [:]
-            session.productRefresh?.cancel()
-            session.productRefresh = nil
+            for task in session.deadlines.values { task.cancel() }
+            session.deadlines.removeAll()
             session.grantWait?.cancel()
             session.grantWait = nil
+            session.productRefresh?.cancel()
+            session.productRefresh = nil
+            session.productLookup?.cancel()
+            session.productLookup = nil
             stopWaitingForPermissions(session)
+            session.permissionLookup?.cancel()
+            session.permissionLookup = nil
             session.permissionWatch?.cancel()
             session.permissionWatch = nil
             // On its own task: the dismissal runs to its end whoever asked for it.
-            session.ending = Task { await self.leaveScreen(session, with: result) }
+            session.ending = Task { await self.leaveScreen(session, as: ending) }
         }
         await session.ending?.value
     }
 
-    private func leaveScreen(_ session: Session, with result: Ending) async {
+    private func leaveScreen(_ session: Session, as ending: FlowPresentationReport.Ending) async {
         // The presentation finishes first: the presenter is never asked for two transitions at
         // once. A flow the presenter reported as gone is dismissed all the same, which costs
         // nothing when it is gone and takes it down when it is not: a flow left on screen
@@ -970,13 +1331,23 @@ actor FlowCoordinator {
                 host.warn("Could not dismiss flow \"\(session.location)\": \(describe(error))")
             }
         }
+        // A flow that did not end itself reports what changed since its last report as it
+        // leaves the screen. Read before the next flow may start, which can be the same one.
+        await takeStates(of: session)
+        if [.app, .system, .close].contains(ending), case .success(let result)? = session.result,
+            result.wasShown
+        {
+            session.result = .success(
+                FlowResult(
+                    outcome: result.outcome, output: session.output, productId: result.productId))
+        }
         if active === session {
             active = nil
         }
         // Nothing of the flow is answered any more; this ends the task reading its messages.
         session.messages?.finish()
         session.messages = nil
-        session.continuation?.resume(returning: result)
+        session.continuation?.resume(returning: session.result ?? FlowCoordinator.dismissed)
         session.continuation = nil
     }
 
@@ -994,6 +1365,9 @@ actor FlowCoordinator {
     private func presenterDidFail(sessionId: Int, message: String) async {
         guard let session = session(sessionId) else {
             return
+        }
+        if !session.report.isViewed, session.assignment.allowed() {
+            session.assignment.quarantine()
         }
         host.warn("Flow \"\(session.location)\" failed: \(message)")
         await end(session, with: .failure(.presentationFailed(message)), as: .error)
@@ -1030,7 +1404,12 @@ actor FlowCoordinator {
             }
             await self?.messageLoopEnded()
         }
-        return { message in continuation.yield(message) }
+        let states = session.states
+        return { message in
+            // The message is parsed when it is read; anything else that says so is passed over then.
+            if message.contains(#""state""#) { states.add(message) }
+            continuation.yield(message)
+        }
     }
 
     private func messageLoopEnded() {
@@ -1041,11 +1420,15 @@ actor FlowCoordinator {
     /// messages behind it.
     ///
     /// `ready` is answered on its own task, because the saved state and the permission statuses
-    /// it is answered with are read from the app, which can take its time. Purchases and restores run on
-    /// their own task too, after the `configure` they depend on. So a `close` or a second action
+    /// it can be answered with are read from the app, which can take its time. Purchases and
+    /// restores run on their own task too, after the `configure` they depend on. So a `close` or a second action
     /// is answered while any of them is in progress.
     private func dispatch(sessionId: Int, rawMessage: String) async {
         let type = try? PaywallBridgeProtocol.parse(rawMessage).type
+        if type == .state {
+            if let session = session(sessionId) { await takeStates(of: session) }
+            return
+        }
         guard type == .ready || type == .purchase || type == .restore,
             let session = session(sessionId)
         else {
@@ -1077,15 +1460,34 @@ actor FlowCoordinator {
 
         switch envelope.type {
         case .ready:
+            // The first one asks for the configuration the flow got before it.
+            guard !session.isConfiguredBeforeReady else {
+                session.isConfiguredBeforeReady = false
+                return
+            }
             await configure(session, requestId: envelope.requestId)
         case .close:
-            await end(
-                session, outcome: FlowResult.dismissed,
-                output: envelope.object("output").map(FlowValue.values(in:)), as: .close)
+            if let output = envelope.object("output") {
+                session.output = FlowValue.values(in: output)
+            }
+            await end(session, outcome: FlowResult.dismissed, as: .close)
+        case .refresh:
+            guard let request = envelope.requestId, session.requests.insert(request).inserted else { return }
+            guard !session.actionInFlight else {
+                post(
+                    session, PaywallBridgeProtocol.statusMessage(.unavailable, requestId: envelope.requestId))
+                return
+            }
+            await refreshProducts(session)
+            post(
+                session,
+                PaywallBridgeProtocol.statusMessage(
+                    session.storeStatus == .ready ? .ready : .unavailable,
+                    requestId: envelope.requestId, locked: false))
         case .purchase, .restore:
             await runAction(session, envelope: envelope)
         case .finish:
-            await host.state.clear(session.stateKey)
+            await forgetAnswers(session)
             await end(
                 session, outcome: envelope.string("result") ?? "",
                 output: envelope.object("output").map(FlowValue.values(in:)), as: .endStep)
@@ -1097,7 +1499,17 @@ actor FlowCoordinator {
             else {
                 return
             }
-            await host.openUrl(url)
+            // A signed flow opens the address its build wrote, when it is still one a signed
+            // flow may open; any other flow, only an https link.
+            let opens =
+                session.assignment.journalScope != nil
+                ? FlowExternalLink.url(url) != nil : FlowLinkPolicy.origin(url) != nil
+            guard opens else {
+                host.warn("Flow \"\(session.location)\" asked to open a link it may not open; it was not opened")
+                return
+            }
+            await host.openUrl(
+                url, session.assignment.journalScope != nil && session.links.contains(url))
         case .requestPermission:
             requestPermission(session, envelope: envelope)
         case .setAttribute:
@@ -1130,12 +1542,19 @@ actor FlowCoordinator {
             // presentation's view, with the screen it shows. The presentation's other events,
             // and the hand-off, are the SDK's alone.
             if name == FlowPresentationReport.viewedEvent {
+                guard !session.report.isViewed else { return }
+                guard session.assignment.allowed() else {
+                    await end(session, with: .failure(.unavailable), as: .error)
+                    return
+                }
+                session.displayDeadline?.cancel()
                 report(
                     session.report.viewed(
                         at: now(),
                         screen: properties.filter {
                             $0.key == "flow_screen_index" || $0.key == "flow_screen_name"
                         }))
+                if session.report.isViewed { await session.assignment.confirm() }
                 return
             }
             guard !FlowPresentationReport.reservedEvents.contains(name) else {
@@ -1153,10 +1572,7 @@ actor FlowCoordinator {
             properties["flow_screen_index"] = .number(index)
             reportScreen(name, properties)
         case .state:
-            if let output = envelope.object("output") {
-                session.output = FlowValue.values(in: output)
-            }
-            await host.state.save(session.stateKey, envelope.object("variables") ?? [:])
+            await keep(envelope, of: session)
         case .log:
             let level = envelope.string("level") ?? "info"
             guard level != "debug", level != "info", let message = envelope.string("message")
@@ -1164,6 +1580,28 @@ actor FlowCoordinator {
                 return
             }
             host.warn("Flow \"\(session.location)\": \(message)")
+        }
+    }
+
+    /// Keeps what the flow reported and no one read yet.
+    private func takeStates(of session: Session) async {
+        for message in session.states.take() {
+            guard let envelope = try? PaywallBridgeProtocol.parse(message), envelope.type == .state
+            else { continue }
+            await keep(envelope, of: session)
+        }
+    }
+
+    /// Keeps a `state`: the outputs for the app's result, the answers for the next presentation.
+    private func keep(_ state: PaywallBridgeEnvelope, of session: Session) async {
+        if let output = state.object("output") {
+            session.output = FlowValue.values(in: output)
+        }
+        // A state without variables reports outputs alone.
+        guard let variables = state.object("variables") else { return }
+        session.answers = variables
+        if let person = session.keeper {
+            await host.state.save(person, session.stateKey, variables)
         }
     }
 
@@ -1202,31 +1640,107 @@ actor FlowCoordinator {
     }
 
     /// Answers `ready` with the products the flow sells, as the store last returned them, the
-    /// granted capabilities, the app's inputs and the saved state. The store is not asked again.
+    /// granted capabilities, the app's inputs and the saved state. Prices still missing follow.
     private func configure(_ session: Session, requestId: String?) async {
-        let saved = await host.state.load(session.stateKey)
+        await answersReading(for: session)?.value
         session.permissionStatuses = await permissionStatuses()
+        post(session, configureMessage(for: session, requestId: requestId))
+        didConfigure(session)
+    }
+
+    /// The `configure` of the flow of `sessionId` for before its first frame, which its first
+    /// `ready` is then not answered with again; `nil` when the flow ended, or when its saved
+    /// answers are not read within ``productLookupBudget``: it is then shown without, and
+    /// configured in answer to `ready`. Permissions not read by then are left out, and the flow is
+    /// told them once they are.
+    private func firstConfiguration(sessionId: Int) async -> String? {
+        guard let session = session(sessionId), !session.isConfigured else {
+            return nil
+        }
+        let answers = answersReading(for: session)
+        let permissions = session.permissionLookup
+        let reading: Task<[String: String], any Error> = Task {
+            await answers?.value
+            return await permissions?.value ?? [:]
+        }
+        let statuses = try? await answered(reading)?.get()
+        guard !Task.isCancelled, active === session, session.result == nil,
+            session.answersReading == nil
+        else {
+            return nil
+        }
+        session.permissionStatuses = statuses ?? [:]
+        session.isConfiguredBeforeReady = true
+        let message = configureMessage(for: session, requestId: nil)
+        // The statuses were read while the package loaded, or not at all yet.
+        didConfigure(session, readsPermissionsAgain: true)
+        return message
+    }
+
+    /// Reads the flow's saved answers unless it has some; one read at a time, so a person who
+    /// changes while they are read is known to all who wait for them.
+    private func answersReading(for session: Session) -> Task<Void, Never>? {
+        guard session.answers == nil else {
+            return nil
+        }
+        if let reading = session.answersReading {
+            return reading
+        }
+        let reading = Task {
+            await self.readAnswers(of: session)
+            session.answersReading = nil
+        }
+        session.answersReading = reading
+        return reading
+    }
+
+    private func readAnswers(of session: Session) async {
+        guard let person = await host.state.person() else {
+            return
+        }
+        session.keeper = person
+        let saved = await host.state.load(person, session.stateKey)
+        // Someone else may have taken over while the answers were read, or this person signed in.
+        guard let keeper = session.keeper else {
+            return
+        }
+        session.answers = saved
+        if keeper != person, let saved {
+            await host.state.save(keeper, session.stateKey, saved)
+        }
+    }
+
+    /// The `configure` of the flow as things are now.
+    private func configureMessage(for session: Session, requestId: String?) -> String {
         var configuration = FlowConfiguration.make(
             products: session.products,
             capabilities: host.capabilities,
             input: session.input,
-            savedVariables: saved,
+            savedVariables: session.answers,
             platform: SdkHeaders.platformName,
             locale: host.locale
         )
         configuration.permissions = session.permissionStatuses
-        post(
-            session,
-            PaywallBridgeProtocol.configureMessage(
-                configuration, requestId: requestId, warn: host.warn))
+        configuration.liveFeedback = host.liveFeedback
+        return PaywallBridgeProtocol.configureMessage(
+            configuration, requestId: requestId, commerce: session.commerce, warn: host.warn)
+    }
+
+    /// The flow has its configuration: from here on it is told what changes, first of all the
+    /// prices it does not have.
+    private func didConfigure(_ session: Session, readsPermissionsAgain: Bool = false) {
         session.isConfigured = active === session && session.result == nil
-        if session.isConfigured, session.permissionWatch == nil,
-            !session.permissionStatuses.isEmpty
-        {
+        if session.isConfigured, session.productRefresh == nil, session.storeStatus != .ready {
+            session.productRefresh = Task { await self.sendProductsAgain(to: session) }
+        }
+        if session.isConfigured, session.permissionWatch == nil, !grantedPermissions.isEmpty {
             let sessionId = session.id
-            let becameActive = host.becameActive
+            let activations = host.becameActive()
             session.permissionWatch = Task { [weak self] in
-                for await _ in becameActive() {
+                if readsPermissionsAgain {
+                    await self?.readPermissionsAgain(sessionId: sessionId)
+                }
+                for await _ in activations {
                     await self?.readPermissionsAgain(sessionId: sessionId)
                 }
             }
@@ -1396,6 +1910,7 @@ actor FlowCoordinator {
             )
             return
         }
+        guard session.requests.insert(requestId).inserted else { return }
         guard let handler = session.actions[name] else {
             #if DEBUG
                 host.warn(
@@ -1408,18 +1923,27 @@ actor FlowCoordinator {
                     requestId: requestId,
                     .failure(
                         FlowActionError(
-                            code: "ACTION_FAILED",
+                            code: "missing",
                             message: "The app has no handler for the action \"\(name)\""))))
             return
         }
         let arguments = FlowValue.values(in: envelope.object("args"))
+        let timeout = min(30000, max(1000, envelope.number("timeoutMs") ?? 10000))
+        session.deadlines[requestId] = Task {
+            do { try await appReplyDeadline(UInt64(timeout)) } catch { return }
+            session.appActions[requestId]?.cancel()
+            self.answerAppAction(
+                session, name: name, requestId: requestId,
+                .failure(FlowActionError(code: "timedOut", message: "The action timed out")))
+        }
         session.appActions[requestId] = Task {
             let answer: Result<[String: FlowValue], FlowActionError>
             do {
                 answer = .success(try await handler(arguments))
+            } catch is CancellationError {
+                answer = .failure(FlowActionError(code: "cancelled", message: "The action was cancelled"))
             } catch {
-                answer = .failure(
-                    FlowActionError(code: "ACTION_FAILED", message: self.describe(error)))
+                answer = .failure(FlowActionError(code: "failed", message: "The app action failed"))
             }
             self.answerAppAction(session, name: name, requestId: requestId, answer)
         }
@@ -1433,14 +1957,15 @@ actor FlowCoordinator {
         guard active === session, session.result == nil else {
             return
         }
-        session.appActions[requestId] = nil
+        guard session.appActions.removeValue(forKey: requestId) != nil else { return }
+        session.deadlines.removeValue(forKey: requestId)?.cancel()
         var answer = answer
         switch answer {
         case .success(let reply):
             if let unsendable = reply.first(where: { !$0.value.isRepresentable }) {
                 answer = .failure(
                     FlowActionError(
-                        code: "ACTION_FAILED",
+                        code: "malformed",
                         message:
                             "The reply field \"\(unsendable.key)\" is not a finite number"))
                 host.warn(
@@ -1457,153 +1982,219 @@ actor FlowCoordinator {
 
     // MARK: - Purchases
 
+    /// Runs one purchase or restore the flow asked for. A second one is refused while it runs.
     private func runAction(_ session: Session, envelope: PaywallBridgeEnvelope) async {
+        guard let request = envelope.requestId, !request.isEmpty,
+            session.requests.insert(request).inserted
+        else { return }
         guard !session.actionInFlight else {
             post(
                 session,
-                PaywallBridgeProtocol.errorResponse(
-                    envelope.type, code: "ACTION_BUSY",
-                    message: "Another purchase or restore is already running",
-                    requestId: envelope.requestId))
+                PaywallBridgeProtocol.statusMessage(.refused, requestId: request, reason: "ACTION_BUSY"))
+            return
+        }
+        // A signed flow checks out only for a request its renderer saw the end user press for.
+        guard session.assignment.journalScope == nil || session.presses.spend(request) else {
+            post(
+                session,
+                PaywallBridgeProtocol.statusMessage(
+                    .refused, requestId: request, reason: "NOT_AUTHORIZED"))
             return
         }
         session.actionInFlight = true
-        defer { session.actionInFlight = false }
+        // The action says whether the flow is done; one that does not follows the flow (a paywall
+        // is done, an onboarding carries on).
+        let ends = envelope.bool("endsFlow") ?? session.shouldEndFlowOnPurchase
+        if envelope.type == .restore {
+            await runRestore(session, request: request, ends: ends)
+        } else {
+            await runPurchase(session, envelope: envelope, request: request, ends: ends)
+        }
+        session.actionInFlight = false
+        // Withdrawn meanwhile: what the store answered was told first.
+        await endIfWithdrawn(session)
+    }
 
+    /// Restores whatever the store has for this person. It needs no more than the press: not the
+    /// store's prices, nor a package that is still served.
+    private func runRestore(_ session: Session, request: String, ends: Bool) async {
+        post(session, PaywallBridgeProtocol.statusMessage(.restoring, requestId: request))
         do {
-            if envelope.type == .purchase {
-                try await runPurchase(session, envelope: envelope)
-            } else {
-                try await runRestore(session, envelope: envelope)
+            // The flow hears that nothing was restored only on Voidhash's word: nothing the store
+            // had can still grant access, or what can still grants nothing once the follow-up
+            // reads are done.
+            let restore = try await host.restorePurchases()
+            var person = restore.person
+            if !FlowRestore.grantsAccess(person), restore.grantingReceipts > 0 {
+                guard active === session, session.result == nil else { return }
+                let wait = Task { try await restore.awaitGrant() }
+                session.grantWait = wait
+                defer { session.grantWait = nil }
+                person = try await wait.value
+            }
+            guard FlowRestore.grantsAccess(person) else {
+                post(session, PaywallBridgeProtocol.statusMessage(.empty, requestId: request))
+                return
             }
         } catch {
-            let cancelled = (error as? VoidhashStoreError)?.code == "USER_CANCELLED"
-            let message = describe(error)
-            // An empty restore is an outcome the flow shows, not a failure to warn the host of.
-            let nothingRestored = (error as? VoidhashStoreError) == Self.nothingToRestore
-            if !cancelled && !nothingRestored {
-                host.warn(
-                    "Flow \"\(session.location)\" \(envelope.type.rawValue) failed: \(message)")
+            let code = (error as? VoidhashStoreError)?.code
+            if active === session, session.result == nil, code != "USER_CANCELLED" {
+                host.warn("Flow \"\(session.location)\" restore failed: \(describe(error))")
             }
             post(
                 session,
                 PaywallBridgeProtocol.statusMessage(
-                    cancelled ? .cancelled : .failed, requestId: envelope.requestId,
-                    error: message))
-            post(
-                session,
-                PaywallBridgeProtocol.errorResponse(
-                    envelope.type, code: (error as? FlowActionError)?.code ?? "ACTION_FAILED",
-                    message: message, requestId: envelope.requestId))
+                    code == "USER_CANCELLED" ? .cancelled : .unreadable,
+                    requestId: request, reason: code))
+            return
         }
-    }
-
-    private func runPurchase(_ session: Session, envelope: PaywallBridgeEnvelope) async throws {
-        let requestedProductId = envelope.string("productId") ?? ""
-        post(
-            session,
-            PaywallBridgeProtocol.statusMessage(
-                .purchasing, requestId: envelope.requestId, productId: requestedProductId))
-
-        let products = try await host.getProducts()
-        guard let product = FlowCoordinator.findProduct(products, id: requestedProductId) else {
-            throw FlowActionError(
-                code: "ACTION_FAILED", message: "Product not found: \(requestedProductId)")
-        }
-
-        let offerId = envelope.string("offerId").flatMap { $0.isEmpty ? nil : $0 }
-        // The purchase says whether the flow is done; one that does not
-        // follows the flow (a paywall is done, an onboarding carries on).
-        let endsFlow = envelope.bool("endsFlow") ?? session.shouldEndFlowOnPurchase
-        switch try await host.purchase(product, offerId, session.paywallContext) {
-        case .purchased:
-            break
-        // Reported to the flow as the store's errors were before purchases returned results:
-        // a cancel as cancelled, anything else as a failure that leaves the flow on screen.
-        case .cancelled:
-            throw VoidhashStoreError.userCancelled
-        // A pending purchase uses up no offer until it completes: the products stay as they
-        // are, and the flow hears at once that it waits.
-        case .pending:
-            throw VoidhashStoreError.purchasePending
-        case .disabled:
-            throw FlowActionError(code: "ACTION_FAILED", message: "Voidhash is disabled")
-        }
-
-        if !endsFlow {
-            await refreshProducts(session)
-        }
-        post(
-            session,
-            PaywallBridgeProtocol.statusMessage(
-                .purchased, requestId: envelope.requestId, productId: product.slug))
-        post(
-            session,
-            PaywallBridgeProtocol.successResponse(
-                .purchase, requestId: envelope.requestId, data: ["productId": product.slug]))
-        guard endsFlow else { return }
-        await host.state.clear(session.stateKey)
-        await end(session, outcome: FlowResult.purchased, productId: product.slug, as: .purchase)
-    }
-
-    private func runRestore(_ session: Session, envelope: PaywallBridgeEnvelope) async throws {
-        post(session, PaywallBridgeProtocol.statusMessage(.restoring, requestId: envelope.requestId))
-
-        // The flow hears that nothing was restored only on Voidhash's word: nothing the store had
-        // can still grant access, or what can still grants nothing once the follow-up reads are
-        // done. The flow stays on screen and hears it as a failed restore, whose message carries
-        // the code.
-        // A restore that did not run, or whose person could not be read, fails plainly.
-        let restore = try await host.restorePurchases()
-        if !FlowRestore.grantsAccess(restore.person) {
-            guard restore.grantingReceipts > 0 else {
-                throw Self.nothingToRestore
-            }
-            let wait = Task { try await restore.awaitGrant() }
-            session.grantWait = wait
-            let person = await withTaskCancellationHandler {
-                await wait.result
-            } onCancel: {
-                wait.cancel()
-            }
-            session.grantWait = nil
-            // A flow that ended while it waited is not answered.
-            guard active === session, session.result == nil else {
-                return
-            }
-            guard FlowRestore.grantsAccess(try person.get()) else {
-                throw Self.nothingToRestore
-            }
-        }
-
-        let endsFlow = envelope.bool("endsFlow") ?? session.shouldEndFlowOnPurchase
-        if !endsFlow {
-            await refreshProducts(session)
-        }
-        post(session, PaywallBridgeProtocol.statusMessage(.restored, requestId: envelope.requestId))
-        post(
-            session,
-            PaywallBridgeProtocol.successResponse(.restore, requestId: envelope.requestId))
-        guard endsFlow else { return }
+        if !ends { await refreshProducts(session) }
+        post(session, PaywallBridgeProtocol.statusMessage(.restored, requestId: request, locked: false))
+        post(session, PaywallBridgeProtocol.successResponse(.restore, requestId: request))
+        guard ends else { return }
+        await forgetAnswers(session)
         await end(session, outcome: FlowResult.restored, as: .restore)
     }
 
-    /// An empty restore, which the flow hears as
-    /// `NOTHING_TO_RESTORE: The restore found no purchase that grants access`, the same message on
-    /// every SDK.
-    private static let nothingToRestore = VoidhashStoreError(
-        code: "NOTHING_TO_RESTORE", message: "The restore found no purchase that grants access")
+    /// How a purchase a flow asked for came out, in the words the flow hears.
+    private struct Settlement {
+        let status: PaywallBridgeStatus
+        var reason: String?
+    }
+
+    private func runPurchase(
+        _ session: Session, envelope: PaywallBridgeEnvelope, request: String, ends: Bool
+    ) async {
+        // Whoever is signed in at the press buys, at the terms the flow showed them.
+        guard let buyer = await host.commerce.owner(), await host.commerce.foreground(),
+            maySell(session), session.report.isViewed,
+            envelope.string("commerceRevision") == session.revision
+        else {
+            post(
+                session,
+                PaywallBridgeProtocol.statusMessage(
+                    .refused, requestId: request, reason: "NOT_AUTHORIZED"))
+            return
+        }
+        let id = envelope.string("productId") ?? ""
+        let offer = envelope.string("offerId")
+        guard let shown = Self.findProduct(session.products, id: id),
+            offer.map({ name in !name.isEmpty && shown.offers.contains { $0.id == name } }) ?? true
+        else {
+            post(
+                session,
+                PaywallBridgeProtocol.statusMessage(
+                    .unavailable, requestId: request, reason: "OFFER_UNAVAILABLE"))
+            return
+        }
+        post(session, PaywallBridgeProtocol.statusMessage(.buying, requestId: request, productId: id))
+        let fresh: [VoidhashProduct]
+        do {
+            fresh = try await host.getProducts()
+        } catch {
+            host.warn("Flow \"\(session.location)\" purchase failed: \(describe(error))")
+            post(session, PaywallBridgeProtocol.statusMessage(.unavailable, requestId: request))
+            return
+        }
+        guard let product = Self.findProduct(fresh, id: id), product == shown,
+            await host.commerce.owner() == buyer
+        else {
+            post(session, PaywallBridgeProtocol.statusMessage(.changed, requestId: request))
+            // One the store no longer has is not offered again at the price it had.
+            session.products = session.productIds.compactMap { id in
+                Self.findProduct(fresh, id: id)
+                    ?? Self.findProduct(session.products, id: id).flatMap { $0 == shown ? nil : $0 }
+            }
+            publishProducts(session)
+            return
+        }
+        guard maySell(session) else {
+            post(
+                session,
+                PaywallBridgeProtocol.statusMessage(
+                    .refused, requestId: request, reason: "NOT_AUTHORIZED"))
+            return
+        }
+        let settlement = await callStore(session, product: product, offer: offer)
+        guard active === session, session.result == nil else { return }
+        if settlement.status == .purchased, !ends { await refreshProducts(session) }
+        post(
+            session,
+            PaywallBridgeProtocol.statusMessage(
+                settlement.status, requestId: request, productId: product.slug,
+                reason: settlement.reason, locked: false))
+        switch settlement.status {
+        case .purchased:
+            post(
+                session,
+                PaywallBridgeProtocol.successResponse(
+                    .purchase, requestId: request, data: ["productId": product.slug]))
+            guard ends else { return }
+            await forgetAnswers(session)
+            await end(session, outcome: FlowResult.purchased, productId: product.slug, as: .purchase)
+        case .pending, .uncertain:
+            // The runtime sells nothing more until the next products; the message stays.
+            publishProducts(session)
+        default:
+            break
+        }
+    }
+
+    /// Whether the flow may still start a purchase: it is on screen and its package was not
+    /// withdrawn.
+    private func maySell(_ session: Session) -> Bool {
+        return active === session && session.result == nil && session.assignment.allowed()
+    }
+
+    /// Buys `product`. What the store's purchase returns settles it: nothing read afterwards,
+    /// of the sync, the person's access or who is signed in, turns a payment into anything else.
+    private func callStore(_ session: Session, product: VoidhashProduct, offer: String?) async
+        -> Settlement
+    {
+        guard !host.commerce.checkout.exchange(true) else {
+            return Settlement(status: .refused, reason: "ACTION_BUSY")
+        }
+        defer { host.commerce.checkout.value = false }
+        do {
+            switch try await host.purchase(product, offer, session.flowContext) {
+            case .purchased:
+                return Settlement(status: .purchased)
+            case .cancelled:
+                return Settlement(status: .cancelled)
+            case .pending:
+                return Settlement(status: .pending)
+            case .disabled:
+                return Settlement(status: .failure, reason: "CONFIGURATION_MISSING")
+            }
+        } catch {
+            let failure = error as? VoidhashStoreError
+            let reason = failure?.reason?.rawValue ?? failure?.code
+            switch failure?.code {
+            case "USER_CANCELLED":
+                return Settlement(status: .cancelled, reason: reason)
+            case "PURCHASE_PENDING":
+                return Settlement(status: .pending, reason: reason)
+            case "READ_ONLY_PURCHASE_NOT_ALLOWED", "OFFER_UNAVAILABLE", "INVALID_PRODUCT_ID",
+                "PURCHASE_IN_PROGRESS", "STOREKIT_NOT_INITIALIZED":
+                host.warn("Flow \"\(session.location)\" purchase failed: \(describe(error))")
+                return Settlement(status: .failure, reason: reason)
+            default:
+                host.warn("Flow \"\(session.location)\" purchase failed: \(describe(error))")
+                // Failed only when nothing was bought for certain; else the person may have paid.
+                let nothingBought = failure?.reason != nil || failure?.nothingBought == true
+                return Settlement(status: nothingBought ? .failure : .uncertain, reason: reason)
+            }
+        }
+    }
 
     /// Reads the store's products again for a flow that goes on after a purchase or restore that
     /// went through, which may have changed what the store says of them (an introductory offer
-    /// the end user just took), and sends them in a `products` message.
+    /// the end user just took), and sends them.
     ///
     /// Returns once they are sent or once ``productRefreshBudget`` passed, whichever is first,
     /// so the flow hears the result with the products as they are now unless the store is slow;
     /// products that come later are sent when they come. A refresh of an earlier purchase or
-    /// restore still running is cancelled: what it read may be older. A store that fails sends
-    /// nothing, and the flow keeps the products it had; a product the store leaves out keeps the
-    /// one the flow had.
+    /// restore still running is cancelled: what it read may be older.
     private func refreshProducts(_ session: Session) async {
         session.productRefresh?.cancel()
         // Whichever ends first, the refresh or the budget, lets the result through; a task group
@@ -1624,38 +2215,43 @@ actor FlowCoordinator {
         budget.cancel()
     }
 
+    /// Sends the flow the store's products as they are now, first of all those looked up while its
+    /// package loaded. A store that fails, or answers with none of them, changes no price the flow
+    /// has, and a product the store leaves out keeps the one the flow had.
     private func sendProductsAgain(to session: Session) async {
         let products: [VoidhashProduct]
         do {
-            products = try await host.getProducts()
-        } catch {
-            if !Task.isCancelled, active === session, session.result == nil {
-                host.warn(
-                    "Flow \"\(session.location)\" keeps the products it had: they could not be read again after a purchase or restore: \(describe(error))"
-                )
+            if let lookup = session.productLookup {
+                session.productLookup = nil
+                products = try await lookup.value
+            } else {
+                products = try await host.getProducts()
             }
+        } catch {
+            guard !Task.isCancelled, active === session, session.result == nil else { return }
+            host.warn(
+                session.products.isEmpty
+                    ? "Flow \"\(session.location)\" has no prices: the store could not load them: \(describe(error))"
+                    : "Flow \"\(session.location)\" keeps the products it had: they could not be read again: \(describe(error))"
+            )
+            if session.products.isEmpty { publishProducts(session) }
             return
         }
-        // Each product the store returned again replaces the one the flow had; one it left out,
-        // after a store error say, keeps the one the flow had, so it still has a price for every
-        // product it sells when it is configured again.
-        guard !Task.isCancelled,
-            session.productIds.contains(where: { FlowCoordinator.findProduct(products, id: $0) != nil })
-        else {
-            return
+        guard !Task.isCancelled, active === session, session.result == nil else { return }
+        session.products = session.productIds.compactMap { id in
+            Self.findProduct(products, id: id) ?? Self.findProduct(session.products, id: id)
         }
-        let referenced = session.productIds.compactMap { productId in
-            FlowCoordinator.findProduct(products, id: productId)
-                ?? FlowCoordinator.findProduct(session.products, id: productId)
+        publishProducts(session)
+    }
+
+    private func publishProducts(_ session: Session) {
+        session.revision = UUID().uuidString
+        session.storeStatus = session.products.isEmpty ? .unavailable : .ready
+        if let message = PaywallBridgeProtocol.productsMessage(
+            FlowConfiguration.entries(for: session.products), commerce: session.commerce, warn: host.warn)
+        {
+            post(session, message)
         }
-        session.products = referenced
-        guard
-            let message = PaywallBridgeProtocol.productsMessage(
-                FlowConfiguration.entries(for: referenced), warn: host.warn)
-        else {
-            return
-        }
-        post(session, message)
     }
 
     /// Resolves a product a flow names: by slug, which flows name products by, then by store

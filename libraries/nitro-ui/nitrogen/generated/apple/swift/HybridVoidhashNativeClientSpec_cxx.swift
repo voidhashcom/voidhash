@@ -337,9 +337,9 @@ public final class HybridVoidhashNativeClientSpec_cxx {
     }
   }
 
-  public final func getPaywall(location: String, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public final func getFlow(location: String, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
-      let value = try __implementation.getPaywall(location: location)
+      let value = try __implementation.getFlow(location: location)
       __outResult.initializeMemory(as: margelo.nitro.voidhash.swift_bridge.Promise_swift__String.self, repeating: value.toCpp(), count: 1)
       return bridge.Result_void.withValue()
     } catch {

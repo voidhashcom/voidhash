@@ -57,9 +57,8 @@ public struct FlowViewRenderer: FlowRenderer {
 
         // The default registry has no app state. Create it only when resolving or showing
         // a flow. Custom registrations are still validated as the renderer is constructed.
-        private static let builtIn = NativeComponentRegistry(registering: [], refused: { _ in })
         private let customRegistry: NativeComponentRegistry?
-        var registry: NativeComponentRegistry { customRegistry ?? Self.builtIn }
+        var registry: NativeComponentRegistry { customRegistry ?? .standard }
 
         public init() {
             registrations = []
@@ -132,8 +131,8 @@ public struct FlowViewRenderer: FlowRenderer {
         /// In module mode, the module the release names. A release naming none, and every
         /// release in linked mode, is loaded without one prepared.
         package nonisolated static func runtimeModule(
-            for flowPackage: SdkResolvedPaywall.FlowPackage
-        ) -> SdkResolvedPaywall.FlowPackage.RuntimeModule? {
+            for flowPackage: SdkResolvedFlow.FlowPackage
+        ) -> SdkResolvedFlow.FlowPackage.RuntimeModule? {
             guard runtimeMode == .module else {
                 return nil
             }
@@ -141,13 +140,13 @@ public struct FlowViewRenderer: FlowRenderer {
         }
 
         package nonisolated static func prepareRuntimeModule(
-            _ runtimeModule: SdkResolvedPaywall.FlowPackage.RuntimeModule
+            _ runtimeModule: SdkResolvedFlow.FlowPackage.RuntimeModule
         ) async throws {
             try await RuntimeModules.prepare(runtimeModule, using: .shared)
         }
 
         package func load(
-            package: Data, runtimeModule: SdkResolvedPaywall.FlowPackage.RuntimeModule?
+            package: Data, runtimeModule: SdkResolvedFlow.FlowPackage.RuntimeModule?
         ) throws {
             try load(package: package, runtimeSha256: runtimeModule?.sha256 ?? "")
         }

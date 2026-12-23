@@ -31,7 +31,7 @@ class AnalyticsChartExcludedFilters
      */
     protected $countries;
     /**
-     * No paywall presentations whose package came from these sources.
+     * No flow presentations whose package came from these sources.
      *
      * @var list<string>|null
      */
@@ -121,7 +121,7 @@ class AnalyticsChartExcludedFilters
         return $this;
     }
     /**
-     * No paywall presentations whose package came from these sources.
+     * No flow presentations whose package came from these sources.
      *
      * @return list<string>|null
      */
@@ -130,7 +130,7 @@ class AnalyticsChartExcludedFilters
         return $this->packageSources;
     }
     /**
-     * No paywall presentations whose package came from these sources.
+     * No flow presentations whose package came from these sources.
      *
      * @param list<string>|null $packageSources
      *

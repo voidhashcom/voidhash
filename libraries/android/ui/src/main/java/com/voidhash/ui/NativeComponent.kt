@@ -156,9 +156,7 @@ interface NativeComponentContext {
      * binds to [name], reading a bound value from [payload]. Values are those of
      * [NativeComponent.update]; any `Number` is accepted. May be called on any thread: the event
      * reaches the flow on the main thread, in order. Events emitted after the component was
-     * disposed are dropped. The action a flow binds to a component's event may purchase, restore
-     * or open a link, except for a component a code component shows in its own tree, whose
-     * events reach that code component as caused by no input of the end user.
+     * disposed are dropped. An event never starts a purchase or a restore, or opens a link.
      *
      * @throws IllegalArgumentException when [payload] holds a value of another type, or a number
      * that is not finite.
@@ -166,18 +164,10 @@ interface NativeComponentContext {
     fun emit(name: String, payload: Map<String, Any?> = emptyMap())
 
     /**
-     * Sets prop [key] to [value], as the flow's own layers of the component would: the flow sets
-     * what the prop is bound to (a flow variable, say), and the next [NativeComponent.update]
-     * carries the new value. The value has the prop's type: a `String` (an enum's option, or a
-     * product's id for a product), a finite `Number`, a `Boolean`, or for a list a `List` of
-     * distinct strings. May be called on any thread, as [emit] may: the write reaches the flow on
-     * the main thread, in order with the component's events, and runs a frame. Writes after the
-     * component was disposed are dropped.
-     *
-     * A value the prop already holds, a prop the flow computes or binds to something that cannot
-     * be written, or a flow that has ended changes nothing. A write the flow refuses (a key that
-     * is not one of the component's props, a value of another type) is reported to the SDK's log
-     * as a warning, never thrown, since a flow may change after the app was built.
+     * Writes [value] to prop [key]. A flow's props are read-only: a write to one of the
+     * component's props changes nothing, and one to a key that is not one of them is reported to
+     * the SDK's log as a warning, never thrown, since a flow may change after the app was built.
+     * To change what the flow holds, [emit] an event it binds. May be called on any thread.
      *
      * @throws IllegalArgumentException when [value] is of a type JSON cannot carry, as for [emit].
      */

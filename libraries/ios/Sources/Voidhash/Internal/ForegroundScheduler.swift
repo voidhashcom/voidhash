@@ -24,6 +24,8 @@ final class ForegroundScheduler: @unchecked Sendable {
         case receipts
         /// Refreshes the reads an open circuit breaker turned away once it admits a probe.
         case readsAfterCircuit
+        /// Fetches the schema again for a flow on screen whose products are not known.
+        case flowProducts
     }
 
     private enum State {

@@ -50,6 +50,9 @@ export {
 export * from "./react/components/provider";
 export { DEFAULT_FLOW_CAPABILITIES } from "./core/flows/flows";
 export type {
+  FlowAppReply,
+  FlowQuote,
+  FlowStoreReply,
   FlowCapability,
   FlowErrorCode,
   FlowLoading,

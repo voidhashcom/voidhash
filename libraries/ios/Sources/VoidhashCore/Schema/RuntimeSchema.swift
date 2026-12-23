@@ -173,8 +173,8 @@ public struct RuntimeProductDefinition: Codable, Sendable, Equatable {
     }
 }
 
-/// A paywall location as configured in the dashboard.
-public struct RuntimePaywallLocationDefinition: Codable, Sendable, Equatable {
+/// A location as configured in the dashboard.
+public struct RuntimeLocationDefinition: Codable, Sendable, Equatable {
     public let slug: String
     public let name: String
     public let description: String?
@@ -192,12 +192,12 @@ public struct RuntimePaywallLocationDefinition: Codable, Sendable, Equatable {
 public struct RuntimeSchema: Codable, Sendable, Equatable {
     public let version: String
     public let products: [String: RuntimeProductDefinition]
-    public let locations: [String: RuntimePaywallLocationDefinition]
+    public let locations: [String: RuntimeLocationDefinition]
 
     public init(
         version: String,
         products: [String: RuntimeProductDefinition] = [:],
-        locations: [String: RuntimePaywallLocationDefinition] = [:]
+        locations: [String: RuntimeLocationDefinition] = [:]
     ) {
         self.version = version
         self.products = products
@@ -223,7 +223,7 @@ public struct RuntimeSchema: Codable, Sendable, Equatable {
                 [String: RuntimeProductDefinition].self, forKey: .products) ?? [:]
         locations =
             try container.decodeIfPresent(
-                [String: RuntimePaywallLocationDefinition].self, forKey: .locations) ?? [:]
+                [String: RuntimeLocationDefinition].self, forKey: .locations) ?? [:]
     }
 
     /// The App Store product id configured for `slug`, if any.

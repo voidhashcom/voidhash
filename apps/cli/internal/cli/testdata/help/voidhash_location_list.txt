@@ -1,5 +1,4 @@
-List the places in your apps that show a paywall, with what each shows now, and what apps using a
-test key see where that differs.
+List what each location shows in production and any differences in test.
 
 Usage:
   voidhash location list [flags]

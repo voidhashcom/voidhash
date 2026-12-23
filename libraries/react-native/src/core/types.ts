@@ -73,47 +73,6 @@ export interface PersonResponse {
 }
 
 /** @deprecated Unused by the SDK, which makes no HTTP request from JavaScript. */
-export interface PaywallProduct {
-  paywallProductId: string;
-  productId: string;
-  displayName: string;
-  price: Option.Option<number>;
-  nativePurchaseAvailable: boolean;
-  webCheckoutAvailable: boolean;
-}
-
-/** @deprecated Unused by the SDK, which makes no HTTP request from JavaScript. */
-export interface ConfigurationResponse {
-  paywalls: {
-    paywallId: string;
-    paywallProducts: {
-      paywallProductId: string;
-      productId: string;
-      displayName: string;
-      nativePaymentProviderConfigurationProductId: Option.Option<string>;
-      defaultWebCheckoutPaymentProviderConfigurationProductId: Option.Option<string>;
-      paymentProviderConfigurationProducts: {
-        paymentProviderConfigurationProductId: string;
-        paymentProviderConfigurationId: string;
-        configuration: Record<string, any>;
-      }[];
-    }[];
-  }[];
-  paywallLocations: {
-    paywallLocationId: string;
-    slug: string;
-  }[];
-  placements: {
-    paywallId: string;
-    paywallLocationId: string;
-  }[];
-  paymentProviderConfigurations: {
-    paymentProviderConfigurationId: string;
-    providerId: string;
-  }[];
-}
-
-/** @deprecated Unused by the SDK, which makes no HTTP request from JavaScript. */
 export interface CheckoutSessionResponse {
   checkoutSessionId: string;
   checkoutUrl: string;

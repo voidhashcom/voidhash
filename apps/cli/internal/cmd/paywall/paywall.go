@@ -1,4 +1,4 @@
-// Package paywall holds `voidhash paywall`: paywalls and onboarding flows,
+// Package paywall holds `voidhash flow`: flows,
 // their builds and what is live.
 package paywall
 
@@ -16,24 +16,21 @@ import (
 	"github.com/voidhashcom/voidhash/libraries/go/api"
 )
 
-// New creates `voidhash paywall`.
+// New creates `voidhash flow`.
 func New(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:     "paywall",
-		Aliases: []string{"paywalls"},
-		Short:   "Paywalls and onboarding flows: create, build, deploy, archive and delete them.",
-		Long: `Paywalls and onboarding flows: list and view them, create and duplicate them, build and deploy their designs, archive and delete them.
-
-A paywall is designed in the dashboard. A build is a snapshot of that design; deploying a build makes it what end users see at every location that shows the paywall ('voidhash location'). Withdrawing a bad build stops it being served anywhere until it is restored.`,
+		Use:   "flow",
+		Short: "Manage flows and their builds.",
+		Long:  `Design a flow in Studio. A build captures the current design. Deploy a build to make it live, then choose where to show it with 'voidhash location show'.`,
 	}
 	cmd.AddCommand(newList(app), newView(app), newCreate(app), newDuplicate(app), newEdit(app), newBuild(app), newDeploy(app),
-		newWithdraw(app, true), newWithdraw(app, false), newArchive(app, true), newArchive(app, false), newDelete(app), newTemplate(app))
+		newWithdraw(app), newArchive(app, true), newArchive(app, false), newDelete(app), newTemplate(app))
 	return cmd
 }
 
-var paywallArg = cli.Arg{Name: "paywall", Help: "The paywall's slug, name or id", Optional: true}
+var flowArg = cli.Arg{Name: "flow", Help: "The flow's slug, name or id", Optional: true}
 
-func label(paywall paywalls.Paywall) string { return paywalls.PaywallKind.Label(paywall) }
+func label(flow paywalls.Flow) string { return paywalls.FlowKind.Label(flow) }
 
 func addTimeoutFlag(cmd *cobra.Command) *int {
 	return cmd.Flags().Int("timeout", 300, "How many `seconds` to wait for the build (default: 300)")
@@ -87,14 +84,14 @@ func newerLabel(builds []paywalls.Build) string {
 	return paywalls.BuildLabel(newest.Number) + " " + status
 }
 
-// newList creates `voidhash paywall list [--archived]`.
+// newList creates `voidhash flow list [--archived]`.
 func newList(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
-		Short: "List the app's paywalls with what is live and where each is shown.",
-		Long:  "List the app's paywalls with the build end users see, a newer build that is not live, and the locations that show each paywall.",
-		Example: `voidhash paywall list
-voidhash paywall list --archived -q`,
+		Short: "List flows, live builds and locations.",
+		Long:  "List flows and their locations. Each row shows the live build and the latest build if newer.",
+		Example: `voidhash flow list
+voidhash flow list --archived -q`,
 	}
 	archived := cmd.Flags().Bool("archived", false, "List only archived ones")
 	project := cli.AddProjectFlag(cmd)
@@ -110,11 +107,11 @@ voidhash paywall list --archived -q`,
 			return err
 		}
 		projectID := target.Project.Id
-		all, err := paywalls.ListPaywalls(ctx, app, projectID)
+		all, err := paywalls.ListFlows(ctx, app, projectID)
 		if err != nil {
 			return err
 		}
-		listed := all.Filter(func(paywall paywalls.Paywall) bool { return paywall.IsArchived == *archived })
+		listed := all.Filter(func(flow paywalls.Flow) bool { return flow.IsArchived == *archived })
 		switch mode {
 		case cli.JSON:
 			return app.PrintJSON(listed)
@@ -125,12 +122,12 @@ voidhash paywall list --archived -q`,
 
 		// Only people see what is live and where, so only they wait for it.
 		type row struct {
-			paywall paywalls.Paywall
-			builds  []paywalls.Build
+			flow   paywalls.Flow
+			builds []paywalls.Build
 		}
-		rows, err := cli.Each(ctx, listed.Items, 8, func(ctx context.Context, paywall paywalls.Paywall) (row, error) {
-			builds, err := paywalls.ListBuilds(ctx, app, projectID, paywall.Id)
-			return row{paywall: paywall, builds: builds.Items}, err
+		rows, err := cli.Each(ctx, listed.Items, 8, func(ctx context.Context, flow paywalls.Flow) (row, error) {
+			builds, err := paywalls.ListBuilds(ctx, app, projectID, flow.Id)
+			return row{flow: flow, builds: builds.Items}, err
 		})
 		if err != nil {
 			return err
@@ -141,14 +138,13 @@ voidhash paywall list --archived -q`,
 				return err
 			}
 		}
-		empty := "No paywalls yet. Create one with 'voidhash paywall create'."
+		empty := "No flows yet. Create one with 'voidhash flow create'."
 		if *archived {
-			empty = "No archived paywalls."
+			empty = "No archived flows."
 		}
 		cli.PrintTable(app, []cli.Column[row]{
-			{Header: "NAME", Cell: func(r row) string { return r.paywall.Name }},
-			{Header: "SLUG", Cell: func(r row) string { return r.paywall.Slug }},
-			{Header: "KIND", Cell: func(r row) string { return paywalls.KindLabel(r.paywall) }},
+			{Header: "NAME", Cell: func(r row) string { return r.flow.Name }},
+			{Header: "SLUG", Cell: func(r row) string { return r.flow.Slug }},
 			{Header: "LIVE", Cell: func(r row) string { return liveLabel(app, r.builds) }},
 			{Header: "NEWER", Cell: func(r row) string {
 				if newer := newerLabel(r.builds); newer != "" {
@@ -157,25 +153,25 @@ voidhash paywall list --archived -q`,
 				return "-"
 			}},
 			{Header: "SHOWN AT", Cell: func(r row) string {
-				return paywalls.LocationNames(paywalls.LocationsShowing(locations.Items, r.paywall), "-")
+				return paywalls.LocationNames(paywalls.LocationsShowing(locations.Items, r.flow), "-")
 			}},
-			{Header: "ID", Cell: func(r row) string { return r.paywall.Id }},
+			{Header: "ID", Cell: func(r row) string { return r.flow.Id }},
 		}, rows, empty)
 		return nil
 	}
 	return cmd
 }
 
-// newView creates `voidhash paywall view <paywall>`.
+// newView creates `voidhash flow view <flow>`.
 func newView(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "view",
-		Short: "Show a paywall: the build end users see, newer builds, and where it is shown.",
-		Long:  "Show a paywall: the build end users see, newer builds, and where it is shown. With --json the paywall is printed with its recent builds and the locations showing it added as builds and shownAt.",
-		Example: `voidhash paywall view pro
-voidhash paywall view "Summer sale" --json`,
+		Short: "Show a flow's builds and locations.",
+		Long:  "Show a flow's live and recent builds and the locations that show it. --json adds builds and shownAt to the flow.",
+		Example: `voidhash flow view pro
+voidhash flow view "Summer sale" --json`,
 	}
-	cli.SetArgs(cmd, paywallArg)
+	cli.SetArgs(cmd, flowArg)
 	project := cli.AddProjectFlag(cmd)
 	output := cli.AddOutputFlags(cmd)
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
@@ -189,7 +185,7 @@ voidhash paywall view "Summer sale" --json`,
 			return err
 		}
 		projectID := target.Project.Id
-		found, err := paywalls.RequirePaywall(ctx, app, projectID, cli.ArgAt(args, 0), "voidhash paywall view <paywall>")
+		found, err := paywalls.RequireFlow(ctx, app, projectID, cli.ArgAt(args, 0), "voidhash flow view <flow>")
 		if err != nil {
 			return err
 		}
@@ -197,8 +193,8 @@ voidhash paywall view "Summer sale" --json`,
 			app.PrintIDs(found)
 			return nil
 		}
-		paywall := found.Value
-		builds, err := paywalls.ListBuilds(ctx, app, projectID, paywall.Id)
+		flow := found.Value
+		builds, err := paywalls.ListBuilds(ctx, app, projectID, flow.Id)
 		if err != nil {
 			return err
 		}
@@ -206,28 +202,25 @@ voidhash paywall view "Summer sale" --json`,
 		if err != nil {
 			return err
 		}
-		shownAt := locations.Filter(func(location paywalls.Location) bool { return paywalls.Shows(location, paywall) })
+		shownAt := locations.Filter(func(location paywalls.Location) bool { return paywalls.Shows(location, flow) })
 		if mode == cli.JSON {
 			return app.PrintJSON(paywalls.ExtendObject(found.Raw,
 				paywalls.Member{Key: "builds", Value: builds.RawJSON()},
 				paywalls.Member{Key: "shownAt", Value: shownAt.RawJSON()},
 			))
 		}
-		kind := paywalls.KindLabel(paywall)
-		if paywall.IsHardPaywall {
-			kind += ", hard paywall (can't be closed)"
+		var fields []cli.Field
+		if flow.IsArchived {
+			fields = append(fields, cli.Field{Label: "Archived", Value: "yes"})
 		}
-		if paywall.IsArchived {
-			kind += ", archived"
+		if flow.IsHardPaywall {
+			fields = append(fields, cli.Field{Label: "Hard paywall", Value: "yes; it can't be closed"})
 		}
-		fields := []cli.Field{
-			{Label: "Kind", Value: kind},
-			{Label: "Live", Value: liveLabel(app, builds.Items)},
-		}
+		fields = append(fields, cli.Field{Label: "Live", Value: liveLabel(app, builds.Items)})
 		if newer := newerLabel(builds.Items); newer != "" {
 			fields = append(fields, cli.Field{Label: "Newer", Value: newer})
 		}
-		recent := fmt.Sprintf("none; build and deploy it with 'voidhash paywall deploy %s'", paywall.Slug)
+		recent := fmt.Sprintf("none; build and deploy it with 'voidhash flow deploy %s'", flow.Slug)
 		if len(builds.Items) > 0 {
 			var lines []string
 			for _, build := range builds.Items[:min(5, len(builds.Items))] {
@@ -237,43 +230,42 @@ voidhash paywall view "Summer sale" --json`,
 		}
 		fields = append(fields,
 			cli.Field{Label: "Shown at", Value: paywalls.LocationNames(shownAt.Items,
-				fmt.Sprintf("no location; show it with 'voidhash location show <location> %s'", paywall.Slug))},
+				fmt.Sprintf("no location; show it with 'voidhash location show <location> %s'", flow.Slug))},
 			cli.Field{Label: "Builds", Value: recent},
-			cli.Field{Label: "ID", Value: paywall.Id},
+			cli.Field{Label: "ID", Value: flow.Id},
 		)
 		settings, err := app.Config()
 		if err != nil {
 			return err
 		}
-		if address, ok := cli.DashboardURL(settings.WebURL, target, "paywalls/"+paywall.Id); ok {
+		if address, ok := cli.DashboardURL(settings.WebURL, target, "flows/"+flow.Id); ok {
 			fields = append(fields, cli.Field{Label: "Dashboard", Value: address})
 		}
-		app.Println(cli.Printable(label(paywall)) + "\n" + cli.FormatFields(fields))
+		app.Println(cli.Printable(label(flow)) + "\n" + cli.FormatFields(fields))
 		return nil
 	}
 	return cmd
 }
 
-const createUsage = "voidhash paywall create --name <name> [--slug <slug>] [--kind onboarding] [--template <template> --product <template product>=<product> --link <link>=<address>]"
+const createUsage = "voidhash flow create --name <name> [--slug <slug>] [--template <template> [--product <template product>=<product>] [--link <link>=<address>]]"
 
-// newCreate creates `voidhash paywall create [--name] [--slug] [--kind]`.
+// newCreate creates `voidhash flow create [--name] [--slug]`.
 func newCreate(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "create",
-		Short: "Create a paywall or onboarding flow, empty or from a template.",
-		Long: `Create a paywall or onboarding flow, empty or starting as a template's design ('voidhash paywall template list'). It is designed in the dashboard, and nobody sees it until it is deployed and a location shows it.
+		Short: "Create a blank flow or use a template.",
+		Long: `Start with a blank flow or use --template. Find templates with 'voidhash flow template list'. Edit the design in Studio, then deploy it and select it at a location.
 
-A template that sells products or opens links is made ready to build: --product names the app's product (its slug or id) the design sells in place of each of the template's products, and --link the address of each page it links to, such as your Terms of Use. A template product the app has a product of the same slug for sells that one. What is missing is asked for on a terminal; without one, the command fails with exit code 2, naming every flag still needed and the app's products, and creates nothing.`,
-		Example: `voidhash paywall create --name "Summer sale"
-voidhash paywall create --name "Summer sale" --template plan-picker \
+Template products match app products by slug. Use --product to map a product by slug or id and --link to set a link's address. What you leave out can be chosen later in Studio; the flow cannot be built until it is. On a terminal, the CLI asks for missing values.`,
+		Example: `voidhash flow create --name "Summer sale"
+voidhash flow create --name "Summer sale" --template plan-picker \
   --product pro_yearly=pro-annual --product pro_monthly=pro-monthly \
   --link terms-of-use=https://example.com/terms --link privacy-policy=https://example.com/privacy
-voidhash paywall create --name Welcome --slug welcome --kind onboarding`,
+voidhash flow create --name Welcome --slug welcome --template welcome-tour`,
 	}
 	name := cmd.Flags().String("name", "", "What people see, such as Summer sale")
 	slug := cmd.Flags().String("slug", "", "How analytics name it (default: made from the name); it cannot change later")
-	kind := cli.AddChoiceFlag(cmd, "kind", "", []string{"paywall", "onboarding"}, "paywall", "A paywall (the default, or the template's purpose), or onboarding, a flow of screens")
-	template := cmd.Flags().String("template", "", "A `template` whose design it starts as, such as plan-picker; 'voidhash paywall template list' lists them")
+	template := cmd.Flags().String("template", "", "Starting `template`, such as plan-picker")
 	productFlags := cmd.Flags().StringArray("product", nil, "With --template, the app's product to sell in place of one of the template's, as `template-product=product`")
 	linkFlags := cmd.Flags().StringArray("link", nil, "With --template, the web address one of its links opens, as `link=address`")
 	project := cli.AddProjectFlag(cmd)
@@ -288,16 +280,16 @@ voidhash paywall create --name Welcome --slug welcome --kind onboarding`,
 		if err != nil {
 			return err
 		}
-		paywallName, err := app.RequireText(ctx, *name, cli.TextPrompt{What: "--name", Message: "Name, as people see it", Usage: createUsage})
+		flowName, err := app.RequireText(ctx, *name, cli.TextPrompt{What: "--name", Message: "Name, as people see it", Usage: createUsage})
 		if err != nil {
 			return err
 		}
-		paywallSlug := *slug
-		if paywallSlug == "" {
-			paywallSlug = paywalls.SlugFrom(paywallName)
+		flowSlug := *slug
+		if flowSlug == "" {
+			flowSlug = paywalls.SlugFrom(flowName)
 			if app.IsInteractive() {
-				if paywallSlug, err = app.RequireText(ctx, "", cli.TextPrompt{
-					What: "--slug", Message: "Slug, as analytics name it (it cannot change later)", Usage: createUsage, Initial: paywallSlug,
+				if flowSlug, err = app.RequireText(ctx, "", cli.TextPrompt{
+					What: "--slug", Message: "Slug, as analytics name it (it cannot change later)", Usage: createUsage, Initial: flowSlug,
 				}); err != nil {
 					return err
 				}
@@ -306,12 +298,8 @@ voidhash paywall create --name Welcome --slug welcome --kind onboarding`,
 		if *template == "" && (len(*productFlags) > 0 || len(*linkFlags) > 0) {
 			return cli.Usagef("--product and --link choose what a template sells and links to; pass --template too.")
 		}
-		body := api.CreatePaywallBodyJsonEncoding{Name: paywallName, Slug: paywallSlug}
-		// With a template, the purpose is the template's unless --kind names one.
-		if *template == "" || cmd.Flags().Changed("kind") {
-			paywallKind := api.PaywallKind(*kind)
-			body.Kind = &paywallKind
-		}
+		var later []string
+		body := api.CreateFlowBodyJsonEncoding{Name: flowName, Slug: flowSlug}
 		if *template != "" {
 			body.Template = template
 			// A template the server does not have is refused there, naming the ones it has.
@@ -324,6 +312,7 @@ voidhash paywall create --name Welcome --slug welcome --kind onboarding`,
 				if err != nil {
 					return err
 				}
+				later = choices.Later
 				if len(choices.Products) > 0 {
 					body.TemplateProducts = &choices.Products
 				}
@@ -332,14 +321,14 @@ voidhash paywall create --name Welcome --slug welcome --kind onboarding`,
 				}
 			}
 		}
-		created, err := cli.Fetch[paywalls.Paywall](ctx, app, func(c *api.Client) (*http.Response, error) {
-			return c.PaywallsCreate(ctx, target.Project.Id, body)
+		created, err := cli.Fetch[paywalls.Flow](ctx, app, func(c *api.Client) (*http.Response, error) {
+			return c.FlowsCreate(ctx, target.Project.Id, body)
 		})
 		if err != nil {
 			return cli.APIError(err, map[string]string{
-				"paywall_slug_taken":              fmt.Sprintf("Choose another --slug; 'voidhash paywall view %s' shows the paywall that has it.", paywallSlug),
-				"paywall_template_not_found":      "'voidhash paywall template list' lists the templates and their purposes.",
-				"paywall_template_choice_invalid": "'voidhash product list' lists the app's products; a link's address is a web page's, such as https://example.com/terms.",
+				"flow_slug_taken":              fmt.Sprintf("Choose another --slug. See the existing flow with 'voidhash flow view %s'.", flowSlug),
+				"flow_template_not_found":      "List templates with 'voidhash flow template list'.",
+				"flow_template_choice_invalid": "'voidhash product list' lists the app's products; a link's address is a web page's, such as https://example.com/terms.",
 			})
 		}
 		made := created.Value
@@ -347,17 +336,20 @@ voidhash paywall create --name Welcome --slug welcome --kind onboarding`,
 		if *template != "" {
 			start = fmt.Sprintf("It starts as the %s template's design, and nobody sees it yet.", *template)
 		}
-		design := fmt.Sprintf("  Design it in the dashboard: 'voidhash open paywall %s'", made.Slug)
+		if len(later) > 0 {
+			start += fmt.Sprintf("\nStill to choose before you can build it: %s.", strings.Join(later, ", "))
+		}
+		design := fmt.Sprintf("  Design in Studio: 'voidhash open flow %s'", made.Slug)
 		if *template != "" {
-			design = fmt.Sprintf("  Make it yours in the dashboard: 'voidhash open paywall %s'", made.Slug)
+			design = fmt.Sprintf("  Edit in Studio: 'voidhash open flow %s'", made.Slug)
 		}
 		lines := []string{
-			fmt.Sprintf("Created %s %s. %s", strings.ToLower(paywalls.KindLabel(made)), label(made), start),
+			fmt.Sprintf("Created flow %s. %s", label(made), start),
 			"Next:",
 			design,
 		}
 		lines = append(lines,
-			fmt.Sprintf("  Make the design live: 'voidhash paywall deploy %s'", made.Slug),
+			fmt.Sprintf("  Deploy: 'voidhash flow deploy %s'", made.Slug),
 			fmt.Sprintf("  Show it in your app: 'voidhash location show <location> %s'", made.Slug),
 		)
 		return app.PrintItem(mode, created, strings.Join(lines, "\n"))
@@ -365,18 +357,18 @@ voidhash paywall create --name Welcome --slug welcome --kind onboarding`,
 	return cmd
 }
 
-// newDuplicate creates `voidhash paywall duplicate <paywall> [--name <name>] [--slug <slug>]`.
+// newDuplicate creates `voidhash flow duplicate <flow> [--name <name>] [--slug <slug>]`.
 func newDuplicate(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "duplicate",
-		Short: "Copy a paywall's design into a new paywall.",
-		Long:  "Copy a paywall's current design into a new paywall of the same app, to try a variation without touching the original. The copy is made for the same locations and uses the same images, fonts, components and products. It has no builds and no location shows it, so nobody sees it until it is deployed and shown. It is named after the paywall with \"copy\" and a free slug unless --name and --slug say otherwise.",
-		Example: `voidhash paywall duplicate summer-sale
-voidhash paywall duplicate summer-sale --name "Summer sale B" --slug summer-sale-b`,
+		Short: "Copy a flow.",
+		Long:  "Copy the current design, product selections and target locations to a new flow in this app. The copy has no builds. Deploy it and select it at a location to show it.",
+		Example: `voidhash flow duplicate summer-sale
+voidhash flow duplicate summer-sale --name "Summer sale B" --slug summer-sale-b`,
 	}
-	cli.SetArgs(cmd, paywallArg)
-	name := cmd.Flags().String("name", "", "The copy's name (default: the paywall's name followed by \"copy\")")
-	slug := cmd.Flags().String("slug", "", "The copy's slug, which cannot change later (default: the paywall's slug followed by -copy)")
+	cli.SetArgs(cmd, flowArg)
+	name := cmd.Flags().String("name", "", "The copy's name (default: the flow's name followed by \"copy\")")
+	slug := cmd.Flags().String("slug", "", "The copy's slug, which cannot change later (default: the flow's slug followed by -copy)")
 	project := cli.AddProjectFlag(cmd)
 	output := cli.AddOutputFlags(cmd)
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
@@ -389,51 +381,51 @@ voidhash paywall duplicate summer-sale --name "Summer sale B" --slug summer-sale
 		if err != nil {
 			return err
 		}
-		found, err := paywalls.RequirePaywall(ctx, app, target.Project.Id, cli.ArgAt(args, 0), "voidhash paywall duplicate <paywall>")
+		found, err := paywalls.RequireFlow(ctx, app, target.Project.Id, cli.ArgAt(args, 0), "voidhash flow duplicate <flow>")
 		if err != nil {
 			return err
 		}
-		body := api.DuplicatePaywallBodyJsonEncoding{}
+		body := api.DuplicateFlowBodyJsonEncoding{}
 		if *name != "" {
 			body.Name = name
 		}
 		if *slug != "" {
 			body.Slug = slug
 		}
-		copied, err := cli.Fetch[paywalls.Paywall](ctx, app, func(c *api.Client) (*http.Response, error) {
-			return c.PaywallsDuplicate(ctx, target.Project.Id, found.Value.Id, body)
+		copied, err := cli.Fetch[paywalls.Flow](ctx, app, func(c *api.Client) (*http.Response, error) {
+			return c.FlowsDuplicate(ctx, target.Project.Id, found.Value.Id, body)
 		})
 		if err != nil {
 			return cli.APIError(err, map[string]string{
-				"paywall_slug_taken": "Choose another --slug, or leave it out to get a free one.",
+				"flow_slug_taken": "Choose another --slug, or leave it out to get a free one.",
 			})
 		}
 		made := copied.Value
 		return app.PrintItem(mode, copied, strings.Join([]string{
 			fmt.Sprintf("Duplicated %s as %s. The copy is made for the same locations, and nobody sees it yet.", label(found.Value), label(made)),
 			"Next:",
-			fmt.Sprintf("  Change it in the dashboard: 'voidhash open paywall %s'", made.Slug),
-			fmt.Sprintf("  Make the design live: 'voidhash paywall deploy %s'", made.Slug),
+			fmt.Sprintf("  Edit in Studio: 'voidhash open flow %s'", made.Slug),
+			fmt.Sprintf("  Deploy: 'voidhash flow deploy %s'", made.Slug),
 			fmt.Sprintf("  Show it in your app: 'voidhash location show <location> %s'", made.Slug),
 		}, "\n"))
 	}
 	return cmd
 }
 
-// newEdit creates `voidhash paywall edit <paywall> [--name <name>] [--hard-paywall[=false]]`.
+// newEdit creates `voidhash flow edit <flow> [--name <name>] [--hard-paywall[=false]]`.
 func newEdit(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "edit",
-		Short: "Rename a paywall, or mark it as one that can't be closed.",
-		Long: `Rename a paywall, or mark it as a hard paywall that keeps people until they buy. Its slug cannot change; its design changes in the dashboard.
+		Short: "Rename a flow or change its automatic close button.",
+		Long: `Rename a flow without changing its slug.
 
-Apps show their own close button on a screen of the design that gives people no way to leave without buying (SDK versions from 0.5.0 on; older ones keep them there on iPhone and iPad). --hard-paywall marks the paywall as meant to keep them, so apps add none, and --hard-paywall=false lets apps add one again. The change applies to the paywall's next build: deploy it with 'voidhash paywall deploy'.`,
-		Example: `voidhash paywall edit summer-sale --name "Summer sale 2027"
-voidhash paywall edit pro --hard-paywall`,
+By default, SDKs from 0.5.0 add a close button to screens with no way to leave. Use --hard-paywall to disable that button or --hard-paywall=false to restore it. Deploy a new build for the change to take effect.`,
+		Example: `voidhash flow edit summer-sale --name "Summer sale 2027"
+voidhash flow edit pro --hard-paywall`,
 	}
-	cli.SetArgs(cmd, paywallArg)
+	cli.SetArgs(cmd, flowArg)
 	name := cmd.Flags().String("name", "", "Its new name")
-	hardPaywall := cmd.Flags().Bool("hard-paywall", false, "Mark it as meant to keep people until they buy, so apps add no close button; =false lets apps add one")
+	hardPaywall := cmd.Flags().Bool("hard-paywall", false, "Mark it as meant to keep people in it until they buy or finish, so apps add no close button; =false lets apps add one")
 	project := cli.AddProjectFlag(cmd)
 	output := cli.AddOutputFlags(cmd)
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
@@ -446,40 +438,40 @@ voidhash paywall edit pro --hard-paywall`,
 		if err != nil {
 			return err
 		}
-		const usage = "voidhash paywall edit <paywall> --name <name> | --hard-paywall[=false]"
-		found, err := paywalls.RequirePaywall(ctx, app, target.Project.Id, cli.ArgAt(args, 0), usage)
+		const usage = "voidhash flow edit <flow> --name <name> | --hard-paywall[=false]"
+		found, err := paywalls.RequireFlow(ctx, app, target.Project.Id, cli.ArgAt(args, 0), usage)
 		if err != nil {
 			return err
 		}
-		paywall := found.Value
+		flow := found.Value
 		changesHard := cmd.Flags().Changed("hard-paywall")
 		newName := *name
 		// Asked for only when nothing else is to change.
 		if newName == "" && !changesHard {
-			if newName, err = app.RequireText(ctx, *name, cli.TextPrompt{What: "--name", Message: "Name", Usage: usage, Initial: paywall.Name}); err != nil {
+			if newName, err = app.RequireText(ctx, *name, cli.TextPrompt{What: "--name", Message: "Name", Usage: usage, Initial: flow.Name}); err != nil {
 				return err
 			}
 		}
 		// Only what changes is sent: a field left out keeps its value.
 		body := map[string]any{}
-		if newName != "" && newName != paywall.Name {
+		if newName != "" && newName != flow.Name {
 			body["name"] = newName
 		}
-		if changesHard && *hardPaywall != paywall.IsHardPaywall {
+		if changesHard && *hardPaywall != flow.IsHardPaywall {
 			body["isHardPaywall"] = *hardPaywall
 		}
 		if len(body) == 0 {
 			return app.PrintItem(mode, found, "Nothing changed.")
 		}
-		updated, err := cli.Fetch[paywalls.Paywall](ctx, app, func(c *api.Client) (*http.Response, error) {
-			return c.PaywallsUpdateWithBody(ctx, target.Project.Id, paywall.Id, paywalls.JSONContentType, paywalls.JSONBody(body))
+		updated, err := cli.Fetch[paywalls.Flow](ctx, app, func(c *api.Client) (*http.Response, error) {
+			return c.FlowsUpdateWithBody(ctx, target.Project.Id, flow.Id, paywalls.JSONContentType, paywalls.JSONBody(body))
 		})
 		if err != nil {
 			return err
 		}
 		var said []string
 		if _, renamed := body["name"]; renamed {
-			said = append(said, fmt.Sprintf("Renamed %s to %s.", paywall.Name, label(updated.Value)))
+			said = append(said, fmt.Sprintf("Renamed %s to %s.", flow.Name, label(updated.Value)))
 		}
 		if _, hardened := body["isHardPaywall"]; hardened {
 			if updated.Value.IsHardPaywall {
@@ -493,49 +485,54 @@ voidhash paywall edit pro --hard-paywall`,
 	return cmd
 }
 
-// startBuild starts a build of the paywall's current design.
-func startBuild(ctx context.Context, app *cli.App, projectID string, paywall paywalls.Paywall) (cli.Object[paywalls.Build], error) {
+// startBuild starts a build of the flow's current design.
+func startBuild(ctx context.Context, app *cli.App, projectID string, flow paywalls.Flow) (cli.Object[paywalls.Build], error) {
 	started, err := cli.Fetch[paywalls.Build](ctx, app, func(c *api.Client) (*http.Response, error) {
-		return c.PaywallsCreateBuildWithBody(ctx, projectID, paywall.Id, paywalls.JSONContentType, strings.NewReader("{}"))
+		return c.FlowsCreateBuildWithBody(ctx, projectID, flow.Id, paywalls.JSONContentType, strings.NewReader("{}"))
 	})
 	return started, cli.APIError(err, map[string]string{
-		"permission_denied": "Building takes permission to edit paywalls: use a key that has it, or sign in as yourself with 'voidhash login'.",
+		"flow_build_withdrawn": "Change the design and build again.",
+		"permission_denied":    "You need permission to edit flows. Sign in with 'voidhash login' or check your key's permissions.",
 	})
 }
 
 // buildAndWait starts a build and waits for it, saying so.
-func buildAndWait(ctx context.Context, app *cli.App, projectID string, paywall paywalls.Paywall, timeout time.Duration) (cli.Object[paywalls.Build], error) {
-	started, err := startBuild(ctx, app, projectID, paywall)
+func buildAndWait(ctx context.Context, app *cli.App, projectID string, flow paywalls.Flow, timeout time.Duration) (cli.Object[paywalls.Build], error) {
+	started, err := startBuild(ctx, app, projectID, flow)
 	if err != nil {
 		return started, err
 	}
-	app.Notef("Building %s of %s…", paywalls.BuildLabel(started.Value.Number), cli.Printable(label(paywall)))
+	app.Notef("Building %s of %s…", paywalls.BuildLabel(started.Value.Number), cli.Printable(label(flow)))
 	return paywalls.WaitForBuild(ctx, app, projectID, started, timeout)
 }
 
 // requireReady fails with what to do about a build that did not get ready.
-func requireReady(paywall paywalls.Paywall, build paywalls.Build) error {
+func requireReady(flow paywalls.Flow, build paywalls.Build) error {
+	if build.IsWithdrawn {
+		return cli.Failf("Build #%d was withdrawn and cannot be deployed.", build.Number).
+			WithHint(fmt.Sprintf("Change the design and build again with 'voidhash flow build %s'.", flow.Slug))
+	}
 	switch build.Status {
 	case "failed":
-		return cli.Failf("Build #%d of %s failed: %s", build.Number, label(paywall), paywalls.DescribeFailure(build)).
-			WithHint(fmt.Sprintf("Fix the design in the dashboard ('voidhash open paywall %s'), then build again.", paywall.Slug))
+		return cli.Failf("Build #%d of %s failed: %s", build.Number, label(flow), paywalls.DescribeFailure(build)).
+			WithHint(fmt.Sprintf("Fix the design in Studio with 'voidhash open flow %s', then rebuild.", flow.Slug))
 	case "building":
-		return cli.Failf("Build #%d of %s is still building.", build.Number, label(paywall)).
-			WithHint(fmt.Sprintf("Deploy it once it is ready: 'voidhash paywall deploy %s --build %d'.", paywall.Slug, build.Number))
+		return cli.Failf("Build #%d of %s is still building.", build.Number, label(flow)).
+			WithHint(fmt.Sprintf("When ready, run 'voidhash flow deploy %s --build %d'.", flow.Slug, build.Number))
 	}
 	return nil
 }
 
-// newBuild creates `voidhash paywall build <paywall> [--wait] [--timeout <seconds>]`.
+// newBuild creates `voidhash flow build <flow> [--wait] [--timeout <seconds>]`.
 func newBuild(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "build",
-		Short: "Build the paywall's current design without deploying it.",
-		Long:  "Build the paywall's current design without deploying it. --wait waits for the result, shows why a build failed, and warns of what a build never fails on: a screen an end user cannot leave without buying (where apps show their own close button, unless the paywall is a hard paywall), a product the app cannot sell in the App Store or Google Play where it sells, no working store connection, and a language whose texts have no translation. Starting a build needs you signed in as yourself; an app's secret key cannot.",
-		Example: `voidhash paywall build pro --wait
-voidhash paywall build pro -q`,
+		Short: "Build the flow's current design without deploying it.",
+		Long:  "Build the current design without deploying it. You need permission to edit flows. Use --wait to see the result: errors, warnings and what the flow does, such as what it sells and the permissions it asks for.",
+		Example: `voidhash flow build pro --wait
+voidhash flow build pro -q`,
 	}
-	cli.SetArgs(cmd, paywallArg)
+	cli.SetArgs(cmd, flowArg)
 	wait := cmd.Flags().Bool("wait", false, "Wait until the build is ready or failed")
 	timeout := addTimeoutFlag(cmd)
 	project := cli.AddProjectFlag(cmd)
@@ -553,26 +550,29 @@ voidhash paywall build pro -q`,
 		if err != nil {
 			return err
 		}
-		found, err := paywalls.RequirePaywall(ctx, app, target.Project.Id, cli.ArgAt(args, 0), "voidhash paywall build <paywall>")
+		found, err := paywalls.RequireFlow(ctx, app, target.Project.Id, cli.ArgAt(args, 0), "voidhash flow build <flow>")
 		if err != nil {
 			return err
 		}
-		paywall := found.Value
+		flow := found.Value
 		var build cli.Object[paywalls.Build]
 		if *wait {
-			if build, err = buildAndWait(ctx, app, target.Project.Id, paywall, time.Duration(*timeout)*time.Second); err != nil {
+			if build, err = buildAndWait(ctx, app, target.Project.Id, flow, time.Duration(*timeout)*time.Second); err != nil {
 				return err
 			}
-			if err := requireReady(paywall, build.Value); err != nil {
+			if err := requireReady(flow, build.Value); err != nil {
 				return err
 			}
-		} else if build, err = startBuild(ctx, app, target.Project.Id, paywall); err != nil {
+		} else if build, err = startBuild(ctx, app, target.Project.Id, flow); err != nil {
 			return err
 		}
 		number := build.Value.Number
 		if build.Value.Status == "building" {
-			return app.PrintItem(mode, build, fmt.Sprintf("Started %s of %s. Deploy it once it is ready: 'voidhash paywall deploy %s --build %d'.",
-				paywalls.BuildLabel(number), label(paywall), paywall.Slug, number))
+			return app.PrintItem(mode, build, fmt.Sprintf("Started %s of %s. When ready, run 'voidhash flow deploy %s --build %d'.",
+				paywalls.BuildLabel(number), label(flow), flow.Slug, number))
+		}
+		if note := paywalls.CapabilitiesNote(build.Value); note != "" {
+			app.Notef("%s", note)
 		}
 		for _, warning := range paywalls.BuildWarnings(build.Value) {
 			app.Warnf("%s", warning)
@@ -580,31 +580,33 @@ voidhash paywall build pro -q`,
 		for _, warning := range paywalls.MissingTranslationWarnings(build.Value) {
 			app.Warnf("%s", warning)
 		}
-		return app.PrintItem(mode, build, fmt.Sprintf("Build #%d of %s is ready. Make it live: 'voidhash paywall deploy %s --build %d'.",
-			number, label(paywall), paywall.Slug, number))
+		return app.PrintItem(mode, build, fmt.Sprintf("Build #%d of %s is ready. Run 'voidhash flow deploy %s --build %d' to deploy it.",
+			number, label(flow), flow.Slug, number))
 	}
 	return cmd
 }
 
-// newDeploy creates `voidhash paywall deploy <paywall> [--build <number|id>] [--env production|test] [--timeout <seconds>] [--yes]`.
+// newDeploy creates `voidhash flow deploy <flow> [--build <number|id>] [--env production|test] [--timeout <seconds>] [--yes]`.
 func newDeploy(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "deploy",
-		Short: "Make a paywall's design live at every location that shows it.",
-		Long: `Make a paywall's design live: build it, wait for the build, and deploy it to every location that shows the paywall. --build deploys an existing build instead, such as an older one to roll back.
+		Short: "Deploy a new or existing build.",
+		Long: `Build the current design and deploy it where the flow is shown. Use --build to deploy an existing build or roll back.
 
---env test deploys to test only: apps using a test key get the build, and end users keep what they see. Try it on a device, then deploy the same build with --env production. --env production leaves a build test has of its own in place. Without --env the build goes to both, and test follows production again: from then on a deploy to production reaches apps using a test key too, until a build is deployed to test alone.
+By default, test and production both get the build and test follows production. Use --env test to deploy only to apps using a test key. Use --env production to keep a separate test build in place.
 
-Asks first when a location shows the paywall and the deploy reaches production, because end users see the change on their next visit; --yes skips that. Without a terminal and without --yes, nothing is built.
+If a location shows the flow, deploying to production asks for confirmation. In that case, pass --yes without a terminal or the command stops before building.
 
-Warns, and deploys anyway, when a screen of the design gives end users no way to leave without buying (SDK versions from 0.5.0 on show their own close button there, older ones keep end users on it on iPhone and iPad; 'voidhash paywall edit --hard-paywall' marks a paywall meant to keep them), when a product it sells has no App Store or Google Play product in a store the app sells through (the paywall is not shown to end users there; apps on SDK versions before 0.5 show it without a price), when the app has no working store connection, and when a language of the design has texts without a translation (end users reading it see the design's own language there).
+Before deploying, the command lists what the flow does: what it sells, the links it opens, the permissions it asks for, and what it sends.
 
-An arm of a running or paused experiment keeps the build it started with; the result names each one. 'voidhash experiment deploy-arm' moves an arm to another build.`,
-		Example: `voidhash paywall deploy pro --env test
-voidhash paywall deploy pro --build 3 --env production --yes
-voidhash paywall deploy pro --build 2 --yes`,
+Warnings about the design, store products, store connections or translations do not block deployment. People can't buy a product in a store it isn't set up in, and an iOS app doesn't show a flow when the App Store has none of its products. Untranslated text uses the flow's default language.
+
+Experiment arms with their own builds keep them. Use 'voidhash experiment deploy-arm' to change an arm's build.`,
+		Example: `voidhash flow deploy pro --env test
+voidhash flow deploy pro --build 3 --env production --yes
+voidhash flow deploy pro --build 2 --yes`,
 	}
-	cli.SetArgs(cmd, paywallArg)
+	cli.SetArgs(cmd, flowArg)
 	buildFlag := cmd.Flags().String("build", "", "Deploy this existing build, by `number` or id, such as an older one to roll back (default: build the current design)")
 	env := cli.AddChoiceFlag(cmd, "env", "", []string{"production", "test"}, "", "Deploy to this environment only: production (end users) or test (apps using a test key) (default: both)")
 	timeout := addTimeoutFlag(cmd)
@@ -625,12 +627,12 @@ voidhash paywall deploy pro --build 2 --yes`,
 			return err
 		}
 		projectID := target.Project.Id
-		found, err := paywalls.RequirePaywall(ctx, app, projectID, cli.ArgAt(args, 0), "voidhash paywall deploy <paywall> [--build <number>]")
+		found, err := paywalls.RequireFlow(ctx, app, projectID, cli.ArgAt(args, 0), "voidhash flow deploy <flow> [--build <number>]")
 		if err != nil {
 			return err
 		}
-		paywall := found.Value
-		builds, err := paywalls.ListBuilds(ctx, app, projectID, paywall.Id)
+		flow := found.Value
+		builds, err := paywalls.ListBuilds(ctx, app, projectID, flow.Id)
 		if err != nil {
 			return err
 		}
@@ -638,13 +640,13 @@ voidhash paywall deploy pro --build 2 --yes`,
 		if err != nil {
 			return err
 		}
-		locations := paywalls.LocationsShowing(allLocations.Items, paywall)
+		locations := paywalls.LocationsShowing(allLocations.Items, flow)
 		shownAt := paywalls.LocationNames(locations, "")
 		// A deploy to test reaches no end user, so it needs no confirmation.
 		asks := len(locations) > 0 && *env != "test"
 		// Without a terminal to confirm in, say so before building anything.
 		if asks && !*yes && !app.IsInteractive() {
-			return cli.Usagef("Deploying %s changes what end users see at %s.", label(paywall), shownAt).
+			return cli.Usagef("Deploying %s changes what end users see at %s.", label(flow), shownAt).
 				WithHint("There is no terminal to ask in; pass --yes to deploy without asking.")
 		}
 		before, wasLive := paywalls.DeployedBuild(builds.Items)
@@ -662,13 +664,13 @@ voidhash paywall deploy pro --build 2 --yes`,
 		wait := time.Duration(*timeout) * time.Second
 		var chosen cli.Object[paywalls.Build]
 		if *buildFlag == "" {
-			chosen, err = buildAndWait(ctx, app, projectID, paywall, wait)
+			chosen, err = buildAndWait(ctx, app, projectID, flow, wait)
 		} else if index := paywalls.FindBuild(builds.Items, *buildFlag); index >= 0 {
 			chosen, err = paywalls.WaitForBuild(ctx, app, projectID, builds.Object(index), wait)
 		} else {
 			err = &cli.UserError{
-				Message:  fmt.Sprintf("%s has no build %s.", label(paywall), *buildFlag),
-				Hint:     fmt.Sprintf("'voidhash paywall view %s' lists its recent builds.", paywall.Slug),
+				Message:  fmt.Sprintf("%s has no build %s.", label(flow), *buildFlag),
+				Hint:     fmt.Sprintf("'voidhash flow view %s' lists its recent builds.", flow.Slug),
 				ExitCode: cli.ExitNotFound,
 			}
 		}
@@ -676,11 +678,11 @@ voidhash paywall deploy pro --build 2 --yes`,
 			return err
 		}
 		ready := chosen.Value
-		if err := requireReady(paywall, ready); err != nil {
+		if err := requireReady(flow, ready); err != nil {
 			return err
 		}
 		if isLiveThere(ready) {
-			return app.PrintItem(mode, chosen, fmt.Sprintf("Build #%d of %s is already live%s; nothing changed.", ready.Number, label(paywall), strings.Replace(where, " to ", " in ", 1)))
+			return app.PrintItem(mode, chosen, fmt.Sprintf("Build #%d of %s is already live%s; nothing changed.", ready.Number, label(flow), strings.Replace(where, " to ", " in ", 1)))
 		}
 
 		replacing := "its first live build"
@@ -690,6 +692,9 @@ voidhash paywall deploy pro --build 2 --yes`,
 				replacing = "rolling back from " + paywalls.BuildLabel(before.Number)
 			}
 		}
+		if note := paywalls.CapabilitiesNote(ready); note != "" {
+			app.Notef("%s", note)
+		}
 		for _, warning := range paywalls.BuildWarnings(ready) {
 			app.Warnf("%s", warning)
 		}
@@ -697,13 +702,13 @@ voidhash paywall deploy pro --build 2 --yes`,
 			app.Warnf("%s", warning)
 		}
 		if wasLive {
-			if note := paywalls.TextSizeNote(ready, before, paywall.Slug); note != "" {
+			if note := paywalls.TextSizeNote(ready, before, flow.Slug); note != "" {
 				app.Notef("%s", note)
 			}
 		}
 		if asks {
 			if err := app.ConfirmChange(ctx, *yes, fmt.Sprintf("Deploy %s of %s%s in %s, %s? End users at %s see it on their next visit.",
-				paywalls.BuildLabel(ready.Number), label(paywall), where, target.Label(), replacing, shownAt)); err != nil {
+				paywalls.BuildLabel(ready.Number), label(flow), where, target.Label(), replacing, shownAt)); err != nil {
 				return err
 			}
 		}
@@ -717,10 +722,10 @@ voidhash paywall deploy pro --build 2 --yes`,
 		toBoth := *env == "" || (*env == "production" && !testHasOwn)
 		deployed, err := cli.Fetch[paywalls.Build](ctx, app, func(c *api.Client) (*http.Response, error) {
 			if toBoth {
-				return c.PaywallsDeployBuild(ctx, projectID, paywall.Id, ready.ID)
+				return c.FlowsDeployBuild(ctx, projectID, flow.Id, ready.ID)
 			}
-			return c.PaywallsSetEnvironment(ctx, projectID, paywall.Id, api.PaywallLocationEnvironment(*env),
-				api.PaywallsSetEnvironmentJSONRequestBody{BuildId: ready.ID})
+			return c.FlowsSetEnvironment(ctx, projectID, flow.Id, api.LocationEnvironment(*env),
+				api.FlowsSetEnvironmentJSONRequestBody{BuildId: ready.ID})
 		})
 		if err != nil && !toBoth && environmentDeployUnavailable(err) {
 			message := "The server runs an older version that can't deploy to test alone, so nothing was deployed."
@@ -731,15 +736,15 @@ voidhash paywall deploy pro --build 2 --yes`,
 		}
 		if err != nil {
 			return cli.APIError(err, map[string]string{
-				"paywall_build_components_unavailable": fmt.Sprintf("Update those components in the paywall ('voidhash open paywall %s'), then deploy again.", paywall.Slug),
-				"paywall_build_withdrawn":              fmt.Sprintf("Deploy another build, or restore this one first: 'voidhash paywall restore %s --build %d'.", paywall.Slug, ready.Number),
+				"flow_interface_mismatch": fmt.Sprintf("Update the design to match the location with 'voidhash open flow %s', then deploy again without --build.", flow.Slug),
+				"flow_build_withdrawn":    fmt.Sprintf("Change the design and build again with 'voidhash flow build %s'.", flow.Slug),
 			})
 		}
-		reach := fmt.Sprintf("No location shows it yet: 'voidhash location show <location> %s'.", paywall.Slug)
+		reach := fmt.Sprintf("No location shows it yet: 'voidhash location show <location> %s'.", flow.Slug)
 		switch {
 		case *env == "test":
-			reach = fmt.Sprintf("Only apps using a test key get it; end users keep what they see. Once it looks right: 'voidhash paywall deploy %s --build %d --env production'.",
-				paywall.Slug, deployed.Value.Number)
+			reach = fmt.Sprintf("Only apps using a test key get this build. To deploy it to production, run 'voidhash flow deploy %s --build %d --env production'.",
+				flow.Slug, deployed.Value.Number)
 		case len(locations) > 0:
 			reach = "Live at " + shownAt + "."
 		}
@@ -750,41 +755,41 @@ voidhash paywall deploy pro --build 2 --yes`,
 			reach += "\n" + note
 		}
 		return app.PrintItem(mode, deployed, fmt.Sprintf("Deployed %s of %s%s, %s.\n%s",
-			paywalls.BuildLabel(deployed.Value.Number), label(paywall), where, replacing, reach))
+			paywalls.BuildLabel(deployed.Value.Number), label(flow), where, replacing, reach))
 	}
 	return cmd
 }
 
 // environmentDeployUnavailable says whether a deploy to one environment was
 // refused because the server has no such operation: a 404 or 405 that names
-// none of the paywall's own not-found codes.
+// none of the flow's own not-found codes.
 func environmentDeployUnavailable(err error) bool {
 	status := cli.APIErrorStatus(err)
 	if status != http.StatusNotFound && status != http.StatusMethodNotAllowed {
 		return false
 	}
 	switch cli.APIErrorCode(err) {
-	case "paywall_not_found", "paywall_build_not_found", "project_not_found":
+	case "flow_not_found", "flow_build_not_found", "project_not_found":
 		return false
 	}
 	return true
 }
 
-// newArchive creates `voidhash paywall archive|unarchive <paywall>`.
+// newArchive creates `voidhash flow archive|unarchive <flow>`.
 func newArchive(app *cli.App, archive bool) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "unarchive",
-		Short:   "Restore an archived paywall.",
-		Example: "voidhash paywall unarchive welcome",
+		Short:   "Restore an archived flow.",
+		Example: "voidhash flow unarchive welcome",
 	}
 	if archive {
 		cmd.Use = "archive"
-		cmd.Short = "Archive a paywall to tidy the list."
-		cmd.Long = "Archive a paywall to tidy the list. Locations that show it keep showing its live build. 'voidhash paywall unarchive' restores it."
-		cmd.Example = "voidhash paywall archive welcome"
+		cmd.Short = "Archive a flow."
+		cmd.Long = "Archive a flow without changing where it appears. Restore it with 'voidhash flow unarchive'."
+		cmd.Example = "voidhash flow archive welcome"
 	}
 	verb := cmd.Use
-	cli.SetArgs(cmd, paywallArg)
+	cli.SetArgs(cmd, flowArg)
 	project := cli.AddProjectFlag(cmd)
 	output := cli.AddOutputFlags(cmd)
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
@@ -797,7 +802,7 @@ func newArchive(app *cli.App, archive bool) *cobra.Command {
 		if err != nil {
 			return err
 		}
-		found, err := paywalls.RequirePaywall(ctx, app, target.Project.Id, cli.ArgAt(args, 0), "voidhash paywall "+verb+" <paywall>")
+		found, err := paywalls.RequireFlow(ctx, app, target.Project.Id, cli.ArgAt(args, 0), "voidhash flow "+verb+" <flow>")
 		if err != nil {
 			return err
 		}
@@ -808,11 +813,11 @@ func newArchive(app *cli.App, archive bool) *cobra.Command {
 			}
 			return app.PrintItem(mode, found, fmt.Sprintf("%s is %s archived; nothing changed.", label(found.Value), already))
 		}
-		updated, err := cli.Fetch[paywalls.Paywall](ctx, app, func(c *api.Client) (*http.Response, error) {
+		updated, err := cli.Fetch[paywalls.Flow](ctx, app, func(c *api.Client) (*http.Response, error) {
 			if archive {
-				return c.PaywallsArchive(ctx, target.Project.Id, found.Value.Id)
+				return c.FlowsArchive(ctx, target.Project.Id, found.Value.Id)
 			}
-			return c.PaywallsUnarchive(ctx, target.Project.Id, found.Value.Id)
+			return c.FlowsUnarchive(ctx, target.Project.Id, found.Value.Id)
 		})
 		if err != nil {
 			return err
@@ -825,16 +830,16 @@ func newArchive(app *cli.App, archive bool) *cobra.Command {
 	return cmd
 }
 
-// newDelete creates `voidhash paywall delete <paywall> [--yes]`.
+// newDelete creates `voidhash flow delete <flow> [--yes]`.
 func newDelete(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "delete",
-		Short: "Delete a paywall nothing uses, and its builds.",
-		Long:  "Delete a paywall and its builds; its design can no longer be opened. A paywall a location shows, a location's rule or pin names, or an A/B test places cannot be deleted, and the command lists where it is in use. This cannot be undone. Asks first; --yes skips that.",
-		Example: `voidhash paywall delete summer-sale
-voidhash paywall delete summer-sale --yes`,
+		Short: "Delete an unused flow and its builds.",
+		Long:  "Permanently delete a flow and its builds. If any locations, rules, pins or experiments use the flow, the command lists them and stops. Use --yes to skip confirmation.",
+		Example: `voidhash flow delete summer-sale
+voidhash flow delete summer-sale --yes`,
 	}
-	cli.SetArgs(cmd, paywallArg)
+	cli.SetArgs(cmd, flowArg)
 	yes := cli.AddYesFlag(cmd)
 	project := cli.AddProjectFlag(cmd)
 	output := cli.AddOutputFlags(cmd)
@@ -849,15 +854,15 @@ voidhash paywall delete summer-sale --yes`,
 			return err
 		}
 		projectID := target.Project.Id
-		found, err := paywalls.RequirePaywall(ctx, app, projectID, cli.ArgAt(args, 0), "voidhash paywall delete <paywall> --yes")
+		found, err := paywalls.RequireFlow(ctx, app, projectID, cli.ArgAt(args, 0), "voidhash flow delete <flow> --yes")
 		if err != nil {
 			return err
 		}
-		paywall := found.Value
-		inUseHint := fmt.Sprintf("Change what those locations show ('voidhash location show', 'voidhash location clear', 'voidhash location rule', 'voidhash location unpin') or conclude the A/B tests first, or archive it instead: 'voidhash paywall archive %s'.", paywall.Slug)
+		flow := found.Value
+		inUseHint := fmt.Sprintf("Remove the flow from the listed locations, rules, pins or experiments first. To keep it in use, run 'voidhash flow archive %s'.", flow.Slug)
 		// Said before asking, so nobody agrees to a deletion that cannot happen.
-		uses, err := cli.ListAll[api.PaywallUseJsonEncoding](ctx, app, func(c *api.Client, page cli.Page) (*http.Response, error) {
-			return c.PaywallsListUses(ctx, projectID, paywall.Id, &api.PaywallsListUsesParams{Cursor: page.Cursor, Limit: page.Limit})
+		uses, err := cli.ListAll[api.FlowUseJsonEncoding](ctx, app, func(c *api.Client, page cli.Page) (*http.Response, error) {
+			return c.FlowsListUses(ctx, projectID, flow.Id, &api.FlowsListUsesParams{Cursor: page.Cursor, Limit: page.Limit})
 		})
 		if err != nil {
 			return err
@@ -867,18 +872,18 @@ voidhash paywall delete summer-sale --yes`,
 			for i, use := range uses.Items {
 				places[i] = "  " + use.Description
 			}
-			return cli.Failf("%s cannot be deleted while it is in use:\n%s", label(paywall), strings.Join(places, "\n")).WithHint(inUseHint)
+			return cli.Failf("%s cannot be deleted while it is in use:\n%s", label(flow), strings.Join(places, "\n")).WithHint(inUseHint)
 		}
-		if err := app.ConfirmChange(ctx, *yes, fmt.Sprintf("Delete %s and its builds from %s? Its design can no longer be opened. This cannot be undone.", label(paywall), target.Label())); err != nil {
+		if err := app.ConfirmChange(ctx, *yes, fmt.Sprintf("Delete %s and its builds from %s? Its design can no longer be opened. This cannot be undone.", label(flow), target.Label())); err != nil {
 			return err
 		}
 		// The server checks again, for a use added meanwhile, and its message names each place.
 		if err := cli.Call(ctx, app, func(c *api.Client) (*http.Response, error) {
-			return c.PaywallsDelete(ctx, projectID, paywall.Id)
+			return c.FlowsDelete(ctx, projectID, flow.Id)
 		}); err != nil {
-			return cli.APIError(err, map[string]string{"paywall_in_use": inUseHint})
+			return cli.APIError(err, map[string]string{"flow_in_use": inUseHint})
 		}
-		return app.PrintItem(mode, found, "Deleted "+label(paywall)+".")
+		return app.PrintItem(mode, found, "Deleted "+label(flow)+".")
 	}
 	return cmd
 }

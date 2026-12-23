@@ -548,9 +548,9 @@ open class HybridVoidhashNativeClientSpec_cxx {
   }
   
   @inline(__always)
-  public final func getPaywall(location: std.string) -> bridge.Result_std__shared_ptr_Promise_std__string___ {
+  public final func getFlow(location: std.string) -> bridge.Result_std__shared_ptr_Promise_std__string___ {
     do {
-      let __result = try self.__implementation.getPaywall(location: String(location))
+      let __result = try self.__implementation.getFlow(location: String(location))
       let __resultCpp = { () -> bridge.std__shared_ptr_Promise_std__string__ in
         let __promise = bridge.create_std__shared_ptr_Promise_std__string__()
         let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_std__string__(__promise)

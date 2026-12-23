@@ -65,7 +65,7 @@ type Client struct {
 	Projects       *ProjectsService
 	Products       *ProductsService
 	Credits        *CreditsService
-	Paywalls       *PaywallsService
+	Flows          *FlowsService
 	Schema         *SchemaService
 	Notifications  *NotificationsService
 	Users          *UsersService
@@ -221,7 +221,7 @@ func NewWithTokenSource(source TokenSource, opts ...Option) (*Client, error) {
 	client.Projects = &ProjectsService{client: client}
 	client.Products = &ProductsService{client: client}
 	client.Credits = &CreditsService{client: client}
-	client.Paywalls = &PaywallsService{client: client}
+	client.Flows = &FlowsService{client: client}
 	client.Schema = &SchemaService{client: client}
 	client.Notifications = &NotificationsService{client: client}
 	client.Users = &UsersService{client: client}

@@ -37,7 +37,7 @@ class ReplaceExperimentVariantsBodyJsonEncodingVariantsItem
      */
     protected $weightPercentage;
     /**
-     * The paywall the arm shows at each location, at most one per location.
+     * The flow the arm shows at each location, at most one per location.
      *
      * @var list<ExperimentPlacement>
      */
@@ -137,7 +137,7 @@ class ReplaceExperimentVariantsBodyJsonEncodingVariantsItem
         return $this;
     }
     /**
-     * The paywall the arm shows at each location, at most one per location.
+     * The flow the arm shows at each location, at most one per location.
      *
      * @return list<ExperimentPlacement>
      */
@@ -146,7 +146,7 @@ class ReplaceExperimentVariantsBodyJsonEncodingVariantsItem
         return $this->placements;
     }
     /**
-     * The paywall the arm shows at each location, at most one per location.
+     * The flow the arm shows at each location, at most one per location.
      *
      * @param list<ExperimentPlacement> $placements
      *

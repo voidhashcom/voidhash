@@ -101,7 +101,7 @@ internal fun flowProperties(location: String, answer: PaywallAnswer): Map<String
     put("paywall_location", location)
     answer.locationId?.let { put("paywallLocationId", it) }
     answer.paywall.showingId?.let { put("paywallShowingId", it) }
-    answer.paywall.paywallId?.let { put("paywallId", it) }
+    answer.paywall.flowId?.let { put("paywallId", it) }
     answer.releaseId?.let { put("paywallReleaseId", it) }
 }
 
@@ -158,11 +158,12 @@ internal class FlowPresentationReport(
 
     /** The flow's runtime tracked its view, with [properties]. */
     @Synchronized
-    fun viewed(properties: Map<String, Any?>) {
-        if (viewed || reportedFirst) return
+    fun viewed(properties: Map<String, Any?>): Boolean {
+        if (viewed || reportedFirst || answer == null) return false
         viewed = true
         val own = properties.filterKeys { it in RUNTIME_VIEW_PROPERTIES }
         first(FLOW_VIEWED_EVENT, own)
+        return true
     }
 
     /** The presentation failed before its view. */

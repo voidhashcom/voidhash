@@ -241,9 +241,9 @@ impl VoidhashClient {
         CreditsApi { client: self }
     }
 
-    /// Paywall locations.
-    pub fn paywalls(&self) -> PaywallsApi<'_> {
-        PaywallsApi { client: self }
+    /// Locations.
+    pub fn flows(&self) -> FlowsApi<'_> {
+        FlowsApi { client: self }
     }
 
     /// Project runtime schema.
@@ -311,7 +311,7 @@ resource_api!(OrganizationsApi);
 resource_api!(ProjectsApi);
 resource_api!(ProductsApi);
 resource_api!(CreditsApi);
-resource_api!(PaywallsApi);
+resource_api!(FlowsApi);
 resource_api!(SchemaApi);
 resource_api!(NotificationsApi);
 resource_api!(UsersApi);
@@ -880,18 +880,18 @@ impl CreditsApi<'_> {
     }
 }
 
-impl PaywallsApi<'_> {
-    /// Lists the first page of paywall locations that are not archived, each
+impl FlowsApi<'_> {
+    /// Lists the first page of locations that are not archived, each
     /// with what it shows now.
-    pub async fn locations(&self) -> Result<Vec<types::PaywallLocationJsonEncoding>, Error> {
+    pub async fn locations(&self) -> Result<Vec<types::LocationJsonEncoding>, Error> {
         let project_id = self.client.project_id().await?;
         Ok(self
             .client
             .core
-            .paywall_locations_list(
+            .locations_list(
                 project_id,
                 None,
-                Some(types::PaywallLocationsListIsArchived::False),
+                Some(types::LocationsListIsArchived::False),
                 None,
                 None,
             )

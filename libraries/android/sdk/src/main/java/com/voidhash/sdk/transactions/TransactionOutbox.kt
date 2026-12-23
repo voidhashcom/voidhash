@@ -3,7 +3,7 @@ package com.voidhash.sdk.transactions
 import com.voidhash.sdk.VoidhashHostApi
 import com.voidhash.sdk.VoidhashApiException
 import com.voidhash.sdk.VoidhashException
-import com.voidhash.sdk.api.PurchasePaywallContext
+import com.voidhash.sdk.api.PurchaseFlowContext
 import com.voidhash.sdk.api.SYNC_TRANSACTION_INTENT_PURCHASE
 import com.voidhash.sdk.api.SYNC_TRANSACTION_INTENT_RESTORE
 import com.voidhash.sdk.api.SYNC_TRANSACTION_INTENT_SYNC
@@ -127,7 +127,7 @@ data class OutboxRecord(
                     intent = request.optString("intent").takeIf { it.isNotEmpty() && !request.isNull("intent") }
                         ?: SYNC_TRANSACTION_INTENT_SYNC,
                     isStartedBySdk = request.optBoolean("isStartedBySdk"),
-                    paywallContext = PurchasePaywallContext.fromJson(request.optJSONObject("paywallContext")),
+                    flowContext = PurchaseFlowContext.fromJson(request.optJSONObject("paywallContext")),
                 ),
             )
         }

@@ -12,9 +12,11 @@
         private let images: FlowImageStore
         private var simulation: FlowPreviewSimulation
         private var presenter: (any FlowPresenting)?
+        private var journal: FlowPreviewJournal?
         private var holdClock: @MainActor (Bool) -> Void = { _ in }
         private var generation = 0
         private var receivedReady = false
+        private var configured = false
         private var transition: Task<Void, Never>?
         private var controls: UIButton?
         private var notice: Task<Void, Never>?
@@ -44,35 +46,49 @@
             }
             self.presenter = presenter
             receivedReady = false
-            let shown = try await presenter.show(
-                locationSlug: build.id, package: bytes, flowPackage: build.flowPackage,
-                onBridgeEvent: { [weak self] raw in
-                    Task { @MainActor in
-                        guard let self, self.generation == current,
-                            let event = try? PaywallBridgeProtocol.parse(raw)
-                        else { return }
-                        if event.type == .ready, !self.receivedReady {
-                            self.receivedReady = true
-                            return
+            configured = false
+            // Each run records in a journal of its own, which ends with it. A renderer that runs
+            // signed flows shows the draft only with one.
+            let journal = try FlowPreviewJournal(buildId: build.id)
+            self.journal = journal
+            var display = journal.display(endpoints: build.actions.map(\.name))
+            display.configuration = { @MainActor [weak self] in
+                guard let self, self.generation == current else { return nil }
+                self.configured = true
+                return self.simulation.configuration()
+            }
+            let shown = try await FlowDisplay.$current.withValue(display) {
+                try await presenter.show(
+                    locationSlug: build.id, package: bytes, flowPackage: build.flowPackage,
+                    onBridgeEvent: { [weak self] raw in
+                        Task { @MainActor in
+                            guard let self, self.generation == current,
+                                let event = try? PaywallBridgeProtocol.parse(raw)
+                            else { return }
+                            if event.type == .ready, !self.receivedReady {
+                                self.receivedReady = true
+                                return
+                            }
+                            self.apply(self.simulation.receive(event))
                         }
-                        self.apply(self.simulation.receive(event))
-                    }
-                },
-                onDismiss: { [weak self] in
-                    Task { @MainActor in
-                        guard let self, self.generation == current else { return }
-                        self.finish("Dismissed")
-                    }
-                },
-                onFailure: { [weak self] _ in
-                    Task { @MainActor in
-                        guard let self, self.generation == current else { return }
-                        self.finish("Couldn’t render this build")
-                    }
-                })
+                    },
+                    onDismiss: { [weak self] in
+                        Task { @MainActor in
+                            guard let self, self.generation == current else { return }
+                            self.finish("Dismissed")
+                        }
+                    },
+                    onFailure: { [weak self] _ in
+                        Task { @MainActor in
+                            guard let self, self.generation == current else { return }
+                            self.finish("Couldn’t render this build")
+                        }
+                    })
+            }
             guard shown else { throw FlowError.unavailable }
             guard current == generation else {
                 try? await presenter.dismiss()
+                journal.remove()
                 return
             }
             if controller == nil, let presented = panel?.presentedViewController {
@@ -82,9 +98,9 @@
                 // A custom renderer must also leave a way out of a hard paywall.
                 throw FlowError.presentationFailed("No place to attach the preview controls.")
             }
-            // The first ready can arrive before the presenter can accept messages.
-            // Configure once on presentation, then answer any subsequent ready normally.
-            post(simulation.configuration())
+            // A custom renderer may not have asked for the configuration, and its first ready can
+            // arrive before it accepts messages. Configure once, then answer any later ready.
+            if !configured { post(simulation.configuration()) }
         }
 
         private func post(_ message: String) {
@@ -110,6 +126,8 @@
             let leaving = presenter
             presenter = nil
             try? await leaving?.dismiss()
+            journal?.remove()
+            journal = nil
         }
 
         func restart() {

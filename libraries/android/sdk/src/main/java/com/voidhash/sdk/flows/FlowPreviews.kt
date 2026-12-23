@@ -27,6 +27,10 @@ internal class FlowPreviews(
     private val api: () -> VoidhashApiClient,
     private val download: (String) -> ByteArray,
     private val downloadImage: suspend (String, Boolean) -> ByteArray,
+    private val trust: FlowDeliveryTrust,
+    private val now: () -> Long,
+    /** Where a debug build says how previews are checked; `null` in any other. */
+    private val debugLog: ((String) -> Unit)?,
 ) {
     private var gesture: PreviewGesture? = null
     @Volatile private var preview: Preview? = null
@@ -68,6 +72,14 @@ internal class FlowPreviews(
         if (preview != null) return
         val session = Preview(activity, api())
         preview = session
+        debugLog?.invoke(
+            if (trust.checksPreviews) {
+                "Device preview shows only builds signed for this device."
+            } else {
+                "Device preview checks a build's contents, not its signature: this SDK version has no " +
+                    "signing key for the ${trust.environment} environment."
+            },
+        )
         session.start()
     }
 
@@ -86,6 +98,7 @@ internal class FlowPreviews(
         val distinctId = "vh_anon_" + UUID.randomUUID()
         var credentials: JSONObject? = null
         var lastDelivery: String? = null
+        val lease = PreviewLease(trust, now)
         var polling: Job? = null
         var ended = false
 
@@ -114,11 +127,15 @@ internal class FlowPreviews(
                     }
                     var failures = 0
                     while (isActive) {
+                        val nonce = UUID.randomUUID().toString()
                         val update = try {
-                            client.preview(distinctId, JSONObject(session.toString()).put("lastDeliveryId", lastDelivery))
+                            // Without the id the server delivers the same build again, with a new lease.
+                            val known = lastDelivery.takeUnless { lease.needsRenewal }
+                            client.preview(distinctId, JSONObject(session.toString()).put("lastDeliveryId", known), nonce)
                         } catch (cancelled: CancellationException) {
                             throw cancelled
                         } catch (error: Exception) {
+                            endExpiredPreview()
                             if (++failures >= 4) throw error
                             delay(1_000L shl failures)
                             continue
@@ -131,18 +148,26 @@ internal class FlowPreviews(
                                 return@launch
                             }
                             "withdrawn" -> {
+                                lease.drop()
                                 ui.withdrawn()
                             }
                             "paired" -> update.optJSONObject("delivery")?.let { json ->
                                 val build = PreviewBuild(json)
+                                val allowed = lease.accept(
+                                    json,
+                                    FlowDeliveryTrust.PreviewRequest(
+                                        session.getString("code"), session.getString("token"), distinctId, nonce,
+                                    ),
+                                )
                                 if (build.id != lastDelivery) {
-                                    show(build)
+                                    if (allowed) show(build) else refuse()
                                     lastDelivery = build.id
                                 }
                             }
                             "waiting" -> Unit
                             else -> error("Unknown preview state")
                         }
+                        endExpiredPreview()
                         delay(if (lastDelivery == null) 1_000L else 2_000L)
                     }
                 } catch (cancelled: CancellationException) {
@@ -151,6 +176,15 @@ internal class FlowPreviews(
                     end("Couldn’t connect", "Check your network and the app’s publishable key, then try again.")
                 }
             }
+        }
+
+        private fun refuse() {
+            lease.drop()
+            ui.refused()
+        }
+
+        private fun endExpiredPreview() {
+            if (lease.isExpired) refuse()
         }
 
         private suspend fun show(build: PreviewBuild) {
@@ -164,7 +198,7 @@ internal class FlowPreviews(
                     renderer.prepare(activity, reference)
                     bytes
                 }
-                ui.show(build, bytes, renderer)
+                if (lease.isExpired) refuse() else ui.show(build, bytes, renderer)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {

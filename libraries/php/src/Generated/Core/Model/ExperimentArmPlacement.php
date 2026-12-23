@@ -13,75 +13,75 @@ class ExperimentArmPlacement
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * The paywall location, `pw_loc_...`.
+     * The location, `pw_loc_...`.
      *
      * @var string
      */
-    protected $paywallLocationId;
+    protected $locationId;
     /**
-     * The paywall the arm shows there, `pw_...`; its deployed build is served.
+     * The flow the arm shows there, `pw_...`; its deployed build is served.
      *
      * @var string
      */
-    protected $paywallId;
+    protected $flowId;
     /**
-     * The build the arm shows in each environment. Once the experiment starts, each arm keeps the paywall's build deployed then in each environment; deploying the paywall later changes what it shows everywhere else, not the arm.
+     * The build the arm shows in each environment. Once the experiment starts, each arm keeps the flow's build deployed then in each environment; deploying the flow later changes what it shows everywhere else, not the arm.
      *
      * @var ExperimentArmPlacementBuilds
      */
     protected $builds;
     /**
-     * Each change to what the arm shows at this location while the experiment ran, oldest first: a build deployed to it (`experiments.deployVariant`), or, while it was paused, another paywall given to it. Results count everyone in the arm across them.
+     * Each change to what the arm shows at this location while the experiment ran, oldest first: a build deployed to it (`experiments.deployVariant`), or, while it was paused, another flow given to it. Results count everyone in the arm across them.
      *
      * @var list<ExperimentArmBuildChange>
      */
     protected $buildChanges;
     /**
-     * The paywall location, `pw_loc_...`.
+     * The location, `pw_loc_...`.
      *
      * @return string
      */
-    public function getPaywallLocationId(): string
+    public function getLocationId(): string
     {
-        return $this->paywallLocationId;
+        return $this->locationId;
     }
     /**
-     * The paywall location, `pw_loc_...`.
+     * The location, `pw_loc_...`.
      *
-     * @param string $paywallLocationId
+     * @param string $locationId
      *
      * @return self
      */
-    public function setPaywallLocationId(string $paywallLocationId): self
+    public function setLocationId(string $locationId): self
     {
-        $this->initialized['paywallLocationId'] = true;
-        $this->paywallLocationId = $paywallLocationId;
+        $this->initialized['locationId'] = true;
+        $this->locationId = $locationId;
         return $this;
     }
     /**
-     * The paywall the arm shows there, `pw_...`; its deployed build is served.
+     * The flow the arm shows there, `pw_...`; its deployed build is served.
      *
      * @return string
      */
-    public function getPaywallId(): string
+    public function getFlowId(): string
     {
-        return $this->paywallId;
+        return $this->flowId;
     }
     /**
-     * The paywall the arm shows there, `pw_...`; its deployed build is served.
+     * The flow the arm shows there, `pw_...`; its deployed build is served.
      *
-     * @param string $paywallId
+     * @param string $flowId
      *
      * @return self
      */
-    public function setPaywallId(string $paywallId): self
+    public function setFlowId(string $flowId): self
     {
-        $this->initialized['paywallId'] = true;
-        $this->paywallId = $paywallId;
+        $this->initialized['flowId'] = true;
+        $this->flowId = $flowId;
         return $this;
     }
     /**
-     * The build the arm shows in each environment. Once the experiment starts, each arm keeps the paywall's build deployed then in each environment; deploying the paywall later changes what it shows everywhere else, not the arm.
+     * The build the arm shows in each environment. Once the experiment starts, each arm keeps the flow's build deployed then in each environment; deploying the flow later changes what it shows everywhere else, not the arm.
      *
      * @return ExperimentArmPlacementBuilds
      */
@@ -90,7 +90,7 @@ class ExperimentArmPlacement
         return $this->builds;
     }
     /**
-     * The build the arm shows in each environment. Once the experiment starts, each arm keeps the paywall's build deployed then in each environment; deploying the paywall later changes what it shows everywhere else, not the arm.
+     * The build the arm shows in each environment. Once the experiment starts, each arm keeps the flow's build deployed then in each environment; deploying the flow later changes what it shows everywhere else, not the arm.
      *
      * @param ExperimentArmPlacementBuilds $builds
      *
@@ -103,7 +103,7 @@ class ExperimentArmPlacement
         return $this;
     }
     /**
-     * Each change to what the arm shows at this location while the experiment ran, oldest first: a build deployed to it (`experiments.deployVariant`), or, while it was paused, another paywall given to it. Results count everyone in the arm across them.
+     * Each change to what the arm shows at this location while the experiment ran, oldest first: a build deployed to it (`experiments.deployVariant`), or, while it was paused, another flow given to it. Results count everyone in the arm across them.
      *
      * @return list<ExperimentArmBuildChange>
      */
@@ -112,7 +112,7 @@ class ExperimentArmPlacement
         return $this->buildChanges;
     }
     /**
-     * Each change to what the arm shows at this location while the experiment ran, oldest first: a build deployed to it (`experiments.deployVariant`), or, while it was paused, another paywall given to it. Results count everyone in the arm across them.
+     * Each change to what the arm shows at this location while the experiment ran, oldest first: a build deployed to it (`experiments.deployVariant`), or, while it was paused, another flow given to it. Results count everyone in the arm across them.
      *
      * @param list<ExperimentArmBuildChange> $buildChanges
      *

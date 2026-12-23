@@ -242,6 +242,17 @@ class VoidhashPush internal constructor(
         }
     }
 
+    /** Tells Voidhash the permission after a flow above [activity] asked for it. */
+    internal fun onFlowAsked(activity: Activity) {
+        if (!enabled || device == null) return
+        scope.launch {
+            quietly {
+                awaitStorage()
+                device.permission(activity)?.let { choice.permission(it) }
+            }
+        }
+    }
+
     private suspend fun cacheReady(): Boolean = try {
         awaitStorage()
         true

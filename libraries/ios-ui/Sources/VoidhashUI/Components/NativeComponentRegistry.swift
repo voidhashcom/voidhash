@@ -1,5 +1,5 @@
 #if os(iOS)
-    import VoidhashCore
+    @_spi(VoidhashFlows) import VoidhashCore
     import VoidhashUICore
 
     /// The app components one renderer provides: the core's registry of them, and their
@@ -20,14 +20,25 @@
         let components: [String: VoidhashNativeComponentRegistration]
 
         /// Registers `registrations` in a new registry; `refused` hears each one the core or the
-        /// uniqueness of ids refuses, which is then left out.
+        /// uniqueness of ids refuses, which is then left out. `systemControls` come with it.
         init(
             registering registrations: [VoidhashNativeComponentRegistration],
+            systemControls: [VoidhashNativeComponentRegistration] = NativeComponentRegistry.systemControls,
             refused: (VoidhashNativeComponentError) throws -> Void
         ) rethrows {
             let created = vhv_components_create()
             handle = UInt(bitPattern: created)
             var components: [String: VoidhashNativeComponentRegistration] = [:]
+            // The platform's own controls come with every registry, apart from the app's: the
+            // core refuses an app component in their namespace.
+            if let created {
+                for system in systemControls {
+                    var idBytes = Array(system.definitionId.utf8)
+                    if vhv_components_provide_system(created, &idBytes, idBytes.count) {
+                        components[system.definitionId] = system
+                    }
+                }
+            }
             for registration in registrations {
                 let id = registration.definitionId
                 guard components[id] == nil else {
@@ -64,6 +75,17 @@
             self.components = components
         }
 
+        /// The system controls this SDK shows with the platform's own views, which flows name
+        /// by `vh/<control>`; the core keeps their versions.
+        static let systemControls = [
+            VoidhashNativeComponentRegistration(
+                definitionId: SystemSwitch.definitionId, version: "1",
+                make: { context in SystemSwitch(context: context) })
+        ]
+
+        /// The registry of a renderer without app components: the system controls alone.
+        static let standard = NativeComponentRegistry(registering: [], refused: { _ in })
+
         deinit {
             if let pointer {
                 vhv_components_release(pointer)
@@ -91,12 +113,40 @@
                 length = vhv_components_capabilities(registry, &buffer, buffer.count)
             }
             let list = String(decoding: buffer[0..<min(length, buffer.count)], as: UTF8.self)
+            let packageAbi = Int(vhv_package_abi_version())
+            let guestAbi = Int(vhv_guest_abi_version())
+            let natives = list.split(separator: ",").map(String.init)
+            guard FlowView.runtimeMode == .linked else {
+                return FlowEngineCapabilities(
+                    packageAbiVersion: packageAbi, guestAbiVersion: guestAbi,
+                    nativeComponents: natives,
+                    runtimeBridgeVersion: Int(vhv_runtime_bridge_version()))
+            }
+            // A core that reads only the closed package format runs closed flows; its
+            // family, flags and features follow from that format and guest version, and the
+            // views give it the weighted shaper, so it paints the third drawing list.
+            let closed =
+                packageAbi == closedPackageAbi && Int(vhv_min_package_abi_version()) == closedPackageAbi
+                && guestAbi == closedGuestAbi
             return FlowEngineCapabilities(
-                packageAbiVersion: Int(vhv_package_abi_version()),
-                guestAbiVersion: Int(vhv_guest_abi_version()),
-                nativeComponents: list.split(separator: ",").map(String.init),
-                runtimeBridgeVersion: FlowView.runtimeMode == .module
-                    ? Int(vhv_runtime_bridge_version()) : nil)
+                packageAbiVersion: packageAbi, guestAbiVersion: guestAbi, nativeComponents: natives,
+                family: closed ? FlowEngineCapabilities.deliveredFamily : nil,
+                packageFlags: closed ? FlowEngineCapabilities.deliveredPackageFlags : nil,
+                drawList: closed ? 3 : nil, features: closed ? closedFeatures : [])
         }
+
+        /// The closed package format and guest version whose features ``closedFeatures`` lists.
+        static let closedPackageAbi = 19
+        static let closedGuestAbi = 5
+
+        /// What a core of the closed format and guest version runs, and these views serve: code
+        /// components with ports, buffers and both drawing lists, closed logic, both
+        /// accessibility levels, live feedback, keyed paging and store results. In the order the
+        /// SDK reports them.
+        static let closedFeatures = [
+            "as-buffer-1", "as-draw-1", "as-draw-2", "as-ports-1", "closed-accessibility-1",
+            "closed-accessibility-2", "closed-logic", "feedback-1", "keyed-paging-1",
+            "store-results",
+        ]
     }
 #endif

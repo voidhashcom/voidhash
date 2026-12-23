@@ -48,6 +48,7 @@ import {
   resetGroupsEffect,
   retryIdentityEffect,
   retryTopicChoicesEffect,
+  sendForPersonEffect,
   resolveVoidhashConfig,
   setPersonAttributesEffect,
   setAdDataSharingEffect,
@@ -87,6 +88,7 @@ import {
   isPersonChoice,
 } from "./core/consent";
 import { EventBus } from "./core/event-bus";
+import { retireFlowSubjects } from "./core/flow-subject";
 import { isJsonObject } from "./core/json";
 import { FeatureFlagService, isEnabledByDefault } from "./core/feature-flags/feature-flag-service";
 import {
@@ -281,6 +283,9 @@ export class VoidhashWebClient {
     this.#config = resolveVoidhashConfig(options);
     this.#isInert = this.#config.publishableKey === "";
     this.#eventBus = new EventBus();
+    // Signed flows are requested under a subject generation kept per identity.
+    // Every identity change retires it, even when no flow was ever shown.
+    this.#eventBus.on("identity-changed", retireFlowSubjects);
     this.#analyticsConsent = makeAnalyticsConsentState(this.#config);
     this.#runtime = createSdkRuntime(this.#config, this.#eventBus, this.#analyticsConsent);
   }
@@ -522,6 +527,25 @@ export class VoidhashWebClient {
       this.#runtime.runSync(this.#identityManagerService.value.markHandedOut());
     }
     return distinctId;
+  }
+
+  /** @internal Compare the receiving project before a transport uses this client's identity. */
+  matchesProject(key: string, origin: string): boolean {
+    return this.#config.publishableKey === key && new URL(this.#config.baseUrl).origin === origin;
+  }
+
+  /**
+   * Sends a flow's own request for `person` with their identity token. `isAwaited` says that
+   * Voidhash wants a token the app can still give, so the refusal is not final.
+   * @internal
+   */
+  sendForPerson(
+    person: string,
+    // oxlint-disable-next-line effect/prefer-option-over-null -- flows run on plain promises and need no Effect.
+    request: (token: string | undefined) => Promise<Response>,
+    isOptional: boolean,
+  ) {
+    return this.#runtime.runPromise(sendForPersonEffect(person, request, isOptional));
   }
 
   /**
@@ -827,8 +851,10 @@ export class VoidhashWebClient {
         ...(!R.isEmptyRecord(properties) && { properties }),
       };
     });
-    const invalid = Arr.findFirst(R.toEntries(next), ([groupType, group]) =>
-      invalidGroup(groupType, group.key),
+    const invalid = Option.fromUndefinedOr(
+      Arr.getSomes(
+        R.toEntries(next).map(([groupType, group]) => invalidGroup(groupType, group.key)),
+      )[0],
     );
     if (Option.isSome(invalid)) return Promise.reject(invalid.value);
     return this.#orderedWrite("setGroups", setGroupsEffect(next), "FAILED_TO_SET_GROUPS");

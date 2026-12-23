@@ -13,7 +13,7 @@ public enum TrackingAuthorizationStatus: String, Sendable, Codable {
 
     static var current: Self {
         #if os(iOS)
-            guard FlowPermissions.canRequestTracking else { return .notDetermined }
+            guard FlowPermissions.canRequestTracking() else { return .notDetermined }
             switch ATTrackingManager.trackingAuthorizationStatus {
             case .authorized: return .authorized
             case .denied: return .denied

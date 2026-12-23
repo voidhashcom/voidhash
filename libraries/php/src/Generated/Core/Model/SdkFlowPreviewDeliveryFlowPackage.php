@@ -19,7 +19,7 @@ class SdkFlowPreviewDeliveryFlowPackage
      */
     protected $abiVersion;
     /**
-     * What the flow is for, such as `paywall` or `onboarding`.
+     * Always `paywall`. Flows have no type; SDKs only check that it is there.
      *
      * @var string
      */
@@ -31,13 +31,13 @@ class SdkFlowPreviewDeliveryFlowPackage
      */
     protected $productIds;
     /**
-     * Whether a successful purchase closes the flow, as on a paywall, rather than letting it continue, as in onboarding.
+     * Whether a successful purchase or restore closes the flow when the message from the flow does not say (`endsFlow`).
      *
      * @var bool
      */
     protected $shouldEndFlowOnPurchase;
     /**
-     * The screens an end user cannot leave without buying, by the index the flow reports a screen by: show a close button of your own on them. Empty when every screen has a way out, or when the paywall is meant to keep people until they buy. Absent for releases built before it was recorded; read that as empty.
+     * The screens an end user has no way out of except by buying, by the index the flow reports a screen by: show a close button of your own on them. Empty when every screen has another way out, or when the flow is set to not be closable. Absent for releases built before it was recorded; read that as empty.
      *
      * @var list<int>|null
      */
@@ -83,7 +83,7 @@ class SdkFlowPreviewDeliveryFlowPackage
         return $this;
     }
     /**
-     * What the flow is for, such as `paywall` or `onboarding`.
+     * Always `paywall`. Flows have no type; SDKs only check that it is there.
      *
      * @return string
      */
@@ -92,7 +92,7 @@ class SdkFlowPreviewDeliveryFlowPackage
         return $this->kind;
     }
     /**
-     * What the flow is for, such as `paywall` or `onboarding`.
+     * Always `paywall`. Flows have no type; SDKs only check that it is there.
      *
      * @param string $kind
      *
@@ -127,7 +127,7 @@ class SdkFlowPreviewDeliveryFlowPackage
         return $this;
     }
     /**
-     * Whether a successful purchase closes the flow, as on a paywall, rather than letting it continue, as in onboarding.
+     * Whether a successful purchase or restore closes the flow when the message from the flow does not say (`endsFlow`).
      *
      * @return bool
      */
@@ -136,7 +136,7 @@ class SdkFlowPreviewDeliveryFlowPackage
         return $this->shouldEndFlowOnPurchase;
     }
     /**
-     * Whether a successful purchase closes the flow, as on a paywall, rather than letting it continue, as in onboarding.
+     * Whether a successful purchase or restore closes the flow when the message from the flow does not say (`endsFlow`).
      *
      * @param bool $shouldEndFlowOnPurchase
      *
@@ -149,7 +149,7 @@ class SdkFlowPreviewDeliveryFlowPackage
         return $this;
     }
     /**
-     * The screens an end user cannot leave without buying, by the index the flow reports a screen by: show a close button of your own on them. Empty when every screen has a way out, or when the paywall is meant to keep people until they buy. Absent for releases built before it was recorded; read that as empty.
+     * The screens an end user has no way out of except by buying, by the index the flow reports a screen by: show a close button of your own on them. Empty when every screen has another way out, or when the flow is set to not be closable. Absent for releases built before it was recorded; read that as empty.
      *
      * @return list<int>|null
      */
@@ -158,7 +158,7 @@ class SdkFlowPreviewDeliveryFlowPackage
         return $this->screensWithoutExit;
     }
     /**
-     * The screens an end user cannot leave without buying, by the index the flow reports a screen by: show a close button of your own on them. Empty when every screen has a way out, or when the paywall is meant to keep people until they buy. Absent for releases built before it was recorded; read that as empty.
+     * The screens an end user has no way out of except by buying, by the index the flow reports a screen by: show a close button of your own on them. Empty when every screen has another way out, or when the flow is set to not be closable. Absent for releases built before it was recorded; read that as empty.
      *
      * @param list<int>|null $screensWithoutExit
      *

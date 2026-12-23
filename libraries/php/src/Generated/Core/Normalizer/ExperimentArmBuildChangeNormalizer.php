@@ -40,11 +40,11 @@ class ExperimentArmBuildChangeNormalizer implements DenormalizerInterface, Norma
         if (\array_key_exists('environment', $data)) {
             $object->setEnvironment($data['environment']);
         }
-        if (\array_key_exists('fromPaywallId', $data) && $data['fromPaywallId'] !== null) {
-            $object->setFromPaywallId($data['fromPaywallId']);
+        if (\array_key_exists('fromFlowId', $data) && $data['fromFlowId'] !== null) {
+            $object->setFromFlowId($data['fromFlowId']);
         }
-        elseif (\array_key_exists('fromPaywallId', $data) && $data['fromPaywallId'] === null) {
-            $object->setFromPaywallId(null);
+        elseif (\array_key_exists('fromFlowId', $data) && $data['fromFlowId'] === null) {
+            $object->setFromFlowId(null);
         }
         if (\array_key_exists('fromBuildNumber', $data) && $data['fromBuildNumber'] !== null) {
             $object->setFromBuildNumber($data['fromBuildNumber']);
@@ -52,11 +52,11 @@ class ExperimentArmBuildChangeNormalizer implements DenormalizerInterface, Norma
         elseif (\array_key_exists('fromBuildNumber', $data) && $data['fromBuildNumber'] === null) {
             $object->setFromBuildNumber(null);
         }
-        if (\array_key_exists('toPaywallId', $data) && $data['toPaywallId'] !== null) {
-            $object->setToPaywallId($data['toPaywallId']);
+        if (\array_key_exists('toFlowId', $data) && $data['toFlowId'] !== null) {
+            $object->setToFlowId($data['toFlowId']);
         }
-        elseif (\array_key_exists('toPaywallId', $data) && $data['toPaywallId'] === null) {
-            $object->setToPaywallId(null);
+        elseif (\array_key_exists('toFlowId', $data) && $data['toFlowId'] === null) {
+            $object->setToFlowId(null);
         }
         if (\array_key_exists('toBuildNumber', $data) && $data['toBuildNumber'] !== null) {
             $object->setToBuildNumber($data['toBuildNumber']);
@@ -79,9 +79,9 @@ class ExperimentArmBuildChangeNormalizer implements DenormalizerInterface, Norma
     {
         $dataArray = [];
         $dataArray['environment'] = $data->getEnvironment();
-        $dataArray['fromPaywallId'] = $data->getFromPaywallId();
+        $dataArray['fromFlowId'] = $data->getFromFlowId();
         $dataArray['fromBuildNumber'] = $data->getFromBuildNumber();
-        $dataArray['toPaywallId'] = $data->getToPaywallId();
+        $dataArray['toFlowId'] = $data->getToFlowId();
         $dataArray['toBuildNumber'] = $data->getToBuildNumber();
         $dataArray['changedAt'] = $data->getChangedAt();
         $dataArray['changedByUserId'] = $data->getChangedByUserId();

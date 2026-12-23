@@ -20,7 +20,7 @@ declare module "@voidhash/react-native" {
       onboarding: {
         // Inputs have defaults in the flow, so an app may leave any of them out.
         input: { firstName?: string; credits?: number };
-        output: { goal: string; reminders: boolean };
+        output: { goal?: string; reminders?: boolean };
         // `purchased`, `restored` and `dismissed` are added by the SDK.
         outcome: "completed" | "skipped";
         actions: {

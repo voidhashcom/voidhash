@@ -3,13 +3,12 @@ import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as P from "effect/Predicate";
-import * as Random from "effect/Random";
 
 import { mapSequential } from "../sequential";
 import { CacheManager } from "../caching/cache-manager";
 import { Diagnostics } from "../diagnostics";
 import { PlatformProvider } from "../platform/platform-provider";
-import { JITTER_RATIO } from "./network-policy";
+import { JITTER_RATIO, sampleJitter } from "./network-policy";
 
 const FAILURE_THRESHOLD = 5;
 export const INITIAL_OPEN_MS = 30_000;
@@ -181,7 +180,7 @@ export const makeCircuitBreaker = Effect.fnUntraced(function* makeCircuitBreaker
       }
 
       const now = yield* Clock.currentTimeMillis;
-      const jitter = yield* Random.next;
+      const jitter = yield* sampleJitter;
       state.openMs = wasProbing ? Math.min(state.openMs * 2, MAX_OPEN_MS) : state.openMs;
       state.openUntil = now + Math.round(state.openMs * (1 + JITTER_RATIO * jitter));
       state.hasReportedOpen = false;

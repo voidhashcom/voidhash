@@ -2547,6 +2547,8 @@ export type SdkFlowPreviewDeliveryFlowPackageAbiVersionEnum = "Infinity" | "-Inf
 
 export type SdkFlowPreviewFieldType = "string" | "number" | "boolean" | "list";
 
+export type SdkFlowPreviewDeliveryLeaseEnvironment = "production" | "test";
+
 export interface SdkFlowPreviewDelivery {
   readonly id: string;
   readonly name: string;
@@ -2557,7 +2559,7 @@ export interface SdkFlowPreviewDelivery {
      */
     readonly abiVersion: number | SdkFlowPreviewDeliveryFlowPackageAbiVersionEnum;
     /**
-     * What the flow is for, such as `paywall` or `onboarding`.
+     * Always `paywall`. Flows have no type; SDKs only check that it is there.
      */
     readonly kind: string;
     /**
@@ -2565,11 +2567,11 @@ export interface SdkFlowPreviewDelivery {
      */
     readonly productIds: ReadonlyArray<string>;
     /**
-     * Whether a successful purchase closes the flow, as on a paywall, rather than letting it continue, as in onboarding.
+     * Whether a successful purchase or restore closes the flow when the message from the flow does not say (`endsFlow`).
      */
     readonly shouldEndFlowOnPurchase: boolean;
     /**
-     * The screens an end user cannot leave without buying, by the index the flow reports a screen by: show a close button of your own on them. Empty when every screen has a way out, or when the paywall is meant to keep people until they buy. Absent for releases built before it was recorded; read that as empty.
+     * The screens an end user has no way out of except by buying, by the index the flow reports a screen by: show a close button of your own on them. Empty when every screen has another way out, or when the flow is set to not be closable. Absent for releases built before it was recorded; read that as empty.
      */
     readonly screensWithoutExit?: ReadonlyArray<number> | null | undefined;
     /**
@@ -2618,6 +2620,22 @@ export interface SdkFlowPreviewDelivery {
    * Sample prices and offers for the products referenced by this build.
    */
   readonly products: ReadonlyArray<Record<string, unknown>>;
+  /**
+   * Signed permission to preview this build on this device, valid until expiresAt (Unix milliseconds). It covers the pairing, the app and SDK that asked and the package. Poll without `lastDeliveryId` for a new one. It never permits showing the flow at a location.
+   */
+  readonly lease: {
+    readonly keyId: string;
+    readonly organizationId: string;
+    readonly projectId: string;
+    readonly environment: SdkFlowPreviewDeliveryLeaseEnvironment;
+    /**
+     * The request's `x-nonce`.
+     */
+    readonly nonce: string;
+    readonly issuedAt: number;
+    readonly expiresAt: number;
+    readonly signature: string;
+  };
 }
 
 export interface SdkFlowPreviewUpdate {
@@ -2760,19 +2778,39 @@ export interface SdkResolvePaywallParams {
    */
   readonly "x-storefront"?: string | undefined;
   /**
-   * The newest flow package format version the SDK's paywall engine reads.
+   * The installed flow family, flow:1.
+   */
+  readonly "x-ui-family"?: string | undefined;
+  /**
+   * Comma-separated installed features. Include closed-logic and only supported extensions from as-ports-1, as-buffer-1, as-draw-1, as-draw-2, closed-accessibility-1, closed-accessibility-2, keyed-paging-1, feedback-1 and store-results.
+   */
+  readonly "x-ui-features"?: string | undefined;
+  /**
+   * The exact installed flow package format, 19.
    */
   readonly "x-ui-package-abi"?: string | undefined;
   /**
-   * The newest component guest ABI version the SDK's paywall engine runs. Without it the other engine headers are ignored and only releases a guest ABI 1 engine without native components can show are served.
+   * The exact supported package flags, 1.
+   */
+  readonly "x-ui-package-flags"?: string | undefined;
+  /**
+   * The installed guest ABI, 5 or 0 without a guest interpreter.
    */
   readonly "x-ui-guest-abi"?: string | undefined;
+  /**
+   * Installed draw list version, 0, 2 or 3. Weighted text requires 3.
+   */
+  readonly "x-ui-draw-list"?: string | undefined;
+  /**
+   * Opaque local identity generation. Rotate on sign-out or identity change and reject replies from previous generations.
+   */
+  readonly "x-ui-subject-generation"?: string | undefined;
   /**
    * The native components the SDK's paywall engine provides, as comma-separated `id@version` entries.
    */
   readonly "x-ui-native-components"?: string | undefined;
   /**
-   * The newest runtime bridge version the SDK's paywall engine hosts, sent only when it runs the flow runtime as a downloaded module. Such an engine reads no package format itself: a release is served when a runtime module for it exists on a bridge the engine hosts, and `x-ui-package-abi` is not checked.
+   * Omit for linked renderers. Module bridge 2 uses separate framing. Downloaded runtimes are disabled.
    */
   readonly "x-ui-runtime-bridge"?: string | undefined;
 }
@@ -2855,7 +2893,7 @@ export interface SdkResolvedPaywallShowingJsonEncoding {
        */
       readonly abiVersion: number | "Infinity" | "-Infinity" | "NaN";
       /**
-       * What the flow is for, such as `paywall` or `onboarding`.
+       * Always `paywall`. Flows have no type; SDKs only check that it is there.
        */
       readonly kind: string;
       /**
@@ -2863,11 +2901,11 @@ export interface SdkResolvedPaywallShowingJsonEncoding {
        */
       readonly productIds: ReadonlyArray<string>;
       /**
-       * Whether a successful purchase closes the flow, as on a paywall, rather than letting it continue, as in onboarding.
+       * Whether a successful purchase or restore closes the flow when the message from the flow does not say (`endsFlow`).
        */
       readonly shouldEndFlowOnPurchase: boolean;
       /**
-       * The screens an end user cannot leave without buying, by the index the flow reports a screen by: show a close button of your own on them. Empty when every screen has a way out, or when the paywall is meant to keep people until they buy. Absent for releases built before it was recorded; read that as empty.
+       * The screens an end user has no way out of except by buying, by the index the flow reports a screen by: show a close button of your own on them. Empty when every screen has another way out, or when the flow is set to not be closable. Absent for releases built before it was recorded; read that as empty.
        */
       readonly screensWithoutExit?: ReadonlyArray<number> | null | undefined;
       /**
@@ -2931,6 +2969,8 @@ export interface SdkResolvedPaywallShowingJsonEncoding {
   readonly exposureToken?: string | null | undefined;
 }
 
+export type SdkResolvedPaywallJsonEncodingProofEnumEnvironment = "production" | "test";
+
 export interface SdkResolvedPaywallJsonEncoding {
   /**
    * The location the paywall is shown at.
@@ -2948,13 +2988,34 @@ export interface SdkResolvedPaywallJsonEncoding {
      */
     readonly name: string;
     /**
-     * The location's slug, which the app shows paywalls by.
+     * The location's slug, which the app shows flows by.
      */
     readonly slug: string;
   };
   readonly showing: SdkResolvedPaywallShowingJsonEncoding;
   /**
-   * The SHA-256 hashes, as hex, of flow packages withdrawn as bad that the app may hold for this location: never show one of them, not even as the package last shown here when the served one cannot be downloaded. At most 20, the most recently withdrawn of the flows read here; never the served package's hash. Left out when none is, as most answers are, and by servers that predate withdrawals.
+   * Signed flow delivery v2. Verify the release against the exact requirements string, which says what an app needs to show the flow. Verify the assignment for this installation, audience, identity generation, nonce and location until expiresAt (Unix milliseconds).
+   */
+  readonly proof?:
+    | {
+        readonly keyId: string;
+        readonly organizationId: string;
+        readonly projectId: string;
+        readonly environment: "production" | "test";
+        readonly requirements: string;
+        readonly experimentId: string;
+        readonly arm: string;
+        readonly nonce: string;
+        readonly issuedAt: number;
+        readonly expiresAt: number;
+        readonly epoch: number;
+        readonly release: string;
+        readonly assignment: string;
+      }
+    | null
+    | undefined;
+  /**
+   * SHA-256 hashes of withdrawn flow packages in hex, newest withdrawal first. Never show these packages, including from cache. The complete list contains up to 200 distinct hashes, up to 100 from the location's own flow and 100 from the flow served. It excludes the served package and is omitted when empty.
    */
   readonly withdrawnPackages?: ReadonlyArray<string> | null | undefined;
 }
@@ -3091,7 +3152,7 @@ export interface SdkGetSdkSchemaParams {
 
 export interface SdkSchemaJsonEncoding {
   /**
-   * The project's paywall locations, keyed by slug.
+   * The project's locations, keyed by slug.
    */
   readonly locations: Record<string, unknown>;
   /**
@@ -3103,7 +3164,7 @@ export interface SdkSchemaJsonEncoding {
    */
   readonly products: Record<string, unknown>;
   /**
-   * The schema's version, `sha256:<hex>`, which changes whenever code generated from the schema would: its perks, products, store mappings, locations or native component contracts. Enabling a store or another paywall using a component leaves it as it is.
+   * The schema's version, `sha256:<hex>`, which changes whenever code generated from the schema would: its perks, products, store mappings, locations or native component contracts. Enabling a store or another flow using a component leaves it as it is.
    */
   readonly version: string;
 }
@@ -4937,8 +4998,13 @@ export const make = (
           "x-sdk": options.params?.["x-sdk"] ?? undefined,
           "x-sdk-version": options.params?.["x-sdk-version"] ?? undefined,
           "x-storefront": options.params?.["x-storefront"] ?? undefined,
+          "x-ui-family": options.params?.["x-ui-family"] ?? undefined,
+          "x-ui-features": options.params?.["x-ui-features"] ?? undefined,
           "x-ui-package-abi": options.params?.["x-ui-package-abi"] ?? undefined,
+          "x-ui-package-flags": options.params?.["x-ui-package-flags"] ?? undefined,
           "x-ui-guest-abi": options.params?.["x-ui-guest-abi"] ?? undefined,
+          "x-ui-draw-list": options.params?.["x-ui-draw-list"] ?? undefined,
+          "x-ui-subject-generation": options.params?.["x-ui-subject-generation"] ?? undefined,
           "x-ui-native-components": options.params?.["x-ui-native-components"] ?? undefined,
           "x-ui-runtime-bridge": options.params?.["x-ui-runtime-bridge"] ?? undefined,
         }),
@@ -5477,7 +5543,7 @@ export interface VoidhashSdkClient {
     | VoidhashSdkClientError<"SdkPollFlowPreview500", SdkPollFlowPreview500>
   >;
   /**
-   * Resolves what a paywall location shows the person: the paywall and its deployed build (`paywallRelease`), with where to download it. Answers null when the location does not exist, shows nothing, or shows a build this version of the SDK cannot display.
+   * Resolves what a paywall location shows the person: the paywall and its deployed build (`paywallRelease`), with where to download it. Requires a publishable key, a fresh x-nonce and a complete installation report. Answers null without a compatible, approved build and signed assignment for this app.
    */
   readonly sdkResolvePaywall: (options: {
     readonly params: SdkResolvePaywallParams;
@@ -5494,7 +5560,7 @@ export interface VoidhashSdkClient {
     | VoidhashSdkClientError<"SdkResolvePaywall500", SdkResolvePaywall500>
   >;
   /**
-   * Reads the project's products, perks and paywall locations, keyed by slug, in the shape the SDKs use, with the schema's version. The `ETag` is a `sha256:<hex>` hash of the response, which changes with anything in it, including the products' ids, which the version leaves out. Answers `304` without a body when `If-None-Match` names the current `ETag`. `schema.get` serves the same schema to the management API.
+   * Reads the project's products, perks and locations, keyed by slug, in the shape the SDKs use, with the schema's version. The `ETag` is a `sha256:<hex>` hash of the response, which changes with anything in it, including the products' ids, which the version leaves out. Answers `304` without a body when `If-None-Match` names the current `ETag`. `schema.get` serves the same schema to the management API.
    */
   readonly sdkGetSdkSchema: (
     options: SdkGetSdkSchemaParams,

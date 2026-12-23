@@ -200,6 +200,59 @@
             }
         }
 
+        /// The colour `props` paint at the middle of a box's bottom edge: the background gradient's
+        /// there, over the background colour. `nil` for a box with neither.
+        static func colorAtBottom(of props: [String: PropValue]) -> CGColor? {
+            let fill = props["backgroundColor"]?.number
+                .map { DrawList.color(UInt32(clamping: Int($0))) }
+            guard let descriptor = props["backgroundGradient"],
+                let colors = descriptor["colors"]?.numbers, colors.count >= 2,
+                let stops = descriptor["stops"]?.numbers, stops.count == colors.count
+            else {
+                return fill
+            }
+            let start = descriptor["start"]?.numbers ?? [0.5, 0]
+            let end = descriptor["end"]?.numbers ?? [0.5, 1]
+            guard start.count == 2, end.count == 2 else {
+                return fill
+            }
+            let position: Double
+            if descriptor["type"]?.string == "radial" {
+                let radius = max(descriptor["radius"]?.number ?? 0.5, .ulpOfOne)
+                position = hypot(0.5 - start[0], 1 - start[1]) / radius
+            } else {
+                let along = (end[0] - start[0], end[1] - start[1])
+                let length = max(along.0 * along.0 + along.1 * along.1, .ulpOfOne)
+                position = ((0.5 - start[0]) * along.0 + (1 - start[1]) * along.1) / length
+            }
+            let channels = { (index: Int) -> [CGFloat] in
+                DrawList.color(UInt32(clamping: Int(colors[index]))).components ?? [0, 0, 0, 0]
+            }
+            let after = stops.firstIndex { $0 >= position } ?? stops.count - 1
+            let before = max(after - 1, 0)
+            let span = stops[after] - stops[before]
+            let share = span > 0 ? CGFloat(min(max((position - stops[before]) / span, 0), 1)) : 1
+            let mixed = zip(channels(before), channels(after)).map { $0 + ($1 - $0) * share }
+            return color(
+                CGColor(srgbRed: mixed[0], green: mixed[1], blue: mixed[2], alpha: mixed[3]),
+                over: fill)
+        }
+
+        /// What `top` shows over `bottom`, both in sRGB; `nil` when neither shows anything.
+        static func color(_ top: CGColor?, over bottom: CGColor?) -> CGColor? {
+            guard let above = top?.components, let below = bottom?.components else {
+                return top ?? bottom
+            }
+            let alpha = above[3] + below[3] * (1 - above[3])
+            guard alpha > 0 else {
+                return nil
+            }
+            let mixed = (0..<3).map {
+                (above[$0] * above[3] + below[$0] * below[3] * (1 - above[3])) / alpha
+            }
+            return CGColor(srgbRed: mixed[0], green: mixed[1], blue: mixed[2], alpha: alpha)
+        }
+
         // MARK: - Borders
 
         private func updateBorders(_ props: [String: PropValue]) {

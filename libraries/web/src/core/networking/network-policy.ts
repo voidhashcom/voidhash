@@ -1,8 +1,6 @@
-import * as Arr from "effect/Array";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as P from "effect/Predicate";
-import * as Random from "effect/Random";
 import * as R from "effect/Record";
 import * as Result from "effect/Result";
 import * as Str from "effect/String";
@@ -86,9 +84,13 @@ export const computeBackoffMs = (attempt: number, capMs: number, jitter: number)
   return Math.round(base + base * JITTER_RATIO * jitter);
 };
 
-/** {@link computeBackoffMs} with the jitter sampled from the Effect randomness. */
+/** A random sample in `[0, 1)`. Effect's `Random` service would add its whole module to every page. */
+// oxlint-disable-next-line effect/use-random-service -- see above.
+export const sampleJitter = Effect.sync(() => Math.random());
+
+/** {@link computeBackoffMs} with a random jitter. */
 export const backoffMs = (attempt: number, capMs = QUEUE_BACKOFF_CAP_MS) =>
-  Effect.map(Random.next, (jitter) => computeBackoffMs(attempt, capMs, jitter));
+  Effect.map(sampleJitter, (jitter) => computeBackoffMs(attempt, capMs, jitter));
 
 /**
  * Parses a `Retry-After` value: delta-seconds first, HTTP-date second. Returns
@@ -123,9 +125,8 @@ export const resolveRetryAfterMs = (
 ): Option.Option<number> => {
   // Header names are case-insensitive on the wire and the client that produced
   // this bag may not have normalized them.
-  const headerEntry = Arr.findFirst(
-    R.toEntries(headers),
-    ([name]) => Str.toLowerCase(name) === "retry-after",
+  const headerEntry = Option.fromUndefinedOr(
+    R.toEntries(headers).find(([name]) => Str.toLowerCase(name) === "retry-after"),
   );
   const headerDelay = Option.flatMap(
     Option.flatMap(headerEntry, ([, value]) => Option.fromNullishOr(value)),

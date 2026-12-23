@@ -210,7 +210,7 @@ func newSell(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "sell",
 		Short: "Sell a product as one of its store products: the one apps are offered.",
-		Long: `Sell the product a store product is mapped to as that store product on its provider: apps are offered it and paywalls list it, with its offers, from then on. A product sells one store product per provider; the one it sold before stays linked but is no longer offered to new buyers, and people who bought it keep their access.
+		Long: `Sell the product a store product is mapped to as that store product on its provider: apps are offered it and flows list it, with its offers, from then on. A product sells one store product per provider; the one it sold before stays linked but is no longer offered to new buyers, and people who bought it keep their access.
 
 It changes what new buyers are offered, so it asks first; --yes skips that.`,
 		Example: `voidhash provider sell com.acme.pro.monthly.v2
@@ -266,9 +266,9 @@ voidhash provider sell prod_123:price_789 --provider stripe --yes`,
 				current = candidate.ProviderProductKey
 			}
 		}
-		question := fmt.Sprintf("Sell %s as %s? Apps are offered it and paywalls list it from then on.", productLabel, where)
+		question := fmt.Sprintf("Sell %s as %s? Apps are offered it and flows list it from then on.", productLabel, where)
 		if current != "" {
-			question = fmt.Sprintf("Sell %s as %s instead of %s? Apps are offered it and paywalls list it from then on; %s stays mapped and still grants the product to those who bought it.",
+			question = fmt.Sprintf("Sell %s as %s instead of %s? Apps are offered it and flows list it from then on; %s stays mapped and still grants the product to those who bought it.",
 				productLabel, where, current, current)
 		}
 		if err := app.ConfirmChange(ctx, *yes, question); err != nil {

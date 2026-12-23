@@ -1,5 +1,5 @@
-// Package paywalls is how the paywall, location and person commands name
-// and describe what end users see: the paywalls and locations people name on
+// Package paywalls is how the flow, location and person commands name
+// and describe what end users see: the flows and locations people name on
 // the command line, builds, what a location shows, waiting for a build to
 // finish, and finding the end user a person names.
 package paywalls
@@ -17,23 +17,23 @@ import (
 	"github.com/voidhashcom/voidhash/libraries/go/api"
 )
 
-// Paywall is a paywall or an onboarding flow.
-type Paywall = api.PaywallJsonEncoding
+// Flow is a design that can be shown at a location.
+type Flow = api.FlowJsonEncoding
 
 // Showing is what a location shows, or showed, in one environment: a
-// paywall's build, or what an experiment's flag decides.
+// flow's build, or what an experiment's flag decides.
 type Showing struct {
 	ID            string  `json:"id"`
 	Type          string  `json:"type"`
 	Environment   string  `json:"environment"`
-	PaywallID     *string `json:"paywallId"`
+	FlowID        *string `json:"flowId"`
 	BuildNumber   *int    `json:"buildNumber"`
 	FeatureFlagID *string `json:"featureFlagId"`
 	StartedAt     string  `json:"startedAt"`
 	EndedAt       *string `json:"endedAt"`
 }
 
-// Location is a place in an app that shows a paywall. Showing is nil when it
+// Location is a place in an app that shows a flow. Showing is nil when it
 // shows nothing; TestShowing is nil when apps using a test key get what
 // production shows.
 type Location struct {
@@ -46,10 +46,10 @@ type Location struct {
 	TestShowing *Showing `json:"testShowing"`
 }
 
-// Build is one build of a paywall's design.
+// Build is one build of a flow's design.
 type Build struct {
 	ID         string  `json:"id"`
-	PaywallID  string  `json:"paywallId"`
+	FlowID     string  `json:"flowId"`
 	Number     int     `json:"number"`
 	Status     string  `json:"status"`
 	IsDeployed bool    `json:"isDeployed"`
@@ -73,8 +73,7 @@ type Build struct {
 		// text size; false for builds made before they did.
 		IsFollowingTextSize bool `json:"isFollowingTextSize"`
 	} `json:"flowPackage"`
-	// IsWithdrawn is whether the build is withdrawn: no app is served it
-	// anywhere until it is restored, and it cannot be deployed.
+	// IsWithdrawn means this build can never be served or deployed again.
 	IsWithdrawn bool    `json:"isWithdrawn"`
 	WithdrawnAt *string `json:"withdrawnAt"`
 	// MissingTranslations are the languages a ready build shows partly
@@ -84,43 +83,48 @@ type Build struct {
 		MissingTexts int    `json:"missingTexts"`
 		Texts        int    `json:"texts"`
 	} `json:"missingTranslations"`
-	// Warnings are what keeps a ready build from working as end users expect,
-	// though it deploys: a screen they cannot leave, a product the project
-	// cannot sell in a store it sells through, no working store connection.
+	// Warnings are what a ready build warns of, though it deploys: about its
+	// design, and about the stores its products are sold through.
 	Warnings []struct {
 		Code    string `json:"code"`
 		Message string `json:"message"`
 	} `json:"warnings"`
+	// Capabilities are what the flow does outside itself: what it sells, the
+	// links it opens, the permissions it asks for, and what it asks of the
+	// app, sends and records. Empty for builds made before it was recorded.
+	Capabilities []struct {
+		Description string `json:"description"`
+	} `json:"capabilities"`
 	// TestArms are the arms of running and paused experiments that show the
-	// paywall, with the build each keeps in each environment; the same for
-	// every build of the paywall.
+	// flow, with the build each keeps in each environment; the same for
+	// every build of the flow.
 	TestArms []TestArm `json:"testArms"`
 }
 
-// TestArm is an arm of a running or paused experiment showing the paywall
+// TestArm is an arm of a running or paused experiment showing the flow
 // at a location, and the build it keeps there in one environment. A nil
 // KeptBuildNumber is an arm of an experiment started before arms kept their
 // build, which shows the deployed build.
 type TestArm struct {
-	ExperimentName      string `json:"experimentName"`
-	IsPaused            bool   `json:"isPaused"`
-	VariantID           string `json:"variantId"`
-	VariantName         string `json:"variantName"`
-	PaywallLocationID   string `json:"paywallLocationId"`
-	PaywallLocationName string `json:"paywallLocationName"`
-	Environment         string `json:"environment"`
-	KeptBuildNumber     *int   `json:"keptBuildNumber"`
+	ExperimentName  string `json:"experimentName"`
+	IsPaused        bool   `json:"isPaused"`
+	VariantID       string `json:"variantId"`
+	VariantName     string `json:"variantName"`
+	LocationID      string `json:"locationId"`
+	LocationName    string `json:"locationName"`
+	Environment     string `json:"environment"`
+	KeptBuildNumber *int   `json:"keptBuildNumber"`
 }
 
-// PaywallKind is how commands name a paywall: by its slug, name or id.
-var PaywallKind = cli.ItemKind[Paywall]{
-	Noun:          "paywall",
-	ID:            func(paywall Paywall) string { return paywall.Id },
-	Label:         func(paywall Paywall) string { return paywall.Name + " (" + paywall.Slug + ")" },
-	ListCommand:   "voidhash paywall list",
-	CreateCommand: "voidhash paywall create",
-	Keys:          func(paywall Paywall) []string { return []string{paywall.Slug} },
-	Names:         func(paywall Paywall) []string { return []string{paywall.Name} },
+// FlowKind is how commands name a flow: by its slug, name or id.
+var FlowKind = cli.ItemKind[Flow]{
+	Noun:          "flow",
+	ID:            func(flow Flow) string { return flow.Id },
+	Label:         func(flow Flow) string { return flow.Name + " (" + flow.Slug + ")" },
+	ListCommand:   "voidhash flow list",
+	CreateCommand: "voidhash flow create",
+	Keys:          func(flow Flow) []string { return []string{flow.Slug} },
+	Names:         func(flow Flow) []string { return []string{flow.Name} },
 }
 
 // LocationKind is how commands name a location: by its slug, name or id.
@@ -134,48 +138,31 @@ var LocationKind = cli.ItemKind[Location]{
 	Names:         func(location Location) []string { return []string{location.Name} },
 }
 
-// KindLabel is what a paywall is, as people say it.
-func KindLabel(paywall Paywall) string {
-	if paywall.Kind == "onboarding" {
-		return "Onboarding flow"
-	}
-	return "Paywall"
-}
-
 // BuildLabel is "build #3".
 func BuildLabel(number int) string { return "build #" + strconv.Itoa(number) }
 
-// ListPaywalls reads every paywall of the project, archived or not.
-func ListPaywalls(ctx context.Context, app *cli.App, projectID string) (cli.List[Paywall], error) {
-	return cli.ListAll[Paywall](ctx, app, func(c *api.Client, page cli.Page) (*http.Response, error) {
-		return c.PaywallsList(ctx, projectID, &api.PaywallsListParams{Cursor: page.Cursor, Limit: page.Limit})
+// ListFlows reads every flow of the project, archived or not.
+func ListFlows(ctx context.Context, app *cli.App, projectID string) (cli.List[Flow], error) {
+	return cli.ListAll[Flow](ctx, app, func(c *api.Client, page cli.Page) (*http.Response, error) {
+		return c.FlowsList(ctx, projectID, &api.FlowsListParams{Cursor: page.Cursor, Limit: page.Limit})
 	})
 }
 
 // ListLocations reads every location of the project, archived or not.
 func ListLocations(ctx context.Context, app *cli.App, projectID string) (cli.List[Location], error) {
 	return cli.ListAll[Location](ctx, app, func(c *api.Client, page cli.Page) (*http.Response, error) {
-		return c.PaywallLocationsList(ctx, projectID, &api.PaywallLocationsListParams{Cursor: page.Cursor, Limit: page.Limit})
+		return c.LocationsList(ctx, projectID, &api.LocationsListParams{Cursor: page.Cursor, Limit: page.Limit})
 	})
 }
 
-// ListBuilds reads the paywall's builds, newest first: the API keeps its 50
+// ListBuilds reads the flow's builds, newest first: the API keeps its 50
 // most recent.
-func ListBuilds(ctx context.Context, app *cli.App, projectID, paywallID string) (cli.List[Build], error) {
+func ListBuilds(ctx context.Context, app *cli.App, projectID, flowID string) (cli.List[Build], error) {
 	limit := 50
 	builds, _, err := cli.FetchPage[Build](ctx, app, func(c *api.Client) (*http.Response, error) {
-		return c.PaywallsListBuilds(ctx, projectID, paywallID, &api.PaywallsListBuildsParams{Limit: &limit})
+		return c.FlowsListBuilds(ctx, projectID, flowID, &api.FlowsListBuildsParams{Limit: &limit})
 	})
 	return builds, err
-}
-
-// ListWithdrawnBuilds reads every withdrawn build of the paywall, newest
-// first, however old: the ones a restore can name.
-func ListWithdrawnBuilds(ctx context.Context, app *cli.App, projectID, paywallID string) (cli.List[Build], error) {
-	return cli.ListAll[Build](ctx, app, func(c *api.Client, page cli.Page) (*http.Response, error) {
-		withdrawn := api.PaywallsListBuildsParamsIsWithdrawnTrue
-		return c.PaywallsListBuilds(ctx, projectID, paywallID, &api.PaywallsListBuildsParams{Cursor: page.Cursor, Limit: page.Limit, IsWithdrawn: &withdrawn})
-	})
 }
 
 // ListExperiments reads the project's experiments, for naming what a
@@ -191,18 +178,18 @@ func ListExperiments(ctx context.Context, app *cli.App, projectID string) []api.
 	return experiments.Items
 }
 
-// Shows reports whether the location is unarchived and shows the paywall
+// Shows reports whether the location is unarchived and shows the flow
 // directly, rather than through an experiment.
-func Shows(location Location, paywall Paywall) bool {
+func Shows(location Location, flow Flow) bool {
 	shown := location.Showing
-	return !location.IsArchived && shown != nil && shown.Type == "paywall" && shown.PaywallID != nil && *shown.PaywallID == paywall.Id
+	return !location.IsArchived && shown != nil && shown.Type == "flow" && shown.FlowID != nil && *shown.FlowID == flow.Id
 }
 
-// LocationsShowing are the unarchived locations showing the paywall directly.
-func LocationsShowing(locations []Location, paywall Paywall) []Location {
+// LocationsShowing are the unarchived locations showing the flow directly.
+func LocationsShowing(locations []Location, flow Flow) []Location {
 	var showing []Location
 	for _, location := range locations {
-		if Shows(location, paywall) {
+		if Shows(location, flow) {
 			showing = append(showing, location)
 		}
 	}
@@ -224,14 +211,14 @@ func requireIn[T any](ctx context.Context, app *cli.App, kind cli.ItemKind[T], l
 	return cli.NewObject(found), nil
 }
 
-// RequirePaywall returns the paywall a command's argument names, among
-// every paywall of the project.
-func RequirePaywall(ctx context.Context, app *cli.App, projectID, input, usage string) (cli.Object[Paywall], error) {
-	all, err := ListPaywalls(ctx, app, projectID)
+// RequireFlow returns the flow a command's argument names, among
+// every flow of the project.
+func RequireFlow(ctx context.Context, app *cli.App, projectID, input, usage string) (cli.Object[Flow], error) {
+	all, err := ListFlows(ctx, app, projectID)
 	if err != nil {
-		return cli.Object[Paywall]{}, err
+		return cli.Object[Flow]{}, err
 	}
-	return requireIn(ctx, app, PaywallKind, all, input, usage)
+	return requireIn(ctx, app, FlowKind, all, input, usage)
 }
 
 // RequireLocation returns the location a command's argument names, among
@@ -244,12 +231,12 @@ func RequireLocation(ctx context.Context, app *cli.App, projectID, input, usage 
 	return requireIn(ctx, app, LocationKind, all, input, usage)
 }
 
-// PaywallName is the label of the paywall with the id, or the id when the
-// paywall is not among paywalls.
-func PaywallName(paywalls []Paywall, id string) string {
-	for _, paywall := range paywalls {
-		if paywall.Id == id {
-			return PaywallKind.Label(paywall)
+// FlowName is the label of the flow with the id, or the id when the
+// flow is not among flows.
+func FlowName(flows []Flow, id string) string {
+	for _, flow := range flows {
+		if flow.Id == id {
+			return FlowKind.Label(flow)
 		}
 	}
 	return id
@@ -257,11 +244,11 @@ func PaywallName(paywalls []Paywall, id string) string {
 
 // DescribeShowing is what a showing serves, as people say it: "Pro (pro),
 // build #3", or the experiment whose flag decides it.
-func DescribeShowing(showing Showing, paywalls []Paywall, experiments []api.ExperimentJsonEncoding) string {
-	if showing.Type == "paywall" {
-		name := "a paywall"
-		if showing.PaywallID != nil {
-			name = PaywallName(paywalls, *showing.PaywallID)
+func DescribeShowing(showing Showing, flows []Flow, experiments []api.ExperimentJsonEncoding) string {
+	if showing.Type == "flow" {
+		name := "a flow"
+		if showing.FlowID != nil {
+			name = FlowName(flows, *showing.FlowID)
 		}
 		if showing.BuildNumber != nil {
 			name += ", " + BuildLabel(*showing.BuildNumber)
@@ -281,10 +268,10 @@ func DescribeShowing(showing Showing, paywalls []Paywall, experiments []api.Expe
 }
 
 // ShowingDescriber reads what describing showings needs (the project's
-// paywalls, and its experiments when one of the showings is an experiment)
-// and returns how each reads. It also returns the paywalls it read.
-func ShowingDescriber(ctx context.Context, app *cli.App, projectID string, showings []Showing) (func(Showing) string, []Paywall, error) {
-	all, err := ListPaywalls(ctx, app, projectID)
+// flows, and its experiments when one of the showings is an experiment)
+// and returns how each reads. It also returns the flows it read.
+func ShowingDescriber(ctx context.Context, app *cli.App, projectID string, showings []Showing) (func(Showing) string, []Flow, error) {
+	all, err := ListFlows(ctx, app, projectID)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -330,7 +317,7 @@ func DescribeFailure(build Build) string {
 	return strings.Join(lines, "\n")
 }
 
-// TextSizeNote says that build makes the paywall's texts follow the text size
+// TextSizeNote says that build makes the flow's texts follow the text size
 // end users chose on their phones when the build it replaces did not, so the
 // layout at larger sizes is worth a look; it is empty otherwise, also when
 // nothing is live or the server does not say.
@@ -340,17 +327,17 @@ func TextSizeNote(build, replaced Build, slug string) string {
 		return ""
 	}
 	return fmt.Sprintf("Build #%d follows the text size end users chose on their phones; %s kept the designed sizes. "+
-		"Check its screens at larger sizes in the preview's Text size menu: 'voidhash open paywall %s'.",
+		"Run 'voidhash open flow %s' and try larger text in the preview.",
 		build.Number, BuildLabel(replaced.Number), slug)
 }
 
-// WithdrawnLiveWarning says what devices get when a paywall's live build is
-// withdrawn: an earlier build, or no paywall. It is empty otherwise.
+// WithdrawnLiveWarning says what devices get when a flow's live build is
+// withdrawn: an earlier build, or no flow. It is empty otherwise.
 func WithdrawnLiveWarning(live Build) string {
 	if !live.IsWithdrawn {
 		return ""
 	}
-	return fmt.Sprintf("%s, the live build, is withdrawn: devices get the most recent earlier build that is not withdrawn, or no paywall when there is none.", BuildLabel(live.Number))
+	return fmt.Sprintf("Live %s was withdrawn. Devices get the previous eligible build or no flow.", BuildLabel(live.Number))
 }
 
 // TestArmsNotes says what deploying build leaves the arms of running and
@@ -365,7 +352,7 @@ func TestArmsNotes(build Build, environment string) []string {
 		if environment != "" && arm.Environment != environment {
 			continue
 		}
-		at := key{arm.ExperimentName, arm.PaywallLocationID, arm.VariantID}
+		at := key{arm.ExperimentName, arm.LocationID, arm.VariantID}
 		if _, seen := groups[at]; !seen {
 			order = append(order, at)
 		}
@@ -379,7 +366,7 @@ func TestArmsNotes(build Build, environment string) []string {
 		if first.IsPaused {
 			status = "paused"
 		}
-		where := fmt.Sprintf("The %s experiment %s at %s", status, first.ExperimentName, first.PaywallLocationName)
+		where := fmt.Sprintf("The %s experiment %s at %s", status, first.ExperimentName, first.LocationName)
 		same := true
 		for _, arm := range group[1:] {
 			same = same && (arm.KeptBuildNumber == nil) == (first.KeptBuildNumber == nil) &&
@@ -411,7 +398,7 @@ func TestArmsNotes(build Build, environment string) []string {
 func MissingTranslationWarnings(build Build) []string {
 	var lines []string
 	for _, gap := range build.MissingTranslations {
-		lines = append(lines, fmt.Sprintf("Not fully translated in %s: %d of %d texts have no translation, so people reading it see the paywall's own language there.", gap.Locale, gap.MissingTexts, gap.Texts))
+		lines = append(lines, fmt.Sprintf("%s is missing %d of %d translations. Those texts use the flow's default language.", gap.Locale, gap.MissingTexts, gap.Texts))
 	}
 	return lines
 }
@@ -425,6 +412,19 @@ func BuildWarnings(build Build) []string {
 		lines[index] = warning.Message
 	}
 	return lines
+}
+
+// CapabilitiesNote says what a build's flow does outside itself, for whoever
+// deploys it; empty when it does nothing or the build did not record it.
+func CapabilitiesNote(build Build) string {
+	if len(build.Capabilities) == 0 {
+		return ""
+	}
+	sentences := make([]string, len(build.Capabilities))
+	for index, capability := range build.Capabilities {
+		sentences[index] = capability.Description
+	}
+	return fmt.Sprintf("What %s does: %s", BuildLabel(build.Number), strings.Join(sentences, " "))
 }
 
 // BuildStatus is a build's status as a table cell: "ready, live", "ready,
@@ -461,7 +461,7 @@ func WaitForBuild(ctx context.Context, app *cli.App, projectID string, build cli
 			return build, err
 		}
 		read, err := cli.Fetch[Build](ctx, app, func(c *api.Client) (*http.Response, error) {
-			return c.PaywallsGetBuild(ctx, projectID, build.Value.PaywallID, build.Value.ID)
+			return c.FlowsGetBuild(ctx, projectID, build.Value.FlowID, build.Value.ID)
 		})
 		if err != nil {
 			return build, err

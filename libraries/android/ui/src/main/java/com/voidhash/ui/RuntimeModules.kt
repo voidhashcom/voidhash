@@ -14,9 +14,9 @@ import kotlinx.coroutines.withContext
  * Gets the flow runtime module a release needs, in module mode ([FlowViewRenderer.runtimeMode]).
  *
  * The views core chooses: a cached module that runs the release, else the one the release names
- * once downloaded, else the module the SDK bundles when it runs the release, else nothing after a
- * short wait. It verifies every module by hash and by the signature the release names, once, as
- * it stores it in `cacheDir/voidhash/runtime-modules`; a module refused for its signature never
+ * once downloaded, else the module the SDK bundles, if any, when it runs the release, else nothing after a
+ * short wait. It verifies hashes and signatures on download and cache reads, and checks
+ * authorization at activation. A module refused for its signature never
  * runs, and the release then shows on the linked runtime if that reads it. This object only
  * fetches what the core asks for. A runtime
  * module is public code, the same for every project, so one cache serves them all. Nothing here
@@ -95,8 +95,8 @@ internal object RuntimeModules {
             downloads.execute {
                 try {
                     ViewsNative.nativeRuntimeDownloadFinished(sha256, download(url))
-                } catch (error: Exception) {
-                    ViewsNative.nativeRuntimeDownloadFailed(sha256, error.message ?: error.toString())
+                } catch (_: Exception) {
+                    ViewsNative.nativeRuntimeDownloadFailed(sha256, "runtime download failed")
                 }
             }
         }

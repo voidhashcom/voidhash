@@ -1,5 +1,5 @@
 // Package location holds `voidhash location`: the places in an app that
-// show a paywall, and what each shows.
+// show a flow, and what each shows.
 package location
 
 import (
@@ -20,10 +20,10 @@ func New(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "location",
 		Aliases: []string{"locations"},
-		Short:   "The places in your apps that show a paywall, and what each shows.",
-		Long: `The places in your apps that show a paywall: list and view them, choose what each shows, show an end user or a group a paywall of their own, and see what they showed before.
+		Short:   "Manage where flows appear in your app.",
+		Long: `Choose what your app shows at each location. The app requests a location by slug.
 
-An app asks for a location by its slug and gets the paywall it shows. What is asked first decides: an end user's pin, then the first rule that matches them, then what the location shows everyone. Apps using a test key get the same unless the location is given a test showing, pins or rules of its own (--env test).`,
+A pin takes priority, followed by the first matching rule, then the location's default. Use --env test to set a separate flow, pins or rules for apps using a test key.`,
 	}
 	cmd.AddCommand(newList(app), newView(app), newCreate(app), newEdit(app), newShow(app), newClear(app),
 		newPin(app), newUnpin(app), newRule(app), newHistory(app), newArchive(app), newBundle(app))
@@ -32,71 +32,71 @@ An app asks for a location by its slug and gets the paywall it shows. What is as
 
 var (
 	locationArg = cli.Arg{Name: "location", Help: "The location's slug, name or id", Optional: true}
-	paywallArg  = cli.Arg{Name: "paywall", Help: "The paywall's slug, name or id", Optional: true}
+	flowArg     = cli.Arg{Name: "flow", Help: "The flow's slug, name or id", Optional: true}
 )
 
 func label(location paywalls.Location) string { return paywalls.LocationKind.Label(location) }
 
-func paywallLabel(paywall paywalls.Paywall) string { return paywalls.PaywallKind.Label(paywall) }
+func flowLabel(flow paywalls.Flow) string { return paywalls.FlowKind.Label(flow) }
 
 // addEnvFlag adds --env production|test.
 func addEnvFlag(cmd *cobra.Command, usage string) *string {
 	return cli.AddChoiceFlag(cmd, "env", "", []string{"production", "test"}, "production", usage)
 }
 
-func environmentOf(env string) *api.PaywallLocationEnvironment {
-	environment := api.PaywallLocationEnvironment(env)
+func environmentOf(env string) *api.LocationEnvironment {
+	environment := api.LocationEnvironment(env)
 	return &environment
 }
 
-// showable is a paywall with the live build a location would show.
+// showable is a flow with the live build a location would show.
 type showable struct {
-	paywall paywalls.Paywall
-	build   paywalls.Build
+	flow  paywalls.Flow
+	build paywalls.Build
 }
 
-// requireShowable finds the paywall people name to show, once it has a live
-// build to show. A missing name is asked for among the unarchived paywalls.
+// requireShowable finds the flow people name to show, once it has a live
+// build to show. A missing name is asked for among the unarchived flows.
 func requireShowable(ctx context.Context, app *cli.App, projectID, input, usage string) (showable, error) {
-	all, err := paywalls.ListPaywalls(ctx, app, projectID)
+	all, err := paywalls.ListFlows(ctx, app, projectID)
 	if err != nil {
 		return showable{}, err
 	}
-	var paywall paywalls.Paywall
+	var flow paywalls.Flow
 	if input == "" {
-		inUse := all.Filter(func(paywall paywalls.Paywall) bool { return !paywall.IsArchived })
-		paywall, err = cli.RequireItem(ctx, app, paywalls.PaywallKind, inUse.Items, "", usage)
+		inUse := all.Filter(func(flow paywalls.Flow) bool { return !flow.IsArchived })
+		flow, err = cli.RequireItem(ctx, app, paywalls.FlowKind, inUse.Items, "", usage)
 	} else {
-		paywall, err = cli.FindItem(paywalls.PaywallKind, all.Items, input)
+		flow, err = cli.FindItem(paywalls.FlowKind, all.Items, input)
 	}
 	if err != nil {
 		return showable{}, err
 	}
-	builds, err := paywalls.ListBuilds(ctx, app, projectID, paywall.Id)
+	builds, err := paywalls.ListBuilds(ctx, app, projectID, flow.Id)
 	if err != nil {
 		return showable{}, err
 	}
 	live, ok := paywalls.DeployedBuild(builds.Items)
 	if !ok {
-		return showable{}, cli.Failf("%s has no live build, so there is nothing to show.", paywallLabel(paywall)).
-			WithHint(fmt.Sprintf("Deploy it first: 'voidhash paywall deploy %s'.", paywall.Slug))
+		return showable{}, cli.Failf("%s has no live build, so there is nothing to show.", flowLabel(flow)).
+			WithHint(fmt.Sprintf("Deploy it first: 'voidhash flow deploy %s'.", flow.Slug))
 	}
 	if warning := paywalls.WithdrawnLiveWarning(live); warning != "" {
 		app.Warnf("%s", warning)
 	}
-	return showable{paywall: paywall, build: live}, nil
+	return showable{flow: flow, build: live}, nil
 }
 
-// makeFor makes paywall for location when it is not yet, as Studio does before it places a
-// paywall, and says so: a paywall is shown, pinned or matched by a rule only at a location it is
+// makeFor makes flow for location when it is not yet, as Studio does before it places a
+// flow, and says so: a flow is shown, pinned or matched by a rule only at a location it is
 // made for, and what its design may exchange with the app comes from those locations. A location
-// whose interface does not agree with the paywall's other locations, or lacks what its design
+// whose interface does not agree with the flow's other locations, or lacks what its design
 // uses, is refused with what to change.
-func makeFor(ctx context.Context, app *cli.App, projectID string, paywall paywalls.Paywall, location paywalls.Location) error {
+func makeFor(ctx context.Context, app *cli.App, projectID string, flow paywalls.Flow, location paywalls.Location) error {
 	made, err := cli.ListAll[struct {
 		ID string `json:"id"`
 	}](ctx, app, func(c *api.Client, page cli.Page) (*http.Response, error) {
-		return c.PaywallsListLocations(ctx, projectID, paywall.Id, &api.PaywallsListLocationsParams{Cursor: page.Cursor, Limit: page.Limit})
+		return c.FlowsListLocations(ctx, projectID, flow.Id, &api.FlowsListLocationsParams{Cursor: page.Cursor, Limit: page.Limit})
 	})
 	if err != nil {
 		return err
@@ -107,13 +107,13 @@ func makeFor(ctx context.Context, app *cli.App, projectID string, paywall paywal
 		}
 	}
 	if err := cli.Call(ctx, app, func(c *api.Client) (*http.Response, error) {
-		return c.PaywallsAddLocation(ctx, projectID, paywall.Id, location.ID)
+		return c.FlowsAddLocation(ctx, projectID, flow.Id, location.ID)
 	}); err != nil {
 		return cli.APIError(err, map[string]string{
-			"paywall_location_incompatible": fmt.Sprintf("Change the paywall's design or %s's interface in the dashboard ('voidhash open paywall %s'), then try again.", label(location), paywall.Slug),
+			"location_incompatible": fmt.Sprintf("Update the interface for %s or edit the flow with 'voidhash open flow %s'.", label(location), flow.Slug),
 		})
 	}
-	app.Notef("Made %s for %s, so it can be shown there.", paywallLabel(paywall), label(location))
+	app.Notef("Made %s for %s, so it can be shown there.", flowLabel(flow), label(location))
 	return nil
 }
 
@@ -132,7 +132,7 @@ func refuseArchived(location paywalls.Location) error {
 
 func getLocation(ctx context.Context, app *cli.App, projectID, id string) (cli.Object[paywalls.Location], error) {
 	return cli.Fetch[paywalls.Location](ctx, app, func(c *api.Client) (*http.Response, error) {
-		return c.PaywallLocationsGet(ctx, projectID, id)
+		return c.LocationsGet(ctx, projectID, id)
 	})
 }
 
@@ -140,8 +140,8 @@ func getLocation(ctx context.Context, app *cli.App, projectID, id string) (cli.O
 func newList(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list",
-		Short: "List the places in your apps that show a paywall, with what each shows now.",
-		Long:  "List the places in your apps that show a paywall, with what each shows now, and what apps using a test key see where that differs.",
+		Short: "List locations and what they show.",
+		Long:  "List what each location shows in production and any differences in test.",
 		Example: `voidhash location list
 voidhash location list --archived --json`,
 	}
@@ -217,11 +217,11 @@ voidhash location list --archived --json`,
 	return cmd
 }
 
-// pin is one end user's paywall of their own at a location.
-type pin = api.PaywallLocationPinJsonEncoding
+// pin is one end user's flow of their own at a location.
+type pin = api.LocationPinJsonEncoding
 
-func describePin(pinned pin, all []paywalls.Paywall) string {
-	line := identityLabel(string(pinned.IdentityType), pinned.IdentityValue) + " → " + paywalls.PaywallName(all, pinned.PaywallId)
+func describePin(pinned pin, all []paywalls.Flow) string {
+	line := identityLabel(string(pinned.IdentityType), pinned.IdentityValue) + " → " + paywalls.FlowName(all, pinned.FlowId)
 	if pinned.Environment == "test" {
 		line += ", test keys only"
 	}
@@ -236,7 +236,7 @@ func newView(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "view",
 		Short: "Show a location: what it shows now, in test, to pinned end users and by rule, and before.",
-		Long:  "Show a location: what it shows now, what apps using a test key see, the end users pinned to a paywall of their own, its rules in the order they are read, and what it showed before. With --json the location is printed with pins, rules and history (its five most recent showings) added.",
+		Long:  "Show a location's production and test settings, pins, rules in priority order and recent history. --json includes pins, rules and up to five history entries.",
 		Example: `voidhash location view home
 voidhash location view home --json`,
 	}
@@ -265,13 +265,13 @@ voidhash location view home --json`,
 		location := found.Value
 		limit := 5
 		history, _, err := cli.FetchPage[paywalls.Showing](ctx, app, func(c *api.Client) (*http.Response, error) {
-			return c.PaywallLocationsListShowings(ctx, projectID, location.ID, &api.PaywallLocationsListShowingsParams{Limit: &limit})
+			return c.LocationsListShowings(ctx, projectID, location.ID, &api.LocationsListShowingsParams{Limit: &limit})
 		})
 		if err != nil {
 			return err
 		}
 		pins, err := cli.ListAll[pin](ctx, app, func(c *api.Client, page cli.Page) (*http.Response, error) {
-			return c.PaywallLocationsListPins(ctx, projectID, location.ID, &api.PaywallLocationsListPinsParams{Cursor: page.Cursor, Limit: page.Limit})
+			return c.LocationsListPins(ctx, projectID, location.ID, &api.LocationsListPinsParams{Cursor: page.Cursor, Limit: page.Limit})
 		})
 		if err != nil {
 			return err
@@ -291,7 +291,7 @@ voidhash location view home --json`,
 		if err != nil {
 			return err
 		}
-		shows := fmt.Sprintf("nothing; show a paywall with 'voidhash location show %s <paywall>'", location.Slug)
+		shows := fmt.Sprintf("nothing; show a flow with 'voidhash location show %s <flow>'", location.Slug)
 		switch {
 		case location.IsArchived:
 			shows = "nothing: it is archived"
@@ -344,7 +344,7 @@ voidhash location view home --json`,
 		if err != nil {
 			return err
 		}
-		if address, ok := cli.DashboardURL(settings.WebURL, target, "settings/paywall-locations/"+location.ID); ok {
+		if address, ok := cli.DashboardURL(settings.WebURL, target, "locations/"+location.ID); ok {
 			fields = append(fields, cli.Field{Label: "Dashboard", Value: address})
 		}
 		app.Println(cli.Printable(label(location)) + "\n" + cli.FormatFields(fields))
@@ -353,21 +353,21 @@ voidhash location view home --json`,
 	return cmd
 }
 
-const createUsage = "voidhash location create --name <name> [--slug <slug>] [--show <paywall>]"
+const createUsage = "voidhash location create --name <name> [--slug <slug>] [--show <flow>]"
 
-// newCreate creates `voidhash location create [--name] [--slug] [--description] [--show <paywall>]`.
+// newCreate creates `voidhash location create [--name] [--slug] [--description] [--show <flow>]`.
 func newCreate(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "create",
-		Short: "Create a place in your apps that shows a paywall.",
-		Long:  "Create a place in your apps that shows a paywall, which the app asks for by its slug. --show shows a paywall there right away; a paywall without a live build creates nothing.",
+		Short: "Create a location in your app.",
+		Long:  "Create a location that your app requests by slug. With --show, the CLI checks for a live build before creating the location.",
 		Example: `voidhash location create --name "Onboarding end"
 voidhash location create --name Settings --slug settings --show pro`,
 	}
 	name := cmd.Flags().String("name", "", "What people see, such as Onboarding end")
 	slug := cmd.Flags().String("slug", "", "What your app asks for (default: made from the name); it cannot change later")
 	description := cmd.Flags().String("description", "", "Where in the app it is")
-	show := cmd.Flags().String("show", "", "A `paywall` with a live build to show there right away")
+	show := cmd.Flags().String("show", "", "A deployed `flow` to show immediately")
 	project := cli.AddProjectFlag(cmd)
 	output := cli.AddOutputFlags(cmd)
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
@@ -396,7 +396,7 @@ voidhash location create --name Settings --slug settings --show pro`,
 				}
 			}
 		}
-		// Find the paywall first, so one that cannot be shown creates nothing.
+		// Find the flow first, so one that cannot be shown creates nothing.
 		var shown showable
 		if *show != "" {
 			if shown, err = requireShowable(ctx, app, projectID, *show, createUsage); err != nil {
@@ -408,37 +408,37 @@ voidhash location create --name Settings --slug settings --show pro`,
 			body["description"] = *description
 		}
 		created, err := cli.Fetch[paywalls.Location](ctx, app, func(c *api.Client) (*http.Response, error) {
-			return c.PaywallLocationsCreateWithBody(ctx, projectID, paywalls.JSONContentType, paywalls.JSONBody(body))
+			return c.LocationsCreateWithBody(ctx, projectID, paywalls.JSONContentType, paywalls.JSONBody(body))
 		})
 		if err != nil {
 			return cli.APIError(err, map[string]string{
-				"paywall_location_slug_taken": fmt.Sprintf("Choose another --slug; 'voidhash location view %s' shows the location that has it.", locationSlug),
+				"location_slug_taken": fmt.Sprintf("Choose another --slug; 'voidhash location view %s' shows the location that has it.", locationSlug),
 			})
 		}
 		made := created.Value
 		if *show == "" {
 			return app.PrintItem(mode, created, strings.Join([]string{
 				fmt.Sprintf("Created %s. It shows nothing yet.", label(made)),
-				fmt.Sprintf("Show a paywall there: 'voidhash location show %s <paywall>'", made.Slug),
+				fmt.Sprintf("Show a flow: 'voidhash location show %s <flow>'", made.Slug),
 				fmt.Sprintf("Your app asks for it as %q.", made.Slug),
 			}, "\n"))
 		}
-		if err := makeFor(ctx, app, projectID, shown.paywall, made); err != nil {
+		if err := makeFor(ctx, app, projectID, shown.flow, made); err != nil {
 			return err
 		}
 		if err := cli.Call(ctx, app, func(c *api.Client) (*http.Response, error) {
-			return c.PaywallLocationsSetShowing(ctx, projectID, made.ID, nil, api.SetPaywallLocationShowingBodyJsonEncoding{PaywallId: shown.paywall.Id})
+			return c.LocationsSetShowing(ctx, projectID, made.ID, nil, api.SetLocationShowingBodyJsonEncoding{FlowId: shown.flow.Id})
 		}); err != nil {
 			return cli.APIError(err, map[string]string{
-				"paywall_not_deployed": fmt.Sprintf("%s was created and shows nothing. Deploy the paywall ('voidhash paywall deploy %s'), then run 'voidhash location show %s %s'.",
-					label(made), shown.paywall.Slug, made.Slug, shown.paywall.Slug),
+				"flow_not_deployed": fmt.Sprintf("%s was created and shows nothing. Deploy the flow ('voidhash flow deploy %s'), then run 'voidhash location show %s %s'.",
+					label(made), shown.flow.Slug, made.Slug, shown.flow.Slug),
 			})
 		}
 		if created, err = getLocation(ctx, app, projectID, made.ID); err != nil {
 			return err
 		}
 		return app.PrintItem(mode, created, fmt.Sprintf("Created %s, showing %s, %s. Your app asks for it as %q.",
-			label(created.Value), paywallLabel(shown.paywall), paywalls.BuildLabel(shown.build.Number), created.Value.Slug))
+			label(created.Value), flowLabel(shown.flow), paywalls.BuildLabel(shown.build.Number), created.Value.Slug))
 	}
 	return cmd
 }
@@ -489,7 +489,7 @@ voidhash location edit home --clear-description`,
 			return err
 		}
 		updated, err := cli.Fetch[paywalls.Location](ctx, app, func(c *api.Client) (*http.Response, error) {
-			return c.PaywallLocationsUpdateWithBody(ctx, target.Project.Id, found.Value.ID, paywalls.JSONContentType, paywalls.JSONBody(body))
+			return c.LocationsUpdateWithBody(ctx, target.Project.Id, found.Value.ID, paywalls.JSONContentType, paywalls.JSONBody(body))
 		})
 		if err != nil {
 			return err
@@ -527,7 +527,7 @@ voidhash location history home --json`,
 			return err
 		}
 		showings, err := cli.ListAll[paywalls.Showing](ctx, app, func(c *api.Client, page cli.Page) (*http.Response, error) {
-			return c.PaywallLocationsListShowings(ctx, projectID, found.Value.ID, &api.PaywallLocationsListShowingsParams{Cursor: page.Cursor, Limit: page.Limit})
+			return c.LocationsListShowings(ctx, projectID, found.Value.ID, &api.LocationsListShowingsParams{Cursor: page.Cursor, Limit: page.Limit})
 		})
 		if err != nil {
 			return err
@@ -609,16 +609,16 @@ voidhash location archive onboarding-end --yes`,
 			if err != nil {
 				return err
 			}
-			stops = fmt.Sprintf("It stops showing %s, and apps that ask for %q get no paywall. ", describe(*location.Showing), location.Slug)
+			stops = fmt.Sprintf("It stops showing %s. Apps requesting %q get no flow. ", describe(*location.Showing), location.Slug)
 		}
 		if err := app.ConfirmChange(ctx, *yes, fmt.Sprintf("Archive %s in %s? %sThis cannot be undone.", label(location), target.Label(), stops)); err != nil {
 			return err
 		}
 		archived, err := cli.Fetch[paywalls.Location](ctx, app, func(c *api.Client) (*http.Response, error) {
-			return c.PaywallLocationsArchive(ctx, projectID, location.ID)
+			return c.LocationsArchive(ctx, projectID, location.ID)
 		})
 		if err != nil {
-			return cli.APIError(err, map[string]string{"paywall_location_test_running": testRunningHint})
+			return cli.APIError(err, map[string]string{"location_test_running": testRunningHint})
 		}
 		return app.PrintItem(mode, archived, "Archived "+label(archived.Value)+".")
 	}

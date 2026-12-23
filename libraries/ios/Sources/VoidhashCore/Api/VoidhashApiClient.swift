@@ -132,11 +132,11 @@ public final class VoidhashApiClient: Sendable {
     /// - Parameter reportsExposure: Whether the SDK reports the answer's A/B test exposure itself;
     ///   without it the backend counts the person on resolving.
     @_spi(VoidhashFlows)
-    public func resolvePaywall(
+    public func resolveFlow(
         headers: [String: String], locationSlug: String, engine: FlowEngineCapabilities? = nil,
         interfaceRevision: Int = 0, reportsExposure: Bool, attribution: [String: JSONValue]? = nil
-    ) async throws -> SdkResolvedPaywall? {
-        var body = SdkResolvePaywallBody(
+    ) async throws -> SdkResolvedFlow? {
+        var body = SdkResolveFlowBody(
             locationSlug: locationSlug, interfaceRevision: interfaceRevision,
             reportsExposure: reportsExposure)
         body.attribution = attribution
@@ -149,7 +149,7 @@ public final class VoidhashApiClient: Sendable {
         if isNullBody(data.body) {
             return nil
         }
-        return try decode(SdkResolvedPaywall.self, from: data)
+        return try decode(SdkResolvedFlow.self, from: data)
     }
 
     /// `POST /api/v1/sdk/sync-transaction`

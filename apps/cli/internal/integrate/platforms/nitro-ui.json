@@ -12,7 +12,7 @@
   "sdk": "@voidhash/nitro-ui",
   "reference": ["node_modules/@voidhash/nitro-ui/README.md"],
   "key": "publishable",
-  "capabilities": ["identify", "perks", "purchases", "paywalls", "events"],
+  "capabilities": ["identify", "perks", "purchases", "flows", "events"],
   "types": "typescript",
   "packages": [
     {

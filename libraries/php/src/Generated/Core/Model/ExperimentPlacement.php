@@ -13,59 +13,59 @@ class ExperimentPlacement
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * The paywall location, `pw_loc_...`.
+     * The location, `pw_loc_...`.
      *
      * @var string
      */
-    protected $paywallLocationId;
+    protected $locationId;
     /**
-     * The paywall the arm shows there, `pw_...`; its deployed build is served.
+     * The flow the arm shows there, `pw_...`; its deployed build is served.
      *
      * @var string
      */
-    protected $paywallId;
+    protected $flowId;
     /**
-     * The paywall location, `pw_loc_...`.
+     * The location, `pw_loc_...`.
      *
      * @return string
      */
-    public function getPaywallLocationId(): string
+    public function getLocationId(): string
     {
-        return $this->paywallLocationId;
+        return $this->locationId;
     }
     /**
-     * The paywall location, `pw_loc_...`.
+     * The location, `pw_loc_...`.
      *
-     * @param string $paywallLocationId
+     * @param string $locationId
      *
      * @return self
      */
-    public function setPaywallLocationId(string $paywallLocationId): self
+    public function setLocationId(string $locationId): self
     {
-        $this->initialized['paywallLocationId'] = true;
-        $this->paywallLocationId = $paywallLocationId;
+        $this->initialized['locationId'] = true;
+        $this->locationId = $locationId;
         return $this;
     }
     /**
-     * The paywall the arm shows there, `pw_...`; its deployed build is served.
+     * The flow the arm shows there, `pw_...`; its deployed build is served.
      *
      * @return string
      */
-    public function getPaywallId(): string
+    public function getFlowId(): string
     {
-        return $this->paywallId;
+        return $this->flowId;
     }
     /**
-     * The paywall the arm shows there, `pw_...`; its deployed build is served.
+     * The flow the arm shows there, `pw_...`; its deployed build is served.
      *
-     * @param string $paywallId
+     * @param string $flowId
      *
      * @return self
      */
-    public function setPaywallId(string $paywallId): self
+    public function setFlowId(string $flowId): self
     {
-        $this->initialized['paywallId'] = true;
-        $this->paywallId = $paywallId;
+        $this->initialized['flowId'] = true;
+        $this->flowId = $flowId;
         return $this;
     }
 }

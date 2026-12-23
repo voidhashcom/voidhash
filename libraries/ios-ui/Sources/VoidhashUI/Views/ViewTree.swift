@@ -18,6 +18,9 @@
             var issues: [String] = []
             /// The batch reset the tree.
             var reset = false
+            /// The batch created views.
+            var created = false
+            var haptic: HapticEffect?
             /// Views the batch created, changed the props of or moved.
             var changed: [NodeView] = []
         }
@@ -25,10 +28,12 @@
         let root: NodeView
         private(set) var nodes: [Int32: NodeView] = [:]
         private weak var host: NodeHost?
+        var onScrollSample: ((ScrollNodeView) -> Void)?
+        var onPageSettled: ((Int32, Int32) -> Void)?
         /// The package's first batch is applied; screens created later enter.
         private var showsPackage = false
         private var liveRegions: Set<Int32> = []
-        /// Views with `layerBlur`, whose snapshots are renewed after every batch.
+        /// Nodes that may need a temporary surface.
         private var blurred: Set<Int32> = []
         private var screenIds: Set<Int32> = []
         /// The field of the latest `TEXT_FOCUS` while it waits for its window.
@@ -49,7 +54,7 @@
         func apply(_ operations: [ViewOperation]) -> Changes {
             var changes = Changes()
             var dirty: [Int32: NodeView] = [:]
-            /// Assertive live regions that appeared in this batch after the first frame.
+            /// Live regions that appeared in this batch after the first frame.
             var appeared: Set<Int32> = []
             /// What the live regions this batch removed last read: one rebuilt as another view
             /// in the same batch reads the same and is not announced again.
@@ -86,7 +91,12 @@
                         existing.released()
                     }
                     let node = Self.make(id: id, kind: kind, host: host)
+                    if let scroll = node as? ScrollNodeView {
+                        scroll.onScrollSample = { [weak self] view in self?.onScrollSample?(view) }
+                        scroll.onPageSettled = { [weak self] key in self?.onPageSettled?(id, key) }
+                    }
                     nodes[id] = node
+                    changes.created = true
                     dirty[id] = node
                     liveRegions.remove(id)
                     appeared.remove(id)
@@ -107,20 +117,22 @@
                     let wasClosing = node.props["closing"]?.bool == true
                     node.merge(props)
                     if node.kind == .screen, !wasClosing, node.props["closing"]?.bool == true {
+                        node.cancelPageMotions()
                         changes.closingScreens.append(node)
                     }
-                    if node.props["layerBlur"] != nil {
+                    if node.props["layerBlur"] != nil || node.props["backdropBlur"] != nil
+                        || node.props["shadows"] != nil || node.props["cornerRadii"] != nil
+                        || node.props["borderColors"] != nil {
                         blurred.insert(id)
                     } else {
                         blurred.remove(id)
                     }
-                    if let liveRegion = node.props["accessibilityLiveRegion"]?.string {
-                        // An assertive live region that appears after the first frame, as the
-                        // runtime's failure banner does, is read out as it appears. A polite one
-                        // is read only when what it says changes, so that a countdown or a
-                        // summary is not read out on every screen it arrives on; nor is what the
-                        // first frame shows.
-                        if liveRegions.insert(id).inserted, showsPackage, liveRegion == "assertive" {
+                    if node.props["accessibilityLiveRegion"]?.string != nil {
+                        // A live region that appears after the first frame with something to
+                        // say, as a flow's failure banner does, is read out once as it appears:
+                        // a polite one queued behind what VoiceOver is saying, an assertive one
+                        // at once. Then each change is. What the first frame shows is not.
+                        if liveRegions.insert(id).inserted, showsPackage {
                             appeared.insert(id)
                         }
                     } else if liveRegions.remove(id) != nil {
@@ -178,6 +190,8 @@
                         continue
                     }
                     canvas.show(drawList: drawList, images: images)
+                case .haptic(let effect):
+                    changes.haptic = effect
                 case .textFocus(let id):
                     guard let field = nodes[id] as? TextInputNodeView else {
                         changes.issues.append("text focus for view \(id), which is not a text input")
@@ -234,6 +248,20 @@
             return screenIds.compactMap { nodes[$0] }
         }
 
+        /// Has every screen show its background on for `height` points below it, behind the
+        /// keyboard; 0 once there is none.
+        func continueScreens(below height: CGFloat) {
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            for screen in screens {
+                screen.continueBackground(below: height)
+                for case let backdrop as BackdropView in screen.contentHost.subviews {
+                    backdrop.continueDim(below: height)
+                }
+            }
+            CATransaction.commit()
+        }
+
         /// Shows a loaded image in every view that names it.
         func imageLoaded(_ url: String) {
             for node in nodes.values {
@@ -242,9 +270,12 @@
             renderBlurs()
         }
 
-        private func renderBlurs() {
-            for id in blurred {
-                nodes[id]?.renderLayerBlur()
+        func renderBlurs() {
+            guard !blurred.isEmpty else { return }
+            var budget = FlowSurfaceBudget()
+            for id in blurred { nodes[id]?.clearBlur() }
+            for id in blurred.sorted().reversed() {
+                nodes[id]?.renderLayerBlur(in: root, budget: &budget)
             }
         }
 
@@ -262,9 +293,9 @@
             UIAccessibility.post(notification: .announcement, argument: text)
         }
 
-        /// Announces what a live region reads when it changed, politely queued or at once, and
-        /// what an assertive one that `appeared` reads, unless it only replaced a live region
-        /// that read the same (`removedTexts`).
+        /// Announces what a live region reads when it changed or `appeared`, politely queued or
+        /// at once, unless it appeared empty or only replaced a live region that read the same
+        /// (`removedTexts`). An announcement never moves VoiceOver's focus.
         private func announceLiveRegions(appeared: Set<Int32>, removedTexts: Set<String>) {
             for id in liveRegions {
                 guard let node = nodes[id] else {

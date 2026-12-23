@@ -144,7 +144,7 @@ type Perk struct {
 	GrantedBy []string `json:"grantedBy"`
 }
 
-// Location is a place in the app that shows a paywall.
+// Location is a place in the app that shows a flow.
 type Location struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
@@ -175,7 +175,7 @@ func (f *Failure) Error() string { return f.Message }
 
 // Command is a command of the CLI, as the command search lists it.
 type Command struct {
-	// Args is how it is run: "paywall", "deploy".
+	// Args is how it is run: "flow", "deploy".
 	Args  []string `json:"args"`
 	Short string   `json:"short"`
 }

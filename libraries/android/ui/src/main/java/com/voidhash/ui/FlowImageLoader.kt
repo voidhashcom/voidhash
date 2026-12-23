@@ -1,10 +1,14 @@
 package com.voidhash.ui
 
+import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
 import com.voidhash.sdk.flows.FlowPackageImages
+import com.voidhash.sdk.flows.FlowImageReply
+import com.voidhash.sdk.flows.FlowUrlPolicy
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.net.HttpURLConnection
 import java.util.concurrent.CyclicBarrier
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -30,14 +34,43 @@ internal object FlowImageLoader {
     }
     private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
 
-    /**
-     * Downloads [url] and reports the outcome to [onResult] on the main thread. An image its
-     * flow's build pinned to [sha256] fails with `FlowImageMismatchException` unless its bytes
-     * hash to it, checked off the main thread before anything decodes them; `null` is an image
-     * the build did not pin, which cannot be verified.
-     */
-    fun fetch(url: String, sha256: String?, onResult: (Result<ByteArray>) -> Unit) =
-        background({ download(url, pinned = sha256 != null).also { FlowPackageImages.verify(it, sha256) } }, onResult)
+    class Request(val url: String, val pin: String?, val side: Int) {
+        @Volatile var connection: HttpURLConnection? = null
+        @Volatile var cancelled = false
+        var working = false
+        var reply: FlowImageReply? = null
+
+        fun cancel() {
+            cancelled = true
+            reply?.cancel()
+            connection?.disconnect()
+        }
+
+        fun checkActive() {
+            if (cancelled) throw java.util.concurrent.CancellationException()
+        }
+    }
+
+    /** Fetch and decode on the same limited pool. Host bytes go through the same checks. */
+    fun decode(request: Request, supplied: ByteArray?, onResult: (Result<Bitmap?>) -> Unit) {
+        request.working = true
+        executor.execute {
+            val result = runCatching {
+                request.checkActive()
+                val url = request.url
+                val bytes = supplied ?: if (url.startsWith("data:")) {
+                    FlowUrlPolicy.dataImage(url) ?: throw IOException("invalid inline image")
+                } else {
+                    download(request)
+                }
+                request.checkActive()
+                FlowPackageImages.verifyImage(url, bytes, request.pin)
+                request.checkActive()
+                FlowView.decode(bytes, request.side)
+            }
+            mainHandler.post { onResult(result) }
+        }
+    }
 
     /**
      * For tests: returns once everything handed to the image threads before it has run, its
@@ -49,17 +82,13 @@ internal object FlowImageLoader {
         barrier.await()
     }
 
-    /** Runs [work] off the main thread, on the image threads, and reports its outcome to [onResult] on the main thread. */
-    fun <T> background(work: () -> T, onResult: (Result<T>) -> Unit) {
-        executor.execute {
-            val result = runCatching(work)
-            mainHandler.post { onResult(result) }
+    private fun download(request: Request): ByteArray {
+        val connection = openFlowDownload(request.url, "image", CONNECT_TIMEOUT_MS, READ_TIMEOUT_MS, request.pin != null) {
+            request.connection = it
+            request.checkActive()
         }
-    }
-
-    private fun download(url: String, pinned: Boolean): ByteArray {
-        val connection = openFlowDownload(url, "image", CONNECT_TIMEOUT_MS, READ_TIMEOUT_MS, pinned)
         try {
+            request.checkActive()
             val status = connection.responseCode
             if (status !in 200..299) throw IOException("HTTP $status")
             if (connection.contentLength > MAX_IMAGE_BYTES) throw IOException("image too large")
@@ -67,15 +96,53 @@ internal object FlowImageLoader {
                 val output = ByteArrayOutputStream()
                 val buffer = ByteArray(16 * 1024)
                 while (true) {
+                    request.checkActive()
                     val read = input.read(buffer)
                     if (read < 0) break
+                    if (read > MAX_IMAGE_BYTES - output.size()) throw IOException("image too large")
                     output.write(buffer, 0, read)
-                    if (output.size() > MAX_IMAGE_BYTES) throw IOException("image too large")
                 }
                 output.toByteArray()
             }
         } finally {
+            request.connection = null
             connection.disconnect()
         }
+    }
+}
+
+/** Reserves worst-case 16-bit pixel rows before starting a decode and reconciles the actual allocation. */
+internal class FlowImageBudget {
+    private val pending = HashMap<String, Int>()
+    private val resident = HashMap<String, Int>()
+    var bytes = 0
+        private set
+
+    fun begin(url: String, displaySide: Int): Int? {
+        if (pending.size >= 2 || url in pending || url in resident || displaySide <= 0) return null
+        val capacity = kotlin.math.sqrt(((LIMIT - bytes) / 8).toDouble()).toInt() / 32 * 32
+        val side = minOf(displaySide, capacity)
+        if (side == 0 || (pending.isNotEmpty() && side < displaySide)) return null
+        val reserved = (side + 31) / 32 * 256 * side
+        pending[url] = reserved
+        bytes += reserved
+        return side
+    }
+
+    fun finish(url: String, decodedBytes: Int): Boolean {
+        val reserved = pending.remove(url) ?: return false
+        bytes -= reserved
+        if (decodedBytes !in 1..reserved) return false
+        resident[url] = decodedBytes
+        bytes += decodedBytes
+        return true
+    }
+
+    fun evict(url: String) {
+        bytes -= resident.remove(url) ?: 0
+    }
+
+    companion object {
+        const val LIMIT = 24 * 1024 * 1024
     }
 }

@@ -9,15 +9,18 @@ import (
 	"strings"
 
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cli"
+	"github.com/voidhashcom/voidhash/apps/cli/internal/prompt"
 	"github.com/voidhashcom/voidhash/libraries/go/api"
 )
 
-// templateChoices is what a paywall made from a template sells and links to:
+// templateChoices is what a flow made from a template sells and links to:
 // by the slug the template sells a product as, the project's product (its id
 // or slug), and by link id, the address the link opens.
 type templateChoices struct {
 	Products map[string]string
 	Links    map[string]string
+	// Later names what is still to choose before the flow can be built.
+	Later []string
 }
 
 // projectProduct is a product of the project as a choice names it.
@@ -29,9 +32,9 @@ type projectProduct struct {
 
 // findTemplate is template id among the project's templates, or nil when
 // there is none of that id: the server then refuses it, naming those there are.
-func findTemplate(ctx context.Context, app *cli.App, projectID, id string) (*api.PaywallTemplateJsonEncoding, error) {
-	templates, err := cli.ListAll[api.PaywallTemplateJsonEncoding](ctx, app, func(c *api.Client, page cli.Page) (*http.Response, error) {
-		return c.PaywallTemplatesList(ctx, projectID, &api.PaywallTemplatesListParams{Cursor: page.Cursor, Limit: page.Limit})
+func findTemplate(ctx context.Context, app *cli.App, projectID, id string) (*api.FlowTemplateJsonEncoding, error) {
+	templates, err := cli.ListAll[api.FlowTemplateJsonEncoding](ctx, app, func(c *api.Client, page cli.Page) (*http.Response, error) {
+		return c.FlowTemplatesList(ctx, projectID, &api.FlowTemplatesListParams{Cursor: page.Cursor, Limit: page.Limit})
 	})
 	if err != nil {
 		return nil, err
@@ -60,7 +63,7 @@ func parsePairs(flag string, values []string, keys []string, example string) (ma
 				known = strings.Join(keys, ", ")
 			}
 			return nil, cli.Usagef("The template has no %s %q; its %ss: %s.", flag, key, flag, known).
-				WithHint("'voidhash paywall template list' lists what each template sells and links to.")
+				WithHint("Check the template's products and links with 'voidhash flow template list'.")
 		}
 		pairs[key] = chosen
 	}
@@ -74,12 +77,12 @@ func isWebAddress(address string) bool {
 	return err == nil && (parsed.Scheme == "https" || parsed.Scheme == "http") && parsed.Host != ""
 }
 
-// chooseTemplateChoices works out what a paywall from template sells and
-// links to, so it can be built from the start: each product given with
-// --product, else the project's product of the same slug, else one chosen on
-// a terminal; each link's address given with --link, else typed on a
-// terminal. Off a terminal, what is missing fails with how to pass it.
-func chooseTemplateChoices(ctx context.Context, app *cli.App, projectID string, template api.PaywallTemplateJsonEncoding, productFlags, linkFlags []string) (templateChoices, error) {
+// chooseTemplateChoices works out what a flow from template sells and
+// links to: each product given with --product, else the project's product of
+// the same slug, else one chosen on a terminal; each link's address given
+// with --link, else typed on a terminal. What stays without a choice is
+// listed in Later, to choose in Studio before the flow is built.
+func chooseTemplateChoices(ctx context.Context, app *cli.App, projectID string, template api.FlowTemplateJsonEncoding, productFlags, linkFlags []string) (templateChoices, error) {
 	slugs := make([]string, len(template.Products))
 	for index, product := range template.Products {
 		slugs[index] = product.Slug
@@ -113,38 +116,30 @@ func chooseTemplateChoices(ctx context.Context, app *cli.App, projectID string, 
 		}
 		products = listed.Items
 	}
-	usage := fmt.Sprintf("voidhash paywall create --name <name> --template %s %s", template.Id, templateFlagsUsage(template))
-	sellsItself := func(slug string) bool {
-		return slices.ContainsFunc(products, func(product projectProduct) bool { return product.Slug == slug })
-	}
-	if !app.IsInteractive() {
-		if err := missingChoices(template, chosen, links, products, sellsItself); err != nil {
-			return templateChoices{}, err
-		}
-	}
+	var later []string
 	for _, slot := range template.Products {
-		if _, given := chosen[slot.Slug]; given {
-			continue
-		}
+		_, given := chosen[slot.Slug]
 		// A product of the template's slug sells as itself.
-		if sellsItself(slot.Slug) {
+		if given || slices.ContainsFunc(products, func(product projectProduct) bool { return product.Slug == slot.Slug }) {
 			continue
 		}
-		if len(products) == 0 {
-			return templateChoices{}, noProducts(template)
+		id := ""
+		if app.IsInteractive() && len(products) > 0 {
+			choices := make([]cli.Choice[string], 0, len(products)+1)
+			for _, product := range products {
+				choices = append(choices, cli.Choice[string]{Title: fmt.Sprintf("%s (%s)", product.Name, product.Slug), Value: product.ID})
+			}
+			id, err = cli.RequireChoice(ctx, app, nil, cli.ChoicePrompt[string]{
+				Message: fmt.Sprintf("%s: which product does it sell?", slot.Role),
+				Choices: append(choices, cli.Choice[string]{Title: "Choose later", Value: ""}),
+			})
+			if err != nil {
+				return templateChoices{}, err
+			}
 		}
-		choices := make([]cli.Choice[string], len(products))
-		for index, product := range products {
-			choices[index] = cli.Choice[string]{Title: fmt.Sprintf("%s (%s)", product.Name, product.Slug), Value: product.ID}
-		}
-		id, err := cli.RequireChoice(ctx, app, nil, cli.ChoicePrompt[string]{
-			What:    "--product " + slot.Slug + "=<product>",
-			Message: fmt.Sprintf("%s: which product does it sell?", slot.Role),
-			Usage:   usage,
-			Choices: choices,
-		})
-		if err != nil {
-			return templateChoices{}, err
+		if id == "" {
+			later = append(later, fmt.Sprintf("%s product", slot.Role))
+			continue
 		}
 		chosen[slot.Slug] = id
 	}
@@ -152,97 +147,26 @@ func chooseTemplateChoices(ctx context.Context, app *cli.App, projectID string, 
 		if _, given := links[link.Id]; given {
 			continue
 		}
-		address, err := app.RequireText(ctx, "", cli.TextPrompt{
-			What:    "--link " + link.Id + "=<address>",
-			Message: fmt.Sprintf("The address of your %s page", link.Label),
-			Usage:   usage,
-			Validate: func(answer string) (string, error) {
-				if !isWebAddress(answer) {
-					return "", fmt.Errorf("Type the full address, such as https://example.com/%s.", link.Id)
-				}
-				return answer, nil
-			},
-		})
-		if err != nil {
-			return templateChoices{}, err
+		address := ""
+		if app.IsInteractive() {
+			address, err = app.Prompter().Text(ctx, cli.Printable(fmt.Sprintf("The address of your %s page (Enter to add it later)", link.Label)), prompt.TextOptions{
+				Validate: func(answer string) (string, error) {
+					answer = strings.TrimSpace(answer)
+					if answer != "" && !isWebAddress(answer) {
+						return "", fmt.Errorf("Type the full address, such as https://example.com/%s.", link.Id)
+					}
+					return answer, nil
+				},
+			})
+			if err != nil {
+				return templateChoices{}, err
+			}
+		}
+		if address == "" {
+			later = append(later, fmt.Sprintf("%s address", link.Label))
+			continue
 		}
 		links[link.Id] = address
 	}
-	return templateChoices{Products: chosen, Links: links}, nil
-}
-
-// templateFlagsUsage is how the template's products and links are passed:
-// "--product pro_yearly=<product> --link terms-of-use=<address>".
-func templateFlagsUsage(template api.PaywallTemplateJsonEncoding) string {
-	var flags []string
-	for _, product := range template.Products {
-		flags = append(flags, "--product "+product.Slug+"=<product>")
-	}
-	for _, link := range template.Links {
-		flags = append(flags, "--link "+link.Id+"=<address>")
-	}
-	return strings.Join(flags, " ")
-}
-
-// noProducts is the failure of a template that sells products in a project
-// that has none to choose from.
-func noProducts(template api.PaywallTemplateJsonEncoding) *cli.UserError {
-	return cli.Failf("The %s template sells products, and this app has none yet.", template.Id).
-		WithHint("Create them first with 'voidhash product create', or start blank without --template.")
-}
-
-// missingChoices is, off a terminal, the usage failure naming everything the
-// template still needs at once: each product without --product (and with no
-// product of its slug in the project), each link without --link, the
-// project's products to choose from, and a complete command whose products
-// still to choose stay placeholders (a plan's product is the customer's
-// choice; naming one of the project's could sell a lifetime purchase as the
-// monthly plan). nil when nothing is missing.
-func missingChoices(template api.PaywallTemplateJsonEncoding, chosen, links map[string]string, products []projectProduct, sellsItself func(string) bool) error {
-	type missing struct{ flag, what string }
-	var needed []missing
-	var flags []string
-	for _, slot := range template.Products {
-		if value, given := chosen[slot.Slug]; given {
-			flags = append(flags, fmt.Sprintf("--product %s=%s", slot.Slug, value))
-			continue
-		}
-		if sellsItself(slot.Slug) {
-			continue
-		}
-		if len(products) == 0 {
-			return noProducts(template)
-		}
-		flag := fmt.Sprintf("--product %s=<product>", slot.Slug)
-		needed = append(needed, missing{flag, slot.Role})
-		flags = append(flags, flag)
-	}
-	for _, link := range template.Links {
-		if value, given := links[link.Id]; given {
-			flags = append(flags, fmt.Sprintf("--link %s=%s", link.Id, value))
-			continue
-		}
-		needed = append(needed, missing{fmt.Sprintf("--link %s=<address>", link.Id), fmt.Sprintf("The address of your %s page", link.Label)})
-		flags = append(flags, fmt.Sprintf("--link %s=https://example.com/%s", link.Id, link.Id))
-	}
-	if len(needed) == 0 {
-		return nil
-	}
-	width := 0
-	for _, item := range needed {
-		width = max(width, len(item.flag))
-	}
-	lines := make([]string, len(needed))
-	for index, item := range needed {
-		lines[index] = fmt.Sprintf("  %-*s   %s", width, item.flag, item.what)
-	}
-	message := fmt.Sprintf("The %s template needs what it sells and links to, and there is no terminal to ask in. Pass:\n%s", template.Id, strings.Join(lines, "\n"))
-	if slices.ContainsFunc(needed, func(item missing) bool { return strings.HasPrefix(item.flag, "--product") }) {
-		names := make([]string, len(products))
-		for index, product := range products {
-			names[index] = product.Slug
-		}
-		message += "\nThe app's products, by slug: " + strings.Join(names, ", ") + "."
-	}
-	return cli.Usagef("%s", message).WithHint(fmt.Sprintf("For example: voidhash paywall create --name <name> --template %s %s", template.Id, strings.Join(flags, " ")))
+	return templateChoices{Products: chosen, Links: links, Later: later}, nil
 }

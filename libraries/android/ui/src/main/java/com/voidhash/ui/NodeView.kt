@@ -9,15 +9,19 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
+import android.graphics.Rect
 import android.graphics.RenderEffect
 import android.graphics.Shader
 import android.os.Build
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import java.text.NumberFormat
 import kotlin.math.atan2
@@ -48,6 +52,7 @@ internal enum class NodeKind(val code: Int) {
 /** What node views need from the view hosting the tree: shared resources, and the way back to the core. */
 internal interface NodeHost {
     val textSystem: TextSystem
+    val supportsAdjustments: Boolean get() = false
 
     /** Device pixels per logical pixel. */
     val density: Float
@@ -57,13 +62,39 @@ internal interface NodeHost {
 
     fun press(handler: Long)
 
-    /** Reports a raw pointer event to [handler], at [x], [y] in the view's logical pixels. */
-    fun pointer(handler: Long, pointerId: Long, phase: Int, x: Float, y: Float)
+    /**
+     * Reports a raw pointer event to [handler], at [x], [y] in the view's logical pixels. [presses]
+     * is false for a pointer that moved a layer, which presses nothing when it lifts.
+     */
+    fun pointer(handler: Long, pointerId: Long, phase: Int, x: Float, y: Float, presses: Boolean)
+
+    /** Settles which layer or scroll view moves with a touch. */
+    val contacts: FlowContacts? get() = null
+
+    /** The dragged layer a touch on scroll view [node] may go to. */
+    fun dragAround(node: Int): DragAround? = null
+
+    /** The movements of a touch on [node] that a layer takes: `AXIS_` bits. */
+    fun contactAxes(node: Int): Int = 0
+
+    /** Runs a frame, which delivers what [contacts] keeps for it. */
+    fun nextFrame() {}
+
+    /** Gives a touch a scroll view had to the layer with [handler]; the points are in its view's logical pixels. Whether it took it. */
+    fun handOver(handler: Long, pointerId: Long, fromX: Float, fromY: Float, x: Float, y: Float): Boolean = false
+
+    /** What the core does with a reported touch. */
+    fun contactClaim(pointerId: Long): ContactClaim = ContactClaim.ENDED
+
+    fun sampleTime(millis: Long) {}
 
     /** An id for a pointer that went down, never reported before. */
     fun newPointerId(): Long
 
     fun accessibilityAction(handler: Long, name: String): Boolean
+
+    /** Returns true only when the focused control consumed the arrow. */
+    fun arrow(node: Int, key: String): Boolean = false
 
     /** The platform gave [field] the keyboard. */
     fun textFocused(field: TextInputNodeView)
@@ -113,7 +144,7 @@ internal interface NodeHost {
  * each view hands them to the subview [hitTest] picks (see [TouchDispatch]), so that subviews
  * outside a parent's bounds take touches as on the web.
  */
-internal open class NodeView(context: Context, val nodeId: Int, val kind: NodeKind, val host: NodeHost?) : ViewGroup(context) {
+internal open class NodeView(context: Context, val nodeId: Int, val kind: NodeKind, val host: NodeHost?) : ViewGroup(context), PaintsUnder {
     val props = HashMap<String, PropValue>()
 
     /** The frame in the parent, before the transform. */
@@ -163,6 +194,10 @@ internal open class NodeView(context: Context, val nodeId: Int, val kind: NodeKi
     private var transformY = 0f
     private var dimPaint: Paint? = null
 
+    /** Blurs what is behind the view while it has a `backdropBlur`. */
+    var backdropBlur: BackdropBlur? = null
+        private set
+
     /**
      * What screen transitions set on a view (a screen, a presentation's stack, a shared
      * element), kept apart from its props so a batch's [refresh] does not undo it. Offsets are
@@ -205,6 +240,7 @@ internal open class NodeView(context: Context, val nodeId: Int, val kind: NodeKi
         for ((key, value) in delta) {
             if (value == PropValue.Null || value == PropValue.Undefined) props.remove(key) else props[key] = value
         }
+        if ("onAccessibilityFocus" in delta) isFocusable = handler("onAccessibilityFocus") != null
         pendingKeys.addAll(delta.keys)
     }
 
@@ -266,8 +302,12 @@ internal open class NodeView(context: Context, val nodeId: Int, val kind: NodeKi
         applyFrame()
         if (change.touches(setOf("transform"))) applyTransform()
         applyNavigation()
-        if (change.touches(DECORATION_KEYS)) decoration.update(props, width.toFloat(), height.toFloat(), density)
-        if (change.touches(setOf("layerBlur", "blendMode"))) applyLayerEffects()
+        if (change.touches(DECORATION_KEYS)) updateDecoration()
+        if (change.touches(setOf("layerBlur", "blendMode"))) applyLayerEffects(false)
+        if (change.touches(setOf("backdropBlur"), orSize = false)) {
+            val sigma = (props["backdropBlur"]?.number ?: 0.0).toFloat()
+            backdropBlur = if (sigma > 0f) (backdropBlur ?: BackdropBlur(this)).also { it.sigma = sigma } else null
+        }
         refreshContent(change)
         invalidate()
     }
@@ -296,6 +336,9 @@ internal open class NodeView(context: Context, val nodeId: Int, val kind: NodeKi
 
     /** The border box with its corners, in pixels. */
     val shape: RoundedRect get() = decoration.shape
+
+    /** [shape] as a path, for clipping. */
+    val shapePath: Path get() = decoration.shapePath
 
     /** Lays the view out at its frame, in device pixels. */
     fun applyFrame() {
@@ -337,15 +380,49 @@ internal open class NodeView(context: Context, val nodeId: Int, val kind: NodeKi
         this.scaleY = scaleY.toFloat()
     }
 
+    private var shadowsSuppressed = false
+    private var layerEnabled = false
+
+    val hasSurfaces: Boolean
+        get() = props["layerBlur"] != null || props["blendMode"] != null || props["shadows"] != null || layerEnabled
+
+    private fun updateDecoration() {
+        decoration.update(if (shadowsSuppressed) props - "shadows" else props, width.toFloat(), height.toFloat(), density)
+    }
+
+    /** Charge padded shadow masks and hardware layers against the same presentation limit. */
+    fun updateSurfaces(budget: FlowSurfaceBudget?) {
+        val shadows = props["shadows"]?.array.orEmpty()
+        if (shadows.isNotEmpty()) {
+            val allowed = budget != null && shadows.all { shadow ->
+                val reach = (maxOf(0.0, shadow["blur"]?.number ?: 0.0) * 2 +
+                    kotlin.math.abs(shadow["spread"]?.number ?: 0.0) +
+                    kotlin.math.abs(shadow["x"]?.number ?: 0.0) +
+                    kotlin.math.abs(shadow["y"]?.number ?: 0.0)) * density + 4
+                budget.admit(width, height, reach)
+            }
+            if (shadowsSuppressed == allowed) {
+                shadowsSuppressed = !allowed
+                updateDecoration()
+                invalidate()
+            }
+        }
+        val sigma = props["layerBlur"]?.number ?: 0.0
+        val allowed = (sigma > 0 || props["blendMode"] != null) &&
+            budget?.admit(width, height, kotlin.math.ceil(maxOf(0.0, sigma) * 3) * density) == true
+        if (layerEnabled != allowed) applyLayerEffects(allowed)
+    }
+
     /**
      * `layerBlur` (API 31) and `blendMode` (API 29; before it the modes Porter-Duff has),
      * both through the view's layer.
      */
-    private fun applyLayerEffects() {
+    private fun applyLayerEffects(allowed: Boolean) {
+        layerEnabled = allowed
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val sigma = (props["layerBlur"]?.number ?: 0.0).toFloat() * density
             setRenderEffect(
-                if (sigma > 0f) {
+                if (allowed && sigma > 0f) {
                     val radius = BoxDecoration.blurMaskRadius(sigma * 2).coerceAtLeast(0.01f)
                     RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.DECAL)
                 } else {
@@ -353,7 +430,7 @@ internal open class NodeView(context: Context, val nodeId: Int, val kind: NodeKi
                 },
             )
         }
-        val paint = blendPaint(props["blendMode"]?.string)
+        val paint = if (allowed) blendPaint(props["blendMode"]?.string) else null
         if (paint != null) {
             setLayerType(LAYER_TYPE_HARDWARE, paint)
         } else if (layerType != LAYER_TYPE_NONE) {
@@ -377,11 +454,12 @@ internal open class NodeView(context: Context, val nodeId: Int, val kind: NodeKi
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        decoration.update(props, w.toFloat(), h.toFloat(), density)
+        updateDecoration()
         refreshContent(Change.RESIZED)
     }
 
     override fun onDraw(canvas: Canvas) {
+        backdropBlur?.draw(canvas, density)
         decoration.draw(canvas)
         drawContent(canvas)
         if (navigation.dim > 0f) {
@@ -402,6 +480,14 @@ internal open class NodeView(context: Context, val nodeId: Int, val kind: NodeKi
             canvas.restoreToCount(saved)
         } else {
             super.dispatchDraw(canvas)
+        }
+    }
+
+    override fun paintUnder(canvas: Canvas, child: View) {
+        onDraw(canvas)
+        if (props["clips"]?.bool == true || (this as? ScrollNodeView)?.scrolls == true) canvas.clipPath(decoration.shapePath)
+        for (index in 0 until indexOfChild(child)) {
+            getChildAt(index).takeIf { it.visibility == VISIBLE }?.let { drawChild(canvas, it, drawingTime) }
         }
     }
 
@@ -447,7 +533,19 @@ internal open class NodeView(context: Context, val nodeId: Int, val kind: NodeKi
     private val touches = TouchDispatch(this)
 
     /** The pointers the view takes itself, with the ids reported for them. */
-    private val ownPointers = HashMap<Int, Long>()
+    private val ownPointers = HashMap<Int, OwnPointer>()
+
+    private class OwnPointer(
+        val id: Long,
+        /** This view reports it; otherwise [FlowContacts] does. */
+        val reports: Boolean,
+    ) {
+        /** The core has not said yet whether a layer moves with it. */
+        var undecided = false
+
+        /** It moved a layer, so it presses nothing. */
+        var dragged = false
+    }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         val gestures = screenGestures ?: return touches.dispatch(event, ::touchTarget, ::ownTouch)
@@ -475,30 +573,43 @@ internal open class NodeView(context: Context, val nodeId: Int, val kind: NodeKi
      */
     protected open fun ownTouch(event: MotionEvent): Boolean {
         val host = host ?: return false
+        host.sampleTime(event.eventTime)
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 if (handler("onPointer") == null && !takesPresses) return false
                 val index = event.actionIndex
-                val id = host.newPointerId()
-                ownPointers[event.getPointerId(index)] = id
-                reportPointer(id, PHASE_DOWN, event.getX(index), event.getY(index))
+                val adopted = host.contacts?.adopt(event.getPointerId(index), this)
+                val own = OwnPointer(adopted ?: host.newPointerId(), reports = adopted == null)
+                ownPointers[event.getPointerId(index)] = own
+                if (own.reports) {
+                    reportPointer(own, PHASE_DOWN, event.getX(index), event.getY(index))
+                    own.undecided = host.contactClaim(own.id) == ContactClaim.UNDECIDED
+                }
             }
             MotionEvent.ACTION_MOVE -> for (index in 0 until event.pointerCount) {
-                ownPointers[event.getPointerId(index)]?.let { reportPointer(it, PHASE_MOVE, event.getX(index), event.getY(index)) }
+                val own = ownPointers[event.getPointerId(index)]?.takeIf { it.reports } ?: continue
+                reportPointer(own, PHASE_MOVE, event.getX(index), event.getY(index))
+                if (own.undecided) {
+                    val claim = host.contactClaim(own.id)
+                    own.undecided = claim == ContactClaim.UNDECIDED
+                    own.dragged = claim == ContactClaim.OWNED
+                }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
                 val index = event.actionIndex
-                val id = ownPointers.remove(event.getPointerId(index)) ?: return true
+                val pointer = event.getPointerId(index)
+                val own = ownPointers.remove(pointer) ?: return true
                 val x = event.getX(index)
                 val y = event.getY(index)
-                reportPointer(id, PHASE_UP, x, y)
-                // A tap: lifted inside the view, not cancelled by a scroll view or the system.
-                if (inside(x, y)) pressHandler(x, y)?.let(host::press)
+                if (own.reports) reportPointer(own, PHASE_UP, x, y)
+                // A tap: lifted inside the view, not cancelled by a scroll view, a layer it drags or
+                // the system.
+                if (!own.dragged && inside(x, y) && host.contacts?.presses(pointer) != false) pressHandler(x, y)?.let(host::press)
             }
             MotionEvent.ACTION_CANCEL -> {
-                for ((pointer, id) in ownPointers) {
+                for ((pointer, own) in ownPointers) {
                     val index = event.findPointerIndex(pointer)
-                    reportPointer(id, PHASE_CANCEL, if (index >= 0) event.getX(index) else 0f, if (index >= 0) event.getY(index) else 0f)
+                    if (!own.reports) host.contacts?.lost(pointer) else reportPointer(own, PHASE_CANCEL, if (index >= 0) event.getX(index) else 0f, if (index >= 0) event.getY(index) else 0f)
                 }
                 ownPointers.clear()
             }
@@ -512,9 +623,9 @@ internal open class NodeView(context: Context, val nodeId: Int, val kind: NodeKi
     /** The handler a tap at [x], [y] in the view's pixels presses. */
     fun pressHandler(x: Float, y: Float): Long? = handler("onPress")
 
-    private fun reportPointer(id: Long, phase: Int, x: Float, y: Float) {
+    private fun reportPointer(own: OwnPointer, phase: Int, x: Float, y: Float) {
         val handler = handler("onPointer") ?: return
-        host?.pointer(handler, id, phase, x / density, y / density)
+        host?.pointer(handler, own.id, phase, x / density, y / density, !own.dragged)
     }
 
     // A node view never intercepts touches; the request is for the views above it, and for a
@@ -530,7 +641,7 @@ internal open class NodeView(context: Context, val nodeId: Int, val kind: NodeKi
         screenGestures?.startNestedScroll(nestedScrollAxes) == true
 
     override fun onNestedPreScroll(target: View, dx: Int, dy: Int, consumed: IntArray) {
-        screenGestures?.nestedPreScroll(target, dy, consumed)
+        screenGestures?.nestedPreScroll(dy, consumed)
     }
 
     override fun onNestedPreFling(target: View, velocityX: Float, velocityY: Float): Boolean =
@@ -570,7 +681,7 @@ internal open class NodeView(context: Context, val nodeId: Int, val kind: NodeKi
         get() = accessibleElement && (props["accessibilityKeepsComponents"]?.bool == true || holdsControls)
 
     /** A control assistive technology reaches on its own, also inside an element: a text field, or a view taking presses. */
-    val isControl: Boolean get() = kind == NodeKind.TEXT_INPUT || handler("onPress") != null
+    val isControl: Boolean get() = kind == NodeKind.TEXT_INPUT || handler("onPress") != null || handler("onAccessibilityFocus") != null
 
     /** Whether a shown subview, or one under it, is a [isControl]. */
     val holdsControls: Boolean
@@ -613,11 +724,15 @@ internal open class NodeView(context: Context, val nodeId: Int, val kind: NodeKi
         "radio" -> "android.widget.RadioButton"
         "switch" -> "android.widget.Switch"
         "adjustable" -> "android.widget.SeekBar"
+        "timer" -> if (host?.supportsAdjustments == true) "android.widget.Chronometer" else defaultAccessibilityClass
         "image" -> "android.widget.ImageView"
         "search" -> "android.widget.EditText"
         "tablist" -> "android.widget.TabWidget"
-        else -> if (kind == NodeKind.TEXT) "android.widget.TextView" else "android.view.View"
+        else -> defaultAccessibilityClass
     }
+
+    private val defaultAccessibilityClass: String
+        get() = if (kind == NodeKind.TEXT) "android.widget.TextView" else "android.view.View"
 
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
         super.onInitializeAccessibilityNodeInfo(info)
@@ -675,7 +790,7 @@ internal open class NodeView(context: Context, val nodeId: Int, val kind: NodeKi
         // An element its component's nodes follow is still one stop of its own.
         if (keepsComponents && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.isScreenReaderFocusable = true
         val ids = HashMap<Int, String>()
-        if (role == "adjustable") {
+        if (role == "adjustable" && host?.supportsAdjustments != true) {
             // Moved by assistive technology although the runtime declared no actions.
             ids[AccessibilityNodeInfo.ACTION_SCROLL_FORWARD] = "increment"
             ids[AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD] = "decrement"
@@ -711,6 +826,38 @@ internal open class NodeView(context: Context, val nodeId: Int, val kind: NodeKi
      */
     private var linkSpan: Pair<String, android.text.style.ClickableSpan>? = null
 
+    private fun reportFocus(focused: Boolean) {
+        val handler = handler("onAccessibilityFocus") ?: return
+        host?.accessibilityAction(handler, if (focused) "focus" else "blur")
+    }
+
+    override fun onFocusChanged(gainFocus: Boolean, direction: Int, previouslyFocusedRect: Rect?) {
+        super.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
+        reportFocus(gainFocus)
+    }
+
+    override fun sendAccessibilityEvent(eventType: Int) {
+        super.sendAccessibilityEvent(eventType)
+        when (eventType) {
+            AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED -> reportFocus(true)
+            AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED -> reportFocus(false)
+        }
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (isFocused && event.hasNoModifiers() && handler("onAccessibilityFocus") != null) {
+            val key = when (keyCode) {
+                KeyEvent.KEYCODE_DPAD_RIGHT -> "ArrowRight"
+                KeyEvent.KEYCODE_DPAD_LEFT -> "ArrowLeft"
+                KeyEvent.KEYCODE_DPAD_UP -> "ArrowUp"
+                KeyEvent.KEYCODE_DPAD_DOWN -> "ArrowDown"
+                else -> null
+            }
+            if (key != null && host?.arrow(nodeId, key) == true) return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
     override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean {
         val host = host ?: return super.performAccessibilityAction(action, arguments)
         if (action == AccessibilityNodeInfo.ACTION_CLICK) {
@@ -736,7 +883,8 @@ internal open class NodeView(context: Context, val nodeId: Int, val kind: NodeKi
             AccessibilityNodeInfo.ACTION_LONG_CLICK -> "longpress"
             else -> return null
         }
-        val adjusts = (name == "increment" || name == "decrement") && props["accessibilityRole"]?.string == "adjustable"
+        val adjusts = (name == "increment" || name == "decrement") &&
+            props["accessibilityRole"]?.string == "adjustable" && host?.supportsAdjustments != true
         return name.takeIf { declared -> adjusts || declaredActions().any { it.first == declared } }
     }
 
@@ -872,5 +1020,21 @@ internal fun removeHiddenForAccessibility(parent: View, children: ArrayList<View
             }
             view = view.parent as? View
         }
+    }
+}
+
+/** Padded mask, blur intermediate and output, including row alignment. */
+internal class FlowSurfaceBudget {
+    var remaining = 12 * 1024 * 1024
+        private set
+
+    fun admit(width: Int, height: Int, margin: Double): Boolean {
+        val w = kotlin.math.ceil(width + 2 * margin).toInt()
+        val h = kotlin.math.ceil(height + 2 * margin).toInt()
+        if (width <= 0 || height <= 0 || w !in 1..8192 || h !in 1..8192) return false
+        val bytes = (w * 4 + 255) / 256 * 256 * h * 3
+        if (bytes > remaining) return false
+        remaining -= bytes
+        return true
     }
 }

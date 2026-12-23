@@ -21,5 +21,5 @@ Read first: the app's entry (the `@main` `App` struct, or the `AppDelegate`), wh
    [[end]][[if .Product]]
 4. **Sell `[[.Product]]` from the app's own upgrade screen**, if it has one: `getProducts()`, then `purchase(productSlug:)`, which returns `.completed` or `.deferred` and throws when the person cancels or the purchase is pending; neither is a failure to show as an error. Add a restore control calling `restorePurchases()`.
    [[end]][[if .Location]]
-5. **Present the paywall at `[[.Location]]`** with `try await Voidhash.shared.presentFlow(location:)`, falling back to the app's own upgrade screen when it throws.
+5. **Present the flow at `[[.Location]]`** with `try await Voidhash.shared.presentFlow(location:)`, falling back to the app's own upgrade screen when it throws.
    [[end]]

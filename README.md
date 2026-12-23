@@ -38,8 +38,7 @@ still change between releases.
 | Rust             | `voidhash`                                     | [`libraries/rust`](libraries/rust)                 |
 
 The [`voidhash-cli`](apps/cli) package manages your apps from the terminal,
-in scripts and in CI. Paywall components and their editor panels are written in
-Rust with the [`voidhash-ui`](crates/voidhash-ui) crate.
+in scripts and in CI.
 
 Each library's README covers installation and usage; the
 [documentation](https://voidhash.com/docs) has quickstarts for every platform.

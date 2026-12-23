@@ -51,9 +51,9 @@ type NativeEvent struct {
 	Payload []NativeField
 }
 
-// NativePaywall is a paywall whose deployed release uses a native
+// NativeFlow is a flow whose deployed release uses a native
 // component's contract.
-type NativePaywall struct {
+type NativeFlow struct {
 	Slug string
 	Name string
 }
@@ -67,10 +67,10 @@ type NativeComponent struct {
 	// ID is "native/<name>", which the view is registered under.
 	ID string
 	// Version names the contract; a view of another version is not shown.
-	Version  string
-	Props    []NativeProp
-	Events   []NativeEvent
-	Paywalls []NativePaywall
+	Version string
+	Props   []NativeProp
+	Events  []NativeEvent
+	Flows   []NativeFlow
 }
 
 // WithNativeComponents adds the project's native components, in any order.
@@ -86,12 +86,12 @@ func (schema Schema) WithNativeComponents(components []NativeComponent) Schema {
 	return schema
 }
 
-// NativeConflict is a native component's name that paywalls use at more
+// NativeConflict is a native component's name that flows use at more
 // than one version. One view of an app implements one version, so it cannot
 // serve them all, and no bindings are generated while the conflict lasts.
 type NativeConflict struct {
 	Name string
-	// Versions are the contracts sharing the name, each with its paywalls.
+	// Versions are the contracts sharing the name, each with its flows.
 	Versions []NativeComponent
 }
 
@@ -131,9 +131,9 @@ func nativeHeader(output string, options Options, register []string) []string {
 	lines = append(lines, register...)
 	return append(lines,
 		"//",
-		"// A view serves every paywall whose component has its name and its contract's version;",
-		"// paywalls with another version show the component as designed. Run `voidhash types",
-		"// generate` again when a deployed paywall changes a component's properties or events;",
+		"// A view serves every flow whose component has its name and its contract's version;",
+		"// flows with another version show the component as designed. Run `voidhash types",
+		"// generate` again when a deployed flow changes a component's properties or events;",
 		"// `voidhash types check` fails while this file is behind.",
 	)
 }
@@ -223,11 +223,11 @@ func usesProducts(components []NativeComponent) bool {
 	return false
 }
 
-// usedBy names the paywalls using a contract for a doc comment.
-func usedBy(paywalls []NativePaywall) string {
-	slugs := make([]string, len(paywalls))
-	for index, paywall := range paywalls {
-		slugs[index] = paywall.Slug
+// usedBy names the flows using a contract for a doc comment.
+func usedBy(flows []NativeFlow) string {
+	slugs := make([]string, len(flows))
+	for index, flow := range flows {
+		slugs[index] = flow.Slug
 	}
 	if len(slugs) == 0 {
 		return ""
@@ -242,8 +242,8 @@ var nativeProductFields = []string{"title", "price", "period", "trial", "currenc
 // --- Swift ------------------------------------------------------------------
 
 // Companion is the Swift file of the project's native components, which
-// imports the paywall UI module the type file must not need: none when the
-// project has none, or when paywalls disagree on one (see
+// imports the flow UI module the type file must not need: none when the
+// project has none, or when flows disagree on one (see
 // [NativeConflicts]). Its path is given either way, so an outdated one can
 // be removed.
 func (swift) Companion(schema Schema, options Options) (Companion, bool) {
@@ -388,12 +388,12 @@ func swiftNativeComponent(name string, component NativeComponent) []string {
 	}
 	lines := []string{
 		"",
-		"    /// The native component " + component.Name + usedBy(component.Paywalls) + ".",
+		"    /// The native component " + component.Name + usedBy(component.Flows) + ".",
 		"    @_spi(NativeComponents)",
 		"    public enum " + name + " {",
 		"        /// The id the view is registered under.",
 		"        public static let definitionId = " + quote(component.ID),
-		"        /// The contract this code implements; paywalls with another one show the designed component.",
+		"        /// The contract this code implements; flows with another one show the designed component.",
 		"        public static let version = " + quote(component.Version),
 	}
 
@@ -498,7 +498,7 @@ func swiftNativeComponent(name string, component NativeComponent) []string {
 			call = fmt.Sprintf("untyped.emit(%q, payload: [%s])", event.Key, strings.Join(payload, ", "))
 		}
 		lines = append(lines, "",
-			"            /// Tells the flow "+event.Key+" happened; it runs what the paywall binds to it.",
+			"            /// Tells the flow "+event.Key+" happened; it runs what the flow binds to it.",
 			"            public func emit"+capitalized(event.Key)+"("+strings.Join(signature, ", ")+") {",
 			"                "+call,
 			"            }",
@@ -601,7 +601,7 @@ func mapKeys(set map[string]bool) []string {
 // --- Kotlin -----------------------------------------------------------------
 
 // Companion is the Kotlin file of the project's native components, which
-// imports the paywall UI module the type file must not need; see the Swift
+// imports the flow UI module the type file must not need; see the Swift
 // one.
 func (kotlin) Companion(schema Schema, options Options) (Companion, bool) {
 	output := nativeOutput(options.Output, "")
@@ -738,12 +738,12 @@ func kotlinNativeComponent(name string, component NativeComponent) []string {
 	}
 	lines := []string{
 		"",
-		"/** The native component " + component.Name + usedBy(component.Paywalls) + ". */",
+		"/** The native component " + component.Name + usedBy(component.Flows) + ". */",
 		"object " + name + " {",
 		"    /** The id the view is registered under. */",
 		"    const val ID: String = " + quote(component.ID),
 		"",
-		"    /** The contract this code implements; paywalls with another one show the designed component. */",
+		"    /** The contract this code implements; flows with another one show the designed component. */",
 		"    const val VERSION: String = " + quote(component.Version),
 	}
 
@@ -846,7 +846,7 @@ func kotlinNativeComponent(name string, component NativeComponent) []string {
 			call = fmt.Sprintf("untyped.emit(%q, mapOf(%s))", event.Key, strings.Join(payload, ", "))
 		}
 		lines = append(lines, "",
-			"        /** Tells the flow "+event.Key+" happened; it runs what the paywall binds to it. */",
+			"        /** Tells the flow "+event.Key+" happened; it runs what the flow binds to it. */",
 			"        fun emit"+capitalized(event.Key)+"("+strings.Join(signature, ", ")+") = "+call,
 		)
 	}

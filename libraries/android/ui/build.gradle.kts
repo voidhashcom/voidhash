@@ -38,8 +38,9 @@ val cargo = (System.getenv("PATH").orEmpty().split(File.pathSeparator) + "${Syst
     .firstOrNull { it.canExecute() }
 val viewsCoreWanted = findProperty("voidhash.skipViewsCore") != "true" &&
     (inCi || (cargo != null && cratesDir.isDirectory))
-// Like the SDK builds, the core bundles the newest released runtime module as the baseline
-// module mode falls back to.
+// The core bundles the newest released runtime module as the baseline module mode falls back to.
+// The SDK builds do so once a production signing root is listed (`scripts/bundled-runtime.mjs`);
+// the tests always do, so that baseline stays tested.
 val runtimeModulesDir = file("../../../packages/first-party-components/runtime")
 val bundledRuntimeModule = runtimeModulesDir.listFiles { file -> file.extension == "wasm" }.orEmpty()
     .maxByOrNull { file -> file.nameWithoutExtension.split('.').map { it.toIntOrNull() ?: 0 }.fold(0L) { sum, part -> sum * 10_000 + part } }
@@ -53,7 +54,9 @@ val buildViewsCoreForTests by tasks.registering(Exec::class) {
 
 tasks.withType<Test>().configureEach {
     dependsOn(buildViewsCoreForTests)
-    systemProperty("java.library.path", viewsCoreDir.absolutePath)
+    // A core left in the directory by an earlier build may not match these sources: skipped, the
+    // tests load none (an init script may name a prebuilt one, as `src/test/fixture-core.gradle` does).
+    if (viewsCoreWanted) systemProperty("java.library.path", viewsCoreDir.absolutePath)
     systemProperty("voidhash.sourceRoot", file("../../..").absolutePath)
     systemProperty("voidhash.requireViewsCore", viewsCoreWanted.toString())
     bundledRuntimeModule?.let { systemProperty("voidhash.bundledRuntimeModule", it.absolutePath) }
@@ -114,6 +117,9 @@ dependencies {
     api(project((findProperty("voidhash.sdkProjectPath") as String?) ?: ":sdk"))
     // Waiting for a runtime module off the main thread; the SDK already depends on it.
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    // Material 3's switch, for the flows' system switch where the app ships Material Components
+    // itself: the SDK adds none of its 1.2 to 1.5 MB to an app without it.
+    compileOnly("com.google.android.material:material:1.13.0")
 
     testImplementation("org.json:json:20231013")
     testImplementation(kotlin("test"))
@@ -121,4 +127,5 @@ dependencies {
     testImplementation("io.mockk:mockk:1.13.13")
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
     testImplementation("org.robolectric:robolectric:4.16.1")
+    testImplementation("com.google.android.material:material:1.13.0")
 }

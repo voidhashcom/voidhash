@@ -92,7 +92,7 @@ class InsightInputNormalizer implements DenormalizerInterface, NormalizerInterfa
             } elseif (is_array($data['split']) and (\array_key_exists('kind', $data['split']) and $data['split']['kind'] == 'billing_period')) {
                 $value_2 = $this->denormalizer->denormalize($data['split'], \Voidhash\Generated\Core\Model\ExploreBillingPeriodDimension::class, 'json', $context);
             } elseif (is_array($data['split']) and (\array_key_exists('kind', $data['split']) and $data['split']['kind'] == 'paywall')) {
-                $value_2 = $this->denormalizer->denormalize($data['split'], \Voidhash\Generated\Core\Model\ExplorePaywallDimension::class, 'json', $context);
+                $value_2 = $this->denormalizer->denormalize($data['split'], \Voidhash\Generated\Core\Model\ExploreFlowDimension::class, 'json', $context);
             } elseif (is_array($data['split']) and (\array_key_exists('kind', $data['split']) and $data['split']['kind'] == 'placement')) {
                 $value_2 = $this->denormalizer->denormalize($data['split'], \Voidhash\Generated\Core\Model\ExplorePlacementDimension::class, 'json', $context);
             } elseif (is_array($data['split']) and (\array_key_exists('kind', $data['split']) and $data['split']['kind'] == 'offer')) {
@@ -123,7 +123,7 @@ class InsightInputNormalizer implements DenormalizerInterface, NormalizerInterfa
             } elseif (is_array($data['secondSplit']) and (\array_key_exists('kind', $data['secondSplit']) and $data['secondSplit']['kind'] == 'billing_period')) {
                 $value_3 = $this->denormalizer->denormalize($data['secondSplit'], \Voidhash\Generated\Core\Model\ExploreBillingPeriodDimension::class, 'json', $context);
             } elseif (is_array($data['secondSplit']) and (\array_key_exists('kind', $data['secondSplit']) and $data['secondSplit']['kind'] == 'paywall')) {
-                $value_3 = $this->denormalizer->denormalize($data['secondSplit'], \Voidhash\Generated\Core\Model\ExplorePaywallDimension::class, 'json', $context);
+                $value_3 = $this->denormalizer->denormalize($data['secondSplit'], \Voidhash\Generated\Core\Model\ExploreFlowDimension::class, 'json', $context);
             } elseif (is_array($data['secondSplit']) and (\array_key_exists('kind', $data['secondSplit']) and $data['secondSplit']['kind'] == 'placement')) {
                 $value_3 = $this->denormalizer->denormalize($data['secondSplit'], \Voidhash\Generated\Core\Model\ExplorePlacementDimension::class, 'json', $context);
             } elseif (is_array($data['secondSplit']) and (\array_key_exists('kind', $data['secondSplit']) and $data['secondSplit']['kind'] == 'offer')) {

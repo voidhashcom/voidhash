@@ -69,10 +69,17 @@ internal data class ViewFrame(val x: Float, val y: Float, val width: Float, val 
     }
 }
 
+/** Stable ids in the haptics v1 operation. */
+internal enum class HapticEffect(val id: Int) {
+    TICK(1), LIGHT(2), MEDIUM(3), SUCCESS(4), WARNING(5), ERROR(6),
+}
+
 /** One view operation of a batch (views protocol, "Operation batches"). */
 internal sealed class ViewOperation {
     /** Release every view except the root; the whole tree follows. */
     object Reset : ViewOperation()
+
+    data class Haptic(val effect: HapticEffect) : ViewOperation()
 
     data class Create(val id: Int, val kind: Int) : ViewOperation()
 
@@ -135,8 +142,8 @@ internal sealed class ViewOperation {
 /** A batch the host cannot apply at all. */
 internal class OperationBatchException(message: String) : Exception(message)
 
-/** The decoded operations of a batch, and a reason for every operation skipped as malformed. */
-internal class DecodedBatch(val operations: List<ViewOperation>, val skipped: List<String>)
+/** A fully decoded batch. No partial result is returned for a malformed operation. */
+internal class DecodedBatch(val operations: List<ViewOperation>)
 
 /**
  * Decodes view operation batches, tolerant exactly as the protocol requires: an unknown operation
@@ -162,9 +169,8 @@ internal object OperationBatch {
         if (version == null || flags == null || count == null) {
             throw OperationBatchException("the view operation batch is truncated")
         }
-        if (version != VERSION) throw OperationBatchException("view operation batch version $version is not supported")
+        if (version != VERSION && version != 2 && version != 3 && version != 4) throw OperationBatchException("view operation batch version $version is not supported")
         val operations = ArrayList<ViewOperation>(minOf(count, 65_536L).toInt())
-        val skipped = ArrayList<String>()
         for (index in 0 until count) {
             val code = reader.u8()
             val length = reader.u32()
@@ -173,10 +179,16 @@ internal object OperationBatch {
             when (val decoded = decodeOperation(code, ByteReader(bytes, payload.first, payload.last + 1))) {
                 is ViewOperation -> operations.add(decoded)
                 UNKNOWN -> {}
-                else -> skipped.add("operation $code has a malformed payload")
+                else -> throw OperationBatchException("operation $code has a malformed payload")
             }
         }
-        return DecodedBatch(operations, skipped)
+        if (reader.remaining != 0L) throw OperationBatchException("trailing bytes in view batch")
+        val extended = operations.any { it is ViewOperation.Canvas && it.drawList.firstOrNull()?.toInt() == 0 }
+        val paging = operations.any { it is ViewOperation.Props && "pageStops" in it.props }
+        val haptic = operations.any { it is ViewOperation.Haptic }
+        val expected = if (haptic) 4 else if (paging) 3 else if (extended) 2 else VERSION
+        if (version != expected) throw OperationBatchException("view feature version mismatch")
+        return DecodedBatch(operations)
     }
 
     /** An operation this version does not know. */
@@ -235,6 +247,11 @@ internal object OperationBatch {
                 val clamp = { offset: Long -> minOf(offset, Int.MAX_VALUE.toLong()).toInt() }
                 return ViewOperation.TextSet(id, base, revision, clamp(selectionBase), clamp(selectionExtent), text)
             }
+            11 -> {
+                val id = reader.u8() ?: return MALFORMED
+                val effect = HapticEffect.entries.firstOrNull { it.id == id } ?: return MALFORMED
+                return ViewOperation.Haptic(effect)
+            }
             else -> return UNKNOWN
         }
     }
@@ -279,7 +296,11 @@ internal class ByteReader(val bytes: ByteArray, start: Int = 0, private val end:
     fun string(): String? {
         val length = u32() ?: return null
         val range = take(length) ?: return null
-        return String(bytes, range.first, range.last - range.first + 1, Charsets.UTF_8)
+        return try {
+            bytes.decodeToString(range.first, range.last + 1, throwOnInvalidSequence = true)
+        } catch (_: java.nio.charset.CharacterCodingException) {
+            null
+        }
     }
 
     /** A value in the commit protocol's encoding; `null` when malformed or of a tag props never use. */
@@ -290,7 +311,7 @@ internal class ByteReader(val bytes: ByteArray, start: Int = 0, private val end:
             1 -> PropValue.Null
             2 -> PropValue.Bool(false)
             3 -> PropValue.Bool(true)
-            4 -> f64()?.let(PropValue::Number)
+            4 -> f64()?.takeIf { it.isFinite() }?.let(PropValue::Number)
             5 -> string()?.let(PropValue::Text)
             6 -> {
                 val count = u32() ?: return null
@@ -310,6 +331,118 @@ internal class ByteReader(val bytes: ByteArray, start: Int = 0, private val end:
                 PropValue.Object(entries)
             }
             else -> null
+        }
+    }
+}
+
+/** Preflight against the last accepted tree. Only structural batches copy the maps. */
+internal class ViewTopology {
+    private var masks = HashMap<Int, DrawList.Mask>()
+    private var kinds = hashMapOf(0 to 1)
+    private var parents = HashMap<Int, Int>()
+    private var children = HashMap<Int, IntArray>()
+
+    fun accept(bytes: ByteArray, snapshot: Boolean = false): List<ViewOperation> {
+        val batch = OperationBatch.decode(bytes)
+        fun checkBatch(valid: Boolean) {
+            if (!valid) throw OperationBatchException("invalid view operation batch")
+        }
+        checkBatch(batch.operations.isNotEmpty())
+        val reset = batch.operations.first() == ViewOperation.Reset
+        checkBatch(!snapshot || reset)
+        val structural = batch.operations.any {
+            it is ViewOperation.Create || it is ViewOperation.Delete || it is ViewOperation.Children
+        }
+        val draws = batch.operations.any { it is ViewOperation.Canvas }
+        val next = when {
+            reset -> ViewTopology()
+            structural -> ViewTopology().also {
+                it.masks.putAll(masks)
+                it.kinds.putAll(kinds)
+                it.parents.putAll(parents)
+                it.children.putAll(children)
+            }
+            else -> this
+        }
+        val unplaced = HashSet<Int>()
+        val assigned = HashSet<Int>()
+        val pendingMasks = if (draws && next === this) HashMap(masks) else next.masks
+        val operations = if (draws) batch.operations.toMutableList() else null
+        for ((index, op) in batch.operations.withIndex()) {
+            when (op) {
+                ViewOperation.Reset -> checkBatch(index == 0)
+                is ViewOperation.Haptic -> checkBatch(!snapshot && index == batch.operations.lastIndex)
+                is ViewOperation.Create -> {
+                    checkBatch(op.kind in 1..11 && next.kinds.put(op.id, op.kind) == null)
+                    unplaced.add(op.id)
+                }
+                is ViewOperation.Delete -> {
+                    checkBatch(op.id != 0 && next.kinds.remove(op.id) != null)
+                    pendingMasks.remove(op.id)
+                    next.parents.remove(op.id)
+                    next.detachChildren(op.id)
+                    unplaced.remove(op.id)
+                }
+                is ViewOperation.Children -> {
+                    checkBatch(op.id in next.kinds)
+                    next.detachChildren(op.id)
+                    for (child in op.children) {
+                        checkBatch(child != 0 && child in next.kinds && assigned.add(child))
+                        var ancestor: Int? = op.id
+                        while (ancestor != null) {
+                            checkBatch(child != ancestor)
+                            ancestor = next.parents[ancestor]
+                        }
+                        next.parents[child] = op.id
+                    }
+                    next.children[op.id] = op.children
+                }
+                is ViewOperation.Props -> {
+                    checkBatch(op.id in next.kinds)
+                    op.props["pageStops"]?.let {
+                        checkBatch(next.kinds[op.id] == 5 && (it == PropValue.Null || PageStops.decode(it) != null))
+                    }
+                }
+                is ViewOperation.Frame -> {
+                    with(op.frame) {
+                        checkBatch(op.id in next.kinds && x.isFinite() && y.isFinite() &&
+                            width.isFinite() && height.isFinite() && width >= 0 && height >= 0)
+                    }
+                    unplaced.remove(op.id)
+                }
+                is ViewOperation.Canvas -> {
+                    checkBatch(next.kinds[op.id] == 8)
+                    val list = op.drawList
+                    if (list.size >= 3 && list[0].toInt() == 0 && list[1].toInt() in 2..3 && list[2].toInt() == -1) {
+                        checkBatch(op.images.isEmpty())
+                        val mask = pendingMasks[op.id]?.patch(list) ?: throw OperationBatchException("missing mask")
+                        pendingMasks[op.id] = mask
+                        operations?.set(index, ViewOperation.Canvas(op.id, mask.images, mask.list))
+                    } else {
+                        pendingMasks.remove(op.id)
+                        if (list.firstOrNull()?.toInt() == 0) {
+                            DrawList.validate(list, op.images)?.let { pendingMasks[op.id] = it }
+                        }
+                    }
+                }
+                is ViewOperation.TextFocus -> checkBatch(next.kinds[op.id] == 9)
+                is ViewOperation.TextBlur -> checkBatch(next.kinds[op.id] == 9)
+                is ViewOperation.TextSet -> checkBatch(
+                    next.kinds[op.id] == 9 && op.selectionBase <= op.text.length && op.selectionExtent <= op.text.length,
+                )
+            }
+        }
+        checkBatch(unplaced.isEmpty() && next.parents.size == next.kinds.size - 1)
+        kinds = next.kinds
+        parents = next.parents
+        children = next.children
+        masks = pendingMasks
+        return operations ?: batch.operations
+    }
+
+    private fun detachChildren(id: Int) {
+        for (child in children.remove(id) ?: return) {
+            if (parents[child] == id) parents.remove(child)
         }
     }
 }

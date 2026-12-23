@@ -43,7 +43,7 @@ func (swift) Emit(schema Schema, options Options) string {
 	lines = append(lines, markers(options)...)
 	lines = append(lines,
 		"//",
-		"// The slugs of the app's products, paywall locations and perks, as types.",
+		"// The slugs of the app's products, locations and perks, as types.",
 		"// The Voidhash SDK takes a slug as a String: pass a case's rawValue, for example",
 		"//",
 		"//   try await voidhash.presentFlow(location: VoidhashLocationSlug.onboarding.rawValue)",
@@ -61,7 +61,7 @@ func (swift) Emit(schema Schema, options Options) string {
 		lines = append(lines, "", "import Voidhash")
 	}
 	lines = append(lines, swiftEnum("VoidhashProductSlug", "products", schema.Products)...)
-	lines = append(lines, swiftEnum("VoidhashLocationSlug", "paywall locations", schema.Locations)...)
+	lines = append(lines, swiftEnum("VoidhashLocationSlug", "locations", schema.Locations)...)
 	lines = append(lines, swiftEnum("VoidhashPerkSlug", "perks", schema.Perks)...)
 	lines = append(lines, swiftFlows(schema.Flows)...)
 	lines = append(lines, "")

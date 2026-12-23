@@ -95,6 +95,7 @@ internal class PreviewSimulation(
             "close" -> controls.finished("Dismissed")
             "finish" -> controls.finished(event.payload.getString("result"))
             "purchase", "restore" -> store(event)
+            "refresh" -> controls.post(FlowEnvelope.statusMessage(StoreStatus.UNAVAILABLE.wire, id))
             "requestPermission" -> {
                 val name = event.payload.getString("permission")
                 controls.choose("Simulate $name permission", listOf("Allow", "Deny", "Unavailable")) { choice ->
@@ -122,7 +123,7 @@ internal class PreviewSimulation(
         val purchase = event.type == "purchase"
         val id = event.requestId
         val product = if (purchase) event.payload.getString("productId") else null
-        controls.post(FlowEnvelope.statusMessage(if (purchase) "purchasing" else "restoring", id, product))
+        controls.post(FlowEnvelope.statusMessage(if (purchase) StoreStatus.BUYING.wire else StoreStatus.RESTORING.wire, id, product))
         controls.choose(
             if (purchase) "Simulate purchase" else "Simulate restore",
             if (purchase) listOf("Purchase succeeds", "User cancels", "Purchase fails")
@@ -135,10 +136,17 @@ internal class PreviewSimulation(
                     choice == 1 -> "No purchases to restore"
                     else -> "Simulated failure"
                 }
-                controls.post(FlowEnvelope.statusMessage(if (cancelled) "cancelled" else "failed", id, error = message))
+                val status = when {
+                    cancelled -> StoreStatus.CANCELLED
+                    purchase -> StoreStatus.FAILURE
+                    choice == 1 -> StoreStatus.EMPTY
+                    else -> StoreStatus.UNREADABLE
+                }
+                val reason = if (status == StoreStatus.FAILURE) "SIMULATED_FAILURE" else null
+                controls.post(FlowEnvelope.statusMessage(status.wire, id, reason = reason))
                 controls.post(FlowEnvelope.errorResponse(event.type, "ACTION_FAILED", message, id))
             } else {
-                val end = !purchase || event.payload.optBoolean("endsFlow", build.reference.shouldEndFlowOnPurchase)
+                val end = event.payload.optBoolean("endsFlow", !purchase || build.reference.shouldEndFlowOnPurchase)
                 subscribed = true
                 if (!end) controls.post(FlowEnvelope.envelope("products", null, JSONObject().put("products", products())))
                 controls.post(FlowEnvelope.statusMessage(if (purchase) "purchased" else "restored", id, product))

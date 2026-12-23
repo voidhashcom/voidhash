@@ -57,6 +57,6 @@ The publishable key is in the environment variable `[[index .EnvNames 0]]`[[if .
 
 1. **Track the one or two events that matter.** Find the action that means a visitor got value or started to pay (for example a completed sign-up, a started checkout, a created item) and record it with `track("snake_case_name", { ... })`[[if or (eq .Platform.ID "nextjs") (eq .Platform.ID "react")]], from `useAnalytics()` in React[[end]]. Add at most two events, with properties that are not personal data, and list their names in the report. If nothing in the app clearly qualifies, add none and say so.
 
-The web SDK does not check perks, present paywalls or take payments; add no code for those. If the app has a checkout, do not change it: name it in the report, with a pointer to https://voidhash.com/docs/sdks/web/checkouts.
+The web SDK does not check perks, present flows or take payments; add no code for those. If the app has a checkout, do not change it: name it in the report, with a pointer to https://voidhash.com/docs/sdks/web/checkouts.
 
 If the site asks for cookie or analytics consent, do not bypass it: say so in the report with a pointer to https://voidhash.com/docs/sdks/web/privacy, and leave consent wiring to the person.

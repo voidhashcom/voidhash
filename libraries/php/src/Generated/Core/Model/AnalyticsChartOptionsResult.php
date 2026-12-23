@@ -49,23 +49,23 @@ class AnalyticsChartOptionsResult
      */
     protected $stores;
     /**
-     * The package sources of paywall presentations seen in the last 90 days, most frequent first, for `filters.packageSources`; `unknown` for presentations that name none.
+     * The package sources of flow presentations seen in the last 90 days, most frequent first, for `filters.packageSources`; `unknown` for presentations that name none.
      *
      * @var list<Objects1>
      */
     protected $packageSources;
     /**
-     * The project's paywall locations that are not archived, for `options.placementId` and to split or narrow metrics by `placement`.
+     * The project's locations that are not archived, for `options.placementId` and to split or narrow metrics by `placement`.
      *
      * @var list<Objects1>
      */
     protected $placements;
     /**
-     * The project's paywalls that are not archived, to split or narrow metrics by `paywall`.
+     * The project's flows that are not archived, to split or narrow metrics by `paywall`.
      *
      * @var list<Objects1>
      */
-    protected $paywalls;
+    protected $flows;
     /**
      * Up to 200 store offers redeemed in the last 90 days, most redeemed first, to split or narrow metrics by `offer`; the value is the store's offer id, which names itself.
      *
@@ -235,7 +235,7 @@ class AnalyticsChartOptionsResult
         return $this;
     }
     /**
-     * The package sources of paywall presentations seen in the last 90 days, most frequent first, for `filters.packageSources`; `unknown` for presentations that name none.
+     * The package sources of flow presentations seen in the last 90 days, most frequent first, for `filters.packageSources`; `unknown` for presentations that name none.
      *
      * @return list<Objects1>
      */
@@ -244,7 +244,7 @@ class AnalyticsChartOptionsResult
         return $this->packageSources;
     }
     /**
-     * The package sources of paywall presentations seen in the last 90 days, most frequent first, for `filters.packageSources`; `unknown` for presentations that name none.
+     * The package sources of flow presentations seen in the last 90 days, most frequent first, for `filters.packageSources`; `unknown` for presentations that name none.
      *
      * @param list<Objects1> $packageSources
      *
@@ -257,7 +257,7 @@ class AnalyticsChartOptionsResult
         return $this;
     }
     /**
-     * The project's paywall locations that are not archived, for `options.placementId` and to split or narrow metrics by `placement`.
+     * The project's locations that are not archived, for `options.placementId` and to split or narrow metrics by `placement`.
      *
      * @return list<Objects1>
      */
@@ -266,7 +266,7 @@ class AnalyticsChartOptionsResult
         return $this->placements;
     }
     /**
-     * The project's paywall locations that are not archived, for `options.placementId` and to split or narrow metrics by `placement`.
+     * The project's locations that are not archived, for `options.placementId` and to split or narrow metrics by `placement`.
      *
      * @param list<Objects1> $placements
      *
@@ -279,25 +279,25 @@ class AnalyticsChartOptionsResult
         return $this;
     }
     /**
-     * The project's paywalls that are not archived, to split or narrow metrics by `paywall`.
+     * The project's flows that are not archived, to split or narrow metrics by `paywall`.
      *
      * @return list<Objects1>
      */
-    public function getPaywalls(): array
+    public function getFlows(): array
     {
-        return $this->paywalls;
+        return $this->flows;
     }
     /**
-     * The project's paywalls that are not archived, to split or narrow metrics by `paywall`.
+     * The project's flows that are not archived, to split or narrow metrics by `paywall`.
      *
-     * @param list<Objects1> $paywalls
+     * @param list<Objects1> $flows
      *
      * @return self
      */
-    public function setPaywalls(array $paywalls): self
+    public function setFlows(array $flows): self
     {
-        $this->initialized['paywalls'] = true;
-        $this->paywalls = $paywalls;
+        $this->initialized['flows'] = true;
+        $this->flows = $flows;
         return $this;
     }
     /**

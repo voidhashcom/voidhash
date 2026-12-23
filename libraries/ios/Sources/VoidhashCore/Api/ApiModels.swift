@@ -677,7 +677,7 @@ public struct SdkFeatureFlagsResponse: Codable, Sendable, Equatable {
 }
 
 /// Body of `POST /api/v1/sdk/resolve-paywall`.
-public struct SdkResolvePaywallBody: Codable, Sendable, Equatable {
+public struct SdkResolveFlowBody: Codable, Sendable, Equatable {
     /// On-device attribution while the server is still processing the install.
     public var attribution: [String: JSONValue]?
     public let locationSlug: String
@@ -733,21 +733,33 @@ extension CodingUserInfoKey {
     static let voidhashCache = CodingUserInfoKey(rawValue: "voidhash.cache")!
 }
 
-/// The paywall a location currently resolves to.
-public struct SdkResolvedPaywall: Codable, Sendable, Equatable {
+/// The flow a location currently resolves to.
+public struct SdkResolvedFlow: Codable, Sendable, Equatable {
     public struct Location: Codable, Sendable, Equatable {
         public let id: String
         public let name: String
         public let slug: String
+        @_spi(VoidhashFlows) public var interfaceRevision: Int? = nil
     }
 
-    public struct Paywall: Codable, Sendable, Equatable {
+    /// The two proofs carried by a signed location response.
+    @_spi(VoidhashFlows) public struct Proof: Codable, Sendable, Equatable {
+        public let keyId, organizationId, projectId, environment: String
+        public let requirements, experimentId, arm, nonce: String
+        public let issuedAt, expiresAt, epoch: Int64
+        public let release, assignment: String
+    }
+
+    @_spi(VoidhashFlows) public var proof: Proof? = nil
+
+    /// The flow a showing names.
+    public struct Flow: Codable, Sendable, Equatable {
         public let id: String
         public let name: String
         public let slug: String
     }
 
-    /// A release compiled into a flow package, which a native paywall renderer draws.
+    /// A release compiled into a flow package, which a native flow renderer draws.
     public struct FlowPackage: Codable, Sendable, Equatable {
         /// Where the package bytes are downloaded from.
         public let url: String
@@ -811,10 +823,10 @@ public struct SdkResolvedPaywall: Codable, Sendable, Equatable {
 
     public struct Showing: Codable, Sendable, Equatable {
         public let id: String
-        public let paywall: Paywall?
-        public let paywallId: String?
-        public let paywallRelease: Release?
-        public let paywallReleaseId: String?
+        public let flow: Flow?
+        public let flowId: String?
+        public let flowRelease: Release?
+        public let flowReleaseId: String?
         public let startedAt: String
         public let type: String
         /// Present when an A/B test chose what is shown: sent unchanged on the first event of
@@ -824,13 +836,23 @@ public struct SdkResolvedPaywall: Codable, Sendable, Equatable {
         @_spi(VoidhashFlows)
         public var exposureToken: FlowExposureToken? = nil
 
+        // The answer's keys on the wire and in the device's cache.
+        enum CodingKeys: String, CodingKey {
+            case id
+            case flow = "paywall"
+            case flowId = "paywallId"
+            case flowRelease = "paywallRelease"
+            case flowReleaseId = "paywallReleaseId"
+            case startedAt, type, exposureToken
+        }
+
         public func encode(to encoder: any Encoder) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(id, forKey: .id)
-            try container.encode(paywall, forKey: .paywall)
-            try container.encode(paywallId, forKey: .paywallId)
-            try container.encode(paywallRelease, forKey: .paywallRelease)
-            try container.encode(paywallReleaseId, forKey: .paywallReleaseId)
+            try container.encode(flow, forKey: .flow)
+            try container.encode(flowId, forKey: .flowId)
+            try container.encode(flowRelease, forKey: .flowRelease)
+            try container.encode(flowReleaseId, forKey: .flowReleaseId)
             try container.encode(startedAt, forKey: .startedAt)
             try container.encode(type, forKey: .type)
             if encoder.userInfo[.voidhashCache] as? Bool == true {
@@ -847,7 +869,7 @@ public struct SdkResolvedPaywall: Codable, Sendable, Equatable {
     public var withdrawnPackages: [String]? = nil
 }
 
-extension SdkResolvedPaywall.FlowPackage {
+extension SdkResolvedFlow.FlowPackage {
     // In an extension, so the memberwise initializer stays.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -900,27 +922,35 @@ public enum SdkSyncTransactionIntent: String, Codable, Sendable, Equatable {
 }
 
 /// Body of `POST /api/v1/sdk/sync-transaction`.
-/// The paywall a purchase was started from, sent with it so its revenue is credited to the
-/// location, paywall, release and experiment variant that sold it. The backend validates the
+/// The flow a purchase was started from, sent with it so its revenue is credited to the
+/// location, flow, release and experiment variant that sold it. The backend validates the
 /// showing and derives the rest; the other fields are informational.
-public struct SdkPurchasePaywallContext: Codable, Sendable, Equatable {
+public struct SdkPurchaseFlowContext: Codable, Sendable, Equatable {
     /// The showing the location lookup returned.
     public let showingId: String
     public let placement: String?
-    public let paywallId: String?
-    public let paywallReleaseId: String?
+    public let flowId: String?
+    public let flowReleaseId: String?
     /// Where the flow the purchase was started from came from, when that is not Voidhash's
     /// answer: `bundled` for the flow the app ships, shown without one.
     public let source: String?
 
+    // The context's keys on the wire and in queued receipts.
+    enum CodingKeys: String, CodingKey {
+        case showingId, placement
+        case flowId = "paywallId"
+        case flowReleaseId = "paywallReleaseId"
+        case source
+    }
+
     public init(
-        showingId: String, placement: String? = nil, paywallId: String? = nil,
-        paywallReleaseId: String? = nil, source: String? = nil
+        showingId: String, placement: String? = nil, flowId: String? = nil,
+        flowReleaseId: String? = nil, source: String? = nil
     ) {
         self.showingId = showingId
         self.placement = placement
-        self.paywallId = paywallId
-        self.paywallReleaseId = paywallReleaseId
+        self.flowId = flowId
+        self.flowReleaseId = flowReleaseId
         self.source = source
     }
 }
@@ -943,9 +973,16 @@ public struct SdkSyncTransactionBody: Codable, Sendable, Equatable {
     /// ``SdkSyncTransactionIntent/restore`` needs it; a ``SdkSyncTransactionIntent/sync`` is sent
     /// without it.
     public var signedTransaction: String?
-    /// The paywall the purchase was started from; `nil` for every other report. It is part of
+    /// The flow the purchase was started from; `nil` for every other report. It is part of
     /// the queued body, so it survives retries and restarts.
-    public let paywallContext: SdkPurchasePaywallContext?
+    public let flowContext: SdkPurchaseFlowContext?
+
+    // The body's keys on the wire and in the receipt outbox.
+    enum CodingKeys: String, CodingKey {
+        case appAccountToken, platform, providerProductId, productSlug, purchaseDate
+        case purchaseToken, quantity, receipt, transactionId, intent, signedTransaction
+        case flowContext = "paywallContext"
+    }
 
     public init(
         appAccountToken: String? = nil,
@@ -959,7 +996,7 @@ public struct SdkSyncTransactionBody: Codable, Sendable, Equatable {
         transactionId: String,
         intent: SdkSyncTransactionIntent? = nil,
         signedTransaction: String? = nil,
-        paywallContext: SdkPurchasePaywallContext? = nil
+        flowContext: SdkPurchaseFlowContext? = nil
     ) {
         self.appAccountToken = appAccountToken
         self.platform = platform
@@ -972,7 +1009,7 @@ public struct SdkSyncTransactionBody: Codable, Sendable, Equatable {
         self.transactionId = transactionId
         self.intent = intent
         self.signedTransaction = signedTransaction.flatMap { $0.isEmpty ? nil : $0 }
-        self.paywallContext = paywallContext
+        self.flowContext = flowContext
     }
 }
 

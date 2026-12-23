@@ -3,7 +3,7 @@ import * as R from "effect/Record";
 import * as Schema from "effect/Schema";
 
 import {
-  RuntimePaywallLocationDefinition,
+  RuntimeLocationDefinition,
   RuntimePerkDefinition,
   RuntimeProductDefinition,
   type RuntimeSchema,
@@ -15,7 +15,7 @@ export interface SkippedSchemaEntry {
   readonly slug: string;
 }
 
-const decodeLocation = Schema.decodeUnknownResult(RuntimePaywallLocationDefinition);
+const decodeLocation = Schema.decodeUnknownResult(RuntimeLocationDefinition);
 const decodePerk = Schema.decodeUnknownResult(RuntimePerkDefinition);
 const decodeProduct = Schema.decodeUnknownResult(RuntimeProductDefinition);
 

@@ -10,9 +10,9 @@
 //       BadgeNative.factory { context, component -> BadgeView(context, component) },
 //   ))
 //
-// A view serves every paywall whose component has its name and its contract's version;
-// paywalls with another version show the component as designed. Run `voidhash types
-// generate` again when a deployed paywall changes a component's properties or events;
+// A view serves every flow whose component has its name and its contract's version;
+// flows with another version show the component as designed. Run `voidhash types
+// generate` again when a deployed flow changes a component's properties or events;
 // `voidhash types check` fails while this file is behind.
 
 @file:OptIn(ExperimentalNativeComponents::class)
@@ -57,7 +57,7 @@ object BadgeNative {
     /** The id the view is registered under. */
     const val ID: String = "native/badge"
 
-    /** The contract this code implements; paywalls with another one show the designed component. */
+    /** The contract this code implements; flows with another one show the designed component. */
     const val VERSION: String = "0a1b2c3d4e5f"
 
     /** The values of tapped's tone. */
@@ -113,7 +113,7 @@ object BadgeNative {
                 untyped.onEnvironmentChanged = value
             }
 
-        /** Tells the flow tapped happened; it runs what the paywall binds to it. */
+        /** Tells the flow tapped happened; it runs what the flow binds to it. */
         fun emitTapped(tone: TappedTone) = untyped.emit("tapped", mapOf("tone" to tone.value))
 
         /** Measures the view again, after its size changed without an update. */
@@ -156,7 +156,7 @@ object PlanPickerNative {
     /** The id the view is registered under. */
     const val ID: String = "native/plan-picker"
 
-    /** The contract this code implements; paywalls with another one show the designed component. */
+    /** The contract this code implements; flows with another one show the designed component. */
     const val VERSION: String = "3f9a1c0b7d2e"
 
     /** The values of period. */
@@ -284,10 +284,10 @@ object PlanPickerNative {
         /** Sets title; the new value comes back in the next update. */
         fun setTitle(value: String) = untyped.write("title", value)
 
-        /** Tells the flow changed happened; it runs what the paywall binds to it. */
+        /** Tells the flow changed happened; it runs what the flow binds to it. */
         fun emitChanged(count: Double, planId: String, tags: List<String>) = untyped.emit("changed", mapOf("count" to count, "plan" to planId, "tags" to tags))
 
-        /** Tells the flow closed happened; it runs what the paywall binds to it. */
+        /** Tells the flow closed happened; it runs what the flow binds to it. */
         fun emitClosed() = untyped.emit("closed")
 
         /** Measures the view again, after its size changed without an update. */

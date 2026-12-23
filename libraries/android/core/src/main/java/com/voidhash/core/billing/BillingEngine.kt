@@ -58,7 +58,15 @@ class BillingEngineException(
     val responseCode: Int? = null,
     cause: Throwable? = null,
     val subResponseCode: Int? = null,
-) : RuntimeException("$code: $description", cause)
+) : RuntimeException("$code: $description", cause) {
+    /**
+     * Whether this failure of a purchase came before Google Play's sheet could open, so nothing was
+     * bought. `false` says nothing either way: the code alone does not, as Play answers with the
+     * same ones before its sheet and after it.
+     */
+    var nothingBought: Boolean = false
+        internal set
+}
 
 /**
  * Shared Google Play Billing engine used by every Voidhash Android SDK flavour.
@@ -301,8 +309,22 @@ class BillingEngine(
         return BillingProductQuery(products, unfetched + unlisted)
     }
 
-    /** Launches the billing flow and suspends until Google Play reports the matching purchases. */
+    /**
+     * Launches the billing flow and suspends until Google Play reports the matching purchases. A
+     * failure before Play's sheet could open is marked [BillingEngineException.nothingBought].
+     */
     suspend fun buyItemByType(params: BillingBuyItemParams): Array<BillingPurchase> {
+        var launching = false
+        try {
+            return launchBuy(params) { launching = true }
+        } catch (error: BillingEngineException) {
+            if (!launching) error.nothingBought = true
+            throw error
+        }
+    }
+
+    /** Buys as [buyItemByType] says; calls [onLaunch] right before Play is asked to open its sheet. */
+    private suspend fun launchBuy(params: BillingBuyItemParams, onLaunch: () -> Unit): Array<BillingPurchase> {
         val activity = activityProvider()
             ?: throw BillingEngineException("CURRENT_ACTIVITY_NULL", "Current activity returned null")
 
@@ -389,12 +411,16 @@ class BillingEngine(
             recordingExcludedToken = params.replacement?.oldPurchaseToken
             recordingPrepaidPlanMs = prepaidPlanMs
 
+            // Play opens its sheet as the last thing before it answers OK, so a launch that throws or
+            // answers anything else opened none. Once it is open only Play knows what was paid.
+            onLaunch()
             val billingResult = try {
                 billingClient.launchBillingFlow(activity, builder.build())
             } catch (error: Throwable) {
                 recordingProductIds = null
                 purchaseCoordinator.fail(
-                    BillingEngineException("BILLING_ERROR", "Google Billing operation failed - ${error.message}", cause = error),
+                    BillingEngineException("BILLING_ERROR", "Google Billing operation failed - ${error.message}", cause = error)
+                        .apply { nothingBought = true },
                 )
                 return@suspendCancellableCoroutine
             }
@@ -406,7 +432,7 @@ class BillingEngine(
                         "Google Billing operation failed - ${describe(billingResult)}",
                         billingResult.responseCode,
                         subResponseCode = subResponseCodeOf(billingResult),
-                    ),
+                    ).apply { nothingBought = true },
                 )
             }
         } }

@@ -86,14 +86,14 @@ export const RuntimeProductDefinition = Schema.Struct({
 });
 export type RuntimeProductDefinition = typeof RuntimeProductDefinition.Type;
 
-export const RuntimePaywallLocationDefinition = Schema.Struct({
+export const RuntimeLocationDefinition = Schema.Struct({
   description: Schema.OptionFromNullOr(Schema.String).pipe(
     Schema.withDecodingDefaultTypeKey(Effect.succeed(Option.none())),
   ),
   name: Schema.String,
   slug: Schema.String,
 });
-export type RuntimePaywallLocationDefinition = typeof RuntimePaywallLocationDefinition.Type;
+export type RuntimeLocationDefinition = typeof RuntimeLocationDefinition.Type;
 
 export const RuntimePerkDefinition = Schema.Struct({
   name: Schema.String,
@@ -106,7 +106,7 @@ export type RuntimePerkDefinition = typeof RuntimePerkDefinition.Type;
  * are represented as `Option` inside the SDK.
  */
 export const RuntimeSchemaValue = Schema.Struct({
-  locations: Schema.Record(Schema.String, RuntimePaywallLocationDefinition),
+  locations: Schema.Record(Schema.String, RuntimeLocationDefinition),
   perks: Schema.Record(Schema.String, RuntimePerkDefinition),
   products: Schema.Record(Schema.String, RuntimeProductDefinition),
   version: Schema.String,

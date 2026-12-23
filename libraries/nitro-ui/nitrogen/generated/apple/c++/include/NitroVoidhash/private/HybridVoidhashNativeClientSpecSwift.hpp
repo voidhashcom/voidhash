@@ -78,7 +78,7 @@ namespace margelo::nitro::voidhash {
     Promise<::NitroVoidhash::NativePersonState> getPersonState(bool forceFetch);
     Promise<void> resetPersonCache();
     Promise<::NitroVoidhash::NativeFeatureFlagsResult> getFeatureFlags(const swift::Optional<swift::Array<swift::String>>& flagKeys);
-    Promise<swift::String> getPaywall(const swift::String& location);
+    Promise<swift::String> getFlow(const swift::String& location);
     Promise<::NitroVoidhash::SwiftContainer_swift__Array___NitroVoidhash__NativeProduct_> getProducts();
     Promise<::NitroVoidhash::NativePurchaseResult> purchase(const swift::String& productSlug, const ::NitroVoidhash::NativePurchaseOptions& options);
     Promise<::NitroVoidhash::NativePersonState> restorePurchases();

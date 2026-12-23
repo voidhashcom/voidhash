@@ -576,7 +576,7 @@ struct VoidhashLegacyImporter: Sendable {
                 if await convertNullEntry(
                     key, nativeKey: "paywall-unassigned:" + key.dropFirst("paywall:".count)) == false
                 {
-                    await dropUnless(key, decodesAs: SdkResolvedPaywall.self)
+                    await dropUnless(key, decodesAs: SdkResolvedFlow.self)
                 }
             } else if key == "schema:current" {
                 await dropUnless(key, decodesAs: SchemaManager.StoredSchema.self)

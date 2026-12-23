@@ -1,4 +1,5 @@
-import type { SdkResolvedPaywallJsonEncoding as SdkResolvedPaywall } from "./networking/generated/sdk-client";
+export type { FlowQuote, FlowStoreReply, FlowAppReply } from "./flows/flows";
+import type { SdkResolvedPaywallJsonEncoding as SdkResolvedAnswer } from "./networking/generated/sdk-client";
 
 /** One evaluated flag. Plain JSON values, as the Voidhash API answers them. */
 export interface SdkFeatureFlag {
@@ -70,10 +71,30 @@ export type Group = { readonly id: string | number } & GroupProperties;
 // oxlint-disable-next-line effect/prefer-option-over-null -- public SDK input from non-Effect app code, where `organization && {...}` naturally yields null or undefined.
 export type Groups = Readonly<Record<string, Group | string | number | null | undefined>>;
 
+type SdkShowing = SdkResolvedAnswer["showing"];
+
+/** What a location shows: the flow and the release that serves it. */
+interface ResolvedFlowShowing extends Omit<
+  SdkShowing,
+  "paywall" | "paywallId" | "paywallRelease" | "paywallReleaseId"
+> {
+  /** The flow shown. */
+  readonly flow: SdkShowing["paywall"];
+  /** The id of the flow shown. */
+  readonly flowId: SdkShowing["paywallId"];
+  /** The flow release shown, with its flow package. */
+  readonly flowRelease: SdkShowing["paywallRelease"];
+  /** The id of the flow release shown. */
+  readonly flowReleaseId: SdkShowing["paywallReleaseId"];
+}
+
+type ResolvedFlowAnswer = Omit<SdkResolvedAnswer, "showing"> & {
+  readonly showing: ResolvedFlowShowing;
+};
+
 /**
- * What the server assigns to a location, passed through untouched: the
- * showing and its release with the flow package, or `null` when nothing is
- * assigned.
+ * What the server assigns to a location: the showing and its release with
+ * the flow package, or `null` when nothing is assigned.
  */
-// oxlint-disable-next-line effect/prefer-option-over-null -- mirrors the server's "no paywall assigned" answer, which the SDK passes through as `null`.
-export type ResolvedPaywall = SdkResolvedPaywall | null;
+// oxlint-disable-next-line effect/prefer-option-over-null -- mirrors the server's "no flow assigned" answer, which the SDK passes through as `null`.
+export type ResolvedFlow = ResolvedFlowAnswer | null;

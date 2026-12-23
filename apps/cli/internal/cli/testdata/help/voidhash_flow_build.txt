@@ -1,0 +1,28 @@
+Build the current design without deploying it. You need permission to edit flows. Use --wait to see
+the result: errors, warnings and what the flow does, such as what it sells and the permissions it
+asks for.
+
+Usage:
+  voidhash flow build [flow] [flags]
+
+Arguments:
+  flow  The flow's slug, name or id
+
+Flags:
+      --app <app>          The app to act on: its id, slug, organization/slug or name (default: this
+                           directory's app, then your default app)
+  -h, --help               Show help for this command
+      --json               Print the API objects as JSON, for scripts
+  -q, --quiet              Print only ids, one per line
+      --timeout <seconds>  How many seconds to wait for the build (default: 300)
+      --wait               Wait until the build is ready or failed
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash flow build pro --wait
+  voidhash flow build pro -q

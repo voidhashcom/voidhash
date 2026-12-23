@@ -1494,12 +1494,15 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
         {},
       );
       if (Option.isNone(kept)) return false;
-      const answer = yield* Effect.option(
-        identityTokens.send(distinctId.value, (identityToken) =>
-          sendBatchViaClient([kept.value], identityToken),
+      return yield* Effect.catch(
+        Effect.map(
+          identityTokens.send(distinctId.value, (identityToken) =>
+            sendBatchViaClient([kept.value], identityToken),
+          ),
+          ({ status }) => status >= 200 && status < 300,
         ),
+        () => Effect.succeed(false),
       );
-      return Option.exists(answer, ({ status }) => status >= 200 && status < 300);
     });
 
   /**
@@ -1641,12 +1644,13 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
 
   // Scheduled flushes need to be run through the runtime externally.
   // The eventBus signals that a flush is needed; the client handles execution.
-  const flushTicker = Effect.forever(
-    Effect.gen(function* flushTick() {
+  const flushTicker = Effect.gen(function* flushTicker() {
+    // oxlint-disable-next-line effect/imperative-loops -- ticks until the fiber is interrupted.
+    while (true) {
       yield* Effect.sleep(config.analytics.flushIntervalMs);
       eventBus.emit("analytics-flush-needed", undefined);
-    }),
-  );
+    }
+  });
 
   const startFlushTicker = () =>
     Effect.gen(function* startFlushTicker() {

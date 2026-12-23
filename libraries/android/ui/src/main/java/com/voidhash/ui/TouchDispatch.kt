@@ -79,12 +79,18 @@ internal class TouchDispatch(private val group: ViewGroup) {
         val part = (if (split) split(event, owners.filterValues { it === owner }.keys) else MotionEvent.obtain(event)) ?: return false
         try {
             if (owner === group) return own?.invoke(part) ?: false
+            // The original target may have disappeared or collapsed to zero
+            // scale during the gesture. Never release a press in parent space.
+            if (owner.parent !== group && part.actionMasked != MotionEvent.ACTION_CANCEL) {
+                part.action = MotionEvent.ACTION_CANCEL
+            }
             part.offsetLocation((group.scrollX - owner.left).toFloat(), (group.scrollY - owner.top).toFloat())
             val matrix = owner.matrix
             if (!matrix.isIdentity) {
                 val inverse = Matrix()
-                if (matrix.invert(inverse)) part.transform(inverse)
+                if (matrix.invert(inverse)) part.transform(inverse) else part.action = MotionEvent.ACTION_CANCEL
             }
+            if (part.actionMasked == MotionEvent.ACTION_CANCEL) owners.values.removeAll { it === owner }
             return owner.dispatchTouchEvent(part)
         } finally {
             part.recycle()

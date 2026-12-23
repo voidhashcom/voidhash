@@ -43,6 +43,12 @@ class SdkResolvedPaywallJsonEncodingNormalizer implements DenormalizerInterface,
         if (\array_key_exists('showing', $data)) {
             $object->setShowing($this->denormalizer->denormalize($data['showing'], \Voidhash\Generated\Core\Model\SdkResolvedPaywallShowingJsonEncoding::class, 'json', $context));
         }
+        if (\array_key_exists('proof', $data) && $data['proof'] !== null) {
+            $object->setProof($this->denormalizer->denormalize($data['proof'], \Voidhash\Generated\Core\Model\SdkResolvedPaywallJsonEncodingProof::class, 'json', $context));
+        }
+        elseif (\array_key_exists('proof', $data) && $data['proof'] === null) {
+            $object->setProof(null);
+        }
         if (\array_key_exists('withdrawnPackages', $data) && $data['withdrawnPackages'] !== null) {
             $values = [];
             foreach ($data['withdrawnPackages'] as $value) {
@@ -60,6 +66,9 @@ class SdkResolvedPaywallJsonEncodingNormalizer implements DenormalizerInterface,
         $dataArray = [];
         $dataArray['location'] = $this->normalizer->normalize($data->getLocation(), 'json', $context);
         $dataArray['showing'] = $this->normalizer->normalize($data->getShowing(), 'json', $context);
+        if ($data->isInitialized('proof')) {
+            $dataArray['proof'] = $this->normalizer->normalize($data->getProof(), 'json', $context);
+        }
         if ($data->isInitialized('withdrawnPackages')) {
             $values = [];
             foreach ($data->getWithdrawnPackages() as $value) {

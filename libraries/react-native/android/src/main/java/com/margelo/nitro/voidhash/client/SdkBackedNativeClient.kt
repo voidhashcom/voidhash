@@ -647,7 +647,7 @@ abstract class SdkBackedNativeClient internal constructor(
         client.readFlags(flagKeys?.toList().orEmpty(), surfaceAuthFailure = true).state.toNative()
     }
 
-    override fun getPaywall(location: String): Promise<String> = call { it.resolvePaywallJson(location) }
+    override fun getFlow(location: String): Promise<String> = call { it.resolveFlowJson(location) }
 
     override fun getProducts(): Promise<Array<NativeProduct>> {
         val load = synchronized(lock) { ++productsLoads }

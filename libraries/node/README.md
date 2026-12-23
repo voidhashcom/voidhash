@@ -56,17 +56,8 @@ invalid `baseUrl` or `ingestUrl`, or a missing global `fetch`. The SDK sets the
 credential headers for you: passing `Authorization` or `x-secret-key` in
 `headers` (in any casing) also throws. Creating a client makes no request.
 
-Namespaces follow the API's groups: `adAccounts`, `ads`, `analytics`,
-`analyticsAlerts`, `analyticsAnnotations`, `apiKeys`, `auditLog`, `componentDevSessions`,
-`componentRegistry`, `components`,
-`connectedApps`, `credits`, `events`, `experiments`, `featureFlags`, `feedback`,
-`ingestPolicy`, `me`, `notices`, `organizationMembers`, `organizations`,
-`paymentProviderHistoryImports`, `paymentProviderProducts`, `paymentProviders`,
-`paymentSources`, `paywallLocations`, `paywalls`, `perks`, `persons`, `products`,
-`projects`, `pushNotificationConfigurations`, `pushNotifications`,
-`pushNotificationSettings`, `pushNotificationTopics`, `refundRequests`, `sandbox`,
-`schema`, `session`, `trackingDomains`, `webhooks`. Methods are named after the
-API's operations, such as `products.list`, `products.get` and `webhooks.rotate`.
+The client groups methods by resource. Use `flows.list`, `locations.list` and `flowTemplates.list` to find flows, locations and templates in a project. Other examples include `products.list`, `products.get`, `refundRequests.list` and `webhooks.rotate`.
+
 On top of them: `entitlements`, a convenience layer over `persons` and `perks`,
 `paymentSource`, a handle for one payment source, and `eventCapture`, which
 talks to the analytics ingestion API instead of the REST API.

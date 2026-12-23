@@ -222,9 +222,9 @@ namespace margelo::nitro::voidhash {
     return std::move(__result.value());
   }
 
-  Promise<swift::String> HybridVoidhashNativeClientSpecSwift::getPaywall(const swift::String& location) {
+  Promise<swift::String> HybridVoidhashNativeClientSpecSwift::getFlow(const swift::String& location) {
     auto __result = withCxxResult<Promise<swift::String>>([&](void* __outResult) {
-      return _swiftPart.getPaywall(location, __outResult);
+      return _swiftPart.getFlow(location, __outResult);
     });
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -840,7 +840,7 @@ namespace margelo::nitro::voidhash {
       clazz.registerHybridMethod("getPersonState", &HybridVoidhashNativeClientSpecSwift::getPersonState);
       clazz.registerHybridMethod("resetPersonCache", &HybridVoidhashNativeClientSpecSwift::resetPersonCache);
       clazz.registerHybridMethod("getFeatureFlags", &HybridVoidhashNativeClientSpecSwift::getFeatureFlags);
-      clazz.registerHybridMethod("getPaywall", &HybridVoidhashNativeClientSpecSwift::getPaywall);
+      clazz.registerHybridMethod("getFlow", &HybridVoidhashNativeClientSpecSwift::getFlow);
       clazz.registerHybridMethod("getProducts", &HybridVoidhashNativeClientSpecSwift::getProducts);
       clazz.registerHybridMethod("purchase", &HybridVoidhashNativeClientSpecSwift::purchase);
       clazz.registerHybridMethod("restorePurchases", &HybridVoidhashNativeClientSpecSwift::restorePurchases);

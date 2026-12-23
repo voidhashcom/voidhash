@@ -14,18 +14,20 @@ import (
 
 const showingEnvUsage = "Whose apps it changes: production (the default), or test, which only apps using a test key see; test follows production until the location is given a test showing of its own"
 
-// newShow creates `voidhash location show <location> <paywall> [--env] [--yes]`.
+// newShow creates `voidhash location show <location> <flow> [--env] [--yes]`.
 func newShow(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "show",
-		Short: "Show a paywall's live build at a location from now on.",
-		Long: `Show a paywall's live build at a location from now on. Deploying a newer build of the paywall updates the location too. A paywall not yet made for the location is made for it first, as the dashboard does. That applies in every environment, --env test included, as a paywall's locations are not per environment; it changes no build and nothing any app is served: what the paywall's design may exchange with apps follows the location from its next build. A location whose interface doesn't fit the paywall's design is refused with what to change.
+		Short: "Show a flow's live build at a location.",
+		Long: `Show a flow at a location. The location follows future deployments.
 
-Asks first when it replaces what end users see there; --yes skips that. With --env test only apps using a test key see it, production keeps what it shows, and nothing is asked.`,
+Replacing the production selection asks for confirmation unless you pass --yes. Use --env test to change only what apps using a test key see, without confirmation.
+
+If needed, the CLI adds the location to the flow in both environments, even with --env test. Its interface applies from the next build. Incompatible locations are rejected.`,
 		Example: `voidhash location show home pro
 voidhash location show home summer-sale --env test`,
 	}
-	cli.SetArgs(cmd, locationArg, paywallArg)
+	cli.SetArgs(cmd, locationArg, flowArg)
 	env := addEnvFlag(cmd, showingEnvUsage)
 	yes := cli.AddYesFlag(cmd)
 	project := cli.AddProjectFlag(cmd)
@@ -41,7 +43,7 @@ voidhash location show home summer-sale --env test`,
 			return err
 		}
 		projectID := target.Project.Id
-		const usage = "voidhash location show <location> <paywall> [--env test]"
+		const usage = "voidhash location show <location> <flow> [--env test]"
 		found, err := paywalls.RequireLocation(ctx, app, projectID, cli.ArgAt(args, 0), usage)
 		if err != nil {
 			return err
@@ -59,27 +61,27 @@ voidhash location show home summer-sale --env test`,
 			return err
 		}
 		setShowing := func() error {
-			if err := makeFor(ctx, app, projectID, chosen.paywall, location); err != nil {
+			if err := makeFor(ctx, app, projectID, chosen.flow, location); err != nil {
 				return err
 			}
 			err := cli.Call(ctx, app, func(c *api.Client) (*http.Response, error) {
-				return c.PaywallLocationsSetShowing(ctx, projectID, location.ID,
-					&api.PaywallLocationsSetShowingParams{Environment: environmentOf(*env)},
-					api.SetPaywallLocationShowingBodyJsonEncoding{PaywallId: chosen.paywall.Id})
+				return c.LocationsSetShowing(ctx, projectID, location.ID,
+					&api.LocationsSetShowingParams{Environment: environmentOf(*env)},
+					api.SetLocationShowingBodyJsonEncoding{FlowId: chosen.flow.Id})
 			})
 			return cli.APIError(err, map[string]string{
-				"paywall_not_deployed":          fmt.Sprintf("Deploy it first: 'voidhash paywall deploy %s'.", chosen.paywall.Slug),
-				"paywall_location_test_running": testRunningHint,
+				"flow_not_deployed":     fmt.Sprintf("Deploy it first: 'voidhash flow deploy %s'.", chosen.flow.Slug),
+				"location_test_running": testRunningHint,
 			})
 		}
 		shows := func(showing *paywalls.Showing) bool {
-			return showing != nil && showing.Type == "paywall" && showing.PaywallID != nil && *showing.PaywallID == chosen.paywall.Id
+			return showing != nil && showing.Type == "flow" && showing.FlowID != nil && *showing.FlowID == chosen.flow.Id
 		}
-		what := paywallLabel(chosen.paywall) + ", " + paywalls.BuildLabel(chosen.build.Number)
+		what := flowLabel(chosen.flow) + ", " + paywalls.BuildLabel(chosen.build.Number)
 
 		if *env == "test" {
 			if shows(location.TestShowing) {
-				return app.PrintItem(mode, found, fmt.Sprintf("%s already shows %s in test; nothing changed.", label(location), paywallLabel(chosen.paywall)))
+				return app.PrintItem(mode, found, fmt.Sprintf("%s already shows %s in test; nothing changed.", label(location), flowLabel(chosen.flow)))
 			}
 			// Only apps using a test key see it, so there is nothing end users lose to confirm.
 			if err := setShowing(); err != nil {
@@ -95,13 +97,13 @@ voidhash location show home summer-sale --env test`,
 			}
 			return app.PrintItem(mode, updated, strings.Join([]string{
 				fmt.Sprintf("%s now shows %s, to apps using a test key. Production keeps showing %s.", label(updated.Value), what, production),
-				fmt.Sprintf("  Show it to everyone:      'voidhash location show %s %s'", updated.Value.Slug, chosen.paywall.Slug),
+				fmt.Sprintf("  Show it to everyone:      'voidhash location show %s %s'", updated.Value.Slug, chosen.flow.Slug),
 				fmt.Sprintf("  Follow production again:  'voidhash location clear %s --env test'", updated.Value.Slug),
 			}, "\n"))
 		}
 
 		if shows(location.Showing) {
-			return app.PrintItem(mode, found, fmt.Sprintf("%s already shows %s; nothing changed.", label(location), paywallLabel(chosen.paywall)))
+			return app.PrintItem(mode, found, fmt.Sprintf("%s already shows %s; nothing changed.", label(location), flowLabel(chosen.flow)))
 		}
 		if location.Showing != nil {
 			ends := ""
@@ -133,10 +135,10 @@ voidhash location show home summer-sale --env test`,
 func newClear(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "clear",
-		Short: "Stop showing anything at a location, so apps asking for it get no paywall.",
-		Long: `Stop showing anything at a location, so apps asking for it get no paywall. Asks first; --yes skips that.
+		Short: "Stop showing a flow at a location.",
+		Long: `Stop showing a flow at a location, so apps requesting it get no flow. Use --yes to skip confirmation.
 
-With --env test it ends the location's test showing instead, so apps using a test key get what production shows again; nothing is asked, because nothing changes for end users.`,
+With --env test, test follows production again without confirmation.`,
 		Example: `voidhash location clear home
 voidhash location clear home --env test`,
 	}
@@ -167,7 +169,7 @@ voidhash location clear home --env test`,
 			}
 			// Test keys go back to what production shows; nothing changes for end users.
 			if err := cli.Call(ctx, app, func(c *api.Client) (*http.Response, error) {
-				return c.PaywallLocationsClearShowing(ctx, projectID, location.ID, &api.PaywallLocationsClearShowingParams{Environment: environmentOf("test")})
+				return c.LocationsClearShowing(ctx, projectID, location.ID, &api.LocationsClearShowingParams{Environment: environmentOf("test")})
 			}); err != nil {
 				return err
 			}
@@ -192,14 +194,14 @@ voidhash location clear home --env test`,
 		if err != nil {
 			return err
 		}
-		if err := app.ConfirmChange(ctx, *yes, fmt.Sprintf("Stop showing %s at %s in %s? Apps that ask for %q get no paywall from then on.",
+		if err := app.ConfirmChange(ctx, *yes, fmt.Sprintf("Stop showing %s at %s in %s? Apps requesting %q get no flow.",
 			describe(*location.Showing), label(location), target.Label(), location.Slug)); err != nil {
 			return err
 		}
 		if err := cli.Call(ctx, app, func(c *api.Client) (*http.Response, error) {
-			return c.PaywallLocationsClearShowing(ctx, projectID, location.ID, nil)
+			return c.LocationsClearShowing(ctx, projectID, location.ID, nil)
 		}); err != nil {
-			return cli.APIError(err, map[string]string{"paywall_location_test_running": testRunningHint})
+			return cli.APIError(err, map[string]string{"location_test_running": testRunningHint})
 		}
 		updated, err := getLocation(ctx, app, projectID, location.ID)
 		if err != nil {

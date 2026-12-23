@@ -45,6 +45,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
-    "test:kotlin": "ANDROID_HOME=\"${ANDROID_HOME:-$HOME/Library/Android/sdk}\" \"$(node -p \"require('node:path').dirname(require.resolve('@react-native/gradle-plugin/package.json', { paths: [process.cwd(), '../react-native'] }))\")/gradlew\" -p . :voidhash-core:testDebugUnitTest :voidhash-sdk:testDebugUnitTest :voidhash:testDebugUnitTest :voidhash-ui:testDebugUnitTest --no-daemon"
+    "test:kotlin": "ANDROID_HOME=\"${ANDROID_HOME:-$HOME/Library/Android/sdk}\" \"$(node -p \"require('node:path').dirname(require.resolve('@react-native/gradle-plugin/package.json', { paths: [process.cwd(), '../react-native'] }))\")/gradlew\" -p . :voidhash-core:testDebugUnitTest :voidhash-sdk:testDebugUnitTest :voidhash:testDebugUnitTest :voidhash-ui:testDebugUnitTest --no-daemon",
+    "test:walks": "ANDROID_HOME=\"${ANDROID_HOME:-$HOME/Library/Android/sdk}\" \"$(node -p \"require('node:path').dirname(require.resolve('@react-native/gradle-plugin/package.json', { paths: [process.cwd(), '../react-native'] }))\")/gradlew\" -p . -I ui/src/test/fixture-core.gradle :voidhash-ui:testDebugUnitTest --tests com.voidhash.ui.PortPresenterTest --no-daemon"
   }
 }

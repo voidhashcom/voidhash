@@ -1,12 +1,11 @@
-Show another paywall at a location to the end users a rule matches: add a rule with --when
-conditions, or remove one. Rules are read in order after pins, and the first that matches decides;
-'voidhash location view' lists them.
+Pins take priority over rules. The first matching rule wins. Run 'voidhash location view' to see the
+order.
 
 Usage:
   voidhash location rule <command> [flags]
 
 Commands:
-  add        Show another paywall at a location to everyone its --when conditions hold for.
+  add        Show a flow to people who match all --when conditions.
   remove     Remove one of a location's rules by its number.
 
 Flags:

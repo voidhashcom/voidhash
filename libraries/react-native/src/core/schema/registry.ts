@@ -89,7 +89,7 @@ type Resolve<K extends keyof VoidhashRegisterShape["schema"]> = VoidhashRegister
 /** Resolves to the literal union of product slugs declared on the server, or `string` when the .d.ts isn't loaded. */
 export type ProductSlug = Resolve<"products">;
 
-/** Resolves to the literal union of paywall location slugs declared on the server, or `string` when the .d.ts isn't loaded. */
+/** Resolves to the literal union of location slugs declared on the server, or `string` when the .d.ts isn't loaded. */
 export type LocationSlug = Resolve<"locations">;
 
 /** Resolves to the literal union of perk slugs declared on the server, or `string` when the .d.ts isn't loaded. */

@@ -19,7 +19,7 @@ class ConcludeExperimentBodyJsonEncoding
      */
     protected $winningVariantId;
     /**
-     * Which build each location shows once the experiment concludes. `live_build`, the default, shows the paywall's deployed build, as everywhere else the paywall is shown, deploying nothing. `tested_build` first deploys the build the winning arm ran to each environment where it is not the deployed one, which changes the paywall everywhere it is shown there and needs the permission to deploy paywalls (`project:paywalls:publish`), then concludes.
+     * Which build each location shows once the experiment concludes. `live_build`, the default, shows the flow's deployed build, as everywhere else the flow is shown, deploying nothing. `tested_build` first deploys the build the winning arm ran to each environment where it is not the deployed one, which changes the flow everywhere it is shown there and needs the permission to deploy flows (`project:paywalls:publish`), then concludes.
      *
      * @var string
      */
@@ -47,7 +47,7 @@ class ConcludeExperimentBodyJsonEncoding
         return $this;
     }
     /**
-     * Which build each location shows once the experiment concludes. `live_build`, the default, shows the paywall's deployed build, as everywhere else the paywall is shown, deploying nothing. `tested_build` first deploys the build the winning arm ran to each environment where it is not the deployed one, which changes the paywall everywhere it is shown there and needs the permission to deploy paywalls (`project:paywalls:publish`), then concludes.
+     * Which build each location shows once the experiment concludes. `live_build`, the default, shows the flow's deployed build, as everywhere else the flow is shown, deploying nothing. `tested_build` first deploys the build the winning arm ran to each environment where it is not the deployed one, which changes the flow everywhere it is shown there and needs the permission to deploy flows (`project:paywalls:publish`), then concludes.
      *
      * @return string
      */
@@ -56,7 +56,7 @@ class ConcludeExperimentBodyJsonEncoding
         return $this->rollOut;
     }
     /**
-     * Which build each location shows once the experiment concludes. `live_build`, the default, shows the paywall's deployed build, as everywhere else the paywall is shown, deploying nothing. `tested_build` first deploys the build the winning arm ran to each environment where it is not the deployed one, which changes the paywall everywhere it is shown there and needs the permission to deploy paywalls (`project:paywalls:publish`), then concludes.
+     * Which build each location shows once the experiment concludes. `live_build`, the default, shows the flow's deployed build, as everywhere else the flow is shown, deploying nothing. `tested_build` first deploys the build the winning arm ran to each environment where it is not the deployed one, which changes the flow everywhere it is shown there and needs the permission to deploy flows (`project:paywalls:publish`), then concludes.
      *
      * @param string $rollOut
      *

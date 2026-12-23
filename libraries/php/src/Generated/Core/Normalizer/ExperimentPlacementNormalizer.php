@@ -37,19 +37,19 @@ class ExperimentPlacementNormalizer implements DenormalizerInterface, Normalizer
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
-        if (\array_key_exists('paywallLocationId', $data)) {
-            $object->setPaywallLocationId($data['paywallLocationId']);
+        if (\array_key_exists('locationId', $data)) {
+            $object->setLocationId($data['locationId']);
         }
-        if (\array_key_exists('paywallId', $data)) {
-            $object->setPaywallId($data['paywallId']);
+        if (\array_key_exists('flowId', $data)) {
+            $object->setFlowId($data['flowId']);
         }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
     {
         $dataArray = [];
-        $dataArray['paywallLocationId'] = $data->getPaywallLocationId();
-        $dataArray['paywallId'] = $data->getPaywallId();
+        $dataArray['locationId'] = $data->getLocationId();
+        $dataArray['flowId'] = $data->getFlowId();
         return $dataArray;
     }
     public function getSupportedTypes(?string $format = null): array

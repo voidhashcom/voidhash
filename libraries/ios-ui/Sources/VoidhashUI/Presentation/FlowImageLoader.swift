@@ -27,9 +27,8 @@ package enum FlowImageLoader {
     /// image downloaded again, and downloaded bytes that do not are neither returned nor kept.
     /// Such bytes are asked of the server once more, past the HTTP cache, once per URL while the
     /// process lives.
-    /// They are hashed once, off the main thread, before anything decodes them. An image the
-    /// build did not pin (`nil`), a URL typed in the designer or worked out on the device,
-    /// cannot be verified and is returned as it arrives.
+    /// Inline images must match their declared type. The caller checks membership in the
+    /// package and allows unpinned remote images only for packages before ABI 19.
     ///
     /// The store is read first, so a flow already shown, or preloaded, has its images while
     /// the host serving them cannot be reached. A flow names its images itself, so only URLs
@@ -45,13 +44,25 @@ package enum FlowImageLoader {
         _ urlString: String, sha256: String?, using session: URLSession,
         store: FlowImageStore? = nil, maxBytes: Int = maxImageBytes
     ) async throws -> Data {
+        try Task.checkCancellation()
+        let maxBytes = min(maxBytes, maxImageBytes)
+        if urlString.hasPrefix("data:") {
+            guard let data = FlowUrlPolicy.dataImage(urlString), data.count <= maxBytes,
+                let type = FlowImageStore.imageType(data),
+                urlString.dropFirst(5).prefix(while: { $0 != ";" && $0 != "," }).lowercased() == type
+            else { throw FlowImageMismatch() }
+            try FlowImageStore.verify(data, sha256: sha256)
+            return data
+        }
         guard let url = FlowImageStore.remoteUrl(urlString, pinned: sha256 != nil) else {
             throw UnsupportedURL()
         }
         if let stored = await store?.image(at: urlString, sha256: sha256) {
+            guard stored.count <= maxBytes else { throw FlowDownloadError.tooLarge(maxBytes: maxBytes) }
             return stored
         }
         func keep(_ image: Data) async throws {
+            try Task.checkCancellation()
             if let store {
                 try await store.store(image, at: urlString, sha256: sha256)
             } else {

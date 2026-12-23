@@ -29,7 +29,7 @@ class SdkResolvedPaywallJsonEncodingLocation
      */
     protected $name;
     /**
-     * The location's slug, which the app shows paywalls by.
+     * The location's slug, which the app shows flows by.
      *
      * @var string
      */
@@ -97,7 +97,7 @@ class SdkResolvedPaywallJsonEncodingLocation
         return $this;
     }
     /**
-     * The location's slug, which the app shows paywalls by.
+     * The location's slug, which the app shows flows by.
      *
      * @return string
      */
@@ -106,7 +106,7 @@ class SdkResolvedPaywallJsonEncodingLocation
         return $this->slug;
     }
     /**
-     * The location's slug, which the app shows paywalls by.
+     * The location's slug, which the app shows flows by.
      *
      * @param string $slug
      *

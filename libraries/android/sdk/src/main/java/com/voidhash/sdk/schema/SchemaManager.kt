@@ -76,6 +76,8 @@ class SchemaManager(
     private val awaitForeground: suspend () -> Unit = {},
     /** Receives the server's JSON of every schema [onSchema] receives, for a host that wants it. */
     private val onSchemaJson: (JSONObject) -> Unit = {},
+    /** Called after every attempt of the background refresh that brought no schema. */
+    private val onUnavailable: () -> Unit = {},
 ) {
     private data class FetchedSchema(val raw: JSONObject, val value: RuntimeSchema)
 
@@ -190,6 +192,7 @@ class SchemaManager(
                 } catch (error: Throwable) {
                     val cause = (error as? FailedToFetchSchemaException)?.cause ?: error
                     if (classifyFailure(cause) == FailureClass.VERDICT) {
+                        onUnavailable()
                         onWarning("Failed to refresh the Voidhash schema: ${error.message}")
                         return
                     }
@@ -209,6 +212,7 @@ class SchemaManager(
                     retryAfterMs = (cause as? VoidhashApiException)?.retryAfterMs
                 }
             }
+            onUnavailable()
             clock.sleep(retryDelayMs(attempt, retryAfterMs))
             attempt += 1
         }

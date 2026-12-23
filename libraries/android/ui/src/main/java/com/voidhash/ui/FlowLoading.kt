@@ -70,6 +70,7 @@ internal class LoadingDialog(
     delayMs: Long = FlowLoading.DELAY_MS,
 ) : FlowLoadingSession {
     private val handler = Handler(Looper.getMainLooper())
+    private val dueAt = SystemClock.uptimeMillis() + delayMs
     private val showing = Runnable { show() }
     private var dialog: Dialog? = null
     private var ended = false
@@ -123,7 +124,27 @@ internal class LoadingDialog(
         afterEnd.clear()
     }
 
-    private fun cancel() {
+    /** The flow window now has focus. Keep cancellation there until its first usable frame. */
+    fun handOver(showClose: (Boolean) -> Unit) {
+        if (ended) return
+        handler.removeCallbacks(showing)
+        val due = Runnable { if (!ended) showClose(true) }
+        if (isShowing || SystemClock.uptimeMillis() >= dueAt) due.run() else handler.postAtTime(due, dueAt)
+        afterEnd {
+            handler.removeCallbacks(due)
+            showClose(false)
+        }
+    }
+
+    /**
+     * The flow above has drawn a screen, which has a way out or its own close button: the standard
+     * loading state's no longer shows through beside it.
+     */
+    fun hideClose() {
+        dialog?.findViewById<View>(LOADING_CLOSE_ID)?.visibility = View.GONE
+    }
+
+    fun cancel() {
         if (!ended) onCancel()
     }
 
@@ -185,7 +206,9 @@ internal fun standardLoadingView(context: Context, cancel: () -> Unit): View {
     root.addView(progress, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
 
     val glyph = CloseGlyph(foreground, CloseGlyph.faint(foreground), density)
-    root.addView(closeButton(context, glyph, context.getString(android.R.string.cancel), cancel))
+    val close = closeButton(context, glyph, context.getString(android.R.string.cancel), cancel)
+    close.id = LOADING_CLOSE_ID
+    root.addView(close)
 
     // Inside the system bars and display cutouts, as a flow lays itself out.
     root.setOnApplyWindowInsetsListener { view, insets ->
@@ -212,6 +235,9 @@ internal fun standardLoadingView(context: Context, cancel: () -> Unit): View {
 
 /** The standard loading state's indicator, which TalkBack focuses when it appears. */
 internal val LOADING_INDICATOR_ID = View.generateViewId()
+
+/** The standard loading state's close button. */
+internal val LOADING_CLOSE_ID = View.generateViewId()
 
 /** The background of [context]'s theme, `android:colorBackground`, or white or black by the night mode. */
 private fun backgroundOf(context: Context): Int =

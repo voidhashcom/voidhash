@@ -430,13 +430,14 @@ public final class StoreKitEngine: StoreKitEngineProtocol, @unchecked Sendable {
         -> StoreKitPurchaseResult
     {
         guard let productStore = currentProductStore else {
-            throw VoidhashStoreError.storeKitNotInitialized
+            throw VoidhashStoreError.storeKitNotInitialized.withNothingBought()
         }
         guard let product = await productStore.getProduct(productID: sku) else {
-            throw VoidhashStoreError.invalidProductId
+            throw VoidhashStoreError.invalidProductId.withNothingBought()
         }
         guard request.quantity >= 1 else {
             throw VoidhashStoreError.invalidArgument("\(request.quantity) is not a quantity to buy")
+                .withNothingBought()
         }
 
         var options: Set<Product.PurchaseOption> = []
@@ -449,15 +450,17 @@ public final class StoreKitEngine: StoreKitEngineProtocol, @unchecked Sendable {
         if request.simulatesAskToBuyInSandbox {
             options.insert(.simulatesAskToBuyInSandbox(true))
         }
-        switch request.offer {
-        case nil:
-            break
-        case .promotional(let offer)?:
-            options.formUnion(
-                try Self.promotionalOfferOptions(
-                    offer, of: product, appAccountToken: request.appAccountToken))
-        case .winBack(let offerId)?:
-            options.insert(try Self.winBackOfferOption(offerId, of: product))
+        try VoidhashStoreError.beforeStoreSheet {
+            switch request.offer {
+            case nil:
+                break
+            case .promotional(let offer)?:
+                options.formUnion(
+                    try Self.promotionalOfferOptions(
+                        offer, of: product, appAccountToken: request.appAccountToken))
+            case .winBack(let offerId)?:
+                options.insert(try Self.winBackOfferOption(offerId, of: product))
+            }
         }
 
         let result: Product.PurchaseResult
@@ -552,8 +555,59 @@ public final class StoreKitEngine: StoreKitEngineProtocol, @unchecked Sendable {
     /// being unavailable, as the SDK documents, rather than a failed purchase; refused as the
     /// user is not eligible for it, it has the reason `ineligibleForOffer`, as Google Play's
     /// refusal has on Android. A cancel StoreKit reports by throwing, such as a dismissed App
-    /// Store sign-in, is `USER_CANCELLED`; anything else is `PURCHASE_FAILED`.
+    /// Store sign-in, is `USER_CANCELLED`; anything else is `PURCHASE_FAILED`. Marked as having
+    /// bought nothing only where ``soldNothing(_:)`` knows.
     static func purchaseError(_ error: any Error, withOffer: Bool) -> VoidhashStoreError {
+        let mapped = mappedPurchaseError(error, withOffer: withOffer)
+        return soldNothing(error) ? mapped.withNothingBought() : mapped
+    }
+
+    /// Whether StoreKit's `error` says that it refused the purchase. StoreKit does not tell
+    /// whether its sheet was shown, so a lost connection, a failure of the system and an error
+    /// this SDK does not know leave open whether the user paid.
+    private static func soldNothing(_ error: any Error) -> Bool {
+        if let refusal = error as? Product.PurchaseError {
+            switch refusal {
+            case .invalidQuantity, .productUnavailable, .purchaseNotAllowed, .ineligibleForOffer,
+                .invalidOfferIdentifier, .invalidOfferPrice, .invalidOfferSignature,
+                .missingOfferParameters:
+                return true
+            default:
+                return false
+            }
+        }
+        guard let failure = error as? StoreKitError else {
+            return false
+        }
+        switch failure {
+        case .notAvailableInStorefront:
+            return true
+        default:
+            break
+        }
+        if #available(iOS 15.4, macOS 12.3, tvOS 15.4, watchOS 8.5, *), case .notEntitled = failure {
+            return true
+        }
+        #if compiler(>=6.1)
+            if #available(iOS 18.4, macOS 15.4, tvOS 18.4, watchOS 11.4, visionOS 2.4, *),
+                case .unsupported = failure
+            {
+                return true
+            }
+        #endif
+        #if compiler(>=6.4)
+            if #available(iOS 27.0, macOS 27.0, tvOS 27.0, watchOS 27.0, visionOS 27.0, *),
+                case .invalidPresentationContext = failure
+            {
+                return true
+            }
+        #endif
+        return false
+    }
+
+    private static func mappedPurchaseError(_ error: any Error, withOffer: Bool)
+        -> VoidhashStoreError
+    {
         if withOffer, let purchaseError = error as? Product.PurchaseError {
             switch purchaseError {
             case .ineligibleForOffer:
@@ -588,7 +642,7 @@ public final class StoreKitEngine: StoreKitEngineProtocol, @unchecked Sendable {
             #if compiler(>=6.4)
             if #available(iOS 27.0, visionOS 27.0, *) {
                 guard let viewController = await topViewController() else {
-                    throw VoidhashStoreError.paywallPresenterNotAvailable
+                    throw VoidhashStoreError.presenterNotAvailable
                 }
                 let verification: VerificationResult<Transaction>
                 do {
@@ -808,7 +862,7 @@ public final class StoreKitEngine: StoreKitEngineProtocol, @unchecked Sendable {
             }
             #if os(visionOS)
                 guard let scene else {
-                    throw VoidhashStoreError.windowSceneNotFound
+                    throw VoidhashStoreError.windowSceneNotFound.withNothingBought()
                 }
                 return try await product.purchase(confirmIn: scene, options: options)
             #else

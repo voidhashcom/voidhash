@@ -25,7 +25,7 @@ class AuditLogEntryJsonEncoding
      */
     protected $projectId;
     /**
-     * The kind of entity that changed, such as `product`, `paywall`, `paywall_build`, `feature_flag`, `automation` or `api_key`.
+     * The kind of entity that changed, such as `product`, `feature_flag`, `automation` or `api_key`.
      *
      * @var string
      */
@@ -37,7 +37,7 @@ class AuditLogEntryJsonEncoding
      */
     protected $entityId;
     /**
-     * The entity the changed one belongs to, such as a build's paywall; null when it belongs to none.
+     * The entity the changed one belongs to, such as a build's flow; null when it belongs to none.
      *
      * @var string|null
      */
@@ -123,7 +123,7 @@ class AuditLogEntryJsonEncoding
         return $this;
     }
     /**
-     * The kind of entity that changed, such as `product`, `paywall`, `paywall_build`, `feature_flag`, `automation` or `api_key`.
+     * The kind of entity that changed, such as `product`, `feature_flag`, `automation` or `api_key`.
      *
      * @return string
      */
@@ -132,7 +132,7 @@ class AuditLogEntryJsonEncoding
         return $this->entityType;
     }
     /**
-     * The kind of entity that changed, such as `product`, `paywall`, `paywall_build`, `feature_flag`, `automation` or `api_key`.
+     * The kind of entity that changed, such as `product`, `feature_flag`, `automation` or `api_key`.
      *
      * @param string $entityType
      *
@@ -167,7 +167,7 @@ class AuditLogEntryJsonEncoding
         return $this;
     }
     /**
-     * The entity the changed one belongs to, such as a build's paywall; null when it belongs to none.
+     * The entity the changed one belongs to, such as a build's flow; null when it belongs to none.
      *
      * @return string|null
      */
@@ -176,7 +176,7 @@ class AuditLogEntryJsonEncoding
         return $this->parentEntityId;
     }
     /**
-     * The entity the changed one belongs to, such as a build's paywall; null when it belongs to none.
+     * The entity the changed one belongs to, such as a build's flow; null when it belongs to none.
      *
      * @param string|null $parentEntityId
      *

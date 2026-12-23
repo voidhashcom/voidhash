@@ -17,6 +17,8 @@ import { isAnonymousDistinctId } from "./anonymous-id";
 const PENDING = "pending";
 /** How long one request waits for the app's callback before it goes out without a token. */
 const WAIT_MS = 5_000;
+/** The same for a request Voidhash also answers without a token, such as resolving a flow. */
+const SHORT_WAIT_MS = 2_000;
 /** A callback that has not answered by then is asked again. */
 const CALLBACK_TIMEOUT_MS = 30_000;
 /** How long before it expires a token is replaced. */
@@ -196,7 +198,7 @@ export const makeIdentityTokens = Effect.fnUntraced(function* makeIdentityTokens
         });
 
   /** The token to send for `person`, from the app when none is held. */
-  const tokenFor = (person: string) =>
+  const tokenFor = (person: string, waitMs = WAIT_MS) =>
     Effect.gen(function* tokenFor() {
       const before = yield* heldFor(person);
       const now = yield* Clock.currentTimeMillis;
@@ -214,9 +216,9 @@ export const makeIdentityTokens = Effect.fnUntraced(function* makeIdentityTokens
       if (before.value !== PENDING) return before;
       const answered = yield* Effect.timeoutOption(
         Deferred.await(request.answered),
-        Math.max(request.startedAt + WAIT_MS - now, 0),
+        Math.max(request.startedAt + waitMs - now, 0),
       );
-      if (Option.isNone(answered) && !request.isLate) {
+      if (Option.isNone(answered) && waitMs === WAIT_MS && !request.isLate) {
         request.isLate = true;
         report(
           person,
@@ -230,18 +232,19 @@ export const makeIdentityTokens = Effect.fnUntraced(function* makeIdentityTokens
   /**
    * Sends a request made for `person` with their token. A refused token is replaced once. While
    * Voidhash takes no request without a token and there is none, the request is not sent, and is
-   * answered here the way Voidhash would.
+   * answered here the way Voidhash would, unless `isOptional` says that Voidhash answers it anyway.
    */
   const send = <E>(
     person: string,
     request: (token: Option.Option<string>) => Effect.Effect<HttpResponse, E>,
+    isOptional = false,
   ): Effect.Effect<HttpResponse, E> =>
     Effect.gen(function* sendWithToken() {
-      const token = yield* tokenFor(person);
+      const token = yield* tokenFor(person, isOptional ? SHORT_WAIT_MS : WAIT_MS);
       const isPending = Option.contains(token, PENDING);
       if (isPending) {
         waiting.add(person);
-        if ((yield* Clock.currentTimeMillis) < requiredUntil) {
+        if (!isOptional && (yield* Clock.currentTimeMillis) < requiredUntil) {
           return {
             headers: {},
             json: Option.some({ code: "identity_token_required" }),

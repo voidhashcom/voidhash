@@ -28,10 +28,19 @@ import VoidhashCore
         func load(package: Data) throws
         /// Shows `package` with `runtimeModule`, which ``prepareRuntimeModule(_:)`` got ready,
         /// or, for `nil`, as ``load(package:)`` does.
-        func load(package: Data, runtimeModule: SdkResolvedPaywall.FlowPackage.RuntimeModule?)
+        func load(package: Data, runtimeModule: SdkResolvedFlow.FlowPackage.RuntimeModule?)
             throws
+        /// Shows `package` for `presentation`, the SDK's verified presentation of it; by
+        /// default as ``load(package:runtimeModule:)`` does.
+        func load(
+            package: Data, runtimeModule: SdkResolvedFlow.FlowPackage.RuntimeModule?,
+            presentation: FlowDisplay
+        ) throws
         /// Delivers a host → flow bridge envelope.
         func postMessage(_ message: String)
+        /// Has the flow report, through ``onMessage``, the answers it did not report yet, before
+        /// it leaves the screen without having ended itself.
+        func reportAnswers()
         /// The direction the flow lays its screens out in, once it shows one; `nil` when it
         /// declares none, and the app's direction applies.
         var flowLayoutDirection: UIUserInterfaceLayoutDirection? { get }
@@ -39,32 +48,41 @@ import VoidhashCore
         /// none has to be prepared; the release is then shown only if the view reads its
         /// package's format.
         nonisolated static func runtimeModule(
-            for flowPackage: SdkResolvedPaywall.FlowPackage
-        ) -> SdkResolvedPaywall.FlowPackage.RuntimeModule?
+            for flowPackage: SdkResolvedFlow.FlowPackage
+        ) -> SdkResolvedFlow.FlowPackage.RuntimeModule?
         /// Gets `runtimeModule` ready to show a release with, before the release is presented.
         ///
         /// - Throws: When no module that runs the release is available.
         nonisolated static func prepareRuntimeModule(
-            _ runtimeModule: SdkResolvedPaywall.FlowPackage.RuntimeModule
+            _ runtimeModule: SdkResolvedFlow.FlowPackage.RuntimeModule
         ) async throws
     }
 
     extension FlowViewHost {
+        package func reportAnswers() {}
+
         /// Shows every package as ``load(package:)`` does.
         package func load(
-            package: Data, runtimeModule: SdkResolvedPaywall.FlowPackage.RuntimeModule?
+            package: Data, runtimeModule: SdkResolvedFlow.FlowPackage.RuntimeModule?
         ) throws {
             try load(package: package)
         }
 
+        package func load(
+            package: Data, runtimeModule: SdkResolvedFlow.FlowPackage.RuntimeModule?,
+            presentation: FlowDisplay
+        ) throws {
+            try load(package: package, runtimeModule: runtimeModule)
+        }
+
         package nonisolated static func runtimeModule(
-            for flowPackage: SdkResolvedPaywall.FlowPackage
-        ) -> SdkResolvedPaywall.FlowPackage.RuntimeModule? {
+            for flowPackage: SdkResolvedFlow.FlowPackage
+        ) -> SdkResolvedFlow.FlowPackage.RuntimeModule? {
             return nil
         }
 
         package nonisolated static func prepareRuntimeModule(
-            _ runtimeModule: SdkResolvedPaywall.FlowPackage.RuntimeModule
+            _ runtimeModule: SdkResolvedFlow.FlowPackage.RuntimeModule
         ) async throws {}
 
         package var flowLayoutDirection: UIUserInterfaceLayoutDirection? {
@@ -101,6 +119,7 @@ import VoidhashCore
         /// Main-thread state. Weak, because UIKit owns a presented controller and releases it
         /// when it left the screen, whoever dismissed it.
         private weak var presented: FlowViewController<View>?
+        private var dismissal: Task<Void, Never>?
         /// Main-thread state: the presentations waiting for their flow, with what cancels each.
         private var waiting: [Int: FlowLoadingCancelledHandler] = [:]
         /// Main-thread state: shows the loading state once the presentations have waited for it.
@@ -111,6 +130,44 @@ import VoidhashCore
         /// Main-thread state: flows on their way to the screen. No loading state is presented
         /// meanwhile: it would take the transition the flow is about to start.
         private var arriving = 0
+        /// A flow on its way to the screen, from before the SDK is asked for its configuration.
+        @MainActor
+        private final class ArrivingFlow {
+            let locationSlug: String
+            /// Its view, once that is loaded and has its configuration.
+            private var view: View?
+            /// What the SDK sent before then, in order.
+            private var kept: [String] = []
+
+            init(locationSlug: String) {
+                self.locationSlug = locationSlug
+            }
+
+            func postMessage(_ message: String) {
+                if let view {
+                    view.postMessage(message)
+                } else {
+                    kept.append(message)
+                }
+            }
+
+            /// Hands `view` its configuration, then what was kept, then every later message.
+            /// Without a configuration what was kept is dropped: the flow is configured once it
+            /// sends `ready`, with everything as it is by then, and can use nothing before that.
+            func arrive(in view: View, configuration: String?) {
+                if let configuration {
+                    view.postMessage(configuration)
+                    kept.forEach(view.postMessage)
+                }
+                kept = []
+                self.view = view
+            }
+        }
+
+        /// Main-thread state: the flow on its way to the screen. What the SDK sends its location
+        /// meanwhile, such as prices or an input the app changed, is for this flow and not for one
+        /// still on screen: the SDK sends nothing to a flow that ended.
+        private var arrivingFlow: ArrivingFlow?
         /// Main-thread state: the location whose flow shows the close control, as the SDK last
         /// said; it applies to that flow from its first frame.
         private var fallbackCloseLocation: String?
@@ -140,7 +197,7 @@ import VoidhashCore
 
         /// A release shown with a runtime module is shown whatever its package's format: the
         /// module reads its package, not this SDK.
-        package func supportsFlowPackage(_ flowPackage: SdkResolvedPaywall.FlowPackage) -> Bool {
+        package func supportsFlowPackage(_ flowPackage: SdkResolvedFlow.FlowPackage) -> Bool {
             if View.runtimeModule(for: flowPackage) != nil {
                 return true
             }
@@ -162,7 +219,7 @@ import VoidhashCore
         package func show(
             locationSlug: String,
             package: Data,
-            flowPackage: SdkResolvedPaywall.FlowPackage,
+            flowPackage: SdkResolvedFlow.FlowPackage,
             onBridgeEvent: FlowMessageHandler?,
             onDismiss: FlowDismissedHandler?,
             onFailure: FlowFailedHandler?
@@ -188,6 +245,10 @@ import VoidhashCore
 
         package func postMessage(locationSlug: String, data: String) {
             Task { @MainActor in
+                if let arrivingFlow = self.arrivingFlow, arrivingFlow.locationSlug == locationSlug {
+                    arrivingFlow.postMessage(data)
+                    return
+                }
                 guard let presented = self.presented, presented.locationSlug == locationSlug
                 else {
                     return
@@ -340,11 +401,12 @@ import VoidhashCore
                 }
             }
             // Closed meanwhile: the presentation was cancelled, and the controller is leaving.
-            guard loadingOnScreen() === controller else {
+            guard !Task.isCancelled, FlowDisplay.current.allowed(), loadingOnScreen() === controller else {
                 return false
             }
             controller.onLeftScreen = onDismiss
             controller.show(flowView: flowView, locationSlug: locationSlug)
+            if loading.shows { controller.keepLoadingClose(delay: loadingDelay) }
             // At once: the loading state showed its own close in the same place.
             controller.showFallbackClose(fallbackCloseLocation == locationSlug, animated: false)
             return true
@@ -363,11 +425,22 @@ import VoidhashCore
         private func present(
             locationSlug: String,
             package: Data,
-            runtimeModule: SdkResolvedPaywall.FlowPackage.RuntimeModule?,
+            runtimeModule: SdkResolvedFlow.FlowPackage.RuntimeModule?,
             onBridgeEvent: FlowMessageHandler?,
             onDismiss: FlowDismissedHandler?,
             onFailure: FlowFailedHandler?
         ) async throws -> Bool {
+            // Before the configuration is asked for: what changes from then on is sent apart, and
+            // can get here first.
+            let arrival = ArrivingFlow(locationSlug: locationSlug)
+            arrivingFlow = arrival
+            defer {
+                if arrivingFlow === arrival { arrivingFlow = nil }
+            }
+            // Read before anything is shown, so the first frame has the flow's language, inputs,
+            // saved answers and prices; the loading state stays, or still appears, meanwhile.
+            let configuration = await FlowDisplay.current.configuration()
+            guard !Task.isCancelled, FlowDisplay.current.allowed() else { return false }
             // A loading state due now would take the transition this flow is about to start.
             arriving += 1
             defer { arriving -= 1 }
@@ -377,14 +450,33 @@ import VoidhashCore
             let warn = context.warn
             flowView.onMessage = { message in onBridgeEvent?(message) }
             flowView.onError = { message in warn("[\(locationSlug)] \(message)") }
-            flowView.onFailure = { message in onFailure?(message) }
+            (flowView as? FlowView)?.presentationVisible = false
+            (flowView as? FlowView)?.canDisplay = FlowDisplay.current.allowed
+            flowView.onFailure = { [weak self, weak flowView] message in
+                guard let self, let flowView, flowView.onFailure != nil else { return }
+                flowView.onFailure = nil
+                flowView.onMessage = nil
+                // The runtime cannot answer a close request, even during checkout.
+                // UIKit links a newly presented controller after its first layout.
+                Task { @MainActor in
+                    guard let controller = self.presented, controller.flowView === flowView,
+                        !controller.isLeaving
+                    else { return }
+                    controller.onLeftScreen = nil
+                    onFailure?(message)
+                    await self.dismissPresented()
+                }
+            }
             flowView.onImageMismatch = context.onImageMismatch.map { report in { url in report(url) } }
             do {
-                try flowView.load(package: package, runtimeModule: runtimeModule)
+                try flowView.load(
+                    package: package, runtimeModule: runtimeModule, presentation: FlowDisplay.current)
             } catch {
+                FlowDisplay.current.quarantine()
                 warn("The flow for \"\(locationSlug)\" could not be shown: \(error)")
                 return false
             }
+            arrival.arrive(in: flowView, configuration: configuration)
 
             if await takeOverLoading(
                 flowView: flowView, locationSlug: locationSlug, onDismiss: onDismiss)
@@ -392,6 +484,7 @@ import VoidhashCore
                 return true
             }
 
+            guard !Task.isCancelled, FlowDisplay.current.allowed() else { return false }
             // The SDK dismisses a flow before it shows the next, so normally nothing is here.
             await dismissPresented()
 
@@ -402,7 +495,7 @@ import VoidhashCore
             controller.showFallbackClose(fallbackCloseLocation == locationSlug, animated: false)
 
             guard let candidate = context.presentingViewController() else {
-                throw VoidhashStoreError.paywallPresenterNotAvailable
+                throw VoidhashStoreError.presenterNotAvailable
             }
             // A transition the controller is part of has to end first, such as the dismissal
             // of a screen the app closed just before. What is on top can differ afterwards.
@@ -413,8 +506,9 @@ import VoidhashCore
             {
                 return true
             }
+            guard !Task.isCancelled, FlowDisplay.current.allowed() else { return false }
             guard let presenting = context.presentingViewController() else {
-                throw VoidhashStoreError.paywallPresenterNotAvailable
+                throw VoidhashStoreError.presenterNotAvailable
             }
             // UIKit presents only from a controller that is on screen and presents nothing.
             guard presenting.viewIfLoaded?.window != nil,
@@ -427,6 +521,8 @@ import VoidhashCore
             }
 
             let presented = await Self.transition { completion in
+                guard !Task.isCancelled, FlowDisplay.current.allowed() else { return false }
+                if self.loading.shows { controller.keepLoadingClose(delay: self.loadingDelay) }
                 presenting.present(controller, animated: true, completion: completion)
                 // UIKit links the two controllers before `present` returns, unless it dropped
                 // the presentation.
@@ -451,7 +547,21 @@ import VoidhashCore
             guard let controller = presented else {
                 return
             }
+            if let dismissal {
+                await dismissal.value
+                return
+            }
             controller.isLeaving = true
+            controller.flowView?.reportAnswers()
+            (controller.flowView as? FlowView)?.presentationVisible = false
+            let task = Task { @MainActor in await self.remove(controller) }
+            dismissal = task
+            await task.value
+            dismissal = nil
+        }
+
+        @MainActor
+        private func remove(_ controller: FlowViewController<View>) async {
             // A dismissal UIKit dropped is asked for once more, without animation, which leaves
             // nothing for another transition to overlap.
             for animated in [true, false] {
@@ -637,6 +747,11 @@ import VoidhashCore
 
         /// Whether the SDK's close control is to show over the flow.
         package private(set) var showsFallbackClose = false
+        private var screenNeedsClose = false
+        private var cancelLoading: FlowLoadingCancelledHandler?
+        /// The standard loading state while it fades out over the flow.
+        private weak var leavingLoadingView: StandardFlowLoadingView?
+        private var loadingCloseDue: Task<Void, Never>?
         /// The SDK's close control, once it was first shown.
         private(set) var fallbackClose: FlowFallbackClose?
         /// Reads what the flow draws under the close control, which takes a light or dark
@@ -714,15 +829,40 @@ import VoidhashCore
 
         // MARK: - Close control
 
+        /// A view can occupy the window before it has a configured, interactive frame.
+        /// Keep the native escape available even when the flow cannot answer a close request. It
+        /// shows until the flow's first screen is drawn, which has a way out or needs the control.
+        package func keepLoadingClose(delay: TimeInterval) {
+            guard let flow = flowView as? FlowView, let cancel = FlowDisplay.current.cancelLoading else { return }
+            let remaining = max(0, delay - FlowDisplay.current.elapsed())
+            loadingCloseDue = Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: UInt64(remaining * 1_000_000_000))
+                guard !Task.isCancelled, let self, !self.isLeaving else { return }
+                self.cancelLoading = cancel
+                self.showFallbackClose(self.screenNeedsClose, animated: false)
+            }
+            flow.onFirstDisplay = { [weak self] in
+                guard let self else { return }
+                self.loadingCloseDue?.cancel()
+                self.loadingCloseDue = nil
+                self.cancelLoading = nil
+                self.showFallbackClose(self.screenNeedsClose, animated: false)
+            }
+        }
+
         /// Shows or hides the SDK's close control over the flow, fading briefly when `animated`
         /// and the flow is on screen. Before that, it is simply there with the flow's first frame.
-        package func showFallbackClose(_ shows: Bool, animated: Bool) {
+        package func showFallbackClose(_ required: Bool, animated: Bool) {
+            screenNeedsClose = required
+            let shows = required || (cancelLoading != nil && !flowHasScreen)
             guard shows != showsFallbackClose else {
                 return
             }
             showsFallbackClose = shows
             updateFallbackClose(animated: animated && !isAppearing)
         }
+
+        private var flowHasScreen: Bool { (flowView as? FlowView)?.hasScreen == true }
 
         private func updateFallbackClose(animated: Bool) {
             guard let container, let flowView, showsFallbackClose || fallbackClose != nil else {
@@ -783,6 +923,10 @@ import VoidhashCore
             guard !isLeaving, let flowView else {
                 return
             }
+            if let cancelLoading {
+                cancelLoading()
+                return
+            }
             let now = uptime()
             if let requested = closeRequestedAt, now - requested < Self.closeRequestTimeout {
                 return
@@ -808,6 +952,13 @@ import VoidhashCore
         private var isAppearing = false
 
         private func watchedAreaChanged() {
+            if flowHasScreen, !screenNeedsClose {
+                // In the frame that draws the first screen, so no control sits on its way out.
+                leavingLoadingView?.closeButton.isHidden = true
+                if cancelLoading != nil {
+                    showFallbackClose(false, animated: false)
+                }
+            }
             if showsFallbackClose {
                 // The flow's layout direction is known once it shows a screen.
                 container?.setNeedsLayout()
@@ -853,6 +1004,7 @@ import VoidhashCore
         override package func viewDidAppear(_ animated: Bool) {
             super.viewDidAppear(animated)
             isAppearing = false
+            (flowView as? FlowView)?.presentationVisible = true
             statusBar?.changed()
             if showsFallbackClose {
                 fallbackCloseContrast?.changed()
@@ -882,19 +1034,23 @@ import VoidhashCore
             flowView.frame = view.bounds
             guard let loadingView else {
                 view.addSubview(flowView)
+                (flowView as? FlowView)?.presentationVisible = true
                 return
             }
             self.loadingView = nil
+            leavingLoadingView = loadingView as? StandardFlowLoadingView
             view.insertSubview(flowView, belowSubview: loadingView)
             loadingView.isUserInteractionEnabled = false
             loadingView.accessibilityElementsHidden = true
             if UIAccessibility.isReduceMotionEnabled || view.window == nil {
                 loadingView.removeFromSuperview()
+                (flowView as? FlowView)?.presentationVisible = true
             } else {
                 UIView.animate(
                     withDuration: 0.2, animations: { loadingView.alpha = 0 },
                     completion: { [weak statusBar] _ in
                         loadingView.removeFromSuperview()
+                        (flowView as? FlowView)?.presentationVisible = true
                         // The loading state has left: what is under the bar is the flow's.
                         statusBar?.changed()
                     })
@@ -916,9 +1072,12 @@ import VoidhashCore
 
         /// Reports, once, that the controller left the screen.
         package func leftScreen() {
-            let handler = onLeftScreen
+            loadingCloseDue?.cancel()
+            guard let handler = onLeftScreen else { return }
             onLeftScreen = nil
-            handler?()
+            // The app or the system may have taken the window away without asking the presenter.
+            flowView?.reportAnswers()
+            handler()
         }
     }
 #else

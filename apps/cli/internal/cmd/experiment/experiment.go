@@ -1,6 +1,6 @@
-// Package experiment holds `voidhash experiment`: A/B tests of paywalls and
+// Package experiment holds `voidhash experiment`: A/B tests of flows and
 // feature flags. An experiment splits end users between arms, each showing
-// a paywall at its paywall locations, giving feature flags a value, or
+// a flow at its locations, giving feature flags a value, or
 // both. Metrics are fixed once it starts; arms are locked while it runs.
 package experiment
 
@@ -24,11 +24,11 @@ func New(app *cli.App) *cobra.Command {
 		Use:     "experiment",
 		Aliases: []string{"experiments"},
 		Short:   "A/B tests: set up arms, start, follow the results, and conclude.",
-		Long: `A/B tests of paywalls and feature flags: set up arms, start, follow the results, and conclude with a winner.
+		Long: `A/B tests of flows and feature flags: set up arms, start, follow the results, and conclude with a winner.
 
-An experiment splits end users between arms. Each arm shows a paywall at its paywall locations, gives feature flags a value, or both. What counts as a conversion is fixed once it starts, and the arms are locked while it runs.
+An experiment splits end users between arms. Each arm shows a flow at its locations, gives feature flags a value, or both. What counts as a conversion is fixed once it starts, and the arms are locked while it runs.
 
-Each arm keeps the build of its paywall deployed when the experiment started, whatever 'voidhash paywall deploy' deploys later; 'voidhash experiment deploy-arm' moves one arm to another build.`,
+Each arm keeps the build of its flow deployed when the experiment started, whatever 'voidhash flow deploy' deploys later; 'voidhash experiment deploy-arm' moves one arm to another build.`,
 	}
 	cmd.AddCommand(
 		newList(app), newView(app), newCreate(app), newEdit(app),
@@ -58,14 +58,14 @@ type experiment struct {
 }
 
 type rolloutDifference struct {
-	PaywallLocationID string `json:"paywallLocationId"`
+	LocationID        string `json:"locationId"`
 	Environment       string `json:"environment"`
 	TestedBuildNumber int    `json:"testedBuildNumber"`
 	ShownBuildNumber  int    `json:"shownBuildNumber"`
 }
 
 // armBuild is the build an arm keeps at a location in one environment,
-// beside the paywall's deployed build. KeptBuildNumber is nil while the arm
+// beside the flow's deployed build. KeptBuildNumber is nil while the arm
 // follows the deployed build: in a draft, or an experiment started before
 // arms kept their build.
 type armBuild struct {
@@ -74,8 +74,8 @@ type armBuild struct {
 }
 
 type placement struct {
-	PaywallLocationID string `json:"paywallLocationId"`
-	PaywallID         string `json:"paywallId"`
+	LocationID string `json:"locationId"`
+	FlowID     string `json:"flowId"`
 	// Builds is what the API reads back; it is never sent.
 	Builds *struct {
 		Production armBuild `json:"production"`
@@ -85,7 +85,7 @@ type placement struct {
 
 // keptBuildLabel is the build a placement keeps, in a few words: " keeping
 // build #3", " keeping build #3 (test keys: #4)", or nothing while it
-// follows the paywall's deployed build.
+// follows the flow's deployed build.
 func keptBuildLabel(shown placement) string {
 	if shown.Builds == nil {
 		return ""
@@ -120,15 +120,15 @@ type arm struct {
 	WeightPercentage float64     `json:"weightPercentage"`
 	Placements       []placement `json:"placements"`
 	FlagValues       []flagValue `json:"flagValues"`
-	// StoppedPlacements are locations the arm stopped showing a paywall at
+	// StoppedPlacements are locations the arm stopped showing a flow at
 	// while the experiment was paused, kept for the record; they serve nothing.
 	StoppedPlacements []struct {
-		PaywallLocationID string `json:"paywallLocationId"`
-		PaywallID         string `json:"paywallId"`
+		LocationID string `json:"locationId"`
+		FlowID     string `json:"flowId"`
 	} `json:"stoppedPlacements"`
 }
 
-// place is a paywall or a paywall location, as far as naming one needs.
+// place is a flow or a location, as far as naming one needs.
 type place struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
@@ -169,8 +169,8 @@ func placeKind(noun, listCommand string) cli.ItemKind[place] {
 }
 
 var (
-	locationKind = placeKind("paywall location", "voidhash location list")
-	paywallKind  = placeKind("paywall", "voidhash paywall list")
+	locationKind = placeKind("location", "voidhash location list")
+	flowKind     = placeKind("flow", "voidhash flow list")
 )
 
 var experimentArg = cli.Arg{Name: "experiment", Help: "The experiment's name or id", Optional: true}
@@ -214,24 +214,24 @@ func requireExperiment(ctx context.Context, app *cli.App, projectID, input, usag
 	return flags.RequireObject(ctx, app, experimentKind, flags.Concat(inUse, archived), input, usage)
 }
 
-// places are the project's paywall locations and paywalls, to name
+// places are the project's locations and flows, to name
 // placements by.
 type places struct {
 	locations []place
-	paywalls  []place
+	flows     []place
 }
 
 func listPlaces(ctx context.Context, app *cli.App, projectID string) (places, error) {
 	locations, err := cli.ListAll[place](ctx, app, func(c *api.Client, page cli.Page) (*http.Response, error) {
-		return c.PaywallLocationsList(ctx, projectID, &api.PaywallLocationsListParams{Cursor: page.Cursor, Limit: page.Limit})
+		return c.LocationsList(ctx, projectID, &api.LocationsListParams{Cursor: page.Cursor, Limit: page.Limit})
 	})
 	if err != nil {
 		return places{}, err
 	}
-	paywalls, err := cli.ListAll[place](ctx, app, func(c *api.Client, page cli.Page) (*http.Response, error) {
-		return c.PaywallsList(ctx, projectID, &api.PaywallsListParams{Cursor: page.Cursor, Limit: page.Limit})
+	flows, err := cli.ListAll[place](ctx, app, func(c *api.Client, page cli.Page) (*http.Response, error) {
+		return c.FlowsList(ctx, projectID, &api.FlowsListParams{Cursor: page.Cursor, Limit: page.Limit})
 	})
-	return places{locations: locations.Items, paywalls: paywalls.Items}, err
+	return places{locations: locations.Items, flows: flows.Items}, err
 }
 
 // slugOf is the slug of the place with id, or the id when it is not listed.
@@ -254,12 +254,12 @@ func keyOf(all []flags.Flag, id string) string {
 	return id
 }
 
-// armDoesLabel says what an arm does: the paywall it shows where, and the
+// armDoesLabel says what an arm does: the flow it shows where, and the
 // value it gives each flag ("new-checkout off", "headline on (short)").
 func armDoesLabel(one arm, where places, inUse []flags.Flag) string {
 	var parts []string
 	for _, shown := range one.Placements {
-		parts = append(parts, slugOf(where.paywalls, shown.PaywallID)+" at "+slugOf(where.locations, shown.PaywallLocationID)+keptBuildLabel(shown))
+		parts = append(parts, slugOf(where.flows, shown.FlowID)+" at "+slugOf(where.locations, shown.LocationID)+keptBuildLabel(shown))
 	}
 	for _, value := range one.FlagValues {
 		state := "off"
@@ -272,10 +272,10 @@ func armDoesLabel(one arm, where places, inUse []flags.Flag) string {
 		parts = append(parts, keyOf(inUse, value.FeatureFlagID)+" "+state)
 	}
 	for _, stopped := range one.StoppedPlacements {
-		parts = append(parts, "stopped showing "+slugOf(where.paywalls, stopped.PaywallID)+" at "+slugOf(where.locations, stopped.PaywallLocationID))
+		parts = append(parts, "stopped showing "+slugOf(where.flows, stopped.FlowID)+" at "+slugOf(where.locations, stopped.LocationID))
 	}
 	if len(parts) == 0 {
-		return "no paywall placed, no flag set"
+		return "no flow placed, no flag set"
 	}
 	return strings.Join(parts, ", ")
 }
@@ -373,7 +373,7 @@ func newView(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "view",
 		Short: "Show an experiment: its status, metric, audience and what each arm does.",
-		Long:  "Show an experiment: its status, what counts as a conversion, who it may enroll, the paywall each arm shows where and the value it gives each flag. With --json the experiment carries its arms as \"arms\".",
+		Long:  "Show an experiment: its status, what counts as a conversion, who it may enroll, the flow each arm shows where and the value it gives each flag. With --json the experiment carries its arms as \"arms\".",
 		Example: `voidhash experiment view "Annual-first onboarding"
 voidhash experiment view exp_123 --json`,
 	}
@@ -410,7 +410,7 @@ voidhash experiment view exp_123 --json`,
 		var where places
 		var inUse []flags.Flag
 		for _, one := range arms.Items {
-			if len(one.Placements)+len(one.StoppedPlacements) > 0 && where.paywalls == nil {
+			if len(one.Placements)+len(one.StoppedPlacements) > 0 && where.flows == nil {
 				if where, err = listPlaces(ctx, app, projectID); err != nil {
 					return err
 				}

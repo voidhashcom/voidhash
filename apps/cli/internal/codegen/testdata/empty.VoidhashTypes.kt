@@ -2,7 +2,7 @@
 // @voidhash:version sha256:8d1f0c1e5a4b7c3d9e2f6a0b4c8d2e6f0a4b8c2d6e0f4a8b2c6d0e4f8a2b6c0d
 // @voidhash:fetched-at 2026-10-28T12:00:00.250Z
 //
-// The slugs of the app's products, paywall locations and perks, as types.
+// The slugs of the app's products, locations and perks, as types.
 // The Voidhash SDK takes a slug as a String: pass a constant's value, for example
 //
 //   voidhash.presentFlow(activity, VoidhashLocationSlug.ONBOARDING.value)
@@ -29,7 +29,7 @@ enum class VoidhashProductSlug(val value: String) {
     }
 }
 
-/** The slugs of the app's paywall locations. */
+/** The slugs of the app's locations. */
 enum class VoidhashLocationSlug(val value: String) {
     ;
 

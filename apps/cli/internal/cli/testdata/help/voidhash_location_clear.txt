@@ -1,8 +1,7 @@
-Stop showing anything at a location, so apps asking for it get no paywall. Asks first; --yes skips
-that.
+Stop showing a flow at a location, so apps requesting it get no flow. Use --yes to skip
+confirmation.
 
-With --env test it ends the location's test showing instead, so apps using a test key get what
-production shows again; nothing is asked, because nothing changes for end users.
+With --env test, test follows production again without confirmation.
 
 Usage:
   voidhash location clear [location] [flags]

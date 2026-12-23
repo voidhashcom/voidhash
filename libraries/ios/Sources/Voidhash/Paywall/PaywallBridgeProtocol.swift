@@ -7,6 +7,7 @@ enum PaywallBridgeActionType: String, Sendable, Equatable, CaseIterable {
     case close
     case purchase
     case restore
+    case refresh
     case openExternal
     case log
     case finish
@@ -20,10 +21,10 @@ enum PaywallBridgeActionType: String, Sendable, Equatable, CaseIterable {
 
 /// Purchase/restore progress reported back to the flow.
 enum PaywallBridgeStatus: String, Sendable, Equatable {
-    case purchasing
+    case idle, loading, ready, changed, unavailable, buying, failure, pending, uncertain, empty,
+        unreadable, refused
     case purchased
     case cancelled
-    case failed
     case restoring
     case restored
 }
@@ -104,7 +105,7 @@ enum PaywallBridgeProtocol {
         }
 
         guard let version = envelope["version"] as? NSNumber,
-            version.intValue == PaywallBridge.version
+            version.intValue == FlowBridgeContract.version
         else {
             throw PaywallBridgeParseError(
                 code: "UNSUPPORTED_VERSION",
@@ -138,9 +139,11 @@ enum PaywallBridgeProtocol {
         _ status: PaywallBridgeStatus,
         requestId: String? = nil,
         productId: String? = nil,
-        error: String? = nil
+        error: String? = nil, reason: String? = nil, locked: Bool? = nil
     ) -> String {
         var payload: [String: Any] = ["status": status.rawValue]
+        if let reason { payload["reason"] = reason }
+        if let locked { payload["locked"] = locked }
         if let productId {
             payload["productId"] = productId
         }
@@ -186,11 +189,15 @@ enum PaywallBridgeProtocol {
         case .success(let reply):
             return serialize(
                 type: "response", requestId: requestId,
-                payload: ["ok": true, "value": jsonObject(reply)])
+                payload: ["ok": true, "status": "ok", "value": jsonObject(reply)])
         case .failure(let error):
             return serialize(
                 type: "response", requestId: requestId,
-                payload: ["ok": false, "error": error.message])
+                payload: [
+                    "ok": false,
+                    "status": ["missing", "timedOut", "cancelled", "malformed", "refused"].contains(
+                        error.code) ? error.code : "failed", "error": error.message,
+                ])
         }
     }
 
@@ -220,6 +227,7 @@ enum PaywallBridgeProtocol {
         now: Date = Date(),
         timeZone: TimeZone = .current,
         randomSeed: UInt64 = UInt64.random(in: 0..<(1 << 53)),
+        commerce: [String: Any] = [:],
         warn: @escaping VoidhashWarningHandler
     ) -> String {
         let clock: [String: Any] = [
@@ -230,7 +238,8 @@ enum PaywallBridgeProtocol {
         if let payload = encodedPayload(config) {
             return serialize(
                 type: "configure", requestId: requestId,
-                payload: payload.merging(clock) { _, clock in clock }, warn: warn)
+                payload: payload.merging(commerce) { _, v in v }.merging(clock) { _, clock in clock },
+                warn: warn)
         }
         warn("Failed to encode the flow configure message; sending it without products")
         var degraded = config
@@ -239,14 +248,15 @@ enum PaywallBridgeProtocol {
             ?? ["products": [], "variables": [String: Any](), "input": [String: Any]()]
         return serialize(
             type: "configure", requestId: requestId,
-            payload: payload.merging(clock) { _, clock in clock }, warn: warn)
+            payload: payload.merging(commerce) { _, v in v }.merging(clock) { _, clock in clock }, warn: warn)
     }
 
     /// Serializes the `products` envelope, which sends a flow on screen its products again, as
     /// `configure` gives them, after a purchase or restore changed what the store says of them;
     /// `nil` when they cannot be encoded, which sends nothing: the flow keeps what it had.
     static func productsMessage(
-        _ products: [FlowConfigurationProduct], warn: @escaping VoidhashWarningHandler
+        _ products: [FlowConfigurationProduct], commerce: [String: Any] = [:],
+        warn: @escaping VoidhashWarningHandler
     ) -> String? {
         guard let data = try? JSONEncoder().encode(products),
             let encoded = try? JSONSerialization.jsonObject(with: data) as? [Any]
@@ -254,7 +264,9 @@ enum PaywallBridgeProtocol {
             warn("Failed to encode the flow products message; the flow keeps the products it had")
             return nil
         }
-        return serialize(type: "products", requestId: nil, payload: ["products": encoded], warn: warn)
+        return serialize(
+            type: "products", requestId: nil, payload: commerce.merging(["products": encoded]) { _, v in v },
+            warn: warn)
     }
 
     private static func encodedPayload(_ config: FlowConfiguration) -> [String: Any]? {
@@ -271,7 +283,7 @@ enum PaywallBridgeProtocol {
     {
         guard let raw, !(raw is NSNull) else {
             switch type {
-            case .ready, .close, .restore:
+            case .ready, .close, .restore, .refresh:
                 return nil
             default:
                 throw invalidPayload(type, "payload is required")
@@ -285,15 +297,24 @@ enum PaywallBridgeProtocol {
         switch type {
         case .purchase:
             try requireNonEmptyString(object["productId"], field: "productId", type: type)
+            if let offer = object["offerId"] {
+                try requireNonEmptyString(offer, field: "offerId", type: type)
+            }
         case .openExternal:
-            try requireNonEmptyString(object["url"], field: "url", type: type)
+            guard let url = object["url"] as? String,
+                FlowLinkPolicy.origin(url) != nil || FlowExternalLink.url(url) != nil
+            else {
+                throw invalidPayload(type, "expected an https, mailto or tel link")
+            }
         case .log:
             guard let level = object["level"] as? String, logLevels.contains(level) else {
                 throw invalidPayload(type, "'level' must be debug|info|warn|warning|error")
             }
             try requireNonEmptyString(object["message"], field: "message", type: type)
         case .finish:
-            guard object["result"] is String else {
+            guard let result = object["result"] as? String,
+                result != FlowResult.purchased, result != FlowResult.restored
+            else {
                 throw invalidPayload(type, "'result' must be a string")
             }
             try requireObject(object["variables"], field: "variables", type: type, optional: true)
@@ -313,11 +334,11 @@ enum PaywallBridgeProtocol {
                 throw invalidPayload(type, "'index' must be a number")
             }
         case .state:
-            try requireObject(object["variables"], field: "variables", type: type, optional: false)
+            try requireObject(object["variables"], field: "variables", type: type, optional: true)
             try requireObject(object["output"], field: "output", type: type, optional: true)
         case .close:
             try requireObject(object["output"], field: "output", type: type, optional: true)
-        case .ready, .restore:
+        case .ready, .restore, .refresh:
             break
         }
 
@@ -358,7 +379,7 @@ enum PaywallBridgeProtocol {
         var envelope: [String: Any] = [
             "payload": payload,
             "type": type,
-            "version": PaywallBridge.version,
+            "version": FlowBridgeContract.version,
         ]
         if let requestId {
             envelope["requestId"] = requestId
@@ -409,5 +430,75 @@ enum PaywallBridgeProtocol {
         default:
             return .null
         }
+    }
+}
+
+/// The addresses a signed flow may open: a URL with the scheme `https` (with a plain host, as
+/// ``FlowLinkPolicy`` reads it), `mailto` or `tel`, at most 2048 bytes long. The flow's build wrote the address; the device checks it again and
+/// opens it as written, never another.
+enum FlowExternalLink {
+    static let schemes: Set<String> = ["https", "mailto", "tel"]
+    static let maxBytes = 2048
+
+    /// `raw` as a URL a signed flow may open; `nil` when it is not one.
+    static func url(_ raw: String) -> URL? {
+        guard raw.utf8.count <= maxBytes,
+            raw.rangeOfCharacter(from: .whitespacesAndNewlines) == nil,
+            raw.rangeOfCharacter(from: .controlCharacters) == nil,
+            let url = URL(string: raw), let scheme = url.scheme?.lowercased(),
+            schemes.contains(scheme)
+        else { return nil }
+        if scheme == "https" {
+            // The same strict authority as every other flow's link: no user name, escapes or
+            // unusual ports standing in for the host.
+            guard FlowLinkPolicy.origin(raw) != nil else { return nil }
+        } else {
+            guard !url.absoluteString.dropFirst(scheme.count + 1).isEmpty else { return nil }
+        }
+        return url
+    }
+}
+
+/// Only the app can register origins. Check the original authority before
+/// Foundation can decode escapes or interpret a user name as a host.
+enum FlowLinkPolicy {
+    static func origin(_ raw: String, registration: Bool = false) -> String? {
+        guard raw.prefix(8).lowercased() == "https://",
+            !raw.contains("\\"), raw.rangeOfCharacter(from: .whitespacesAndNewlines) == nil,
+            raw.rangeOfCharacter(from: .controlCharacters) == nil,
+            let url = URLComponents(string: raw), let host = url.host, !host.isEmpty
+        else { return nil }
+
+        let authority = raw.dropFirst(8).prefix { !"/?#".contains($0) }
+        guard authority.utf8.allSatisfy({ $0 < 128 }),
+            host.utf8.allSatisfy({ (65...90).contains($0) || (97...122).contains($0)
+                || (48...57).contains($0) || $0 == 45 || $0 == 46 }),
+            authority.lowercased() == host.lowercased() + (url.port.map { ":\($0)" } ?? ""),
+            (1...65535).contains(url.port ?? 443)
+        else { return nil }
+        if registration && (!(url.percentEncodedPath.isEmpty || url.percentEncodedPath == "/") || url.query != nil || url.fragment != nil) {
+            return nil
+        }
+        return "\(host.lowercased()):\(url.port ?? 443)"
+    }
+
+    /// The origins the app lists under `VoidhashFlowLinkOrigins` in `bundle`'s `Info.plist`; none
+    /// when the key is missing or is not a string array, so only `mailto` and `tel` can open.
+    static func listedOrigins(in bundle: Bundle) -> [String] {
+        bundle.object(forInfoDictionaryKey: "VoidhashFlowLinkOrigins") as? [String] ?? []
+    }
+
+    /// Whether the default opener opens `raw` while the app is `active`: an https link that is
+    /// `written` in the signed flow, or on an origin the app registered; a `mailto` or `tel`
+    /// address a signed flow may open (see ``FlowExternalLink``) without either, as it leaves the
+    /// app for the device's mail or phone. Only a signed flow hands such an address over; any
+    /// other flow opens https links only.
+    static func permits(_ raw: String, origins: [String], active: Bool, written: Bool = false) -> Bool {
+        guard active else { return false }
+        if let url = FlowExternalLink.url(raw), url.scheme?.lowercased() != "https" {
+            return true
+        }
+        guard let target = origin(raw) else { return false }
+        return written || origins.contains { origin($0, registration: true) == target }
     }
 }

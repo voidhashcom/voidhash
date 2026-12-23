@@ -24,7 +24,7 @@ func (kotlin) Emit(schema Schema, options Options) string {
 	lines = append(lines, markers(options)...)
 	lines = append(lines,
 		"//",
-		"// The slugs of the app's products, paywall locations and perks, as types.",
+		"// The slugs of the app's products, locations and perks, as types.",
 		"// The Voidhash SDK takes a slug as a String: pass a constant's value, for example",
 		"//",
 		"//   voidhash.presentFlow(activity, VoidhashLocationSlug.ONBOARDING.value)",
@@ -57,7 +57,7 @@ func (kotlin) Emit(schema Schema, options Options) string {
 		)
 	}
 	lines = append(lines, kotlinEnum("VoidhashProductSlug", "products", schema.Products)...)
-	lines = append(lines, kotlinEnum("VoidhashLocationSlug", "paywall locations", schema.Locations)...)
+	lines = append(lines, kotlinEnum("VoidhashLocationSlug", "locations", schema.Locations)...)
 	lines = append(lines, kotlinEnum("VoidhashPerkSlug", "perks", schema.Perks)...)
 	lines = append(lines, kotlinFlows(schema.Flows)...)
 	lines = append(lines, "")

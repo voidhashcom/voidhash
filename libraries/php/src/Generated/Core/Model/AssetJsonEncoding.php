@@ -13,7 +13,7 @@ class AssetJsonEncoding
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * The asset's id, `asset_...`, or `pw_asset_...` for one uploaded in the paywall designer.
+     * The asset's id, `asset_...`, or `pw_asset_...` for one uploaded in the flow designer.
      *
      * @var string
      */
@@ -79,7 +79,7 @@ class AssetJsonEncoding
      */
     protected $createdAt;
     /**
-     * The asset's id, `asset_...`, or `pw_asset_...` for one uploaded in the paywall designer.
+     * The asset's id, `asset_...`, or `pw_asset_...` for one uploaded in the flow designer.
      *
      * @return string
      */
@@ -88,7 +88,7 @@ class AssetJsonEncoding
         return $this->id;
     }
     /**
-     * The asset's id, `asset_...`, or `pw_asset_...` for one uploaded in the paywall designer.
+     * The asset's id, `asset_...`, or `pw_asset_...` for one uploaded in the flow designer.
      *
      * @param string $id
      *

@@ -16,6 +16,7 @@ import com.voidhash.core.billing.BillingProductType
 import com.voidhash.core.billing.BillingPurchase
 import com.voidhash.core.billing.BillingUnfetchedProduct
 import com.voidhash.sdk.VoidhashException
+import com.voidhash.sdk.beforeStoreSheet
 import com.voidhash.sdk.schema.RuntimeDevelopmentConfiguration
 import com.voidhash.sdk.schema.RuntimeSchema
 import kotlinx.coroutines.CancellationException
@@ -95,24 +96,27 @@ class DevelopmentBillingEngine(
     override suspend fun buyItemByType(params: BillingBuyItemParams): Array<BillingPurchase> {
         val activity = activityProvider()
             ?: throw VoidhashException("PURCHASE_FAILED", "No activity to present the test purchase sheet")
+                .apply { nothingBought = true }
 
         val productId = params.productId
-        val configuration = synchronized(catalog) { catalog[productId] }
-            ?: throw VoidhashException("PRODUCT_NOT_FOUND", "Product not configured for development: $productId")
+        val confirmed = beforeStoreSheet {
+            val configuration = synchronized(catalog) { catalog[productId] }
+                ?: throw VoidhashException("PRODUCT_NOT_FOUND", "Product not configured for development: $productId")
 
-        // Views and dialogs are built on the main thread; a flow buys from a worker.
-        val confirmed = try {
-            withContext(Dispatchers.Main.immediate) { presentConfirmationSheet(activity, productId, configuration) }
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: VoidhashException) {
-            throw error
-        } catch (error: Throwable) {
-            throw VoidhashException(
-                "BILLING_ERROR",
-                "The test purchase sheet could not be shown (${error.message ?: error.javaClass.simpleName})",
-                error,
-            )
+            // Views and dialogs are built on the main thread; a flow buys from a worker.
+            try {
+                withContext(Dispatchers.Main.immediate) { presentConfirmationSheet(activity, productId, configuration) }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: VoidhashException) {
+                throw error
+            } catch (error: Throwable) {
+                throw VoidhashException(
+                    "BILLING_ERROR",
+                    "The test purchase sheet could not be shown (${error.message ?: error.javaClass.simpleName})",
+                    error,
+                )
+            }
         }
         if (!confirmed) {
             throw VoidhashException("USER_CANCELLED", "Development purchase cancelled")

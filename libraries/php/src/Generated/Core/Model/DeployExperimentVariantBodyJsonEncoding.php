@@ -13,13 +13,13 @@ class DeployExperimentVariantBodyJsonEncoding
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * The location the arm shows the paywall at, `pw_loc_...`.
+     * The location the arm shows the flow at, `pw_loc_...`.
      *
      * @var string
      */
-    protected $paywallLocationId;
+    protected $locationId;
     /**
-     * A ready build of the paywall the arm shows there, `pw_build_...`, deployed to each environment named before; normally the paywall's deployed build.
+     * A ready build of the flow the arm shows there, `pw_build_...`, deployed to each environment named before; normally the flow's deployed build.
      *
      * @var string
      */
@@ -31,29 +31,29 @@ class DeployExperimentVariantBodyJsonEncoding
      */
     protected $environment;
     /**
-     * The location the arm shows the paywall at, `pw_loc_...`.
+     * The location the arm shows the flow at, `pw_loc_...`.
      *
      * @return string
      */
-    public function getPaywallLocationId(): string
+    public function getLocationId(): string
     {
-        return $this->paywallLocationId;
+        return $this->locationId;
     }
     /**
-     * The location the arm shows the paywall at, `pw_loc_...`.
+     * The location the arm shows the flow at, `pw_loc_...`.
      *
-     * @param string $paywallLocationId
+     * @param string $locationId
      *
      * @return self
      */
-    public function setPaywallLocationId(string $paywallLocationId): self
+    public function setLocationId(string $locationId): self
     {
-        $this->initialized['paywallLocationId'] = true;
-        $this->paywallLocationId = $paywallLocationId;
+        $this->initialized['locationId'] = true;
+        $this->locationId = $locationId;
         return $this;
     }
     /**
-     * A ready build of the paywall the arm shows there, `pw_build_...`, deployed to each environment named before; normally the paywall's deployed build.
+     * A ready build of the flow the arm shows there, `pw_build_...`, deployed to each environment named before; normally the flow's deployed build.
      *
      * @return string
      */
@@ -62,7 +62,7 @@ class DeployExperimentVariantBodyJsonEncoding
         return $this->buildId;
     }
     /**
-     * A ready build of the paywall the arm shows there, `pw_build_...`, deployed to each environment named before; normally the paywall's deployed build.
+     * A ready build of the flow the arm shows there, `pw_build_...`, deployed to each environment named before; normally the flow's deployed build.
      *
      * @param string $buildId
      *

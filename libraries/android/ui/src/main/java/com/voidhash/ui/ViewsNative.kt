@@ -1,5 +1,10 @@
 package com.voidhash.ui
 
+import android.graphics.Paint
+import java.io.File
+import org.json.JSONArray
+import org.json.JSONException
+
 /**
  * JNI surface of the views core (`libvoidhash_ui_views.so`). Every call happens on the main
  * thread, the one that created the handle. A handle measures text and registers fonts through
@@ -59,6 +64,10 @@ internal object ViewsNative {
     @JvmStatic
     external fun nativeComponentsCapabilities(components: Long): String?
 
+    /** Provides system control [id] (`vh/switch`) in a registry; `null` on success, else why the core refused it. */
+    @JvmStatic
+    external fun nativeComponentsProvideSystem(components: Long, id: String): String?
+
     /** The number of files of the default font, Inter. */
     @JvmStatic
     external fun nativeDefaultFontCount(): Int
@@ -67,7 +76,7 @@ internal object ViewsNative {
     @JvmStatic
     external fun nativeDefaultFontWeight(index: Int): Int
 
-    /** A copy of the default font's file at [index]; `null` past the count. */
+    /** A copy of the default font's file at [index], unpacked by each call; `null` past the count. */
     @JvmStatic
     external fun nativeDefaultFont(index: Int): ByteArray?
 
@@ -80,6 +89,31 @@ internal object ViewsNative {
 
     @JvmStatic
     external fun nativeDestroy(handle: Long)
+
+    // Inputs of closed flows, set before a load. A reset forgets the journal and the endpoints.
+
+    /**
+     * Measures the port text of the flows the surface loads from now on through [measurements]
+     * (a [CanvasMeasurements]). Returns `null` on success, otherwise the error.
+     */
+    @JvmStatic
+    external fun nativeSetTextShaper(handle: Long, measurements: Any): String?
+
+    /**
+     * Binds the attempt journal of the next flow, kept in the app's private absolute [directory]
+     * under [scope], a JSON array of five non-blank strings. Returns `null` on success, otherwise
+     * the error (a malformed scope, a relative directory). Storage that fails is no error here: it
+     * stops the load of a flow that records an attempt, and no other.
+     */
+    @JvmStatic
+    external fun nativeSetAttemptJournal(handle: Long, directory: String, scope: String): String?
+
+    /**
+     * Approves the app's endpoints for the next flows: [ids] is a JSON array of names. Returns
+     * `null` on success, otherwise the error.
+     */
+    @JvmStatic
+    external fun nativeSetEndpoints(handle: Long, ids: String): String?
 
     /** Returns `null` on success, otherwise the error. */
     @JvmStatic
@@ -148,6 +182,14 @@ internal object ViewsNative {
     /** The next message the paywall emitted, or `null` when there is none. */
     @JvmStatic
     external fun nativeTakeMessage(handle: Long): String?
+
+    /** Requests one complete replacement after a lost or invalid batch. */
+    @JvmStatic
+    external fun nativeResync(handle: Long): Boolean
+
+    /** Gives the running flow to a view created anew; the next batch is all of it. */
+    @JvmStatic
+    external fun nativeReattach(handle: Long): Boolean
 
     /** The view operations written since the last call, as one batch. */
     @JvmStatic
@@ -288,6 +330,51 @@ internal object ViewsNative {
     @JvmStatic
     external fun nativeSetKeyboardInset(handle: Long, height: Float)
 
+    /** The time of an input the platform timestamped, in seconds on the clock of [nativeFrame]. */
+    @JvmStatic
+    external fun nativeSampleTime(handle: Long, seconds: Double)
+
+    /**
+     * Scroll view [node] moved to [x], [y] (dp), [fraction] of its extent; [key] names the page
+     * it settled on, 0 while it moves. False when the flow takes no scroll of it.
+     */
+    @JvmStatic
+    external fun nativeScroll(handle: Long, node: Int, x: Double, y: Double, fraction: Double, key: Int): Boolean
+
+    /**
+     * An arrow key ([key]: `ArrowUp`, `ArrowDown`, `ArrowLeft` or `ArrowRight`) on focused view
+     * [node]: the view that has the focus after it, or 0 to leave the key to Android.
+     */
+    @JvmStatic
+    external fun nativeArrow(handle: Long, node: Int, key: String): Int
+
+    /** Ends every touch in progress without a press: the window lost the pointer. */
+    @JvmStatic
+    external fun nativeCancelContacts(handle: Long)
+
+    /**
+     * The dragged layer that takes a touch landing on scroll view [node] and moving along it, packed
+     * as `vhv_surface_drag_around` packs it (see [DragAround.unpack]); negative for none.
+     */
+    @JvmStatic
+    external fun nativeDragAround(handle: Long, node: Int): Long
+
+    /** Which movements of a touch landing on [node] a layer takes: `AXIS_` bits. */
+    @JvmStatic
+    external fun nativeContactAxes(handle: Long, node: Int): Int
+
+    /**
+     * Gives the layer whose view's `onPointer` is [handler] a touch a scroll view had until now.
+     * It landed at [originX], [originY] and is at [x], [y], in that view's own logical pixels. Whether
+     * the layer took it; the rest of the touch then goes to [handler].
+     */
+    @JvmStatic
+    external fun nativeHandOver(handle: Long, handler: Long, pointerId: Long, originX: Float, originY: Float, x: Float, y: Float): Boolean
+
+    /** What the core does with a touch: the ordinal of a [ContactClaim]. */
+    @JvmStatic
+    external fun nativeClosedContact(handle: Long, pointerId: Long): Int
+
     /** For tests only: stops timing the canvas frames of packages the surface loads from now on. */
     @JvmStatic
     external fun nativeUntimeCanvasFramesForTests(handle: Long)
@@ -314,6 +401,8 @@ internal object ViewsFrameFlags {
     const val WANTS_NEXT_FRAME = 1
     const val HAS_MESSAGES = 1 shl 1
     const val HAS_OPERATIONS = 1 shl 2
+    const val MESSAGE_SHIFT = 3
+    const val FATAL = 1 shl 30
     const val ERROR = 1 shl 31
 }
 
@@ -363,7 +452,131 @@ internal class ViewsTextHost(private val text: TextSystem) {
     fun registerFont(family: String, data: ByteArray): Boolean {
         // Package fonts arrive while a package loads, before the tree it shows is laid out.
         val registered = text.fonts.register(family, data)
-        if (registered) text.fontsChanged()
+        if (registered) {
+            text.fontsChanged()
+        }
         return registered
+    }
+}
+
+/**
+ * The text measurement the views core shapes a closed flow's port text with: the fonts and paints
+ * canvases draw with. Its method names and signatures are part of the JNI contract; the core calls
+ * them during a frame or a load.
+ */
+internal class CanvasMeasurements(private val text: TextSystem) {
+    /** Reuses one paint per weight for a face; the core keeps each call's own limits. */
+    class Faces {
+        private val paints = mutableMapOf<Int, Paint>()
+        fun at(fonts: FontRegistry, size: Float, weight: Int): Paint =
+            paints.getOrPut(weight) { DrawList.textPaint(fonts, size, weight) }.apply {
+                if (textSize != size) textSize = size
+            }
+    }
+
+    /** Measures single lines within the limits a closed paint allows; `null` refuses a line. */
+    class Measures(private val faces: Faces? = null) {
+        private var calls = 0
+        private var bytes = 0
+
+        fun measure(text: String, size: Float, fonts: FontRegistry, weight: Int = 400): DoubleArray? {
+            if (calls >= 64 || size !in 1f..100000f || text.length > 4096 ||
+                text.any { it in "\r\n  " }
+            ) return null
+            val length = text.toByteArray().size
+            if (length > 4096 || length + bytes > 16384) return null
+            calls++
+            bytes += length
+            val paint = faces?.at(fonts, size, weight) ?: DrawList.textPaint(fonts, size, weight)
+            val metrics = paint.fontMetrics
+            val result = doubleArrayOf(paint.measureText(text).toDouble(), -metrics.ascent.toDouble(), metrics.descent.toDouble())
+            return result.takeIf { it[1] > 0 && it.all { value -> value in 0.0..100000.0 } }
+        }
+    }
+
+    private val canvasFaces = Faces()
+
+    /** `[width, ascent, descent]` of [content] at [size] and CSS [weight]. Called from native code. */
+    @Suppress("unused")
+    fun measureWeightedCanvas(content: String, size: Float, weight: Int): DoubleArray? =
+        Measures(canvasFaces).measure(content, size, text.fonts, weight)
+
+    /** `[width, ascent, descent]` of [content] at [size], regular weight. Called from native code. */
+    @Suppress("unused")
+    fun measureCanvas(content: String, size: Float): DoubleArray? =
+        Measures().measure(content, size, text.fonts)
+}
+
+/**
+ * What a flow is shown with besides its package: where its attempt journal lives, the scope a
+ * verified delivery gave it (`null` for a flow shown without one, which a flow drawing an
+ * assignment refuses to load with) and the app's endpoints it may send to.
+ */
+internal class FlowSurfaceInputs(
+    val journalDirectory: File,
+    val journalScope: String?,
+    val endpoints: List<String>,
+)
+
+/** The core's calls that prepare a surface and load a package; tests stand in for the core. */
+internal interface SurfaceCore {
+    fun setTextShaper(handle: Long, measurements: CanvasMeasurements): String?
+    fun setAttemptJournal(handle: Long, directory: String, scope: String): String?
+    fun setEndpoints(handle: Long, ids: String): String?
+    fun load(handle: Long, bytes: ByteArray, runtimeSha256: String): String?
+}
+
+/** [SurfaceCore] of the linked views core. */
+internal object ViewsSurfaceCore : SurfaceCore {
+    override fun setTextShaper(handle: Long, measurements: CanvasMeasurements) =
+        ViewsNative.nativeSetTextShaper(handle, measurements)
+
+    override fun setAttemptJournal(handle: Long, directory: String, scope: String) =
+        ViewsNative.nativeSetAttemptJournal(handle, directory, scope)
+
+    override fun setEndpoints(handle: Long, ids: String) = ViewsNative.nativeSetEndpoints(handle, ids)
+
+    override fun load(handle: Long, bytes: ByteArray, runtimeSha256: String) = if (runtimeSha256.isEmpty()) {
+        ViewsNative.nativeLoadPackage(handle, bytes)
+    } else {
+        ViewsNative.nativeLoadPackageFor(handle, bytes, runtimeSha256)
+    }
+}
+
+/**
+ * Loads [bytes] on surface [handle] after preparing it, in this order: the text shaper, the
+ * attempt journal under [FlowSurfaceInputs.journalScope], the app's endpoints. Any step that fails
+ * leaves the package unloaded. A journal whose storage fails is never replaced by another: the core
+ * then loads only a flow that records no attempt. Returns `null` on success, otherwise why the flow
+ * is not shown.
+ */
+internal fun loadSurface(
+    core: SurfaceCore,
+    handle: Long,
+    bytes: ByteArray,
+    runtimeSha256: String,
+    measurements: CanvasMeasurements,
+    inputs: FlowSurfaceInputs,
+): String? {
+    core.setTextShaper(handle, measurements)?.let { return "the text shaper was refused: $it" }
+    inputs.journalScope?.let { scope ->
+        if (!isJournalScope(scope)) return "the attempt journal's scope is invalid"
+        core.setAttemptJournal(handle, inputs.journalDirectory.absolutePath, scope)?.let { return "the attempt journal was refused: $it" }
+    }
+    core.setEndpoints(handle, JSONArray(inputs.endpoints).toString())?.let { return "the app's endpoints were refused: $it" }
+    return core.load(handle, bytes, runtimeSha256)?.let { "the flow package could not be loaded: $it" }
+}
+
+/** Whether [scope] is a JSON array of exactly five strings, each non-blank and at most 1024 UTF-8 bytes. */
+internal fun isJournalScope(scope: String): Boolean {
+    val elements = try {
+        JSONArray(scope)
+    } catch (_: JSONException) {
+        return false
+    }
+    if (elements.length() != 5) return false
+    return (0 until elements.length()).all { index ->
+        val element = elements.opt(index) as? String ?: return@all false
+        element.any { !it.isWhitespace() && !Character.isSpaceChar(it) } && element.toByteArray(Charsets.UTF_8).size <= 1024
     }
 }

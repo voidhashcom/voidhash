@@ -19,5 +19,5 @@ Read first: the `Application` class (or the launcher activity when there is none
    [[end]][[if .Product]]
 4. **Sell `[[.Product]]` from the app's own upgrade screen**, if it has one, with `purchase(activity, product)`, and add a restore control calling `restorePurchases()`.
    [[end]][[if .Location]]
-5. **Present the paywall at `[[.Location]]`** with `presentFlow(activity, "[[.Location]]")`, falling back to the app's own upgrade screen when it throws.
+5. **Present the flow at `[[.Location]]`** with `presentFlow(activity, "[[.Location]]")`, falling back to the app's own upgrade screen when it throws.
    [[end]]

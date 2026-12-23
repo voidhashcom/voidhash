@@ -703,5 +703,23 @@
     }
 
     /// The dimming of a presentation's backdrop.
-    final class BackdropView: UIView {}
+    final class BackdropView: UIView {
+        private var dimBelow: CALayer?
+
+        /// Dims `height` points below too, where a screen's background goes on behind the keyboard.
+        func continueDim(below height: CGFloat) {
+            guard height > 0 else {
+                dimBelow?.removeFromSuperlayer()
+                dimBelow = nil
+                return
+            }
+            let below = dimBelow ?? CALayer()
+            if dimBelow == nil {
+                layer.addSublayer(below)
+                dimBelow = below
+            }
+            below.backgroundColor = backgroundColor?.cgColor
+            below.frame = CGRect(x: 0, y: bounds.height, width: bounds.width, height: height)
+        }
+    }
 #endif

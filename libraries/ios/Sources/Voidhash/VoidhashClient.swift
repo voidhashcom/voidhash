@@ -68,7 +68,7 @@ public actor VoidhashClient {
         var analyticsSleep: @Sendable (Double) async -> Void = { milliseconds in
             await NetworkPolicy.sleep(milliseconds: milliseconds)
         }
-        var openExternalUrl: (@Sendable (String) async -> Void)?
+        var openExternalUrl: (@Sendable (String, _ written: Bool) async -> Void)?
         var startAutoFlush = true
         /// Whether the background refresh triggers run: the boot warm-up and the post-purchase
         /// grant refresh. Tests that assert on exact request sequences turn them off.
@@ -78,6 +78,8 @@ public actor VoidhashClient {
             VoidhashClient.defaultCrashDiagnostics
         /// The notification settings of the device; only ``live()`` reaches the system's.
         var pushDevice: any PushDevice = NoPushDevice()
+        /// The app's reason for tracking. Tests set it, as Xcode's own test process names one.
+        var trackingPurpose: @Sendable () -> String? = FlowPermissions.appTrackingPurpose
         /// Where notifications the system reports wait for the client; the shared one in an app.
         var pushInbox = PushInbox()
         var backgroundTaskRunner: any BackgroundTaskRunning =
@@ -117,6 +119,10 @@ public actor VoidhashClient {
         /// The renderer used when ``VoidhashOptions/flowRenderer`` names none. A real app finds
         /// the one it linked; tests link a stand-in provider, so they find none unless they ask.
         var linkedFlowRenderer: @Sendable () -> (any FlowRenderer)? = { nil }
+        /// The keys signed flows are verified with. Production ships none; tests provide their own.
+        var flowDeliveryRoots: [FlowDeliveryTrust.Root] = FlowDeliveryTrust.production
+        /// Where signed flow decisions are kept; `nil` for the Keychain.
+        var flowDeliveryStorage: FlowDeliveryTrust.Storage?
 
         /// The dependencies of a client in a real app.
         static func live() -> Dependencies {
@@ -127,7 +133,9 @@ public actor VoidhashClient {
             dependencies.observesAppStoreEvents = true
             dependencies.pushInbox = .shared
             #if os(iOS)
-                dependencies.pushDevice = SystemPushDevice()
+                if ExtensionSafeApplication.hasNotificationCenter {
+                    dependencies.pushDevice = SystemPushDevice()
+                }
             #endif
             return dependencies
         }
@@ -186,7 +194,7 @@ public actor VoidhashClient {
     }
 
     private struct CachedPaywallState: Sendable {
-        let value: SdkResolvedPaywall?
+        let value: SdkResolvedFlow?
         let isStale: Bool
         let isExpired: Bool
     }
@@ -229,7 +237,7 @@ public actor VoidhashClient {
     /// remembering and warming locations all follow it, so no location costs a request while
     /// nothing can show it.
     private var paywallsEnabled: Bool {
-        return options.flowRenderer != nil || dependencies.host?.resolvesPaywalls == true
+        return options.flowRenderer != nil || dependencies.host?.resolvesFlows == true
     }
     private let readOnlyFlag: AtomicBool
     /// The end user's analytics consent, read synchronously by the header builder and the
@@ -262,6 +270,8 @@ public actor VoidhashClient {
     private let engine: any StoreKitEngineProtocol
     private let schemaManager: SchemaManager
     private let headerFactory: SdkHeaderFactory
+    private let flowTrust: FlowDeliveryTrust
+    private let flowSubject = FlowSubjectGeneration()
     let sessionManager: AnalyticsSessionManager
     let analytics: AnalyticsClient
 
@@ -380,7 +390,7 @@ public actor VoidhashClient {
     private let scheduler: ForegroundScheduler
     private let personFlight = SingleFlight<PersonRefresh?>()
     private let flagsFlight = SingleFlight<[SdkFeatureFlagResult]>()
-    private let paywallFlight = SingleFlight<SdkResolvedPaywall?>()
+    private let paywallFlight = SingleFlight<SdkResolvedFlow?>()
     private var connectivitySubscription: (any ConnectivitySubscription)?
     /// The person refreshes following an accepted receipt, see ``scheduleGrantRefreshes(afterDelays:)``.
     private var grantRefreshes: Task<Void, Never>?
@@ -665,6 +675,15 @@ public actor VoidhashClient {
             readOnly: readOnlyFlag,
             analyticsConsent: analyticsConsentState
         )
+        // The installation exactly as every request reports it, a host SDK's name included.
+        flowTrust = FlowDeliveryTrust(
+            publishableKey: publishableKey, roots: dependencies.flowDeliveryRoots,
+            storage: dependencies.flowDeliveryStorage,
+            installation: FlowDeliveryTrust.Installation(
+                platform: SdkHeaders.platformName, flavor: "native", sdk: headerFactory.sdkName,
+                sdkVersion: headerFactory.sdkVersion, bundleId: headerFactory.device.bundleId,
+                storefront: nil),
+            warn: warn)
         let sessionManager = AnalyticsSessionManager(
             cacheManager: cacheManager, now: dependencies.analyticsNow)
         self.sessionManager = sessionManager
@@ -1008,6 +1027,21 @@ public actor VoidhashClient {
             Array(schema.products.values), schema: schema, reportsUnsold: false)
     }
 
+    /// ``getProducts()`` for a flow. While the schema could not be fetched that answers an empty
+    /// list, which a flow would take for a store that sells none of its products, so this throws.
+    private func productsForFlow() async throws -> [VoidhashProduct] {
+        guard options.enabled, !isShutDown, await loadIdentity() else {
+            return []
+        }
+        let schema = try await resolvedSchemaForProducts()
+        guard !schema.isEmpty || schemaIsFixed else {
+            await armFlowProductRetry()
+            throw Self.unknownProducts
+        }
+        return try await loadProducts(
+            Array(schema.products.values), schema: schema, reportsUnsold: false)
+    }
+
     /// The products with `slugs`, in the order given: `nil` for a slug Studio has no product for,
     /// or one the App Store does not sell (reported as for ``getProducts()``).
     public func getProducts(slugs: [String]) async throws -> [VoidhashProduct?] {
@@ -1143,13 +1177,13 @@ public actor VoidhashClient {
     public func purchase(
         _ product: VoidhashProduct, options: VoidhashPurchaseOptions = VoidhashPurchaseOptions()
     ) async throws -> VoidhashPurchaseResult {
-        try await purchase(product, options: options, paywallContext: nil)
+        try await purchase(product, options: options, flowContext: nil)
     }
 
     /// ``purchase(_:options:)`` started from a flow, whose receipt names the paywall.
     func purchase(
         _ product: VoidhashProduct, options: VoidhashPurchaseOptions,
-        paywallContext: SdkPurchasePaywallContext?
+        flowContext: SdkPurchaseFlowContext?
     ) async throws -> VoidhashPurchaseResult {
         guard self.options.enabled else {
             return .disabled
@@ -1175,7 +1209,7 @@ public actor VoidhashClient {
             break
         case .forward(let successor):
             return try await successor.purchase(
-                product, options: options, paywallContext: paywallContext)
+                product, options: options, flowContext: flowContext)
         case .retired, .held:
             return .disabled
         }
@@ -1185,7 +1219,7 @@ public actor VoidhashClient {
         do {
             outcome = try await orchestrator().purchase(
                 product: product, schema: schema, options: options,
-                paywallContext: paywallContext, deliveryDeadline: requestTimeoutDeadline(1),
+                flowContext: flowContext, deliveryDeadline: requestTimeoutDeadline(1),
                 bought: { bought.id = $0 })
         } catch {
             await handOverPurchaseIfRetired(bought.id)
@@ -2224,7 +2258,10 @@ public actor VoidhashClient {
                 ?? IdentityStore.anonymousDistinctIdPrefix + UUID().uuidString.lowercased()
         if let pending, pending.alias == aliasDistinctId, email == nil, name == nil {
             if previousDistinctId != externalUserId {
-                await changeIdentity(from: previousDistinctId) {
+                await changeIdentity(
+                    from: previousDistinctId,
+                    samePerson: IdentityStore.isAnonymous(previousDistinctId)
+                ) {
                     await identityStore.identify(distinctId: externalUserId)
                 }
                 await Self.invalidatePerIdentityCache(
@@ -2245,7 +2282,9 @@ public actor VoidhashClient {
             .identify(alias: aliasDistinctId, target: externalUserId, email: email, name: name),
             claim: true)
         await cacheManager.set(Self.identifiedProfileCacheKey, value: profile)
-        await changeIdentity(from: previousDistinctId) {
+        await changeIdentity(
+            from: previousDistinctId, samePerson: IdentityStore.isAnonymous(previousDistinctId)
+        ) {
             await identityStore.identify(distinctId: externalUserId)
         }
         let carriesAnonymousState = aliasDistinctId == previousDistinctId
@@ -2402,8 +2441,7 @@ public actor VoidhashClient {
             if currentDistinctId == target {
                 if previousDistinctId != target {
                     await changeIdentity(
-                        from: target,
-                        linkIsUndone: IdentityStore.isAnonymous(previousDistinctId)
+                        from: target, samePerson: IdentityStore.isAnonymous(previousDistinctId)
                     ) {
                         await identityStore.identify(distinctId: previousDistinctId)
                     }
@@ -2888,7 +2926,7 @@ public actor VoidhashClient {
         await analytics.clearEventProperties()
         let previousDistinctId = await identityStore.getDistinctIdFromCache()
         await cacheManager.delete(Self.identifiedProfileCacheKey)
-        await changeIdentity(from: previousDistinctId ?? "") {
+        await changeIdentity(from: previousDistinctId ?? "", samePerson: false) {
             await identityStore.forgetDistinctId()
         }
         if let previousDistinctId {
@@ -3846,6 +3884,7 @@ public actor VoidhashClient {
         let headers = headerFactory.build(distinctId: distinctId)
         let response: SdkFeatureFlagsResponse
         let creditedAt = targetingChangedAt
+        let askedAt = clock.monotonicNow()
         do {
             let attribution = await measurement.targeting
             response = try await guarded("flags.evaluate") { [apiClient] in
@@ -3866,7 +3905,7 @@ public actor VoidhashClient {
             cacheKey,
             value: response.flags,
             staleTime: staleTime(
-                VoidhashClient.flagsCacheStaleTimeMilliseconds, creditedAt: creditedAt)
+                VoidhashClient.flagsCacheStaleTimeMilliseconds, askedAt: askedAt, creditedAt: creditedAt)
         )
         // The identity may have switched while the cache was written.
         guard mayPublish(for: distinctId) else {
@@ -4471,11 +4510,11 @@ public actor VoidhashClient {
             guard let renderer = options.flowRenderer else { throw FlowError.rendererMissing }
             try await previewDevice.present(
                 renderer: renderer, client: apiClient, headers: headerFactory,
-                session: flowDownloadSession())
+                session: flowDownloadSession(), trust: flowTrust, now: { [clock] in clock.monotonicNow() }, log: warn)
         }
     #endif
 
-    /// Presents the flow or paywall assigned to `location` and returns how it ended.
+    /// Presents the flow assigned to `location` and returns how it ended.
     ///
     /// Returns once the flow has ended and left the screen. Every ending has the same shape:
     /// ``FlowResult/outcome`` is ``FlowResult/purchased``, ``FlowResult/restored``,
@@ -4582,7 +4621,7 @@ public actor VoidhashClient {
         return options.flowRevisions[location] ?? presentedFlowRevisions[location] ?? 0
     }
 
-    /// Resolves the paywall assigned to `location` without presenting it.
+    /// Resolves the flow assigned to `location` without presenting it.
     ///
     /// Cache-first with a 7 day lifetime and a 5 minute stale window, so a location the device
     /// has seen before resolves offline and, after a boot preload or a foreground, with no
@@ -4599,15 +4638,15 @@ public actor VoidhashClient {
     /// - Parameter revision: The revision of the location's interface the app was built
     ///   against. When `nil`, the one ``VoidhashOptions/flowRevisions`` names for the location,
     ///   else the one it was last presented with, else 0.
-    public func getPaywall(location: String, revision: Int? = nil) async throws
-        -> SdkResolvedPaywall?
+    public func getFlow(location: String, revision: Int? = nil) async throws
+        -> SdkResolvedFlow?
     {
-        return try await getPaywallState(location: location, revision: revision).value
+        return try await getFlowState(location: location, revision: revision).value
     }
 
-    /// ``getPaywall(location:revision:)`` with the freshness of the configuration it returned.
-    public func getPaywallState(location: String, revision: Int? = nil) async throws
-        -> Stale<SdkResolvedPaywall?>
+    /// ``getFlow(location:revision:)`` with the freshness of the configuration it returned.
+    public func getFlowState(location: String, revision: Int? = nil) async throws
+        -> Stale<SdkResolvedFlow?>
     {
         let state = try await readPaywall(location: location, revision: revision)
         if let answer = state.value, let token = answer.showing.exposureToken {
@@ -4621,7 +4660,7 @@ public actor VoidhashClient {
     /// What `location` shows, cache-first, without reporting anything: for presenting, where
     /// the presentation reports, and for every read the SDK makes on its own.
     private func readPaywall(location: String, revision: Int?) async throws
-        -> Stale<SdkResolvedPaywall?>
+        -> Stale<SdkResolvedFlow?>
     {
         guard options.enabled, paywallsEnabled, !isShutDown else {
             return Stale(value: nil)
@@ -4633,6 +4672,7 @@ public actor VoidhashClient {
         let revision = revision ?? flowRevision(of: location)
         let distinctId = await identityStore.getDistinctId()
         let engine = options.flowRenderer?.engineCapabilities
+        let generation = await flowSubjectGeneration(for: distinctId, engine: engine)
 
         let unassigned = await cacheManager.get(
             VoidhashClient.unassignedPaywallCacheKey(
@@ -4644,16 +4684,22 @@ public actor VoidhashClient {
                 VoidhashClient.paywallCacheKey(
                     distinctId: distinctId, location: location, engine: engine,
                     revision: revision),
-                as: SdkResolvedPaywall.self)
+                as: SdkResolvedFlow.self)
             : nil
         let cached: CachedPaywallState?
         if let unassigned {
             cached = CachedPaywallState(
                 value: nil, isStale: needsRefresh(unassigned), isExpired: unassigned.isExpired)
-        } else if let assigned {
+        } else if let assigned,
+            let permit = try? flowTrust.verify(
+                assigned.value, subject: distinctId, location: location, revision: revision,
+                engine: engine, now: .init(clock), generation: generation)
+        {
+            // How long a signed answer may be shown is the permit's to say: the cache's dates
+            // follow the device's clock, which may be wrong.
             cached = CachedPaywallState(
-                value: assigned.value, isStale: needsRefresh(assigned),
-                isExpired: assigned.isExpired)
+                value: assigned.value, isStale: permit.stale || needsRefresh(assigned),
+                isExpired: !flowTrust.required && assigned.isExpired)
         } else {
             cached = nil
         }
@@ -4679,12 +4725,49 @@ public actor VoidhashClient {
             return Stale(value: fresh)
         }
         if let cached {
-            return Stale(value: cached.value, isStale: true, isExpired: cached.isExpired)
+            // The answer may have been refused, or replaced by one about to land, meanwhile.
+            guard flowTrust.required, let value = cached.value else {
+                return Stale(value: cached.value, isStale: true, isExpired: cached.isExpired)
+            }
+            do {
+                _ = try flowTrust.verify(value, subject: distinctId, location: location, revision: revision,
+                    engine: engine, now: .init(clock), generation: generation)
+                return Stale(value: value, isStale: true, isExpired: cached.isExpired)
+            } catch {
+                guard case .success(let fresh)? = await self.value(of: refresh, withinBudget: false)
+                else { throw error }
+                return Stale(value: fresh)
+            }
         }
         if case .success(let fresh)? = await value(of: refresh, withinBudget: false) {
             return Stale(value: fresh)
         }
         return Stale(value: nil, isStale: true, isExpired: true)
+    }
+
+    /// The subject generation `distinctId` reports for an engine that runs signed flows, made and
+    /// persisted on first use. `nil` for any other engine, which is shown no signed flow, and when
+    /// the identity changed while it was read, which refuses the signed flow.
+    private func flowSubjectGeneration(for distinctId: String, engine: FlowEngineCapabilities?)
+        async -> String?
+    {
+        guard engine?.runsSignedFlows == true else { return nil }
+        if let value = flowSubject.value(for: distinctId) { return value }
+        let rotation = flowSubject.rotation
+        let key = FlowSubjectGeneration.cacheKey
+        if let stored = await cacheManager.get(key, as: FlowSubjectGeneration.Record.self)?.value,
+            stored.owner == FlowSubjectGeneration.owner(of: distinctId),
+            !stored.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        {
+            return flowSubject.adopt(stored, since: rotation)
+        }
+        let minted = FlowSubjectGeneration.make(for: distinctId)
+        guard let value = flowSubject.adopt(minted, since: rotation) else { return nil }
+        guard value == minted.value else { return value }
+        await cacheManager.set(key, value: minted)
+        // A change while it was written leaves nothing for a later launch to adopt.
+        if flowSubject.rotation != rotation { await cacheManager.delete(key) }
+        return value
     }
 
     /// Resolves a location for presentation, distinguishing "nothing is assigned here" from
@@ -4693,17 +4776,104 @@ public actor VoidhashClient {
     /// - Throws: ``FlowActionError`` in the second case, which the coordinator turns into
     ///   ``FlowError/unavailable``.
     private func resolvePaywallForPresentation(location: String, revision: Int) async throws
-        -> SdkResolvedPaywall?
+        -> FlowAssignment?
     {
+        guard await loadIdentity() else { throw FlowError.unavailable }
+        let subject = await identityStore.getDistinctId()
+        let identity = currentIdentity
+        let engine = options.flowRenderer?.engineCapabilities
+        let key = Self.paywallCacheKey(
+            distinctId: subject, location: location, engine: engine, revision: revision)
         let state = try await readPaywall(location: location, revision: revision)
-        if state.value == nil, state.isExpired, state.isStale {
-            throw FlowActionError(
-                code: "FLOW_UNAVAILABLE",
-                message:
-                    "No cached configuration for \"\(location)\" and the backend is unreachable"
-            )
+        guard await identityStore.getDistinctId() == subject,
+            identity == nil || identity == currentIdentity,
+            !gate.isPaused, paywallFailures[key].map({ $0 == .transient }) ?? true
+        else { throw FlowError.unavailable }
+        guard state.value != nil else {
+            if state.isExpired, state.isStale {
+                throw FlowActionError(code: "FLOW_UNAVAILABLE", message: "No cached configuration")
+            }
+            return nil
         }
-        return state.value
+        do {
+            return try await admitPaywall(
+                location: location, revision: revision, subject: subject, key: key)
+        } catch {
+            // A refresh landing just now records its decision before its answer: the answer read
+            // is refused already, and the one that replaces it is there once the refresh is done.
+            if let refresh = await paywallFlight.task(for: key) { _ = try? await refresh.value }
+            return try await admitPaywall(
+                location: location, revision: revision, subject: subject, key: key)
+        }
+    }
+
+    /// Admits the newest answer cached for `location`, which may have landed since the one the
+    /// presentation read; `nil` when that newest answer is that nothing is assigned.
+    ///
+    /// An admitted flow stays admitted. A newer answer, the end of this one's time and a change
+    /// of identity decide what the next presentation shows; only the withdrawal of its package
+    /// takes the permission back.
+    private func admitPaywall(
+        location: String, revision: Int, subject: String, key: String
+    ) async throws -> FlowAssignment? {
+        let engine = options.flowRenderer?.engineCapabilities
+        guard let hit = await cacheManager.get(key, as: SdkResolvedFlow.self) else {
+            let unassigned = await cacheManager.get(
+                VoidhashClient.unassignedPaywallCacheKey(
+                    distinctId: subject, location: location, engine: engine, revision: revision),
+                as: Bool.self)
+            guard unassigned != nil else { throw FlowError.unavailable }
+            return nil
+        }
+        var assignment = try await admit(
+            hit, location: location, revision: revision, subject: subject, key: key)
+        assignment.previous = { [weak self] in
+            await self?.shownPaywall(
+                location: location, revision: revision, subject: subject, key: key)
+        }
+        return assignment
+    }
+
+    /// The flow this device last showed at `location`, which stands in while the package of the
+    /// answer in force cannot be downloaded. It is shown as the answer it is: with its own signed
+    /// assignment and products, to the same person, for as long as it was signed for. `nil` when
+    /// there is none, or its package was withdrawn.
+    private func shownPaywall(
+        location: String, revision: Int, subject: String, key: String
+    ) async -> FlowAssignment? {
+        guard let hit = await cacheManager.get(key + ":shown", as: SdkResolvedFlow.self) else {
+            return nil
+        }
+        return try? await admit(
+            hit, location: location, revision: revision, subject: subject, key: key, shown: true)
+    }
+
+    private func admit(
+        _ hit: CacheHit<SdkResolvedFlow>, location: String, revision: Int, subject: String,
+        key: String, shown: Bool = false
+    ) async throws -> FlowAssignment {
+        let answer = hit.value
+        let engine = options.flowRenderer?.engineCapabilities
+        let generation = await flowSubjectGeneration(for: subject, engine: engine)
+        guard answer.location.slug == location, flowTrust.required || !hit.isExpired,
+            await identityStore.getDistinctId() == subject, !isShutDown
+        else { throw FlowError.unavailable }
+        let permit = try flowTrust.verify(answer, subject: subject, location: location, revision: revision,
+            engine: engine, now: .init(clock), generation: generation, shown: shown)
+        let store = flowPackageStore()
+        let access = store.access
+        let hash = answer.showing.flowRelease?.flowPackage?.sha256.lowercased()
+        let allowed: @Sendable () -> Bool = { permit.allowed() && !access.refuses(hash ?? "") }
+        return FlowAssignment(
+            answer: answer, allowed: allowed,
+            confirm: { [cacheManager] in
+                guard allowed(), permit.confirm() else { return }
+                await cacheManager.setStale(
+                    key + ":shown", value: answer, expiresAt: hit.expiresAt, createdAt: hit.createdAt)
+                if let hash { await store.shown(sha256: hash, at: location) }
+            },
+            quarantine: { if let hash { access.refuse([hash]) } },
+            journalScope: permit.journalScope)
     }
 
     // Every paywall helper below checks `paywallsEnabled` itself, so no background caller can
@@ -4713,7 +4883,7 @@ public actor VoidhashClient {
         location: String,
         revision: Int,
         distinctId: String
-    ) async throws -> SdkResolvedPaywall? {
+    ) async throws -> SdkResolvedFlow? {
         guard paywallsEnabled else {
             return nil
         }
@@ -4724,8 +4894,16 @@ public actor VoidhashClient {
             guard let self else {
                 return nil
             }
-            return try await self.fetchAndCachePaywall(
-                location: location, revision: revision, distinctId: distinctId)
+            do {
+                let resolved = try await self.fetchAndCachePaywall(
+                    location: location, revision: revision, distinctId: distinctId)
+                await self.flowCoordinatorStorage?.packagesWithdrawn()
+                return resolved
+            } catch {
+                // An answer that is refused still counts for what it withdraws.
+                await self.flowCoordinatorStorage?.packagesWithdrawn()
+                throw error
+            }
         }
     }
 
@@ -4733,38 +4911,57 @@ public actor VoidhashClient {
         location: String,
         revision: Int,
         distinctId: String
-    ) async throws -> SdkResolvedPaywall? {
+    ) async throws -> SdkResolvedFlow? {
         guard paywallsEnabled else {
             return nil
         }
-        let headers = headerFactory.build(distinctId: distinctId)
+        let before = try flowTrust.observe(subject: distinctId, location: location)
+        var headers = headerFactory.build(distinctId: distinctId)
         let engine = options.flowRenderer?.engineCapabilities
-        let resolved: SdkResolvedPaywall?
+        let generation = await flowSubjectGeneration(for: distinctId, engine: engine)
+        headers[FlowSubjectGeneration.header] = generation
+        let resolved: SdkResolvedFlow?
         let failureKey = VoidhashClient.paywallCacheKey(
             distinctId: distinctId, location: location, engine: engine, revision: revision)
         let creditedAt = targetingChangedAt
+        let askedAt = clock.monotonicNow()
         do {
             let attribution = await measurement.targeting
-            resolved = try await guarded("paywall.resolve") { [apiClient] in
-                try await apiClient.resolvePaywall(
+            resolved = try await guarded("flow.resolve") { [apiClient, headers] in
+                try await apiClient.resolveFlow(
                     headers: headers, locationSlug: location, engine: engine,
                     interfaceRevision: revision, reportsExposure: true, attribution: attribution)
             }
-            refreshBackoff[.paywall] = nil
-            paywallFailures[failureKey] = nil
-        } catch {
-            backOffRefresh(.paywall, after: error)
-            if !(error is CancellationError) {
-                let apiError = error as? VoidhashApiError
-                paywallFailures[failureKey] =
-                    apiError?.isLocal == true
-                    ? .verdict
-                    : apiError?.isAwaitingIdentityToken == true
-                        ? .transient
-                        : NetworkPolicy.classify(statusCode: apiError?.statusCode, tag: apiError?.tag)
+            if let resolved {
+                _ = try flowTrust.verify(resolved, subject: distinctId, location: location,
+                    revision: revision, engine: engine, now: .init(clock), nonce: headers["x-nonce"] ?? "",
+                    generation: generation)
             }
+        } catch {
+            // An answer that arrived after a newer one changes nothing here but what it withdraws,
+            // which the check above recorded.
+            guard !(error is CancellationError || error is FlowDeliveryTrust.OutOfOrder) else { throw error }
+            let apiError = error as? VoidhashApiError
+            // Only Voidhash's own refusal ends the flow this device holds. An answer that is
+            // unreadable, unproven or for another engine counts as no answer at all.
+            // One that waits for the person's identity token says nothing about the flow either.
+            let failure =
+                apiError?.isAwaitingIdentityToken == true
+                ? .transient
+                : NetworkPolicy.classify(statusCode: apiError?.statusCode, tag: apiError?.tag)
+            if failure != .transient {
+                guard try flowTrust.deny(before) else { throw error }
+                await cacheManager.delete(failureKey + ":shown")
+            }
+            backOffRefresh(.paywall, after: error)
+            paywallFailures[failureKey] = failure
             throw error
         }
+        if resolved == nil {
+            guard try flowTrust.deny(before) else { throw FlowError.unavailable }
+        }
+        refreshBackoff[.paywall] = nil
+        paywallFailures[failureKey] = nil
         // An answer for an identity signed out or switched away from meanwhile must not come
         // back into the cache that change cleared.
         guard await identityStore.getDistinctId() == distinctId else {
@@ -4777,27 +4974,26 @@ public actor VoidhashClient {
         let unassignedKey = VoidhashClient.unassignedPaywallCacheKey(
             distinctId: distinctId, location: location, engine: engine, revision: revision)
         if let resolved {
-            // Before the answer is cached, so a presentation of it never finds the package it
-            // serves still remembered as withdrawn. The list is also kept with the answer, so a
-            // fallback after a relaunch still refuses those packages.
+            // Refuse withdrawals across locations before publishing the new assignment.
             await flowPackageStore().answered(
-                serving: resolved.showing.paywallRelease?.flowPackage?.sha256,
+                serving: resolved.showing.flowRelease?.flowPackage?.sha256,
                 withdrawn: resolved.withdrawnPackages ?? [], at: location)
             await cacheManager.set(
                 assignedKey,
                 value: resolved,
                 ttl: VoidhashClient.paywallCacheTtlMilliseconds,
                 staleTime: staleTime(
-                    VoidhashClient.paywallCacheStaleTimeMilliseconds, creditedAt: creditedAt)
+                    VoidhashClient.paywallCacheStaleTimeMilliseconds, askedAt: askedAt, creditedAt: creditedAt)
             )
             await cacheManager.delete(unassignedKey)
         } else {
+            await cacheManager.delete(assignedKey + ":shown")
             await cacheManager.set(
                 unassignedKey,
                 value: true,
                 ttl: VoidhashClient.paywallCacheTtlMilliseconds,
                 staleTime: staleTime(
-                    VoidhashClient.emptyPaywallCacheStaleTimeMilliseconds, creditedAt: creditedAt)
+                    VoidhashClient.emptyPaywallCacheStaleTimeMilliseconds, askedAt: askedAt, creditedAt: creditedAt)
             )
             await cacheManager.delete(assignedKey)
         }
@@ -4809,8 +5005,8 @@ public actor VoidhashClient {
     ///
     /// Best effort: a cached configuration whose assets never loaded would still render, just
     /// slower, so a failure here is reported without failing initialization.
-    private func prefetchPaywallAssets(location: String, resolved: SdkResolvedPaywall?) async {
-        guard paywallsEnabled, let release = resolved?.showing.paywallRelease else {
+    private func prefetchPaywallAssets(location: String, resolved: SdkResolvedFlow?) async {
+        guard paywallsEnabled, let release = resolved?.showing.flowRelease else {
             return
         }
         do {
@@ -4820,10 +5016,10 @@ public actor VoidhashClient {
         } catch {
             // The configuration is still cached and will render; only the warm start is lost.
             diagnostics.emit(
-                .transport, code: "PAYWALL_ASSET_PREFETCH_FAILED", operation: "paywall.prefetch",
+                .transport, code: "FLOW_ASSET_PREFETCH_FAILED", operation: "flow.prefetch",
                 retryable: true,
                 message:
-                    "Could not warm the paywall for \(location): \(error.localizedDescription)"
+                    "Could not warm the flow for \(location): \(error.localizedDescription)"
             )
         }
     }
@@ -4930,20 +5126,31 @@ public actor VoidhashClient {
         return response.flags
     }
 
-    /// Resolves the paywall assigned to `location`; `nil` when nothing is showing. Nothing is
+    /// Resolves the flow assigned to `location`; `nil` when nothing is showing. Nothing is
     /// cached and nothing reported: the backend counts the person in an A/B test on resolving,
     /// as it does for SDKs that do not report exposure themselves.
-    public func resolvePaywallConfig(
+    public func resolveFlowConfig(
         distinctId: String,
         locationSlug: String
-    ) async throws -> SdkResolvedPaywall? {
+    ) async throws -> SdkResolvedFlow? {
         guard options.enabled, paywallsEnabled, !isShutDown else {
             return nil
         }
-        return try await apiClient.resolvePaywall(
-            headers: headers(for: distinctId), locationSlug: locationSlug,
-            engine: options.flowRenderer?.engineCapabilities, reportsExposure: false,
-            attribution: await measurement.targeting)
+        let before = try flowTrust.observe(subject: distinctId, location: locationSlug)
+        var headers = await headers(for: distinctId)
+        let engine = options.flowRenderer?.engineCapabilities
+        let generation = await flowSubjectGeneration(for: distinctId, engine: engine)
+        headers[FlowSubjectGeneration.header] = generation
+        let result = try await apiClient.resolveFlow(
+            headers: headers, locationSlug: locationSlug,
+            engine: engine, reportsExposure: false, attribution: await measurement.targeting)
+        guard let result else {
+            guard try flowTrust.deny(before) else { throw FlowError.unavailable }
+            return nil
+        }
+        _ = try flowTrust.verify(result, subject: distinctId, location: locationSlug, revision: 0,
+            engine: engine, now: .init(clock), nonce: headers["x-nonce"] ?? "", generation: generation)
+        return result
     }
 
     /// Records a store transaction in the durable outbox and tries to sync it.
@@ -5264,6 +5471,47 @@ public actor VoidhashClient {
         }
     }
 
+    /// Whether the flow on screen waits for a schema this client may still fetch by itself.
+    private func flowAwaitsSchema() async -> Bool {
+        guard dependencies.runBackgroundRefreshes, !isShutDown, !gate.isPaused, !schemaIsFixed,
+            currentSchema?.isEmpty ?? true, analyticsConsentState.value != .denied
+        else {
+            return false
+        }
+        return await flowCoordinatorStorage?.awaitsProducts ?? false
+    }
+
+    /// Arms the timer that fetches the schema again for a flow on screen whose products are not
+    /// known, while the app is in the foreground: when the backoff after the failed fetch ends, or
+    /// when the circuit breaker that refused it lets a probe through.
+    private func armFlowProductRetry() async {
+        guard await flowAwaitsSchema() else {
+            return
+        }
+        let breakerReopensAt = await breaker.nextAttemptAt(
+            host: VoidhashClient.host(of: options.baseUrl))
+        scheduler.schedule(
+            .flowProducts,
+            at: max(
+                refreshBackoff[.schema]?.retryAt ?? 0, breakerReopensAt ?? 0,
+                clock.monotonicNow() + NetworkPolicy.minRetryAfterMilliseconds)
+        ) { [weak self] in
+            await self?.retryFlowProducts()
+        }
+    }
+
+    /// The timer's fetch. A schema that arrives is published, which gives the flow its prices.
+    private func retryFlowProducts() async {
+        guard await flowAwaitsSchema() else {
+            return
+        }
+        // Another trigger may have failed meanwhile and pushed the next fetch out.
+        if isRefreshDue(.schema), await canReachNetwork() {
+            await refreshSchemaIfNeeded()
+        }
+        await armFlowProductRetry()
+    }
+
     /// Finishes the store transactions whose receipts a drain delivered after the call that
     /// handed them over had returned, such as a purchase that ended deferred during an outage.
     /// Observer mode and a host's claim leave a transaction unfinished, as for a scan.
@@ -5427,7 +5675,11 @@ public actor VoidhashClient {
         if schemaIsFixed, currentSchema != nil, schema != currentSchema {
             return
         }
+        let wasMissing = currentSchema?.isEmpty ?? true
         currentSchema = schema
+        if wasMissing, !schema.isEmpty, let coordinator = flowCoordinatorStorage {
+            Task { await coordinator.productsKnown() }
+        }
         (engine as? DevelopmentStoreEngine)?.updateCatalog(schema)
         if hostEvents.isActive, let json = VoidhashClient.schemaJson(schema) {
             hostEvents.emit(.schema(json))
@@ -5624,11 +5876,12 @@ public actor VoidhashClient {
         observeAppStoreEvents()
         await reconcileStore()
         // Once a launch, after the scan read what it needed: the markers left behind by earlier
-        // sessions mean nothing once they expire.
+        // sessions mean nothing once they expire, and a flow's answers are kept no longer.
         await cacheManager.deleteExpiredEntries(
             withPrefix: PurchaseOrchestrator.processedCacheKey(""))
         await cacheManager.deleteExpiredEntries(
             withPrefix: PurchaseOrchestrator.restoredIdentityCacheKeyPrefix)
+        await cacheManager.deleteExpiredEntries(withPrefix: "flow-state:")
     }
 
     private func ensureStoreConnected() async throws {
@@ -5708,7 +5961,7 @@ public actor VoidhashClient {
                 canRefresh
                 ? try? await refreshPaywall(
                     location: location, revision: revision, distinctId: distinctId) : nil
-            let resolved: SdkResolvedPaywall?
+            let resolved: SdkResolvedFlow?
             if let refreshed {
                 resolved = refreshed
             } else {
@@ -5716,8 +5969,15 @@ public actor VoidhashClient {
                     VoidhashClient.paywallCacheKey(
                         distinctId: distinctId, location: location,
                         engine: options.flowRenderer?.engineCapabilities, revision: revision),
-                    as: SdkResolvedPaywall.self
+                    as: SdkResolvedFlow.self
                 )?.value
+            }
+            if let resolved {
+                let engine = options.flowRenderer?.engineCapabilities
+                let generation = await flowSubjectGeneration(for: distinctId, engine: engine)
+                guard (try? flowTrust.verify(resolved, subject: distinctId, location: location,
+                    revision: revision, engine: engine, now: .init(clock), generation: generation)) != nil
+                else { continue }
             }
             await prefetchPaywallAssets(location: location, resolved: resolved)
         }
@@ -5882,6 +6142,7 @@ public actor VoidhashClient {
         await armReadsAfterCircuit()
         await armPersonWriteRetry()
         await armReceiptRetry()
+        await armFlowProductRetry()
         if dependencies.startAutoFlush {
             await analytics.startAutoFlush()
         }
@@ -5961,6 +6222,10 @@ public actor VoidhashClient {
     private static let identityUnavailable = VoidhashApiError(
         code: "IDENTITY_UNAVAILABLE",
         message: "The persisted identity is not available to this client", isLocal: true)
+
+    /// Raised for a flow whose products the device could not learn yet.
+    private static let unknownProducts = VoidhashStoreError(
+        code: "CONFIGURATION_MISSING", message: "The project's products could not be fetched yet")
 
     /// Raised by the embedded calls that have no inert value, on a disabled or retired client.
     private static let inactiveClient = VoidhashStoreError(
@@ -6198,21 +6463,32 @@ public actor VoidhashClient {
         let store = flowPackageStore()
         let warn = self.warn
         let permissionHandlers = options.flowPermissionHandlers
+        let trackingPurpose = dependencies.trackingPurpose
         let handler: @Sendable (String) -> FlowPermissionHandler? = { permission in
-            FlowPermissions.handler(of: permission, app: permissionHandlers, warn: warn)
+            FlowPermissions.handler(
+                of: permission, app: permissionHandlers, trackingPurpose: trackingPurpose, warn: warn)
         }
         let host = FlowHost(
             capabilities: options.flowCapabilities,
+            liveFeedback: !isDevelopmentMode,
+            commerce: FlowCommerce(
+                owner: { [weak self] in
+                    guard let self, !self.isShutDown else { return nil }
+                    return await self.identityStore.getDistinctId()
+                },
+                foreground: { [lifecycle = dependencies.lifecycleObserver] in
+                    await lifecycle.currentState() == LifecycleTracker.active
+                }),
             getProducts: { [weak self] in
-                return try await self?.getProducts() ?? []
+                return try await self?.productsForFlow() ?? []
             },
             // A client that is gone or was shut down buys and restores nothing, which a flow
             // must hear as a failure: answered with nothing, it would report a purchase or a
             // restore that never happened.
-            purchase: { [weak self] product, offerId, paywallContext in
+            purchase: { [weak self] product, offerId, flowContext in
                 try await VoidhashClient.live(self).purchase(
                     product, options: VoidhashPurchaseOptions(offer: offerId.map { .id($0) } ?? .automatic),
-                    paywallContext: paywallContext)
+                    flowContext: flowContext)
             },
             // A paywall's Restore button is the only restore the user asked for: no host restore
             // flow refreshed the App Store before it, in observer mode either.
@@ -6243,14 +6519,17 @@ public actor VoidhashClient {
             becameActive: VoidhashClient.appBecameActive,
             openUrl: dependencies.openExternalUrl ?? VoidhashClient.defaultOpenExternalUrl,
             state: FlowStateStore(
-                load: { [weak self] key in
-                    await self?.loadFlowState(key: key)
+                person: { [weak self] in
+                    await self?.flowStatePerson()
                 },
-                save: { [weak self] key, variables in
-                    await self?.saveFlowState(key: key, variables: variables)
+                load: { [weak self] person, key in
+                    await self?.loadFlowState(of: person, key: key)
                 },
-                clear: { [weak self] key in
-                    await self?.clearFlowState(key: key)
+                save: { [weak self] person, key, variables in
+                    await self?.saveFlowState(of: person, key: key, variables: variables)
+                },
+                clear: { [weak self] person, key in
+                    await self?.cacheManager.delete(Self.flowStateCacheKey(person, key))
                 }
             ),
             locale: dependencies.device.locales.first,
@@ -6260,10 +6539,7 @@ public actor VoidhashClient {
             presenter: presenter,
             loadPackage: { location, package, withdrawn in
                 let loaded = try await store.load(
-                    location: location, package: package, withdrawn: withdrawn
-                ) { abiVersion in
-                    presenter?.supportsFlowPackage(abiVersion: abiVersion) ?? false
-                }
+                    location: location, package: package, withdrawn: withdrawn)
                 let bytes = loaded.data
                 // The images the package lists are fetched behind its presentation or preload,
                 // which neither waits for them nor fails with them: a flow shown later, with
@@ -6278,7 +6554,7 @@ public actor VoidhashClient {
                 }
                 return loaded
             },
-            resolvePaywall: { [weak self] location, revision in
+            resolveFlow: { [weak self] location, revision in
                 return try await self?.resolvePaywallForPresentation(
                     location: location, revision: revision)
             },
@@ -6288,6 +6564,9 @@ public actor VoidhashClient {
             },
             productRefreshBudget: { [sleep = dependencies.budgetSleep] in
                 await sleep(NetworkPolicy.flowProductRefreshBudgetSeconds * 1000)
+            },
+            productLookupBudget: { [sleep = dependencies.budgetSleep] in
+                await sleep(NetworkPolicy.flowProductLookupBudgetSeconds * 1000)
             },
             now: { [clock] in clock.monotonicNow() },
             bundledFlow: { [weak self] location, revision in
@@ -6301,12 +6580,16 @@ public actor VoidhashClient {
     /// The flow the app bundles for `location` at `revision`, for a presentation that could not
     /// resolve the location: none when Voidhash answered that the location shows nothing, however
     /// long ago, and none whose package an answer listed as withdrawn.
-    private func bundledFlow(location: String, revision: Int) async -> BundledFlow? {
-        guard paywallsEnabled else {
+    private func bundledFlow(location: String, revision: Int) async -> FlowAssignment? {
+        guard paywallsEnabled, !flowTrust.required else {
             return nil
         }
         let distinctId = await identityStore.getDistinctId()
         let engine = options.flowRenderer?.engineCapabilities
+        let key = Self.paywallCacheKey(
+            distinctId: distinctId, location: location, engine: engine, revision: revision)
+        let access = flowPackageStore().access
+        guard await cacheManager.get(key, as: SdkResolvedFlow.self) == nil else { return nil }
         // An empty answer cached here, however old, was Voidhash's; its key is per person and
         // engine.
         let unassigned = await cacheManager.get(
@@ -6335,15 +6618,24 @@ public actor VoidhashClient {
             directory().flow(location: location, revision: revision, now: now, warn: warn)
         }
         guard let flow = await read.value,
-            let sha256 = flow.answer.showing.paywallRelease?.flowPackage?.sha256
+            let sha256 = flow.answer.showing.flowRelease?.flowPackage?.sha256
         else {
+            return nil
+        }
+        // The rule the network path's verification applies: an engine that runs signed flows is
+        // shown no unsigned flow, of any format.
+        guard FlowDeliveryTrust.unsignedAllowed(flow.answer, engine) else {
+            warn("The flow bundled for \"\(location)\" is not shown: it is shown only when Voidhash assigns it")
             return nil
         }
         guard await !flowPackageStore().isWithdrawn(sha256: sha256) else {
             warn("The flow bundled for \"\(location)\" is not shown: its package was withdrawn")
             return nil
         }
-        return flow
+        return FlowAssignment(
+            answer: flow.answer, bundled: flow.package,
+            allowed: { !access.refuses(sha256) },
+            quarantine: { access.refuse([sha256.lowercased()]) })
     }
 
     /// `client` while it can act for a flow.
@@ -6352,7 +6644,7 @@ public actor VoidhashClient {
     ///   was shut down.
     private static func live(_ client: VoidhashClient?) throws -> VoidhashClient {
         guard let client, !client.isShutDown else {
-            throw inactiveClient
+            throw inactiveClient.withNothingBought()
         }
         return client
     }
@@ -6380,35 +6672,40 @@ public actor VoidhashClient {
 
     // MARK: - Flow state
 
-    /// A flow's saved variables belong to the person who produced them.
+    /// A flow's saved answers belong to the person who gave them, and are kept for 90 days.
     private static let flowStateTtlMilliseconds: Double = 1000 * 60 * 60 * 24 * 90
 
-    private func flowStateCacheKey(_ key: String) async -> String {
-        return "flow-state:\(await identityStore.getDistinctId()):\(key)"
+    private static func flowStateCacheKey(_ person: String, _ key: String) -> String {
+        return "flow-state:\(person):\(key)"
     }
 
-    private func loadFlowState(key: String) async -> [String: JSONValue]? {
+    private func flowStatePerson() async -> String? {
         guard !dependencies.embedded, await loadIdentity() else {
             return nil
         }
-        return await cacheManager.get(await flowStateCacheKey(key), as: [String: JSONValue].self)?
-            .value
+        return await identityStore.getDistinctId()
     }
 
-    private func saveFlowState(key: String, variables: [String: JSONValue]) async {
-        guard !dependencies.embedded, await loadIdentity() else {
+    /// The cache serves expired entries; answers this old are deleted instead.
+    private func loadFlowState(of person: String, key: String) async -> [String: JSONValue]? {
+        let cacheKey = Self.flowStateCacheKey(person, key)
+        await cacheManager.deleteExpiredEntries(withPrefix: cacheKey)
+        return await cacheManager.get(cacheKey, as: [String: JSONValue].self)?.value
+    }
+
+    private func saveFlowState(
+        of person: String, key: String, variables: [String: JSONValue]
+    ) async {
+        guard await flowStatePerson() == person else {
             return
         }
+        let cacheKey = Self.flowStateCacheKey(person, key)
         await cacheManager.set(
-            await flowStateCacheKey(key), value: variables,
-            ttl: VoidhashClient.flowStateTtlMilliseconds)
-    }
-
-    private func clearFlowState(key: String) async {
-        guard !dependencies.embedded, await loadIdentity() else {
-            return
+            cacheKey, value: variables, ttl: VoidhashClient.flowStateTtlMilliseconds)
+        // An identity that changed meanwhile may have dropped its entries before this one landed.
+        if await identityStore.getDistinctId() != person {
+            await cacheManager.delete(cacheKey)
         }
-        await cacheManager.delete(await flowStateCacheKey(key))
     }
 
     private func cachePerson(_ person: SdkPerson, distinctId: String) async {
@@ -6469,9 +6766,11 @@ public actor VoidhashClient {
     /// ``mayPublish(for:)``. The host hears nothing before `hostStart()` announced the identity it
     /// loaded, which then carries the latest one.
     ///
-    /// Identity changes run one at a time, on ``identityChanges``.
+    /// `samePerson` says an anonymous person signed in, or that this is taken back: a flow on
+    /// screen then keeps saving its answers. Identity changes run one at a time, on
+    /// ``identityChanges``.
     private func changeIdentity(
-        from previousDistinctId: String, linkIsUndone: Bool = false, _ change: () async -> Void
+        from previousDistinctId: String, samePerson: Bool, _ change: () async -> Void
     ) async {
         identitySwitchesInFlight += 1
         await change()
@@ -6479,11 +6778,15 @@ public actor VoidhashClient {
         if current != previousDistinctId {
             // A visitor's answers go into the user they sign in as, with the link. So do they back
             // when the link is refused. Another user's stay theirs.
-            await adConsentState.follow(
-                to: current,
-                isSamePerson: linkIsUndone
-                    || IdentityStore.isAnonymous(previousDistinctId)
-                        && !IdentityStore.isAnonymous(current))
+            await adConsentState.follow(to: current, isSamePerson: samePerson)
+            await flowCoordinatorStorage?.personChanged(
+                from: previousDistinctId, to: current, same: samePerson)
+            // Signed flows of the identity left behind no longer verify. A client whose engine
+            // runs no signed flows never made a generation, so it has none to delete.
+            flowSubject.rotate()
+            if flowSubject.adopted || options.flowRenderer?.engineCapabilities?.runsSignedFlows == true {
+                await cacheManager.delete(FlowSubjectGeneration.cacheKey)
+            }
             await pushRegistration.sync()
             await pushTopics.sync()
             await measurement.identityChanged()
@@ -7120,15 +7423,19 @@ public actor VoidhashClient {
         hit.isStale || hit.createdAt <= targetingChangedAt
     }
 
-    /// How long an answer stays fresh: not at all when the ad credited at `creditedAt` changed
-    /// while it was asked for.
-    private func staleTime(_ milliseconds: Double, creditedAt: Double) -> Double {
-        creditedAt != targetingChangedAt ? 1 : milliseconds
+    /// How long an answer asked for at `askedAt` stays fresh, counted from the asking: one that was
+    /// on its way while the app was suspended is as old as that time. Not at all when the ad
+    /// credited at `creditedAt` changed meanwhile.
+    private func staleTime(_ milliseconds: Double, askedAt: Double, creditedAt: Double) -> Double {
+        guard creditedAt == targetingChangedAt else { return 1 }
+        let left = milliseconds - (clock.monotonicNow() - askedAt)
+        // The cache takes 0 for "never stale", and a deadline already past as it is.
+        return left > 0 ? left : -1
     }
 
     /// Voidhash credited this install to another ad than the flags and paywalls on this device
-    /// were decided for, so they are decided again. Happens about once per install.
-    private func creditedAdChanged() async {
+    /// were decided for, so they are decided again. Happens about once per install. Internal for tests.
+    func creditedAdChanged() async {
         targetingChangedAt = clock.now()
         guard dependencies.runBackgroundRefreshes, !isShutDown, await canReachNetwork() else {
             return
@@ -7144,7 +7451,7 @@ public actor VoidhashClient {
         if let assigned = await cacheManager.get(
             VoidhashClient.paywallCacheKey(
                 distinctId: distinctId, location: location, engine: engine, revision: revision),
-            as: SdkResolvedPaywall.self)
+            as: SdkResolvedFlow.self)
         {
             return needsRefresh(assigned)
         }
@@ -7274,13 +7581,16 @@ public actor VoidhashClient {
         #endif
     }
 
-    private static let defaultOpenExternalUrl: @Sendable (String) async -> Void = { urlString in
+    private static let defaultOpenExternalUrl: @Sendable (String, Bool) async -> Void = { urlString, written in
         #if canImport(UIKit)
-            guard let url = URL(string: urlString) else {
-                return
-            }
             await MainActor.run {
-                ExtensionSafeApplication.shared?.open(url)
+                guard let application = ExtensionSafeApplication.shared,
+                    FlowLinkPolicy.permits(
+                        urlString, origins: FlowLinkPolicy.listedOrigins(in: .main),
+                        active: application.applicationState == .active, written: written),
+                    let url = URL(string: urlString)
+                else { return }
+                application.open(url)
             }
         #endif
     }
@@ -7859,13 +8169,14 @@ extension VoidhashClient {
     /// Asks once when undetermined. Throws TRACKING_USAGE_DESCRIPTION_MISSING for an unconfigured app.
     public func requestTrackingAuthorization() async throws -> TrackingAuthorizationStatus {
         guard options.enabled, !isShutDown else { return .notDetermined }
-        guard FlowPermissions.canRequestTracking else {
+        let purpose = dependencies.trackingPurpose()
+        guard FlowPermissions.canRequestTracking(purpose: purpose) else {
             throw VoidhashStoreError(
                 code: "TRACKING_USAGE_DESCRIPTION_MISSING",
                 message:
                     "Add NSUserTrackingUsageDescription to Info.plist before requesting tracking.")
         }
-        _ = await FlowPermissions.requestTracking(warn: warn)
+        _ = await FlowPermissions.requestTracking(purpose: purpose, warn: warn)
         await measurement.foreground()
         return trackingAuthorizationStatus
     }

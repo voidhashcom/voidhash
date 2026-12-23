@@ -2,9 +2,8 @@
 
 The Voidhash CLI manages your Voidhash apps from the terminal, in scripts and
 in CI: end users and their access, products and perks, store connections,
-paywalls and their locations, feature flags and experiments, analytics and ads,
-webhooks, push notifications, your team and settings, generated types and
-paywall components.
+flows and locations, feature flags and experiments, analytics and ads,
+webhooks, push notifications, your team and settings, and generated types.
 
 Full documentation, with every command and an example of each:
 <https://voidhash.com/docs/cli>.
@@ -86,7 +85,7 @@ Run `voidhash` in your app's directory. On a terminal it opens a screen that kno
 where you are: it signs you in, asks which app the directory is, and sets the app
 up with a coding agent. Once the directory has an app, the same screen shows the
 app's setup and live events, and lets you copy its publishable keys and manage its
-perks, paywall locations and webhooks. `ctrl+p` searches every command.
+perks, locations and webhooks. `ctrl+p` searches every command.
 
 Off a terminal, `voidhash` prints the help; `VOIDHASH_NO_TUI=1` does the same on one.
 So does a Linux without glibc, such as Alpine, where the screen does not run.
@@ -237,23 +236,24 @@ them:
 | Persons and access    | `person`                                                                                                |
 | Catalog               | `product`, `perk`                                                                                       |
 | Payments              | `provider`                                                                                              |
-| Paywalls              | `paywall`, `location`                                                                                   |
+| Flows                 | `flow`, `location`                                                                                      |
 | Flags and experiments | `flag`, `experiment`                                                                                    |
 | Analytics and ads     | `events`, `insights`, `analytics`, `ads`                                                                |
 | Your backend          | `webhook`                                                                                               |
 | Messaging             | `push`                                                                                                  |
 | Team and settings     | `org`, `app`, `member`, `settings`, `domain`, `sandbox`, `key`, `audit`, `inbox`, `notices`, `feedback` |
-| Paywall components    | `dev`, `new`, `publish`, `test`, `registry`                                                             |
 | More                  | `types`, `mcp`, `api`, `auth`, `config`                                                                 |
 
 ```sh
 voidhash person why ada@example.com premium     # why someone has or lacks a perk
 voidhash provider map com.acme.pro.annual pro-annual
-voidhash paywall deploy pro
+voidhash flow deploy pro
 voidhash flag rollout new-checkout 50%
 voidhash insights run mrr churn-rate --last 90d --compare
 voidhash webhook deliveries --failed
 ```
+
+Deploying a build approves it for delivery. To test first, use `voidhash flow deploy pro --build 1 --env test` with your flow and build number. Withdrawal is permanent and blocks identical rebuilds. Offline bundles are unavailable. `voidhash location bundle` refuses because delivery is signed for one installation.
 
 `voidhash api list | describe | call` calls any API operation directly, for
 scripts and for anything without a command yet.
@@ -264,7 +264,7 @@ scripts and for anything without a command yet.
 `voidhash.config.ts`), which types an app's calls to the Voidhash SDKs it depends
 on, read from the `package.json` in the current directory:
 
-- `@voidhash/react-native`: product, perk and paywall location slugs, each
+- `@voidhash/react-native`: product, perk and location slugs, each
   product by its type, and feature flag keys and variant values.
 - `@voidhash/web`: feature flag keys and variant values.
 
@@ -309,12 +309,6 @@ generated is not in its types, so keep a fallback branch for other values.
 | 3         | Not signed in, or the stored key no longer works                                |
 | 4         | Not found                                                                       |
 | 130       | Interrupted with Ctrl+C                                                         |
-
-## Paywall components
-
-`dev`, `new`, `publish`, `test` and `registry` build, publish and share paywall
-components written in Rust with `voidhash-ui`. See
-<https://voidhash.com/docs/components/developing>.
 
 ## Shell completion
 

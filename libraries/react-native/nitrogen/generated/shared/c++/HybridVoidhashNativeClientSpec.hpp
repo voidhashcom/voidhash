@@ -157,7 +157,7 @@ namespace margelo::nitro::voidhash {
       virtual std::shared_ptr<Promise<NativePersonState>> getPersonState(bool forceFetch) = 0;
       virtual std::shared_ptr<Promise<void>> resetPersonCache() = 0;
       virtual std::shared_ptr<Promise<NativeFeatureFlagsResult>> getFeatureFlags(const std::optional<std::vector<std::string>>& flagKeys) = 0;
-      virtual std::shared_ptr<Promise<std::string>> getPaywall(const std::string& location) = 0;
+      virtual std::shared_ptr<Promise<std::string>> getFlow(const std::string& location) = 0;
       virtual std::shared_ptr<Promise<std::vector<NativeProduct>>> getProducts() = 0;
       virtual std::shared_ptr<Promise<NativePurchaseResult>> purchase(const std::string& productSlug, const NativePurchaseOptions& options) = 0;
       virtual std::shared_ptr<Promise<NativePersonState>> restorePurchases() = 0;

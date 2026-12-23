@@ -105,7 +105,7 @@ SOFTWARE.
 | jni-sys-macros          | 0.4.1   | MIT OR Apache-2.0                                   | https://github.com/jni-rs/jni-sys                                                 |
 | libc                    | 0.2.189 | MIT OR Apache-2.0                                   | https://github.com/rust-lang/libc                                                 |
 | libm                    | 0.2.16  | MIT                                                 | https://github.com/rust-lang/compiler-builtins                                    |
-| log                     | 0.4.33  | MIT OR Apache-2.0                                   | https://github.com/rust-lang/log                                                  |
+| log                     | 0.4.35  | MIT OR Apache-2.0                                   | https://github.com/rust-lang/log                                                  |
 | memchr                  | 2.8.3   | Unlicense OR MIT                                    | https://github.com/BurntSushi/memchr                                              |
 | miniz_oxide             | 0.8.9   | MIT OR Zlib OR Apache-2.0                           | https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide                     |
 | proc-macro2             | 1.0.107 | MIT OR Apache-2.0                                   | https://github.com/dtolnay/proc-macro2                                            |
@@ -391,7 +391,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-arrayvec 0.7.8, bitflags 2.13.1, block-buffer 0.10.4, cfg-if 1.0.4, cpufeatures 0.2.17, crypto-common 0.1.7, curve25519-dalek-derive 0.1.1, digest 0.10.7, jni 0.21.1, log 0.4.33, sha2 0.10.9, signature 2.2.0, smallvec 1.15.2, unicode-linebreak 0.1.5, unicode-segmentation 1.13.3 (LICENSE, LICENSE-APACHE):
+arrayvec 0.7.8, bitflags 2.13.1, block-buffer 0.10.4, cfg-if 1.0.4, cpufeatures 0.2.17, crypto-common 0.1.7, curve25519-dalek-derive 0.1.1, digest 0.10.7, jni 0.21.1, log 0.4.35, sha2 0.10.9, signature 2.2.0, smallvec 1.15.2, unicode-linebreak 0.1.5, unicode-segmentation 1.13.3 (LICENSE, LICENSE-APACHE):
 
 ```text
                               Apache License
@@ -627,7 +627,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-bitflags 2.13.1, log 0.4.33 (LICENSE-MIT):
+bitflags 2.13.1, log 0.4.35 (LICENSE-MIT):
 
 ```text
 Copyright (c) 2014 The Rust Project Developers

@@ -13,9 +13,9 @@ public struct VoidhashHostOptions: Sendable {
     public var sdkVersion: String
     /// A runtime schema to use instead of fetching one; the client then never fetches it.
     public var internalSchema: RuntimeSchema?
-    /// Resolves paywalls for ``VoidhashClient/getPaywall(location:)`` even without a native
+    /// Resolves flows for ``VoidhashClient/getFlow(location:)`` even without a native
     /// renderer, for a host that presents them its own way.
-    public var resolvesPaywalls: Bool
+    public var resolvesFlows: Bool
     /// Runs once the client holds its storage (a client it replaced has retired and handed its
     /// queues over) and before it reads any of it: where a host imports what it stored itself.
     public var prepareStorage: (@Sendable () async -> Void)?
@@ -27,7 +27,7 @@ public struct VoidhashHostOptions: Sendable {
         sdkName: String,
         sdkVersion: String,
         internalSchema: RuntimeSchema? = nil,
-        resolvesPaywalls: Bool = false,
+        resolvesFlows: Bool = false,
         prepareStorage: (@Sendable () async -> Void)? = nil,
         events: (@Sendable (VoidhashClientEvent) -> Void)? = nil
     ) {
@@ -35,7 +35,7 @@ public struct VoidhashHostOptions: Sendable {
         self.sdkName = sdkName
         self.sdkVersion = sdkVersion
         self.internalSchema = internalSchema
-        self.resolvesPaywalls = resolvesPaywalls
+        self.resolvesFlows = resolvesFlows
         self.events = events
     }
 }

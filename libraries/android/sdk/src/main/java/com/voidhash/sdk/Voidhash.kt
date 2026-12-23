@@ -2,8 +2,10 @@ package com.voidhash.sdk
 
 import android.app.Activity
 import android.app.Application
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.util.Log
 import com.google.android.gms.common.ConnectionResult
@@ -37,6 +39,7 @@ import com.voidhash.sdk.cache.unnormalizedCacheKeyPrefix
 import com.voidhash.sdk.diagnostics.DiagnosticEmitter
 import com.voidhash.sdk.diagnostics.VoidhashDiagnosticKind
 import com.voidhash.sdk.diagnostics.diagnosticDeliveryExecutor
+import com.voidhash.sdk.flows.FlowLinkPolicy
 import com.voidhash.sdk.identity.DISTINCT_ID_CACHE_KEY
 import com.voidhash.sdk.identity.IdentityStore
 import com.voidhash.sdk.identity.IdentityTokens
@@ -58,6 +61,7 @@ import com.voidhash.sdk.transactions.TransactionOutbox
 import com.voidhash.sdk.flows.BundledFlows
 import com.voidhash.sdk.flows.FlowHost
 import com.voidhash.sdk.flows.FlowImageStore
+import com.voidhash.sdk.flows.FlowDeliveryTrust
 import com.voidhash.sdk.flows.FlowPackageStore
 import com.voidhash.sdk.flows.FlowUrlPolicy
 import com.voidhash.sdk.flows.FlowRendererDiscovery
@@ -332,6 +336,7 @@ object Voidhash {
                 PROCESSED_TRANSACTION_KEY_PREFIX,
                 RESTORED_TRANSACTION_IDENTITY_KEY_PREFIX,
                 SDK_STARTED_PURCHASE_KEY_PREFIX,
+                FLOW_STATE_KEY_PREFIX,
             ),
         )
         val identityStore = IdentityStore(cacheManager)
@@ -519,10 +524,23 @@ object Voidhash {
             )
         }
 
+        val flowTrust = FlowDeliveryTrust(
+            key,
+            if (FlowDeliveryTrust.production.isEmpty()) null else applicationContext.noBackupFilesDir,
+            installation = headers.flowInstallation(),
+        )
+
         // Preview requests share the connection pool but never affect customer request retries,
         // circuit breakers, identity or purchase delivery.
         val previews = flowRenderer?.let { renderer ->
             FlowPreviews(
+                trust = flowTrust,
+                now = SystemSdkClock::elapsed,
+                debugLog = if (options.debug || platformInfo.isDebugBuild) {
+                    { message -> Log.i(LOG_TAG, message) }
+                } else {
+                    null
+                },
                 automatic = previewGestureEnabled(platformInfo.isDebugBuild, key),
                 scope = scope,
                 renderer = renderer,
@@ -548,6 +566,7 @@ object Voidhash {
                 gate = gate,
                 diagnostics = diagnostics,
                 awaitForeground = { clientRef.get()?.awaitForeground() },
+                onUnavailable = { clientRef.get()?.schemaUnavailable() },
             ),
             orchestrator = orchestrator,
             analyticsClient = analyticsClient,
@@ -575,6 +594,7 @@ object Voidhash {
             flowRevisions = options.flowRevisions,
             featureFlagOptions = options.featureFlags,
             flowPackages = flowPackages,
+            flowTrust = flowTrust,
             bundledFlows = flowPackages?.let { BundledFlows.assets(applicationContext) },
             flowCoordinatorFactory = flowPackages?.let { packages ->
                 val renderer = checkNotNull(flowRenderer)
@@ -582,6 +602,7 @@ object Voidhash {
                 val factory: (FlowHost) -> FlowCoordinator = { host ->
                     FlowCoordinator(
                         host = host,
+                        liveFeedback = !developmentMode,
                         renderer = renderer,
                         loadPackage = packages::load,
                         capabilities = options.flowCapabilities,
@@ -602,7 +623,12 @@ object Voidhash {
                 factory
             },
             flowEngine = { flowRenderer?.engineCapabilities },
-            openUrl = { url -> openExternal(applicationContext, url) },
+            openUrl = { url, written ->
+                val activity = currentActivity.get()
+                if (activity != null && !activity.isFinishing && !activity.isDestroyed) {
+                    openExternal(activity, url, written, clientRef.get()?.isAppInForeground == true)
+                }
+            },
             // The app's handler of a permission, else the SDK's own; a permission neither knows is unavailable.
             permissionHandler = { permission -> flowPermissionHandler(permission, options.flowPermissionHandlers, warn) },
             diagnostics = diagnostics,
@@ -775,10 +801,22 @@ object Voidhash {
         return adopted
     }
 
-    private fun openExternal(context: Context, url: String) {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        context.startActivity(intent)
+    private fun openExternal(activity: Activity, url: String, written: Boolean, active: Boolean) {
+        val origins = try {
+            activity.packageManager.getApplicationInfo(activity.packageName, PackageManager.GET_META_DATA)
+                .metaData?.getString("VoidhashFlowLinkOrigins")?.split(',')?.map { it.trim() }.orEmpty()
+        } catch (_: PackageManager.NameNotFoundException) {
+            emptyList()
+        }
+        if (!FlowLinkPolicy.permits(url, origins, active, written)) return
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE)
+        try {
+            activity.startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            // No browser is installed.
+        } catch (_: SecurityException) {
+            // Device policy may disallow external navigation.
+        }
     }
 
     private class ActivityHolder {

@@ -8,9 +8,9 @@
     /// (``FlowView/runtimeMode``).
     ///
     /// The views core chooses: a cached module that runs the release, else the one the release
-    /// names once downloaded, else the module the SDK bundles when it runs the release, else
+    /// names once downloaded, else the module the SDK bundles, if any, when it runs the release, else
     /// nothing after a short wait. It verifies every module by hash and by the signature the
-    /// release names, once, as it stores it in `Caches/voidhash/runtime-modules`; a module
+    /// release names on download, cache lookup and activation. A module
     /// refused for its signature never runs, and the release then shows on the linked runtime if
     /// that reads it. This type only fetches what the core asks for. A runtime module is public
     /// code, the same for every project, so one cache serves them all. Nothing here runs before a
@@ -100,11 +100,12 @@
         /// - Throws: ``FlowViewError`` when no module that runs the release is
         ///   available: show nothing.
         public static func prepare(
-            _ runtime: SdkResolvedPaywall.FlowPackage.RuntimeModule, using session: URLSession
+            _ runtime: SdkResolvedFlow.FlowPackage.RuntimeModule, using session: URLSession
         ) async throws {
-            _ = configured
             trustDevelopmentRootIfAllowed()
+            _ = configured
             while true {
+                try Task.checkCancellation()
                 // Compiling a module the first time takes tens of milliseconds: never on the
                 // main thread.
                 let status = await Task.detached(priority: .userInitiated) {
@@ -143,7 +144,7 @@
                     var sha256 = Array(request.sha256.utf8)
                     do {
                         guard let url = URL(string: request.url) else {
-                            throw FlowViewError(message: "invalid URL \(request.url)")
+                            throw FlowViewError(message: "invalid runtime URL")
                         }
                         let bytes = try await FlowDownload.data(
                             from: url, using: session, maxBytes: FlowDownload.maxPackageBytes)
@@ -153,7 +154,7 @@
                                 module.bindMemory(to: UInt8.self).baseAddress, module.count)
                         }
                     } catch {
-                        var reason = Array("\(error)".utf8)
+                        var reason = Array("runtime download failed".utf8)
                         _ = vhv_runtime_download_failed(
                             &sha256, sha256.count, &reason, reason.count)
                     }

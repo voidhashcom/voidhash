@@ -10,7 +10,7 @@
   "docs": "https://voidhash.com/docs/sdks/swift/quickstart",
   "sdk": "Voidhash (Swift package)",
   "key": "publishable",
-  "capabilities": ["identify", "perks", "purchases", "paywalls", "events"],
+  "capabilities": ["identify", "perks", "purchases", "flows", "events"],
   "types": "swift",
   "markers": ["Voidhash.configure"],
   "sources": [".swift"],

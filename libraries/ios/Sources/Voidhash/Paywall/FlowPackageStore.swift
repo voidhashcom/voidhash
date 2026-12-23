@@ -83,8 +83,7 @@ public enum FlowDownloadError: LocalizedError, Sendable, Equatable, CustomString
 /// from another one. ``FlowDownload`` refuses any other URL, and any redirect to one, before it
 /// is requested. Hosts are read as `URLSession` reads them, from `URL.host`.
 ///
-/// The rule is the one `libraries/test-fixtures/flow-url-policy.json` lists cases of, which the
-/// Android SDK and the flow compiler share. An image a flow carries in a `data:` URL is shown
+/// The Android SDK and the flow compiler apply the same rule. An image a flow carries in a `data:` URL is shown
 /// without a download, and only as ``dataImage(_:)`` reads it.
 public enum FlowUrlPolicy {
     private final class Hosts: @unchecked Sendable {
@@ -537,33 +536,42 @@ private final class CappedTransfer: @unchecked Sendable {
     }
 }
 
-/// Downloads flow packages, verifies them against the SHA-256 their release names and keeps them
-/// on disk by that hash, so a package already seen shows without a request.
+/// The packages refused since: withdrawn, or found unusable. Synchronous checks at the UIKit
+/// boundary cannot wait for the package actor.
+final class FlowDisplayAccess: @unchecked Sendable {
+    private let lock = NSLock()
+    private var refused: Set<String> = []
+
+    func refuse(_ hashes: [String]) {
+        lock.withLock { refused.formUnion(hashes) }
+    }
+
+    func refuses(_ hash: String) -> Bool {
+        lock.withLock { refused.contains(hash.lowercased()) }
+    }
+}
+
+/// Downloads only stage content-addressed bytes. The answer in the client's scoped cache pins
+/// those bytes and their embedded media manifest.
 ///
-/// It also remembers the last package each location showed. When a release's package cannot be
-/// fetched or fails verification, that one is shown instead: the location keeps a paywall
-/// through an outage or a bad upload rather than showing nothing.
-///
-/// Never a withdrawn package, though. A package an answer lists as withdrawn is no fallback, and
-/// once a fresh answer lists it (``answered(serving:withdrawn:at:)``) the location forgets it, its
-/// file is deleted unless another location still shows it, and its hash is remembered, the
-/// newest ``maxWithdrawn`` of them, so that no other answer, such as one cached for another
-/// interface revision, shows it either. A fresh answer serving a remembered hash clears it: a
-/// withdrawal can be reversed. Bytes are verified every time they are read, so a corrupted file
-/// is never handed to the renderer.
+/// A location refers to the package it serves and to the one it last showed, which stands in while
+/// a newer build cannot be downloaded. A package no location refers to is deleted.
 actor FlowPackageStore {
     /// Fetches the bytes at a URL; throws on transport failures and non-success statuses.
     typealias Download = @Sendable (URL) async throws -> Data
 
-    private struct LocationEntry: Codable, Equatable {
-        let sha256: String
-        let abiVersion: Int
+    nonisolated let access = FlowDisplayAccess()
+    /// The packages one location refers to, by hash.
+    private struct References: Codable, Equatable {
+        var serving: String?
+        var shown: String?
     }
 
     private static let indexFileName = "locations.json"
+    /// How many withdrawn hashes are remembered, newest first. Far more than an app ever
+    /// withdraws, so forgetting the oldest never brings a package back in practice.
+    static let maxWithdrawn = 1000
     private static let withdrawnFileName = "withdrawn.json"
-    /// How many withdrawn hashes are remembered; the backend lists at most 20 per answer.
-    static let maxWithdrawn = 100
     private static let packageExtension = "vhfp"
 
     /// `nil` when no cache directory is available: packages are then fetched on every show.
@@ -571,12 +579,12 @@ actor FlowPackageStore {
     private let baseUrl: URL
     private let download: Download
     private let warn: VoidhashWarningHandler
-    private var index: [String: LocationEntry]?
+    private var index: [String: References]?
     /// Hex SHA-256 of the packages known withdrawn, newest first.
     private var withdrawnHashes: [String]?
 
     /// - Parameters:
-    ///   - directory: Where packages and the per-location index are written.
+    ///   - directory: Where verified packages and withdrawals are written.
     ///   - baseUrl: Resolves package URLs the backend returns relative to the API origin.
     ///   - download: Fetches package bytes.
     ///   - warn: Receives fallbacks and cache write failures.
@@ -621,89 +629,71 @@ actor FlowPackageStore {
         return digest.map { String(format: "%02x", $0) }.joined()
     }
 
-    /// Returns the verified bytes of `package` for `location`.
-    ///
-    /// Reads the cached copy when there is one, else downloads it. When neither yields bytes that
-    /// match the package's hash, falls back to the last package `location` showed if
-    /// `acceptsAbiVersion` still reads it and `withdrawn` does not list it.
-    ///
-    /// - Parameter withdrawn: Hex SHA-256 of the packages the answer naming `package` lists as
-    ///   withdrawn.
-    /// - Throws: ``FlowPackageLoadError`` when no verified package is available.
+    /// Never substitute another release's bytes, even when this download fails.
     func load(
-        location: String,
-        package: SdkResolvedPaywall.FlowPackage,
-        withdrawn: [String] = [],
-        acceptsAbiVersion: @Sendable (Int) -> Bool
+        location: String, package: SdkResolvedFlow.FlowPackage, withdrawn: [String] = []
     ) async throws -> LoadedFlowPackage {
         let expected = package.sha256.lowercased()
-        let knownWithdrawn = Set(loadWithdrawn())
-        guard !knownWithdrawn.contains(expected) else {
+        let refused = Set(withdrawn.map { $0.lowercased() })
+        guard !refused.contains(expected), !isWithdrawn(sha256: expected) else {
             throw FlowPackageLoadError(
                 message: "the package \(expected) was withdrawn", failure: .withdrawn)
         }
         if let cached = readVerified(sha256: expected) {
-            remember(location: location, sha256: expected, abiVersion: package.abiVersion)
+            refer(from: location) { $0.serving = expected }
             return LoadedFlowPackage(data: cached, fromCache: true)
         }
 
-        let failure: FlowPackageLoadError
+        let data: Data
         do {
-            let data = try await fetch(package)
-            if FlowPackageStore.sha256(data) == expected {
-                write(data, sha256: expected)
-                remember(location: location, sha256: expected, abiVersion: package.abiVersion)
-                return LoadedFlowPackage(data: data, fromCache: false)
-            }
-            failure = FlowPackageLoadError(
-                message: "the package downloaded from \(package.url) does not match its SHA-256",
-                failure: .integrity)
+            data = try await fetch(package)
         } catch {
-            failure = FlowPackageLoadError(
+            // A failed fetch also suspended. Revocation rules out fallback.
+            guard !isWithdrawn(sha256: expected) else {
+                throw FlowPackageLoadError(
+                    message: "the package \(expected) was withdrawn", failure: .withdrawn)
+            }
+            throw FlowPackageLoadError(
                 message: "could not download \(package.url): \(error)", failure: .download)
         }
-
-        let withdrawn = Set(withdrawn.map { $0.lowercased() }).union(knownWithdrawn)
-        if let previous = loadIndex()[location], previous.sha256 != expected,
-            !withdrawn.contains(previous.sha256), acceptsAbiVersion(previous.abiVersion),
-            let fallback = readVerified(sha256: previous.sha256)
-        {
-            warn("Showing the previous paywall for \"\(location)\": \(failure.message)")
-            return LoadedFlowPackage(data: fallback, fromCache: true)
+        guard !isWithdrawn(sha256: expected) else {
+            throw FlowPackageLoadError(
+                message: "the package \(expected) was withdrawn", failure: .withdrawn)
         }
-        throw failure
+        guard FlowPackageStore.sha256(data) == expected else {
+            throw FlowPackageLoadError(
+                message: "the package downloaded from \(package.url) does not match its SHA-256",
+                failure: .integrity)
+        }
+        write(data, sha256: expected)
+        refer(from: location) { $0.serving = expected }
+        return LoadedFlowPackage(data: data, fromCache: false)
+    }
+
+    /// Keeps the package `location` just showed until a newer one has been shown there.
+    func shown(sha256: String, at location: String) {
+        refer(from: location) { $0.shown = sha256.lowercased() }
     }
 
     /// Whether an answer listed `sha256` as withdrawn, among the hashes this store remembers: a
     /// package it names is never shown, not even the one an app bundles.
     func isWithdrawn(sha256: String) -> Bool {
-        return loadWithdrawn().contains(sha256.lowercased())
+        _ = loadWithdrawn()
+        return access.refuses(sha256)
     }
 
-    /// Takes in a fresh answer for `location`, which serves the package `served` and lists
-    /// `withdrawn`: the withdrawn hashes are remembered and refused from then on, the location
-    /// forgets a withdrawn package it showed, whose file is deleted unless another location still
-    /// shows it, and a remembered hash the answer serves again is cleared.
-    func answered(serving served: String?, withdrawn: [String], at location: String) {
-        let served = served?.lowercased()
-        let withdrawn = withdrawn.map { $0.lowercased() }.filter { $0 != served }
+    /// A resolve answer carries no signed epoch, so replaying a served hash cannot restore it.
+    func answered(serving _: String?, withdrawn: [String], at _: String) {
+        guard !withdrawn.isEmpty else { return }
+        let withdrawnHere = Set(withdrawn.map { $0.lowercased() })
         let known = loadWithdrawn()
-        var remembered = withdrawn
-        for hash in known where hash != served && !remembered.contains(hash) {
-            remembered.append(hash)
+        let added = withdrawnHere.subtracting(known)
+        if !added.isEmpty {
+            saveWithdrawn(Array((added + known).prefix(Self.maxWithdrawn)))
         }
-        remembered = Array(remembered.prefix(FlowPackageStore.maxWithdrawn))
-        if remembered != known {
-            saveWithdrawn(remembered)
+        for hash in withdrawnHere {
+            if let file = packageFile(sha256: hash) { try? FileManager.default.removeItem(at: file) }
         }
-
-        let withdrawnHere = Set(withdrawn)
-        var entries = loadIndex()
-        guard let entry = entries[location], withdrawnHere.contains(entry.sha256) else {
-            return
-        }
-        entries[location] = nil
-        save(entries)
     }
 
     private func loadWithdrawn() -> [String] {
@@ -717,11 +707,13 @@ actor FlowPackageStore {
         {
             loaded = (try? JSONDecoder().decode([String].self, from: data)) ?? []
         }
+        access.refuse(loaded)
         withdrawnHashes = loaded
         return loaded
     }
 
     private func saveWithdrawn(_ hashes: [String]) {
+        access.refuse(hashes)
         withdrawnHashes = hashes
         guard let directory else {
             return
@@ -733,11 +725,11 @@ actor FlowPackageStore {
                 to: directory.appendingPathComponent(FlowPackageStore.withdrawnFileName),
                 options: .atomic)
         } catch {
-            warn("Could not record the withdrawn paywall packages: \(error)")
+            warn("Could not record the withdrawn flow packages: \(error)")
         }
     }
 
-    private func fetch(_ package: SdkResolvedPaywall.FlowPackage) async throws -> Data {
+    private func fetch(_ package: SdkResolvedFlow.FlowPackage) async throws -> Data {
         guard let url = URL(string: package.url, relativeTo: baseUrl)?.absoluteURL else {
             throw FlowPackageLoadError(message: "invalid package url \"\(package.url)\"")
         }
@@ -775,42 +767,34 @@ actor FlowPackageStore {
                 at: directory, withIntermediateDirectories: true)
             try data.write(to: file, options: .atomic)
         } catch {
-            warn("Could not cache the paywall package \(sha256): \(error.localizedDescription)")
+            warn("Could not cache the flow package \(sha256): \(error.localizedDescription)")
         }
     }
 
-    private func loadIndex() -> [String: LocationEntry] {
+    private func loadIndex() -> [String: References] {
         if let index {
             return index
         }
-        var loaded: [String: LocationEntry] = [:]
+        var loaded: [String: References] = [:]
         if let directory,
             let data = try? Data(
                 contentsOf: directory.appendingPathComponent(FlowPackageStore.indexFileName))
         {
-            loaded = (try? JSONDecoder().decode([String: LocationEntry].self, from: data)) ?? [:]
+            loaded = (try? JSONDecoder().decode([String: References].self, from: data)) ?? [:]
         }
         index = loaded
         return loaded
     }
 
-    /// Records the package `location` showed and deletes packages no location refers to.
-    private func remember(location: String, sha256: String, abiVersion: Int) {
+    /// Changes what `location` refers to and deletes the packages no location refers to.
+    private func refer(from location: String, _ change: (inout References) -> Void) {
         var entries = loadIndex()
-        let entry = LocationEntry(sha256: sha256, abiVersion: abiVersion)
-        guard entries[location] != entry else {
+        let before = entries[location]
+        change(&entries[location, default: References()])
+        guard entries[location] != before, let directory else {
             return
         }
-        entries[location] = entry
-        save(entries)
-    }
-
-    /// Writes the index and deletes packages no location refers to.
-    private func save(_ entries: [String: LocationEntry]) {
         index = entries
-        guard let directory else {
-            return
-        }
         do {
             try FileManager.default.createDirectory(
                 at: directory, withIntermediateDirectories: true)
@@ -818,10 +802,10 @@ actor FlowPackageStore {
                 to: directory.appendingPathComponent(FlowPackageStore.indexFileName),
                 options: .atomic)
         } catch {
-            warn("Could not record the paywall packages locations show: \(error)")
+            warn("Could not record the flow packages locations show: \(error)")
             return
         }
-        let referenced = Set(entries.values.map(\.sha256))
+        let referenced = Set(entries.values.flatMap { [$0.serving, $0.shown] })
         let files =
             (try? FileManager.default.contentsOfDirectory(
                 at: directory, includingPropertiesForKeys: nil)) ?? []

@@ -37,11 +37,11 @@ class ExperimentRolloutDifferenceNormalizer implements DenormalizerInterface, No
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
-        if (\array_key_exists('paywallLocationId', $data)) {
-            $object->setPaywallLocationId($data['paywallLocationId']);
+        if (\array_key_exists('locationId', $data)) {
+            $object->setLocationId($data['locationId']);
         }
-        if (\array_key_exists('paywallId', $data)) {
-            $object->setPaywallId($data['paywallId']);
+        if (\array_key_exists('flowId', $data)) {
+            $object->setFlowId($data['flowId']);
         }
         if (\array_key_exists('environment', $data)) {
             $object->setEnvironment($data['environment']);
@@ -57,8 +57,8 @@ class ExperimentRolloutDifferenceNormalizer implements DenormalizerInterface, No
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
     {
         $dataArray = [];
-        $dataArray['paywallLocationId'] = $data->getPaywallLocationId();
-        $dataArray['paywallId'] = $data->getPaywallId();
+        $dataArray['locationId'] = $data->getLocationId();
+        $dataArray['flowId'] = $data->getFlowId();
         $dataArray['environment'] = $data->getEnvironment();
         $dataArray['testedBuildNumber'] = $data->getTestedBuildNumber();
         $dataArray['shownBuildNumber'] = $data->getShownBuildNumber();

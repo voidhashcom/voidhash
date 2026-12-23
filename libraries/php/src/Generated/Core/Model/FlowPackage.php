@@ -13,7 +13,7 @@ class FlowPackage
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * The version of the package format; SDKs whose engine cannot read it get no paywall.
+     * The version of the package format; SDKs whose engine cannot read it get no flow.
      *
      * @var int
      */
@@ -43,7 +43,7 @@ class FlowPackage
      */
     protected $isFollowingTextSize;
     /**
-     * The version of the package format; SDKs whose engine cannot read it get no paywall.
+     * The version of the package format; SDKs whose engine cannot read it get no flow.
      *
      * @return int
      */
@@ -52,7 +52,7 @@ class FlowPackage
         return $this->abiVersion;
     }
     /**
-     * The version of the package format; SDKs whose engine cannot read it get no paywall.
+     * The version of the package format; SDKs whose engine cannot read it get no flow.
      *
      * @param int $abiVersion
      *

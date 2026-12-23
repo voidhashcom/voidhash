@@ -114,6 +114,12 @@ interface FlowLoadingSession {
 
 /** Receives what a presented flow reports. Called on the main thread. */
 interface FlowRendererHost {
+    /** Check after preparation, before showing the window and before the first frame commits. */
+    fun canDisplay(): Boolean = true
+
+    /** Whether the presentation's activity is in the foreground for physical feedback. */
+    fun isForeground(): Boolean = false
+
     /** One bridge envelope the flow emitted. */
     fun onMessage(message: String)
 
@@ -155,7 +161,10 @@ interface FlowRendererSession {
     /** Delivers one bridge envelope (`configure`, `status`, `response`) to the flow. */
     fun postMessage(message: String)
 
-    /** Removes the flow from the screen; [FlowRendererHost.onDismiss] follows. */
+    /**
+     * Removes the flow from the screen; [FlowRendererHost.onDismiss] follows. A `state` the flow
+     * sends before this returns still counts: its outputs reach the app, its answers are saved.
+     */
     fun dismiss()
 
     /**

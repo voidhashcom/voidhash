@@ -11,7 +11,7 @@
   "sdk": "@voidhash/react-native",
   "reference": ["node_modules/@voidhash/react-native/README.md"],
   "key": "publishable",
-  "capabilities": ["identify", "perks", "purchases", "paywalls", "events"],
+  "capabilities": ["identify", "perks", "purchases", "flows", "events"],
   "types": "typescript",
   "packages": [
     {

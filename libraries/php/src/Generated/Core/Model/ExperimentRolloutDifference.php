@@ -17,13 +17,13 @@ class ExperimentRolloutDifference
      *
      * @var string
      */
-    protected $paywallLocationId;
+    protected $locationId;
     /**
-     * The paywall shown there, `pw_...`.
+     * The flow shown there, `pw_...`.
      *
      * @var string
      */
-    protected $paywallId;
+    protected $flowId;
     /**
      * The environment: `production`, or `test`, which a test key reads. Test follows production until a location is given a test showing of its own.
      *
@@ -37,7 +37,7 @@ class ExperimentRolloutDifference
      */
     protected $testedBuildNumber;
     /**
-     * The number of the build the location went on to show: the paywall's deployed build.
+     * The number of the build the location went on to show: the flow's deployed build.
      *
      * @var int
      */
@@ -47,43 +47,43 @@ class ExperimentRolloutDifference
      *
      * @return string
      */
-    public function getPaywallLocationId(): string
+    public function getLocationId(): string
     {
-        return $this->paywallLocationId;
+        return $this->locationId;
     }
     /**
      * The location, `pw_loc_...`.
      *
-     * @param string $paywallLocationId
+     * @param string $locationId
      *
      * @return self
      */
-    public function setPaywallLocationId(string $paywallLocationId): self
+    public function setLocationId(string $locationId): self
     {
-        $this->initialized['paywallLocationId'] = true;
-        $this->paywallLocationId = $paywallLocationId;
+        $this->initialized['locationId'] = true;
+        $this->locationId = $locationId;
         return $this;
     }
     /**
-     * The paywall shown there, `pw_...`.
+     * The flow shown there, `pw_...`.
      *
      * @return string
      */
-    public function getPaywallId(): string
+    public function getFlowId(): string
     {
-        return $this->paywallId;
+        return $this->flowId;
     }
     /**
-     * The paywall shown there, `pw_...`.
+     * The flow shown there, `pw_...`.
      *
-     * @param string $paywallId
+     * @param string $flowId
      *
      * @return self
      */
-    public function setPaywallId(string $paywallId): self
+    public function setFlowId(string $flowId): self
     {
-        $this->initialized['paywallId'] = true;
-        $this->paywallId = $paywallId;
+        $this->initialized['flowId'] = true;
+        $this->flowId = $flowId;
         return $this;
     }
     /**
@@ -131,7 +131,7 @@ class ExperimentRolloutDifference
         return $this;
     }
     /**
-     * The number of the build the location went on to show: the paywall's deployed build.
+     * The number of the build the location went on to show: the flow's deployed build.
      *
      * @return int
      */
@@ -140,7 +140,7 @@ class ExperimentRolloutDifference
         return $this->shownBuildNumber;
     }
     /**
-     * The number of the build the location went on to show: the paywall's deployed build.
+     * The number of the build the location went on to show: the flow's deployed build.
      *
      * @param int $shownBuildNumber
      *

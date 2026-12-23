@@ -50,7 +50,7 @@ class AnalyticsMetricFilterNormalizer implements DenormalizerInterface, Normaliz
             } elseif (is_array($data['dimension']) and (\array_key_exists('kind', $data['dimension']) and $data['dimension']['kind'] == 'billing_period')) {
                 $value = $this->denormalizer->denormalize($data['dimension'], \Voidhash\Generated\Core\Model\AnalyticsBillingPeriodDimension::class, 'json', $context);
             } elseif (is_array($data['dimension']) and (\array_key_exists('kind', $data['dimension']) and $data['dimension']['kind'] == 'paywall')) {
-                $value = $this->denormalizer->denormalize($data['dimension'], \Voidhash\Generated\Core\Model\AnalyticsPaywallDimension::class, 'json', $context);
+                $value = $this->denormalizer->denormalize($data['dimension'], \Voidhash\Generated\Core\Model\AnalyticsFlowDimension::class, 'json', $context);
             } elseif (is_array($data['dimension']) and (\array_key_exists('kind', $data['dimension']) and $data['dimension']['kind'] == 'placement')) {
                 $value = $this->denormalizer->denormalize($data['dimension'], \Voidhash\Generated\Core\Model\AnalyticsPlacementDimension::class, 'json', $context);
             } elseif (is_array($data['dimension']) and (\array_key_exists('kind', $data['dimension']) and $data['dimension']['kind'] == 'offer')) {

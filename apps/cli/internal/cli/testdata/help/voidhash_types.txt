@@ -1,5 +1,5 @@
-Generate and check the type files of this directory's app: its product, paywall location and perk
-slugs as types of your app's language, so a mistyped slug does not compile.
+Generate and check the type files of this directory's app: its product, location and perk slugs as
+types of your app's language, so a mistyped slug does not compile.
 
 The files are listed under "types" in voidhash.json, each with its "language" (typescript, swift or
 kotlin) and "output" path. Without any, one TypeScript declaration file is written to

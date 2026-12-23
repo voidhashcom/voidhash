@@ -1,5 +1,4 @@
-Write the type files of this directory's app from its products, paywall locations and perks as they
-are now.
+Write the type files of this directory's app from its products, locations and perks as they are now.
 
 The files are listed under "types" in voidhash.json, each with its "language" (typescript, swift or
 kotlin) and "output" path. Without any, one TypeScript declaration file is written to

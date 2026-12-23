@@ -83,6 +83,8 @@ struct FlowConfiguration: Codable, Sendable, Equatable {
     var state: FlowSavedState?
     /// The status of each permission the app lets flows ask for, by name.
     var permissions: [String: String]? = nil
+    /// Device previews and simulated hosts never opt in to physical effects.
+    var liveFeedback: Bool? = nil
 
     /// Offers `products` in order, the first selected by default.
     static func make(

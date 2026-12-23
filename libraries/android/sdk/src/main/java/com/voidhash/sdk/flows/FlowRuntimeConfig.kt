@@ -19,7 +19,7 @@ private fun unitWord(unit: VoidhashPeriodUnit): String = when (unit) {
 }
 
 /** `<count> <unit>`, plural when there are several: `1 week`, `3 days`. */
-private fun countedPeriodText(unit: VoidhashPeriodUnit, count: Int): String =
+internal fun countedPeriodText(unit: VoidhashPeriodUnit, count: Int): String =
     "$count ${unitWord(unit)}" + if (count == 1) "" else "s"
 
 /** A flow's text for a billing period of [count] [unit]s: the unit's word for one, such as `month`, and `3 months` otherwise. */
@@ -229,10 +229,6 @@ data class FlowRuntimeConfigProduct(
  * @property state variables saved from an earlier presentation of the same flow; `null` when
  *   none are saved.
  * @property input the inputs the app passes the flow, by name.
- * @property place where the end user was when an earlier runtime of this same presentation went
- *   away, as its last `state` message reported it; `null` for a presentation's first runtime.
- *   Sensitive (see [SensitivePlace]): [toString] leaves it out.
- * @property restoresPlace asks the runtime to report where the end user is in every `state`.
  * @property permissions the status of each permission the app lets flows ask for, by name.
  */
 data class FlowRuntimeConfig(
@@ -243,8 +239,6 @@ data class FlowRuntimeConfig(
     val capabilities: List<String>,
     val state: JSONObject?,
     val input: JSONObject = JSONObject(),
-    val place: JSONObject? = null,
-    val restoresPlace: Boolean = false,
     val permissions: Map<String, String> = emptyMap(),
 ) {
     internal fun toJson(): JSONObject = JSONObject().apply {
@@ -255,25 +249,15 @@ data class FlowRuntimeConfig(
         platform?.let { put("platform", it) }
         defaultSelectedProductId?.let { put("defaultSelectedProductId", it) }
         put("capabilities", JSONArray(capabilities))
-        if (state != null || place != null) {
-            put(
-                "state",
-                JSONObject().apply {
-                    state?.let { put("variables", it) }
-                    place?.let { put("place", it) }
-                },
-            )
-        }
+        state?.let { put("state", JSONObject().put("variables", it)) }
         put("input", input)
-        if (restoresPlace) put("restoresPlace", true)
         if (permissions.isNotEmpty()) put("permissions", JSONObject(permissions))
     }
 
     override fun toString(): String =
         "FlowRuntimeConfig(products=$products, locale=$locale, platform=$platform, " +
             "defaultSelectedProductId=$defaultSelectedProductId, capabilities=$capabilities, " +
-            "state=$state, input=$input, place=${place?.let { "redacted" }}, restoresPlace=$restoresPlace, " +
-            "permissions=$permissions)"
+            "state=$state, input=$input, permissions=$permissions)"
 }
 
 /**
@@ -289,8 +273,6 @@ fun buildFlowRuntimeConfig(
     capabilities: List<String> = emptyList(),
     state: JSONObject? = null,
     input: JSONObject = JSONObject(),
-    place: JSONObject? = null,
-    restoresPlace: Boolean = false,
     permissions: Map<String, String> = emptyMap(),
     onSkippedProduct: (String) -> Unit = {},
 ): FlowRuntimeConfig {
@@ -332,9 +314,7 @@ fun buildFlowRuntimeConfig(
         capabilities = capabilities,
         state = state,
         input = input,
-        place = place,
         permissions = permissions,
-        restoresPlace = restoresPlace,
     )
 }
 

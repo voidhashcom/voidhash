@@ -1,7 +1,7 @@
 // Package codegen writes the type files `voidhash types generate` produces:
-// the slugs of a project's products, paywall locations and perks, what the
+// the slugs of a project's products, locations and perks, what the
 // app exchanges with the flow at each location, and the views it may give
-// for components the paywalls render natively, as types of the app's
+// for components the flows render natively, as types of the app's
 // language, so a typo in a slug, a missing action handler or a mistyped
 // component property fails to compile.
 //
@@ -42,7 +42,7 @@ const (
 type Schema struct {
 	// Products are the slugs of the project's products.
 	Products []string
-	// Locations are the slugs of the project's paywall locations.
+	// Locations are the slugs of the project's locations.
 	Locations []string
 	// Perks are the slugs of the project's perks.
 	Perks []string
@@ -56,7 +56,7 @@ type Schema struct {
 	// [Schema.WithFlags]).
 	Flags []Flag
 	// NativeComponents are the contracts of the components the project's
-	// deployed paywalls render with the app's own views, by name and version
+	// deployed flows render with the app's own views, by name and version
 	// (see [Schema.WithNativeComponents]). The Swift and Kotlin emitters
 	// write them to a second file; TypeScript types none, since React Native
 	// apps cannot provide such views yet.

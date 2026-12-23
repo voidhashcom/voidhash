@@ -366,9 +366,9 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
         })
     }
 
-    func getPaywall(location: String) throws -> any Promise<String> {
+    func getFlow(location: String) throws -> any Promise<String> {
         return .async(nil, Self.bridging { [core] in
-            try await core.getPaywall(location: location)
+            try await core.getFlow(location: location)
         })
     }
 

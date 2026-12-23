@@ -254,13 +254,15 @@ export const withQueueLock = <A, E, R>(input: {
     }
 
     const renewal = yield* Effect.forkDetach(
-      Effect.forever(
-        Effect.flatMap(Effect.sleep(RENEW_EVERY_MS), () =>
-          renewStorageLease(input.name, input.owner).pipe(
+      Effect.gen(function* renewUntilInterrupted() {
+        // oxlint-disable-next-line effect/imperative-loops -- runs until the work ends and interrupts it.
+        while (true) {
+          yield* Effect.sleep(RENEW_EVERY_MS);
+          yield* renewStorageLease(input.name, input.owner).pipe(
             Effect.provideService(CacheAdapter, cache),
-          ),
-        ),
-      ),
+          );
+        }
+      }),
     );
 
     return yield* Effect.ensuring(

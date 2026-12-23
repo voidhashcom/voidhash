@@ -1,5 +1,5 @@
 import Foundation
-import VoidhashCore
+@_spi(VoidhashFlows) import VoidhashCore
 
 /// Backend sync surface used by ``PurchaseOrchestrator``; implemented by ``VoidhashApiClient``.
 public protocol TransactionSyncing: Sendable {
@@ -283,7 +283,7 @@ public actor PurchaseOrchestrator {
     /// purchase; the product is never bought at its regular price instead. The development
     /// store simulates the purchase without the offer.
     ///
-    /// With `paywallContext`, the receipt names the paywall the purchase was started from. A
+    /// With `flowContext`, the receipt names the paywall the purchase was started from. A
     /// transaction the store observer is already reporting keeps that report, which has none.
     ///
     /// The receipt is sent as a purchase with the transaction's JWS, which gives it to the person
@@ -305,7 +305,7 @@ public actor PurchaseOrchestrator {
     func purchase(
         product: VoidhashProduct, schema: RuntimeSchema,
         options: VoidhashPurchaseOptions = VoidhashPurchaseOptions(),
-        paywallContext: SdkPurchasePaywallContext? = nil,
+        flowContext: SdkPurchaseFlowContext? = nil,
         deliveryDeadline: (@Sendable () async -> Void)? = nil,
         bought: @Sendable (String) -> Void = { _ in }
     ) async throws -> PurchaseOutcome {
@@ -314,7 +314,9 @@ public actor PurchaseOrchestrator {
         if isDevelopmentMode {
             effectiveOptions.offer = .automatic
         }
-        let offer = try effectiveOptions.appStoreOffer(for: product)
+        let offer = try VoidhashStoreError.beforeStoreSheet {
+            try effectiveOptions.appStoreOffer(for: product)
+        }
         let readOnlyAtPurchaseStart = isReadOnly()
         let distinctId = await distinctIdProvider()
         let appAccountToken = AccountToken.derive(distinctId: distinctId)
@@ -367,7 +369,7 @@ public actor PurchaseOrchestrator {
             try await self.process(
                 transaction, schema: schema, readOnlyOverride: readOnlyAtPurchaseStart,
                 distinctIdOverride: distinctId, claimingPurchase: claimingPurchase,
-                paywallContext: paywallContext)
+                flowContext: flowContext)
         }
         if let deliveryDeadline {
             let deadline = Task { await deliveryDeadline() }
@@ -982,7 +984,7 @@ public actor PurchaseOrchestrator {
         distinctIdOverride: String? = nil,
         restoring: Bool = false,
         claimingPurchase: Bool = false,
-        paywallContext: SdkPurchasePaywallContext? = nil,
+        flowContext: SdkPurchaseFlowContext? = nil,
         delivered: Bool = false
     ) async throws -> ProcessingOutcome {
         guard transaction.purchaseState == .purchased, !skipsLocalTesting(transaction) else {
@@ -1003,7 +1005,7 @@ public actor PurchaseOrchestrator {
                 return try await process(
                     transaction, schema: schema, readOnlyOverride: readOnlyOverride,
                     distinctIdOverride: capturedDistinctId, restoring: restoring,
-                    claimingPurchase: claimingPurchase, paywallContext: paywallContext)
+                    claimingPurchase: claimingPurchase, flowContext: flowContext)
             }
             if readOnlyOverride == true { existing.hostClaimed = true }
             if readOnlyOverride == false { existing.ownerClaimed = true }
@@ -1037,7 +1039,7 @@ public actor PurchaseOrchestrator {
                 distinctId: capturedDistinctId,
                 restoring: restoring,
                 claimingPurchase: claimingPurchase,
-                paywallContext: paywallContext,
+                flowContext: flowContext,
                 delivered: delivered
             )
         }
@@ -1056,7 +1058,7 @@ public actor PurchaseOrchestrator {
         distinctId: String,
         restoring: Bool,
         claimingPurchase: Bool,
-        paywallContext: SdkPurchasePaywallContext?,
+        flowContext: SdkPurchaseFlowContext?,
         delivered: Bool
     ) async throws -> ProcessingOutcome {
         let cachedState = await processingState(transaction, processedCacheKey: processedCacheKey)
@@ -1127,7 +1129,7 @@ public actor PurchaseOrchestrator {
                     let body = PurchaseOrchestrator.syncPayload(
                         transaction, products: schema.products,
                         intent: restoring ? .restore : claimingPurchase ? .purchase : .sync,
-                        paywallContext: restoring ? nil : paywallContext)
+                        flowContext: restoring ? nil : flowContext)
                     response = restoring
                         ? try await api.restoreTransaction(
                             headers: headers, body: body, receipt: receipt)
@@ -1418,13 +1420,13 @@ public actor PurchaseOrchestrator {
         _ transaction: ReceiptTransaction,
         products: [String: RuntimeProductDefinition],
         intent: SdkSyncTransactionIntent? = nil,
-        paywallContext: SdkPurchasePaywallContext? = nil
+        flowContext: SdkPurchaseFlowContext? = nil
     ) -> SdkSyncTransactionBody {
         return SdkSyncTransactionBody(
             platform: "ios", transactionId: transaction.transactionId, intent: intent,
             signedTransaction: intent == .purchase || intent == .restore
                 ? transaction.signedTransaction : nil,
-            paywallContext: paywallContext)
+            flowContext: flowContext)
     }
 
     // The processing key is compared against the TypeScript SDK's, which formats whole numbers

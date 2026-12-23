@@ -126,7 +126,7 @@ abstract class HybridVoidhashNativeClientSpec: HybridObject() {
   
   @DoNotStrip
   @Keep
-  abstract fun getPaywall(location: String): Promise<String>
+  abstract fun getFlow(location: String): Promise<String>
   
   @DoNotStrip
   @Keep

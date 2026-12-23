@@ -1,5 +1,5 @@
 import Foundation
-import VoidhashCore
+@_spi(VoidhashFlows) import VoidhashCore
 
 #if canImport(UIKit)
     import SwiftUI
@@ -86,7 +86,7 @@ public final class DevelopmentStoreEngine: StoreKitEngineProtocol, @unchecked Se
         -> StoreKitPurchaseResult
     {
         guard let configuration = configuration(for: sku) else {
-            throw VoidhashStoreError.invalidProductId
+            throw VoidhashStoreError.invalidProductId.withNothingBought()
         }
 
         #if canImport(UIKit)
@@ -96,7 +96,7 @@ public final class DevelopmentStoreEngine: StoreKitEngineProtocol, @unchecked Se
                 return .cancelled
             }
         #else
-            throw VoidhashStoreError.paywallPresenterNotAvailable
+            throw VoidhashStoreError.presenterNotAvailable
         #endif
 
         // Keeps loading states honest, mirroring the React Native mock store.
@@ -163,7 +163,7 @@ public final class DevelopmentStoreEngine: StoreKitEngineProtocol, @unchecked Se
             let scene = windowSceneProvider.currentWindowScene()
             guard let presenter = Self.topViewController(from: scene?.keyWindow?.rootViewController)
             else {
-                throw VoidhashStoreError.windowSceneNotFound
+                throw VoidhashStoreError.windowSceneNotFound.withNothingBought()
             }
 
             return try await withCheckedThrowingContinuation { continuation in

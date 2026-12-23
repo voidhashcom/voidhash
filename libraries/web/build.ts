@@ -1,3 +1,8 @@
+/* oxlint-disable effect/avoid-node-imports, effect/use-path-service, effect/avoid-sync-fs, effect/avoid-process-env, effect/use-command-executor-service, effect/use-filesystem-service, effect/imperative-loops -- Run the optional workspace asset task before packaging a local distribution. */
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { copyFile, mkdir } from "node:fs/promises";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
@@ -5,6 +10,22 @@ import * as P from "effect/Predicate";
 import * as tsup from "tsup";
 
 import { version } from "./package.json";
+
+const assets = ["runtime.mjs", "surface_bg.wasm", "OFL.txt"];
+
+// A filtered pnpm run does not run workspace task dependencies.
+function prepareRenderer() {
+  for (let dir = process.cwd(); dir !== dirname(dir); dir = dirname(dir)) {
+    if (!existsSync(join(dir, "pnpm-workspace.yaml"))) continue;
+    execFileSync("pnpm", ["--workspace-root", "--if-present", "run", "build:web-renderer"], {
+      cwd: dir,
+      stdio: "inherit",
+      env: { ...process.env, pnpm_config_verify_deps_before_run: "false" },
+    });
+    break;
+  }
+  return assets.every((name) => existsSync("renderer/customer-web/" + name));
+}
 
 const describeCause = (cause: unknown) => {
   if (P.isError(cause)) {
@@ -15,15 +36,21 @@ const describeCause = (cause: unknown) => {
 };
 
 const sharedOptions = {
-  dts: true,
-  entryPoints: {
-    index: "./src/index.ts",
-    react: "./src/react/index.ts",
-  },
+  format: ["esm"],
+  outExtension: () => ({ dts: ".d.ts", js: ".mjs" }),
+  splitting: true,
   external: ["react"],
-  // `@voidhash/generated-clients` is never published, so its runtime code is
-  // bundled in. `effect` and `react` stay external peer dependencies.
-  noExternal: ["@voidhash/generated-clients"],
+  esbuildPlugins: [
+    {
+      name: "flow-runtime",
+      setup(builder) {
+        builder.onResolve({ filter: /^#flow-runtime$/ }, () => ({
+          external: true,
+          path: "./customer-web/runtime.mjs",
+        }));
+      },
+    },
+  ],
   outDir: "./dist",
   sourcemap: true,
   target: "es2022",
@@ -41,13 +68,22 @@ const sharedOptions = {
  */
 const build = Effect.tryPromise({
   try: async () => {
+    if (!prepareRenderer()) {
+      process.stderr.write("The browser renderer assets are missing from renderer/customer-web.\n");
+      process.exitCode = 1;
+      return;
+    }
+    // Keep the version constants in each independent bundle. Splitting
+    // them into a shared flow chunk adds a request on analytics-only pages.
+    const client = { index: "./src/index.ts", react: "./src/react/index.ts" };
+    const presenter = { flows: "./src/core/flows/index.ts" };
     await tsup.build({
       ...sharedOptions,
       clean: true,
-      format: ["esm"],
-      outExtension: () => ({ dts: ".d.ts", js: ".mjs" }),
-      splitting: true,
+      entryPoints: client,
+      dts: { entry: { ...client, ...presenter } },
     });
+    await tsup.build({ ...sharedOptions, entryPoints: presenter });
     await tsup.build({
       // Names the build, so a page loading `latest` can tell which version it got.
       banner: { js: `/*! @voidhash/web ${version} | MIT */` },
@@ -55,7 +91,7 @@ const build = Effect.tryPromise({
       format: ["iife"],
       globalName: "Voidhash",
       minify: true,
-      noExternal: ["effect", "@voidhash/generated-clients"],
+      noExternal: ["effect"],
       outDir: "./dist",
       outExtension: () => ({ js: ".global.js" }),
       platform: "browser",
@@ -67,6 +103,10 @@ const build = Effect.tryPromise({
       },
       target: "es2022",
     });
+    await mkdir("dist/customer-web", { recursive: true });
+    await Promise.all(
+      assets.map((file) => copyFile("renderer/customer-web/" + file, "dist/customer-web/" + file)),
+    );
   },
   catch: describeCause,
 });

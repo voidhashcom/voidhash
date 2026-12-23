@@ -1,22 +1,18 @@
-Show one end user a paywall of their own at a location, whatever it shows everyone else; they are
-outside an experiment running there. Pinning them again changes their pin. A paywall not yet made
-for the location is made for it first, as the dashboard does. That applies in every environment,
---env test included, as a paywall's locations are not per environment; it changes no build and
-nothing any app is served: what the paywall's design may exchange with apps follows the location
-from its next build. A location whose interface doesn't fit the paywall's design is refused with
-what to change.
+Set or replace a person's pin. Pins override rules and exclude pinned users from experiments at this
+location. A pin only applies when the location has a default. Use --env test for apps using a test
+key only.
 
-With --env test the pin answers apps using a test key only. A pin shows only where the location
-shows something.
+If needed, the CLI adds the location to the flow in both environments, even with --env test. Its
+interface applies from the next build. Incompatible locations are rejected.
 
 Usage:
-  voidhash location pin [location] [person] [paywall] [flags]
+  voidhash location pin [location] [person] [flow] [flags]
 
 Arguments:
   location  The location's slug, name or id
   person    The end user: an email, a distinct id or a person id (person_…); prefix email:,
             distinct_id: or person_id: to say which
-  paywall   The paywall's slug, name or id
+  flow      The flow's slug, name or id
 
 Flags:
       --app <app>              The app to act on: its id, slug, organization/slug or name (default:

@@ -1,6 +1,14 @@
 #if os(iOS)
     import UIKit
 
+    extension NodeView {
+        /// Back owns the screen, including a snap already running before the swipe.
+        func cancelPageMotions() {
+            (self as? ScrollNodeView)?.cancelPageMotion()
+            for child in childNodes { child.cancelPageMotions() }
+        }
+    }
+
     /// The gesture recognizers of one screen, which turn touches into the coordinator's
     /// drags and backdrop taps:
     ///
@@ -9,8 +17,8 @@
     ///   starts on it outside the edge band;
     /// - a modal or sheet drags vertically by its stack. A drag that starts in a vertical
     ///   scroll view moves the sheet while the finger moves up and the sheet is below its
-    ///   highest detent, or moves down with the scroll view at its top; otherwise it scrolls,
-    ///   as UIKit's sheets do;
+    ///   highest detent, or moves down with every scroll view around the finger at its top;
+    ///   otherwise the content scrolls, the innermost first, as in UIKit's sheets;
     /// - a presentation's backdrop takes taps, which dismiss when `backdropBehavior` allows.
     ///
     /// A drag that starts on an app component's views is the component's first: a swipe back
@@ -22,8 +30,8 @@
         private weak var coordinator: TransitionCoordinator?
         private var pan: UIPanGestureRecognizer?
         private var tap: UITapGestureRecognizer?
-        /// The vertical scroll view a sheet drag started in.
-        weak var startScroll: UIScrollView?
+        /// The vertical scroll views a sheet drag started in, innermost first.
+        var startScrolls: [UIScrollView] = []
         private var startedInHorizontalScroll = false
         private var startedInComponent = false
         /// Whether the coordinator moves the screen with this drag, and the finger's
@@ -32,8 +40,8 @@
         private var takeover: CGFloat = 0
         /// The finger's translation at the last movement, which tells its direction.
         private var lastTranslation: CGFloat = 0
-        /// Where the scroll view stays while the sheet follows the finger.
-        private var pinnedOffset: CGFloat = 0
+        /// Where the scroll views stay while the sheet follows the finger.
+        private var pinnedOffsets: [CGFloat] = []
 
         init(screen: NodeView, motionView: NodeView, coordinator: TransitionCoordinator) {
             self.screen = screen
@@ -106,37 +114,35 @@
                 let movement = translation - lastTranslation
                 lastTranslation = translation
                 if !dragging {
-                    if let scroll = startScroll {
+                    if startScrolls.isEmpty {
+                        takeover = 0
+                    } else {
                         // In a sheet's scroll view the sheet moves first towards its highest
                         // detent, and the content scrolls only from there; a downward drag
-                        // scrolls the content back to its top before the sheet follows.
+                        // scrolls all content back to its top before the sheet follows.
                         let expands = movement < 0 && coordinator.canExpand(screen)
-                        let collapses = movement > 0 && Self.atTop(scroll)
+                        let collapses = movement > 0 && startScrolls.allSatisfy(Self.atTop)
                         guard expands || collapses else {
                             return
                         }
                         takeover = translation
-                        pinnedOffset = collapses
-                            ? -scroll.adjustedContentInset.top : scroll.contentOffset.y
-                    } else {
-                        takeover = 0
+                        pinnedOffsets = startScrolls.map {
+                            collapses ? -$0.adjustedContentInset.top : $0.contentOffset.y
+                        }
                     }
                     dragging = coordinator.beginDrag(screen)
+                    if dragging && motion?.kind.isPresentation == false { screen.cancelPageMotions() }
                 }
                 guard dragging else {
                     return
                 }
-                if let scroll = startScroll {
-                    scroll.contentOffset.y = pinnedOffset
-                    coordinator.drag(screen, translation: translation - takeover)
-                    if movement < 0, !coordinator.canExpand(screen) {
-                        // At its highest detent: the sheet settles there, and the content
-                        // scrolls with the rest of the drag.
-                        coordinator.endDrag(screen, velocity: 0)
-                        dragging = false
-                    }
-                } else {
-                    coordinator.drag(screen, translation: translation - takeover)
+                for (scroll, offset) in zip(startScrolls, pinnedOffsets) { scroll.contentOffset.y = offset }
+                coordinator.drag(screen, translation: translation - takeover)
+                if !startScrolls.isEmpty, movement < 0, !coordinator.canExpand(screen) {
+                    // At its highest detent: the sheet settles there, and the content scrolls
+                    // with the rest of the drag.
+                    coordinator.endDrag(screen, velocity: 0)
+                    dragging = false
                 }
             case .ended:
                 if dragging {
@@ -156,7 +162,7 @@
         private func finish() {
             dragging = false
             lastTranslation = 0
-            startScroll = nil
+            startScrolls = []
             startedInHorizontalScroll = false
             startedInComponent = false
         }
@@ -196,26 +202,32 @@
             guard recognizer.state == .possible else {
                 return true
             }
-            startScroll = nil
+            land(on: touch.view)
+            return true
+        }
+
+        /// Notes what a touch that landed on `view` may move besides the screen.
+        func land(on view: UIView?) {
+            startScrolls = []
             startedInHorizontalScroll = false
             startedInComponent = false
-            var view = touch.view
-            while let current = view, current !== recognizer.view {
+            let presentation = motion?.kind.isPresentation == true
+            var next = view
+            while let current = next, current !== pan?.view {
+                next = current.superview
                 if (current as? ExternalNodeView)?.component != nil {
                     startedInComponent = true
-                    break
+                    // The flow's scroll views around the component scroll with a drag it declines.
+                    if !presentation { return }
                 }
-                if let node = current as? ScrollNodeView {
-                    if node.props["scrollDirection"]?.string == "horizontal" {
-                        startedInHorizontalScroll = true
-                    } else if motion?.kind.isPresentation == true {
-                        startScroll = node.scrollView
-                    }
-                    break
+                guard let node = current as? ScrollNodeView, node.scrolls else { continue }
+                if node.scrollsHorizontally {
+                    startedInHorizontalScroll = true
+                } else if presentation {
+                    startScrolls.append(node.scrollView)
                 }
-                view = current.superview
+                if !presentation { return }
             }
-            return true
         }
 
         func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
@@ -248,11 +260,8 @@
             shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer
         ) -> Bool {
             // A sheet follows a scroll view's drag towards its highest detent, and down once
-            // the scroll view reaches its top.
-            guard recognizer === pan, let scroll = startScroll else {
-                return false
-            }
-            return other === scroll.panGestureRecognizer
+            // every scroll view around the finger is at its top.
+            return recognizer === pan && startScrolls.contains { other === $0.panGestureRecognizer }
         }
 
         func gestureRecognizer(

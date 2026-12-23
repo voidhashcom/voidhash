@@ -355,11 +355,15 @@ const decodeCookieValue = Option.liftThrowable(decodeURIComponent);
 export const readCookie = (name: string): Option.Option<string> => {
   if (P.isUndefined(globalThis.document)) return Option.none();
   return Option.flatMap(readCookieJar(), (jar) =>
-    Arr.findFirst(jar.split(";"), (part) => {
-      const separator = part.indexOf("=");
-      if (separator <= 0 || part.slice(0, separator).trim() !== name) return Option.none();
-      return Option.filter(decodeCookieValue(part.slice(separator + 1).trim()), Str.isNonEmpty);
-    }),
+    Option.fromUndefinedOr(
+      Arr.getSomes(
+        jar.split(";").map((part) => {
+          const separator = part.indexOf("=");
+          if (separator <= 0 || part.slice(0, separator).trim() !== name) return Option.none();
+          return Option.filter(decodeCookieValue(part.slice(separator + 1).trim()), Str.isNonEmpty);
+        }),
+      )[0],
+    ),
   );
 };
 

@@ -178,22 +178,19 @@ export const makeCacheManager = Effect.fnUntraced(function* makeCacheManager() {
       }
 
       // The first namespace, in order, that still holds the key.
-      return yield* Effect.reduce(
-        previousNamespaces,
-        () => Option.none<string>(),
-        (found, previousNamespace) =>
-          Effect.gen(function* () {
-            if (Option.isSome(found)) return found;
-            const previousKey = `${previousNamespace}:${key}`;
-            const previous = yield* cache.get(previousKey, options);
-            if (Option.isSome(previous)) {
-              yield* cache.set(storageKey, previous.value);
-              yield* cache.delete(previousKey);
-              yield* rememberKey(storageKey);
-            }
-            return previous;
-          }),
-      );
+      /* oxlint-disable effect/imperative-loops, effect/yield-in-for-loop -- one at a time, up to the first hit; Effect's own traversals would add to every page. */
+      for (const previousNamespace of previousNamespaces) {
+        const previousKey = `${previousNamespace}:${key}`;
+        const previous = yield* cache.get(previousKey, options);
+        if (Option.isSome(previous)) {
+          yield* cache.set(storageKey, previous.value);
+          yield* cache.delete(previousKey);
+          yield* rememberKey(storageKey);
+          return previous;
+        }
+      }
+      /* oxlint-enable effect/imperative-loops, effect/yield-in-for-loop */
+      return Option.none<string>();
     });
 
   /**

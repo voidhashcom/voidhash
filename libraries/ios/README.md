@@ -1,22 +1,22 @@
 # Voidhash iOS SDK
 
-The Voidhash iOS SDK: in-app purchases, entitlements, paywalls and flows, feature flags and
+The Voidhash iOS SDK: in-app purchases, entitlements, flows, feature flags and
 analytics for bare Swift apps.
 
 By default the SDK owns purchases: it starts them, syncs them with Voidhash and finishes them with
 StoreKit. An app whose existing billing SDK owns purchases can run it in observer mode instead
-(see [Observer mode](#observer-mode)). Paywalls and flows are drawn by the native `VoidhashUI`
-renderer (see [Paywalls and flows](#paywalls-and-flows)).
+(see [Observer mode](#observer-mode)). Flows are drawn by the native `VoidhashUI`
+renderer (see [Flows](#flows)).
 
 The Swift package ships three library products:
 
 - **`Voidhash`** — the SDK you integrate against (`Voidhash.configure(…)` → `VoidhashClient`).
-  This includes the native renderer. It's the only product you need for paywalls.
+  This includes the native renderer. It's the only product you need for flows.
 - **`VoidhashCore`** — the shared native core (StoreKit engine, API client, identity, caching,
   schema). Also consumed by `@voidhash/react-native`'s native
   layer. It defines the model and error types the SDK returns, such as `SdkPerson` and
   `VoidhashStoreError`: depend on it directly when your code names one of them.
-- **`VoidhashUI`** — the renderer that draws paywalls and flows, with a prebuilt core. Its sources
+- **`VoidhashUI`** — the renderer that draws flows, with a prebuilt core. Its sources
   live in `libraries/ios-ui`.
 
 Requirements: iOS 15+, Swift 6 toolchain (the sources build with Swift 5.9 language mode too). The
@@ -24,7 +24,7 @@ sources also build for visionOS and for app extensions (see [App extensions](#ap
 
 ## Offline behaviour
 
-Initialization and cached reads tolerate an unreachable backend. Entitlements, flags and paywalls
+Initialization and cached reads tolerate an unreachable backend. Entitlements and flags
 use the last known state while analytics and supported writes wait for delivery. Without cached
 data, reads return their documented empty or unavailable results; purchases still require a usable
 store connection. Invalid inputs, rejected operations and operations without a safe fallback can
@@ -42,27 +42,22 @@ Concretely:
   The initial schema may be empty; background refresh updates subsequent operations.
 - A request for selected flags can reuse the same identity's cached full evaluation. Stale
   evaluations remain available offline; a subset never stands in for the full evaluation.
-- Reads are cache-first. `getCurrentPerson`, `getFeatureFlags` and `getPaywall` answer from the
+- Reads are cache-first. `getCurrentPerson`, `getFeatureFlags` and `getFlow` answer from the
   cache and refresh behind the read. A stale value waits at most 500 ms for the refresh before
   being returned as is; the refresh continues and lands for the next read.
-- A location's answer, a flow or nothing, is fresh for 5 minutes and kept for 7 days. At launch
-  every location the device has resolved is resolved again; on each return to the foreground and
-  each time connectivity comes back (each at most once a minute) those older than 5 minutes are, in
-  the background and one at a time. A failed resolve backs the rest off like any failed refresh. So
-  a release withdrawn or a location switched off reaches an online device within about 5 minutes,
-  and a device that was offline as soon as it is back. A read or presentation that joins a refresh
-  already in flight gets the cached answer when that refresh fails.
+- A [flow](#flows) also requires a valid signed assignment. Handle an unavailable result.
+
 - A flag read with nothing cached waits at most `featureFlags.maxWaitMilliseconds` (2 s). Without
   an answer by then it returns no flags, marked stale and expired, apart from the requested keys
   that have a `featureFlags.defaults` entry; the evaluation carries on in the background, is
   cached, and is announced through `featureFlags.onUpdate`. A launch with nothing cached against
   a slow backend therefore reads the defaults after 2 s instead of waiting for the evaluation;
-  read the flags again when `onUpdate` reports it. A person or paywall read with nothing cached
+  read the flags again when `onUpdate` reports it. A person or location read with nothing cached
   waits for the backend up to the request timeout.
 - A read an open circuit breaker turned away is refreshed once the breaker lets a request through
   again, so `featureFlags.onUpdate` reports the flags as soon as Voidhash is back.
 - Cached values are served past their TTL. Use `getCurrentPersonState()`,
-  `getFeatureFlagsState()` and `getPaywallState(location:)` to see `isStale` and `isExpired` when
+  `getFeatureFlagsState()` and `getFlowState(location:)` to see `isStale` and `isExpired` when
   you gate high-value content.
 - A read whose refresh failed serves its cached value without asking again until a backoff has
   passed: the server's `Retry-After` when it sent one, otherwise up to a minute.
@@ -102,9 +97,9 @@ Concretely:
   after the merge. Both calls wait on Voidhash for at most 2 s and then return `deferred` while the
   request carries on. They are never evicted to make room; one is dropped only when the backend
   rejects it with a tagged error, reported as the `PERSON_WRITE_REJECTED` diagnostic.
-- Requests time out after 10 s in total; flow package and paywall image downloads after 60 s. A
+- Requests time out after 10 s in total; flow package and flow image downloads after 60 s. A
   flow that is not ready to show within 15 s of `presentFlow` is not shown, and its download
-  carries on for the next presentation (see [Paywalls and flows](#paywalls-and-flows)). Each
+  carries on for the next presentation (see [Flows](#flows)). Each
   plane (reads and writes, analytics, receipts) has its own circuit breaker: five temporary failures
   in a row give the host a rest, and the breaker probes again after 30 s plus up to a quarter of
   that at random, doubling up to 5 minutes. Tagged Voidhash errors, rejected keys and requests that
@@ -114,12 +109,12 @@ Concretely:
   backoff. A server's `Retry-After` still holds.
 - The SDK's requests share nothing with your app's own networking. They store and send no
   cookies and use no stored credentials, and API responses are never written to
-  `URLCache.shared`. Paywall images and flow packages are cached under the usual HTTP rules in a
+  `URLCache.shared`. Flow images and flow packages are cached under the usual HTTP rules in a
   cache of the SDK's own (up to 50 MB on disk, in the app's Caches directory), so showing a
-  paywall does not depend on how your app configures `URLCache.shared`. The SDK also keeps the
+  flow does not depend on how your app configures `URLCache.shared`. The SDK also keeps the
   images a flow shows on the device itself, whatever their host's caching headers say, so a
   flow you have shown or preloaded has its images while that host is unreachable (see
-  [Paywalls and flows](#paywalls-and-flows)).
+  [Flows](#flows)).
 - Retry deadlines survive a change of the device date: a date set back never parks queued data
   for longer than an hour, and cooldowns run on a clock the date does not affect.
 - A rejected publishable key pauses outbound traffic instead of burning the session on requests
@@ -163,7 +158,7 @@ releases are tagged with their version, such as `0.7.0`. In Xcode: _File → Add
 Dependencies…_, enter the repository URL, set the dependency rule to _Exact Version_ with the
 latest release, and add the **Voidhash** library to your app target. Add **VoidhashCore** as well
 when your code names its types, such as `SdkPerson` or `VoidhashStoreError`, and
-`import VoidhashCore` where it does. The main library includes [native paywalls and flows](#paywalls-and-flows).
+`import VoidhashCore` where it does. The main library includes [native flows](#flows).
 
 In a `Package.swift`:
 
@@ -318,7 +313,7 @@ support: in an extension it starts its own anonymous identity, event queue and c
 none of them with the containing app. To read the signed-in user's access there, configure the
 extension with `options.distinctId` set to the id your app passes to `identify`.
 Set `automaticLifecycleEvents = false` in an extension so it does not report its own
-`$app_installed` and `$app_opened` events. Paywalls and store sheets need an app window, so they
+`$app_installed` and `$app_opened` events. Flows and store sheets need an app window, so they
 are unavailable in an extension, and work the app would finish under a background task runs
 without one there.
 
@@ -982,7 +977,7 @@ older alternatives that record one choice each and keep working.
 
 Analytics consent covers what the SDK observes about the person, not what your app says about them. While
 consent is `denied` or `pending`, the SDK collects no analytics: custom events, screens, lifecycle
-events and paywall and flow events are dropped without being queued, written to disk or sent, no
+events and flow events are dropped without being queued, written to disk or sent, no
 analytics session is kept, and installs are not attributed unless the app asked about that
 [separately](#install-attribution). Withdrawing consent also discards what
 was collected and not sent yet, including a batch already on its way. Granting it collects from
@@ -991,7 +986,7 @@ then on; nothing dropped meanwhile is sent later. A launch without consent leave
 that moment they are recorded before any held event, at the time of the earliest one.
 
 Purchases, restores, entitlements, `identify` (which still sends the email and name you pass),
-person attributes, groups, feature flags and paywalls work the same whatever the consent, so flags
+person attributes, groups, feature flags and flows work the same whatever the consent, so flags
 and cohorts that target on attributes or groups behave the same for someone who declined. Person
 attributes are queued and sent as with consent, and withdrawing it keeps the ones still queued.
 Without consent a group's `$groupidentify` is not queued: it goes out at once in a request of its
@@ -1009,7 +1004,7 @@ consent through `onDiagnostic`, as `ANALYTICS_CONSENT_DENIED` with the `consent`
 
 With `options.analyticsWhilePending = .buffer`, events that happen while consent is `pending` are
 not dropped but held in memory with the time they happened: custom events, screens, lifecycle
-events and paywall and flow events. Nothing is written to disk or sent. When
+events and flow events. Nothing is written to disk or sent. When
 consent becomes `granted` they are recorded in order, each at its own time, under the identity,
 groups and session in effect at that moment; when it becomes `denied` they are discarded. At most
 100 events are held, the oldest dropped first and reported as `ANALYTICS_EVENT_DROPPED`, and they
@@ -1177,13 +1172,13 @@ These calls require analytics consent. Revenue is an integer in millionths of th
 currency unit. Event defaults survive relaunch and clear on reset. An event's own values win.
 Names beginning with `$` are reserved.
 
-## Paywalls and flows
+## Flows
 
-The SDK renders paywalls and multi-screen flows with UIKit’s own views.
+The SDK renders flows with UIKit’s own views.
 
 In Studio, choose **Preview on Device**. In a debug build with the project's test key, hold two
 fingers down for two seconds and enter the code in Studio. To open the panel from an internal
-testing menu, use `try await voidhash.presentPreview()`. You can [try different builds](https://voidhash.com/docs/help/paywalls/build-and-deploy#try-a-build-on-a-device)
+testing menu, use `try await voidhash.presentPreview()`. You can [try different builds](https://voidhash.com/docs/help/flows/build-and-deploy#try-a-build-on-a-device)
 without deploying them. Purchases, restores, permissions and app actions are simulated.
 
 ```swift
@@ -1222,14 +1217,14 @@ convert to. However the flow ends, `presentFlow` returns a `FlowResult`:
 
 - `outcome` is `FlowResult.purchased`, `FlowResult.restored`, `FlowResult.dismissed`, or the
   outcome the flow finished with, such as `"completed"`.
-- `output` holds the flow's outputs by name, whichever way it ended. It is empty when the flow
-  declares none.
+- `output` holds the flow's outputs by name, whichever way it ended. An answer nobody gave is left
+  out: one that was skipped or left empty, or on a screen the user closed or went back from.
 - `productId` is the product bought when the outcome is `purchased`.
 
 `updateFlowInput(["credits": 5])` changes inputs of the flow on screen; it does nothing when no
 flow is shown.
 
-**Text inputs.** A flow can ask the end user to type: a name, an email, a password, a code. Its
+**Text inputs.** A flow can ask for a name, email address or code. Its
 text inputs use the system keyboard, with the keyboard type, return key, autocorrection and
 autofill suggestions their designer chose, and the flow's content moves above the keyboard.
 What was typed reaches your app only as outputs of the flow, and Voidhash only through an action
@@ -1257,21 +1252,16 @@ let result = try await voidhash.presentFlow(
     OnboardingFlow.location,
     input: OnboardingFlow.Input(firstName: "Ada", credits: 3),
     actions: OnboardingFlow.Actions(pickGoal: { current in await pickGoal(startingFrom: current) }))
-if result.outcome == .completed { save(result.output.goal) }
+if let goal = result.output.goal { save(goal) }
 ```
 
 `presentFlow` returns once the flow has ended and left the screen, so you can present your next
-screen as soon as it returns. It downloads the published package, verifies it against the hash the
-backend reported and keeps it on the device, so a location shown once shows again while the
-backend cannot be reached (a flow that sells products also needs the App Store's prices, see
-below), and a
-package that cannot be downloaded falls back to the one the location showed last, unless the
-backend withdrew that one. A withdrawn package is deleted from the device once an answer names it
-and is never shown again, offline either, whichever cached answer names it (until an answer serves
-it again, when a withdrawal is reversed): the
-location shows nothing and `presentFlow` throws `FlowError.unavailable`. A package
-larger than 16 MB is not loaded. A flow shows images from `http` and `https` URLs only, and skips
-an image larger than 10 MB.
+screen as soon as it returns.
+
+Link a renderer that supports package version 19, flags 1 and the features your flow uses.
+Custom logic requires guest version 5. The SDK verifies the build and its signed assignment
+for this installation, person and location. Only flows with products or offers need a store
+connection. To sell, connect the store and check your product and offer mappings.
 
 The images a flow shows are kept on the device too, up to 64 MB of them, the ones shown longest
 ago making room for new ones. Loading a flow's package, for a presentation or a preload, fetches
@@ -1293,7 +1283,7 @@ in Low Data Mode. A flow on screen always downloads the images it is missing, on
 A flow has 15 seconds from the `presentFlow` call to be ready to show: resolving the location,
 downloading the package and waiting for a flow already on screen to leave. When that takes
 longer, nothing is shown, then or later, and `presentFlow` throws `FlowError.unavailable`, so a
-paywall never appears over whatever the user has moved on to. The download carries on, and the
+flow never appears over whatever the user has moved on to. The download carries on, and the
 next presentation of the location finds the package on the device. Preload the locations you
 show early with `options.preloadLocations`. Once the flow is on its way to the screen, no time
 limit applies.
@@ -1326,31 +1316,29 @@ does (`requestClose`): a close attempt the design sets still shows first, otherw
 as `dismissed` and is reported as `$paywall_dismissed` with `reason: close`; while a purchase or
 restore runs it does nothing. A second press within a second of the first asks nothing, so a
 quick double tap never skips the close attempt. The answer's `flowPackage.screensWithoutExit` lists those screens,
-decided when the flow is built, so a cached or shipped flow built since carries them; it is empty
-for a paywall marked in Studio as one that can't be closed (`isHardPaywall`), and absent, read as
-empty, for a flow built before builds recorded it. A custom `FlowPresenting` is told through
+decided when the flow is built, so a cached flow carries them; it is empty
+for a flow marked in Studio as one that can't be closed. In such a flow the escape gesture goes back
+a screen and does nothing on the first; its own steps, `dismissFlow()`, a withdrawal or a failure end
+it. Absent values also count as empty. A custom `FlowPresenting` is told through
 `showFallbackClose(_:locationSlug:)`, once before `show(locationSlug:package:flowPackage:onBridgeEvent:onDismiss:onFailure:)`
 for the first screen and again whenever the flow moves to a screen that changes it; the default
 does nothing. A control of its own sends `requestClose` once per press the flow answered. VoiceOver announces the flow's own messages, such as a failed purchase or a restore
 that found nothing, as they appear.
 
-A location the device has never loaded shows nothing while Voidhash can't be reached. To show a
-flow then, ship it in a `VoidhashFlows` folder reference of the app
-target: the location's answer as `<location>.json` and its build as `<location>.vhfp`, which
-`voidhash location bundle <location> --out <App>/VoidhashFlows` writes (pass
-`--revision <location>=<n>` for a location presented with a revision). Without the CLI, save what
-`getPaywall(location:)` returns, captured as a fresh anonymous person outside any A/B test, pin or
-rule, encoded as JSON, with `"notAfter"`, an ISO 8601 time, and `"interfaceRevision"`, a whole
-number, added, and download its build from the answer's `flowPackage.url`. It is
-shown only when the device has no answer for the location and couldn't reach Voidhash (no
-connection, a timeout, a server error); never when Voidhash answered, an error or an earlier empty
-answer included, after `notAfter`, when the build's SHA-256 or revision doesn't match, or once the
-device has heard that the build was withdrawn. Until `notAfter` it is shown however old it is. A
-shipped flow that sells products is shown only when the App Store returns its prices, as any flow
-is (see below), so on a first launch without a connection `presentFlow` throws
-`.productsUnavailable`; present your fallback screen for it. A shipped flow that sells nothing,
-such as an onboarding flow, is shown even then. Purchases from it carry `source: "bundled"` in their paywall context, and
-every flow event carries `packageSource` (`network`, `cache` or `bundled`).
+Show your own screen if a flow, price or verification key is missing, or verification fails.
+A flow the SDK has loaded or preloaded shows offline for up to seven days after Voidhash last
+assigned it. The device’s clock doesn’t matter. If a newly deployed build can’t be downloaded, the
+build shown before it stays available for as long as its own assignment is valid. Once the
+device learns of a withdrawal, it permanently blocks that build and identical rebuilds. A flow on
+screen from that build ends:
+`presentFlow` throws `FlowError.unavailable`, after a purchase or restore under way was answered.
+
+Each assignment is signed for one installation. `voidhash location bundle` can’t create an
+offline bundle, and the SDK rejects bundled copies. Signing in or out discards earlier results.
+Ignore old callbacks and request the flow again for the current person.
+
+Choosing a plan doesn’t confirm payment. Require a separate confirmation. If payment is
+pending, wait for the updated entitlement.
 
 Shutting the client down, which configuring the SDK again does to the client it replaces, ends
 its flows too: a flow on screen is closed and its `presentFlow` returns the outcome `dismissed`,
@@ -1363,23 +1351,32 @@ location, `.unavailable` when it was never downloaded and the backend cannot be 
 was not ready within 15 seconds,
 `.rendererMissing` when the renderer is missing from the installed package, `.unsupportedPackage` when the flow needs
 a newer SDK, `.productsUnavailable(missing:lookupError:)` (code `FLOW_PRODUCTS_UNAVAILABLE`) when
-the flow sells a product the App Store returned no price for, or the products could not be read,
+the App Store has none of the products the flow sells,
 `.presentationFailed` when there is nothing to present from or the flow can no longer
-be drawn, and `.disabled` for a disabled or shut-down client. Before a flow appears, the SDK looks
-up the products it sells: `missing` names the products without a price (in development mode, a
-product the simulated store does not sell), `lookupError` the error when the lookup failed, and
-`onWarning` names each missing product. Show your fallback screen for it, and give each product
-the flow sells its App Store product. A flow that sells nothing is not looked up.
+be drawn, and `.disabled` for a disabled or shut-down client.
+
+The SDK looks up the products a flow sells while the flow loads. When the App Store has none of them
+(in development mode, when the simulated store sells none), `missing` and `onWarning` name them: show
+your fallback screen, and give each product the flow sells its App Store product. A flow that is
+ready waits at most a second for the App Store. While the App Store is slow or can't be reached, or
+has only some of the products, the flow is shown with those prices missing, and they appear once the
+App Store answers. A flow that sells nothing is not looked up.
 
 **Actions and permissions.** Flows can open links, set person attributes, and request notification
 or tracking permission by default. The SDK asks only when the flow reaches a permission action.
 For tracking, provide a non-empty `NSUserTrackingUsageDescription` in `Info.plist`. Without one
 the flow takes the unavailable path. Custom `flowPermissionHandlers` override the system defaults.
-An explicit `flowCapabilities` list restricts the available actions.
+Use `flowCapabilities` to restrict these actions.
+
+Links open only when someone presses them while the flow is in front. The HTTPS, `mailto:` and
+`tel:` addresses written in the flow open without any setup in your app. An HTTPS address a flow
+works out while it runs opens only on an origin you list in the `VoidhashFlowLinkOrigins` string
+array in `Info.plist`. Each origin must match exactly. To keep flows from opening links at all,
+leave `links` out of `flowCapabilities`.
 
 **Analytics.** Each presentation that resolved to a flow package reports exactly one first event,
 with `loadDurationMs` (from the `presentFlow` call; every event about the flow also carries
-`packageSource`, `network`, `cache` or `bundled`, once its build is loaded): `$paywall_viewed` when
+`packageSource`, `network` or `cache`, once its build is loaded): `$paywall_viewed` when
 the flow runtime reports its first configured frame, with the screen it opened on
 (`flow_screen_index`, `flow_screen_name`), or, before that, `$paywall_load_failed` (`reason`:
 `package_download_failed`, `package_integrity_failed`, `package_unsupported`, `render_failed`,
@@ -1391,7 +1388,7 @@ ending, unless the process ends first: `$paywall_completed` (`completion`: `end_
 `error`, or `system` with such a presenter). A flow that ends before its runtime reported the view
 is never reported as viewed.
 
-With the bundled renderer the flow is presented full screen, and the end user leaves it only
+With the linked renderer the flow is presented full screen, and the end user leaves it only
 through the flow itself or the SDK's close button, both reported as `close`, so a flow the SDK did not close, taken off the screen by the app or the
 system, is reported as `app`: `cancelledBy: app` before its view, `reason: app` after it. `system`
 and `end_user` are reported only by a custom presenter whose `endUserCanDismiss` is true. A
@@ -1401,9 +1398,9 @@ presentation of its own.
 
 When an A/B test chose the flow, the person is counted in the test when the SDK presents it or
 hands it to the app: the first event of every presentation of that answer carries the answer's
-exposure token, and so does `$paywall_handed_off`, which `getPaywall` and `getPaywallState` record
+exposure token, and so does `$paywall_handed_off`, which `getFlow` and `getFlowState` record
 on every call that returns such an answer, also a call made only to see what is assigned.
-Preloading and the SDK's own refreshes count nobody and report nothing. `resolvePaywallConfig`
+Preloading and the SDK's own refreshes count nobody and report nothing. `resolveFlowConfig`
 caches nothing and reports nothing; the backend counts the person when it answers.
 
 These events, the hand-off, the events a flow tracks and the `$screen` recorded for each screen it
@@ -1418,16 +1415,18 @@ the revenue of its renewals, is credited to the location, paywall, release and e
 in Voidhash analytics. Purchases made outside a flow and restores are not credited to a paywall,
 and neither is an Ask to Buy purchase approved after the flow closed.
 
-**Saved progress.** A flow's own state is saved on the device as the user moves through it, per
-person and flow, and restored the next time the flow is presented, so a user who leaves an
-onboarding flow halfway resumes where they left. Finishing the flow clears the saved state, and so
-does a purchase in a paywall; an onboarding flow keeps going after a purchase. Switching to another
-person clears it too.
+**Saved answers.** The SDK saves a flow's answers on the device for each person and flow, for 90
+days after the last change. Presenting the flow again starts on the first screen with those answers
+and the inputs your app passes now. Finishing the flow clears its answers, and so does a purchase or
+restore that ends it. Someone who signs in while a flow is open keeps their answers. After a
+sign-out, or when another person signs in, the flow starts without them.
 
 A purchase started from a flow runs through `purchase(_:options:)`, with the offer the flow names or
 the automatic price, so it is synced and finished the
-same way. Flows name products by slug; a package built before that names them by App Store product
-id, which still resolves. In observer mode it is refused and the flow shows it as failed
+same way. Once the App Store returns it as purchased, the flow ends or goes on as designed, also while
+its receipt still waits to be sent. It is made for whoever is signed in when they press Buy, also when they
+signed in while the flow was open. A purchase that waits for approval leaves the flow on screen, and
+the product can be bought again. Flows name products by slug. In observer mode a purchase is refused and the flow shows it as failed
 (`READ_ONLY_PURCHASE_NOT_ALLOWED` is reported through `onWarning`). A cancelled or failed purchase
 leaves the flow on screen.
 
@@ -1510,7 +1509,7 @@ change unless you were relying on the old failure modes.
 3. `flush()` now returns a `FlushStatus` instead of `Void`. Existing `await voidhash.flush()`
    call sites compile unchanged because the result is discardable.
 4. `presentPaywall(location:delegate:)` is replaced by `presentFlow(location:)`, which returns a
-   `FlowResult` when the flow ends; see [Paywalls and flows](#paywalls-and-flows).
+   `FlowResult` when the flow ends; see [Flows](#flows).
 5. Cached entries are served past their TTL rather than discarded. If you treated a `nil` person
    as "signed out", read `getCurrentPersonState().isExpired` instead.
 6. Images a flow shows are now kept on the device (up to 64 MB) and read from there before the

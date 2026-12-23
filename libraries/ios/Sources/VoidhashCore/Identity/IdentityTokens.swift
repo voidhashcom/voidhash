@@ -51,7 +51,7 @@ public actor IdentityTokens {
 
     /// How long one request waits for the callback before it goes out without a token.
     public static let waitMilliseconds: Double = 5000
-    /// The same for a request Voidhash also answers without a token, such as resolving a paywall.
+    /// The same for a request Voidhash also answers without a token, such as resolving a flow.
     public static let optionalWaitMilliseconds: Double = 2000
     /// A callback that has not answered by then is asked again.
     static let callbackTimeoutMilliseconds: Double = 30_000

@@ -75,7 +75,7 @@ namespace margelo::nitro::voidhash {
     std::shared_ptr<Promise<NativePersonState>> getPersonState(bool forceFetch) override;
     std::shared_ptr<Promise<void>> resetPersonCache() override;
     std::shared_ptr<Promise<NativeFeatureFlagsResult>> getFeatureFlags(const std::optional<std::vector<std::string>>& flagKeys) override;
-    std::shared_ptr<Promise<std::string>> getPaywall(const std::string& location) override;
+    std::shared_ptr<Promise<std::string>> getFlow(const std::string& location) override;
     std::shared_ptr<Promise<std::vector<NativeProduct>>> getProducts() override;
     std::shared_ptr<Promise<NativePurchaseResult>> purchase(const std::string& productSlug, const NativePurchaseOptions& options) override;
     std::shared_ptr<Promise<NativePersonState>> restorePurchases() override;

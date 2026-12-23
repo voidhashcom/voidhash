@@ -15,7 +15,6 @@ import (
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/auth"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/config"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/credit"
-	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/dev"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/domain"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/events"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/experiment"
@@ -31,7 +30,6 @@ import (
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/location"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/mcp"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/member"
-	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/newcmd"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/notices"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/open"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/org"
@@ -41,14 +39,11 @@ import (
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/product"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/project"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/provider"
-	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/publish"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/push"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/refund"
-	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/registry"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/sandbox"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/settings"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/status"
-	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/testcmd"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/types"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/webhook"
 )
@@ -87,7 +82,7 @@ voidhash product list --json`,
 		{"persons", "Persons and access", []*cobra.Command{person.New(app)}},
 		{"catalog", "Catalog", []*cobra.Command{product.New(app), perk.New(app), credit.New(app)}},
 		{"payments", "Payments", []*cobra.Command{provider.New(app), refund.New(app)}},
-		{"paywalls", "Paywalls", []*cobra.Command{paywall.New(app), location.New(app)}},
+		{"flows", "Flows", []*cobra.Command{paywall.New(app), location.New(app)}},
 		{"flags", "Flags and experiments", []*cobra.Command{flag.New(app), experiment.New(app)}},
 		{"analytics", "Analytics and ads", []*cobra.Command{
 			events.New(app), insights.New(app), analytics.New(app), ads.New(app),
@@ -98,9 +93,6 @@ voidhash product list --json`,
 			org.New(app), project.New(app), member.New(app), settings.New(app), domain.New(app),
 			sandbox.New(app), key.New(app), audit.New(app), inbox.New(app), notices.New(app),
 			feedback.New(app),
-		}},
-		{"components", "Paywall components", []*cobra.Command{
-			dev.New(app), newcmd.New(app), publish.New(app), testcmd.New(app), registry.New(app),
 		}},
 		{"more", "More", []*cobra.Command{
 			types.New(app), mcp.New(app), api.New(app), auth.New(app), config.New(app),

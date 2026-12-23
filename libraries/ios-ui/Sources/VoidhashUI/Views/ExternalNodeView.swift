@@ -6,7 +6,7 @@
     /// this one. A renderer no component provides shows nothing.
     final class ExternalNodeView: NodeView {
         private var drawList: [UInt8] = []
-        private var images: [String] = []
+        private(set) var images: [String] = []
         private let drawing = DrawingView()
         /// The app component shown, from the first `renderer` to `DELETE` or `RESET`.
         private(set) var component: (any VoidhashNativeComponentView)?
@@ -37,6 +37,9 @@
             }
         }
 
+        /// Whether a drawing arrived; before that a `vh.canvas` shows nothing.
+        var hasDrawing: Bool { !drawList.isEmpty }
+
         /// Keeps the list until the next one arrives.
         func show(drawList: [UInt8], images: [String]) {
             self.drawList = drawList
@@ -64,6 +67,9 @@
             if change.touches(["layoutDirection"], orSize: false) {
                 applyLayoutDirection()
                 environmentChanged()
+            }
+            if change.touches(["colorScheme"], orSize: false) {
+                applyColorScheme()
             }
             if change.touches(["componentProps"], orSize: false) {
                 giveProps()
@@ -104,6 +110,7 @@
             // Inside the body a `layerBlur` draws, over the canvas drawing, under any subview.
             drawing.superview?.insertSubview(view, aboveSubview: drawing)
             applyLayoutDirection()
+            applyColorScheme()
             giveProps()
         }
 
@@ -128,6 +135,18 @@
                 // is told of the change right after this and must read its views' new direction.
                 updateTraitsIfNeeded()
             }
+        }
+
+        /// Draws a system control in the scheme the flow names for what it stands on (views
+        /// protocol, "The view"), the device's without one.
+        private func applyColorScheme() {
+            let style: UIUserInterfaceStyle
+            switch props["colorScheme"]?.string {
+            case "dark": style = .dark
+            case "light": style = .light
+            default: style = .unspecified
+            }
+            component?.view.overrideUserInterfaceStyle = style
         }
 
         /// Gives the component `componentProps` without `$context`, `$state` and

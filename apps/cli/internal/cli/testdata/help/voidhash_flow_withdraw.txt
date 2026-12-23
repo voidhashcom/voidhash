@@ -1,0 +1,30 @@
+Permanently withdraw a build from production and test. You cannot redeploy it or an identical build.
+Each flow allows up to 100 withdrawals.
+
+Affected locations, rules, pins and experiment arms fall back to an earlier eligible build or show
+no flow. Review the changes before confirming or use --yes to skip confirmation.
+
+Usage:
+  voidhash flow withdraw [flow] [flags]
+
+Arguments:
+  flow  The flow's slug, name or id
+
+Flags:
+      --app <app>       The app to act on: its id, slug, organization/slug or name (default: this
+                        directory's app, then your default app)
+      --build <number>  The build, by number or id
+  -h, --help            Show help for this command
+      --json            Print the API objects as JSON, for scripts
+  -q, --quiet           Print only ids, one per line
+  -y, --yes             Make the change without asking for confirmation
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash flow withdraw pro --build 4
+  voidhash flow withdraw pro --build 4 --yes

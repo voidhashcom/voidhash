@@ -74,6 +74,9 @@ class SdkFlowPreviewDeliveryNormalizer implements DenormalizerInterface, Normali
             }
             $object->setProducts($values_2);
         }
+        if (\array_key_exists('lease', $data)) {
+            $object->setLease($this->denormalizer->denormalize($data['lease'], \Voidhash\Generated\Core\Model\SdkFlowPreviewDeliveryLease::class, 'json', $context));
+        }
         return $object;
     }
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
@@ -102,6 +105,7 @@ class SdkFlowPreviewDeliveryNormalizer implements DenormalizerInterface, Normali
             $values_2[] = $values_3;
         }
         $dataArray['products'] = $values_2;
+        $dataArray['lease'] = $this->normalizer->normalize($data->getLease(), 'json', $context);
         return $dataArray;
     }
     public function getSupportedTypes(?string $format = null): array

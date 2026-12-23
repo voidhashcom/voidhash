@@ -18,7 +18,7 @@ Work in this order: read, then edit, then check, then report. Do not ask questio
   [[- end]]
 - Perks (what the app checks access for): [[list .Perks]]
 - Products (what people buy): [[list .Products]]
-- Paywall locations: [[list .Locations]]
+- Locations: [[list .Locations]]
 
 Use only these slugs. Do not invent a perk, product or location: if the app needs one that is not listed, say so in the report.
 

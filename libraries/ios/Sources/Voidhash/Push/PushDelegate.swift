@@ -1,6 +1,7 @@
 #if os(iOS)
     import Foundation
     import UserNotifications
+    import VoidhashCore
 
     /// The delegate ``VoidhashPush/installDelegate()`` puts in front of the app's.
     ///
@@ -21,7 +22,7 @@
 
         @MainActor @objc static func install() {
             // A second one could be put in front of a library that already passes on to the first.
-            guard installed == nil else { return }
+            guard installed == nil, ExtensionSafeApplication.hasNotificationCenter else { return }
             AppActivation.shared.observe()
             let center = UNUserNotificationCenter.current()
             let delegate = PushDelegate(previous: center.delegate)

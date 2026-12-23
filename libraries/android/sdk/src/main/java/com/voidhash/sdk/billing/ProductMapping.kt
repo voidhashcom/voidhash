@@ -314,7 +314,7 @@ private fun subscriptionInfo(period: VoidhashPeriod, groupId: String, introOffer
     )
 
 /** How many of [unit] make a year, for [pricePer]: a day is a 365th, a week a 52nd, a month a 12th. */
-private fun perYear(unit: VoidhashPeriodUnit): Long = when (unit) {
+internal fun perYear(unit: VoidhashPeriodUnit): Long = when (unit) {
     VoidhashPeriodUnit.DAY -> 365
     VoidhashPeriodUnit.WEEK -> 52
     VoidhashPeriodUnit.MONTH -> 12

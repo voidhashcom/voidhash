@@ -35,15 +35,25 @@
     "*": {
       "react": [
         "./dist/react.d.ts"
+      ],
+      "flows": [
+        "./dist/flows.d.ts"
       ]
     }
   },
   "unpkg": "./dist/voidhash.global.js",
   "jsdelivr": "./dist/voidhash.global.js",
+  "imports": {
+    "#flow-runtime": {
+      "types": "./src/core/flows/bindings.d.mts",
+      "default": "./dist/customer-web/runtime.mjs"
+    }
+  },
   "exports": {
     ".": "./src/index.ts",
     "./react": "./src/react/index.ts",
-    "./voidhash.global.js": "./dist/voidhash.global.js"
+    "./voidhash.global.js": "./dist/voidhash.global.js",
+    "./flows": "./src/core/flows/index.ts"
   },
   "publishConfig": {
     "exports": {
@@ -55,18 +65,23 @@
         "types": "./dist/react.d.ts",
         "default": "./dist/react.mjs"
       },
-      "./voidhash.global.js": "./dist/voidhash.global.js"
+      "./voidhash.global.js": "./dist/voidhash.global.js",
+      "./flows": {
+        "types": "./dist/flows.d.ts",
+        "default": "./dist/flows.mjs"
+      }
     },
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
-    "build": "rm -rf ./dist && tsx build.ts",
+    "build": "tsx build.ts",
     "typecheck": "tsrs --noEmit",
-    "test": "vp test run -c vitest.unit.mts && size-limit && pnpm run test:types",
+    "test": "vp test run -c vitest.unit.mts && pnpm run size && pnpm run test:types",
     "test:types": "tsrs --noEmit -p tests/types/tsconfig.json && tsrs --noEmit -p tests/types/untyped/tsconfig.json",
     "test:watch": "vp test -c vitest.unit.mts",
-    "size": "size-limit"
+    "size": "tsx build.ts && size-limit",
+    "test:flows": "tsx build.ts && vp test run -c vitest.flows.mts"
   },
   "devDependencies": {
     "@effect/vitest": "catalog:",
@@ -78,7 +93,9 @@
     "@voidhash/generated-clients": "workspace:*",
     "@voidhash/tsconfig": "workspace:*",
     "effect": "catalog:",
+    "esbuild": "0.28.1",
     "jsdom": "^20.0.3",
+    "playwright": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "size-limit": "catalog:",

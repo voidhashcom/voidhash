@@ -6,7 +6,7 @@
     /// Blurs snapshots for `layerBlur`.
     @MainActor
     enum LayerBlur {
-        private static let context = CIContext()
+        private static let context = CIContext(options: [.cacheIntermediates: false, .workingFormat: CIFormat.RGBA8])
 
         /// `image` blurred by a Gaussian of deviation `sigma` pixels, into transparency at the
         /// edges, at its own size.
@@ -42,8 +42,21 @@
         /// A loaded image, `nil` until it is.
         func image(for url: String) -> UIImage?
         func press(_ handler: UInt32)
+        var supportsAdjustments: Bool { get }
+        func sampleTime(_ seconds: TimeInterval)
         func pointer(_ handler: UInt32, pointer: Int64, phase: UInt8, at location: CGPoint)
         func accessibilityAction(_ handler: UInt32, name: String) -> Bool
+        func arrow(_ node: Int32, key: String) -> Bool
+        /// Settles which layer or scroll view moves with a touch.
+        var contacts: ContactRecognizer? { get }
+        /// The dragged layer a touch on scroll view `node` may go to.
+        func dragAround(_ node: Int32) -> DragAround?
+        /// The movements of a touch on `node` that a layer takes.
+        func contactAxes(_ node: Int32) -> ContactAxes
+        /// Gives a touch a scroll view had to the layer with `handler`; the points are in its
+        /// view. Whether it took it.
+        func handOver(_ handler: UInt32, pointer: Int64, origin: CGPoint, at location: CGPoint) -> Bool
+        func contactClaim(_ pointer: Int64) -> ContactClaim
         /// A new id for a touch, unique for the host's lifetime.
         func nextPointerId() -> Int64
         /// The platform gave `field` the keyboard.
@@ -70,7 +83,28 @@
         func scrolled(_ node: NodeView)
     }
 
+    /// What the core does with a touch (`vhv_surface_closed_contact`).
+    enum ContactClaim: UInt8 {
+        /// It has ended, also when the core ended it.
+        case ended = 0
+        case undecided = 1
+        /// A layer has it until it lifts.
+        case owned = 2
+        /// No layer moves with it.
+        case free = 3
+    }
+
     extension NodeHost {
+        var supportsAdjustments: Bool { false }
+        var contacts: ContactRecognizer? { nil }
+        func dragAround(_ node: Int32) -> DragAround? { nil }
+        func contactAxes(_ node: Int32) -> ContactAxes { [] }
+        func handOver(_ handler: UInt32, pointer: Int64, origin: CGPoint, at location: CGPoint) -> Bool {
+            return false
+        }
+        func contactClaim(_ pointer: Int64) -> ContactClaim { .ended }
+        func arrow(_ node: Int32, key: String) -> Bool { false }
+        func sampleTime(_ seconds: TimeInterval) {}
         func nativeComponent(renderer: String) -> VoidhashNativeComponentRegistration? {
             return nil
         }
@@ -111,8 +145,21 @@
         /// subviews), masked out of sight; `blurOverlay` shows it blurred.
         private var blurBody: UIView?
         private var blurOverlay: CALayer?
-        /// Touches that began on this view, by the pointer id they are reported with.
-        private var touchIds: [ObjectIdentifier: Int64] = [:]
+        /// Shows a screen's background on below it, behind the keyboard.
+        private var backgroundBelow: CALayer?
+        /// Touches that began on this view.
+        private var heldTouches: [ObjectIdentifier: HeldTouch] = [:]
+
+        private struct HeldTouch {
+            /// The pointer id it is reported with.
+            let id: Int64
+            /// This view reports it. Otherwise ``ContactRecognizer`` does.
+            var reports = true
+            /// The core has not said yet whether a layer moves with it.
+            var undecided = false
+            /// It moved a layer, so it presses nothing.
+            var dragged = false
+        }
         /// What a live region last read, to announce only changes.
         var spokenLiveText: String?
         /// Screen transitions' part of the view's state, over what its props say.
@@ -257,10 +304,11 @@
             layer.position = nodeFrame.origin
             applyNavigation()
             // First: it decides which layer the decoration paints on.
-            if change.touches(["layerBlur"], orSize: false) {
+            if change.touches(["layerBlur"]) {
                 updateLayerBlur()
             }
             if change.touches(Self.decorationKeys.union(["layerBlur"])) {
+                effectsSuppressed = false
                 decoration.update(props: props, size: size)
             }
             if change.touches(["clips", "cornerRadii", "layerBlur"]) {
@@ -305,6 +353,45 @@
                 || navigation.hiddenFromAccessibility
         }
 
+        /// Shows this screen's background on for `height` points below it, where the keyboard
+        /// slides over the flow, in the one colour it has along its bottom edge. It is part of the
+        /// screen, so it moves and fades with it. A screen without a background shows none.
+        func continueBackground(below height: CGFloat) {
+            let root = childNodes.first { $0.kind != .stack }
+            guard height > 0, let root, !root.isHidden,
+                root.nodeFrame.maxY >= nodeFrame.height - 0.5,
+                let color = root.colorAlongBottom(of: root)
+            else {
+                backgroundBelow?.removeFromSuperlayer()
+                backgroundBelow = nil
+                return
+            }
+            let below = backgroundBelow ?? CALayer()
+            if backgroundBelow == nil {
+                layer.insertSublayer(below, at: 0)
+                backgroundBelow = below
+            }
+            below.backgroundColor = color
+            below.opacity = Float(root.alpha)
+            below.frame = CGRect(x: 0, y: nodeFrame.height, width: nodeFrame.width, height: height)
+        }
+
+        /// The colour this view shows along the bottom edge of `area`, which it covers: its own
+        /// background, and over it what the views that cover the area too show there, such as the
+        /// layers of a background with several fills.
+        func colorAlongBottom(of area: NodeView) -> CGColor? {
+            var color = BoxDecoration.colorAtBottom(of: props)
+            for child in childNodes where !child.isHidden && child.kind != .stack {
+                guard child.convert(child.bounds, to: area).insetBy(dx: -0.5, dy: -0.5).contains(area.bounds),
+                    let shown = child.colorAlongBottom(of: area)
+                else {
+                    continue
+                }
+                color = BoxDecoration.color(shown.copy(alpha: shown.alpha * child.alpha), over: color)
+            }
+            return color
+        }
+
         /// Kind-specific content; called at the end of ``refresh()`` with what changed.
         func refreshContent(_ change: Change) {}
 
@@ -323,7 +410,7 @@
                 a: values[0], b: values[1], c: values[2], d: values[3], tx: values[4], ty: values[5])
         }
 
-        private var pointerEvents: String? {
+        var pointerEvents: String? {
             return props["pointerEvents"]?.string
         }
 
@@ -443,39 +530,106 @@
             blurBody?.layer.position = .zero
         }
 
-        /// Renews the blurred snapshot of a view with `layerBlur`, after its subtree changed.
-        func renderLayerBlur() {
+        func visible(in viewport: UIView) -> Bool {
+            var rect = convert(bounds, to: viewport)
+            var current: UIView? = self
+            while let view = current, view !== viewport {
+                if view.isHidden || view.alpha <= 0 || (view as? NodeView)?.navigation.covered == true {
+                    return false
+                }
+                if view.clipsToBounds { rect = rect.intersection(view.convert(view.bounds, to: viewport)) }
+                current = view.superview
+            }
+            return current === viewport && !rect.isEmpty && rect.intersects(viewport.bounds)
+        }
+
+        func clearBlur() {
+            blurOverlay?.contents = nil
+            blurBody?.layer.mask = nil
+        }
+
+        private var effectsSuppressed = false
+
+        func renderLayerBlur(in viewport: UIView, budget: inout FlowSurfaceBudget) {
+            let scale = max(host?.displayScale ?? 1, 1)
+            let visible = visible(in: viewport)
+            let size = nodeFrame.size
+            // Unequal corners need shape masks. A multicolour border clips
+            // each side separately. Use a uniform corner and border on refusal.
+            let radii = props["cornerRadii"]?.numbers ?? []
+            let colors = props["borderColors"]?.numbers ?? []
+            let asymmetric = Set(radii).count > 1
+            var masks = Set(colors).count > 1 ? 4 : 0
+            if asymmetric {
+                if clipView != nil { masks += 1 }
+                if backdrop != nil { masks += 1 }
+                if kind == .image || kind == .scrollView { masks += 1 }
+                if props["backgroundGradient"] != nil { masks += 1 }
+            }
+            let shadows = props["shadows"]?.array ?? []
+            if masks > 0 || !shadows.isEmpty || effectsSuppressed {
+                var proposed = budget
+                let allowed = visible
+                    && (masks == 0 || proposed.admit(size: size, margin: 0, scale: scale, surfaces: masks))
+                    && shadows.allSatisfy { shadow in
+                        // In one expression, Swift 6.1 gives up on its types.
+                        func distance(_ key: String) -> Double { abs(shadow[key]?.number ?? 0) }
+                        let blur: Double = max(0, shadow["blur"]?.number ?? 0)
+                        let reach: Double = blur * 2 + distance("spread") + distance("x") + distance("y") + 4
+                        return proposed.admit(size: size, margin: reach.rounded(.up), scale: scale)
+                    }
+                if allowed { budget = proposed }
+                if effectsSuppressed == allowed {
+                    effectsSuppressed = !allowed
+                    var style = props
+                    if !allowed {
+                        style["shadows"] = nil
+                        if let radius = radii.max() {
+                            style["cornerRadii"] = .array(Array(repeating: .number(radius), count: 4))
+                        }
+                        if let color = colors.first {
+                            style["borderColors"] = .array(Array(repeating: .number(color), count: 4))
+                        }
+                    }
+                    decoration.update(props: style, size: size)
+                    if asymmetric {
+                        updateClip()
+                        if let backdrop { Self.clip(backdrop.layer, to: shape) }
+                        if kind == .image || kind == .scrollView {
+                            refreshContent(Change(keys: ["cornerRadii"], resized: false, everything: false))
+                        }
+                    }
+                }
+            }
+            // The system draws this blur, not the app: it takes nothing from the budget, and a memory
+            // warning leaves it.
+            backdrop?.isHidden = !visible
+            guard visible else { return }
             guard let body = blurBody, let overlay = blurOverlay,
                 let sigma = props["layerBlur"]?.number, sigma > 0
             else {
                 return
             }
-            let size = nodeFrame.size
-            guard size.width > 0, size.height > 0 else {
-                overlay.contents = nil
-                return
-            }
             // The blur spreads about three deviations past the edges.
             let margin = (CGFloat(sigma) * 3).rounded(.up)
             let canvas = CGSize(width: size.width + margin * 2, height: size.height + margin * 2)
-            let scale = host?.displayScale ?? 1
+            guard budget.admit(size: size, margin: margin, scale: scale) else { return }
             let format = UIGraphicsImageRendererFormat()
+            format.preferredRange = .standard
             format.scale = scale
             format.opaque = false
-            let mask = body.layer.mask
-            body.layer.mask = nil
             let snapshot = TextInputNodeView.withSecureTextHidden(in: body) {
                 UIGraphicsImageRenderer(size: canvas, format: format).image { context in
                     context.cgContext.translateBy(x: margin, y: margin)
                     body.layer.render(in: context.cgContext)
                 }
             }
-            body.layer.mask = mask
             overlay.frame = CGRect(x: -margin, y: -margin, width: canvas.width, height: canvas.height)
             overlay.contentsScale = scale
             overlay.contents = snapshot.cgImage.flatMap {
                 LayerBlur.blur($0, sigma: CGFloat(sigma) * scale)
             }
+            if overlay.contents != nil { body.layer.mask = CALayer() }
         }
 
         /// The Core Animation compositing filter of a CSS `mix-blend-mode` keyword.
@@ -551,16 +705,27 @@
                 return
             }
             for touch in touches {
-                let id = host.nextPointerId()
-                touchIds[ObjectIdentifier(touch)] = id
-                if let pointer {
-                    host.pointer(pointer, pointer: id, phase: 0, at: touch.location(in: self))
+                if let id = host.contacts?.adopt(touch, by: self) {
+                    heldTouches[ObjectIdentifier(touch)] = HeldTouch(id: id, reports: false)
+                    continue
                 }
+                var held = HeldTouch(id: host.nextPointerId())
+                if let pointer {
+                    host.sampleTime(touch.timestamp)
+                    host.pointer(pointer, pointer: held.id, phase: 0, at: touch.location(in: self))
+                    held.undecided = host.contactClaim(held.id) == .undecided
+                }
+                heldTouches[ObjectIdentifier(touch)] = held
             }
         }
 
+        /// ``ContactRecognizer`` leaves the rest of `touch` to this view.
+        func reportsTouch(_ touch: UITouch) {
+            heldTouches[ObjectIdentifier(touch)]?.reports = true
+        }
+
         override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
-            guard touches.contains(where: { touchIds[ObjectIdentifier($0)] != nil }) else {
+            guard touches.contains(where: { heldTouches[ObjectIdentifier($0)] != nil }) else {
                 super.touchesMoved(touches, with: event)
                 return
             }
@@ -568,8 +733,14 @@
                 return
             }
             for touch in touches {
-                if let id = touchIds[ObjectIdentifier(touch)] {
-                    host.pointer(pointer, pointer: id, phase: 1, at: touch.location(in: self))
+                guard var held = heldTouches[ObjectIdentifier(touch)], held.reports else { continue }
+                host.sampleTime(touch.timestamp)
+                host.pointer(pointer, pointer: held.id, phase: 1, at: touch.location(in: self))
+                if held.undecided {
+                    let claim = host.contactClaim(held.id)
+                    held.undecided = claim == .undecided
+                    held.dragged = claim == .owned
+                    heldTouches[ObjectIdentifier(touch)] = held
                 }
             }
         }
@@ -583,7 +754,7 @@
         }
 
         private func finish(_ touches: Set<UITouch>, cancelled: Bool, event: UIEvent?) {
-            let tracked = touches.filter { touchIds[ObjectIdentifier($0)] != nil }
+            let tracked = touches.filter { heldTouches[ObjectIdentifier($0)] != nil }
             guard !tracked.isEmpty else {
                 if cancelled {
                     super.touchesCancelled(touches, with: event)
@@ -593,16 +764,18 @@
                 return
             }
             for touch in tracked {
-                guard let id = touchIds.removeValue(forKey: ObjectIdentifier(touch)), let host
+                guard let held = heldTouches.removeValue(forKey: ObjectIdentifier(touch)), let host
                 else {
                     continue
                 }
                 let location = touch.location(in: self)
-                if let pointer = handler("onPointer") {
-                    host.pointer(pointer, pointer: id, phase: cancelled ? 3 : 2, at: location)
+                if held.reports, let pointer = handler("onPointer") {
+                    host.sampleTime(touch.timestamp)
+                    host.pointer(pointer, pointer: held.id, phase: cancelled ? 3 : 2, at: location)
                 }
-                // A tap: lifted inside the view, not cancelled by a scroll or the system.
-                if !cancelled, self.point(inside: location, with: event),
+                // A tap: lifted inside the view, not cancelled by a scroll, a layer it drags or
+                // the system.
+                if !cancelled, !held.dragged, self.point(inside: location, with: event),
                     let press = pressHandler(at: location)
                 {
                     host.press(press)
@@ -621,6 +794,47 @@
         }
 
         // MARK: - Accessibility
+
+        override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+            guard isFocused, handler("onAccessibilityFocus") != nil, presses.count == 1,
+                let key = presses.first?.key,
+                key.modifierFlags.intersection([.shift, .control, .alternate, .command]).isEmpty
+            else { return super.pressesBegan(presses, with: event) }
+            let name: String
+            switch key.keyCode {
+            case .keyboardRightArrow: name = "ArrowRight"
+            case .keyboardLeftArrow: name = "ArrowLeft"
+            case .keyboardUpArrow: name = "ArrowUp"
+            case .keyboardDownArrow: name = "ArrowDown"
+            default: return super.pressesBegan(presses, with: event)
+            }
+            if host?.arrow(id, key: name) != true { super.pressesBegan(presses, with: event) }
+        }
+
+        override var canBecomeFocused: Bool {
+            handler("onAccessibilityFocus") != nil || super.canBecomeFocused
+        }
+
+        override func didUpdateFocus(in context: UIFocusUpdateContext, with coordinator: UIFocusAnimationCoordinator) {
+            super.didUpdateFocus(in: context, with: coordinator)
+            if context.previouslyFocusedItem === self { reportFocus(false) }
+            if context.nextFocusedItem === self { reportFocus(true) }
+        }
+
+        override func accessibilityElementDidBecomeFocused() {
+            super.accessibilityElementDidBecomeFocused()
+            reportFocus(true)
+        }
+
+        override func accessibilityElementDidLoseFocus() {
+            super.accessibilityElementDidLoseFocus()
+            reportFocus(false)
+        }
+
+        fileprivate func reportFocus(_ focused: Bool) {
+            guard let handler = handler("onAccessibilityFocus") else { return }
+            _ = host?.accessibilityAction(handler, name: focused ? "focus" : "blur")
+        }
 
         /// Whether assistive technology sees the view as one element, by React Native's rules:
         /// as `accessible` says, else text and pressables are, other views are not.
@@ -645,7 +859,7 @@
         /// A control assistive technology reaches on its own, also inside an element: a text
         /// field, or a view taking presses.
         var isControl: Bool {
-            return kind == .textInput || props["onPress"] != nil
+            return kind == .textInput || props["onPress"] != nil || props["onAccessibilityFocus"] != nil
         }
 
         /// Whether a shown subview, or one under it, is a control (``isControl``).
@@ -741,14 +955,46 @@
         }
 
         override var accessibilityTraits: UIAccessibilityTraits {
-            get { Self.traits(role: props["accessibilityRole"]?.string, state: props["accessibilityState"]) }
+            get {
+                var traits = Self.traits(role: props["accessibilityRole"]?.string, state: props["accessibilityState"])
+                guard host?.supportsAdjustments == true else { return traits }
+                switch props["accessibilityRole"]?.string {
+                case "timer": traits.formUnion([.staticText, .updatesFrequently])
+                case "switch":
+                    traits.remove(.selected)
+                    traits.formUnion(Self.switchTraits)
+                default: break
+                }
+                return traits
+            }
             set {}
         }
 
         override var accessibilityValue: String? {
-            get { Self.value(props["accessibilityValue"], state: props["accessibilityState"]) }
+            get {
+                if props["accessibilityRole"]?.string == "switch", host?.supportsAdjustments == true,
+                    let on = props["accessibilityState"]?["checked"]?.bool
+                {
+                    return on ? "1" : "0"
+                }
+                if host?.supportsAdjustments == true, props["accessibilityRole"]?.string == "adjustable",
+                    let range = props["accessibilityValue"], let now = range["now"]?.number,
+                    let low = range["min"]?.number, let high = range["max"]?.number
+                {
+                    let numbers = [now, low, high].map {
+                        NumberFormatter.localizedString(from: NSNumber(value: $0), number: .decimal)
+                    }
+                    return "\(numbers[0]) (\(numbers[1])–\(numbers[2]))"
+                }
+                return Self.value(props["accessibilityValue"], state: props["accessibilityState"])
+            }
             set {}
         }
+
+        private static let switchTraits: UIAccessibilityTraits = {
+            if #available(iOS 17.0, *) { return .toggleButton }
+            return UISwitch().accessibilityTraits
+        }()
 
         /// React Native's roles as traits, with the disabled, selected and busy states.
         static func traits(role: String?, state: PropValue?) -> UIAccessibilityTraits {
@@ -849,7 +1095,7 @@
         /// action by name even when undeclared, which the core hands the view's component or
         /// turns into a press.
         private func adjust(_ name: String) {
-            if perform(name) {
+            if perform(name) || host?.supportsAdjustments == true {
                 return
             }
             if props["accessibilityRole"]?.string == "adjustable",
@@ -931,6 +1177,16 @@
             set {}
         }
 
+        override func accessibilityElementDidBecomeFocused() {
+            super.accessibilityElementDidBecomeFocused()
+            node?.reportFocus(true)
+        }
+
+        override func accessibilityElementDidLoseFocus() {
+            super.accessibilityElementDidLoseFocus()
+            node?.reportFocus(false)
+        }
+
         override func accessibilityActivate() -> Bool {
             return node?.accessibilityActivate() ?? false
         }
@@ -1009,6 +1265,11 @@
             guard animator == nil else {
                 return
             }
+            // The view tree applies its batches with actions off, and without actions the effect
+            // would be set at full strength instead of animated.
+            CATransaction.begin()
+            CATransaction.setDisableActions(false)
+            defer { CATransaction.commit() }
             effect = nil
             let animator = UIViewPropertyAnimator(duration: 1, curve: .linear) { [weak self] in
                 self?.effect = UIBlurEffect(style: .light)

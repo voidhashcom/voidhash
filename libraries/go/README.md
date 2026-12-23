@@ -49,9 +49,11 @@ production.
 
 Resources: `client.Auth`, `client.APIKeys`, `client.Persons`, `client.Perks`,
 `client.Organizations`, `client.Projects`, `client.Products`, `client.Credits`,
-`client.Paywalls`, `client.Schema`, `client.Notifications`, `client.Users`,
+`client.Schema`, `client.Notifications`, `client.Users`,
 `client.Webhooks`, `client.EventCapture`, `client.PaymentSources` and
 `client.RefundRequests`.
+
+Use `client.API()` for flow management. Call `FlowsList`, `LocationsList` and `FlowTemplatesList` to list flows, locations and templates in a project.
 
 ### Refund requests
 

@@ -6,7 +6,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
@@ -19,6 +22,7 @@ import java.security.MessageDigest
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.atomic.AtomicReference
 
 /** An image larger than this is refused rather than held in memory or stored. */
 internal const val MAX_FLOW_IMAGE_BYTES = 10 * 1024 * 1024
@@ -112,15 +116,20 @@ internal class FlowImageStore(
     suspend fun load(url: String, sha256: String?): ByteArray {
         requireHttp(url, pinned = sha256 != null)
         return withContext(ioDispatcher) {
-            loads.run(loadKey(url, sha256)) { read(url, sha256) ?: fetch(url, sha256).image }
+            obtain(url, sha256).image
         }
     }
 
     /** A downloaded image, and how many bytes storing it took; none when it was not stored. */
     private class Fetched(val image: ByteArray, val storedBytes: Long)
 
+    // Prefetch and display can join the same flight, so both must receive the same type.
+    private suspend fun obtain(url: String, sha256: String?): Fetched =
+        loads.run(loadKey(url, sha256)) { read(url, sha256)?.let { Fetched(it, 0) } ?: fetch(url, sha256) }
+
     private suspend fun fetch(url: String, sha256: String?): Fetched {
         val image = download(url, sha256 != null)
+        currentCoroutineContext().ensureActive()
         if (image.size > MAX_FLOW_IMAGE_BYTES) throw IOException("image too large")
         // Refused like a failed download, and above all never stored: kept, it would be read
         // from here before the network for good, and stay the freshest file for being read.
@@ -144,7 +153,7 @@ internal class FlowImageStore(
     suspend fun prefetch(packageKey: String, images: () -> FlowPackageImages) {
         if (packageKey in prefetched || isMetered() || !prefetched.add(packageKey)) return
         val listed = images()
-        val wanted = listed.urls.distinct().take(MAX_PREFETCHED_IMAGES)
+        val wanted = listed.urls.filterNot { it.startsWith("data:") }.distinct().take(MAX_PREFETCHED_IMAGES)
         if (wanted.isEmpty()) return
         val permits = Semaphore(PREFETCH_CONCURRENCY)
         val budget = maxBytes / 2
@@ -162,18 +171,12 @@ internal class FlowImageStore(
                                     // Still wanted: not the first to go when the store fills up.
                                     stored.isFile -> stored.setLastModified(now())
                                     written.get() < budget ->
-                                        written.addAndGet(
-                                            listed.sha256[url].let { sha256 ->
-                                                loads.run(loadKey(url, sha256)) {
-                                                    read(url, sha256)?.let { 0L } ?: fetch(url, sha256).storedBytes
-                                                }
-                                            },
-                                        )
+                                        written.addAndGet(obtain(url, listed.sha256[url]).storedBytes)
                                 }
                             } catch (error: CancellationException) {
                                 throw error
                             } catch (error: Exception) {
-                                onWarning("Failed to fetch a paywall image ahead of its presentation: ${error.message}")
+                                onWarning("Failed to fetch a flow image ahead of its presentation: ${error.message}")
                             }
                         }
                     }
@@ -207,16 +210,27 @@ internal class FlowImageStore(
         val file = directory?.imageFile(url) ?: return null
         if (!file.isFile) return null
         val stored = try {
-            file.readBytes()
+            val limit = MAX_FLOW_IMAGE_BYTES + IMAGE_FILE_HEADER_BYTES
+            val length = file.length()
+            if (length !in IMAGE_FILE_HEADER_BYTES.toLong()..limit.toLong()) {
+                file.delete()
+                return null
+            }
+            file.inputStream().use { input ->
+                ByteArray(length.toInt()).also {
+                    java.io.DataInputStream(input).readFully(it)
+                    if (input.read() != -1) return null
+                }
+            }
         } catch (error: IOException) {
-            onWarning("Failed to read a stored paywall image: ${error.message}")
+            onWarning("Failed to read a stored flow image: ${error.message}")
             return null
         }
         // A file written whole can still hold what is no image: an earlier release stored
         // whatever a successful response carried.
         val image = decode(stored, sha256)?.takeIf(::isDecodableImage)
         if (image == null) {
-            onWarning("Discarding a stored paywall image that is incomplete, damaged, not an image or not the one its flow pinned")
+            onWarning("Discarding a stored flow image that is incomplete, damaged, not an image or not the one its flow pinned")
             file.delete()
             return null
         }
@@ -256,7 +270,7 @@ internal class FlowImageStore(
             return image.size.toLong() + IMAGE_FILE_HEADER_BYTES
         } catch (error: IOException) {
             // The image is in memory and shown; only the copy for the next time is lost.
-            onWarning("Failed to store a paywall image: ${error.message}")
+            onWarning("Failed to store a flow image: ${error.message}")
             return 0L
         }
     }
@@ -324,11 +338,15 @@ private const val RIFF_KIND_OFFSET = 8
  * response was. A file that starts right can still be one the renderer cannot decode; it then
  * says so, and the image is discarded (see [FlowImageStore.discard]).
  */
-internal fun isDecodableImage(bytes: ByteArray): Boolean =
-    bytes.startsWith(PNG_SIGNATURE) ||
-        bytes.startsWith(JPEG_SIGNATURE) ||
-        GIF_SIGNATURES.any { bytes.startsWith(it) } ||
-        bytes.startsWith(RIFF_SIGNATURE) && bytes.startsWith(WEBP_SIGNATURE, RIFF_KIND_OFFSET)
+internal fun isDecodableImage(bytes: ByteArray): Boolean = imageType(bytes) != null
+
+internal fun imageType(bytes: ByteArray): String? = when {
+    bytes.startsWith(PNG_SIGNATURE) -> "image/png"
+    bytes.startsWith(JPEG_SIGNATURE) -> "image/jpeg"
+    GIF_SIGNATURES.any { bytes.startsWith(it) } -> "image/gif"
+    bytes.startsWith(RIFF_SIGNATURE) && bytes.startsWith(WEBP_SIGNATURE, RIFF_KIND_OFFSET) -> "image/webp"
+    else -> null
+}
 
 private fun ByteArray.startsWith(prefix: ByteArray, offset: Int = 0): Boolean =
     size >= offset + prefix.size && prefix.indices.all { this[offset + it] == prefix[it] }
@@ -343,13 +361,37 @@ internal const val FLOW_IMAGE_DOWNLOAD_TIMEOUT_MS = 20_000L
  * Like a package download it passes through [gate] under a breaker of its own per image host, so
  * while that host is failing a flow's images fail at once instead of each waiting out a timeout.
  */
-internal fun downloadFlowImage(httpClient: Call.Factory, url: String, gate: OutboundGate? = null, pinned: Boolean = false): ByteArray =
-    downloadFlowAsset(
-        httpClient, url, gate,
-        pinned = pinned,
-        breaker = "images",
-        operation = "paywall.image",
-        what = "image",
-        maxBytes = MAX_FLOW_IMAGE_BYTES,
-        timeoutMs = FLOW_IMAGE_DOWNLOAD_TIMEOUT_MS,
-    )
+internal suspend fun downloadFlowImage(
+    httpClient: Call.Factory,
+    url: String,
+    gate: OutboundGate? = null,
+    pinned: Boolean = false,
+): ByteArray = suspendCancellableCoroutine { continuation ->
+    // The store already runs on IO. Interrupt the blocking call, including a redirect hop.
+    val active = AtomicReference<Call>()
+    continuation.invokeOnCancellation { active.get()?.cancel() }
+    continuation.resumeWith(runCatching {
+        downloadFlowAsset(
+            httpClient, url, gate,
+            pinned = pinned,
+            breaker = "images",
+            operation = "flow.image",
+            what = "image",
+            maxBytes = MAX_FLOW_IMAGE_BYTES,
+            timeoutMs = FLOW_IMAGE_DOWNLOAD_TIMEOUT_MS,
+            onCall = { call ->
+                active.set(call)
+                if (!continuation.isActive) throw CancellationException()
+            },
+        )
+    })
+}
+
+/** A renderer's image reply that can stop its SDK download when the layer leaves the screen. */
+class FlowImageReply(private val receive: (Result<ByteArray>) -> Unit) : (Result<ByteArray>) -> Unit {
+    internal var job: kotlinx.coroutines.Job? = null
+    override fun invoke(result: Result<ByteArray>) = receive(result)
+
+    /** Cancels this consumer. Other layers waiting for the same image may continue. */
+    fun cancel() = job?.cancel()
+}

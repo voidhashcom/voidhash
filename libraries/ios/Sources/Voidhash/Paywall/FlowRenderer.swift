@@ -157,7 +157,7 @@ public protocol FlowPresenting: AnyObject, Sendable {
     /// Whether this presenter can show the release whose package is `flowPackage`. A presenter
     /// running the flow runtime as a downloaded module shows any release that names a runtime
     /// module; by default, whether it reads the package's format.
-    func supportsFlowPackage(_ flowPackage: SdkResolvedPaywall.FlowPackage) -> Bool
+    func supportsFlowPackage(_ flowPackage: SdkResolvedFlow.FlowPackage) -> Bool
     /// Presents `package`, the verified package `flowPackage` describes; see
     /// ``show(locationSlug:package:onBridgeEvent:onDismiss:onFailure:)``, which it calls by
     /// default. A presenter running the flow runtime as a module first gets the runtime module
@@ -166,7 +166,7 @@ public protocol FlowPresenting: AnyObject, Sendable {
     func show(
         locationSlug: String,
         package: Data,
-        flowPackage: SdkResolvedPaywall.FlowPackage,
+        flowPackage: SdkResolvedFlow.FlowPackage,
         onBridgeEvent: FlowMessageHandler?,
         onDismiss: FlowDismissedHandler?,
         onFailure: FlowFailedHandler?
@@ -198,7 +198,7 @@ public protocol FlowPresenting: AnyObject, Sendable {
     func endLoading(presentation: Int) async
     /// Shows or hides the renderer's own close control over the flow of `locationSlug`. The SDK
     /// shows it while the flow is on a screen that gives the end user no way to leave without
-    /// buying (``SdkResolvedPaywall/FlowPackage/screensWithoutExit``) and hides it on any other:
+    /// buying (``SdkResolvedFlow/FlowPackage/screensWithoutExit``) and hides it on any other:
     /// once before ``show(locationSlug:package:flowPackage:onBridgeEvent:onDismiss:onFailure:)``,
     /// for the flow's first screen, so a control the first screen needs is there from the first
     /// frame, and again whenever the flow moves to a screen that changes it.
@@ -225,7 +225,7 @@ extension FlowPresenting {
 
     public func showFallbackClose(_ shows: Bool, locationSlug: String) async {}
 
-    public func supportsFlowPackage(_ flowPackage: SdkResolvedPaywall.FlowPackage) -> Bool {
+    public func supportsFlowPackage(_ flowPackage: SdkResolvedFlow.FlowPackage) -> Bool {
         return supportsFlowPackage(abiVersion: flowPackage.abiVersion)
     }
 
@@ -233,7 +233,7 @@ extension FlowPresenting {
     public func show(
         locationSlug: String,
         package: Data,
-        flowPackage: SdkResolvedPaywall.FlowPackage,
+        flowPackage: SdkResolvedFlow.FlowPackage,
         onBridgeEvent: FlowMessageHandler?,
         onDismiss: FlowDismissedHandler?,
         onFailure: FlowFailedHandler?

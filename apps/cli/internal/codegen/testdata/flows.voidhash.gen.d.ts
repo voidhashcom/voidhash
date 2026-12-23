@@ -17,7 +17,7 @@ declare module "@voidhash/react-native" {
     flows: {
       "onboarding": {
         input: { firstName?: string; credits?: number; isReturning?: boolean; suggested?: string[] };
-        output: { goal: string; minutes: number; reminders: boolean; interests: string[]; skipped: string[] };
+        output: { goal?: string; minutes?: number; reminders?: boolean; interests?: string[]; skipped?: string[] };
         outcome: "completed" | "skipped";
         actions: {
           pickGoal: (args: { current: string }) => Promise<{ goal: string }> | { goal: string };

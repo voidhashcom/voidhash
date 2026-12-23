@@ -352,8 +352,8 @@ final class HybridVoidhashNativeClient: HybridVoidhashNativeClientSpec {
         return Self.promise { [core] in Self.flags(try await core.getFeatureFlags(flagKeys)) }
     }
 
-    func getPaywall(location: String) throws -> Promise<String> {
-        return Self.promise { [core] in try await core.getPaywall(location: location) }
+    func getFlow(location: String) throws -> Promise<String> {
+        return Self.promise { [core] in try await core.getFlow(location: location) }
     }
 
     func getProducts() throws -> Promise<[NativeProduct]> {

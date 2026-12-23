@@ -27,8 +27,8 @@ type (
 	CreditTransaction = api.CreditTransactionJsonEncoding
 	// CreditTransactionResult is what became of a requested change of credits.
 	CreditTransactionResult = api.CreditTransactionResultJsonEncoding
-	// PaywallLocation is a deployable paywall location.
-	PaywallLocation = api.PaywallLocationJsonEncoding
+	// Location is a location where an app can present a flow.
+	Location = api.LocationJsonEncoding
 	// ProjectSchema is the full runtime schema of a project.
 	ProjectSchema = api.ProjectSchemaResponseJsonEncoding
 	// SchemaVersion identifies the current schema revision.

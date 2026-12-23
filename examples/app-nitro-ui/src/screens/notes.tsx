@@ -56,7 +56,7 @@ export function NotesScreen() {
         location: ONBOARDING_LOCATION,
         outcome: result.outcome,
         presentation: "hosted",
-        ...(result.outcome === "completed" ? { goal: result.output.goal } : {}),
+        ...(result.output.goal === undefined ? {} : { goal: result.output.goal }),
       });
     } catch (error) {
       const failure = describePaywallFailure(error);

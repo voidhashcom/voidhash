@@ -2,7 +2,7 @@
 // @voidhash:version sha256:flows
 // @voidhash:fetched-at 2026-11-11T12:00:00.000Z
 //
-// The slugs of the app's products, paywall locations and perks, as types.
+// The slugs of the app's products, locations and perks, as types.
 // The Voidhash SDK takes a slug as a String: pass a constant's value, for example
 //
 //   voidhash.presentFlow(activity, VoidhashLocationSlug.ONBOARDING.value)
@@ -38,7 +38,7 @@ enum class VoidhashProductSlug(val value: String) {
     }
 }
 
-/** The slugs of the app's paywall locations. */
+/** The slugs of the app's locations. */
 enum class VoidhashLocationSlug(val value: String) {
     ONBOARDING("onboarding"),
     SETTINGS_UPGRADE("settings-upgrade"),
@@ -85,22 +85,21 @@ object OnboardingFlow {
         }
     }
 
-    /** What the app reads back, however the flow ended. */
+    /** What the app reads back, however the flow ended; an answer nobody gave is null. */
     data class Output(
-        val goal: String,
-        val minutes: Double,
-        val reminders: Boolean,
-        val interests: List<String>,
-        val skipped: List<String>,
+        val goal: String?,
+        val minutes: Double?,
+        val reminders: Boolean?,
+        val interests: List<String>?,
+        val skipped: List<String>?,
     ) {
         companion object {
-            /** An output the flow did not report reads as the location's default. */
             fun from(values: Map<String, Any>) = Output(
-                goal = values["goal"] as? String ?: "none",
-                minutes = (values["minutes"] as? Number)?.toDouble() ?: 15.0,
-                reminders = values["reminders"] as? Boolean ?: false,
-                interests = (values["interests"] as? List<*>)?.filterIsInstance<String>() ?: listOf("yoga", "sleep \"well\""),
-                skipped = (values["skipped"] as? List<*>)?.filterIsInstance<String>() ?: emptyList(),
+                goal = values["goal"] as? String,
+                minutes = (values["minutes"] as? Number)?.toDouble(),
+                reminders = values["reminders"] as? Boolean,
+                interests = (values["interests"] as? List<*>)?.filterIsInstance<String>(),
+                skipped = (values["skipped"] as? List<*>)?.filterIsInstance<String>(),
             )
         }
     }

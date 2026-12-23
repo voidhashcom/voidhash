@@ -19,23 +19,23 @@ class ExperimentArmBuildChange
      */
     protected $environment;
     /**
-     * The paywall the arm showed before, `pw_...`; null when it showed none of its own.
+     * The flow the arm showed before, `pw_...`; null when it showed none of its own.
      *
      * @var string|null
      */
-    protected $fromPaywallId;
+    protected $fromFlowId;
     /**
-     * The number of the build the arm kept before; null when it showed no paywall, or followed the paywall's deployed build.
+     * The number of the build the arm kept before; null when it showed no flow, or followed the flow's deployed build.
      *
      * @var int|null
      */
     protected $fromBuildNumber;
     /**
-     * The paywall the arm shows since, `pw_...`; null when it stopped showing one here.
+     * The flow the arm shows since, `pw_...`; null when it stopped showing one here.
      *
      * @var string|null
      */
-    protected $toPaywallId;
+    protected $toFlowId;
     /**
      * The number of the build the arm keeps since; null when it stopped showing one.
      *
@@ -75,29 +75,29 @@ class ExperimentArmBuildChange
         return $this;
     }
     /**
-     * The paywall the arm showed before, `pw_...`; null when it showed none of its own.
+     * The flow the arm showed before, `pw_...`; null when it showed none of its own.
      *
      * @return string|null
      */
-    public function getFromPaywallId(): ?string
+    public function getFromFlowId(): ?string
     {
-        return $this->fromPaywallId;
+        return $this->fromFlowId;
     }
     /**
-     * The paywall the arm showed before, `pw_...`; null when it showed none of its own.
+     * The flow the arm showed before, `pw_...`; null when it showed none of its own.
      *
-     * @param string|null $fromPaywallId
+     * @param string|null $fromFlowId
      *
      * @return self
      */
-    public function setFromPaywallId(?string $fromPaywallId): self
+    public function setFromFlowId(?string $fromFlowId): self
     {
-        $this->initialized['fromPaywallId'] = true;
-        $this->fromPaywallId = $fromPaywallId;
+        $this->initialized['fromFlowId'] = true;
+        $this->fromFlowId = $fromFlowId;
         return $this;
     }
     /**
-     * The number of the build the arm kept before; null when it showed no paywall, or followed the paywall's deployed build.
+     * The number of the build the arm kept before; null when it showed no flow, or followed the flow's deployed build.
      *
      * @return int|null
      */
@@ -106,7 +106,7 @@ class ExperimentArmBuildChange
         return $this->fromBuildNumber;
     }
     /**
-     * The number of the build the arm kept before; null when it showed no paywall, or followed the paywall's deployed build.
+     * The number of the build the arm kept before; null when it showed no flow, or followed the flow's deployed build.
      *
      * @param int|null $fromBuildNumber
      *
@@ -119,25 +119,25 @@ class ExperimentArmBuildChange
         return $this;
     }
     /**
-     * The paywall the arm shows since, `pw_...`; null when it stopped showing one here.
+     * The flow the arm shows since, `pw_...`; null when it stopped showing one here.
      *
      * @return string|null
      */
-    public function getToPaywallId(): ?string
+    public function getToFlowId(): ?string
     {
-        return $this->toPaywallId;
+        return $this->toFlowId;
     }
     /**
-     * The paywall the arm shows since, `pw_...`; null when it stopped showing one here.
+     * The flow the arm shows since, `pw_...`; null when it stopped showing one here.
      *
-     * @param string|null $toPaywallId
+     * @param string|null $toFlowId
      *
      * @return self
      */
-    public function setToPaywallId(?string $toPaywallId): self
+    public function setToFlowId(?string $toFlowId): self
     {
-        $this->initialized['toPaywallId'] = true;
-        $this->toPaywallId = $toPaywallId;
+        $this->initialized['toFlowId'] = true;
+        $this->toFlowId = $toFlowId;
         return $this;
     }
     /**

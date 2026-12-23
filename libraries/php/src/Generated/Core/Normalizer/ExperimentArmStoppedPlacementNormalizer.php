@@ -37,11 +37,11 @@ class ExperimentArmStoppedPlacementNormalizer implements DenormalizerInterface, 
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
-        if (\array_key_exists('paywallLocationId', $data)) {
-            $object->setPaywallLocationId($data['paywallLocationId']);
+        if (\array_key_exists('locationId', $data)) {
+            $object->setLocationId($data['locationId']);
         }
-        if (\array_key_exists('paywallId', $data)) {
-            $object->setPaywallId($data['paywallId']);
+        if (\array_key_exists('flowId', $data)) {
+            $object->setFlowId($data['flowId']);
         }
         if (\array_key_exists('buildChanges', $data)) {
             $values = [];
@@ -55,8 +55,8 @@ class ExperimentArmStoppedPlacementNormalizer implements DenormalizerInterface, 
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
     {
         $dataArray = [];
-        $dataArray['paywallLocationId'] = $data->getPaywallLocationId();
-        $dataArray['paywallId'] = $data->getPaywallId();
+        $dataArray['locationId'] = $data->getLocationId();
+        $dataArray['flowId'] = $data->getFlowId();
         $values = [];
         foreach ($data->getBuildChanges() as $value) {
             $values[] = $this->normalizer->normalize($value, 'json', $context);

@@ -423,7 +423,7 @@ func (b *backend) CreatePerk(ctx context.Context, projectID, name string) error 
 func (b *backend) Locations(ctx context.Context, projectID string) ([]Location, error) {
 	var (
 		found cli.List[paywalls.Location]
-		shown cli.List[paywalls.Paywall]
+		shown cli.List[paywalls.Flow]
 	)
 	err := cli.Together(ctx,
 		func(ctx context.Context) (err error) {
@@ -431,7 +431,7 @@ func (b *backend) Locations(ctx context.Context, projectID string) ([]Location, 
 			return err
 		},
 		func(ctx context.Context) (err error) {
-			shown, err = paywalls.ListPaywalls(ctx, b.app, projectID)
+			shown, err = paywalls.ListFlows(ctx, b.app, projectID)
 			return err
 		},
 	)
@@ -450,8 +450,8 @@ func (b *backend) Locations(ctx context.Context, projectID string) ([]Location, 
 		location := Location{ID: each.ID, Name: each.Name, Slug: each.Slug}
 		switch showing := each.Showing; {
 		case showing == nil:
-		case showing.PaywallID != nil:
-			location.Shows = names[*showing.PaywallID]
+		case showing.FlowID != nil:
+			location.Shows = names[*showing.FlowID]
 		default:
 			location.Shows = "what an experiment decides"
 		}
@@ -463,7 +463,7 @@ func (b *backend) Locations(ctx context.Context, projectID string) ([]Location, 
 func (b *backend) CreateLocation(ctx context.Context, projectID, name string) error {
 	body := map[string]any{"name": name, "slug": catalog.SlugFrom(name)}
 	return failure(cli.Call(ctx, b.app, func(c *api.Client) (*http.Response, error) {
-		return c.PaywallLocationsCreateWithBody(ctx, projectID, paywalls.JSONContentType, paywalls.JSONBody(body))
+		return c.LocationsCreateWithBody(ctx, projectID, paywalls.JSONContentType, paywalls.JSONBody(body))
 	}))
 }
 

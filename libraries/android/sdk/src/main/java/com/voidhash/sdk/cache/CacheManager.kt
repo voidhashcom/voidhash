@@ -73,7 +73,7 @@ data class CacheHit<T>(
  * refreshed, not whether it may be used. An offline device that serves a two-day-old
  * entitlement is doing the right thing; one that reports "no entitlement" because the TTL
  * lapsed is not. Entries are removed by an overwrite, [delete], [deleteByPrefix] or [clear],
- * and markers under [expiringKeyPrefixes] also once they have expired.
+ * and those under [expiringKeyPrefixes] also once they have expired.
  *
  * Written keys are tracked in a deduplicated `cache-keys` index so [clear] can drop the
  * whole namespace.

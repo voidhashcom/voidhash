@@ -329,7 +329,7 @@ func requireStoreProduct(ctx context.Context, app *cli.App, projectID string, pr
 	return loaded.rows[index], nil
 }
 
-// offer is an offer a paywall can sell on a store product.
+// offer is an offer a flow can sell on a store product.
 type offer struct {
 	ID      string `json:"id"`
 	OfferID string `json:"offerId"`
@@ -341,7 +341,7 @@ func parseOffers(inputs []string) ([]offer, error) {
 		id, offerID, _ := strings.Cut(text, "=")
 		if id == "" || offerID == "" {
 			return nil, cli.Usagef("--offer %s is not <id>=<store offer id>.", text).
-				WithHint("For example --offer win-back=WINBACK50: paywalls name it win-back, the store WINBACK50.")
+				WithHint("For example --offer win-back=WINBACK50: flows name it win-back, the store WINBACK50.")
 		}
 		offers = append(offers, offer{ID: id, OfferID: offerID})
 	}
@@ -364,7 +364,7 @@ voidhash provider map com.acme.pro.monthly pro-monthly --offer win-back=WINBACK5
 		cli.Arg{Name: "product", Help: "The product buying it grants: its slug, name or id", Optional: true},
 	)
 	providerInput := cmd.Flags().String("provider", "", providerFlagUsage)
-	offerInputs := cli.AddStringsFlag(cmd, "offer", "", "An offer a paywall can sell on it, as `id=store-offer-id`; repeat for each. Replaces the saved offers")
+	offerInputs := cli.AddStringsFlag(cmd, "offer", "", "An offer a flow can sell on it, as `id=store-offer-id`; repeat for each. Replaces the saved offers")
 	environment := cli.AddChoiceFlag(cmd, "environment", "", []string{"all", "production", "test"}, "",
 		"For a payment source whose test system names products differently: the purchases this store product key names (default all). App Store and Google Play products name every environment, and a Stripe price's mode decides its own")
 	project := cli.AddProjectFlag(cmd)

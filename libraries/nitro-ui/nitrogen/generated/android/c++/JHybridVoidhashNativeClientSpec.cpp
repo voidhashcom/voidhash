@@ -87,7 +87,7 @@ namespace margelo::nitro::voidhash {
       clazz.registerHybridMethod("getPersonState", &JHybridVoidhashNativeClientSpec::getPersonState);
       clazz.registerHybridMethod("resetPersonCache", &JHybridVoidhashNativeClientSpec::resetPersonCache);
       clazz.registerHybridMethod("getFeatureFlags", &JHybridVoidhashNativeClientSpec::getFeatureFlags);
-      clazz.registerHybridMethod("getPaywall", &JHybridVoidhashNativeClientSpec::getPaywall);
+      clazz.registerHybridMethod("getFlow", &JHybridVoidhashNativeClientSpec::getFlow);
       clazz.registerHybridMethod("getProducts", &JHybridVoidhashNativeClientSpec::getProducts);
       clazz.registerHybridMethod("purchase", &JHybridVoidhashNativeClientSpec::purchase);
       clazz.registerHybridMethod("restorePurchases", &JHybridVoidhashNativeClientSpec::restorePurchases);
@@ -292,8 +292,8 @@ namespace margelo::nitro::voidhash {
     auto __result = __method(_javaPart, CxxPart::getClass(), flagKeys);
     return __result;
   }
-  jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>> JHybridVoidhashNativeClientSpec::getPaywall(const jni::local_ref<jni::JString>& location) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>>(jni::alias_ref<jni::JString> /* location */)>("getPaywall");
+  jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>> JHybridVoidhashNativeClientSpec::getFlow(const jni::local_ref<jni::JString>& location) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>>(jni::alias_ref<jni::JString> /* location */)>("getFlow");
     auto __result = __method(_javaPart, CxxPart::getClass(), location);
     return __result;
   }

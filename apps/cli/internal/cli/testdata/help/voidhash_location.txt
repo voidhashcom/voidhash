@@ -1,10 +1,7 @@
-The places in your apps that show a paywall: list and view them, choose what each shows, show an end
-user or a group a paywall of their own, and see what they showed before.
+Choose what your app shows at each location. The app requests a location by slug.
 
-An app asks for a location by its slug and gets the paywall it shows. What is asked first decides:
-an end user's pin, then the first rule that matches them, then what the location shows everyone.
-Apps using a test key get the same unless the location is given a test showing, pins or rules of its
-own (--env test).
+A pin takes priority, followed by the first matching rule, then the location's default. Use --env
+test to set a separate flow, pins or rules for apps using a test key.
 
 Usage:
   voidhash location <command> [flags]
@@ -13,19 +10,19 @@ Aliases:
   location, locations
 
 Commands:
-  list       List the places in your apps that show a paywall, with what each shows now.
+  list       List locations and what they show.
   view       Show a location: what it shows now, in test, to pinned end users and by rule, and
              before.
-  create     Create a place in your apps that shows a paywall.
+  create     Create a location in your app.
   edit       Rename a location or change its description.
-  show       Show a paywall's live build at a location from now on.
-  clear      Stop showing anything at a location, so apps asking for it get no paywall.
-  pin        Show one end user a paywall of their own at a location.
+  show       Show a flow's live build at a location.
+  clear      Stop showing a flow at a location.
+  pin        Pin a flow for one person at a location.
   unpin      Remove an end user's pin at a location.
-  rule       Show another paywall at a location to the end users a rule matches.
+  rule       Manage rules for showing flows at a location.
   history    List what a location has shown, most recent first.
   archive    Archive a location your apps no longer ask for.
-  bundle     Write the flows your app ships, shown when a location cannot be loaded.
+  bundle     Request offline defaults for locations.
 
 Flags:
   -h, --help  Show help for this command

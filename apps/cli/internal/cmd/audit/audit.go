@@ -22,7 +22,7 @@ func New(app *cli.App) *cobra.Command {
 voidhash audit --type product --limit 100
 voidhash audit --entity prod_123 --json`,
 	}
-	entityType := cmd.Flags().String("type", "", "Only changes to this kind of thing, such as product, paywall or api_key")
+	entityType := cmd.Flags().String("type", "", "Only changes to this kind of thing, such as product or api_key")
 	entityID := cmd.Flags().String("entity", "", "Only changes to the thing with this `id`")
 	limit := cmd.Flags().Int("limit", 30, "How many of the latest changes to show, at most 100")
 	project := cli.AddProjectFlag(cmd)

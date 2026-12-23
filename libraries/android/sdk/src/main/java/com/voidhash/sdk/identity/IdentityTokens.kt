@@ -29,7 +29,7 @@ internal const val IDENTITY_TOKEN_INVALID = "IDENTITY_TOKEN_INVALID"
 /** How long one request waits for the app's callback before it goes out without a token. */
 internal const val IDENTITY_TOKEN_WAIT_MS = 5_000L
 
-/** The same for a request Voidhash also answers without a token, such as resolving a paywall. */
+/** The same for a request Voidhash also answers without a token, such as resolving a flow. */
 internal const val IDENTITY_TOKEN_SHORT_WAIT_MS = 2_000L
 
 /** A callback that has not answered by then is asked again. */

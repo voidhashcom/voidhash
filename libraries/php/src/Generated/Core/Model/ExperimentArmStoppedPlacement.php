@@ -17,15 +17,15 @@ class ExperimentArmStoppedPlacement
      *
      * @var string
      */
-    protected $paywallLocationId;
+    protected $locationId;
     /**
-     * The paywall the arm last showed there, `pw_...`.
+     * The flow the arm last showed there, `pw_...`.
      *
      * @var string
      */
-    protected $paywallId;
+    protected $flowId;
     /**
-     * Each change to what the arm showed there while the experiment ran, oldest first, the last one to no paywall.
+     * Each change to what the arm showed there while the experiment ran, oldest first, the last one to no flow.
      *
      * @var list<ExperimentArmBuildChange>
      */
@@ -35,47 +35,47 @@ class ExperimentArmStoppedPlacement
      *
      * @return string
      */
-    public function getPaywallLocationId(): string
+    public function getLocationId(): string
     {
-        return $this->paywallLocationId;
+        return $this->locationId;
     }
     /**
      * The location, `pw_loc_...`.
      *
-     * @param string $paywallLocationId
+     * @param string $locationId
      *
      * @return self
      */
-    public function setPaywallLocationId(string $paywallLocationId): self
+    public function setLocationId(string $locationId): self
     {
-        $this->initialized['paywallLocationId'] = true;
-        $this->paywallLocationId = $paywallLocationId;
+        $this->initialized['locationId'] = true;
+        $this->locationId = $locationId;
         return $this;
     }
     /**
-     * The paywall the arm last showed there, `pw_...`.
+     * The flow the arm last showed there, `pw_...`.
      *
      * @return string
      */
-    public function getPaywallId(): string
+    public function getFlowId(): string
     {
-        return $this->paywallId;
+        return $this->flowId;
     }
     /**
-     * The paywall the arm last showed there, `pw_...`.
+     * The flow the arm last showed there, `pw_...`.
      *
-     * @param string $paywallId
+     * @param string $flowId
      *
      * @return self
      */
-    public function setPaywallId(string $paywallId): self
+    public function setFlowId(string $flowId): self
     {
-        $this->initialized['paywallId'] = true;
-        $this->paywallId = $paywallId;
+        $this->initialized['flowId'] = true;
+        $this->flowId = $flowId;
         return $this;
     }
     /**
-     * Each change to what the arm showed there while the experiment ran, oldest first, the last one to no paywall.
+     * Each change to what the arm showed there while the experiment ran, oldest first, the last one to no flow.
      *
      * @return list<ExperimentArmBuildChange>
      */
@@ -84,7 +84,7 @@ class ExperimentArmStoppedPlacement
         return $this->buildChanges;
     }
     /**
-     * Each change to what the arm showed there while the experiment ran, oldest first, the last one to no paywall.
+     * Each change to what the arm showed there while the experiment ran, oldest first, the last one to no flow.
      *
      * @param list<ExperimentArmBuildChange> $buildChanges
      *

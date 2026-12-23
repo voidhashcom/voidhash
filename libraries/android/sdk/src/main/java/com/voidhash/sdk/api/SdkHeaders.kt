@@ -2,6 +2,7 @@ package com.voidhash.sdk.api
 
 import com.voidhash.sdk.AnalyticsConsent
 import com.voidhash.sdk.VOIDHASH_SDK_VERSION
+import com.voidhash.sdk.flows.FlowDeliveryTrust
 import com.voidhash.sdk.platform.PlatformInfo
 import java.util.UUID
 
@@ -72,6 +73,19 @@ class SdkHeaders(
 
         return headers
     }
+
+    /**
+     * The installation [build] reports, as a signed flow is bound to it: the platform, its flavor,
+     * the SDK, its version and the app's id, exactly as sent. No storefront is sent.
+     */
+    internal fun flowInstallation() = FlowDeliveryTrust.Installation(
+        platform = "android",
+        flavor = "native",
+        sdk = sdkName,
+        sdkVersion = sdkVersion,
+        bundleId = percentEncode(platform.bundleId, ::isPrintableAscii),
+        storefront = null,
+    )
 
     /** Percent-encodes the UTF-8 bytes of every character [keep] rejects. */
     private fun percentEncode(value: String, keep: (Char) -> Boolean): String {

@@ -1,4 +1,3 @@
-import * as Arr from "effect/Array";
 import * as Context from "effect/Context";
 import * as P from "effect/Predicate";
 import * as Result from "effect/Result";
@@ -23,11 +22,11 @@ type SdkEventName = keyof SdkEventMap;
 const reportListenerError = (error: unknown) => {
   if (P.isFunction(globalThis.reportError)) {
     globalThis.reportError(error);
-    return;
+  } else {
+    setTimeout(() => {
+      throw error;
+    });
   }
-  setTimeout(() => {
-    throw error;
-  }, 0);
 };
 
 export class EventBus {
@@ -54,7 +53,7 @@ export class EventBus {
    * are copied first, so one that unsubscribes itself does not skip the next.
    */
   emit<TEvent extends SdkEventName>(event: TEvent, payload: SdkEventMap[TEvent]) {
-    Arr.forEach(this.listeners[event].slice(), (listener) => {
+    this.listeners[event].slice().forEach((listener) => {
       const outcome = Result.try({ catch: (error) => error, try: () => listener(payload) });
       if (Result.isFailure(outcome)) reportListenerError(outcome.failure);
     });
@@ -73,9 +72,7 @@ export class EventBus {
   on<TEvent extends SdkEventName>(event: TEvent, listener: (payload: SdkEventMap[TEvent]) => void) {
     this.listeners[event].push(listener);
 
-    return () => {
-      this.off(event, listener);
-    };
+    return () => this.off(event, listener);
   }
 }
 

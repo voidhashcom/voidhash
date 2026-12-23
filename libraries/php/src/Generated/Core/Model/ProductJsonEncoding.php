@@ -31,7 +31,7 @@ class ProductJsonEncoding
      */
     protected $name;
     /**
-     * How SDKs and paywalls name the product, unique in the project, such as `pro_monthly`.
+     * How SDKs and flows name the product, unique in the project, such as `pro_monthly`.
      *
      * @var string
      */
@@ -115,7 +115,7 @@ class ProductJsonEncoding
         return $this;
     }
     /**
-     * How SDKs and paywalls name the product, unique in the project, such as `pro_monthly`.
+     * How SDKs and flows name the product, unique in the project, such as `pro_monthly`.
      *
      * @return string
      */
@@ -124,7 +124,7 @@ class ProductJsonEncoding
         return $this->slug;
     }
     /**
-     * How SDKs and paywalls name the product, unique in the project, such as `pro_monthly`.
+     * How SDKs and flows name the product, unique in the project, such as `pro_monthly`.
      *
      * @param string $slug
      *

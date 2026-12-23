@@ -24,10 +24,10 @@ import kotlin.math.roundToInt
  *   first;
  * - in a vertical scroll view (the flow's, or a native component's view under the finger that
  *   scrolls vertically), the scroll view's nested scrolling moves the sheet while the finger
- *   moves up and the sheet is below its highest detent, or moves down with the scroll view at its
- *   top; otherwise the content scrolls. A sheet that reaches its highest detent stays there and
- *   the rest of the drag scrolls. A component's view that scrolls without nested scrolling keeps
- *   its drags;
+ *   moves up and the sheet is below its highest detent, or moves down with every scroll view
+ *   around the finger at its top; otherwise the content scrolls, the innermost first. A sheet that
+ *   reaches its highest detent stays there and the rest of the drag scrolls. A component's view
+ *   that scrolls without nested scrolling keeps its drags;
  * - a tap on the backdrop (the host itself, not its stack) dismisses when `backdropBehavior`
  *   allows; the backdrop takes every touch on it either way.
  */
@@ -48,8 +48,8 @@ internal class ScreenGestures(val screen: NodeView, private val coordinator: Tra
     /** The touch went down on the backdrop. */
     private var onBackdrop = false
 
-    /** The touch went down in a vertical scroll view that scrolls: nested scrolling moves the sheet. */
-    private var inScroll = false
+    /** The views that scroll vertically where the touch went down; with any, nested scrolling moves the sheet. */
+    private var scrollers = emptyList<View>()
 
     /**
      * The host follows the touch even when no subview takes it: it went down on a presentation
@@ -73,6 +73,12 @@ internal class ScreenGestures(val screen: NodeView, private val coordinator: Tra
     /** Whether nested scrolling moves the screen, and how far it moved it, in logical pixels towards dismissal. */
     private var nestedDragging = false
     private var nestedTranslation = 0f
+
+    /** Whether a touch may drag the screen. */
+    val drags: Boolean get() = motion.draggable
+
+    /** The touch in progress is the presentation's. */
+    val holdsTouch: Boolean get() = taken || dragging || nestedDragging
 
     init {
         screen.screenGestures = this
@@ -107,7 +113,7 @@ internal class ScreenGestures(val screen: NodeView, private val coordinator: Tra
                 downY = event.y
                 val hit = screen.hitTest(event.x, event.y)
                 onBackdrop = hit === screen
-                inScroll = hit != null && startsInVerticalScroll(hit, event.x, event.y)
+                scrollers = if (hit == null) emptyList() else verticalScrollersAt(hit, event.x, event.y)
                 follows = hit != null && motion.draggable
                 // The backdrop takes every touch on it, so none reaches the screens beneath.
                 taken = onBackdrop
@@ -124,7 +130,7 @@ internal class ScreenGestures(val screen: NodeView, private val coordinator: Tra
                     coordinator.drag(screen, dy / density - takeover)
                     return true
                 }
-                if (taken || inScroll || disallowed || abs(dy) <= touchSlop || abs(dy) <= abs(dx)) return taken
+                if (taken || scrollers.isNotEmpty() || disallowed || abs(dy) <= touchSlop || abs(dy) <= abs(dx)) return taken
                 if (!coordinator.beginDrag(screen)) return false
                 taken = true
                 dragging = true
@@ -165,17 +171,19 @@ internal class ScreenGestures(val screen: NodeView, private val coordinator: Tra
     // region Nested scrolling of a scroll view inside the presentation
 
     fun startNestedScroll(axes: Int): Boolean =
-        axes and View.SCROLL_AXIS_VERTICAL != 0 && inScroll && motion.draggable
+        axes and View.SCROLL_AXIS_VERTICAL != 0 && scrollers.isNotEmpty() && motion.draggable
 
     /**
-     * The scroll view is about to scroll by [dy] pixels (positive: the finger moves up); the
-     * sheet takes what it moves by in [consumed].
+     * A scroll view is about to scroll by [dy] pixels (positive: the finger moves up); the
+     * sheet takes what it moves by in [consumed]. It comes after everything around the finger that
+     * can still scroll down to its top, not only the scroll view that asks, which may be the outer
+     * of two.
      */
-    fun nestedPreScroll(target: View, dy: Int, consumed: IntArray) {
+    fun nestedPreScroll(dy: Int, consumed: IntArray) {
         if (dy == 0) return
         if (!nestedDragging) {
             val expands = dy > 0 && coordinator.canExpand(screen)
-            val collapses = dy < 0 && !target.canScrollVertically(-1)
+            val collapses = dy < 0 && scrollers.none { it.canScrollVertically(-1) }
             if (!expands && !collapses) return
             if (!coordinator.beginDrag(screen)) return
             nestedDragging = true
@@ -223,34 +231,32 @@ internal class ScreenGestures(val screen: NodeView, private val coordinator: Tra
         cancelled = false
         dragging = false
         onBackdrop = false
-        inScroll = false
+        scrollers = emptyList()
         follows = false
     }
 
     /**
-     * Whether [hit], a view inside the screen hit at [x], [y] in the screen's pixels, is in a
-     * vertical scroll view whose content scrolls: the flow's own, or a view of a native component
-     * under the point (a list, a web view), whose nested scrolling then moves the sheet as the
-     * flow's scroll views do.
+     * The views that scroll vertically at [x], [y] in the screen's pixels, where [hit] was hit: the
+     * flow's scroll views around it, and the views of a native component under the point (a list, a
+     * web view), whose nested scrolling moves the sheet as the flow's scroll views do.
      */
-    private fun startsInVerticalScroll(hit: NodeView, x: Float, y: Float): Boolean {
-        if (!motion.kind.isPresentation) return false
-        if (hit is ExternalNodeView && componentScrollsAt(hit, x, y)) return true
-        var node: NodeView? = hit
-        while (node != null && node !== screen) {
-            if (node is ScrollNodeView) {
-                if (node.props["scrollDirection"]?.string == "horizontal") return false
-                val scroller = node.scroller
-                return scroller.canScrollVertically(1) || scroller.canScrollVertically(-1)
+    private fun verticalScrollersAt(hit: NodeView, x: Float, y: Float): List<View> {
+        if (!motion.kind.isPresentation) return emptyList()
+        return buildList {
+            if (hit is ExternalNodeView) addComponentScrollers(hit, x, y)
+            var node: NodeView? = hit
+            while (node != null && node !== screen) {
+                if (node is ScrollNodeView && !node.horizontal && scrollsVertically(node.scroller)) add(node.scroller)
+                node = node.parentNode
             }
-            node = node.parentNode
         }
-        return false
     }
 
-    /** Whether a view of [external]'s native component under [x], [y] in the screen's pixels scrolls vertically. */
-    private fun componentScrollsAt(external: ExternalNodeView, x: Float, y: Float): Boolean {
-        val view = external.componentView ?: return false
+    private fun scrollsVertically(view: View) = view.canScrollVertically(1) || view.canScrollVertically(-1)
+
+    /** Adds the views of [external]'s native component that scroll vertically under [x], [y] in the screen's pixels. */
+    private fun MutableList<View>.addComponentScrollers(external: ExternalNodeView, x: Float, y: Float) {
+        val view = external.componentView ?: return
         val path = generateSequence<View>(view) { it.parent as? View }.takeWhile { it !== screen }.toList().asReversed()
         val point = floatArrayOf(x, y)
         var parent: View = screen
@@ -258,20 +264,19 @@ internal class ScreenGestures(val screen: NodeView, private val coordinator: Tra
             NodeView.toChild(parent, child, point)
             parent = child
         }
-        return scrollsVerticallyAt(view, point[0], point[1])
+        addScrollersAt(view, point[0], point[1])
     }
 
-    private fun scrollsVerticallyAt(view: View, x: Float, y: Float): Boolean {
+    /** Adds the topmost views that scroll vertically at [x], [y] in [view]'s pixels. Returns whether there are any. */
+    private fun MutableList<View>.addScrollersAt(view: View, x: Float, y: Float): Boolean {
         if (view.visibility != View.VISIBLE || x < 0 || y < 0 || x >= view.width || y >= view.height) return false
-        if (view.canScrollVertically(1) || view.canScrollVertically(-1)) return true
-        if (view !is ViewGroup) return false
-        for (index in view.childCount - 1 downTo 0) {
+        val inside = view is ViewGroup && (view.childCount - 1 downTo 0).any { index ->
             val child = view.getChildAt(index)
             val point = floatArrayOf(x, y)
             NodeView.toChild(view, child, point)
-            if (scrollsVerticallyAt(child, point[0], point[1])) return true
+            addScrollersAt(child, point[0], point[1])
         }
-        return false
+        return if (scrollsVertically(view)) add(view) else inside
     }
 }
 

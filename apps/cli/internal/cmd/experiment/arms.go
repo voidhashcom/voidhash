@@ -13,7 +13,7 @@ import (
 )
 
 // The arms of an experiment as the command line describes them: --arm for
-// each, with the paywalls it shows; --flag for each flag the arms set, one
+// each, with the flows it shows; --flag for each flag the arms set, one
 // value per arm; --weights for their shares.
 
 // armFlags are the flags `create` and `edit` describe the arms with.
@@ -27,32 +27,32 @@ type armFlags struct {
 
 func addArmFlags(cmd *cobra.Command) armFlags {
 	return armFlags{
-		location: cmd.Flags().String("location", "", "The paywall location every --arm NAME=PAYWALL shows at"),
-		arm:      cli.AddStringsFlag(cmd, "arm", "", "An arm as `NAME=PAYWALL` (with --location) or NAME=LOCATION:PAYWALL[,LOCATION:PAYWALL], the control first. Replaces the arms"),
+		location: cmd.Flags().String("location", "", "The location every --arm NAME=FLOW shows at"),
+		arm:      cli.AddStringsFlag(cmd, "arm", "", "An arm as `NAME=FLOW` (with --location) or NAME=LOCATION:FLOW[,LOCATION:FLOW], the control first. Replaces the arms"),
 		control:  cmd.Flags().String("control", "", "Which --arm is the control, by its `name` (default: the first)"),
 		weights:  cmd.Flags().String("weights", "", "The `shares` of the arms, in the order of --arm, such as 60,40 (default: even)"),
-		flag:     cli.AddStringsFlag(cmd, "flag", "", "A feature flag the arms set, as `KEY=VALUE,VALUE` with one value per --arm, in order: on, off, or one of the flag's variant keys; an --arm needs no paywall then"),
+		flag:     cli.AddStringsFlag(cmd, "flag", "", "A feature flag the arms set, as `KEY=VALUE,VALUE` with one value per --arm, in order: on, off, or one of the flag's variant keys; an --arm needs no flow then"),
 	}
 }
 
 // given reports whether the command line describes arms at all.
 func (f armFlags) given() bool { return len(*f.arm) > 0 || len(*f.flag) > 0 }
 
-// armSpec is one --arm as typed: its name, and the paywalls it shows.
+// armSpec is one --arm as typed: its name, and the flows it shows.
 type armSpec struct {
 	name       string
 	placements []placementSpec
 }
 
-// placementSpec is one PAYWALL or LOCATION:PAYWALL of an --arm. location is
+// placementSpec is one FLOW or LOCATION:FLOW of an --arm. location is
 // empty when --location decides.
 type placementSpec struct {
 	location string
-	paywall  string
+	flow     string
 }
 
-// parseArmSpec reads one --arm: NAME, NAME=PAYWALL or
-// NAME=LOCATION:PAYWALL[,LOCATION:PAYWALL].
+// parseArmSpec reads one --arm: NAME, NAME=FLOW or
+// NAME=LOCATION:FLOW[,LOCATION:FLOW].
 func parseArmSpec(spec string) armSpec {
 	name, rest, _ := strings.Cut(spec, "=")
 	parsed := armSpec{name: strings.TrimSpace(name)}
@@ -62,10 +62,10 @@ func parseArmSpec(spec string) armSpec {
 	for _, part := range strings.Split(rest, ",") {
 		pieces := strings.Split(part, ":")
 		if len(pieces) == 1 {
-			parsed.placements = append(parsed.placements, placementSpec{paywall: strings.TrimSpace(pieces[0])})
+			parsed.placements = append(parsed.placements, placementSpec{flow: strings.TrimSpace(pieces[0])})
 		} else {
 			parsed.placements = append(parsed.placements, placementSpec{
-				location: strings.TrimSpace(pieces[0]), paywall: strings.TrimSpace(pieces[1]),
+				location: strings.TrimSpace(pieces[0]), flow: strings.TrimSpace(pieces[1]),
 			})
 		}
 	}
@@ -236,14 +236,14 @@ func parseArms(ctx context.Context, app *cli.App, projectID string, given armFla
 				location = &found
 			}
 			if location == nil {
-				return nil, nil, cli.Usagef("Where does arm %s show %s?", spec.name, shown.paywall).
-					WithHint("Pass --location, or write it as NAME=LOCATION:PAYWALL: " + armsUsage)
+				return nil, nil, cli.Usagef("Where does arm %s show %s?", spec.name, shown.flow).
+					WithHint("Pass --location, or write it as NAME=LOCATION:FLOW: " + armsUsage)
 			}
-			paywall, err := cli.FindItem(paywallKind, where.paywalls, shown.paywall)
+			flow, err := cli.FindItem(flowKind, where.flows, shown.flow)
 			if err != nil {
 				return nil, nil, err
 			}
-			variant.Placements = append(variant.Placements, placement{PaywallLocationID: location.ID, PaywallID: paywall.ID})
+			variant.Placements = append(variant.Placements, placement{LocationID: location.ID, FlowID: flow.ID})
 		}
 		for at, spec := range flagSpecs {
 			variant.FlagValues = append(variant.FlagValues, flagValueFor(flagIDs[at], spec.values[index]))

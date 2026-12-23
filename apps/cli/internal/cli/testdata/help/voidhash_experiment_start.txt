@@ -1,5 +1,5 @@
-Start or resume an experiment at its paywall locations and on the flags it sets: end users who reach
-them are split between the arms. Asks first; --yes skips that.
+Start or resume an experiment at its locations and on the flags it sets: end users who reach them
+are split between the arms. Asks first; --yes skips that.
 
 Usage:
   voidhash experiment start [experiment] [flags]

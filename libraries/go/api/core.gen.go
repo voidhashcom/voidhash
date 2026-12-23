@@ -925,7 +925,7 @@ const (
 
 // Defines values for AnalyticsChartFlowResultShape.
 const (
-	Flow AnalyticsChartFlowResultShape = "flow"
+	AnalyticsChartFlowResultShapeFlow AnalyticsChartFlowResultShape = "flow"
 )
 
 // Defines values for AnalyticsChartFunnelResultShape.
@@ -1382,7 +1382,7 @@ const (
 
 // Defines values for AnalyticsCustomTimeRangePreset.
 const (
-	AnalyticsCustomTimeRangePresetCustom AnalyticsCustomTimeRangePreset = "custom"
+	Custom AnalyticsCustomTimeRangePreset = "custom"
 )
 
 // Defines values for AnalyticsEventJsonEncodingIdentityMode.
@@ -1480,6 +1480,11 @@ const (
 // Defines values for AnalyticsFilterPredicateType.
 const (
 	Predicate AnalyticsFilterPredicateType = "predicate"
+)
+
+// Defines values for AnalyticsFlowDimensionKind.
+const (
+	AnalyticsFlowDimensionKindPaywall AnalyticsFlowDimensionKind = "paywall"
 )
 
 // Defines values for AnalyticsGroupDimensionKind.
@@ -1669,11 +1674,6 @@ const (
 // Defines values for AnalyticsPayingCustomersMetricKind.
 const (
 	AnalyticsPayingCustomersMetricKindPayingCustomers AnalyticsPayingCustomersMetricKind = "paying_customers"
-)
-
-// Defines values for AnalyticsPaywallDimensionKind.
-const (
-	AnalyticsPaywallDimensionKindPaywall AnalyticsPaywallDimensionKind = "paywall"
 )
 
 // Defines values for AnalyticsPlacementDimensionKind.
@@ -2263,20 +2263,6 @@ const (
 	ChartTileInputRangeYesterday   ChartTileInputRange0 = "yesterday"
 )
 
-// Defines values for ComponentConformanceCheckStatus.
-const (
-	Fail ComponentConformanceCheckStatus = "fail"
-	Pass ComponentConformanceCheckStatus = "pass"
-	Skip ComponentConformanceCheckStatus = "skip"
-	Warn ComponentConformanceCheckStatus = "warn"
-)
-
-// Defines values for ComponentWarning.
-const (
-	ConformanceNotRun ComponentWarning = "conformance_not_run"
-	PanelNotBuilt     ComponentWarning = "panel_not_built"
-)
-
 // Defines values for ConflictErrorJsonEncodingErrorType.
 const (
 	Conflict ConflictErrorJsonEncodingErrorType = "conflict"
@@ -2449,19 +2435,6 @@ const (
 	CreditTransactionSourceCreditTransactionSourceTrial          CreditTransactionSource = "trial"
 )
 
-// Defines values for DevSessionBuildState.
-const (
-	DevSessionBuildStateBuilding DevSessionBuildState = "building"
-	DevSessionBuildStateFailed   DevSessionBuildState = "failed"
-	DevSessionBuildStateReady    DevSessionBuildState = "ready"
-)
-
-// Defines values for DevSessionComponentJsonEncodingOrigin.
-const (
-	Local  DevSessionComponentJsonEncodingOrigin = "local"
-	Server DevSessionComponentJsonEncodingOrigin = "server"
-)
-
 // Defines values for DevicePushPermission.
 const (
 	DevicePushPermissionDenied        DevicePushPermission = "denied"
@@ -2527,6 +2500,11 @@ const (
 	ExploreFilterOpStartsWith  ExploreFilterOp = "starts_with"
 )
 
+// Defines values for ExploreFlowDimensionKind.
+const (
+	Paywall ExploreFlowDimensionKind = "paywall"
+)
+
 // Defines values for ExploreGroupDimensionKind.
 const (
 	ExploreGroupDimensionKindGroup ExploreGroupDimensionKind = "group"
@@ -2535,11 +2513,6 @@ const (
 // Defines values for ExploreOfferDimensionKind.
 const (
 	Offer ExploreOfferDimensionKind = "offer"
-)
-
-// Defines values for ExplorePaywallDimensionKind.
-const (
-	ExplorePaywallDimensionKindPaywall ExplorePaywallDimensionKind = "paywall"
 )
 
 // Defines values for ExplorePlacementDimensionKind.
@@ -2643,12 +2616,51 @@ const (
 	FileRoleUnfiled    FileRole = "unfiled"
 )
 
+// Defines values for FlowBuildStatus.
+const (
+	FlowBuildStatusBuilding FlowBuildStatus = "building"
+	FlowBuildStatusFailed   FlowBuildStatus = "failed"
+	FlowBuildStatusReady    FlowBuildStatus = "ready"
+)
+
+// Defines values for FlowBuildTestArmEnvironment.
+const (
+	FlowBuildTestArmEnvironmentProduction FlowBuildTestArmEnvironment = "production"
+	FlowBuildTestArmEnvironmentTest       FlowBuildTestArmEnvironment = "test"
+)
+
+// Defines values for FlowBuildWithdrawalPlacementEnvironment.
+const (
+	FlowBuildWithdrawalPlacementEnvironmentProduction FlowBuildWithdrawalPlacementEnvironment = "production"
+	FlowBuildWithdrawalPlacementEnvironmentTest       FlowBuildWithdrawalPlacementEnvironment = "test"
+)
+
+// Defines values for FlowBuildWithdrawalPlacementKind.
+const (
+	FlowBuildWithdrawalPlacementKindLocation FlowBuildWithdrawalPlacementKind = "location"
+	FlowBuildWithdrawalPlacementKindTestArm  FlowBuildWithdrawalPlacementKind = "test_arm"
+)
+
 // Defines values for FlowInterfaceActionFieldType.
 const (
 	FlowInterfaceActionFieldTypeBoolean FlowInterfaceActionFieldType = "boolean"
 	FlowInterfaceActionFieldTypeList    FlowInterfaceActionFieldType = "list"
 	FlowInterfaceActionFieldTypeNumber  FlowInterfaceActionFieldType = "number"
 	FlowInterfaceActionFieldTypeString  FlowInterfaceActionFieldType = "string"
+)
+
+// Defines values for FlowUseJsonEncodingEnvironment.
+const (
+	FlowUseJsonEncodingEnvironmentLocationEnvironmentProduction FlowUseJsonEncodingEnvironment = "production"
+	FlowUseJsonEncodingEnvironmentLocationEnvironmentTest       FlowUseJsonEncodingEnvironment = "test"
+)
+
+// Defines values for FlowUseJsonEncodingKind.
+const (
+	FlowUseJsonEncodingKindExperiment FlowUseJsonEncodingKind = "experiment"
+	FlowUseJsonEncodingKindPin        FlowUseJsonEncodingKind = "pin"
+	FlowUseJsonEncodingKindRule       FlowUseJsonEncodingKind = "rule"
+	FlowUseJsonEncodingKindShowing    FlowUseJsonEncodingKind = "showing"
 )
 
 // Defines values for IdentityVerificationClientStatsJsonEncodingLastInvalidReason.
@@ -2867,6 +2879,12 @@ const (
 	InvalidRequest InvalidRequestErrorJsonEncodingErrorType = "invalid_request"
 )
 
+// Defines values for LocationEnvironment.
+const (
+	LocationEnvironmentLocationEnvironmentProduction LocationEnvironment = "production"
+	LocationEnvironmentLocationEnvironmentTest       LocationEnvironment = "test"
+)
+
 // Defines values for LocationInterfaceInputType.
 const (
 	LocationInterfaceInputTypeBoolean LocationInterfaceInputType = "boolean"
@@ -2907,12 +2925,31 @@ const (
 	String  LocationInterfaceSignatureFieldType = "string"
 )
 
+// Defines values for LocationPinIdentityType.
+const (
+	LocationPinIdentityTypeDistinctId LocationPinIdentityType = "distinct_id"
+	LocationPinIdentityTypeEmail      LocationPinIdentityType = "email"
+	LocationPinIdentityTypePersonId   LocationPinIdentityType = "person_id"
+)
+
 // Defines values for LocationProblemPart.
 const (
 	Action  LocationProblemPart = "action"
 	Input   LocationProblemPart = "input"
 	Outcome LocationProblemPart = "outcome"
 	Output  LocationProblemPart = "output"
+)
+
+// Defines values for LocationShowingJsonEncodingEnvironment.
+const (
+	LocationEnvironmentProduction LocationShowingJsonEncodingEnvironment = "production"
+	LocationEnvironmentTest       LocationShowingJsonEncodingEnvironment = "test"
+)
+
+// Defines values for LocationShowingType.
+const (
+	LocationShowingTypeFeatureFlag LocationShowingType = "feature_flag"
+	LocationShowingTypeFlow        LocationShowingType = "flow"
 )
 
 // Defines values for MetaMeasurementSettingsJsonEncodingConversionsLastErrorKind.
@@ -3098,113 +3135,6 @@ const (
 	PaymentSourceTransactionTypeRefund PaymentSourceTransactionType = "refund"
 )
 
-// Defines values for PaywallBuildStatus.
-const (
-	PaywallBuildStatusBuilding PaywallBuildStatus = "building"
-	PaywallBuildStatusFailed   PaywallBuildStatus = "failed"
-	PaywallBuildStatusReady    PaywallBuildStatus = "ready"
-)
-
-// Defines values for PaywallBuildTestArmEnvironment.
-const (
-	PaywallBuildTestArmEnvironmentProduction PaywallBuildTestArmEnvironment = "production"
-	PaywallBuildTestArmEnvironmentTest       PaywallBuildTestArmEnvironment = "test"
-)
-
-// Defines values for PaywallBuildWithdrawalPlacementEnvironment.
-const (
-	PaywallBuildWithdrawalPlacementEnvironmentProduction PaywallBuildWithdrawalPlacementEnvironment = "production"
-	PaywallBuildWithdrawalPlacementEnvironmentTest       PaywallBuildWithdrawalPlacementEnvironment = "test"
-)
-
-// Defines values for PaywallBuildWithdrawalPlacementKind.
-const (
-	PaywallBuildWithdrawalPlacementKindLocation PaywallBuildWithdrawalPlacementKind = "location"
-	PaywallBuildWithdrawalPlacementKindTestArm  PaywallBuildWithdrawalPlacementKind = "test_arm"
-)
-
-// Defines values for PaywallComponentUseJsonEncodingSource.
-const (
-	Project  PaywallComponentUseJsonEncodingSource = "project"
-	Registry PaywallComponentUseJsonEncodingSource = "registry"
-)
-
-// Defines values for PaywallComponentVersionDetailJsonEncodingSourceKind.
-const (
-	PaywallComponentVersionDetailJsonEncodingSourceKindRust PaywallComponentVersionDetailJsonEncodingSourceKind = "rust"
-	PaywallComponentVersionDetailJsonEncodingSourceKindWasm PaywallComponentVersionDetailJsonEncodingSourceKind = "wasm"
-)
-
-// Defines values for PaywallComponentVersionDetailJsonEncodingStatus.
-const (
-	PaywallComponentVersionDetailJsonEncodingStatusBuilding PaywallComponentVersionDetailJsonEncodingStatus = "building"
-	PaywallComponentVersionDetailJsonEncodingStatusFailed   PaywallComponentVersionDetailJsonEncodingStatus = "failed"
-	PaywallComponentVersionDetailJsonEncodingStatusQueued   PaywallComponentVersionDetailJsonEncodingStatus = "queued"
-	PaywallComponentVersionDetailJsonEncodingStatusReady    PaywallComponentVersionDetailJsonEncodingStatus = "ready"
-)
-
-// Defines values for PaywallComponentVersionJsonEncodingSourceKind.
-const (
-	PaywallComponentVersionJsonEncodingSourceKindRust PaywallComponentVersionJsonEncodingSourceKind = "rust"
-	PaywallComponentVersionJsonEncodingSourceKindWasm PaywallComponentVersionJsonEncodingSourceKind = "wasm"
-)
-
-// Defines values for PaywallComponentVersionJsonEncodingStatus.
-const (
-	PaywallComponentVersionJsonEncodingStatusBuilding PaywallComponentVersionJsonEncodingStatus = "building"
-	PaywallComponentVersionJsonEncodingStatusFailed   PaywallComponentVersionJsonEncodingStatus = "failed"
-	PaywallComponentVersionJsonEncodingStatusQueued   PaywallComponentVersionJsonEncodingStatus = "queued"
-	PaywallComponentVersionJsonEncodingStatusReady    PaywallComponentVersionJsonEncodingStatus = "ready"
-)
-
-// Defines values for PaywallKind.
-const (
-	PaywallKindCustom       PaywallKind = "custom"
-	PaywallKindFeedback     PaywallKind = "feedback"
-	PaywallKindOnboarding   PaywallKind = "onboarding"
-	PaywallKindPaywall      PaywallKind = "paywall"
-	PaywallKindReactivation PaywallKind = "reactivation"
-)
-
-// Defines values for PaywallLocationEnvironment.
-const (
-	PaywallLocationEnvironmentPaywallLocationEnvironmentProduction PaywallLocationEnvironment = "production"
-	PaywallLocationEnvironmentPaywallLocationEnvironmentTest       PaywallLocationEnvironment = "test"
-)
-
-// Defines values for PaywallLocationPinIdentityType.
-const (
-	PaywallLocationPinIdentityTypeDistinctId PaywallLocationPinIdentityType = "distinct_id"
-	PaywallLocationPinIdentityTypeEmail      PaywallLocationPinIdentityType = "email"
-	PaywallLocationPinIdentityTypePersonId   PaywallLocationPinIdentityType = "person_id"
-)
-
-// Defines values for PaywallLocationShowingJsonEncodingEnvironment.
-const (
-	PaywallLocationShowingJsonEncodingEnvironmentPaywallLocationEnvironmentProduction PaywallLocationShowingJsonEncodingEnvironment = "production"
-	PaywallLocationShowingJsonEncodingEnvironmentPaywallLocationEnvironmentTest       PaywallLocationShowingJsonEncodingEnvironment = "test"
-)
-
-// Defines values for PaywallLocationShowingType.
-const (
-	PaywallLocationShowingTypeFeatureFlag PaywallLocationShowingType = "feature_flag"
-	PaywallLocationShowingTypePaywall     PaywallLocationShowingType = "paywall"
-)
-
-// Defines values for PaywallUseJsonEncodingEnvironment.
-const (
-	PaywallLocationEnvironmentProduction PaywallUseJsonEncodingEnvironment = "production"
-	PaywallLocationEnvironmentTest       PaywallUseJsonEncodingEnvironment = "test"
-)
-
-// Defines values for PaywallUseJsonEncodingKind.
-const (
-	Experiment PaywallUseJsonEncodingKind = "experiment"
-	Pin        PaywallUseJsonEncodingKind = "pin"
-	Rule       PaywallUseJsonEncodingKind = "rule"
-	Showing    PaywallUseJsonEncodingKind = "showing"
-)
-
 // Defines values for PermissionDeniedErrorJsonEncodingErrorType.
 const (
 	PermissionDenied PermissionDeniedErrorJsonEncodingErrorType = "permission_denied"
@@ -3343,33 +3273,6 @@ const (
 const (
 	ProjectSchemaResponseJsonEncodingEnabledProvidersAppleAppStore ProjectSchemaResponseJsonEncodingEnabledProviders = "appleAppStore"
 	ProjectSchemaResponseJsonEncodingEnabledProvidersGooglePlay    ProjectSchemaResponseJsonEncodingEnabledProviders = "googlePlay"
-)
-
-// Defines values for PublishedComponentChangeKind.
-const (
-	CapabilityAdded     PublishedComponentChangeKind = "capability_added"
-	CapabilityRemoved   PublishedComponentChangeKind = "capability_removed"
-	EventAdded          PublishedComponentChangeKind = "event_added"
-	EventPayloadChanged PublishedComponentChangeKind = "event_payload_changed"
-	EventRemoved        PublishedComponentChangeKind = "event_removed"
-	PropAdded           PublishedComponentChangeKind = "prop_added"
-	PropRemoved         PublishedComponentChangeKind = "prop_removed"
-	PropTypeChanged     PublishedComponentChangeKind = "prop_type_changed"
-)
-
-// Defines values for PublishedComponentFileKind.
-const (
-	AgentGuide PublishedComponentFileKind = "agent_guide"
-	Icon       PublishedComponentFileKind = "icon"
-	Readme     PublishedComponentFileKind = "readme"
-	Thumbnail  PublishedComponentFileKind = "thumbnail"
-)
-
-// Defines values for PublishedComponentVersionStatus.
-const (
-	Deprecated PublishedComponentVersionStatus = "deprecated"
-	Ready      PublishedComponentVersionStatus = "ready"
-	Yanked     PublishedComponentVersionStatus = "yanked"
 )
 
 // Defines values for PushNotificationDeliveryJsonEncodingDropReason.
@@ -3636,6 +3539,12 @@ const (
 	SdkFlowPreviewDeliveryFlowPackageAbiVersion1NaN           SdkFlowPreviewDeliveryFlowPackageAbiVersion1 = "NaN"
 )
 
+// Defines values for SdkFlowPreviewDeliveryLeaseEnvironment.
+const (
+	SdkFlowPreviewDeliveryLeaseEnvironmentProduction SdkFlowPreviewDeliveryLeaseEnvironment = "production"
+	SdkFlowPreviewDeliveryLeaseEnvironmentTest       SdkFlowPreviewDeliveryLeaseEnvironment = "test"
+)
+
 // Defines values for SdkFlowPreviewFieldType.
 const (
 	SdkFlowPreviewFieldTypeBoolean SdkFlowPreviewFieldType = "boolean"
@@ -3691,6 +3600,12 @@ const (
 	SdkResolvedPaywallJsonEncodingLocationInterfaceRevision1Infinity      SdkResolvedPaywallJsonEncodingLocationInterfaceRevision1 = "Infinity"
 	SdkResolvedPaywallJsonEncodingLocationInterfaceRevision1MinusInfinity SdkResolvedPaywallJsonEncodingLocationInterfaceRevision1 = "-Infinity"
 	SdkResolvedPaywallJsonEncodingLocationInterfaceRevision1NaN           SdkResolvedPaywallJsonEncodingLocationInterfaceRevision1 = "NaN"
+)
+
+// Defines values for SdkResolvedPaywallJsonEncodingProofEnvironment.
+const (
+	SdkResolvedPaywallJsonEncodingProofEnvironmentProduction SdkResolvedPaywallJsonEncodingProofEnvironment = "production"
+	SdkResolvedPaywallJsonEncodingProofEnvironmentTest       SdkResolvedPaywallJsonEncodingProofEnvironment = "test"
 )
 
 // Defines values for SdkResolvedPaywallShowingJsonEncodingPaywallReleaseFlowPackageAbiVersion1.
@@ -4168,6 +4083,18 @@ const (
 	Recent FilesListParamsSort = "recent"
 )
 
+// Defines values for FlowsListParamsIsArchived.
+const (
+	FlowsListParamsIsArchivedFalse FlowsListParamsIsArchived = "false"
+	FlowsListParamsIsArchivedTrue  FlowsListParamsIsArchived = "true"
+)
+
+// Defines values for FlowsListBuildsParamsIsWithdrawn.
+const (
+	FlowsListBuildsParamsIsWithdrawnFalse FlowsListBuildsParamsIsWithdrawn = "false"
+	FlowsListBuildsParamsIsWithdrawnTrue  FlowsListBuildsParamsIsWithdrawn = "true"
+)
+
 // Defines values for InboxListParamsIsUnread.
 const (
 	InboxListParamsIsUnreadFalse InboxListParamsIsUnread = "false"
@@ -4186,6 +4113,12 @@ const (
 	InboxListParamsIsNoticeTrue  InboxListParamsIsNotice = "true"
 )
 
+// Defines values for LocationsListParamsIsArchived.
+const (
+	LocationsListParamsIsArchivedFalse LocationsListParamsIsArchived = "false"
+	LocationsListParamsIsArchivedTrue  LocationsListParamsIsArchived = "true"
+)
+
 // Defines values for PaymentProvidersListCatalogParamsIsUnmapped.
 const (
 	PaymentProvidersListCatalogParamsIsUnmappedFalse PaymentProvidersListCatalogParamsIsUnmapped = "false"
@@ -4200,8 +4133,8 @@ const (
 
 // Defines values for PaymentProviderHistoryImportsListParamsEnvironment.
 const (
-	PaymentProviderHistoryImportsListParamsEnvironmentProduction PaymentProviderHistoryImportsListParamsEnvironment = "production"
-	PaymentProviderHistoryImportsListParamsEnvironmentTest       PaymentProviderHistoryImportsListParamsEnvironment = "test"
+	Production PaymentProviderHistoryImportsListParamsEnvironment = "production"
+	Test       PaymentProviderHistoryImportsListParamsEnvironment = "test"
 )
 
 // Defines values for PaymentProviderHistoryImportsListIdentifiersParamsOutcome.
@@ -4222,33 +4155,6 @@ const (
 const (
 	PaymentProviderProductsListParamsIsActiveFalse PaymentProviderProductsListParamsIsActive = "false"
 	PaymentProviderProductsListParamsIsActiveTrue  PaymentProviderProductsListParamsIsActive = "true"
-)
-
-// Defines values for PaywallLocationsListParamsIsArchived.
-const (
-	PaywallLocationsListParamsIsArchivedFalse PaywallLocationsListParamsIsArchived = "false"
-	PaywallLocationsListParamsIsArchivedTrue  PaywallLocationsListParamsIsArchived = "true"
-)
-
-// Defines values for PaywallTemplatesListParamsKind.
-const (
-	Custom       PaywallTemplatesListParamsKind = "custom"
-	Feedback     PaywallTemplatesListParamsKind = "feedback"
-	Onboarding   PaywallTemplatesListParamsKind = "onboarding"
-	Paywall      PaywallTemplatesListParamsKind = "paywall"
-	Reactivation PaywallTemplatesListParamsKind = "reactivation"
-)
-
-// Defines values for PaywallsListParamsIsArchived.
-const (
-	PaywallsListParamsIsArchivedFalse PaywallsListParamsIsArchived = "false"
-	PaywallsListParamsIsArchivedTrue  PaywallsListParamsIsArchived = "true"
-)
-
-// Defines values for PaywallsListBuildsParamsIsWithdrawn.
-const (
-	PaywallsListBuildsParamsIsWithdrawnFalse PaywallsListBuildsParamsIsWithdrawn = "false"
-	PaywallsListBuildsParamsIsWithdrawnTrue  PaywallsListBuildsParamsIsWithdrawn = "true"
 )
 
 // Defines values for PersonImportsListRowsParamsOutcome.
@@ -8278,7 +8184,7 @@ type AnalyticsChartExcludedFilters struct {
 	// Countries None of these countries, as ISO 3166 alpha-2 codes.
 	Countries *[]string `json:"countries"`
 
-	// PackageSources No paywall presentations whose package came from these sources.
+	// PackageSources No flow presentations whose package came from these sources.
 	PackageSources *[]string `json:"packageSources"`
 
 	// Platforms None of these platforms.
@@ -8305,7 +8211,7 @@ type AnalyticsChartFilters struct {
 	// Exclude What to leave out, each a list of up to 100 values, by the same keys as the filters that keep. A chart ignores the keys its catalog entry does not list.
 	Exclude *AnalyticsChartExcludedFilters `json:"exclude,omitempty"`
 
-	// PackageSources Only paywall presentations whose package came from these sources: `network` (downloaded), `cache`, `bundled` (shipped in the app), `other`, or `unknown` for presentations that name none.
+	// PackageSources Only flow presentations whose package came from these sources: `network` (downloaded), `cache`, `bundled` (shipped in the app), `other`, or `unknown` for presentations that name none.
 	PackageSources *[]string `json:"packageSources"`
 
 	// Platforms Only these platforms: `ios`, `android` or `web`.
@@ -8457,7 +8363,7 @@ type AnalyticsChartMarkersResult struct {
 		// At When it changed, as an ISO 8601 timestamp.
 		At string `json:"at"`
 
-		// Kind What changed: a paywall release, a new app version, a feature flag's rollout or state, or an ad campaign; or `annotation`, a note someone put on the day, only when `options.knownMarkerKinds` names it. More kinds may be added, each only for a caller that names it.
+		// Kind What changed: a flow release, a new app version, a feature flag's rollout or state, or an ad campaign; or `annotation`, a note someone put on the day, only when `options.knownMarkerKinds` names it. More kinds may be added, each only for a caller that names it.
 		Kind AnalyticsChartMarkersResultMarkersKind `json:"kind"`
 
 		// Label What changed, as people read it; an annotation's title.
@@ -8468,7 +8374,7 @@ type AnalyticsChartMarkersResult struct {
 	Shape AnalyticsChartMarkersResultShape `json:"shape"`
 }
 
-// AnalyticsChartMarkersResultMarkersKind What changed: a paywall release, a new app version, a feature flag's rollout or state, or an ad campaign; or `annotation`, a note someone put on the day, only when `options.knownMarkerKinds` names it. More kinds may be added, each only for a caller that names it.
+// AnalyticsChartMarkersResultMarkersKind What changed: a flow release, a new app version, a feature flag's rollout or state, or an ad campaign; or `annotation`, a note someone put on the day, only when `options.knownMarkerKinds` names it. More kinds may be added, each only for a caller that names it.
 type AnalyticsChartMarkersResultMarkersKind string
 
 // AnalyticsChartMarkersResultShape Always `markers`.
@@ -8497,7 +8403,7 @@ type AnalyticsChartOptions struct {
 	// Period The length of each cohort of a retention chart. Defaults to `week`.
 	Period *AnalyticsChartOptionsPeriod `json:"period"`
 
-	// PlacementId Only the paywall location with this id; a paywall chart covers every location without it.
+	// PlacementId Only the location with this id; a flow chart covers every location without it.
 	PlacementId *string `json:"placementId"`
 
 	// ReturnEventName The event that counts someone as retained in a retention chart. Defaults to any activity.
@@ -8527,16 +8433,16 @@ type AnalyticsChartOptionsResult struct {
 	// Experiments The project's experiments that are not archived, for `options.experimentId`.
 	Experiments []Objects1 `json:"experiments"`
 
+	// Flows The project's flows that are not archived, to split or narrow metrics by `paywall`.
+	Flows []Objects1 `json:"flows"`
+
 	// Offers Up to 200 store offers redeemed in the last 90 days, most redeemed first, to split or narrow metrics by `offer`; the value is the store's offer id, which names itself.
 	Offers []Objects1 `json:"offers"`
 
-	// PackageSources The package sources of paywall presentations seen in the last 90 days, most frequent first, for `filters.packageSources`; `unknown` for presentations that name none.
+	// PackageSources The package sources of flow presentations seen in the last 90 days, most frequent first, for `filters.packageSources`; `unknown` for presentations that name none.
 	PackageSources []Objects1 `json:"packageSources"`
 
-	// Paywalls The project's paywalls that are not archived, to split or narrow metrics by `paywall`.
-	Paywalls []Objects1 `json:"paywalls"`
-
-	// Placements The project's paywall locations that are not archived, for `options.placementId` and to split or narrow metrics by `placement`.
+	// Placements The project's locations that are not archived, for `options.placementId` and to split or narrow metrics by `placement`.
 	Placements []Objects1 `json:"placements"`
 
 	// Platforms Up to 200 platforms seen in the last 90 days, most frequent first, for `filters.platforms`.
@@ -9214,6 +9120,14 @@ type AnalyticsFilterPredicate_Value struct {
 	union json.RawMessage
 }
 
+// AnalyticsFlowDimension The ID of the flow where the purchase was made. A split shows the flow name. Subscription charges, MRR and counts keep the original flow, including renewals and activity before the app reported it. `$unknown` means no flow was reported. Available for every metric except events.
+type AnalyticsFlowDimension struct {
+	Kind AnalyticsFlowDimensionKind `json:"kind"`
+}
+
+// AnalyticsFlowDimensionKind defines model for AnalyticsFlowDimension.Kind.
+type AnalyticsFlowDimensionKind string
+
 // AnalyticsGroupDimension The group of a type the event names in `$groups`, or one of that group's properties. Event metrics only; events without a group of the type are `$unknown`. Split by a group's property, as by a trait, a value of fewer than five people counts under `$other`.
 type AnalyticsGroupDimension struct {
 	// GroupType A group type's key, such as `organization` or `company`: a lower-case letter, then up to 63 lower-case letters, digits or underscores.
@@ -9676,14 +9590,6 @@ type AnalyticsPayingCustomersMetric struct {
 // AnalyticsPayingCustomersMetricKind defines model for AnalyticsPayingCustomersMetric.Kind.
 type AnalyticsPayingCustomersMetricKind string
 
-// AnalyticsPaywallDimension The paywall a purchase was made on, by id, as the app reported it with the purchase; a split labels it with the paywall's name. A subscription keeps the paywall it was bought on for all of its charges, MRR and counts, renewals and events recorded before the report arrived included; `$unknown` for a purchase no paywall was reported for. Every metric but an event's.
-type AnalyticsPaywallDimension struct {
-	Kind AnalyticsPaywallDimensionKind `json:"kind"`
-}
-
-// AnalyticsPaywallDimensionKind defines model for AnalyticsPaywallDimension.Kind.
-type AnalyticsPaywallDimensionKind string
-
 // AnalyticsPersonJsonEncoding defines model for AnalyticsPersonJsonEncoding.
 type AnalyticsPersonJsonEncoding struct {
 	// DistinctId The distinct id they were identified with; null while anonymous.
@@ -9699,7 +9605,7 @@ type AnalyticsPersonJsonEncoding struct {
 	Name *string `json:"name"`
 }
 
-// AnalyticsPlacementDimension The paywall location a purchase's paywall was shown at, by id; a split labels it with the location's name. A subscription keeps it as it keeps its `paywall`; `$unknown` for a purchase no paywall was reported for. Every metric but an event's.
+// AnalyticsPlacementDimension The ID of the location that showed the flow where the purchase was made. A split shows the location name. Subscriptions keep the original location. `$unknown` means no flow was reported. Available for every metric except events.
 type AnalyticsPlacementDimension struct {
 	Kind AnalyticsPlacementDimensionKind `json:"kind"`
 }
@@ -10320,9 +10226,6 @@ type AppInstallDebugSourcesSource string
 // Arrays defines model for Arrays_.
 type Arrays = []string
 
-// Arrays1 What the server could not check or store for the version.
-type Arrays1 = []ComponentWarning
-
 // Arrays2 defines model for Arrays_2.
 type Arrays2 = []string
 
@@ -10355,7 +10258,7 @@ type AssetJsonEncoding struct {
 	// Height An image's height in pixels; null for anything else.
 	Height *int `json:"height"`
 
-	// Id The asset's id, `asset_...`, or `pw_asset_...` for one uploaded in the paywall designer.
+	// Id The asset's id, `asset_...`, or `pw_asset_...` for one uploaded in the flow designer.
 	Id string `json:"id"`
 
 	// Kind What kind of file the asset is: an `image` or `video` by its content type, a `font` uploaded as one, or a `document` for anything else.
@@ -10562,7 +10465,7 @@ type AuditLogEntryJsonEncoding struct {
 	// EntityId The id of the entity that changed.
 	EntityId string `json:"entityId"`
 
-	// EntityType The kind of entity that changed, such as `product`, `paywall`, `paywall_build`, `feature_flag`, `automation` or `api_key`.
+	// EntityType The kind of entity that changed, such as `product`, `feature_flag`, `automation` or `api_key`.
 	EntityType string `json:"entityType"`
 
 	// Id The entry's id, `audit_...`.
@@ -10571,7 +10474,7 @@ type AuditLogEntryJsonEncoding struct {
 	// Metadata Context of the change, such as `via`, the connected app a person used, or `keyId`, the API key that made it; null when there is none.
 	Metadata interface{} `json:"metadata"`
 
-	// ParentEntityId The entity the changed one belongs to, such as a build's paywall; null when it belongs to none.
+	// ParentEntityId The entity the changed one belongs to, such as a build's flow; null when it belongs to none.
 	ParentEntityId *string `json:"parentEntityId"`
 
 	// ProjectId The project the change was made in.
@@ -11480,39 +11383,9 @@ type CommentReactionJsonEncoding struct {
 	Participants []ParticipantRef `json:"participants"`
 }
 
-// ComponentConformanceCheck One check of the component conformance suite, with what it found.
-type ComponentConformanceCheck struct {
-	// Errors What made the check fail; empty unless `status` is `fail`.
-	Errors []string `json:"errors"`
-
-	// Name The check's name; `panel` for the check on the editor panel module.
-	Name string `json:"name"`
-
-	// Status The check's outcome: `pass`, `warn` (passed with warnings), `fail` or `skip` (did not apply).
-	Status ComponentConformanceCheckStatus `json:"status"`
-
-	// Warnings What the check found that does not fail it.
-	Warnings []string `json:"warnings"`
-}
-
-// ComponentConformanceCheckStatus The check's outcome: `pass`, `warn` (passed with warnings), `fail` or `skip` (did not apply).
-type ComponentConformanceCheckStatus string
-
-// ComponentConformanceResult What the component conformance suite found on a module, and the `panel` check on its editor panel module.
-type ComponentConformanceResult struct {
-	// Checks Every check that ran, with its status, errors and warnings.
-	Checks []ComponentConformanceCheck `json:"checks"`
-
-	// HasPassed Whether no check failed.
-	HasPassed bool `json:"hasPassed"`
-}
-
-// ComponentWarning What the server could not check or store for a version: `conformance_not_run` (no component build service was configured, so the module was not run through the conformance suite) or `panel_not_built` (the build returned no editor panel module, so the editor shows the default panels).
-type ComponentWarning string
-
 // ConcludeExperimentBodyJsonEncoding defines model for ConcludeExperimentBodyJsonEncoding.
 type ConcludeExperimentBodyJsonEncoding struct {
-	// RollOut Which build each location shows once the experiment concludes. `live_build`, the default, shows the paywall's deployed build, as everywhere else the paywall is shown, deploying nothing. `tested_build` first deploys the build the winning arm ran to each environment where it is not the deployed one, which changes the paywall everywhere it is shown there and needs the permission to deploy paywalls (`project:paywalls:publish`), then concludes.
+	// RollOut Which build each location shows once the experiment concludes. `live_build`, the default, shows the flow's deployed build, as everywhere else the flow is shown, deploying nothing. `tested_build` first deploys the build the winning arm ran to each environment where it is not the deployed one, which changes the flow everywhere it is shown there and needs the permission to deploy flows (`project:paywalls:publish`), then concludes.
 	RollOut *ExperimentRollOut `json:"rollOut,omitempty"`
 
 	// WinningVariantId The arm to promote, `exp_var_...`; omitted, the control arm is promoted.
@@ -11952,18 +11825,6 @@ type CreateCreditTransactionBodyJsonEncoding struct {
 	Reference *string `json:"reference"`
 }
 
-// CreateDevSessionBodyJsonEncoding defines model for CreateDevSessionBodyJsonEncoding.
-type CreateDevSessionBodyJsonEncoding struct {
-	// Components The components the run serves, at most 64.
-	Components []DevSessionComponentJsonEncoding `json:"components"`
-
-	// Token The token the run's server requires: 32 to 255 letters, digits, dashes or underscores.
-	Token string `json:"token"`
-
-	// Url The run's server, on the loopback interface: `http://127.0.0.1:<port>`.
-	Url string `json:"url"`
-}
-
 // CreateExperimentBodyJsonEncoding defines model for CreateExperimentBodyJsonEncoding.
 type CreateExperimentBodyJsonEncoding struct {
 	// Name The experiment's name.
@@ -12020,6 +11881,42 @@ type CreateFileBodyJsonEncoding struct {
 	ParentId *string  `json:"parentId"`
 }
 
+// CreateFlowBodyJsonEncoding defines model for CreateFlowBodyJsonEncoding.
+type CreateFlowBodyJsonEncoding struct {
+	// Name The flow's name, shown in the dashboard.
+	Name string `json:"name"`
+
+	// Slug The flow's slug, unique in the project; it cannot change afterwards, and analytics refer to the flow by it.
+	Slug string `json:"slug"`
+
+	// Template The id of a template the design starts as, one `flow_templates.list` lists, such as `plan-picker`; without it the design starts as one empty screen.
+	Template *string `json:"template"`
+
+	// TemplateLinks With `template`, the web address each of its links opens, by link id (its `links`), such as your Terms of Use page. A link left out has no address, and a build fails on it until one is entered in the designer.
+	TemplateLinks *map[string]string `json:"templateLinks"`
+
+	// TemplateProducts With `template`, the project's products the design sells: by the slug the template sells each product as (its `products`), the id or slug of the project's product to sell instead. A template product left out keeps its slug, and a build fails on it unless the project has a product of that slug.
+	TemplateProducts *map[string]string `json:"templateProducts"`
+}
+
+// CreateFlowBuildBodyJsonEncoding defines model for CreateFlowBuildBodyJsonEncoding.
+type CreateFlowBuildBodyJsonEncoding struct {
+	// DocumentVersion The design version you reviewed; when the design has changed since, nothing is built. Omitted, the current design is built.
+	DocumentVersion *int `json:"documentVersion"`
+}
+
+// CreateLocationBodyJsonEncoding defines model for CreateLocationBodyJsonEncoding.
+type CreateLocationBodyJsonEncoding struct {
+	// Description A note on where the location appears in the app.
+	Description *string `json:"description"`
+
+	// Name The location's name, shown in the dashboard.
+	Name string `json:"name"`
+
+	// Slug The location's slug, unique in the project; apps ask for the location by it, and it cannot change afterwards.
+	Slug string `json:"slug"`
+}
+
 // CreateOrganizationBodyJsonEncoding defines model for CreateOrganizationBodyJsonEncoding.
 type CreateOrganizationBodyJsonEncoding struct {
 	// Name The organization's name; its slug is derived from it.
@@ -12072,72 +11969,6 @@ type CreatePaymentProviderProductMappingBodyJsonEncoding struct {
 
 	// ProductId The product to map the store product to.
 	ProductId string `json:"productId"`
-}
-
-// CreatePaywallBodyJsonEncoding defines model for CreatePaywallBodyJsonEncoding.
-type CreatePaywallBodyJsonEncoding struct {
-	// Kind What the flow is for: `paywall`, `onboarding`, `feedback`, `reactivation` or `custom`. It labels and groups flows, and decides nothing a flow may do.
-	Kind *PaywallKind `json:"kind,omitempty"`
-
-	// Name The paywall's name, shown in the dashboard.
-	Name string `json:"name"`
-
-	// Slug The paywall's slug, unique in the project; it cannot change afterwards, and analytics refer to the paywall by it.
-	Slug string `json:"slug"`
-
-	// Template The id of a template the design starts as, one `paywall_templates.list` lists for the flow's purpose, such as `plan-picker`; without it the design starts as one empty screen.
-	Template *string `json:"template"`
-
-	// TemplateLinks With `template`, the web address each of its links opens, by link id (its `links`), such as your Terms of Use page. A link left out has no address, and a build fails on it until one is entered in the designer.
-	TemplateLinks *map[string]string `json:"templateLinks"`
-
-	// TemplateProducts With `template`, the project's products the design sells: by the slug the template sells each product as (its `products`), the id or slug of the project's product to sell instead. A template product left out keeps its slug, and a build fails on it unless the project has a product of that slug.
-	TemplateProducts *map[string]string `json:"templateProducts"`
-}
-
-// CreatePaywallBuildBodyJsonEncoding defines model for CreatePaywallBuildBodyJsonEncoding.
-type CreatePaywallBuildBodyJsonEncoding struct {
-	// DocumentVersion The design version you reviewed; when the design has changed since, nothing is built. Omitted, the current design is built.
-	DocumentVersion *int `json:"documentVersion"`
-}
-
-// CreatePaywallComponentModuleVersionBodyJsonEncoding defines model for CreatePaywallComponentModuleVersionBodyJsonEncoding.
-type CreatePaywallComponentModuleVersionBodyJsonEncoding struct {
-	// ModuleBase64 The prebuilt WebAssembly module, base64 encoded, at most 2 MiB, carrying a valid `vh.manifest` section.
-	ModuleBase64 string `json:"moduleBase64"`
-
-	// PanelBase64 The editor panel module (the crate built with its `panel` feature), base64 encoded. Required when the definition declares a panel.
-	PanelBase64 *string `json:"panelBase64"`
-
-	// Slug The slug of the component to add the version to, created when the project has none; defaults to the manifest's name.
-	Slug *string `json:"slug"`
-
-	// Title The component's title; defaults to the manifest's title, and renames an existing component when it differs.
-	Title *string `json:"title"`
-}
-
-// CreatePaywallComponentSourceVersionBodyJsonEncoding defines model for CreatePaywallComponentSourceVersionBodyJsonEncoding.
-type CreatePaywallComponentSourceVersionBodyJsonEncoding struct {
-	// Files The crate's files, keyed by path. `src/lib.rs` is required, other modules live under `src/`, and an optional `Cargo.toml` may only declare the `voidhash-ui` dependency.
-	Files map[string]string `json:"files"`
-
-	// Slug The slug of the component to add the version to, created when the project has none: lowercase letters, digits and dashes, at most 63 characters.
-	Slug string `json:"slug"`
-
-	// Title The component's title; defaults to the slug for a new component. Given for an existing one, it renames it.
-	Title *string `json:"title"`
-}
-
-// CreatePaywallLocationBodyJsonEncoding defines model for CreatePaywallLocationBodyJsonEncoding.
-type CreatePaywallLocationBodyJsonEncoding struct {
-	// Description A note on where the location appears in the app.
-	Description *string `json:"description"`
-
-	// Name The location's name, shown in the dashboard.
-	Name string `json:"name"`
-
-	// Slug The location's slug, unique in the project; apps ask for the location by it, and it cannot change afterwards.
-	Slug string `json:"slug"`
 }
 
 // CreatePerkBodyJsonEncoding defines model for CreatePerkBodyJsonEncoding.
@@ -12208,7 +12039,7 @@ type CreateProductBodyJsonEncoding struct {
 	// Name The product's name.
 	Name string `json:"name"`
 
-	// Slug How SDKs and paywalls name the product, unique in the project, such as `pro_monthly`.
+	// Slug How SDKs and flows name the product, unique in the project, such as `pro_monthly`.
 	Slug string `json:"slug"`
 
 	// Type What buying the product gives: `subscription` renews every billing period, `one_time` is kept for good, and `one_time_consumable` is used up, such as a pack of credits.
@@ -12219,66 +12050,6 @@ type CreateProductBodyJsonEncoding struct {
 type CreateProjectBodyJsonEncoding struct {
 	// Name The project's name; its slug is derived from it.
 	Name string `json:"name"`
-}
-
-// CreatePublishedComponentBundleVersionBodyJsonEncoding defines model for CreatePublishedComponentBundleVersionBodyJsonEncoding.
-type CreatePublishedComponentBundleVersionBodyJsonEncoding struct {
-	// AgentGuide Markdown guidance the Voidhash agent reads before using the component, at most 32 KiB.
-	AgentGuide *string `json:"agentGuide"`
-
-	// DefinitionJson The text of `component.json`, at most 64 KiB. Its id must be `<namespace>/<name>` in the organization's namespace and its version a semantic version.
-	DefinitionJson string `json:"definitionJson"`
-
-	// Icon An image a component bundle ships, base64 encoded, with its media type.
-	Icon *PublishedComponentBundleFile `json:"icon,omitempty"`
-
-	// ModuleBase64 The component module (`module.wasm`), base64 encoded.
-	ModuleBase64 string `json:"moduleBase64"`
-
-	// PanelBase64 The editor panel module (`panel.wasm`), base64 encoded. Required exactly when the definition declares `"panel": true`.
-	PanelBase64 *string `json:"panelBase64"`
-
-	// Readme Markdown documentation people read before installing, at most 128 KiB.
-	Readme *string `json:"readme"`
-
-	// Thumbnails At most one preview image per preview state.
-	Thumbnails *[]PublishedComponentThumbnail `json:"thumbnails"`
-}
-
-// CreatePublishedComponentInstallBodyJsonEncoding defines model for CreatePublishedComponentInstallBodyJsonEncoding.
-type CreatePublishedComponentInstallBodyJsonEncoding struct {
-	// Consent A person's acceptance of a reviewed version: its semantic version and every capability it asks for.
-	Consent *PublishedComponentInstallConsent `json:"consent,omitempty"`
-
-	// RegistryComponentId The id of the registry component to install, `cmp_pkg_...`.
-	RegistryComponentId string `json:"registryComponentId"`
-
-	// VersionRange The versions to follow: `*`, an exact version such as `1.2.0`, `^1.2.0` (same major version) or `~1.2.0` (same minor version). Defaults to `^` the newest ready version.
-	VersionRange *string `json:"versionRange"`
-}
-
-// CreatePublishedComponentPromotionVersionBodyJsonEncoding defines model for CreatePublishedComponentPromotionVersionBodyJsonEncoding.
-type CreatePublishedComponentPromotionVersionBodyJsonEncoding struct {
-	// Category The editor group; defaults to the project component's category.
-	Category *string `json:"category"`
-
-	// ComponentVersionId The id of the project component version to publish, `cmp_ver_...`; it must be ready.
-	ComponentVersionId string `json:"componentVersionId"`
-
-	// Description What the component does; defaults to the module definition's description.
-	Description *string `json:"description"`
-
-	// Keywords Words people can search for the component by; defaults to none.
-	Keywords *[]string `json:"keywords"`
-
-	// Name The registry name, the second part of `<publisher>/<name>`; defaults to the component's slug.
-	Name *string `json:"name"`
-
-	// Title The name people see; defaults to the project component's title.
-	Title *string `json:"title"`
-
-	// Version The semantic version to publish it as.
-	Version string `json:"version"`
 }
 
 // CreatePushNotificationBodyJsonEncoding defines model for CreatePushNotificationBodyJsonEncoding.
@@ -12535,95 +12306,14 @@ type CustomEventSettingJsonEncoding struct {
 
 // DeployExperimentVariantBodyJsonEncoding defines model for DeployExperimentVariantBodyJsonEncoding.
 type DeployExperimentVariantBodyJsonEncoding struct {
-	// BuildId A ready build of the paywall the arm shows there, `pw_build_...`, deployed to each environment named before; normally the paywall's deployed build.
+	// BuildId A ready build of the flow the arm shows there, `pw_build_...`, deployed to each environment named before; normally the flow's deployed build.
 	BuildId string `json:"buildId"`
 
 	// Environment The environment: `production`, or `test`, which a test key reads. Test follows production until a location is given a test showing of its own.
-	Environment *PaywallLocationEnvironment `json:"environment,omitempty"`
+	Environment *LocationEnvironment `json:"environment,omitempty"`
 
-	// PaywallLocationId The location the arm shows the paywall at, `pw_loc_...`.
-	PaywallLocationId string `json:"paywallLocationId"`
-}
-
-// DevSessionBuild The run's newest build of the component.
-type DevSessionBuild struct {
-	// Message Why the build failed.
-	Message *string `json:"message,omitempty"`
-
-	// State The state of the run's newest build.
-	State DevSessionBuildState `json:"state"`
-}
-
-// DevSessionBuildState The state of the run's newest build.
-type DevSessionBuildState string
-
-// DevSessionComponentJsonEncoding defines model for DevSessionComponentJsonEncoding.
-type DevSessionComponentJsonEncoding struct {
-	// BaseVersion The project version the local source is based on.
-	BaseVersion *int `json:"baseVersion,omitempty"`
-
-	// Build The run's newest build of the component.
-	Build DevSessionBuild `json:"build"`
-
-	// Definition The component definition of the last successful build.
-	Definition interface{} `json:"definition,omitempty"`
-
-	// DefinitionId The id placed instances name the component by, `project/<slug>`.
-	DefinitionId string `json:"definitionId"`
-
-	// IsConflicted Whether merging a newer project version left conflict markers in the local source.
-	IsConflicted bool `json:"isConflicted"`
-
-	// IsModified Whether the local source differs from `baseVersion`.
-	IsModified bool `json:"isModified"`
-
-	// ModuleHash The SHA-256 of the last successfully built module, in hex.
-	ModuleHash *string `json:"moduleHash,omitempty"`
-
-	// Origin `server` for a component pulled from the project, `local` for one only the run's working copy has.
-	Origin DevSessionComponentJsonEncodingOrigin `json:"origin"`
-
-	// PanelHash The SHA-256 of the last successfully built editor panel module, in hex.
-	PanelHash *string `json:"panelHash,omitempty"`
-
-	// PublishedVersion The newest project version `voidhash-cli publish` created from the local source.
-	PublishedVersion *int `json:"publishedVersion,omitempty"`
-
-	// Slug The component's slug in the project.
-	Slug string `json:"slug"`
-
-	// Title The name the editor shows.
-	Title string `json:"title"`
-}
-
-// DevSessionComponentJsonEncodingOrigin `server` for a component pulled from the project, `local` for one only the run's working copy has.
-type DevSessionComponentJsonEncodingOrigin string
-
-// DevSessionJsonEncoding defines model for DevSessionJsonEncoding.
-type DevSessionJsonEncoding struct {
-	// Components The components the run serves.
-	Components []DevSessionComponentJsonEncoding `json:"components"`
-
-	// CreatedAt When the run started, as an ISO 8601 timestamp.
-	CreatedAt string `json:"createdAt"`
-
-	// ExpiresAt When the session expires unless the run reports again, 30 seconds after its last report, as an ISO 8601 timestamp.
-	ExpiresAt string `json:"expiresAt"`
-
-	// Id The dev session's id, `cmp_dev_...`.
-	Id string `json:"id"`
-
-	// ProjectId The project the run works in.
-	ProjectId string `json:"projectId"`
-
-	// Token The token the run's server requires.
-	Token string `json:"token"`
-
-	// UpdatedAt When the run last reported, as an ISO 8601 timestamp.
-	UpdatedAt string `json:"updatedAt"`
-
-	// Url The origin of the run's server on the loopback interface.
-	Url string `json:"url"`
+	// LocationId The location the arm shows the flow at, `pw_loc_...`.
+	LocationId string `json:"locationId"`
 }
 
 // DevicePushPermission defines model for DevicePushPermission.
@@ -12653,12 +12343,12 @@ type DuplicateAdGroupBodyJsonEncoding struct {
 	Name *string `json:"name"`
 }
 
-// DuplicatePaywallBodyJsonEncoding defines model for DuplicatePaywallBodyJsonEncoding.
-type DuplicatePaywallBodyJsonEncoding struct {
-	// Name The copy's name; by default the paywall's name followed by "copy".
+// DuplicateFlowBodyJsonEncoding defines model for DuplicateFlowBodyJsonEncoding.
+type DuplicateFlowBodyJsonEncoding struct {
+	// Name The copy's name; by default the flow's name followed by "copy".
 	Name *string `json:"name"`
 
-	// Slug The copy's slug, unique in the project; by default the paywall's slug followed by `-copy`, numbered when that is taken.
+	// Slug The copy's slug, unique in the project; by default the flow's slug followed by `-copy`, numbered when that is taken.
 	Slug *string `json:"slug"`
 }
 
@@ -12706,15 +12396,15 @@ type EvaluateProjectFeatureFlagsBodyJsonEncoding struct {
 	PersonId *string `json:"personId"`
 }
 
-// ExperimentArmBuild The build an arm keeps at a location in one environment, beside the paywall's deployed build.
+// ExperimentArmBuild The build an arm keeps at a location in one environment, beside the flow's deployed build.
 type ExperimentArmBuild struct {
 	// ConcludedBuildNumber For the arm a concluded experiment rolled out at the location, the number of the build the location went on to show in this environment; null otherwise.
 	ConcludedBuildNumber *int `json:"concludedBuildNumber"`
 
-	// DeployedBuildNumber The number of the paywall's build deployed to this environment now, which the paywall shows everywhere outside the experiment; null when none is.
+	// DeployedBuildNumber The number of the flow's build deployed to this environment now, which the flow shows everywhere outside the experiment; null when none is.
 	DeployedBuildNumber *int `json:"deployedBuildNumber"`
 
-	// KeptBuildId The build the arm keeps in this environment whatever is deployed to the paywall, `pw_build_...`: the one deployed when the experiment started, or the one the arm was deployed to since (`experiments.deployVariant`). Null while the arm follows the paywall's deployed build: in a draft, in an experiment started before arms kept their build, and for a build made before builds were recorded.
+	// KeptBuildId The build the arm keeps in this environment whatever is deployed to the flow, `pw_build_...`: the one deployed when the experiment started, or the one the arm was deployed to since (`experiments.deployVariant`). Null while the arm follows the flow's deployed build: in a draft, in an experiment started before arms kept their build, and for a build made before builds were recorded.
 	KeptBuildId *string `json:"keptBuildId"`
 
 	// KeptBuildNumber The number of `keptBuildId`'s build; null when the arm keeps none.
@@ -12729,52 +12419,52 @@ type ExperimentArmBuildChange struct {
 	ChangedByUserId *string `json:"changedByUserId"`
 
 	// Environment The environment: `production`, or `test`, which a test key reads. Test follows production until a location is given a test showing of its own.
-	Environment PaywallLocationEnvironment `json:"environment"`
+	Environment LocationEnvironment `json:"environment"`
 
-	// FromBuildNumber The number of the build the arm kept before; null when it showed no paywall, or followed the paywall's deployed build.
+	// FromBuildNumber The number of the build the arm kept before; null when it showed no flow, or followed the flow's deployed build.
 	FromBuildNumber *int `json:"fromBuildNumber"`
 
-	// FromPaywallId The paywall the arm showed before, `pw_...`; null when it showed none of its own.
-	FromPaywallId *string `json:"fromPaywallId"`
+	// FromFlowId The flow the arm showed before, `pw_...`; null when it showed none of its own.
+	FromFlowId *string `json:"fromFlowId"`
 
 	// ToBuildNumber The number of the build the arm keeps since; null when it stopped showing one.
 	ToBuildNumber *int `json:"toBuildNumber"`
 
-	// ToPaywallId The paywall the arm shows since, `pw_...`; null when it stopped showing one here.
-	ToPaywallId *string `json:"toPaywallId"`
+	// ToFlowId The flow the arm shows since, `pw_...`; null when it stopped showing one here.
+	ToFlowId *string `json:"toFlowId"`
 }
 
-// ExperimentArmPlacement The paywall an arm shows at one location and the builds it shows there.
+// ExperimentArmPlacement The flow an arm shows at one location and the builds it shows there.
 type ExperimentArmPlacement struct {
-	// BuildChanges Each change to what the arm shows at this location while the experiment ran, oldest first: a build deployed to it (`experiments.deployVariant`), or, while it was paused, another paywall given to it. Results count everyone in the arm across them.
+	// BuildChanges Each change to what the arm shows at this location while the experiment ran, oldest first: a build deployed to it (`experiments.deployVariant`), or, while it was paused, another flow given to it. Results count everyone in the arm across them.
 	BuildChanges []ExperimentArmBuildChange `json:"buildChanges"`
 
-	// Builds The build the arm shows in each environment. Once the experiment starts, each arm keeps the paywall's build deployed then in each environment; deploying the paywall later changes what it shows everywhere else, not the arm.
+	// Builds The build the arm shows in each environment. Once the experiment starts, each arm keeps the flow's build deployed then in each environment; deploying the flow later changes what it shows everywhere else, not the arm.
 	Builds struct {
-		// Production The build an arm keeps at a location in one environment, beside the paywall's deployed build.
+		// Production The build an arm keeps at a location in one environment, beside the flow's deployed build.
 		Production ExperimentArmBuild `json:"production"`
 
-		// Test The build an arm keeps at a location in one environment, beside the paywall's deployed build.
+		// Test The build an arm keeps at a location in one environment, beside the flow's deployed build.
 		Test ExperimentArmBuild `json:"test"`
 	} `json:"builds"`
 
-	// PaywallId The paywall the arm shows there, `pw_...`; its deployed build is served.
-	PaywallId string `json:"paywallId"`
+	// FlowId The flow the arm shows there, `pw_...`; its deployed build is served.
+	FlowId string `json:"flowId"`
 
-	// PaywallLocationId The paywall location, `pw_loc_...`.
-	PaywallLocationId string `json:"paywallLocationId"`
+	// LocationId The location, `pw_loc_...`.
+	LocationId string `json:"locationId"`
 }
 
-// ExperimentArmStoppedPlacement A location an arm stopped showing a paywall at while the experiment was paused, with its record; it serves nothing.
+// ExperimentArmStoppedPlacement A location an arm stopped showing a flow at while the experiment was paused, with its record; it serves nothing.
 type ExperimentArmStoppedPlacement struct {
-	// BuildChanges Each change to what the arm showed there while the experiment ran, oldest first, the last one to no paywall.
+	// BuildChanges Each change to what the arm showed there while the experiment ran, oldest first, the last one to no flow.
 	BuildChanges []ExperimentArmBuildChange `json:"buildChanges"`
 
-	// PaywallId The paywall the arm last showed there, `pw_...`.
-	PaywallId string `json:"paywallId"`
+	// FlowId The flow the arm last showed there, `pw_...`.
+	FlowId string `json:"flowId"`
 
-	// PaywallLocationId The location, `pw_loc_...`.
-	PaywallLocationId string `json:"paywallLocationId"`
+	// LocationId The location, `pw_loc_...`.
+	LocationId string `json:"locationId"`
 }
 
 // ExperimentAudienceInput Who the experiment may enroll, replacing the audience it had. While it is a draft any audience can be set; once it has started only `enrollmentPercentage` can change, and only upward.
@@ -12857,11 +12547,11 @@ type ExperimentJsonEncoding struct {
 	// IsArchived Whether the experiment is archived.
 	IsArchived bool `json:"isArchived"`
 
+	// LocationIds The locations whose traffic the experiment splits, `pw_loc_...`.
+	LocationIds []string `json:"locationIds"`
+
 	// Name The experiment's name.
 	Name string `json:"name"`
-
-	// PaywallLocationIds The paywall locations whose traffic the experiment splits, `pw_loc_...`.
-	PaywallLocationIds []string `json:"paywallLocationIds"`
 
 	// PrimaryMetricEventName The event that counts as a conversion. Null counts `purchase_completed`, which Voidhash itself never sends, so set the goal explicitly: `$subscription.created` for a new subscription, trial starts included, or `$purchase.completed` for any purchase, one-time and consumable ones included. It cannot change once the experiment leaves `draft`.
 	PrimaryMetricEventName *string `json:"primaryMetricEventName"`
@@ -12891,13 +12581,13 @@ type ExperimentJsonEncoding struct {
 	WinningVariantId *string `json:"winningVariantId"`
 }
 
-// ExperimentPlacement The paywall an arm shows at one paywall location.
+// ExperimentPlacement The flow an arm shows at one location.
 type ExperimentPlacement struct {
-	// PaywallId The paywall the arm shows there, `pw_...`; its deployed build is served.
-	PaywallId string `json:"paywallId"`
+	// FlowId The flow the arm shows there, `pw_...`; its deployed build is served.
+	FlowId string `json:"flowId"`
 
-	// PaywallLocationId The paywall location, `pw_loc_...`.
-	PaywallLocationId string `json:"paywallLocationId"`
+	// LocationId The location, `pw_loc_...`.
+	LocationId string `json:"locationId"`
 }
 
 // ExperimentResultsJsonEncoding defines model for ExperimentResultsJsonEncoding.
@@ -12915,21 +12605,21 @@ type ExperimentResultsJsonEncoding struct {
 	Variants []ExperimentVariantResultJsonEncoding `json:"variants"`
 }
 
-// ExperimentRollOut Which build each location shows once the experiment concludes. `live_build`, the default, shows the paywall's deployed build, as everywhere else the paywall is shown, deploying nothing. `tested_build` first deploys the build the winning arm ran to each environment where it is not the deployed one, which changes the paywall everywhere it is shown there and needs the permission to deploy paywalls (`project:paywalls:publish`), then concludes.
+// ExperimentRollOut Which build each location shows once the experiment concludes. `live_build`, the default, shows the flow's deployed build, as everywhere else the flow is shown, deploying nothing. `tested_build` first deploys the build the winning arm ran to each environment where it is not the deployed one, which changes the flow everywhere it is shown there and needs the permission to deploy flows (`project:paywalls:publish`), then concludes.
 type ExperimentRollOut string
 
-// ExperimentRolloutDifference A location and environment where a concluded experiment's winning arm ran another build than the paywall's deployed build, which the location shows since.
+// ExperimentRolloutDifference A location and environment where a concluded experiment's winning arm ran another build than the flow's deployed build, which the location shows since.
 type ExperimentRolloutDifference struct {
 	// Environment The environment: `production`, or `test`, which a test key reads. Test follows production until a location is given a test showing of its own.
-	Environment PaywallLocationEnvironment `json:"environment"`
+	Environment LocationEnvironment `json:"environment"`
 
-	// PaywallId The paywall shown there, `pw_...`.
-	PaywallId string `json:"paywallId"`
+	// FlowId The flow shown there, `pw_...`.
+	FlowId string `json:"flowId"`
 
-	// PaywallLocationId The location, `pw_loc_...`.
-	PaywallLocationId string `json:"paywallLocationId"`
+	// LocationId The location, `pw_loc_...`.
+	LocationId string `json:"locationId"`
 
-	// ShownBuildNumber The number of the build the location went on to show: the paywall's deployed build.
+	// ShownBuildNumber The number of the build the location went on to show: the flow's deployed build.
 	ShownBuildNumber int `json:"shownBuildNumber"`
 
 	// TestedBuildNumber The number of the build the winning arm ran in the experiment.
@@ -12953,10 +12643,10 @@ type ExperimentVariantJsonEncoding struct {
 	// Name The arm's name.
 	Name string `json:"name"`
 
-	// Placements The paywall the arm shows at each location, at most one per location, with the builds it shows there.
+	// Placements The flow the arm shows at each location, at most one per location, with the builds it shows there.
 	Placements []ExperimentArmPlacement `json:"placements"`
 
-	// StoppedPlacements Locations the arm stopped showing a paywall at while the experiment was paused, each with its record of changes; they serve nothing and are not in `placements`. Empty unless that happened.
+	// StoppedPlacements Locations the arm stopped showing a flow at while the experiment was paused, each with its record of changes; they serve nothing and are not in `placements`. Empty unless that happened.
 	StoppedPlacements []ExperimentArmStoppedPlacement `json:"stoppedPlacements"`
 
 	// WeightPercentage A share of end users, in percent from 0 to 100 in steps of 0.01: a flag's rollout, or the share of traffic a variant or an experiment's arm gets.
@@ -13032,6 +12722,14 @@ type ExploreFilter_Dimension struct {
 // ExploreFilterOp defines model for ExploreFilter.Op.
 type ExploreFilterOp string
 
+// ExploreFlowDimension The flow ID for a purchase. It applies to every subscription charge, never to events.
+type ExploreFlowDimension struct {
+	Kind ExploreFlowDimensionKind `json:"kind"`
+}
+
+// ExploreFlowDimensionKind defines model for ExploreFlowDimension.Kind.
+type ExploreFlowDimensionKind string
+
 // ExploreGroupDimension A group of the event of type `groupType`, or its property `key`.
 type ExploreGroupDimension struct {
 	// GroupType A group type's key, such as `organization` or `company`: a lower-case letter, then up to 63 lower-case letters, digits or underscores.
@@ -13051,15 +12749,7 @@ type ExploreOfferDimension struct {
 // ExploreOfferDimensionKind defines model for ExploreOfferDimension.Kind.
 type ExploreOfferDimensionKind string
 
-// ExplorePaywallDimension The paywall a purchase was made on, by id; a subscription keeps it for all of its charges. Not an event's.
-type ExplorePaywallDimension struct {
-	Kind ExplorePaywallDimensionKind `json:"kind"`
-}
-
-// ExplorePaywallDimensionKind defines model for ExplorePaywallDimension.Kind.
-type ExplorePaywallDimensionKind string
-
-// ExplorePlacementDimension The paywall location that showed a purchase's paywall, by id; a subscription keeps it for all of its charges. Not an event's.
+// ExplorePlacementDimension The location ID for a purchase. It applies to every subscription charge, never to events.
 type ExplorePlacementDimension struct {
 	Kind ExplorePlacementDimensionKind `json:"kind"`
 }
@@ -13408,6 +13098,215 @@ type FileWithPathJsonEncoding struct {
 	UpdatedBy ParticipantRef              `json:"updatedBy"`
 }
 
+// FlowBuildCapability defines model for FlowBuildCapability.
+type FlowBuildCapability struct {
+	// Description The same as a sentence.
+	Description string `json:"description"`
+
+	// Kind What it is: `buy`, `restore`, `open` (a link), `permission`, `app` (an action of the app), `track` (an event), `attribute`, `record` (an assignment to a campaign) or `code` (the flow's own code).
+	Kind string `json:"kind"`
+
+	// Name What it is done with: a product's slug, a link's ID, or a permission's, app action's, event's or attribute's name; null when there is nothing to name.
+	Name *string `json:"name"`
+}
+
+// FlowBuildFailure Why a build failed.
+type FlowBuildFailure struct {
+	// Diagnostics Each problem the compiler found; empty when the failure concerns no part of the design.
+	Diagnostics []FlowPackageDiagnostic `json:"diagnostics"`
+
+	// Message Why the build failed, in plain language.
+	Message string `json:"message"`
+}
+
+// FlowBuildJsonEncoding defines model for FlowBuildJsonEncoding.
+type FlowBuildJsonEncoding struct {
+	// Capabilities Everything the built flow does outside itself: what it sells, the links it opens, the permissions it asks for, and what it asks of the app, sends and records. Read it before deploying. Null for a build that is not ready, and for builds made before this was recorded.
+	Capabilities *[]FlowBuildCapability `json:"capabilities"`
+
+	// CreatedAt When the build was started, as an ISO 8601 timestamp.
+	CreatedAt string `json:"createdAt"`
+
+	// CreatedByUserId The team member who started the build, `user_...`; null when they no longer exist.
+	CreatedByUserId *string `json:"createdByUserId"`
+
+	// DeployedAt When the build was last deployed to production, as an ISO 8601 timestamp; null when it never was.
+	DeployedAt *string `json:"deployedAt"`
+
+	// DeployedToTestAt When the build last became the one apps using a test key are shown, as an ISO 8601 timestamp; null when it never was.
+	DeployedToTestAt *string `json:"deployedToTestAt"`
+
+	// DocumentVersion The version of the flow's design that was built; null for builds made before it was recorded.
+	DocumentVersion *int `json:"documentVersion"`
+
+	// Failure Why a build failed.
+	Failure FlowBuildFailure `json:"failure"`
+
+	// FinishedAt When the build became `ready` or `failed`, as an ISO 8601 timestamp; null while it is `building`.
+	FinishedAt *string `json:"finishedAt"`
+
+	// FlowId The flow the build is of, `pw_...`.
+	FlowId string `json:"flowId"`
+
+	// FlowPackage The compiled flow a ready build produced, as apps download it.
+	FlowPackage FlowPackage `json:"flowPackage"`
+
+	// Id The build's id, `pw_build_...`.
+	Id string `json:"id"`
+
+	// IsDeployed Whether this is the flow's build deployed to production, the one end users see.
+	IsDeployed bool `json:"isDeployed"`
+
+	// IsDeployedInTest Whether this is the build apps using a test key are shown: the one deployed to test alone, or the production build while test follows production.
+	IsDeployedInTest bool `json:"isDeployedInTest"`
+
+	// IsHardPaywall Whether the build was made while the flow's `isHardPaywall` was on; null for builds made before it was recorded.
+	IsHardPaywall *bool `json:"isHardPaywall"`
+
+	// IsWithdrawn Whether the build is permanently withdrawn in production and test. Apps receive an eligible earlier build or no flow.
+	IsWithdrawn bool `json:"isWithdrawn"`
+
+	// MissingTranslations The languages of the design a ready build shows partly untranslated, at most 50: texts without a translation show the design's own language. Never a reason a build fails or a deploy is refused. Empty when every language is translated, while building, for a failed build, and for builds made before this was recorded.
+	MissingTranslations []FlowBuildMissingTranslation `json:"missingTranslations"`
+
+	// Number The build's number, counting the flow's builds from 1.
+	Number int `json:"number"`
+
+	// Status How far the build got: `building` while it compiles, then `ready` to deploy or `failed`.
+	Status FlowBuildStatus `json:"status"`
+
+	// TestArms Each arm of a running or paused experiment that shows the flow, in each environment, with the build it keeps there; the same for every build of the flow. Deploying a build changes none of them: an arm keeps the build it started with until it is deployed another one (`experiments.deployVariant`). An arm with `keptBuildNumber` null shows the deployed build.
+	TestArms []FlowBuildTestArm `json:"testArms"`
+
+	// Warnings What a ready build warns of, though it deploys. Some are about the design as built, such as text cut at a large text size, characters a font lacks or a screen nothing leads to. The others are about the stores as they are now: `product-not-in-store`, a product it sells that has no store product in the App Store or Google Play while the project sells there; `product-one-environment`, one linked there for production or test only; `product-no-base-plan`, one whose Google Play link names no base plan; `offer-not-in-store`, an offer it shows that is not linked there; `no-store-connected`, a project with no App Store or Google Play connection turned on; and `store-connections-failing`, a project whose store connections all fail their connection check. Empty when there is nothing to warn of, while building, and for a failed build.
+	Warnings []FlowBuildWarning `json:"warnings"`
+
+	// WithdrawnAt When the build was withdrawn, as an ISO 8601 timestamp; null when it is not withdrawn.
+	WithdrawnAt *string `json:"withdrawnAt"`
+}
+
+// FlowBuildMissingTranslation A language a ready build shows partly untranslated. It never stops a build or a deploy.
+type FlowBuildMissingTranslation struct {
+	// ExampleNodeIds The ids of the first design nodes, at most 5, showing a text without a translation in it.
+	ExampleNodeIds []string `json:"exampleNodeIds"`
+
+	// Locale The language, as the design lists it (`de`, `pt-BR`).
+	Locale string `json:"locale"`
+
+	// MissingTexts How many texts with words to translate have no translation in it, so people reading it see the design's own language there.
+	MissingTexts int `json:"missingTexts"`
+
+	// Texts How many texts with words to translate the design has.
+	Texts int `json:"texts"`
+}
+
+// FlowBuildStatus How far the build got: `building` while it compiles, then `ready` to deploy or `failed`.
+type FlowBuildStatus string
+
+// FlowBuildTestArm An arm of a running or paused experiment showing the flow, and the build it keeps in one environment.
+type FlowBuildTestArm struct {
+	// Environment The environment: `production`, or `test`, which a test key reads.
+	Environment FlowBuildTestArmEnvironment `json:"environment"`
+
+	// ExperimentId The experiment, `exp_...`.
+	ExperimentId string `json:"experimentId"`
+
+	// ExperimentName The experiment's name.
+	ExperimentName string `json:"experimentName"`
+
+	// IsPaused Whether the experiment is paused, showing everyone its control arm.
+	IsPaused bool `json:"isPaused"`
+
+	// KeptBuildNumber The number of the build the arm keeps there whatever is deployed; null for an arm of an experiment started before arms kept their build, which shows the flow's deployed build.
+	KeptBuildNumber *int `json:"keptBuildNumber"`
+
+	// LocationId The location the arm shows the flow at, `pw_loc_...`.
+	LocationId string `json:"locationId"`
+
+	// LocationName The location's name.
+	LocationName string `json:"locationName"`
+
+	// VariantId The arm, `exp_var_...`.
+	VariantId string `json:"variantId"`
+
+	// VariantName The arm's name.
+	VariantName string `json:"variantName"`
+}
+
+// FlowBuildTestArmEnvironment The environment: `production`, or `test`, which a test key reads.
+type FlowBuildTestArmEnvironment string
+
+// FlowBuildWarning defines model for FlowBuildWarning.
+type FlowBuildWarning struct {
+	// Code What it is, such as `text-size-clip`, `product-not-in-store`, `no-store-connected` or `store-connections-failing`. New ones may be added.
+	Code string `json:"code"`
+
+	// Message What it means for end users and what to do, in a sentence or two.
+	Message string `json:"message"`
+
+	// NodeId The design node it is about, if any.
+	NodeId *string `json:"nodeId"`
+}
+
+// FlowBuildWithdrawalJsonEncoding defines model for FlowBuildWithdrawalJsonEncoding.
+type FlowBuildWithdrawalJsonEncoding struct {
+	Build FlowBuildJsonEncoding `json:"build"`
+
+	// IsTestArmsHidden Whether A/B test arms are left out of `placements` because the credential cannot read experiments.
+	IsTestArmsHidden bool `json:"isTestArmsHidden"`
+
+	// Placements Each place serving the build, in each environment, with what it serves instead while the build is withdrawn; empty when nothing serves it. Builds served only to apps that cannot show the deployed one are not listed.
+	Placements []FlowBuildWithdrawalPlacement `json:"placements"`
+}
+
+// FlowBuildWithdrawalPlacement A place serving the build, and what it serves instead while the build is withdrawn.
+type FlowBuildWithdrawalPlacement struct {
+	// Environment The keys served there: `production`, or `test`, which a test key reads.
+	Environment FlowBuildWithdrawalPlacementEnvironment `json:"environment"`
+
+	// ExperimentId For a `test_arm`, the experiment, `exp_...`; null otherwise.
+	ExperimentId *string `json:"experimentId"`
+
+	// ExperimentName For a `test_arm`, the experiment's name; null otherwise.
+	ExperimentName *string `json:"experimentName"`
+
+	// HasPins For a `location`, whether people pinned there are shown the flow; false for a `test_arm`.
+	HasPins bool `json:"hasPins"`
+
+	// HasRules For a `location`, whether rules there show the flow to some of those keys; false for a `test_arm`.
+	HasRules bool `json:"hasRules"`
+
+	// HasShowing For a `location`, whether its own showing serves the flow to those keys; false for a `test_arm`.
+	HasShowing bool `json:"hasShowing"`
+
+	// IsPaused For a `test_arm`, whether its experiment is paused, showing everyone its control arm; false otherwise.
+	IsPaused bool `json:"isPaused"`
+
+	// Kind How the place serves the build: `location`, through the location's own showing, rules or pins naming the flow while the build is deployed; or `test_arm`, an arm of a running or paused A/B test that keeps the build there.
+	Kind FlowBuildWithdrawalPlacementKind `json:"kind"`
+
+	// LocationId The location, `pw_loc_...`.
+	LocationId string `json:"locationId"`
+
+	// LocationName The location's name.
+	LocationName string `json:"locationName"`
+
+	// ServedBuildNumber The build apps that can show every build are served there instead while this one is withdrawn: the most recent earlier build deployed there that is not withdrawn and fits the location, preferring for an arm the builds it kept before. Null when there is none, so they are shown no flow there.
+	ServedBuildNumber *int `json:"servedBuildNumber"`
+
+	// VariantId For a `test_arm`, the arm, `exp_var_...`; null otherwise.
+	VariantId *string `json:"variantId"`
+
+	// VariantName For a `test_arm`, the arm's name; null otherwise.
+	VariantName *string `json:"variantName"`
+}
+
+// FlowBuildWithdrawalPlacementEnvironment The keys served there: `production`, or `test`, which a test key reads.
+type FlowBuildWithdrawalPlacementEnvironment string
+
+// FlowBuildWithdrawalPlacementKind How the place serves the build: `location`, through the location's own showing, rules or pins naming the flow while the build is deployed; or `test_arm`, an arm of a running or paused A/B test that keeps the build there.
+type FlowBuildWithdrawalPlacementKind string
+
 // FlowInterfaceActionField defines model for FlowInterfaceActionField.
 type FlowInterfaceActionField struct {
 	// IsSecret Carries what the end user typed into a secure input, such as a password, or a value worked out from it. The app receives a secret argument and must keep it out of logs and analytics; a flow keeps a secret reply field away from everything but the app. Absent means false.
@@ -13419,9 +13318,45 @@ type FlowInterfaceActionField struct {
 // FlowInterfaceActionFieldType defines model for FlowInterfaceActionField.Type.
 type FlowInterfaceActionFieldType string
 
+// FlowJsonEncoding defines model for FlowJsonEncoding.
+type FlowJsonEncoding struct {
+	// ArchivedAt When the flow was archived, as an ISO 8601 timestamp; null when it is not.
+	ArchivedAt *string `json:"archivedAt"`
+
+	// CreatedAt When the flow was created, as an ISO 8601 timestamp.
+	CreatedAt *string `json:"createdAt"`
+
+	// Id The flow's id, `pw_...`.
+	Id string `json:"id"`
+
+	// IsArchived Whether the flow is archived.
+	IsArchived bool `json:"isArchived"`
+
+	// IsHardPaywall Whether the flow is meant to keep people in it until they buy or finish, so apps add no close button to a screen of it that has no way out. False by default: apps show their own close button on such a screen. A change applies to builds made after it.
+	IsHardPaywall bool `json:"isHardPaywall"`
+
+	// IsMadeForLocations Whether what the flow may exchange with apps follows the locations it is made for, so a flow made for none exchanges nothing. False only for a flow made before flows were made for locations that has had none since: it keeps the interface its design declares until its first location is added.
+	IsMadeForLocations bool `json:"isMadeForLocations"`
+
+	// Name The flow's name, shown in the dashboard.
+	Name string `json:"name"`
+
+	// ProjectId The project the flow belongs to.
+	ProjectId string `json:"projectId"`
+
+	// Slug The flow's slug, unique in the project and fixed once created; analytics refer to the flow by it.
+	Slug string `json:"slug"`
+
+	// ThumbnailUrl The URL of the latest preview image the studio rendered; null until it rendered one.
+	ThumbnailUrl *string `json:"thumbnailUrl"`
+
+	// UpdatedAt When the flow was last changed, as an ISO 8601 timestamp.
+	UpdatedAt *string `json:"updatedAt"`
+}
+
 // FlowPackage The compiled flow a ready build produced, as apps download it.
 type FlowPackage struct {
-	// AbiVersion The version of the package format; SDKs whose engine cannot read it get no paywall.
+	// AbiVersion The version of the package format; SDKs whose engine cannot read it get no flow.
 	AbiVersion int `json:"abiVersion"`
 
 	// IsFollowingTextSize Whether the flow's texts follow the text size the end user chose on their device; false for packages built before flows did, which keep the sizes they were designed at.
@@ -13448,6 +13383,95 @@ type FlowPackageDiagnostic struct {
 	// NodeId The id of the design node the problem concerns; absent when it concerns no single node.
 	NodeId *string `json:"nodeId"`
 }
+
+// FlowSupportedLocationJsonEncoding defines model for FlowSupportedLocationJsonEncoding.
+type FlowSupportedLocationJsonEncoding struct {
+	AddedAt string `json:"addedAt"`
+
+	// Conflicts Where the location disagrees with another location the flow is made for, so no interface is right for both, each with what to change and on which locations. A build of the flow fails until there are none.
+	Conflicts []LocationProblem `json:"conflicts"`
+
+	// Id The location's id, `pw_loc_...`.
+	Id string `json:"id"`
+
+	// InUseReason Why the location cannot be removed now, and what to do first; null when it can.
+	InUseReason *string `json:"inUseReason"`
+
+	// Interface What an app provides at the location: the inputs it passes to a flow, the outputs and outcomes it reads back and the app actions it handles, with the `revision` it is at. A flow can be shown at the location only when its deployed build asks for nothing the interface lacks, and code generated for an app is built from it.
+	Interface LocationInterface `json:"interface"`
+
+	// IsArchived Whether the location is archived; an archived location counts for nothing the flow may exchange.
+	IsArchived bool `json:"isArchived"`
+
+	// IsInUse Whether the flow is shown, placed by an A/B test, pinned or matched by a rule at the location, so the location cannot be removed from it now.
+	IsInUse bool `json:"isInUse"`
+
+	// Name The location's name, shown in the dashboard.
+	Name string `json:"name"`
+
+	// Position Where the location is in the flow's list, from 0.
+	Position int `json:"position"`
+
+	// Slug The location's slug; apps ask for the location by it.
+	Slug string `json:"slug"`
+}
+
+// FlowTemplateJsonEncoding defines model for FlowTemplateJsonEncoding.
+type FlowTemplateJsonEncoding struct {
+	// Description What the template's design holds.
+	Description string `json:"description"`
+
+	// Id The template's id, which `flows.create` takes as `template`.
+	Id string `json:"id"`
+
+	// Links The links the design opens, which have no address until one is given with `templateLinks` or entered in the designer.
+	Links []struct {
+		// Id The link's id: its key in `templateLinks`.
+		Id string `json:"id"`
+
+		// Label What the link opens.
+		Label string `json:"label"`
+	} `json:"links"`
+
+	// Name The template's name.
+	Name string `json:"name"`
+
+	// ProductSlugs The slugs the design sells its products as, the keys of `templateProducts`; the same as `products`' slugs.
+	ProductSlugs []string `json:"productSlugs"`
+
+	// Products The products the design sells. Choose the project's product for each with `templateProducts` when creating a flow.
+	Products []struct {
+		// Role What the design sells it as.
+		Role string `json:"role"`
+
+		// Slug The slug the design sells it as: its key in `templateProducts`.
+		Slug string `json:"slug"`
+	} `json:"products"`
+}
+
+// FlowUseJsonEncoding defines model for FlowUseJsonEncoding.
+type FlowUseJsonEncoding struct {
+	// Description The use as a person reads it, naming the location and any A/B test.
+	Description string `json:"description"`
+
+	// Environment Whose requests the use answers: `production` (every key) or `test` (test keys only). An A/B test always places it in `production`.
+	Environment FlowUseJsonEncodingEnvironment `json:"environment"`
+
+	// ExperimentId For `experiment`, the A/B test's id, `exp_...`; null otherwise.
+	ExperimentId *string `json:"experimentId"`
+
+	// Kind How the flow is in use: `showing`, the location shows it; `rule`, one of the location's rules shows it; `pin`, people are pinned to it at the location; `experiment`, an arm of an A/B test that is not concluded or archived places it there, or would once the draft starts.
+	Kind FlowUseJsonEncodingKind `json:"kind"`
+
+	// LocationId The location's id, `pw_loc_...`.
+	LocationId string `json:"locationId"`
+}
+
+// FlowUseJsonEncodingEnvironment defines model for FlowUseJsonEncoding.Environment.
+type FlowUseJsonEncodingEnvironment string
+
+// FlowUseJsonEncodingKind How the flow is in use: `showing`, the location shows it; `rule`, one of the location's rules shows it; `pin`, people are pinned to it at the location; `experiment`, an arm of an A/B test that is not concluded or archived places it there, or would once the draft starts.
+type FlowUseJsonEncodingKind string
 
 // FunnelExclusionSteps defines model for FunnelExclusionSteps.
 type FunnelExclusionSteps struct {
@@ -13999,7 +14023,66 @@ type LiveUsersResultJsonEncoding struct {
 	WindowMinutes int `json:"windowMinutes"`
 }
 
-// LocationInterface What an app provides at the location: the inputs it passes to a flow, the outputs and outcomes it reads back and the app actions it handles, with the `revision` it is at. A paywall can be shown at the location only when its deployed flow asks for nothing the interface lacks, and code generated for an app is built from it.
+// LocationAffectedFlow defines model for LocationAffectedFlow.
+type LocationAffectedFlow struct {
+	// FlowId The flow's id, `pw_...`.
+	FlowId string `json:"flowId"`
+
+	// Name The flow's name.
+	Name string `json:"name"`
+
+	// Problems What its design uses of a part the change deprecated, each saying where (the layer, the logic and its step). Each blocks a release of the flow until the design no longer uses it.
+	Problems []string `json:"problems"`
+}
+
+// LocationDefaultAnswerJsonEncoding defines model for LocationDefaultAnswerJsonEncoding.
+type LocationDefaultAnswerJsonEncoding struct {
+	Answer SdkResolvedPaywallJsonEncoding `json:"answer"`
+
+	// Experiment The A/B test at the location, running or paused, whose control arm the answer is; null when no test chose it.
+	Experiment *struct {
+		// Id The A/B test's id, `exp_...`.
+		Id string `json:"id"`
+
+		// Name The A/B test's name.
+		Name string `json:"name"`
+
+		// Status Where the experiment is in its life: a `draft` assigns no traffic, a `running` one splits it between the arms, a `paused` one shows every end user the control arm, and a `concluded` one has promoted a winner and never runs again.
+		Status ExperimentStatus `json:"status"`
+	} `json:"experiment"`
+
+	// InterfaceRevision The revision of the location's interface the answer was taken for.
+	InterfaceRevision int `json:"interfaceRevision"`
+
+	// Requirements What the app's SDK needs to show the answer's build.
+	Requirements struct {
+		// NativeComponents The native components the build uses without a fallback, which the app's SDK must provide for the build to show.
+		NativeComponents []struct {
+			// Id The native component's id.
+			Id string `json:"id"`
+
+			// Version The version the build was published against, which the app's must be compatible with; null for any version.
+			Version *string `json:"version"`
+		} `json:"nativeComponents"`
+
+		// PackageFormat The flow package format of the answer's build (`flowPackage.abiVersion`): an SDK that reads an older format skips it.
+		PackageFormat int `json:"packageFormat"`
+	} `json:"requirements"`
+
+	// WithdrawnBuild The build the location shows, when it is withdrawn: the answer then names the earlier build apps are served instead. Null when the build the location shows is not withdrawn.
+	WithdrawnBuild *struct {
+		// BuildNumber The withdrawn build's number.
+		BuildNumber int `json:"buildNumber"`
+
+		// ReleaseId The withdrawn build's release id.
+		ReleaseId string `json:"releaseId"`
+	} `json:"withdrawnBuild"`
+}
+
+// LocationEnvironment The environment: `production`, or `test`, which a test key reads. Test follows production until a location is given a test showing of its own.
+type LocationEnvironment string
+
+// LocationInterface What an app provides at the location: the inputs it passes to a flow, the outputs and outcomes it reads back and the app actions it handles, with the `revision` it is at. A flow can be shown at the location only when its deployed build asks for nothing the interface lacks, and code generated for an app is built from it.
 type LocationInterface struct {
 	Actions  []LocationInterfaceAction  `json:"actions"`
 	Inputs   []LocationInterfaceInput   `json:"inputs"`
@@ -14097,7 +14180,7 @@ type LocationInterfaceOutput struct {
 	// AddedIn The revision of the interface that added this part.
 	AddedIn int `json:"addedIn"`
 
-	// Default What an app reads when the flow never set the output. A list output's default is an array of strings.
+	// Default No longer used, but still required: an output nobody answered is left out of the result. A list output's default is an array of strings.
 	Default LocationInterfaceOutput_Default `json:"default"`
 
 	// IsDeprecated Kept for app versions built against it, and no longer offered when designing a flow.
@@ -14115,7 +14198,7 @@ type LocationInterfaceOutputDefault1 = float32
 // LocationInterfaceOutputDefault2 defines model for .
 type LocationInterfaceOutputDefault2 = bool
 
-// LocationInterfaceOutput_Default What an app reads when the flow never set the output. A list output's default is an array of strings.
+// LocationInterfaceOutput_Default No longer used, but still required: an output nobody answered is left out of the result. A list output's default is an array of strings.
 type LocationInterfaceOutput_Default struct {
 	union json.RawMessage
 }
@@ -14150,6 +14233,44 @@ type LocationInterfaceOutputDraft_Default struct {
 // LocationInterfaceOutputDraftType defines model for LocationInterfaceOutputDraft.Type.
 type LocationInterfaceOutputDraftType string
 
+// LocationInterfaceSet defines model for LocationInterfaceSet.
+type LocationInterfaceSet struct {
+	// AffectedFlows The flows made for the location whose design still uses something the change deprecated, with what and where. Their interface follows the location at once either way; empty when no design is affected.
+	AffectedFlows []LocationAffectedFlow `json:"affectedFlows"`
+
+	// ArchivedAt When the location was archived, as an ISO 8601 timestamp; null when it is not.
+	ArchivedAt *string `json:"archivedAt"`
+
+	// CreatedAt When the location was created, as an ISO 8601 timestamp.
+	CreatedAt *string `json:"createdAt"`
+
+	// Description A note on where the location appears in the app; null when it has none.
+	Description *string `json:"description"`
+
+	// Id The location's id, `pw_loc_...`.
+	Id string `json:"id"`
+
+	// Interface What an app provides at the location: the inputs it passes to a flow, the outputs and outcomes it reads back and the app actions it handles, with the `revision` it is at. A flow can be shown at the location only when its deployed build asks for nothing the interface lacks, and code generated for an app is built from it.
+	Interface LocationInterface `json:"interface"`
+
+	// IsArchived Whether the location is archived; an archived location shows nothing.
+	IsArchived bool `json:"isArchived"`
+
+	// Name The location's name, shown in the dashboard.
+	Name string `json:"name"`
+
+	// ProjectId The project the location belongs to.
+	ProjectId string                      `json:"projectId"`
+	Showing   LocationShowingJsonEncoding `json:"showing"`
+
+	// Slug The location's slug, unique in the project and fixed once created; apps ask for the location by it.
+	Slug        string                      `json:"slug"`
+	TestShowing LocationShowingJsonEncoding `json:"testShowing"`
+
+	// UpdatedAt When the location was last changed, as an ISO 8601 timestamp.
+	UpdatedAt *string `json:"updatedAt"`
+}
+
 // LocationInterfaceSignatureField defines model for LocationInterfaceSignatureField.
 type LocationInterfaceSignatureField struct {
 	// AddedIn The revision of the interface that added this part.
@@ -14163,6 +14284,71 @@ type LocationInterfaceSignatureField struct {
 
 // LocationInterfaceSignatureFieldType defines model for LocationInterfaceSignatureField.Type.
 type LocationInterfaceSignatureFieldType string
+
+// LocationJsonEncoding defines model for LocationJsonEncoding.
+type LocationJsonEncoding struct {
+	// ArchivedAt When the location was archived, as an ISO 8601 timestamp; null when it is not.
+	ArchivedAt *string `json:"archivedAt"`
+
+	// CreatedAt When the location was created, as an ISO 8601 timestamp.
+	CreatedAt *string `json:"createdAt"`
+
+	// Description A note on where the location appears in the app; null when it has none.
+	Description *string `json:"description"`
+
+	// Id The location's id, `pw_loc_...`.
+	Id string `json:"id"`
+
+	// Interface What an app provides at the location: the inputs it passes to a flow, the outputs and outcomes it reads back and the app actions it handles, with the `revision` it is at. A flow can be shown at the location only when its deployed build asks for nothing the interface lacks, and code generated for an app is built from it.
+	Interface LocationInterface `json:"interface"`
+
+	// IsArchived Whether the location is archived; an archived location shows nothing.
+	IsArchived bool `json:"isArchived"`
+
+	// Name The location's name, shown in the dashboard.
+	Name string `json:"name"`
+
+	// ProjectId The project the location belongs to.
+	ProjectId string                      `json:"projectId"`
+	Showing   LocationShowingJsonEncoding `json:"showing"`
+
+	// Slug The location's slug, unique in the project and fixed once created; apps ask for the location by it.
+	Slug        string                      `json:"slug"`
+	TestShowing LocationShowingJsonEncoding `json:"testShowing"`
+
+	// UpdatedAt When the location was last changed, as an ISO 8601 timestamp.
+	UpdatedAt *string `json:"updatedAt"`
+}
+
+// LocationPinIdentityType How the pinned end user is named: by their `person_id`, a `distinct_id` your app knows them by, or their `email`, compared ignoring case.
+type LocationPinIdentityType string
+
+// LocationPinJsonEncoding defines model for LocationPinJsonEncoding.
+type LocationPinJsonEncoding struct {
+	// CreatedAt When the end user was first pinned here, as an ISO 8601 timestamp.
+	CreatedAt string `json:"createdAt"`
+
+	// Environment The environment: `production`, or `test`, which a test key reads. Test follows production until a location is given a test showing of its own.
+	Environment LocationEnvironment `json:"environment"`
+
+	// FlowId The flow the end user is shown here, `pw_...`: its deployed build.
+	FlowId string `json:"flowId"`
+
+	// Id The pin's id, `pw_loc_pin_...`.
+	Id string `json:"id"`
+
+	// IdentityType How the pinned end user is named: by their `person_id`, a `distinct_id` your app knows them by, or their `email`, compared ignoring case.
+	IdentityType LocationPinIdentityType `json:"identityType"`
+
+	// IdentityValue The end user's identity of that type; an email is stored in lowercase.
+	IdentityValue string `json:"identityValue"`
+
+	// LocationId The location the end user is pinned at, `pw_loc_...`.
+	LocationId string `json:"locationId"`
+
+	// Note Why the pin exists; null when it has no note.
+	Note *string `json:"note"`
+}
 
 // LocationProblem defines model for LocationProblem.
 type LocationProblem struct {
@@ -14181,6 +14367,75 @@ type LocationProblem struct {
 
 // LocationProblemPart The part of an interface the problem is about: `input`, `output`, `outcome` or `action`.
 type LocationProblemPart string
+
+// LocationRuleJsonEncoding defines model for LocationRuleJsonEncoding.
+type LocationRuleJsonEncoding struct {
+	// Conditions What the rule asks of an end user and their app, as a feature flag's rule does: it matches when all of these hold.
+	Conditions []FeatureFlagConditionJsonEncoding `json:"conditions"`
+
+	// Environment The environment: `production`, or `test`, which a test key reads. Test follows production until a location is given a test showing of its own.
+	Environment LocationEnvironment `json:"environment"`
+
+	// FlowId The flow the end users it matches are shown, `pw_...`: its deployed build.
+	FlowId string `json:"flowId"`
+
+	// Id The rule's id, `pw_loc_rule_...`. Replacing the rules gives each a new one.
+	Id string `json:"id"`
+
+	// LocationId The location the rule is at, `pw_loc_...`.
+	LocationId string `json:"locationId"`
+
+	// Name A name for the rule; null when it has none.
+	Name *string `json:"name"`
+
+	// Position Where the rule is read among its environment's rules, from 0.
+	Position int `json:"position"`
+}
+
+// LocationRulesJsonEncoding defines model for LocationRulesJsonEncoding.
+type LocationRulesJsonEncoding struct {
+	// Rules The environment's rules, in the order they are read.
+	Rules []LocationRuleJsonEncoding `json:"rules"`
+}
+
+// LocationShowingJsonEncoding defines model for LocationShowingJsonEncoding.
+type LocationShowingJsonEncoding struct {
+	// BuildNumber The number of the flow's build served; null for a `feature_flag` showing. Deploying another build starts a new showing.
+	BuildNumber *int `json:"buildNumber"`
+
+	// CreatedByUserId The team member who set it, or whose deploy started it, `user_...`; null when a project key did, or they no longer exist.
+	CreatedByUserId *string `json:"createdByUserId"`
+
+	// EndedAt When the location stopped showing it, as an ISO 8601 timestamp; null for the current showing of its environment.
+	EndedAt *string `json:"endedAt"`
+
+	// Environment Whose apps it reaches: `production` for every app, test keys' included while test has no showing of its own; `test` for apps using a test key only.
+	Environment LocationShowingJsonEncodingEnvironment `json:"environment"`
+
+	// FeatureFlagId The feature flag deciding what is served, `ff_...`; null for a `flow` showing.
+	FeatureFlagId *string `json:"featureFlagId"`
+
+	// FlowId The flow served, `pw_...`; null for a `feature_flag` showing.
+	FlowId *string `json:"flowId"`
+
+	// Id The showing's id, `pw_loc_show_...`.
+	Id string `json:"id"`
+
+	// LocationId The location that showed it, `pw_loc_...`.
+	LocationId string `json:"locationId"`
+
+	// StartedAt When the location started showing it, as an ISO 8601 timestamp.
+	StartedAt string `json:"startedAt"`
+
+	// Type What a showing serves: a `flow`'s deployed build, or a `feature_flag` whose variants decide the flow, as a running A/B test does.
+	Type LocationShowingType `json:"type"`
+}
+
+// LocationShowingJsonEncodingEnvironment defines model for LocationShowingJsonEncoding.Environment.
+type LocationShowingJsonEncodingEnvironment string
+
+// LocationShowingType What a showing serves: a `flow`'s deployed build, or a `feature_flag` whose variants decide the flow, as a running A/B test does.
+type LocationShowingType string
 
 // MarkInboxReadBodyJsonEncoding defines model for MarkInboxReadBodyJsonEncoding.
 type MarkInboxReadBodyJsonEncoding struct {
@@ -14763,7 +15018,7 @@ type PaymentProviderProductMappingJsonEncoding struct {
 	// IsActive Whether the store product is linked to this product now. `false` marks an earlier link, kept because what was bought under it still counts for this product; a store product is linked to at most one product at a time.
 	IsActive bool `json:"isActive"`
 
-	// IsSold Whether the product sells this store product on this provider: the one apps are offered and paywalls list. A product sells one store product per provider and environment; its other linked store products there are not offered to new buyers, and people who bought them keep their access.
+	// IsSold Whether the product sells this store product on this provider: the one apps are offered and flows list. A product sells one store product per provider and environment; its other linked store products there are not offered to new buyers, and people who bought them keep their access.
 	IsSold bool `json:"isSold"`
 
 	// PaymentProviderId The payment provider that sells the store product.
@@ -14907,729 +15162,6 @@ type PaymentSourceTransactionStatus string
 
 // PaymentSourceTransactionType `charge` for a payment, `refund` for money returned on a charge.
 type PaymentSourceTransactionType string
-
-// PaywallBuildFailure Why a build failed.
-type PaywallBuildFailure struct {
-	// Diagnostics Each problem the compiler found; empty when the failure concerns no part of the design.
-	Diagnostics []FlowPackageDiagnostic `json:"diagnostics"`
-
-	// Message Why the build failed, in plain language.
-	Message string `json:"message"`
-}
-
-// PaywallBuildJsonEncoding defines model for PaywallBuildJsonEncoding.
-type PaywallBuildJsonEncoding struct {
-	// CreatedAt When the build was started, as an ISO 8601 timestamp.
-	CreatedAt string `json:"createdAt"`
-
-	// CreatedByUserId The team member who started the build, `user_...`; null when they no longer exist.
-	CreatedByUserId *string `json:"createdByUserId"`
-
-	// DeployedAt When the build was last deployed to production, as an ISO 8601 timestamp; null when it never was.
-	DeployedAt *string `json:"deployedAt"`
-
-	// DeployedToTestAt When the build last became the one apps using a test key are shown, as an ISO 8601 timestamp; null when it never was.
-	DeployedToTestAt *string `json:"deployedToTestAt"`
-
-	// DocumentVersion The version of the paywall's design that was built; null for builds made before it was recorded.
-	DocumentVersion *int `json:"documentVersion"`
-
-	// Failure Why a build failed.
-	Failure PaywallBuildFailure `json:"failure"`
-
-	// FinishedAt When the build became `ready` or `failed`, as an ISO 8601 timestamp; null while it is `building`.
-	FinishedAt *string `json:"finishedAt"`
-
-	// FlowPackage The compiled flow a ready build produced, as apps download it.
-	FlowPackage FlowPackage `json:"flowPackage"`
-
-	// Id The build's id, `pw_build_...`.
-	Id string `json:"id"`
-
-	// IsDeployed Whether this is the paywall's build deployed to production, the one end users see.
-	IsDeployed bool `json:"isDeployed"`
-
-	// IsDeployedInTest Whether this is the build apps using a test key are shown: the one deployed to test alone, or the production build while test follows production.
-	IsDeployedInTest bool `json:"isDeployedInTest"`
-
-	// IsWithdrawn Whether the build is withdrawn: never served, in either environment, by a location, rule, pin or A/B test arm, nor to apps that cannot show a newer build, until it is restored. Wherever it is placed, apps are served the most recent earlier build that is not withdrawn instead, or no paywall when there is none.
-	IsWithdrawn bool `json:"isWithdrawn"`
-
-	// MissingTranslations The languages of the design a ready build shows partly untranslated, at most 50: texts without a translation show the design's own language. Never a reason a build fails or a deploy is refused. Empty when every language is translated, while building, for a failed build, and for builds made before this was recorded.
-	MissingTranslations []PaywallBuildMissingTranslation `json:"missingTranslations"`
-
-	// Number The build's number, counting the paywall's builds from 1.
-	Number int `json:"number"`
-
-	// PaywallId The paywall the build is of, `pw_...`.
-	PaywallId string `json:"paywallId"`
-
-	// Status How far the build got: `building` while it compiles, then `ready` to deploy or `failed`.
-	Status PaywallBuildStatus `json:"status"`
-
-	// TestArms Each arm of a running or paused experiment that shows the paywall, in each environment, with the build it keeps there; the same for every build of the paywall. Deploying a build changes none of them: an arm keeps the build it started with until it is deployed another one (`experiments.deployVariant`). An arm with `keptBuildNumber` null shows the deployed build.
-	TestArms []PaywallBuildTestArm `json:"testArms"`
-
-	// Warnings What keeps a ready build from working as end users expect, though it deploys: `no-way-out`, a screen of the design an end user cannot leave without buying (as built), where apps show their own close button (none for a hard paywall, which is never warned of); `product-not-in-store`, a product it sells that has no store product in the App Store or Google Play while the project sells there; `no-store-connected`, a project with no App Store or Google Play connection turned on; and `store-connections-failing`, a project whose store connections all fail their connection check. The store warnings follow the project as it is now. Empty when there is nothing to warn of, while building, and for a failed build.
-	Warnings []PaywallBuildWarning `json:"warnings"`
-
-	// WithdrawnAt When the build was withdrawn, as an ISO 8601 timestamp; null when it is not withdrawn.
-	WithdrawnAt *string `json:"withdrawnAt"`
-}
-
-// PaywallBuildMissingTranslation A language a ready build shows partly untranslated. It never stops a build or a deploy.
-type PaywallBuildMissingTranslation struct {
-	// ExampleNodeIds The ids of the first design nodes, at most 5, showing a text without a translation in it.
-	ExampleNodeIds []string `json:"exampleNodeIds"`
-
-	// Locale The language, as the design lists it (`de`, `pt-BR`).
-	Locale string `json:"locale"`
-
-	// MissingTexts How many texts with words to translate have no translation in it, so people reading it see the design's own language there.
-	MissingTexts int `json:"missingTexts"`
-
-	// Texts How many texts with words to translate the design has.
-	Texts int `json:"texts"`
-}
-
-// PaywallBuildStatus How far the build got: `building` while it compiles, then `ready` to deploy or `failed`.
-type PaywallBuildStatus string
-
-// PaywallBuildTestArm An arm of a running or paused experiment showing the paywall, and the build it keeps in one environment.
-type PaywallBuildTestArm struct {
-	// Environment The environment: `production`, or `test`, which a test key reads.
-	Environment PaywallBuildTestArmEnvironment `json:"environment"`
-
-	// ExperimentId The experiment, `exp_...`.
-	ExperimentId string `json:"experimentId"`
-
-	// ExperimentName The experiment's name.
-	ExperimentName string `json:"experimentName"`
-
-	// IsPaused Whether the experiment is paused, showing everyone its control arm.
-	IsPaused bool `json:"isPaused"`
-
-	// KeptBuildNumber The number of the build the arm keeps there whatever is deployed; null for an arm of an experiment started before arms kept their build, which shows the paywall's deployed build.
-	KeptBuildNumber *int `json:"keptBuildNumber"`
-
-	// PaywallLocationId The location the arm shows the paywall at, `pw_loc_...`.
-	PaywallLocationId string `json:"paywallLocationId"`
-
-	// PaywallLocationName The location's name.
-	PaywallLocationName string `json:"paywallLocationName"`
-
-	// VariantId The arm, `exp_var_...`.
-	VariantId string `json:"variantId"`
-
-	// VariantName The arm's name.
-	VariantName string `json:"variantName"`
-}
-
-// PaywallBuildTestArmEnvironment The environment: `production`, or `test`, which a test key reads.
-type PaywallBuildTestArmEnvironment string
-
-// PaywallBuildWarning defines model for PaywallBuildWarning.
-type PaywallBuildWarning struct {
-	// Code What it is: `no-way-out`, `product-not-in-store`, `no-store-connected` or `store-connections-failing`.
-	Code string `json:"code"`
-
-	// Message What it means for end users and what to do, in a sentence or two.
-	Message string `json:"message"`
-
-	// NodeId The design node it is about, for `no-way-out` the screen.
-	NodeId *string `json:"nodeId"`
-}
-
-// PaywallBuildWithdrawalJsonEncoding defines model for PaywallBuildWithdrawalJsonEncoding.
-type PaywallBuildWithdrawalJsonEncoding struct {
-	Build PaywallBuildJsonEncoding `json:"build"`
-
-	// IsTestArmsHidden Whether A/B test arms are left out of `placements` because the credential cannot read experiments.
-	IsTestArmsHidden bool `json:"isTestArmsHidden"`
-
-	// Placements Each place serving the build, in each environment, with what it serves instead while the build is withdrawn; empty when nothing serves it. Builds served only to apps that cannot show the deployed one are not listed.
-	Placements []PaywallBuildWithdrawalPlacement `json:"placements"`
-}
-
-// PaywallBuildWithdrawalPlacement A place serving the build, and what it serves instead while the build is withdrawn.
-type PaywallBuildWithdrawalPlacement struct {
-	// Environment The keys served there: `production`, or `test`, which a test key reads.
-	Environment PaywallBuildWithdrawalPlacementEnvironment `json:"environment"`
-
-	// ExperimentId For a `test_arm`, the experiment, `exp_...`; null otherwise.
-	ExperimentId *string `json:"experimentId"`
-
-	// ExperimentName For a `test_arm`, the experiment's name; null otherwise.
-	ExperimentName *string `json:"experimentName"`
-
-	// HasPins For a `location`, whether people pinned there are shown the paywall; false for a `test_arm`.
-	HasPins bool `json:"hasPins"`
-
-	// HasRules For a `location`, whether rules there show the paywall to some of those keys; false for a `test_arm`.
-	HasRules bool `json:"hasRules"`
-
-	// HasShowing For a `location`, whether its own showing serves the paywall to those keys; false for a `test_arm`.
-	HasShowing bool `json:"hasShowing"`
-
-	// IsPaused For a `test_arm`, whether its experiment is paused, showing everyone its control arm; false otherwise.
-	IsPaused bool `json:"isPaused"`
-
-	// Kind How the place serves the build: `location`, through the location's own showing, rules or pins naming the paywall while the build is deployed; or `test_arm`, an arm of a running or paused A/B test that keeps the build there.
-	Kind PaywallBuildWithdrawalPlacementKind `json:"kind"`
-
-	// PaywallLocationId The location, `pw_loc_...`.
-	PaywallLocationId string `json:"paywallLocationId"`
-
-	// PaywallLocationName The location's name.
-	PaywallLocationName string `json:"paywallLocationName"`
-
-	// ServedBuildNumber The build apps that can show every build are served there instead while this one is withdrawn: the most recent earlier build deployed there that is not withdrawn and fits the location, preferring for an arm the builds it kept before. Null when there is none, so they are shown no paywall there.
-	ServedBuildNumber *int `json:"servedBuildNumber"`
-
-	// VariantId For a `test_arm`, the arm, `exp_var_...`; null otherwise.
-	VariantId *string `json:"variantId"`
-
-	// VariantName For a `test_arm`, the arm's name; null otherwise.
-	VariantName *string `json:"variantName"`
-}
-
-// PaywallBuildWithdrawalPlacementEnvironment The keys served there: `production`, or `test`, which a test key reads.
-type PaywallBuildWithdrawalPlacementEnvironment string
-
-// PaywallBuildWithdrawalPlacementKind How the place serves the build: `location`, through the location's own showing, rules or pins naming the paywall while the build is deployed; or `test_arm`, an arm of a running or paused A/B test that keeps the build there.
-type PaywallBuildWithdrawalPlacementKind string
-
-// PaywallComponentJsonEncoding defines model for PaywallComponentJsonEncoding.
-type PaywallComponentJsonEncoding struct {
-	// Category The group the editor lists the component in; null for the project's default group.
-	Category *string `json:"category"`
-
-	// CreatedAt When the component was created, as an ISO 8601 timestamp.
-	CreatedAt string `json:"createdAt"`
-
-	// Id The component's id, `cmp_...`.
-	Id                 string                              `json:"id"`
-	LatestReadyVersion PaywallComponentVersionJsonEncoding `json:"latestReadyVersion"`
-	LatestVersion      PaywallComponentVersionJsonEncoding `json:"latestVersion"`
-
-	// ProjectId The project the component belongs to.
-	ProjectId string `json:"projectId"`
-
-	// Slug The component's slug, unique in the project: lowercase letters, digits and dashes, at most 63 characters. Placed instances name the component `project/<slug>`.
-	Slug string `json:"slug"`
-
-	// Title The name the editor shows.
-	Title string `json:"title"`
-
-	// UpdatedAt When the component last changed, as an ISO 8601 timestamp.
-	UpdatedAt string `json:"updatedAt"`
-}
-
-// PaywallComponentUseJsonEncoding defines model for PaywallComponentUseJsonEncoding.
-type PaywallComponentUseJsonEncoding struct {
-	// ContentHash The SHA-256 of the embedded module, in hex.
-	ContentHash string `json:"contentHash"`
-
-	// PublishedPaywallCount How many of the project's published paywalls embed this version.
-	PublishedPaywallCount int `json:"publishedPaywallCount"`
-
-	// Slug How placed instances name the component: its project slug, or `<publisher>/<name>` for a registry component.
-	Slug string `json:"slug"`
-
-	// Source Where the component comes from: `project` for one of the project's own components, `registry` for an installed registry component.
-	Source PaywallComponentUseJsonEncodingSource `json:"source"`
-
-	// Version The embedded version's number, counted from 1.
-	Version int `json:"version"`
-}
-
-// PaywallComponentUseJsonEncodingSource Where the component comes from: `project` for one of the project's own components, `registry` for an installed registry component.
-type PaywallComponentUseJsonEncodingSource string
-
-// PaywallComponentVersionDetailJsonEncoding defines model for PaywallComponentVersionDetailJsonEncoding.
-type PaywallComponentVersionDetailJsonEncoding struct {
-	// BuildLog The build's output; null for uploaded modules and until a build finishes.
-	BuildLog *string `json:"buildLog"`
-
-	// BuiltAt When the module was built or uploaded, as an ISO 8601 timestamp; null until then.
-	BuiltAt *string `json:"builtAt"`
-
-	// ByteSize The module's size in bytes; null until the version is built.
-	ByteSize *int `json:"byteSize"`
-
-	// ComponentId The id of the component the version belongs to, `cmp_...`.
-	ComponentId string `json:"componentId"`
-
-	// Conformance What the component conformance suite found on a module, and the `panel` check on its editor panel module.
-	Conformance ComponentConformanceResult `json:"conformance"`
-
-	// ContentHash The SHA-256 of the module, in hex; placed instances pin it. Null until the version is built.
-	ContentHash *string `json:"contentHash"`
-
-	// CreatedAt When the version was created, as an ISO 8601 timestamp.
-	CreatedAt string `json:"createdAt"`
-
-	// CreatedBy Who created the version: the id of the signed-in person, or the name of the API key.
-	CreatedBy string `json:"createdBy"`
-
-	// DeprecatedAt When the version was deprecated, as an ISO 8601 timestamp; null when it is not.
-	DeprecatedAt *string `json:"deprecatedAt"`
-
-	// Id The version's id, `cmp_ver_...`.
-	Id string `json:"id"`
-
-	// IsDeprecated Whether the version is deprecated: it cannot be newly inserted or published.
-	IsDeprecated bool `json:"isDeprecated"`
-
-	// Manifest The module's `vh.manifest` JSON: an ABI 2 module's component definition, or an ABI 1 manifest. Null until the version is built.
-	Manifest interface{} `json:"manifest"`
-
-	// PanelHash The SHA-256 of the editor panel module, in hex; null when the definition declares no panel or it is not built yet.
-	PanelHash *string `json:"panelHash"`
-
-	// SourceFiles The crate's files, keyed by path such as `src/lib.rs`; null for uploaded modules.
-	SourceFiles *map[string]string `json:"sourceFiles"`
-
-	// SourceKind Where the version came from: `wasm` for an uploaded prebuilt module, `rust` for a crate the server builds.
-	SourceKind PaywallComponentVersionDetailJsonEncodingSourceKind `json:"sourceKind"`
-
-	// Status The build status. Uploaded modules are `ready` at once; Rust sources move from `queued` through `building` to `ready` or `failed`.
-	Status PaywallComponentVersionDetailJsonEncodingStatus `json:"status"`
-
-	// Version The version number, counting the component's versions from 1; placed instances pin it.
-	Version int `json:"version"`
-
-	// Warnings What the server could not check or store for the version.
-	Warnings Arrays1 `json:"warnings"`
-}
-
-// PaywallComponentVersionDetailJsonEncodingSourceKind Where the version came from: `wasm` for an uploaded prebuilt module, `rust` for a crate the server builds.
-type PaywallComponentVersionDetailJsonEncodingSourceKind string
-
-// PaywallComponentVersionDetailJsonEncodingStatus The build status. Uploaded modules are `ready` at once; Rust sources move from `queued` through `building` to `ready` or `failed`.
-type PaywallComponentVersionDetailJsonEncodingStatus string
-
-// PaywallComponentVersionJsonEncoding defines model for PaywallComponentVersionJsonEncoding.
-type PaywallComponentVersionJsonEncoding struct {
-	// BuiltAt When the module was built or uploaded, as an ISO 8601 timestamp; null until then.
-	BuiltAt *string `json:"builtAt"`
-
-	// ByteSize The module's size in bytes; null until the version is built.
-	ByteSize *int `json:"byteSize"`
-
-	// ComponentId The id of the component the version belongs to, `cmp_...`.
-	ComponentId string `json:"componentId"`
-
-	// Conformance What the component conformance suite found on a module, and the `panel` check on its editor panel module.
-	Conformance ComponentConformanceResult `json:"conformance"`
-
-	// ContentHash The SHA-256 of the module, in hex; placed instances pin it. Null until the version is built.
-	ContentHash *string `json:"contentHash"`
-
-	// CreatedAt When the version was created, as an ISO 8601 timestamp.
-	CreatedAt string `json:"createdAt"`
-
-	// CreatedBy Who created the version: the id of the signed-in person, or the name of the API key.
-	CreatedBy string `json:"createdBy"`
-
-	// DeprecatedAt When the version was deprecated, as an ISO 8601 timestamp; null when it is not.
-	DeprecatedAt *string `json:"deprecatedAt"`
-
-	// Id The version's id, `cmp_ver_...`.
-	Id string `json:"id"`
-
-	// IsDeprecated Whether the version is deprecated: it cannot be newly inserted or published.
-	IsDeprecated bool `json:"isDeprecated"`
-
-	// Manifest The module's `vh.manifest` JSON: an ABI 2 module's component definition, or an ABI 1 manifest. Null until the version is built.
-	Manifest interface{} `json:"manifest"`
-
-	// PanelHash The SHA-256 of the editor panel module, in hex; null when the definition declares no panel or it is not built yet.
-	PanelHash *string `json:"panelHash"`
-
-	// SourceKind Where the version came from: `wasm` for an uploaded prebuilt module, `rust` for a crate the server builds.
-	SourceKind PaywallComponentVersionJsonEncodingSourceKind `json:"sourceKind"`
-
-	// Status The build status. Uploaded modules are `ready` at once; Rust sources move from `queued` through `building` to `ready` or `failed`.
-	Status PaywallComponentVersionJsonEncodingStatus `json:"status"`
-
-	// Version The version number, counting the component's versions from 1; placed instances pin it.
-	Version int `json:"version"`
-
-	// Warnings What the server could not check or store for the version.
-	Warnings Arrays1 `json:"warnings"`
-}
-
-// PaywallComponentVersionJsonEncodingSourceKind Where the version came from: `wasm` for an uploaded prebuilt module, `rust` for a crate the server builds.
-type PaywallComponentVersionJsonEncodingSourceKind string
-
-// PaywallComponentVersionJsonEncodingStatus The build status. Uploaded modules are `ready` at once; Rust sources move from `queued` through `building` to `ready` or `failed`.
-type PaywallComponentVersionJsonEncodingStatus string
-
-// PaywallJsonEncoding defines model for PaywallJsonEncoding.
-type PaywallJsonEncoding struct {
-	// ArchivedAt When the paywall was archived, as an ISO 8601 timestamp; null when it is not.
-	ArchivedAt *string `json:"archivedAt"`
-
-	// CreatedAt When the paywall was created, as an ISO 8601 timestamp.
-	CreatedAt *string `json:"createdAt"`
-
-	// Id The paywall's id, `pw_...`.
-	Id string `json:"id"`
-
-	// IsArchived Whether the paywall is archived.
-	IsArchived bool `json:"isArchived"`
-
-	// IsHardPaywall Whether the paywall is meant to keep people until they buy, so apps add no close button to a screen of it that has no way out. False by default: apps show their own close button on such a screen. A change applies to builds made after it.
-	IsHardPaywall bool `json:"isHardPaywall"`
-
-	// IsMadeForLocations Whether what the paywall may exchange with apps follows the locations it is made for, so a paywall made for none exchanges nothing. False only for a paywall made before paywalls were made for locations that has had none since: it keeps the interface its design declares until its first location is added.
-	IsMadeForLocations bool `json:"isMadeForLocations"`
-
-	// Kind What the flow is for: `paywall`, `onboarding`, `feedback`, `reactivation` or `custom`. It labels and groups flows, and decides nothing a flow may do.
-	Kind PaywallKind `json:"kind"`
-
-	// Name The paywall's name, shown in the dashboard.
-	Name string `json:"name"`
-
-	// ProjectId The project the paywall belongs to.
-	ProjectId string `json:"projectId"`
-
-	// Slug The paywall's slug, unique in the project and fixed once created; analytics refer to the paywall by it.
-	Slug string `json:"slug"`
-
-	// ThumbnailUrl The URL of the latest preview image the studio rendered; null until it rendered one.
-	ThumbnailUrl *string `json:"thumbnailUrl"`
-
-	// UpdatedAt When the paywall was last changed, as an ISO 8601 timestamp.
-	UpdatedAt *string `json:"updatedAt"`
-}
-
-// PaywallKind What the flow is for: `paywall`, `onboarding`, `feedback`, `reactivation` or `custom`. It labels and groups flows, and decides nothing a flow may do.
-type PaywallKind string
-
-// PaywallLocationAffectedFlow defines model for PaywallLocationAffectedFlow.
-type PaywallLocationAffectedFlow struct {
-	// Name The flow's name.
-	Name string `json:"name"`
-
-	// PaywallId The flow's id, `pw_...`.
-	PaywallId string `json:"paywallId"`
-
-	// Problems What its design uses of a part the change deprecated, each saying where (the layer, the logic and its step). Each blocks a release of the flow until the design no longer uses it.
-	Problems []string `json:"problems"`
-}
-
-// PaywallLocationDefaultAnswerJsonEncoding defines model for PaywallLocationDefaultAnswerJsonEncoding.
-type PaywallLocationDefaultAnswerJsonEncoding struct {
-	Answer SdkResolvedPaywallJsonEncoding `json:"answer"`
-
-	// Experiment The A/B test at the location, running or paused, whose control arm the answer is; null when no test chose it.
-	Experiment *struct {
-		// Id The A/B test's id, `exp_...`.
-		Id string `json:"id"`
-
-		// Name The A/B test's name.
-		Name string `json:"name"`
-
-		// Status Where the experiment is in its life: a `draft` assigns no traffic, a `running` one splits it between the arms, a `paused` one shows every end user the control arm, and a `concluded` one has promoted a winner and never runs again.
-		Status ExperimentStatus `json:"status"`
-	} `json:"experiment"`
-
-	// InterfaceRevision The revision of the location's interface the answer was taken for.
-	InterfaceRevision int `json:"interfaceRevision"`
-
-	// Requirements What the app's SDK needs to show the answer's build.
-	Requirements struct {
-		// NativeComponents The native components the build uses without a fallback, which the app's SDK must provide for the build to show.
-		NativeComponents []struct {
-			// Id The native component's id.
-			Id string `json:"id"`
-
-			// Version The version the build was published against, which the app's must be compatible with; null for any version.
-			Version *string `json:"version"`
-		} `json:"nativeComponents"`
-
-		// PackageFormat The flow package format of the answer's build (`flowPackage.abiVersion`): an SDK that reads an older format skips it.
-		PackageFormat int `json:"packageFormat"`
-	} `json:"requirements"`
-
-	// WithdrawnBuild The build the location shows, when it is withdrawn: the answer then names the earlier build apps are served instead. Null when the build the location shows is not withdrawn.
-	WithdrawnBuild *struct {
-		// BuildNumber The withdrawn build's number.
-		BuildNumber int `json:"buildNumber"`
-
-		// ReleaseId The withdrawn build's release id.
-		ReleaseId string `json:"releaseId"`
-	} `json:"withdrawnBuild"`
-}
-
-// PaywallLocationEnvironment The environment: `production`, or `test`, which a test key reads. Test follows production until a location is given a test showing of its own.
-type PaywallLocationEnvironment string
-
-// PaywallLocationInterfaceSet defines model for PaywallLocationInterfaceSet.
-type PaywallLocationInterfaceSet struct {
-	// AffectedFlows The flows made for the location whose design still uses something the change deprecated, with what and where. Their interface follows the location at once either way; empty when no design is affected.
-	AffectedFlows []PaywallLocationAffectedFlow `json:"affectedFlows"`
-
-	// ArchivedAt When the location was archived, as an ISO 8601 timestamp; null when it is not.
-	ArchivedAt *string `json:"archivedAt"`
-
-	// CreatedAt When the location was created, as an ISO 8601 timestamp.
-	CreatedAt *string `json:"createdAt"`
-
-	// Description A note on where the location appears in the app; null when it has none.
-	Description *string `json:"description"`
-
-	// Id The location's id, `pw_loc_...`.
-	Id string `json:"id"`
-
-	// Interface What an app provides at the location: the inputs it passes to a flow, the outputs and outcomes it reads back and the app actions it handles, with the `revision` it is at. A paywall can be shown at the location only when its deployed flow asks for nothing the interface lacks, and code generated for an app is built from it.
-	Interface LocationInterface `json:"interface"`
-
-	// IsArchived Whether the location is archived; an archived location shows nothing.
-	IsArchived bool `json:"isArchived"`
-
-	// Name The location's name, shown in the dashboard.
-	Name string `json:"name"`
-
-	// ProjectId The project the location belongs to.
-	ProjectId string                             `json:"projectId"`
-	Showing   PaywallLocationShowingJsonEncoding `json:"showing"`
-
-	// Slug The location's slug, unique in the project and fixed once created; apps ask for the location by it.
-	Slug        string                             `json:"slug"`
-	TestShowing PaywallLocationShowingJsonEncoding `json:"testShowing"`
-
-	// UpdatedAt When the location was last changed, as an ISO 8601 timestamp.
-	UpdatedAt *string `json:"updatedAt"`
-}
-
-// PaywallLocationJsonEncoding defines model for PaywallLocationJsonEncoding.
-type PaywallLocationJsonEncoding struct {
-	// ArchivedAt When the location was archived, as an ISO 8601 timestamp; null when it is not.
-	ArchivedAt *string `json:"archivedAt"`
-
-	// CreatedAt When the location was created, as an ISO 8601 timestamp.
-	CreatedAt *string `json:"createdAt"`
-
-	// Description A note on where the location appears in the app; null when it has none.
-	Description *string `json:"description"`
-
-	// Id The location's id, `pw_loc_...`.
-	Id string `json:"id"`
-
-	// Interface What an app provides at the location: the inputs it passes to a flow, the outputs and outcomes it reads back and the app actions it handles, with the `revision` it is at. A paywall can be shown at the location only when its deployed flow asks for nothing the interface lacks, and code generated for an app is built from it.
-	Interface LocationInterface `json:"interface"`
-
-	// IsArchived Whether the location is archived; an archived location shows nothing.
-	IsArchived bool `json:"isArchived"`
-
-	// Name The location's name, shown in the dashboard.
-	Name string `json:"name"`
-
-	// ProjectId The project the location belongs to.
-	ProjectId string                             `json:"projectId"`
-	Showing   PaywallLocationShowingJsonEncoding `json:"showing"`
-
-	// Slug The location's slug, unique in the project and fixed once created; apps ask for the location by it.
-	Slug        string                             `json:"slug"`
-	TestShowing PaywallLocationShowingJsonEncoding `json:"testShowing"`
-
-	// UpdatedAt When the location was last changed, as an ISO 8601 timestamp.
-	UpdatedAt *string `json:"updatedAt"`
-}
-
-// PaywallLocationPinIdentityType How the pinned end user is named: by their `person_id`, a `distinct_id` your app knows them by, or their `email`, compared ignoring case.
-type PaywallLocationPinIdentityType string
-
-// PaywallLocationPinJsonEncoding defines model for PaywallLocationPinJsonEncoding.
-type PaywallLocationPinJsonEncoding struct {
-	// CreatedAt When the end user was first pinned here, as an ISO 8601 timestamp.
-	CreatedAt string `json:"createdAt"`
-
-	// Environment The environment: `production`, or `test`, which a test key reads. Test follows production until a location is given a test showing of its own.
-	Environment PaywallLocationEnvironment `json:"environment"`
-
-	// Id The pin's id, `pw_loc_pin_...`.
-	Id string `json:"id"`
-
-	// IdentityType How the pinned end user is named: by their `person_id`, a `distinct_id` your app knows them by, or their `email`, compared ignoring case.
-	IdentityType PaywallLocationPinIdentityType `json:"identityType"`
-
-	// IdentityValue The end user's identity of that type; an email is stored in lowercase.
-	IdentityValue string `json:"identityValue"`
-
-	// Note Why the pin exists; null when it has no note.
-	Note *string `json:"note"`
-
-	// PaywallId The paywall the end user is shown here, `pw_...`: its deployed build.
-	PaywallId string `json:"paywallId"`
-
-	// PaywallLocationId The location the end user is pinned at, `pw_loc_...`.
-	PaywallLocationId string `json:"paywallLocationId"`
-}
-
-// PaywallLocationRuleJsonEncoding defines model for PaywallLocationRuleJsonEncoding.
-type PaywallLocationRuleJsonEncoding struct {
-	// Conditions What the rule asks of an end user and their app, as a feature flag's rule does: it matches when all of these hold.
-	Conditions []FeatureFlagConditionJsonEncoding `json:"conditions"`
-
-	// Environment The environment: `production`, or `test`, which a test key reads. Test follows production until a location is given a test showing of its own.
-	Environment PaywallLocationEnvironment `json:"environment"`
-
-	// Id The rule's id, `pw_loc_rule_...`. Replacing the rules gives each a new one.
-	Id string `json:"id"`
-
-	// Name A name for the rule; null when it has none.
-	Name *string `json:"name"`
-
-	// PaywallId The paywall the end users it matches are shown, `pw_...`: its deployed build.
-	PaywallId string `json:"paywallId"`
-
-	// PaywallLocationId The location the rule is at, `pw_loc_...`.
-	PaywallLocationId string `json:"paywallLocationId"`
-
-	// Position Where the rule is read among its environment's rules, from 0.
-	Position int `json:"position"`
-}
-
-// PaywallLocationRulesJsonEncoding defines model for PaywallLocationRulesJsonEncoding.
-type PaywallLocationRulesJsonEncoding struct {
-	// Rules The environment's rules, in the order they are read.
-	Rules []PaywallLocationRuleJsonEncoding `json:"rules"`
-}
-
-// PaywallLocationShowingJsonEncoding defines model for PaywallLocationShowingJsonEncoding.
-type PaywallLocationShowingJsonEncoding struct {
-	// BuildNumber The number of the paywall's build served; null for a `feature_flag` showing. Deploying another build starts a new showing.
-	BuildNumber *int `json:"buildNumber"`
-
-	// CreatedByUserId The team member who set it, or whose deploy started it, `user_...`; null when a project key did, or they no longer exist.
-	CreatedByUserId *string `json:"createdByUserId"`
-
-	// EndedAt When the location stopped showing it, as an ISO 8601 timestamp; null for the current showing of its environment.
-	EndedAt *string `json:"endedAt"`
-
-	// Environment Whose apps it reaches: `production` for every app, test keys' included while test has no showing of its own; `test` for apps using a test key only.
-	Environment PaywallLocationShowingJsonEncodingEnvironment `json:"environment"`
-
-	// FeatureFlagId The feature flag deciding what is served, `ff_...`; null for a `paywall` showing.
-	FeatureFlagId *string `json:"featureFlagId"`
-
-	// Id The showing's id, `pw_loc_show_...`.
-	Id string `json:"id"`
-
-	// PaywallId The paywall served, `pw_...`; null for a `feature_flag` showing.
-	PaywallId *string `json:"paywallId"`
-
-	// PaywallLocationId The location that showed it, `pw_loc_...`.
-	PaywallLocationId string `json:"paywallLocationId"`
-
-	// StartedAt When the location started showing it, as an ISO 8601 timestamp.
-	StartedAt string `json:"startedAt"`
-
-	// Type What a showing serves: a `paywall`'s deployed build, or a `feature_flag` whose variants decide the paywall, as a running A/B test does.
-	Type PaywallLocationShowingType `json:"type"`
-}
-
-// PaywallLocationShowingJsonEncodingEnvironment defines model for PaywallLocationShowingJsonEncoding.Environment.
-type PaywallLocationShowingJsonEncodingEnvironment string
-
-// PaywallLocationShowingType What a showing serves: a `paywall`'s deployed build, or a `feature_flag` whose variants decide the paywall, as a running A/B test does.
-type PaywallLocationShowingType string
-
-// PaywallSupportedLocationJsonEncoding defines model for PaywallSupportedLocationJsonEncoding.
-type PaywallSupportedLocationJsonEncoding struct {
-	AddedAt string `json:"addedAt"`
-
-	// Conflicts Where the location disagrees with another location the paywall is made for, so no interface is right for both, each with what to change and on which locations. A build of the paywall fails until there are none.
-	Conflicts []LocationProblem `json:"conflicts"`
-
-	// Id The location's id, `pw_loc_...`.
-	Id string `json:"id"`
-
-	// InUseReason Why the location cannot be removed now, and what to do first; null when it can.
-	InUseReason *string `json:"inUseReason"`
-
-	// Interface What an app provides at the location: the inputs it passes to a flow, the outputs and outcomes it reads back and the app actions it handles, with the `revision` it is at. A paywall can be shown at the location only when its deployed flow asks for nothing the interface lacks, and code generated for an app is built from it.
-	Interface LocationInterface `json:"interface"`
-
-	// IsArchived Whether the location is archived; an archived location counts for nothing the paywall may exchange.
-	IsArchived bool `json:"isArchived"`
-
-	// IsInUse Whether the paywall is shown, placed by an A/B test, pinned or matched by a rule at the location, so the location cannot be removed from it now.
-	IsInUse bool `json:"isInUse"`
-
-	// Name The location's name, shown in the dashboard.
-	Name string `json:"name"`
-
-	// Position Where the location is in the paywall's list, from 0.
-	Position int `json:"position"`
-
-	// Slug The location's slug; apps ask for the location by it.
-	Slug string `json:"slug"`
-}
-
-// PaywallTemplateJsonEncoding defines model for PaywallTemplateJsonEncoding.
-type PaywallTemplateJsonEncoding struct {
-	// Description What the template's design holds.
-	Description string `json:"description"`
-
-	// Id The template's id, which `paywalls.create` takes as `template`.
-	Id string `json:"id"`
-
-	// Kind What the flow is for: `paywall`, `onboarding`, `feedback`, `reactivation` or `custom`. It labels and groups flows, and decides nothing a flow may do.
-	Kind PaywallKind `json:"kind"`
-
-	// Links The links the design opens, which have no address until one is given with `templateLinks` or entered in the designer.
-	Links []struct {
-		// Id The link's id: its key in `templateLinks`.
-		Id string `json:"id"`
-
-		// Label What the link opens.
-		Label string `json:"label"`
-	} `json:"links"`
-
-	// Name The template's name.
-	Name string `json:"name"`
-
-	// ProductSlugs The slugs the design sells its products as, the keys of `templateProducts`; the same as `products`' slugs.
-	ProductSlugs []string `json:"productSlugs"`
-
-	// Products The products the design sells. Choose the project's product for each with `templateProducts` when creating a paywall.
-	Products []struct {
-		// Role What the design sells it as.
-		Role string `json:"role"`
-
-		// Slug The slug the design sells it as: its key in `templateProducts`.
-		Slug string `json:"slug"`
-	} `json:"products"`
-}
-
-// PaywallUseJsonEncoding defines model for PaywallUseJsonEncoding.
-type PaywallUseJsonEncoding struct {
-	// Description The use as a person reads it, naming the location and any A/B test.
-	Description string `json:"description"`
-
-	// Environment Whose requests the use answers: `production` (every key) or `test` (test keys only). An A/B test always places it in `production`.
-	Environment PaywallUseJsonEncodingEnvironment `json:"environment"`
-
-	// ExperimentId For `experiment`, the A/B test's id, `exp_...`; null otherwise.
-	ExperimentId *string `json:"experimentId"`
-
-	// Kind How the paywall is in use: `showing`, the location shows it; `rule`, one of the location's rules shows it; `pin`, people are pinned to it at the location; `experiment`, an arm of an A/B test that is not concluded or archived places it there, or would once the draft starts.
-	Kind PaywallUseJsonEncodingKind `json:"kind"`
-
-	// PaywallLocationId The location's id, `pw_loc_...`.
-	PaywallLocationId string `json:"paywallLocationId"`
-}
-
-// PaywallUseJsonEncodingEnvironment defines model for PaywallUseJsonEncoding.Environment.
-type PaywallUseJsonEncodingEnvironment string
-
-// PaywallUseJsonEncodingKind How the paywall is in use: `showing`, the location shows it; `rule`, one of the location's rules shows it; `pin`, people are pinned to it at the location; `experiment`, an arm of an A/B test that is not concluded or archived places it there, or would once the draft starts.
-type PaywallUseJsonEncodingKind string
 
 // PerkJsonEncoding defines model for PerkJsonEncoding.
 type PerkJsonEncoding struct {
@@ -16149,7 +15681,7 @@ type ProductJsonEncoding struct {
 	// ProjectId The project the product belongs to.
 	ProjectId string `json:"projectId"`
 
-	// Slug How SDKs and paywalls name the product, unique in the project, such as `pro_monthly`.
+	// Slug How SDKs and flows name the product, unique in the project, such as `pro_monthly`.
 	Slug string `json:"slug"`
 
 	// Type What buying the product gives: `subscription` renews every billing period, `one_time` is kept for good, and `one_time_consumable` is used up, such as a pack of credits.
@@ -16182,10 +15714,10 @@ type ProjectSchemaResponseJsonEncoding struct {
 	// EnabledProviders The stores the project sells in.
 	EnabledProviders []ProjectSchemaResponseJsonEncodingEnabledProviders `json:"enabledProviders"`
 
-	// Locations The project's paywall locations.
+	// Locations The project's locations.
 	Locations []SchemaLocationJsonEncoding `json:"locations"`
 
-	// NativeComponents The editor-built components rendered natively in the paywalls' deployed releases, one entry per contract. Two entries share a name when paywalls use different versions of it.
+	// NativeComponents The editor-built components rendered natively in the flows' deployed releases, one entry per contract. Two entries share a name when flows use different versions of it.
 	NativeComponents []SchemaNativeComponentJsonEncoding `json:"nativeComponents"`
 
 	// Perks The project's perks.
@@ -16194,7 +15726,7 @@ type ProjectSchemaResponseJsonEncoding struct {
 	// Products The project's products.
 	Products []SchemaProductJsonEncoding `json:"products"`
 
-	// Version The schema's version, `sha256:<hex>`, which changes whenever code generated from the schema would: its perks, products, store mappings, locations or native component contracts. Enabling a store or another paywall using a component leaves it as it is.
+	// Version The schema's version, `sha256:<hex>`, which changes whenever code generated from the schema would: its perks, products, store mappings, locations or native component contracts. Enabling a store or another flow using a component leaves it as it is.
 	Version string `json:"version"`
 }
 
@@ -16239,270 +15771,6 @@ type ProjectSetup struct {
 	// Version Version of the setup instructions.
 	Version int `json:"version"`
 }
-
-// PublishedComponentBundleFile An image a component bundle ships, base64 encoded, with its media type.
-type PublishedComponentBundleFile struct {
-	// Base64 The image, base64 encoded.
-	Base64 string `json:"base64"`
-
-	// ContentType The image's media type: `image/png`, `image/svg+xml` or `image/webp` for the icon; `image/png`, `image/jpeg` or `image/webp` for a thumbnail.
-	ContentType string `json:"contentType"`
-}
-
-// PublishedComponentChange One difference between the installed and the target version.
-type PublishedComponentChange struct {
-	// Kind What changed.
-	Kind PublishedComponentChangeKind `json:"kind"`
-
-	// Name The name of the capability, prop or event that changed.
-	Name string `json:"name"`
-}
-
-// PublishedComponentChangeKind What changed.
-type PublishedComponentChangeKind string
-
-// PublishedComponentFileJsonEncoding defines model for PublishedComponentFileJsonEncoding.
-type PublishedComponentFileJsonEncoding struct {
-	// Base64 The file's contents, base64 encoded.
-	Base64 string `json:"base64"`
-
-	// ContentType The file's media type, such as `image/png` or `text/markdown; charset=utf-8`.
-	ContentType string `json:"contentType"`
-}
-
-// PublishedComponentFileKind A file a registry component version ships: its `icon`, a preview `thumbnail`, its `readme` or its `agent_guide`.
-type PublishedComponentFileKind string
-
-// PublishedComponentInstallConsent A person's acceptance of a reviewed version: its semantic version and every capability it asks for.
-type PublishedComponentInstallConsent struct {
-	// Capabilities Every capability the version asks for, `targetCapabilities` of the install review.
-	Capabilities []string `json:"capabilities"`
-
-	// Version The reviewed semantic version, `targetVersion` of the install review.
-	Version string `json:"version"`
-}
-
-// PublishedComponentInstallJsonEncoding defines model for PublishedComponentInstallJsonEncoding.
-type PublishedComponentInstallJsonEncoding struct {
-	// AvailableUpdate The semantic version updating would move to, the newest ready one in the range; null when the install is current.
-	AvailableUpdate *string `json:"availableUpdate"`
-
-	// ConsentedCapabilities The capabilities the project accepted for the component.
-	ConsentedCapabilities []string `json:"consentedCapabilities"`
-
-	// CreatedAt When the component was installed, as an ISO 8601 timestamp.
-	CreatedAt string `json:"createdAt"`
-
-	// Id The install's id, `cmp_inst_...`.
-	Id string `json:"id"`
-
-	// InstalledBy Who last installed or updated it: the id of the signed-in person, or the name of the API key.
-	InstalledBy string `json:"installedBy"`
-
-	// ProjectId The project the component is installed in.
-	ProjectId string `json:"projectId"`
-
-	// RegistryComponentId The id of the installed registry component, `cmp_pkg_...`.
-	RegistryComponentId string `json:"registryComponentId"`
-
-	// Slug The component's full name, `<publisher>/<name>`.
-	Slug string `json:"slug"`
-
-	// UpdatedAt When the install last changed, as an ISO 8601 timestamp.
-	UpdatedAt string `json:"updatedAt"`
-
-	// Version The semantic version of `versionId`.
-	Version string `json:"version"`
-
-	// VersionId The id of the version the install is pinned to, `cmp_pkg_ver_...`.
-	VersionId string `json:"versionId"`
-
-	// VersionRange The versions the install follows: `*`, an exact version such as `1.2.0`, `^1.2.0` (same major version) or `~1.2.0` (same minor version).
-	VersionRange string `json:"versionRange"`
-
-	// VersionStatus The status of a registry component version: `ready` versions can be installed; `deprecated` and `yanked` ones cannot. A deprecation can be lifted; a yank is final.
-	VersionStatus PublishedComponentVersionStatus `json:"versionStatus"`
-}
-
-// PublishedComponentInstallReviewJsonEncoding defines model for PublishedComponentInstallReviewJsonEncoding.
-type PublishedComponentInstallReviewJsonEncoding struct {
-	// AddedCapabilities The capabilities the target version asks for that the installed version does not; all of them for a new install.
-	AddedCapabilities []string `json:"addedCapabilities"`
-
-	// Changes The capabilities, props and events the target version adds, removes or changes, compared with the installed version.
-	Changes []PublishedComponentChange `json:"changes"`
-
-	// CurrentVersion The semantic version the project has installed; null for a new install.
-	CurrentVersion *string `json:"currentVersion"`
-
-	// CurrentVersionId The id of the version the project has installed; null for a new install.
-	CurrentVersionId *string `json:"currentVersionId"`
-
-	// IsConsentRequired Whether installing needs `consent`: the version adds capabilities, or removes or retypes props or events.
-	IsConsentRequired bool `json:"isConsentRequired"`
-
-	// RegistryComponentId The id of the registry component, `cmp_pkg_...`.
-	RegistryComponentId string `json:"registryComponentId"`
-
-	// TargetCapabilities Every capability the target version asks for; consent sends them all back.
-	TargetCapabilities []string `json:"targetCapabilities"`
-
-	// TargetVersion The semantic version of `targetVersionId`; consent sends it back.
-	TargetVersion string `json:"targetVersion"`
-
-	// TargetVersionId The id of the version installing would move to: the newest ready one in the range.
-	TargetVersionId string `json:"targetVersionId"`
-
-	// VersionRange The version range the review resolved.
-	VersionRange string `json:"versionRange"`
-}
-
-// PublishedComponentJsonEncoding defines model for PublishedComponentJsonEncoding.
-type PublishedComponentJsonEncoding struct {
-	// Category The group the editor lists the component in; empty when none.
-	Category string `json:"category"`
-
-	// CreatedAt When the component's first version was published, as an ISO 8601 timestamp.
-	CreatedAt string `json:"createdAt"`
-
-	// DeprecatedAt When the component was deprecated, as an ISO 8601 timestamp; null when it is not.
-	DeprecatedAt *string `json:"deprecatedAt"`
-
-	// DeprecationMessage Why the component was deprecated, for installers; null when none was given.
-	DeprecationMessage *string `json:"deprecationMessage"`
-
-	// Description What the component does, from the newest version's definition.
-	Description string `json:"description"`
-
-	// Id The registry component's id, `cmp_pkg_...`.
-	Id string `json:"id"`
-
-	// InstallId The id of this project's install of the component; null when not installed.
-	InstallId *string `json:"installId"`
-
-	// IsDeprecated Whether the whole component is deprecated: it cannot be newly installed or inserted.
-	IsDeprecated bool `json:"isDeprecated"`
-
-	// Keywords Words people can search for the component by.
-	Keywords []string `json:"keywords"`
-
-	// LatestVersion The semantic version of `latestVersionId`.
-	LatestVersion *string `json:"latestVersion"`
-
-	// LatestVersionId The id of the newest ready version, or of the newest version when none is ready; null before any is published.
-	LatestVersionId *string `json:"latestVersionId"`
-
-	// Name The component's name in the namespace, the second part of `slug`.
-	Name string `json:"name"`
-
-	// OrganizationId The organization (team) whose registry lists the component. Voidhash's own components (`voidhash/<name>`) are listed in every organization's.
-	OrganizationId string `json:"organizationId"`
-
-	// OwnerProjectId The project that owns the component and may publish, deprecate and yank its versions; null when none is known, and for Voidhash's own components, which only Voidhash publishes.
-	OwnerProjectId *string `json:"ownerProjectId"`
-
-	// Publisher The publisher's namespace, the first part of `slug`.
-	Publisher string `json:"publisher"`
-
-	// Slug The component's full name, `<publisher>/<name>`; placed instances name it by it.
-	Slug string `json:"slug"`
-
-	// Title The name people see, from the newest version's definition.
-	Title string `json:"title"`
-
-	// UpdatedAt When the component last changed, as an ISO 8601 timestamp.
-	UpdatedAt string `json:"updatedAt"`
-
-	// VersionCount How many versions were published.
-	VersionCount int `json:"versionCount"`
-}
-
-// PublishedComponentThumbnail A preview of one preview state: a PNG, JPEG or WebP image of at most 1 MiB.
-type PublishedComponentThumbnail struct {
-	// Base64 The image, base64 encoded.
-	Base64 string `json:"base64"`
-
-	// ContentType The image's media type: `image/png`, `image/svg+xml` or `image/webp` for the icon; `image/png`, `image/jpeg` or `image/webp` for a thumbnail.
-	ContentType string `json:"contentType"`
-
-	// State The preview state the thumbnail shows; one of the definition's `previewStates`.
-	State string `json:"state"`
-}
-
-// PublishedComponentVersionJsonEncoding defines model for PublishedComponentVersionJsonEncoding.
-type PublishedComponentVersionJsonEncoding struct {
-	// BundleHash The SHA-256 of the whole bundle, in hex; publishing the same bundle again returns this version.
-	BundleHash string `json:"bundleHash"`
-
-	// ByteSize The module's size in bytes.
-	ByteSize int `json:"byteSize"`
-
-	// Capabilities What the component can do for the person using your app: `commerce`, `links`, `analytics`, `navigation` or `haptics`. Installing asks to accept them.
-	Capabilities []string `json:"capabilities"`
-
-	// Conformance What the component conformance suite found on a module, and the `panel` check on its editor panel module.
-	Conformance ComponentConformanceResult `json:"conformance"`
-
-	// ContentHash The SHA-256 of the module, in hex; placed instances pin it.
-	ContentHash string `json:"contentHash"`
-
-	// CreatedBy Who published the version: the id of the signed-in person, or the name of the API key.
-	CreatedBy string `json:"createdBy"`
-
-	// Definition The version's component definition, the contents of `component.json`.
-	Definition interface{} `json:"definition"`
-
-	// HasAgentGuide Whether the version ships an agent guide (`agent.md`).
-	HasAgentGuide bool `json:"hasAgentGuide"`
-
-	// HasIcon Whether the version ships an icon.
-	HasIcon bool `json:"hasIcon"`
-
-	// HasPanel Whether the version ships an editor panel module.
-	HasPanel bool `json:"hasPanel"`
-
-	// HasReadme Whether the version ships a README.
-	HasReadme bool `json:"hasReadme"`
-
-	// Id The version's id, `cmp_pkg_ver_...`.
-	Id string `json:"id"`
-
-	// InstallCount How many projects of the organization have their install pinned to this version.
-	InstallCount int `json:"installCount"`
-
-	// Manifest The module's `vh.manifest` JSON.
-	Manifest interface{} `json:"manifest"`
-
-	// Number The version number, counting the component's versions from 1 in publishing order; placed instances pin it.
-	Number int `json:"number"`
-
-	// PublishedAt When the version was published, as an ISO 8601 timestamp.
-	PublishedAt string `json:"publishedAt"`
-
-	// PublishedPaywallCount How many published paywalls of the organization embed this version.
-	PublishedPaywallCount int `json:"publishedPaywallCount"`
-
-	// RegistryComponentId The id of the registry component the version belongs to, `cmp_pkg_...`.
-	RegistryComponentId string `json:"registryComponentId"`
-
-	// Status The status of a registry component version: `ready` versions can be installed; `deprecated` and `yanked` ones cannot. A deprecation can be lifted; a yank is final.
-	Status PublishedComponentVersionStatus `json:"status"`
-
-	// StatusMessage Why the version was deprecated or yanked, for installers; null when none.
-	StatusMessage *string `json:"statusMessage"`
-
-	// ThumbnailStates The preview states the version ships a thumbnail for.
-	ThumbnailStates []string `json:"thumbnailStates"`
-
-	// Version The semantic version, from the definition.
-	Version string `json:"version"`
-
-	// Warnings What the server could not check or store for the version.
-	Warnings []ComponentWarning `json:"warnings"`
-}
-
-// PublishedComponentVersionStatus The status of a registry component version: `ready` versions can be installed; `deprecated` and `yanked` ones cannot. A deprecation can be lifted; a yank is final.
-type PublishedComponentVersionStatus string
 
 // PushNotificationConfigurationJsonEncoding defines model for PushNotificationConfigurationJsonEncoding.
 type PushNotificationConfigurationJsonEncoding struct {
@@ -16780,13 +16048,13 @@ type PutFeatureFlagOverrideBodyJsonEncoding struct {
 	VariantKey *string `json:"variantKey"`
 }
 
-// PutPaywallLocationPinBodyJsonEncoding defines model for PutPaywallLocationPinBodyJsonEncoding.
-type PutPaywallLocationPinBodyJsonEncoding struct {
+// PutLocationPinBodyJsonEncoding defines model for PutLocationPinBodyJsonEncoding.
+type PutLocationPinBodyJsonEncoding struct {
+	// FlowId The flow to show the end user, `pw_...`; it must have a deployed build.
+	FlowId string `json:"flowId"`
+
 	// Note Why the pin exists, such as who is checking what, up to 255 characters. Omitted or null, the pin has no note.
 	Note *string `json:"note"`
-
-	// PaywallId The paywall to show the end user, `pw_...`; it must have a deployed build.
-	PaywallId string `json:"paywallId"`
 }
 
 // QueryAvailableAdAccountsBodyJsonEncoding defines model for QueryAvailableAdAccountsBodyJsonEncoding.
@@ -17103,21 +16371,6 @@ type RegisterDeviceResponseJsonEncoding struct {
 	PushDeviceTokenId string `json:"pushDeviceTokenId"`
 }
 
-// RegistryPublisherJsonEncoding defines model for RegistryPublisherJsonEncoding.
-type RegistryPublisherJsonEncoding struct {
-	// CreatedAt When the namespace was claimed, as an ISO 8601 timestamp.
-	CreatedAt string `json:"createdAt"`
-
-	// Id The publisher's id, `cmp_pub_...`.
-	Id string `json:"id"`
-
-	// Namespace The namespace the organization's registry component slugs start with: lowercase letters, digits and dashes, at most 39 characters.
-	Namespace string `json:"namespace"`
-
-	// OrganizationId The organization (team) the publisher belongs to.
-	OrganizationId string `json:"organizationId"`
-}
-
 // ReplaceExperimentVariantsBodyJsonEncoding defines model for ReplaceExperimentVariantsBodyJsonEncoding.
 type ReplaceExperimentVariantsBodyJsonEncoding struct {
 	// Variants Every arm the experiment has from now on; arms left out are removed. Exactly one is the control, and the weights total 100.
@@ -17143,7 +16396,7 @@ type ReplaceExperimentVariantsBodyJsonEncoding struct {
 		// Name The arm's name.
 		Name string `json:"name"`
 
-		// Placements The paywall the arm shows at each location, at most one per location.
+		// Placements The flow the arm shows at each location, at most one per location.
 		Placements []ExperimentPlacement `json:"placements"`
 
 		// WeightPercentage A share of end users, in percent from 0 to 100 in steps of 0.01: a flag's rollout, or the share of traffic a variant or an experiment's arm gets.
@@ -17166,18 +16419,18 @@ type ReplaceFeatureFlagVariantsBodyJsonEncoding struct {
 	} `json:"variants"`
 }
 
-// ReplacePaywallLocationRulesBodyJsonEncoding defines model for ReplacePaywallLocationRulesBodyJsonEncoding.
-type ReplacePaywallLocationRulesBodyJsonEncoding struct {
+// ReplaceLocationRulesBodyJsonEncoding defines model for ReplaceLocationRulesBodyJsonEncoding.
+type ReplaceLocationRulesBodyJsonEncoding struct {
 	// Rules Every rule the environment has from now on, in the order they are read, at most 20; an empty list removes them all.
 	Rules []struct {
 		// Conditions What the rule asks, 1 to 10 conditions: it matches an end user all of them hold for.
 		Conditions []FeatureFlagConditionInput `json:"conditions"`
 
+		// FlowId The flow to show them, `pw_...`; it must have a deployed build.
+		FlowId string `json:"flowId"`
+
 		// Name A name for the rule, up to 255 characters.
 		Name *string `json:"name"`
-
-		// PaywallId The paywall to show them, `pw_...`; it must have a deployed build.
-		PaywallId string `json:"paywallId"`
 	} `json:"rules"`
 }
 
@@ -17350,13 +16603,22 @@ type SchemaLocationJsonEncoding struct {
 	// Description What the location is for; null when not set.
 	Description *string `json:"description"`
 
-	// Interface What an app provides at the location: the inputs it passes to a flow, the outputs and outcomes it reads back and the app actions it handles, with the `revision` it is at. A paywall can be shown at the location only when its deployed flow asks for nothing the interface lacks, and code generated for an app is built from it.
+	// Interface What an app provides at the location: the inputs it passes to a flow, the outputs and outcomes it reads back and the app actions it handles, with the `revision` it is at. A flow can be shown at the location only when its deployed build asks for nothing the interface lacks, and code generated for an app is built from it.
 	Interface LocationInterface `json:"interface"`
 
 	// Name The location's display name.
 	Name string `json:"name"`
 
-	// Slug The location's slug, which the app shows paywalls by.
+	// Slug The location's slug, which the app shows flows by.
+	Slug string `json:"slug"`
+}
+
+// SchemaNativeComponentFlowJsonEncoding defines model for SchemaNativeComponentFlowJsonEncoding.
+type SchemaNativeComponentFlowJsonEncoding struct {
+	// Name The flow's name.
+	Name string `json:"name"`
+
+	// Slug The flow's slug.
 	Slug string `json:"slug"`
 }
 
@@ -17365,29 +16627,20 @@ type SchemaNativeComponentJsonEncoding struct {
 	// Events The events the view emits, by key.
 	Events []SchemaNativeEventJsonEncoding `json:"events"`
 
+	// Flows The flows whose deployed release uses this contract, by slug.
+	Flows []SchemaNativeComponentFlowJsonEncoding `json:"flows"`
+
 	// Id The component's id, `native/<name>`, which the app registers its view under.
 	Id string `json:"id"`
 
 	// Name The name the designer gave the component's native rendering.
 	Name string `json:"name"`
 
-	// Paywalls The paywalls whose deployed release uses this contract, by slug.
-	Paywalls []SchemaNativeComponentPaywallJsonEncoding `json:"paywalls"`
-
 	// Props The properties the view reads, by key.
 	Props []SchemaNativePropJsonEncoding `json:"props"`
 
 	// Version 12 hex characters naming the contract; any change to its properties or events changes it, and apps with a view of another version show the designed component instead.
 	Version string `json:"version"`
-}
-
-// SchemaNativeComponentPaywallJsonEncoding defines model for SchemaNativeComponentPaywallJsonEncoding.
-type SchemaNativeComponentPaywallJsonEncoding struct {
-	// Name The paywall's name.
-	Name string `json:"name"`
-
-	// Slug The paywall's slug.
-	Slug string `json:"slug"`
 }
 
 // SchemaNativeEnumType One of a fixed set of text values.
@@ -17515,7 +16768,7 @@ type SchemaProductProviderJsonEncodingProviderId string
 
 // SchemaVersionJsonEncoding defines model for SchemaVersionJsonEncoding.
 type SchemaVersionJsonEncoding struct {
-	// Version The schema's version, `sha256:<hex>`, which changes whenever code generated from the schema would: its perks, products, store mappings, locations or native component contracts. Enabling a store or another paywall using a component leaves it as it is. Also the `ETag` of the response.
+	// Version The schema's version, `sha256:<hex>`, which changes whenever code generated from the schema would: its perks, products, store mappings, locations or native component contracts. Enabling a store or another flow using a component leaves it as it is. Also the `ETag` of the response.
 	Version string `json:"version"`
 }
 
@@ -17680,7 +16933,7 @@ type SdkFlowPreviewDelivery struct {
 		// AbiVersion The package's format version.
 		AbiVersion SdkFlowPreviewDelivery_FlowPackage_AbiVersion `json:"abiVersion"`
 
-		// Kind What the flow is for, such as `paywall` or `onboarding`.
+		// Kind Always `paywall`. Flows have no type; SDKs only check that it is there.
 		Kind string `json:"kind"`
 
 		// ProductIds The store product ids the package can offer, for prefetching their prices.
@@ -17701,13 +16954,13 @@ type SdkFlowPreviewDelivery struct {
 			Version string `json:"version"`
 		} `json:"runtime"`
 
-		// ScreensWithoutExit The screens an end user cannot leave without buying, by the index the flow reports a screen by: show a close button of your own on them. Empty when every screen has a way out, or when the paywall is meant to keep people until they buy. Absent for releases built before it was recorded; read that as empty.
+		// ScreensWithoutExit The screens an end user has no way out of except by buying, by the index the flow reports a screen by: show a close button of your own on them. Empty when every screen has another way out, or when the flow is set to not be closable. Absent for releases built before it was recorded; read that as empty.
 		ScreensWithoutExit *[]int `json:"screensWithoutExit"`
 
 		// Sha256 The SHA-256 hash of the package's bytes, as hex; verify the download against it.
 		Sha256 string `json:"sha256"`
 
-		// ShouldEndFlowOnPurchase Whether a successful purchase closes the flow, as on a paywall, rather than letting it continue, as in onboarding.
+		// ShouldEndFlowOnPurchase Whether a successful purchase or restore closes the flow when the message from the flow does not say (`endsFlow`).
 		ShouldEndFlowOnPurchase bool `json:"shouldEndFlowOnPurchase"`
 
 		// Url Where to download the package; its content never changes, so cache it by `sha256`.
@@ -17719,6 +16972,20 @@ type SdkFlowPreviewDelivery struct {
 		Name    string                                `json:"name"`
 		Type    SdkFlowPreviewFieldType               `json:"type"`
 	} `json:"inputs"`
+
+	// Lease Signed permission to preview this build on this device, valid until expiresAt (Unix milliseconds). It covers the pairing, the app and SDK that asked and the package. Poll without `lastDeliveryId` for a new one. It never permits showing the flow at a location.
+	Lease struct {
+		Environment SdkFlowPreviewDeliveryLeaseEnvironment `json:"environment"`
+		ExpiresAt   int                                    `json:"expiresAt"`
+		IssuedAt    int                                    `json:"issuedAt"`
+		KeyId       string                                 `json:"keyId"`
+
+		// Nonce The request's `x-nonce`.
+		Nonce          string `json:"nonce"`
+		OrganizationId string `json:"organizationId"`
+		ProjectId      string `json:"projectId"`
+		Signature      string `json:"signature"`
+	} `json:"lease"`
 	Name   string `json:"name"`
 	Number int    `json:"number"`
 
@@ -17753,6 +17020,9 @@ type SdkFlowPreviewDeliveryInputsDefault3 = []string
 type SdkFlowPreviewDelivery_Inputs_Default struct {
 	union json.RawMessage
 }
+
+// SdkFlowPreviewDeliveryLeaseEnvironment defines model for SdkFlowPreviewDelivery.Lease.Environment.
+type SdkFlowPreviewDeliveryLeaseEnvironment string
 
 // SdkFlowPreviewFieldType defines model for SdkFlowPreviewFieldType.
 type SdkFlowPreviewFieldType string
@@ -18103,14 +17373,31 @@ type SdkResolvedPaywallJsonEncoding struct {
 		// Name The location's display name.
 		Name string `json:"name"`
 
-		// Slug The location's slug, which the app shows paywalls by.
+		// Slug The location's slug, which the app shows flows by.
 		Slug string `json:"slug"`
 	} `json:"location"`
+
+	// Proof Signed flow delivery v2. Verify the release against the exact requirements string, which says what an app needs to show the flow. Verify the assignment for this installation, audience, identity generation, nonce and location until expiresAt (Unix milliseconds).
+	Proof *struct {
+		Arm            string                                         `json:"arm"`
+		Assignment     string                                         `json:"assignment"`
+		Environment    SdkResolvedPaywallJsonEncodingProofEnvironment `json:"environment"`
+		Epoch          int                                            `json:"epoch"`
+		ExperimentId   string                                         `json:"experimentId"`
+		ExpiresAt      int                                            `json:"expiresAt"`
+		IssuedAt       int                                            `json:"issuedAt"`
+		KeyId          string                                         `json:"keyId"`
+		Nonce          string                                         `json:"nonce"`
+		OrganizationId string                                         `json:"organizationId"`
+		ProjectId      string                                         `json:"projectId"`
+		Release        string                                         `json:"release"`
+		Requirements   string                                         `json:"requirements"`
+	} `json:"proof"`
 
 	// Showing What the location shows the person now.
 	Showing SdkResolvedPaywallShowingJsonEncoding `json:"showing"`
 
-	// WithdrawnPackages The SHA-256 hashes, as hex, of flow packages withdrawn as bad that the app may hold for this location: never show one of them, not even as the package last shown here when the served one cannot be downloaded. At most 20, the most recently withdrawn of the flows read here; never the served package's hash. Left out when none is, as most answers are, and by servers that predate withdrawals.
+	// WithdrawnPackages SHA-256 hashes of withdrawn flow packages in hex, newest withdrawal first. Never show these packages, including from cache. The complete list contains up to 200 distinct hashes, up to 100 from the location's own flow and 100 from the flow served. It excludes the served package and is omitted when empty.
 	WithdrawnPackages *[]string `json:"withdrawnPackages"`
 }
 
@@ -18124,6 +17411,9 @@ type SdkResolvedPaywallJsonEncodingLocationInterfaceRevision1 string
 type SdkResolvedPaywallJsonEncoding_Location_InterfaceRevision struct {
 	union json.RawMessage
 }
+
+// SdkResolvedPaywallJsonEncodingProofEnvironment defines model for SdkResolvedPaywallJsonEncoding.Proof.Environment.
+type SdkResolvedPaywallJsonEncodingProofEnvironment string
 
 // SdkResolvedPaywallShowingJsonEncoding What the location shows the person now.
 type SdkResolvedPaywallShowingJsonEncoding struct {
@@ -18155,7 +17445,7 @@ type SdkResolvedPaywallShowingJsonEncoding struct {
 			// AbiVersion The package's format version.
 			AbiVersion SdkResolvedPaywallShowingJsonEncoding_PaywallRelease_FlowPackage_AbiVersion `json:"abiVersion"`
 
-			// Kind What the flow is for, such as `paywall` or `onboarding`.
+			// Kind Always `paywall`. Flows have no type; SDKs only check that it is there.
 			Kind string `json:"kind"`
 
 			// ProductIds The store product ids the package can offer, for prefetching their prices.
@@ -18176,13 +17466,13 @@ type SdkResolvedPaywallShowingJsonEncoding struct {
 				Version string `json:"version"`
 			} `json:"runtime"`
 
-			// ScreensWithoutExit The screens an end user cannot leave without buying, by the index the flow reports a screen by: show a close button of your own on them. Empty when every screen has a way out, or when the paywall is meant to keep people until they buy. Absent for releases built before it was recorded; read that as empty.
+			// ScreensWithoutExit The screens an end user has no way out of except by buying, by the index the flow reports a screen by: show a close button of your own on them. Empty when every screen has another way out, or when the flow is set to not be closable. Absent for releases built before it was recorded; read that as empty.
 			ScreensWithoutExit *[]int `json:"screensWithoutExit"`
 
 			// Sha256 The SHA-256 hash of the package's bytes, as hex; verify the download against it.
 			Sha256 string `json:"sha256"`
 
-			// ShouldEndFlowOnPurchase Whether a successful purchase closes the flow, as on a paywall, rather than letting it continue, as in onboarding.
+			// ShouldEndFlowOnPurchase Whether a successful purchase or restore closes the flow when the message from the flow does not say (`endsFlow`).
 			ShouldEndFlowOnPurchase bool `json:"shouldEndFlowOnPurchase"`
 
 			// Url Where to download the package; its content never changes, so cache it by `sha256`.
@@ -18236,7 +17526,7 @@ type SdkResolvedPaywallShowingJsonEncodingType string
 
 // SdkSchemaJsonEncoding defines model for SdkSchemaJsonEncoding.
 type SdkSchemaJsonEncoding struct {
-	// Locations The project's paywall locations, keyed by slug.
+	// Locations The project's locations, keyed by slug.
 	Locations map[string]SdkSchemaLocationJsonEncoding `json:"locations"`
 
 	// Perks The project's perks, keyed by slug.
@@ -18245,7 +17535,7 @@ type SdkSchemaJsonEncoding struct {
 	// Products The project's products, keyed by slug.
 	Products map[string]SdkSchemaProductJsonEncoding `json:"products"`
 
-	// Version The schema's version, `sha256:<hex>`, which changes whenever code generated from the schema would: its perks, products, store mappings, locations or native component contracts. Enabling a store or another paywall using a component leaves it as it is.
+	// Version The schema's version, `sha256:<hex>`, which changes whenever code generated from the schema would: its perks, products, store mappings, locations or native component contracts. Enabling a store or another flow using a component leaves it as it is.
 	Version string `json:"version"`
 }
 
@@ -18254,13 +17544,13 @@ type SdkSchemaLocationJsonEncoding struct {
 	// Description What the location is for; null when not set.
 	Description *string `json:"description"`
 
-	// Interface What an app provides at the location: the inputs it passes to a flow, the outputs and outcomes it reads back and the app actions it handles, with the `revision` it is at. A paywall can be shown at the location only when its deployed flow asks for nothing the interface lacks, and code generated for an app is built from it.
+	// Interface What an app provides at the location: the inputs it passes to a flow, the outputs and outcomes it reads back and the app actions it handles, with the `revision` it is at. A flow can be shown at the location only when its deployed build asks for nothing the interface lacks, and code generated for an app is built from it.
 	Interface LocationInterface `json:"interface"`
 
 	// Name The location's display name.
 	Name string `json:"name"`
 
-	// Slug The location's slug, which the app shows paywalls by.
+	// Slug The location's slug, which the app shows flows by.
 	Slug string `json:"slug"`
 }
 
@@ -18750,24 +18040,24 @@ type SetAgentProjectFileContentBodyJsonEncoding struct {
 	Text string `json:"text"`
 }
 
-// SetPaywallEnvironmentBodyJsonEncoding defines model for SetPaywallEnvironmentBodyJsonEncoding.
-type SetPaywallEnvironmentBodyJsonEncoding struct {
+// SetFlowEnvironmentBodyJsonEncoding defines model for SetFlowEnvironmentBodyJsonEncoding.
+type SetFlowEnvironmentBodyJsonEncoding struct {
 	// BuildId The ready build to deploy there, `pw_build_...`.
 	BuildId string `json:"buildId"`
 }
 
-// SetPaywallLocationInterfaceBody defines model for SetPaywallLocationInterfaceBody.
-type SetPaywallLocationInterfaceBody struct {
+// SetLocationInterfaceBody defines model for SetLocationInterfaceBody.
+type SetLocationInterfaceBody struct {
 	Actions  []LocationInterfaceActionDraft  `json:"actions"`
 	Inputs   []LocationInterfaceInputDraft   `json:"inputs"`
 	Outcomes []LocationInterfaceOutcomeDraft `json:"outcomes"`
 	Outputs  []LocationInterfaceOutputDraft  `json:"outputs"`
 }
 
-// SetPaywallLocationShowingBodyJsonEncoding defines model for SetPaywallLocationShowingBodyJsonEncoding.
-type SetPaywallLocationShowingBodyJsonEncoding struct {
-	// PaywallId The paywall to show, `pw_...`; it must have a deployed build.
-	PaywallId string `json:"paywallId"`
+// SetLocationShowingBodyJsonEncoding defines model for SetLocationShowingBodyJsonEncoding.
+type SetLocationShowingBodyJsonEncoding struct {
+	// FlowId The flow to show, `pw_...`; it must have a deployed build.
+	FlowId string `json:"flowId"`
 }
 
 // SetPersonPushTopicBodyJsonEncoding defines model for SetPersonPushTopicBodyJsonEncoding.
@@ -19329,12 +18619,6 @@ type UpdateCreditCurrencyBodyJsonEncoding struct {
 	Name *string `json:"name"`
 }
 
-// UpdateDevSessionBodyJsonEncoding defines model for UpdateDevSessionBodyJsonEncoding.
-type UpdateDevSessionBodyJsonEncoding struct {
-	// Components The components the run serves now, at most 64.
-	Components []DevSessionComponentJsonEncoding `json:"components"`
-}
-
 // UpdateExperimentBodyJsonEncoding defines model for UpdateExperimentBodyJsonEncoding.
 type UpdateExperimentBodyJsonEncoding struct {
 	// Audience Who the experiment may enroll, replacing the audience it had. While it is a draft any audience can be set; once it has started only `enrollmentPercentage` can change, and only upward.
@@ -19369,6 +18653,24 @@ type UpdateFeatureFlagBodyJsonEncoding struct {
 type UpdateFileBodyJsonEncoding struct {
 	Name     *string `json:"name"`
 	ParentId *string `json:"parentId"`
+}
+
+// UpdateFlowBodyJsonEncoding defines model for UpdateFlowBodyJsonEncoding.
+type UpdateFlowBodyJsonEncoding struct {
+	// IsHardPaywall true marks the flow as meant to keep people in it until they buy or finish, so apps add no close button to a screen of it that has no way out; false lets apps add one. Applies to builds made after the change.
+	IsHardPaywall *bool `json:"isHardPaywall"`
+
+	// Name The new name.
+	Name *string `json:"name"`
+}
+
+// UpdateLocationBodyJsonEncoding defines model for UpdateLocationBodyJsonEncoding.
+type UpdateLocationBodyJsonEncoding struct {
+	// Description The new description; null clears it.
+	Description *string `json:"description"`
+
+	// Name The new name.
+	Name *string `json:"name"`
 }
 
 // UpdateMetaMeasurementSettingsBodyJsonEncoding defines model for UpdateMetaMeasurementSettingsBodyJsonEncoding.
@@ -19449,39 +18751,6 @@ type UpdatePaymentProviderProductMappingBodyJsonEncoding struct {
 	Environment *PaymentProviderProductEnvironment `json:"environment,omitempty"`
 }
 
-// UpdatePaywallBodyJsonEncoding defines model for UpdatePaywallBodyJsonEncoding.
-type UpdatePaywallBodyJsonEncoding struct {
-	// IsHardPaywall true marks the paywall as meant to keep people until they buy, so apps add no close button to a screen of it that has no way out; false lets apps add one. Applies to builds made after the change.
-	IsHardPaywall *bool `json:"isHardPaywall"`
-
-	// Name The new name.
-	Name *string `json:"name"`
-}
-
-// UpdatePaywallComponentBodyJsonEncoding defines model for UpdatePaywallComponentBodyJsonEncoding.
-type UpdatePaywallComponentBodyJsonEncoding struct {
-	// Category The editor group to list the component in, at most 64 characters; null moves it back to the project's default group.
-	Category *string `json:"category"`
-
-	// Title The new title, 1 to 255 characters.
-	Title *string `json:"title"`
-}
-
-// UpdatePaywallComponentVersionBodyJsonEncoding defines model for UpdatePaywallComponentVersionBodyJsonEncoding.
-type UpdatePaywallComponentVersionBodyJsonEncoding struct {
-	// IsDeprecated `true` deprecates the version; `false` lifts its deprecation.
-	IsDeprecated *bool `json:"isDeprecated"`
-}
-
-// UpdatePaywallLocationBodyJsonEncoding defines model for UpdatePaywallLocationBodyJsonEncoding.
-type UpdatePaywallLocationBodyJsonEncoding struct {
-	// Description The new description; null clears it.
-	Description *string `json:"description"`
-
-	// Name The new name.
-	Name *string `json:"name"`
-}
-
 // UpdatePerkBodyJsonEncoding defines model for UpdatePerkBodyJsonEncoding.
 type UpdatePerkBodyJsonEncoding struct {
 	// Name The new name.
@@ -19552,36 +18821,6 @@ type UpdateProjectSettingsBodyJsonEncoding struct {
 		// IsUnlockingProduction Whether store sandbox purchases unlock access in production apps.
 		IsUnlockingProduction bool `json:"isUnlockingProduction"`
 	} `json:"storeSandbox"`
-}
-
-// UpdatePublishedComponentBodyJsonEncoding defines model for UpdatePublishedComponentBodyJsonEncoding.
-type UpdatePublishedComponentBodyJsonEncoding struct {
-	// DeprecationMessage Why the component is deprecated, for installers; only with `isDeprecated: true`.
-	DeprecationMessage *string `json:"deprecationMessage"`
-
-	// IsDeprecated `true` deprecates the whole component; `false` lifts its deprecation.
-	IsDeprecated *bool `json:"isDeprecated"`
-
-	// OwnerProjectId Transfers the component to this project of the organization; only an organization admin can.
-	OwnerProjectId *string `json:"ownerProjectId"`
-}
-
-// UpdatePublishedComponentInstallBodyJsonEncoding defines model for UpdatePublishedComponentInstallBodyJsonEncoding.
-type UpdatePublishedComponentInstallBodyJsonEncoding struct {
-	// Consent A person's acceptance of a reviewed version: its semantic version and every capability it asks for.
-	Consent *PublishedComponentInstallConsent `json:"consent,omitempty"`
-
-	// VersionRange A new range to follow: `*`, an exact version such as `1.2.0`, `^1.2.0` (same major version) or `~1.2.0` (same minor version). Defaults to the install's range.
-	VersionRange *string `json:"versionRange"`
-}
-
-// UpdatePublishedComponentVersionBodyJsonEncoding defines model for UpdatePublishedComponentVersionBodyJsonEncoding.
-type UpdatePublishedComponentVersionBodyJsonEncoding struct {
-	// Status The status of a registry component version: `ready` versions can be installed; `deprecated` and `yanked` ones cannot. A deprecation can be lifted; a yank is final.
-	Status PublishedComponentVersionStatus `json:"status"`
-
-	// StatusMessage Why the version is deprecated or yanked, for installers; restoring a version to `ready` clears it.
-	StatusMessage *string `json:"statusMessage"`
 }
 
 // UpdatePushNotificationConfigurationBodyJsonEncoding defines model for UpdatePushNotificationConfigurationBodyJsonEncoding.
@@ -19712,12 +18951,6 @@ type UpsertProductCreditBodyJsonEncoding struct {
 
 	// TrialAmount How many credits a free trial adds instead, from 0. Leave it out, or send null, for the same as `amount`. Subscriptions only.
 	TrialAmount *int `json:"trialAmount"`
-}
-
-// UpsertRegistryPublisherBodyJsonEncoding defines model for UpsertRegistryPublisherBodyJsonEncoding.
-type UpsertRegistryPublisherBodyJsonEncoding struct {
-	// Namespace The namespace to claim: lowercase letters, digits and dashes, starting with a letter or digit, at most 39 characters. `core`, `project`, `voidhash` and `vh` are reserved.
-	Namespace string `json:"namespace"`
 }
 
 // VoidQlExplainBodyJsonEncoding defines model for VoidQlExplainBodyJsonEncoding.
@@ -20622,13 +19855,13 @@ type AuditLogListParams struct {
 	// Limit How many items to return, from 1 to 100. Defaults to 50.
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 
-	// EntityType Only entries about this kind of entity, such as `product`, `paywall`, `feature_flag` or `api_key`.
+	// EntityType Only entries about this kind of entity, such as `product`, `feature_flag` or `api_key`.
 	EntityType *string `form:"entityType,omitempty" json:"entityType,omitempty"`
 
 	// EntityId Only entries about the entity with this id.
 	EntityId *string `form:"entityId,omitempty" json:"entityId,omitempty"`
 
-	// ParentEntityId Only entries about entities that belong to this one, such as every build of a paywall.
+	// ParentEntityId Only entries about entities that belong to this one, such as every build of a flow.
 	ParentEntityId *string `form:"parentEntityId,omitempty" json:"parentEntityId,omitempty"`
 }
 
@@ -20720,57 +19953,6 @@ type CommentsListParams struct {
 	Limit       *int   `form:"limit,omitempty" json:"limit,omitempty"`
 	SubjectType string `form:"subjectType" json:"subjectType"`
 	SubjectId   string `form:"subjectId" json:"subjectId"`
-}
-
-// ComponentDevSessionsListParams defines parameters for ComponentDevSessionsList.
-type ComponentDevSessionsListParams struct {
-	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
-	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
-
-	// Limit How many items to return, from 1 to 100. Defaults to 50.
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
-}
-
-// ComponentRegistryListInstallsParams defines parameters for ComponentRegistryListInstalls.
-type ComponentRegistryListInstallsParams struct {
-	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
-	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
-
-	// Limit How many items to return, from 1 to 100. Defaults to 50.
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
-}
-
-// ComponentsListUsesParams defines parameters for ComponentsListUses.
-type ComponentsListUsesParams struct {
-	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
-	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
-
-	// Limit How many items to return, from 1 to 100. Defaults to 50.
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
-}
-
-// ComponentsListParams defines parameters for ComponentsList.
-type ComponentsListParams struct {
-	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
-	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
-
-	// Limit How many items to return, from 1 to 100. Defaults to 50.
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
-
-	// Slug Only the component with this slug; the page then holds at most one.
-	Slug *string `form:"slug,omitempty" json:"slug,omitempty"`
-}
-
-// ComponentsListVersionsParams defines parameters for ComponentsListVersions.
-type ComponentsListVersionsParams struct {
-	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
-	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
-
-	// Limit How many items to return, from 1 to 100. Defaults to 50.
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
-
-	// Version Only the version with this number, counted from 1.
-	Version *int `form:"version,omitempty" json:"version,omitempty"`
 }
 
 // CreditsGetBalancesParams defines parameters for CreditsGetBalances.
@@ -20934,6 +20116,66 @@ type FilesListParamsIsArchived string
 // FilesListParamsSort defines parameters for FilesList.
 type FilesListParamsSort string
 
+// FlowTemplatesListParams defines parameters for FlowTemplatesList.
+type FlowTemplatesListParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// FlowsListParams defines parameters for FlowsList.
+type FlowsListParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// IsArchived `true` for only archived flows, `false` for only the others; omitted, both are listed.
+	IsArchived *FlowsListParamsIsArchived `form:"isArchived,omitempty" json:"isArchived,omitempty"`
+
+	// Slug Only the flow with this slug; the page then holds at most one.
+	Slug *string `form:"slug,omitempty" json:"slug,omitempty"`
+}
+
+// FlowsListParamsIsArchived defines parameters for FlowsList.
+type FlowsListParamsIsArchived string
+
+// FlowsListBuildsParams defines parameters for FlowsListBuilds.
+type FlowsListBuildsParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// IsWithdrawn `true` for every withdrawn build of the flow, however old; `false` for the others among its 50 most recent; omitted, its 50 most recent builds.
+	IsWithdrawn *FlowsListBuildsParamsIsWithdrawn `form:"isWithdrawn,omitempty" json:"isWithdrawn,omitempty"`
+}
+
+// FlowsListBuildsParamsIsWithdrawn defines parameters for FlowsListBuilds.
+type FlowsListBuildsParamsIsWithdrawn string
+
+// FlowsListLocationsParams defines parameters for FlowsListLocations.
+type FlowsListLocationsParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// FlowsListUsesParams defines parameters for FlowsListUses.
+type FlowsListUsesParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
 // IdentityVerificationGetStatsParams defines parameters for IdentityVerificationGetStats.
 type IdentityVerificationGetStatsParams struct {
 	// Days How many UTC days to count, today included, from 1 to 30. Defaults to 7.
@@ -20960,6 +20202,93 @@ type InboxListParamsIsArchived string
 
 // InboxListParamsIsNotice defines parameters for InboxList.
 type InboxListParamsIsNotice string
+
+// LocationsListParams defines parameters for LocationsList.
+type LocationsListParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// IsArchived `true` for only archived locations, `false` for only the others; omitted, both are listed.
+	IsArchived *LocationsListParamsIsArchived `form:"isArchived,omitempty" json:"isArchived,omitempty"`
+
+	// Slug Only the location with this slug; the page then holds at most one.
+	Slug *string `form:"slug,omitempty" json:"slug,omitempty"`
+}
+
+// LocationsListParamsIsArchived defines parameters for LocationsList.
+type LocationsListParamsIsArchived string
+
+// LocationsGetDefaultAnswerParams defines parameters for LocationsGetDefaultAnswer.
+type LocationsGetDefaultAnswerParams struct {
+	// InterfaceRevision The revision of the location's interface the app presents it at, as its SDK reports it: the one in `flowRevisions` or the generated types. Defaults to 0, an app that names none.
+	InterfaceRevision *int `form:"interfaceRevision,omitempty" json:"interfaceRevision,omitempty"`
+}
+
+// LocationsListPinsParams defines parameters for LocationsListPins.
+type LocationsListPinsParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Environment Only the pins of one environment: `production` or `test`. Omitted, both are listed.
+	Environment *LocationEnvironment `form:"environment,omitempty" json:"environment,omitempty"`
+}
+
+// LocationsRemovePinParams defines parameters for LocationsRemovePin.
+type LocationsRemovePinParams struct {
+	// Environment The environment the pin is for: `production`, the default, which answers every app, or `test`, which answers apps using a test key only and wins there.
+	Environment *LocationEnvironment `form:"environment,omitempty" json:"environment,omitempty"`
+}
+
+// LocationsUpsertPinParams defines parameters for LocationsUpsertPin.
+type LocationsUpsertPinParams struct {
+	// Environment The environment the pin is for: `production`, the default, which answers every app, or `test`, which answers apps using a test key only and wins there.
+	Environment *LocationEnvironment `form:"environment,omitempty" json:"environment,omitempty"`
+}
+
+// LocationsListRulesParams defines parameters for LocationsListRules.
+type LocationsListRulesParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Environment Only the rules of one environment: `production` or `test`. Omitted, both are listed, production's first.
+	Environment *LocationEnvironment `form:"environment,omitempty" json:"environment,omitempty"`
+}
+
+// LocationsReplaceRulesParams defines parameters for LocationsReplaceRules.
+type LocationsReplaceRulesParams struct {
+	// Environment The environment whose rules are replaced: `production`, the default, whose rules answer every app, or `test`, whose rules answer apps using a test key only and are read first there.
+	Environment *LocationEnvironment `form:"environment,omitempty" json:"environment,omitempty"`
+}
+
+// LocationsClearShowingParams defines parameters for LocationsClearShowing.
+type LocationsClearShowingParams struct {
+	// Environment The environment whose showing is meant: `production`, the default, or `test`, which only apps using a test key see. Test follows production until it is given a showing of its own, and clearing test's goes back to following production.
+	Environment *LocationEnvironment `form:"environment,omitempty" json:"environment,omitempty"`
+}
+
+// LocationsSetShowingParams defines parameters for LocationsSetShowing.
+type LocationsSetShowingParams struct {
+	// Environment The environment whose showing is meant: `production`, the default, or `test`, which only apps using a test key see. Test follows production until it is given a showing of its own, and clearing test's goes back to following production.
+	Environment *LocationEnvironment `form:"environment,omitempty" json:"environment,omitempty"`
+}
+
+// LocationsListShowingsParams defines parameters for LocationsListShowings.
+type LocationsListShowingsParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
 
 // ParticipantsListParams defines parameters for ParticipantsList.
 type ParticipantsListParams struct {
@@ -21062,159 +20391,6 @@ type PaymentProvidersTestParams struct {
 
 // PaymentProvidersListUnmappedProductsParams defines parameters for PaymentProvidersListUnmappedProducts.
 type PaymentProvidersListUnmappedProductsParams struct {
-	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
-	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
-
-	// Limit How many items to return, from 1 to 100. Defaults to 50.
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
-}
-
-// PaywallLocationsListParams defines parameters for PaywallLocationsList.
-type PaywallLocationsListParams struct {
-	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
-	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
-
-	// Limit How many items to return, from 1 to 100. Defaults to 50.
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
-
-	// IsArchived `true` for only archived locations, `false` for only the others; omitted, both are listed.
-	IsArchived *PaywallLocationsListParamsIsArchived `form:"isArchived,omitempty" json:"isArchived,omitempty"`
-
-	// Slug Only the location with this slug; the page then holds at most one.
-	Slug *string `form:"slug,omitempty" json:"slug,omitempty"`
-}
-
-// PaywallLocationsListParamsIsArchived defines parameters for PaywallLocationsList.
-type PaywallLocationsListParamsIsArchived string
-
-// PaywallLocationsGetDefaultAnswerParams defines parameters for PaywallLocationsGetDefaultAnswer.
-type PaywallLocationsGetDefaultAnswerParams struct {
-	// InterfaceRevision The revision of the location's interface the app presents it at, as its SDK reports it: the one in `flowRevisions` or the generated types. Defaults to 0, an app that names none.
-	InterfaceRevision *int `form:"interfaceRevision,omitempty" json:"interfaceRevision,omitempty"`
-}
-
-// PaywallLocationsListPinsParams defines parameters for PaywallLocationsListPins.
-type PaywallLocationsListPinsParams struct {
-	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
-	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
-
-	// Limit How many items to return, from 1 to 100. Defaults to 50.
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
-
-	// Environment Only the pins of one environment: `production` or `test`. Omitted, both are listed.
-	Environment *PaywallLocationEnvironment `form:"environment,omitempty" json:"environment,omitempty"`
-}
-
-// PaywallLocationsRemovePinParams defines parameters for PaywallLocationsRemovePin.
-type PaywallLocationsRemovePinParams struct {
-	// Environment The environment the pin is for: `production`, the default, which answers every app, or `test`, which answers apps using a test key only and wins there.
-	Environment *PaywallLocationEnvironment `form:"environment,omitempty" json:"environment,omitempty"`
-}
-
-// PaywallLocationsUpsertPinParams defines parameters for PaywallLocationsUpsertPin.
-type PaywallLocationsUpsertPinParams struct {
-	// Environment The environment the pin is for: `production`, the default, which answers every app, or `test`, which answers apps using a test key only and wins there.
-	Environment *PaywallLocationEnvironment `form:"environment,omitempty" json:"environment,omitempty"`
-}
-
-// PaywallLocationsListRulesParams defines parameters for PaywallLocationsListRules.
-type PaywallLocationsListRulesParams struct {
-	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
-	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
-
-	// Limit How many items to return, from 1 to 100. Defaults to 50.
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
-
-	// Environment Only the rules of one environment: `production` or `test`. Omitted, both are listed, production's first.
-	Environment *PaywallLocationEnvironment `form:"environment,omitempty" json:"environment,omitempty"`
-}
-
-// PaywallLocationsReplaceRulesParams defines parameters for PaywallLocationsReplaceRules.
-type PaywallLocationsReplaceRulesParams struct {
-	// Environment The environment whose rules are replaced: `production`, the default, whose rules answer every app, or `test`, whose rules answer apps using a test key only and are read first there.
-	Environment *PaywallLocationEnvironment `form:"environment,omitempty" json:"environment,omitempty"`
-}
-
-// PaywallLocationsClearShowingParams defines parameters for PaywallLocationsClearShowing.
-type PaywallLocationsClearShowingParams struct {
-	// Environment The environment whose showing is meant: `production`, the default, or `test`, which only apps using a test key see. Test follows production until it is given a showing of its own, and clearing test's goes back to following production.
-	Environment *PaywallLocationEnvironment `form:"environment,omitempty" json:"environment,omitempty"`
-}
-
-// PaywallLocationsSetShowingParams defines parameters for PaywallLocationsSetShowing.
-type PaywallLocationsSetShowingParams struct {
-	// Environment The environment whose showing is meant: `production`, the default, or `test`, which only apps using a test key see. Test follows production until it is given a showing of its own, and clearing test's goes back to following production.
-	Environment *PaywallLocationEnvironment `form:"environment,omitempty" json:"environment,omitempty"`
-}
-
-// PaywallLocationsListShowingsParams defines parameters for PaywallLocationsListShowings.
-type PaywallLocationsListShowingsParams struct {
-	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
-	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
-
-	// Limit How many items to return, from 1 to 100. Defaults to 50.
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
-}
-
-// PaywallTemplatesListParams defines parameters for PaywallTemplatesList.
-type PaywallTemplatesListParams struct {
-	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
-	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
-
-	// Limit How many items to return, from 1 to 100. Defaults to 50.
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
-
-	// Kind Only the templates for flows of this purpose: `paywall`, `onboarding`, `feedback`, `reactivation` or `custom`.
-	Kind *PaywallTemplatesListParamsKind `form:"kind,omitempty" json:"kind,omitempty"`
-}
-
-// PaywallTemplatesListParamsKind defines parameters for PaywallTemplatesList.
-type PaywallTemplatesListParamsKind string
-
-// PaywallsListParams defines parameters for PaywallsList.
-type PaywallsListParams struct {
-	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
-	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
-
-	// Limit How many items to return, from 1 to 100. Defaults to 50.
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
-
-	// IsArchived `true` for only archived paywalls, `false` for only the others; omitted, both are listed.
-	IsArchived *PaywallsListParamsIsArchived `form:"isArchived,omitempty" json:"isArchived,omitempty"`
-
-	// Slug Only the paywall with this slug; the page then holds at most one.
-	Slug *string `form:"slug,omitempty" json:"slug,omitempty"`
-}
-
-// PaywallsListParamsIsArchived defines parameters for PaywallsList.
-type PaywallsListParamsIsArchived string
-
-// PaywallsListBuildsParams defines parameters for PaywallsListBuilds.
-type PaywallsListBuildsParams struct {
-	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
-	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
-
-	// Limit How many items to return, from 1 to 100. Defaults to 50.
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
-
-	// IsWithdrawn `true` for every withdrawn build of the paywall, however old; `false` for the others among its 50 most recent; omitted, its 50 most recent builds.
-	IsWithdrawn *PaywallsListBuildsParamsIsWithdrawn `form:"isWithdrawn,omitempty" json:"isWithdrawn,omitempty"`
-}
-
-// PaywallsListBuildsParamsIsWithdrawn defines parameters for PaywallsListBuilds.
-type PaywallsListBuildsParamsIsWithdrawn string
-
-// PaywallsListLocationsParams defines parameters for PaywallsListLocations.
-type PaywallsListLocationsParams struct {
-	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
-	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
-
-	// Limit How many items to return, from 1 to 100. Defaults to 50.
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
-}
-
-// PaywallsListUsesParams defines parameters for PaywallsListUses.
-type PaywallsListUsesParams struct {
 	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 
@@ -21442,45 +20618,6 @@ type RefundRequestsGetPreferenceParams struct {
 
 	// DistinctId A distinct id of the person, such as your own user id.
 	DistinctId *string `form:"distinctId,omitempty" json:"distinctId,omitempty"`
-}
-
-// ComponentRegistryListParams defines parameters for ComponentRegistryList.
-type ComponentRegistryListParams struct {
-	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
-	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
-
-	// Limit How many items to return, from 1 to 100. Defaults to 50.
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
-
-	// Slug Only the component with this full name, `<publisher>/<name>`; the page then holds at most one.
-	Slug *string `form:"slug,omitempty" json:"slug,omitempty"`
-}
-
-// ComponentRegistryGetVersionFileParams defines parameters for ComponentRegistryGetVersionFile.
-type ComponentRegistryGetVersionFileParams struct {
-	// VersionId The id of the version whose file to read, `cmp_pkg_ver_...`.
-	VersionId string `form:"versionId" json:"versionId"`
-
-	// State For a `thumbnail`, the preview state it shows; one of the version's `thumbnailStates`.
-	State *string `form:"state,omitempty" json:"state,omitempty"`
-}
-
-// ComponentRegistryGetInstallReviewParams defines parameters for ComponentRegistryGetInstallReview.
-type ComponentRegistryGetInstallReviewParams struct {
-	// VersionRange The version range to review: `*`, an exact version such as `1.2.0`, `^1.2.0` (same major version) or `~1.2.0` (same minor version). Defaults to the install's range, or for a new install `^` the newest ready version.
-	VersionRange *string `form:"versionRange,omitempty" json:"versionRange,omitempty"`
-}
-
-// ComponentRegistryListVersionsParams defines parameters for ComponentRegistryListVersions.
-type ComponentRegistryListVersionsParams struct {
-	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
-	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
-
-	// Limit How many items to return, from 1 to 100. Defaults to 50.
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
-
-	// Version Only the version published as this semantic version; the page then holds at most one.
-	Version *string `form:"version,omitempty" json:"version,omitempty"`
 }
 
 // SandboxGetStateParams defines parameters for SandboxGetState.
@@ -23143,16 +22280,31 @@ type SdkResolvePaywallParams struct {
 	// XStorefront The app store storefront (country) the end user buys from, when the SDK knows it.
 	XStorefront *string `json:"x-storefront,omitempty"`
 
-	// XUiPackageAbi The newest flow package format version the SDK's paywall engine reads.
+	// XUiFamily The installed flow family, flow:1.
+	XUiFamily *string `json:"x-ui-family,omitempty"`
+
+	// XUiFeatures Comma-separated installed features. Include closed-logic and only supported extensions from as-ports-1, as-buffer-1, as-draw-1, as-draw-2, closed-accessibility-1, closed-accessibility-2, keyed-paging-1, feedback-1 and store-results.
+	XUiFeatures *string `json:"x-ui-features,omitempty"`
+
+	// XUiPackageAbi The exact installed flow package format, 19.
 	XUiPackageAbi *string `json:"x-ui-package-abi,omitempty"`
 
-	// XUiGuestAbi The newest component guest ABI version the SDK's paywall engine runs. Without it the other engine headers are ignored and only releases a guest ABI 1 engine without native components can show are served.
+	// XUiPackageFlags The exact supported package flags, 1.
+	XUiPackageFlags *string `json:"x-ui-package-flags,omitempty"`
+
+	// XUiGuestAbi The installed guest ABI, 5 or 0 without a guest interpreter.
 	XUiGuestAbi *string `json:"x-ui-guest-abi,omitempty"`
+
+	// XUiDrawList Installed draw list version, 0, 2 or 3. Weighted text requires 3.
+	XUiDrawList *string `json:"x-ui-draw-list,omitempty"`
+
+	// XUiSubjectGeneration Opaque local identity generation. Rotate on sign-out or identity change and reject replies from previous generations.
+	XUiSubjectGeneration *string `json:"x-ui-subject-generation,omitempty"`
 
 	// XUiNativeComponents The native components the SDK's paywall engine provides, as comma-separated `id@version` entries.
 	XUiNativeComponents *string `json:"x-ui-native-components,omitempty"`
 
-	// XUiRuntimeBridge The newest runtime bridge version the SDK's paywall engine hosts, sent only when it runs the flow runtime as a downloaded module. Such an engine reads no package format itself: a release is served when a runtime module for it exists on a bridge the engine hosts, and `x-ui-package-abi` is not checked.
+	// XUiRuntimeBridge Omit for linked renderers. Module bridge 2 uses separate framing. Downloaded runtimes are disabled.
 	XUiRuntimeBridge *string `json:"x-ui-runtime-bridge,omitempty"`
 }
 
@@ -23575,30 +22727,6 @@ type CommentsCreateJSONRequestBody = CreateCommentBodyJsonEncoding
 // CommentsUpdateJSONRequestBody defines body for CommentsUpdate for application/json ContentType.
 type CommentsUpdateJSONRequestBody = UpdateCommentBodyJsonEncoding
 
-// ComponentDevSessionsCreateJSONRequestBody defines body for ComponentDevSessionsCreate for application/json ContentType.
-type ComponentDevSessionsCreateJSONRequestBody = CreateDevSessionBodyJsonEncoding
-
-// ComponentDevSessionsUpdateJSONRequestBody defines body for ComponentDevSessionsUpdate for application/json ContentType.
-type ComponentDevSessionsUpdateJSONRequestBody = UpdateDevSessionBodyJsonEncoding
-
-// ComponentRegistryCreateInstallJSONRequestBody defines body for ComponentRegistryCreateInstall for application/json ContentType.
-type ComponentRegistryCreateInstallJSONRequestBody = CreatePublishedComponentInstallBodyJsonEncoding
-
-// ComponentRegistryUpdateInstallJSONRequestBody defines body for ComponentRegistryUpdateInstall for application/json ContentType.
-type ComponentRegistryUpdateInstallJSONRequestBody = UpdatePublishedComponentInstallBodyJsonEncoding
-
-// ComponentsCreateVersionFromModuleJSONRequestBody defines body for ComponentsCreateVersionFromModule for application/json ContentType.
-type ComponentsCreateVersionFromModuleJSONRequestBody = CreatePaywallComponentModuleVersionBodyJsonEncoding
-
-// ComponentsCreateVersionFromSourceJSONRequestBody defines body for ComponentsCreateVersionFromSource for application/json ContentType.
-type ComponentsCreateVersionFromSourceJSONRequestBody = CreatePaywallComponentSourceVersionBodyJsonEncoding
-
-// ComponentsUpdateJSONRequestBody defines body for ComponentsUpdate for application/json ContentType.
-type ComponentsUpdateJSONRequestBody = UpdatePaywallComponentBodyJsonEncoding
-
-// ComponentsUpdateVersionJSONRequestBody defines body for ComponentsUpdateVersion for application/json ContentType.
-type ComponentsUpdateVersionJSONRequestBody = UpdatePaywallComponentVersionBodyJsonEncoding
-
 // CreditsCreateCurrencyJSONRequestBody defines body for CreditsCreateCurrency for application/json ContentType.
 type CreditsCreateCurrencyJSONRequestBody = CreateCreditCurrencyBodyJsonEncoding
 
@@ -23650,6 +22778,21 @@ type FilesCreateJSONRequestBody = CreateFileBodyJsonEncoding
 // FilesUpdateJSONRequestBody defines body for FilesUpdate for application/json ContentType.
 type FilesUpdateJSONRequestBody = UpdateFileBodyJsonEncoding
 
+// FlowsCreateJSONRequestBody defines body for FlowsCreate for application/json ContentType.
+type FlowsCreateJSONRequestBody = CreateFlowBodyJsonEncoding
+
+// FlowsUpdateJSONRequestBody defines body for FlowsUpdate for application/json ContentType.
+type FlowsUpdateJSONRequestBody = UpdateFlowBodyJsonEncoding
+
+// FlowsCreateBuildJSONRequestBody defines body for FlowsCreateBuild for application/json ContentType.
+type FlowsCreateBuildJSONRequestBody = CreateFlowBuildBodyJsonEncoding
+
+// FlowsDuplicateJSONRequestBody defines body for FlowsDuplicate for application/json ContentType.
+type FlowsDuplicateJSONRequestBody = DuplicateFlowBodyJsonEncoding
+
+// FlowsSetEnvironmentJSONRequestBody defines body for FlowsSetEnvironment for application/json ContentType.
+type FlowsSetEnvironmentJSONRequestBody = SetFlowEnvironmentBodyJsonEncoding
+
 // InboxArchiveJSONRequestBody defines body for InboxArchive for application/json ContentType.
 type InboxArchiveJSONRequestBody = InboxSelectionBodyJsonEncoding
 
@@ -23667,6 +22810,24 @@ type IngestPolicyUpsertBuiltinEventJSONRequestBody = UpsertBuiltinEventBodyJsonE
 
 // IngestPolicyUpsertCustomEventJSONRequestBody defines body for IngestPolicyUpsertCustomEvent for application/json ContentType.
 type IngestPolicyUpsertCustomEventJSONRequestBody = UpsertCustomEventBodyJsonEncoding
+
+// LocationsCreateJSONRequestBody defines body for LocationsCreate for application/json ContentType.
+type LocationsCreateJSONRequestBody = CreateLocationBodyJsonEncoding
+
+// LocationsUpdateJSONRequestBody defines body for LocationsUpdate for application/json ContentType.
+type LocationsUpdateJSONRequestBody = UpdateLocationBodyJsonEncoding
+
+// LocationsSetInterfaceJSONRequestBody defines body for LocationsSetInterface for application/json ContentType.
+type LocationsSetInterfaceJSONRequestBody = SetLocationInterfaceBody
+
+// LocationsUpsertPinJSONRequestBody defines body for LocationsUpsertPin for application/json ContentType.
+type LocationsUpsertPinJSONRequestBody = PutLocationPinBodyJsonEncoding
+
+// LocationsReplaceRulesJSONRequestBody defines body for LocationsReplaceRules for application/json ContentType.
+type LocationsReplaceRulesJSONRequestBody = ReplaceLocationRulesBodyJsonEncoding
+
+// LocationsSetShowingJSONRequestBody defines body for LocationsSetShowing for application/json ContentType.
+type LocationsSetShowingJSONRequestBody = SetLocationShowingBodyJsonEncoding
 
 // PaymentProvidersCreateJSONRequestBody defines body for PaymentProvidersCreate for application/json ContentType.
 type PaymentProvidersCreateJSONRequestBody = CreatePaymentProviderBodyJsonEncoding
@@ -23703,39 +22864,6 @@ type PaymentSourcesUpsertTransactionJSONRequestBody = RecordPaymentSourceTransac
 
 // PaymentSourcesRefundTransactionJSONRequestBody defines body for PaymentSourcesRefundTransaction for application/json ContentType.
 type PaymentSourcesRefundTransactionJSONRequestBody = RefundPaymentSourceTransactionBody
-
-// PaywallLocationsCreateJSONRequestBody defines body for PaywallLocationsCreate for application/json ContentType.
-type PaywallLocationsCreateJSONRequestBody = CreatePaywallLocationBodyJsonEncoding
-
-// PaywallLocationsUpdateJSONRequestBody defines body for PaywallLocationsUpdate for application/json ContentType.
-type PaywallLocationsUpdateJSONRequestBody = UpdatePaywallLocationBodyJsonEncoding
-
-// PaywallLocationsSetInterfaceJSONRequestBody defines body for PaywallLocationsSetInterface for application/json ContentType.
-type PaywallLocationsSetInterfaceJSONRequestBody = SetPaywallLocationInterfaceBody
-
-// PaywallLocationsUpsertPinJSONRequestBody defines body for PaywallLocationsUpsertPin for application/json ContentType.
-type PaywallLocationsUpsertPinJSONRequestBody = PutPaywallLocationPinBodyJsonEncoding
-
-// PaywallLocationsReplaceRulesJSONRequestBody defines body for PaywallLocationsReplaceRules for application/json ContentType.
-type PaywallLocationsReplaceRulesJSONRequestBody = ReplacePaywallLocationRulesBodyJsonEncoding
-
-// PaywallLocationsSetShowingJSONRequestBody defines body for PaywallLocationsSetShowing for application/json ContentType.
-type PaywallLocationsSetShowingJSONRequestBody = SetPaywallLocationShowingBodyJsonEncoding
-
-// PaywallsCreateJSONRequestBody defines body for PaywallsCreate for application/json ContentType.
-type PaywallsCreateJSONRequestBody = CreatePaywallBodyJsonEncoding
-
-// PaywallsUpdateJSONRequestBody defines body for PaywallsUpdate for application/json ContentType.
-type PaywallsUpdateJSONRequestBody = UpdatePaywallBodyJsonEncoding
-
-// PaywallsCreateBuildJSONRequestBody defines body for PaywallsCreateBuild for application/json ContentType.
-type PaywallsCreateBuildJSONRequestBody = CreatePaywallBuildBodyJsonEncoding
-
-// PaywallsDuplicateJSONRequestBody defines body for PaywallsDuplicate for application/json ContentType.
-type PaywallsDuplicateJSONRequestBody = DuplicatePaywallBodyJsonEncoding
-
-// PaywallsSetEnvironmentJSONRequestBody defines body for PaywallsSetEnvironment for application/json ContentType.
-type PaywallsSetEnvironmentJSONRequestBody = SetPaywallEnvironmentBodyJsonEncoding
 
 // PerksCreateJSONRequestBody defines body for PerksCreate for application/json ContentType.
 type PerksCreateJSONRequestBody = CreatePerkBodyJsonEncoding
@@ -23796,21 +22924,6 @@ type RefundRequestsSetPreferenceJSONRequestBody = SetRefundPreferenceBodyJsonEnc
 
 // RefundRequestsUpdateSettingsJSONRequestBody defines body for RefundRequestsUpdateSettings for application/json ContentType.
 type RefundRequestsUpdateSettingsJSONRequestBody = UpdateRefundSettingsBodyJsonEncoding
-
-// ComponentRegistryCreateVersionFromBundleJSONRequestBody defines body for ComponentRegistryCreateVersionFromBundle for application/json ContentType.
-type ComponentRegistryCreateVersionFromBundleJSONRequestBody = CreatePublishedComponentBundleVersionBodyJsonEncoding
-
-// ComponentRegistryCreateVersionFromComponentJSONRequestBody defines body for ComponentRegistryCreateVersionFromComponent for application/json ContentType.
-type ComponentRegistryCreateVersionFromComponentJSONRequestBody = CreatePublishedComponentPromotionVersionBodyJsonEncoding
-
-// ComponentRegistryUpdateJSONRequestBody defines body for ComponentRegistryUpdate for application/json ContentType.
-type ComponentRegistryUpdateJSONRequestBody = UpdatePublishedComponentBodyJsonEncoding
-
-// ComponentRegistryUpdateVersionJSONRequestBody defines body for ComponentRegistryUpdateVersion for application/json ContentType.
-type ComponentRegistryUpdateVersionJSONRequestBody = UpdatePublishedComponentVersionBodyJsonEncoding
-
-// ComponentRegistryUpsertPublisherJSONRequestBody defines body for ComponentRegistryUpsertPublisher for application/json ContentType.
-type ComponentRegistryUpsertPublisherJSONRequestBody = UpsertRegistryPublisherBodyJsonEncoding
 
 // ReportsUpdateJSONRequestBody defines body for ReportsUpdate for application/json ContentType.
 type ReportsUpdateJSONRequestBody = UpdateReportBodyJsonEncoding
@@ -25872,22 +24985,22 @@ func (t *AnalyticsMetricDimension) MergeAnalyticsBillingPeriodDimension(v Analyt
 	return err
 }
 
-// AsAnalyticsPaywallDimension returns the union data inside the AnalyticsMetricDimension as a AnalyticsPaywallDimension
-func (t AnalyticsMetricDimension) AsAnalyticsPaywallDimension() (AnalyticsPaywallDimension, error) {
-	var body AnalyticsPaywallDimension
+// AsAnalyticsFlowDimension returns the union data inside the AnalyticsMetricDimension as a AnalyticsFlowDimension
+func (t AnalyticsMetricDimension) AsAnalyticsFlowDimension() (AnalyticsFlowDimension, error) {
+	var body AnalyticsFlowDimension
 	err := json.Unmarshal(t.union, &body)
 	return body, err
 }
 
-// FromAnalyticsPaywallDimension overwrites any union data inside the AnalyticsMetricDimension as the provided AnalyticsPaywallDimension
-func (t *AnalyticsMetricDimension) FromAnalyticsPaywallDimension(v AnalyticsPaywallDimension) error {
+// FromAnalyticsFlowDimension overwrites any union data inside the AnalyticsMetricDimension as the provided AnalyticsFlowDimension
+func (t *AnalyticsMetricDimension) FromAnalyticsFlowDimension(v AnalyticsFlowDimension) error {
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
 }
 
-// MergeAnalyticsPaywallDimension performs a merge with any union data inside the AnalyticsMetricDimension, using the provided AnalyticsPaywallDimension
-func (t *AnalyticsMetricDimension) MergeAnalyticsPaywallDimension(v AnalyticsPaywallDimension) error {
+// MergeAnalyticsFlowDimension performs a merge with any union data inside the AnalyticsMetricDimension, using the provided AnalyticsFlowDimension
+func (t *AnalyticsMetricDimension) MergeAnalyticsFlowDimension(v AnalyticsFlowDimension) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -26660,22 +25773,22 @@ func (t *ExploreFilter_Dimension) MergeExploreBillingPeriodDimension(v ExploreBi
 	return err
 }
 
-// AsExplorePaywallDimension returns the union data inside the ExploreFilter_Dimension as a ExplorePaywallDimension
-func (t ExploreFilter_Dimension) AsExplorePaywallDimension() (ExplorePaywallDimension, error) {
-	var body ExplorePaywallDimension
+// AsExploreFlowDimension returns the union data inside the ExploreFilter_Dimension as a ExploreFlowDimension
+func (t ExploreFilter_Dimension) AsExploreFlowDimension() (ExploreFlowDimension, error) {
+	var body ExploreFlowDimension
 	err := json.Unmarshal(t.union, &body)
 	return body, err
 }
 
-// FromExplorePaywallDimension overwrites any union data inside the ExploreFilter_Dimension as the provided ExplorePaywallDimension
-func (t *ExploreFilter_Dimension) FromExplorePaywallDimension(v ExplorePaywallDimension) error {
+// FromExploreFlowDimension overwrites any union data inside the ExploreFilter_Dimension as the provided ExploreFlowDimension
+func (t *ExploreFilter_Dimension) FromExploreFlowDimension(v ExploreFlowDimension) error {
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
 }
 
-// MergeExplorePaywallDimension performs a merge with any union data inside the ExploreFilter_Dimension, using the provided ExplorePaywallDimension
-func (t *ExploreFilter_Dimension) MergeExplorePaywallDimension(v ExplorePaywallDimension) error {
+// MergeExploreFlowDimension performs a merge with any union data inside the ExploreFilter_Dimension, using the provided ExploreFlowDimension
+func (t *ExploreFilter_Dimension) MergeExploreFlowDimension(v ExploreFlowDimension) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -27184,22 +26297,22 @@ func (t *InsightSplit) MergeExploreBillingPeriodDimension(v ExploreBillingPeriod
 	return err
 }
 
-// AsExplorePaywallDimension returns the union data inside the InsightSplit as a ExplorePaywallDimension
-func (t InsightSplit) AsExplorePaywallDimension() (ExplorePaywallDimension, error) {
-	var body ExplorePaywallDimension
+// AsExploreFlowDimension returns the union data inside the InsightSplit as a ExploreFlowDimension
+func (t InsightSplit) AsExploreFlowDimension() (ExploreFlowDimension, error) {
+	var body ExploreFlowDimension
 	err := json.Unmarshal(t.union, &body)
 	return body, err
 }
 
-// FromExplorePaywallDimension overwrites any union data inside the InsightSplit as the provided ExplorePaywallDimension
-func (t *InsightSplit) FromExplorePaywallDimension(v ExplorePaywallDimension) error {
+// FromExploreFlowDimension overwrites any union data inside the InsightSplit as the provided ExploreFlowDimension
+func (t *InsightSplit) FromExploreFlowDimension(v ExploreFlowDimension) error {
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
 }
 
-// MergeExplorePaywallDimension performs a merge with any union data inside the InsightSplit, using the provided ExplorePaywallDimension
-func (t *InsightSplit) MergeExplorePaywallDimension(v ExplorePaywallDimension) error {
+// MergeExploreFlowDimension performs a merge with any union data inside the InsightSplit, using the provided ExploreFlowDimension
+func (t *InsightSplit) MergeExploreFlowDimension(v ExploreFlowDimension) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -29750,82 +28863,6 @@ type ClientInterface interface {
 	// CommentsAddReaction request
 	CommentsAddReaction(ctx context.Context, projectId string, commentId string, emoji string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// ComponentDevSessionsList request
-	ComponentDevSessionsList(ctx context.Context, projectId string, params *ComponentDevSessionsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentDevSessionsCreateWithBody request with any body
-	ComponentDevSessionsCreateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	ComponentDevSessionsCreate(ctx context.Context, projectId string, body ComponentDevSessionsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentDevSessionsDelete request
-	ComponentDevSessionsDelete(ctx context.Context, projectId string, devSessionId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentDevSessionsGet request
-	ComponentDevSessionsGet(ctx context.Context, projectId string, devSessionId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentDevSessionsUpdateWithBody request with any body
-	ComponentDevSessionsUpdateWithBody(ctx context.Context, projectId string, devSessionId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	ComponentDevSessionsUpdate(ctx context.Context, projectId string, devSessionId string, body ComponentDevSessionsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentRegistryListInstalls request
-	ComponentRegistryListInstalls(ctx context.Context, projectId string, params *ComponentRegistryListInstallsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentRegistryCreateInstallWithBody request with any body
-	ComponentRegistryCreateInstallWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	ComponentRegistryCreateInstall(ctx context.Context, projectId string, body ComponentRegistryCreateInstallJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentRegistryDeleteInstall request
-	ComponentRegistryDeleteInstall(ctx context.Context, projectId string, installId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentRegistryGetInstall request
-	ComponentRegistryGetInstall(ctx context.Context, projectId string, installId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentRegistryUpdateInstallWithBody request with any body
-	ComponentRegistryUpdateInstallWithBody(ctx context.Context, projectId string, installId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	ComponentRegistryUpdateInstall(ctx context.Context, projectId string, installId string, body ComponentRegistryUpdateInstallJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentsListUses request
-	ComponentsListUses(ctx context.Context, projectId string, params *ComponentsListUsesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentsList request
-	ComponentsList(ctx context.Context, projectId string, params *ComponentsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentsCreateVersionFromModuleWithBody request with any body
-	ComponentsCreateVersionFromModuleWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	ComponentsCreateVersionFromModule(ctx context.Context, projectId string, body ComponentsCreateVersionFromModuleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentsCreateVersionFromSourceWithBody request with any body
-	ComponentsCreateVersionFromSourceWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	ComponentsCreateVersionFromSource(ctx context.Context, projectId string, body ComponentsCreateVersionFromSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentsDelete request
-	ComponentsDelete(ctx context.Context, projectId string, componentId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentsGet request
-	ComponentsGet(ctx context.Context, projectId string, componentId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentsUpdateWithBody request with any body
-	ComponentsUpdateWithBody(ctx context.Context, projectId string, componentId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	ComponentsUpdate(ctx context.Context, projectId string, componentId string, body ComponentsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentsListVersions request
-	ComponentsListVersions(ctx context.Context, projectId string, componentId string, params *ComponentsListVersionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentsGetVersion request
-	ComponentsGetVersion(ctx context.Context, projectId string, componentId string, versionId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentsUpdateVersionWithBody request with any body
-	ComponentsUpdateVersionWithBody(ctx context.Context, projectId string, componentId string, versionId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	ComponentsUpdateVersion(ctx context.Context, projectId string, componentId string, versionId string, body ComponentsUpdateVersionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
 	// CreditsGetBalances request
 	CreditsGetBalances(ctx context.Context, projectId string, params *CreditsGetBalancesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -30001,6 +29038,76 @@ type ClientInterface interface {
 	// FilesUnarchive request
 	FilesUnarchive(ctx context.Context, projectId string, fileId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// FlowTemplatesList request
+	FlowTemplatesList(ctx context.Context, projectId string, params *FlowTemplatesListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FlowsList request
+	FlowsList(ctx context.Context, projectId string, params *FlowsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FlowsCreateWithBody request with any body
+	FlowsCreateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	FlowsCreate(ctx context.Context, projectId string, body FlowsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FlowsDelete request
+	FlowsDelete(ctx context.Context, projectId string, flowId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FlowsGet request
+	FlowsGet(ctx context.Context, projectId string, flowId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FlowsUpdateWithBody request with any body
+	FlowsUpdateWithBody(ctx context.Context, projectId string, flowId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	FlowsUpdate(ctx context.Context, projectId string, flowId string, body FlowsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FlowsArchive request
+	FlowsArchive(ctx context.Context, projectId string, flowId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FlowsListBuilds request
+	FlowsListBuilds(ctx context.Context, projectId string, flowId string, params *FlowsListBuildsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FlowsCreateBuildWithBody request with any body
+	FlowsCreateBuildWithBody(ctx context.Context, projectId string, flowId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	FlowsCreateBuild(ctx context.Context, projectId string, flowId string, body FlowsCreateBuildJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FlowsGetBuild request
+	FlowsGetBuild(ctx context.Context, projectId string, flowId string, buildId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FlowsDeployBuild request
+	FlowsDeployBuild(ctx context.Context, projectId string, flowId string, buildId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FlowsWithdrawBuild request
+	FlowsWithdrawBuild(ctx context.Context, projectId string, flowId string, buildId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FlowsGetBuildWithdrawal request
+	FlowsGetBuildWithdrawal(ctx context.Context, projectId string, flowId string, buildId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FlowsDuplicateWithBody request with any body
+	FlowsDuplicateWithBody(ctx context.Context, projectId string, flowId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	FlowsDuplicate(ctx context.Context, projectId string, flowId string, body FlowsDuplicateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FlowsSetEnvironmentWithBody request with any body
+	FlowsSetEnvironmentWithBody(ctx context.Context, projectId string, flowId string, environment LocationEnvironment, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	FlowsSetEnvironment(ctx context.Context, projectId string, flowId string, environment LocationEnvironment, body FlowsSetEnvironmentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FlowsListLocations request
+	FlowsListLocations(ctx context.Context, projectId string, flowId string, params *FlowsListLocationsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FlowsRemoveLocation request
+	FlowsRemoveLocation(ctx context.Context, projectId string, flowId string, locationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FlowsAddLocation request
+	FlowsAddLocation(ctx context.Context, projectId string, flowId string, locationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FlowsUnarchive request
+	FlowsUnarchive(ctx context.Context, projectId string, flowId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// FlowsListUses request
+	FlowsListUses(ctx context.Context, projectId string, flowId string, params *FlowsListUsesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// IdentityVerificationGet request
 	IdentityVerificationGet(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -30045,6 +29152,63 @@ type ClientInterface interface {
 	IngestPolicyUpsertCustomEventWithBody(ctx context.Context, projectId string, eventName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	IngestPolicyUpsertCustomEvent(ctx context.Context, projectId string, eventName string, body IngestPolicyUpsertCustomEventJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// LocationsList request
+	LocationsList(ctx context.Context, projectId string, params *LocationsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// LocationsCreateWithBody request with any body
+	LocationsCreateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	LocationsCreate(ctx context.Context, projectId string, body LocationsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// LocationsGet request
+	LocationsGet(ctx context.Context, projectId string, locationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// LocationsUpdateWithBody request with any body
+	LocationsUpdateWithBody(ctx context.Context, projectId string, locationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	LocationsUpdate(ctx context.Context, projectId string, locationId string, body LocationsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// LocationsArchive request
+	LocationsArchive(ctx context.Context, projectId string, locationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// LocationsGetDefaultAnswer request
+	LocationsGetDefaultAnswer(ctx context.Context, projectId string, locationId string, params *LocationsGetDefaultAnswerParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// LocationsSetInterfaceWithBody request with any body
+	LocationsSetInterfaceWithBody(ctx context.Context, projectId string, locationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	LocationsSetInterface(ctx context.Context, projectId string, locationId string, body LocationsSetInterfaceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// LocationsListPins request
+	LocationsListPins(ctx context.Context, projectId string, locationId string, params *LocationsListPinsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// LocationsRemovePin request
+	LocationsRemovePin(ctx context.Context, projectId string, locationId string, identity string, params *LocationsRemovePinParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// LocationsUpsertPinWithBody request with any body
+	LocationsUpsertPinWithBody(ctx context.Context, projectId string, locationId string, identity string, params *LocationsUpsertPinParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	LocationsUpsertPin(ctx context.Context, projectId string, locationId string, identity string, params *LocationsUpsertPinParams, body LocationsUpsertPinJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// LocationsListRules request
+	LocationsListRules(ctx context.Context, projectId string, locationId string, params *LocationsListRulesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// LocationsReplaceRulesWithBody request with any body
+	LocationsReplaceRulesWithBody(ctx context.Context, projectId string, locationId string, params *LocationsReplaceRulesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	LocationsReplaceRules(ctx context.Context, projectId string, locationId string, params *LocationsReplaceRulesParams, body LocationsReplaceRulesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// LocationsClearShowing request
+	LocationsClearShowing(ctx context.Context, projectId string, locationId string, params *LocationsClearShowingParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// LocationsSetShowingWithBody request with any body
+	LocationsSetShowingWithBody(ctx context.Context, projectId string, locationId string, params *LocationsSetShowingParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	LocationsSetShowing(ctx context.Context, projectId string, locationId string, params *LocationsSetShowingParams, body LocationsSetShowingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// LocationsListShowings request
+	LocationsListShowings(ctx context.Context, projectId string, locationId string, params *LocationsListShowingsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ParticipantsList request
 	ParticipantsList(ctx context.Context, projectId string, params *ParticipantsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -30156,136 +29320,6 @@ type ClientInterface interface {
 
 	// PaymentProvidersListUnmappedProducts request
 	PaymentProvidersListUnmappedProducts(ctx context.Context, projectId string, paymentProviderId string, params *PaymentProvidersListUnmappedProductsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallLocationsList request
-	PaywallLocationsList(ctx context.Context, projectId string, params *PaywallLocationsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallLocationsCreateWithBody request with any body
-	PaywallLocationsCreateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	PaywallLocationsCreate(ctx context.Context, projectId string, body PaywallLocationsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallLocationsGet request
-	PaywallLocationsGet(ctx context.Context, projectId string, paywallLocationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallLocationsUpdateWithBody request with any body
-	PaywallLocationsUpdateWithBody(ctx context.Context, projectId string, paywallLocationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	PaywallLocationsUpdate(ctx context.Context, projectId string, paywallLocationId string, body PaywallLocationsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallLocationsArchive request
-	PaywallLocationsArchive(ctx context.Context, projectId string, paywallLocationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallLocationsGetDefaultAnswer request
-	PaywallLocationsGetDefaultAnswer(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsGetDefaultAnswerParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallLocationsSetInterfaceWithBody request with any body
-	PaywallLocationsSetInterfaceWithBody(ctx context.Context, projectId string, paywallLocationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	PaywallLocationsSetInterface(ctx context.Context, projectId string, paywallLocationId string, body PaywallLocationsSetInterfaceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallLocationsListPins request
-	PaywallLocationsListPins(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsListPinsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallLocationsRemovePin request
-	PaywallLocationsRemovePin(ctx context.Context, projectId string, paywallLocationId string, identity string, params *PaywallLocationsRemovePinParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallLocationsUpsertPinWithBody request with any body
-	PaywallLocationsUpsertPinWithBody(ctx context.Context, projectId string, paywallLocationId string, identity string, params *PaywallLocationsUpsertPinParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	PaywallLocationsUpsertPin(ctx context.Context, projectId string, paywallLocationId string, identity string, params *PaywallLocationsUpsertPinParams, body PaywallLocationsUpsertPinJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallLocationsListRules request
-	PaywallLocationsListRules(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsListRulesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallLocationsReplaceRulesWithBody request with any body
-	PaywallLocationsReplaceRulesWithBody(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsReplaceRulesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	PaywallLocationsReplaceRules(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsReplaceRulesParams, body PaywallLocationsReplaceRulesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallLocationsClearShowing request
-	PaywallLocationsClearShowing(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsClearShowingParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallLocationsSetShowingWithBody request with any body
-	PaywallLocationsSetShowingWithBody(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsSetShowingParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	PaywallLocationsSetShowing(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsSetShowingParams, body PaywallLocationsSetShowingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallLocationsListShowings request
-	PaywallLocationsListShowings(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsListShowingsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallTemplatesList request
-	PaywallTemplatesList(ctx context.Context, projectId string, params *PaywallTemplatesListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallsList request
-	PaywallsList(ctx context.Context, projectId string, params *PaywallsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallsCreateWithBody request with any body
-	PaywallsCreateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	PaywallsCreate(ctx context.Context, projectId string, body PaywallsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallsDelete request
-	PaywallsDelete(ctx context.Context, projectId string, paywallId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallsGet request
-	PaywallsGet(ctx context.Context, projectId string, paywallId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallsUpdateWithBody request with any body
-	PaywallsUpdateWithBody(ctx context.Context, projectId string, paywallId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	PaywallsUpdate(ctx context.Context, projectId string, paywallId string, body PaywallsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallsArchive request
-	PaywallsArchive(ctx context.Context, projectId string, paywallId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallsListBuilds request
-	PaywallsListBuilds(ctx context.Context, projectId string, paywallId string, params *PaywallsListBuildsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallsCreateBuildWithBody request with any body
-	PaywallsCreateBuildWithBody(ctx context.Context, projectId string, paywallId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	PaywallsCreateBuild(ctx context.Context, projectId string, paywallId string, body PaywallsCreateBuildJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallsGetBuild request
-	PaywallsGetBuild(ctx context.Context, projectId string, paywallId string, buildId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallsDeployBuild request
-	PaywallsDeployBuild(ctx context.Context, projectId string, paywallId string, buildId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallsRestoreBuild request
-	PaywallsRestoreBuild(ctx context.Context, projectId string, paywallId string, buildId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallsWithdrawBuild request
-	PaywallsWithdrawBuild(ctx context.Context, projectId string, paywallId string, buildId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallsGetBuildWithdrawal request
-	PaywallsGetBuildWithdrawal(ctx context.Context, projectId string, paywallId string, buildId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallsDuplicateWithBody request with any body
-	PaywallsDuplicateWithBody(ctx context.Context, projectId string, paywallId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	PaywallsDuplicate(ctx context.Context, projectId string, paywallId string, body PaywallsDuplicateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallsSetEnvironmentWithBody request with any body
-	PaywallsSetEnvironmentWithBody(ctx context.Context, projectId string, paywallId string, environment PaywallLocationEnvironment, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	PaywallsSetEnvironment(ctx context.Context, projectId string, paywallId string, environment PaywallLocationEnvironment, body PaywallsSetEnvironmentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallsListLocations request
-	PaywallsListLocations(ctx context.Context, projectId string, paywallId string, params *PaywallsListLocationsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallsRemoveLocation request
-	PaywallsRemoveLocation(ctx context.Context, projectId string, paywallId string, paywallLocationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallsAddLocation request
-	PaywallsAddLocation(ctx context.Context, projectId string, paywallId string, paywallLocationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallsUnarchive request
-	PaywallsUnarchive(ctx context.Context, projectId string, paywallId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// PaywallsListUses request
-	PaywallsListUses(ctx context.Context, projectId string, paywallId string, params *PaywallsListUsesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PerksList request
 	PerksList(ctx context.Context, projectId string, params *PerksListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -30500,52 +29534,6 @@ type ClientInterface interface {
 	RefundRequestsUpdateSettingsWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	RefundRequestsUpdateSettings(ctx context.Context, projectId string, body RefundRequestsUpdateSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentRegistryList request
-	ComponentRegistryList(ctx context.Context, projectId string, params *ComponentRegistryListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentRegistryCreateVersionFromBundleWithBody request with any body
-	ComponentRegistryCreateVersionFromBundleWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	ComponentRegistryCreateVersionFromBundle(ctx context.Context, projectId string, body ComponentRegistryCreateVersionFromBundleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentRegistryCreateVersionFromComponentWithBody request with any body
-	ComponentRegistryCreateVersionFromComponentWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	ComponentRegistryCreateVersionFromComponent(ctx context.Context, projectId string, body ComponentRegistryCreateVersionFromComponentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentRegistryGet request
-	ComponentRegistryGet(ctx context.Context, projectId string, registryComponentId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentRegistryUpdateWithBody request with any body
-	ComponentRegistryUpdateWithBody(ctx context.Context, projectId string, registryComponentId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	ComponentRegistryUpdate(ctx context.Context, projectId string, registryComponentId string, body ComponentRegistryUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentRegistryGetVersionFile request
-	ComponentRegistryGetVersionFile(ctx context.Context, projectId string, registryComponentId string, file PublishedComponentFileKind, params *ComponentRegistryGetVersionFileParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentRegistryGetInstallReview request
-	ComponentRegistryGetInstallReview(ctx context.Context, projectId string, registryComponentId string, params *ComponentRegistryGetInstallReviewParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentRegistryListVersions request
-	ComponentRegistryListVersions(ctx context.Context, projectId string, registryComponentId string, params *ComponentRegistryListVersionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentRegistryGetVersion request
-	ComponentRegistryGetVersion(ctx context.Context, projectId string, registryComponentId string, versionId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentRegistryUpdateVersionWithBody request with any body
-	ComponentRegistryUpdateVersionWithBody(ctx context.Context, projectId string, registryComponentId string, versionId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	ComponentRegistryUpdateVersion(ctx context.Context, projectId string, registryComponentId string, versionId string, body ComponentRegistryUpdateVersionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentRegistryGetPublisher request
-	ComponentRegistryGetPublisher(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComponentRegistryUpsertPublisherWithBody request with any body
-	ComponentRegistryUpsertPublisherWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	ComponentRegistryUpsertPublisher(ctx context.Context, projectId string, body ComponentRegistryUpsertPublisherJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ReportsGet request
 	ReportsGet(ctx context.Context, projectId string, reportId string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -34131,342 +33119,6 @@ func (c *Client) CommentsAddReaction(ctx context.Context, projectId string, comm
 	return c.Client.Do(req)
 }
 
-func (c *Client) ComponentDevSessionsList(ctx context.Context, projectId string, params *ComponentDevSessionsListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentDevSessionsListRequest(c.Server, projectId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentDevSessionsCreateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentDevSessionsCreateRequestWithBody(c.Server, projectId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentDevSessionsCreate(ctx context.Context, projectId string, body ComponentDevSessionsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentDevSessionsCreateRequest(c.Server, projectId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentDevSessionsDelete(ctx context.Context, projectId string, devSessionId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentDevSessionsDeleteRequest(c.Server, projectId, devSessionId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentDevSessionsGet(ctx context.Context, projectId string, devSessionId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentDevSessionsGetRequest(c.Server, projectId, devSessionId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentDevSessionsUpdateWithBody(ctx context.Context, projectId string, devSessionId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentDevSessionsUpdateRequestWithBody(c.Server, projectId, devSessionId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentDevSessionsUpdate(ctx context.Context, projectId string, devSessionId string, body ComponentDevSessionsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentDevSessionsUpdateRequest(c.Server, projectId, devSessionId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentRegistryListInstalls(ctx context.Context, projectId string, params *ComponentRegistryListInstallsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentRegistryListInstallsRequest(c.Server, projectId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentRegistryCreateInstallWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentRegistryCreateInstallRequestWithBody(c.Server, projectId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentRegistryCreateInstall(ctx context.Context, projectId string, body ComponentRegistryCreateInstallJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentRegistryCreateInstallRequest(c.Server, projectId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentRegistryDeleteInstall(ctx context.Context, projectId string, installId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentRegistryDeleteInstallRequest(c.Server, projectId, installId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentRegistryGetInstall(ctx context.Context, projectId string, installId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentRegistryGetInstallRequest(c.Server, projectId, installId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentRegistryUpdateInstallWithBody(ctx context.Context, projectId string, installId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentRegistryUpdateInstallRequestWithBody(c.Server, projectId, installId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentRegistryUpdateInstall(ctx context.Context, projectId string, installId string, body ComponentRegistryUpdateInstallJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentRegistryUpdateInstallRequest(c.Server, projectId, installId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentsListUses(ctx context.Context, projectId string, params *ComponentsListUsesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentsListUsesRequest(c.Server, projectId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentsList(ctx context.Context, projectId string, params *ComponentsListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentsListRequest(c.Server, projectId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentsCreateVersionFromModuleWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentsCreateVersionFromModuleRequestWithBody(c.Server, projectId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentsCreateVersionFromModule(ctx context.Context, projectId string, body ComponentsCreateVersionFromModuleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentsCreateVersionFromModuleRequest(c.Server, projectId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentsCreateVersionFromSourceWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentsCreateVersionFromSourceRequestWithBody(c.Server, projectId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentsCreateVersionFromSource(ctx context.Context, projectId string, body ComponentsCreateVersionFromSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentsCreateVersionFromSourceRequest(c.Server, projectId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentsDelete(ctx context.Context, projectId string, componentId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentsDeleteRequest(c.Server, projectId, componentId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentsGet(ctx context.Context, projectId string, componentId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentsGetRequest(c.Server, projectId, componentId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentsUpdateWithBody(ctx context.Context, projectId string, componentId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentsUpdateRequestWithBody(c.Server, projectId, componentId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentsUpdate(ctx context.Context, projectId string, componentId string, body ComponentsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentsUpdateRequest(c.Server, projectId, componentId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentsListVersions(ctx context.Context, projectId string, componentId string, params *ComponentsListVersionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentsListVersionsRequest(c.Server, projectId, componentId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentsGetVersion(ctx context.Context, projectId string, componentId string, versionId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentsGetVersionRequest(c.Server, projectId, componentId, versionId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentsUpdateVersionWithBody(ctx context.Context, projectId string, componentId string, versionId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentsUpdateVersionRequestWithBody(c.Server, projectId, componentId, versionId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentsUpdateVersion(ctx context.Context, projectId string, componentId string, versionId string, body ComponentsUpdateVersionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentsUpdateVersionRequest(c.Server, projectId, componentId, versionId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
 func (c *Client) CreditsGetBalances(ctx context.Context, projectId string, params *CreditsGetBalancesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewCreditsGetBalancesRequest(c.Server, projectId, params)
 	if err != nil {
@@ -35235,6 +33887,306 @@ func (c *Client) FilesUnarchive(ctx context.Context, projectId string, fileId st
 	return c.Client.Do(req)
 }
 
+func (c *Client) FlowTemplatesList(ctx context.Context, projectId string, params *FlowTemplatesListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFlowTemplatesListRequest(c.Server, projectId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) FlowsList(ctx context.Context, projectId string, params *FlowsListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFlowsListRequest(c.Server, projectId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) FlowsCreateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFlowsCreateRequestWithBody(c.Server, projectId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) FlowsCreate(ctx context.Context, projectId string, body FlowsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFlowsCreateRequest(c.Server, projectId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) FlowsDelete(ctx context.Context, projectId string, flowId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFlowsDeleteRequest(c.Server, projectId, flowId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) FlowsGet(ctx context.Context, projectId string, flowId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFlowsGetRequest(c.Server, projectId, flowId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) FlowsUpdateWithBody(ctx context.Context, projectId string, flowId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFlowsUpdateRequestWithBody(c.Server, projectId, flowId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) FlowsUpdate(ctx context.Context, projectId string, flowId string, body FlowsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFlowsUpdateRequest(c.Server, projectId, flowId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) FlowsArchive(ctx context.Context, projectId string, flowId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFlowsArchiveRequest(c.Server, projectId, flowId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) FlowsListBuilds(ctx context.Context, projectId string, flowId string, params *FlowsListBuildsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFlowsListBuildsRequest(c.Server, projectId, flowId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) FlowsCreateBuildWithBody(ctx context.Context, projectId string, flowId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFlowsCreateBuildRequestWithBody(c.Server, projectId, flowId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) FlowsCreateBuild(ctx context.Context, projectId string, flowId string, body FlowsCreateBuildJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFlowsCreateBuildRequest(c.Server, projectId, flowId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) FlowsGetBuild(ctx context.Context, projectId string, flowId string, buildId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFlowsGetBuildRequest(c.Server, projectId, flowId, buildId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) FlowsDeployBuild(ctx context.Context, projectId string, flowId string, buildId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFlowsDeployBuildRequest(c.Server, projectId, flowId, buildId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) FlowsWithdrawBuild(ctx context.Context, projectId string, flowId string, buildId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFlowsWithdrawBuildRequest(c.Server, projectId, flowId, buildId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) FlowsGetBuildWithdrawal(ctx context.Context, projectId string, flowId string, buildId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFlowsGetBuildWithdrawalRequest(c.Server, projectId, flowId, buildId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) FlowsDuplicateWithBody(ctx context.Context, projectId string, flowId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFlowsDuplicateRequestWithBody(c.Server, projectId, flowId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) FlowsDuplicate(ctx context.Context, projectId string, flowId string, body FlowsDuplicateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFlowsDuplicateRequest(c.Server, projectId, flowId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) FlowsSetEnvironmentWithBody(ctx context.Context, projectId string, flowId string, environment LocationEnvironment, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFlowsSetEnvironmentRequestWithBody(c.Server, projectId, flowId, environment, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) FlowsSetEnvironment(ctx context.Context, projectId string, flowId string, environment LocationEnvironment, body FlowsSetEnvironmentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFlowsSetEnvironmentRequest(c.Server, projectId, flowId, environment, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) FlowsListLocations(ctx context.Context, projectId string, flowId string, params *FlowsListLocationsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFlowsListLocationsRequest(c.Server, projectId, flowId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) FlowsRemoveLocation(ctx context.Context, projectId string, flowId string, locationId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFlowsRemoveLocationRequest(c.Server, projectId, flowId, locationId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) FlowsAddLocation(ctx context.Context, projectId string, flowId string, locationId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFlowsAddLocationRequest(c.Server, projectId, flowId, locationId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) FlowsUnarchive(ctx context.Context, projectId string, flowId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFlowsUnarchiveRequest(c.Server, projectId, flowId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) FlowsListUses(ctx context.Context, projectId string, flowId string, params *FlowsListUsesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFlowsListUsesRequest(c.Server, projectId, flowId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) IdentityVerificationGet(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewIdentityVerificationGetRequest(c.Server, projectId)
 	if err != nil {
@@ -35429,6 +34381,258 @@ func (c *Client) IngestPolicyUpsertCustomEventWithBody(ctx context.Context, proj
 
 func (c *Client) IngestPolicyUpsertCustomEvent(ctx context.Context, projectId string, eventName string, body IngestPolicyUpsertCustomEventJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewIngestPolicyUpsertCustomEventRequest(c.Server, projectId, eventName, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) LocationsList(ctx context.Context, projectId string, params *LocationsListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLocationsListRequest(c.Server, projectId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) LocationsCreateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLocationsCreateRequestWithBody(c.Server, projectId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) LocationsCreate(ctx context.Context, projectId string, body LocationsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLocationsCreateRequest(c.Server, projectId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) LocationsGet(ctx context.Context, projectId string, locationId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLocationsGetRequest(c.Server, projectId, locationId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) LocationsUpdateWithBody(ctx context.Context, projectId string, locationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLocationsUpdateRequestWithBody(c.Server, projectId, locationId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) LocationsUpdate(ctx context.Context, projectId string, locationId string, body LocationsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLocationsUpdateRequest(c.Server, projectId, locationId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) LocationsArchive(ctx context.Context, projectId string, locationId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLocationsArchiveRequest(c.Server, projectId, locationId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) LocationsGetDefaultAnswer(ctx context.Context, projectId string, locationId string, params *LocationsGetDefaultAnswerParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLocationsGetDefaultAnswerRequest(c.Server, projectId, locationId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) LocationsSetInterfaceWithBody(ctx context.Context, projectId string, locationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLocationsSetInterfaceRequestWithBody(c.Server, projectId, locationId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) LocationsSetInterface(ctx context.Context, projectId string, locationId string, body LocationsSetInterfaceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLocationsSetInterfaceRequest(c.Server, projectId, locationId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) LocationsListPins(ctx context.Context, projectId string, locationId string, params *LocationsListPinsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLocationsListPinsRequest(c.Server, projectId, locationId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) LocationsRemovePin(ctx context.Context, projectId string, locationId string, identity string, params *LocationsRemovePinParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLocationsRemovePinRequest(c.Server, projectId, locationId, identity, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) LocationsUpsertPinWithBody(ctx context.Context, projectId string, locationId string, identity string, params *LocationsUpsertPinParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLocationsUpsertPinRequestWithBody(c.Server, projectId, locationId, identity, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) LocationsUpsertPin(ctx context.Context, projectId string, locationId string, identity string, params *LocationsUpsertPinParams, body LocationsUpsertPinJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLocationsUpsertPinRequest(c.Server, projectId, locationId, identity, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) LocationsListRules(ctx context.Context, projectId string, locationId string, params *LocationsListRulesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLocationsListRulesRequest(c.Server, projectId, locationId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) LocationsReplaceRulesWithBody(ctx context.Context, projectId string, locationId string, params *LocationsReplaceRulesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLocationsReplaceRulesRequestWithBody(c.Server, projectId, locationId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) LocationsReplaceRules(ctx context.Context, projectId string, locationId string, params *LocationsReplaceRulesParams, body LocationsReplaceRulesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLocationsReplaceRulesRequest(c.Server, projectId, locationId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) LocationsClearShowing(ctx context.Context, projectId string, locationId string, params *LocationsClearShowingParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLocationsClearShowingRequest(c.Server, projectId, locationId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) LocationsSetShowingWithBody(ctx context.Context, projectId string, locationId string, params *LocationsSetShowingParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLocationsSetShowingRequestWithBody(c.Server, projectId, locationId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) LocationsSetShowing(ctx context.Context, projectId string, locationId string, params *LocationsSetShowingParams, body LocationsSetShowingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLocationsSetShowingRequest(c.Server, projectId, locationId, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) LocationsListShowings(ctx context.Context, projectId string, locationId string, params *LocationsListShowingsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewLocationsListShowingsRequest(c.Server, projectId, locationId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -35921,570 +35125,6 @@ func (c *Client) PaymentSourcesRefundTransaction(ctx context.Context, projectId 
 
 func (c *Client) PaymentProvidersListUnmappedProducts(ctx context.Context, projectId string, paymentProviderId string, params *PaymentProvidersListUnmappedProductsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPaymentProvidersListUnmappedProductsRequest(c.Server, projectId, paymentProviderId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallLocationsList(ctx context.Context, projectId string, params *PaywallLocationsListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallLocationsListRequest(c.Server, projectId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallLocationsCreateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallLocationsCreateRequestWithBody(c.Server, projectId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallLocationsCreate(ctx context.Context, projectId string, body PaywallLocationsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallLocationsCreateRequest(c.Server, projectId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallLocationsGet(ctx context.Context, projectId string, paywallLocationId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallLocationsGetRequest(c.Server, projectId, paywallLocationId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallLocationsUpdateWithBody(ctx context.Context, projectId string, paywallLocationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallLocationsUpdateRequestWithBody(c.Server, projectId, paywallLocationId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallLocationsUpdate(ctx context.Context, projectId string, paywallLocationId string, body PaywallLocationsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallLocationsUpdateRequest(c.Server, projectId, paywallLocationId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallLocationsArchive(ctx context.Context, projectId string, paywallLocationId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallLocationsArchiveRequest(c.Server, projectId, paywallLocationId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallLocationsGetDefaultAnswer(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsGetDefaultAnswerParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallLocationsGetDefaultAnswerRequest(c.Server, projectId, paywallLocationId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallLocationsSetInterfaceWithBody(ctx context.Context, projectId string, paywallLocationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallLocationsSetInterfaceRequestWithBody(c.Server, projectId, paywallLocationId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallLocationsSetInterface(ctx context.Context, projectId string, paywallLocationId string, body PaywallLocationsSetInterfaceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallLocationsSetInterfaceRequest(c.Server, projectId, paywallLocationId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallLocationsListPins(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsListPinsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallLocationsListPinsRequest(c.Server, projectId, paywallLocationId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallLocationsRemovePin(ctx context.Context, projectId string, paywallLocationId string, identity string, params *PaywallLocationsRemovePinParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallLocationsRemovePinRequest(c.Server, projectId, paywallLocationId, identity, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallLocationsUpsertPinWithBody(ctx context.Context, projectId string, paywallLocationId string, identity string, params *PaywallLocationsUpsertPinParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallLocationsUpsertPinRequestWithBody(c.Server, projectId, paywallLocationId, identity, params, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallLocationsUpsertPin(ctx context.Context, projectId string, paywallLocationId string, identity string, params *PaywallLocationsUpsertPinParams, body PaywallLocationsUpsertPinJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallLocationsUpsertPinRequest(c.Server, projectId, paywallLocationId, identity, params, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallLocationsListRules(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsListRulesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallLocationsListRulesRequest(c.Server, projectId, paywallLocationId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallLocationsReplaceRulesWithBody(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsReplaceRulesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallLocationsReplaceRulesRequestWithBody(c.Server, projectId, paywallLocationId, params, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallLocationsReplaceRules(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsReplaceRulesParams, body PaywallLocationsReplaceRulesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallLocationsReplaceRulesRequest(c.Server, projectId, paywallLocationId, params, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallLocationsClearShowing(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsClearShowingParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallLocationsClearShowingRequest(c.Server, projectId, paywallLocationId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallLocationsSetShowingWithBody(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsSetShowingParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallLocationsSetShowingRequestWithBody(c.Server, projectId, paywallLocationId, params, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallLocationsSetShowing(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsSetShowingParams, body PaywallLocationsSetShowingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallLocationsSetShowingRequest(c.Server, projectId, paywallLocationId, params, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallLocationsListShowings(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsListShowingsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallLocationsListShowingsRequest(c.Server, projectId, paywallLocationId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallTemplatesList(ctx context.Context, projectId string, params *PaywallTemplatesListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallTemplatesListRequest(c.Server, projectId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallsList(ctx context.Context, projectId string, params *PaywallsListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallsListRequest(c.Server, projectId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallsCreateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallsCreateRequestWithBody(c.Server, projectId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallsCreate(ctx context.Context, projectId string, body PaywallsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallsCreateRequest(c.Server, projectId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallsDelete(ctx context.Context, projectId string, paywallId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallsDeleteRequest(c.Server, projectId, paywallId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallsGet(ctx context.Context, projectId string, paywallId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallsGetRequest(c.Server, projectId, paywallId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallsUpdateWithBody(ctx context.Context, projectId string, paywallId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallsUpdateRequestWithBody(c.Server, projectId, paywallId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallsUpdate(ctx context.Context, projectId string, paywallId string, body PaywallsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallsUpdateRequest(c.Server, projectId, paywallId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallsArchive(ctx context.Context, projectId string, paywallId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallsArchiveRequest(c.Server, projectId, paywallId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallsListBuilds(ctx context.Context, projectId string, paywallId string, params *PaywallsListBuildsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallsListBuildsRequest(c.Server, projectId, paywallId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallsCreateBuildWithBody(ctx context.Context, projectId string, paywallId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallsCreateBuildRequestWithBody(c.Server, projectId, paywallId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallsCreateBuild(ctx context.Context, projectId string, paywallId string, body PaywallsCreateBuildJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallsCreateBuildRequest(c.Server, projectId, paywallId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallsGetBuild(ctx context.Context, projectId string, paywallId string, buildId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallsGetBuildRequest(c.Server, projectId, paywallId, buildId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallsDeployBuild(ctx context.Context, projectId string, paywallId string, buildId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallsDeployBuildRequest(c.Server, projectId, paywallId, buildId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallsRestoreBuild(ctx context.Context, projectId string, paywallId string, buildId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallsRestoreBuildRequest(c.Server, projectId, paywallId, buildId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallsWithdrawBuild(ctx context.Context, projectId string, paywallId string, buildId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallsWithdrawBuildRequest(c.Server, projectId, paywallId, buildId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallsGetBuildWithdrawal(ctx context.Context, projectId string, paywallId string, buildId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallsGetBuildWithdrawalRequest(c.Server, projectId, paywallId, buildId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallsDuplicateWithBody(ctx context.Context, projectId string, paywallId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallsDuplicateRequestWithBody(c.Server, projectId, paywallId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallsDuplicate(ctx context.Context, projectId string, paywallId string, body PaywallsDuplicateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallsDuplicateRequest(c.Server, projectId, paywallId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallsSetEnvironmentWithBody(ctx context.Context, projectId string, paywallId string, environment PaywallLocationEnvironment, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallsSetEnvironmentRequestWithBody(c.Server, projectId, paywallId, environment, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallsSetEnvironment(ctx context.Context, projectId string, paywallId string, environment PaywallLocationEnvironment, body PaywallsSetEnvironmentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallsSetEnvironmentRequest(c.Server, projectId, paywallId, environment, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallsListLocations(ctx context.Context, projectId string, paywallId string, params *PaywallsListLocationsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallsListLocationsRequest(c.Server, projectId, paywallId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallsRemoveLocation(ctx context.Context, projectId string, paywallId string, paywallLocationId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallsRemoveLocationRequest(c.Server, projectId, paywallId, paywallLocationId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallsAddLocation(ctx context.Context, projectId string, paywallId string, paywallLocationId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallsAddLocationRequest(c.Server, projectId, paywallId, paywallLocationId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallsUnarchive(ctx context.Context, projectId string, paywallId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallsUnarchiveRequest(c.Server, projectId, paywallId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) PaywallsListUses(ctx context.Context, projectId string, paywallId string, params *PaywallsListUsesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPaywallsListUsesRequest(c.Server, projectId, paywallId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -37421,210 +36061,6 @@ func (c *Client) RefundRequestsUpdateSettingsWithBody(ctx context.Context, proje
 
 func (c *Client) RefundRequestsUpdateSettings(ctx context.Context, projectId string, body RefundRequestsUpdateSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewRefundRequestsUpdateSettingsRequest(c.Server, projectId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentRegistryList(ctx context.Context, projectId string, params *ComponentRegistryListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentRegistryListRequest(c.Server, projectId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentRegistryCreateVersionFromBundleWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentRegistryCreateVersionFromBundleRequestWithBody(c.Server, projectId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentRegistryCreateVersionFromBundle(ctx context.Context, projectId string, body ComponentRegistryCreateVersionFromBundleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentRegistryCreateVersionFromBundleRequest(c.Server, projectId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentRegistryCreateVersionFromComponentWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentRegistryCreateVersionFromComponentRequestWithBody(c.Server, projectId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentRegistryCreateVersionFromComponent(ctx context.Context, projectId string, body ComponentRegistryCreateVersionFromComponentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentRegistryCreateVersionFromComponentRequest(c.Server, projectId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentRegistryGet(ctx context.Context, projectId string, registryComponentId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentRegistryGetRequest(c.Server, projectId, registryComponentId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentRegistryUpdateWithBody(ctx context.Context, projectId string, registryComponentId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentRegistryUpdateRequestWithBody(c.Server, projectId, registryComponentId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentRegistryUpdate(ctx context.Context, projectId string, registryComponentId string, body ComponentRegistryUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentRegistryUpdateRequest(c.Server, projectId, registryComponentId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentRegistryGetVersionFile(ctx context.Context, projectId string, registryComponentId string, file PublishedComponentFileKind, params *ComponentRegistryGetVersionFileParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentRegistryGetVersionFileRequest(c.Server, projectId, registryComponentId, file, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentRegistryGetInstallReview(ctx context.Context, projectId string, registryComponentId string, params *ComponentRegistryGetInstallReviewParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentRegistryGetInstallReviewRequest(c.Server, projectId, registryComponentId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentRegistryListVersions(ctx context.Context, projectId string, registryComponentId string, params *ComponentRegistryListVersionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentRegistryListVersionsRequest(c.Server, projectId, registryComponentId, params)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentRegistryGetVersion(ctx context.Context, projectId string, registryComponentId string, versionId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentRegistryGetVersionRequest(c.Server, projectId, registryComponentId, versionId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentRegistryUpdateVersionWithBody(ctx context.Context, projectId string, registryComponentId string, versionId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentRegistryUpdateVersionRequestWithBody(c.Server, projectId, registryComponentId, versionId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentRegistryUpdateVersion(ctx context.Context, projectId string, registryComponentId string, versionId string, body ComponentRegistryUpdateVersionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentRegistryUpdateVersionRequest(c.Server, projectId, registryComponentId, versionId, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentRegistryGetPublisher(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentRegistryGetPublisherRequest(c.Server, projectId)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentRegistryUpsertPublisherWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentRegistryUpsertPublisherRequestWithBody(c.Server, projectId, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *Client) ComponentRegistryUpsertPublisher(ctx context.Context, projectId string, body ComponentRegistryUpsertPublisherJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewComponentRegistryUpsertPublisherRequest(c.Server, projectId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -49609,1110 +48045,6 @@ func NewCommentsAddReactionRequest(server string, projectId string, commentId st
 	return req, nil
 }
 
-// NewComponentDevSessionsListRequest generates requests for ComponentDevSessionsList
-func NewComponentDevSessionsListRequest(server string, projectId string, params *ComponentDevSessionsListParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/component-dev-sessions", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Cursor != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewComponentDevSessionsCreateRequest calls the generic ComponentDevSessionsCreate builder with application/json body
-func NewComponentDevSessionsCreateRequest(server string, projectId string, body ComponentDevSessionsCreateJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewComponentDevSessionsCreateRequestWithBody(server, projectId, "application/json", bodyReader)
-}
-
-// NewComponentDevSessionsCreateRequestWithBody generates requests for ComponentDevSessionsCreate with any type of body
-func NewComponentDevSessionsCreateRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/component-dev-sessions", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewComponentDevSessionsDeleteRequest generates requests for ComponentDevSessionsDelete
-func NewComponentDevSessionsDeleteRequest(server string, projectId string, devSessionId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "devSessionId", runtime.ParamLocationPath, devSessionId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/component-dev-sessions/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewComponentDevSessionsGetRequest generates requests for ComponentDevSessionsGet
-func NewComponentDevSessionsGetRequest(server string, projectId string, devSessionId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "devSessionId", runtime.ParamLocationPath, devSessionId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/component-dev-sessions/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewComponentDevSessionsUpdateRequest calls the generic ComponentDevSessionsUpdate builder with application/json body
-func NewComponentDevSessionsUpdateRequest(server string, projectId string, devSessionId string, body ComponentDevSessionsUpdateJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewComponentDevSessionsUpdateRequestWithBody(server, projectId, devSessionId, "application/json", bodyReader)
-}
-
-// NewComponentDevSessionsUpdateRequestWithBody generates requests for ComponentDevSessionsUpdate with any type of body
-func NewComponentDevSessionsUpdateRequestWithBody(server string, projectId string, devSessionId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "devSessionId", runtime.ParamLocationPath, devSessionId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/component-dev-sessions/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("PATCH", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewComponentRegistryListInstallsRequest generates requests for ComponentRegistryListInstalls
-func NewComponentRegistryListInstallsRequest(server string, projectId string, params *ComponentRegistryListInstallsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/component-installs", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Cursor != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewComponentRegistryCreateInstallRequest calls the generic ComponentRegistryCreateInstall builder with application/json body
-func NewComponentRegistryCreateInstallRequest(server string, projectId string, body ComponentRegistryCreateInstallJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewComponentRegistryCreateInstallRequestWithBody(server, projectId, "application/json", bodyReader)
-}
-
-// NewComponentRegistryCreateInstallRequestWithBody generates requests for ComponentRegistryCreateInstall with any type of body
-func NewComponentRegistryCreateInstallRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/component-installs", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewComponentRegistryDeleteInstallRequest generates requests for ComponentRegistryDeleteInstall
-func NewComponentRegistryDeleteInstallRequest(server string, projectId string, installId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "installId", runtime.ParamLocationPath, installId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/component-installs/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewComponentRegistryGetInstallRequest generates requests for ComponentRegistryGetInstall
-func NewComponentRegistryGetInstallRequest(server string, projectId string, installId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "installId", runtime.ParamLocationPath, installId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/component-installs/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewComponentRegistryUpdateInstallRequest calls the generic ComponentRegistryUpdateInstall builder with application/json body
-func NewComponentRegistryUpdateInstallRequest(server string, projectId string, installId string, body ComponentRegistryUpdateInstallJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewComponentRegistryUpdateInstallRequestWithBody(server, projectId, installId, "application/json", bodyReader)
-}
-
-// NewComponentRegistryUpdateInstallRequestWithBody generates requests for ComponentRegistryUpdateInstall with any type of body
-func NewComponentRegistryUpdateInstallRequestWithBody(server string, projectId string, installId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "installId", runtime.ParamLocationPath, installId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/component-installs/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("PATCH", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewComponentsListUsesRequest generates requests for ComponentsListUses
-func NewComponentsListUsesRequest(server string, projectId string, params *ComponentsListUsesParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/component-uses", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Cursor != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewComponentsListRequest generates requests for ComponentsList
-func NewComponentsListRequest(server string, projectId string, params *ComponentsListParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/components", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Cursor != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Slug != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "slug", runtime.ParamLocationQuery, *params.Slug); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewComponentsCreateVersionFromModuleRequest calls the generic ComponentsCreateVersionFromModule builder with application/json body
-func NewComponentsCreateVersionFromModuleRequest(server string, projectId string, body ComponentsCreateVersionFromModuleJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewComponentsCreateVersionFromModuleRequestWithBody(server, projectId, "application/json", bodyReader)
-}
-
-// NewComponentsCreateVersionFromModuleRequestWithBody generates requests for ComponentsCreateVersionFromModule with any type of body
-func NewComponentsCreateVersionFromModuleRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/components/modules", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewComponentsCreateVersionFromSourceRequest calls the generic ComponentsCreateVersionFromSource builder with application/json body
-func NewComponentsCreateVersionFromSourceRequest(server string, projectId string, body ComponentsCreateVersionFromSourceJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewComponentsCreateVersionFromSourceRequestWithBody(server, projectId, "application/json", bodyReader)
-}
-
-// NewComponentsCreateVersionFromSourceRequestWithBody generates requests for ComponentsCreateVersionFromSource with any type of body
-func NewComponentsCreateVersionFromSourceRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/components/sources", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewComponentsDeleteRequest generates requests for ComponentsDelete
-func NewComponentsDeleteRequest(server string, projectId string, componentId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "componentId", runtime.ParamLocationPath, componentId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/components/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewComponentsGetRequest generates requests for ComponentsGet
-func NewComponentsGetRequest(server string, projectId string, componentId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "componentId", runtime.ParamLocationPath, componentId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/components/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewComponentsUpdateRequest calls the generic ComponentsUpdate builder with application/json body
-func NewComponentsUpdateRequest(server string, projectId string, componentId string, body ComponentsUpdateJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewComponentsUpdateRequestWithBody(server, projectId, componentId, "application/json", bodyReader)
-}
-
-// NewComponentsUpdateRequestWithBody generates requests for ComponentsUpdate with any type of body
-func NewComponentsUpdateRequestWithBody(server string, projectId string, componentId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "componentId", runtime.ParamLocationPath, componentId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/components/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("PATCH", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewComponentsListVersionsRequest generates requests for ComponentsListVersions
-func NewComponentsListVersionsRequest(server string, projectId string, componentId string, params *ComponentsListVersionsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "componentId", runtime.ParamLocationPath, componentId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/components/%s/versions", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Cursor != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Version != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "version", runtime.ParamLocationQuery, *params.Version); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewComponentsGetVersionRequest generates requests for ComponentsGetVersion
-func NewComponentsGetVersionRequest(server string, projectId string, componentId string, versionId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "componentId", runtime.ParamLocationPath, componentId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "versionId", runtime.ParamLocationPath, versionId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/components/%s/versions/%s", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewComponentsUpdateVersionRequest calls the generic ComponentsUpdateVersion builder with application/json body
-func NewComponentsUpdateVersionRequest(server string, projectId string, componentId string, versionId string, body ComponentsUpdateVersionJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewComponentsUpdateVersionRequestWithBody(server, projectId, componentId, versionId, "application/json", bodyReader)
-}
-
-// NewComponentsUpdateVersionRequestWithBody generates requests for ComponentsUpdateVersion with any type of body
-func NewComponentsUpdateVersionRequestWithBody(server string, projectId string, componentId string, versionId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "componentId", runtime.ParamLocationPath, componentId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "versionId", runtime.ParamLocationPath, versionId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/components/%s/versions/%s", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("PATCH", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
 // NewCreditsGetBalancesRequest generates requests for CreditsGetBalances
 func NewCreditsGetBalancesRequest(server string, projectId string, params *CreditsGetBalancesParams) (*http.Request, error) {
 	var err error
@@ -53486,6 +50818,1157 @@ func NewFilesUnarchiveRequest(server string, projectId string, fileId string) (*
 	return req, nil
 }
 
+// NewFlowTemplatesListRequest generates requests for FlowTemplatesList
+func NewFlowTemplatesListRequest(server string, projectId string, params *FlowTemplatesListParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/flow-templates", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewFlowsListRequest generates requests for FlowsList
+func NewFlowsListRequest(server string, projectId string, params *FlowsListParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/flows", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.IsArchived != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "isArchived", runtime.ParamLocationQuery, *params.IsArchived); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Slug != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "slug", runtime.ParamLocationQuery, *params.Slug); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewFlowsCreateRequest calls the generic FlowsCreate builder with application/json body
+func NewFlowsCreateRequest(server string, projectId string, body FlowsCreateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewFlowsCreateRequestWithBody(server, projectId, "application/json", bodyReader)
+}
+
+// NewFlowsCreateRequestWithBody generates requests for FlowsCreate with any type of body
+func NewFlowsCreateRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/flows", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewFlowsDeleteRequest generates requests for FlowsDelete
+func NewFlowsDeleteRequest(server string, projectId string, flowId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "flowId", runtime.ParamLocationPath, flowId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/flows/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewFlowsGetRequest generates requests for FlowsGet
+func NewFlowsGetRequest(server string, projectId string, flowId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "flowId", runtime.ParamLocationPath, flowId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/flows/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewFlowsUpdateRequest calls the generic FlowsUpdate builder with application/json body
+func NewFlowsUpdateRequest(server string, projectId string, flowId string, body FlowsUpdateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewFlowsUpdateRequestWithBody(server, projectId, flowId, "application/json", bodyReader)
+}
+
+// NewFlowsUpdateRequestWithBody generates requests for FlowsUpdate with any type of body
+func NewFlowsUpdateRequestWithBody(server string, projectId string, flowId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "flowId", runtime.ParamLocationPath, flowId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/flows/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewFlowsArchiveRequest generates requests for FlowsArchive
+func NewFlowsArchiveRequest(server string, projectId string, flowId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "flowId", runtime.ParamLocationPath, flowId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/flows/%s/archive", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewFlowsListBuildsRequest generates requests for FlowsListBuilds
+func NewFlowsListBuildsRequest(server string, projectId string, flowId string, params *FlowsListBuildsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "flowId", runtime.ParamLocationPath, flowId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/flows/%s/builds", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.IsWithdrawn != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "isWithdrawn", runtime.ParamLocationQuery, *params.IsWithdrawn); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewFlowsCreateBuildRequest calls the generic FlowsCreateBuild builder with application/json body
+func NewFlowsCreateBuildRequest(server string, projectId string, flowId string, body FlowsCreateBuildJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewFlowsCreateBuildRequestWithBody(server, projectId, flowId, "application/json", bodyReader)
+}
+
+// NewFlowsCreateBuildRequestWithBody generates requests for FlowsCreateBuild with any type of body
+func NewFlowsCreateBuildRequestWithBody(server string, projectId string, flowId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "flowId", runtime.ParamLocationPath, flowId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/flows/%s/builds", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewFlowsGetBuildRequest generates requests for FlowsGetBuild
+func NewFlowsGetBuildRequest(server string, projectId string, flowId string, buildId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "flowId", runtime.ParamLocationPath, flowId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "buildId", runtime.ParamLocationPath, buildId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/flows/%s/builds/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewFlowsDeployBuildRequest generates requests for FlowsDeployBuild
+func NewFlowsDeployBuildRequest(server string, projectId string, flowId string, buildId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "flowId", runtime.ParamLocationPath, flowId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "buildId", runtime.ParamLocationPath, buildId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/flows/%s/builds/%s/deploy", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewFlowsWithdrawBuildRequest generates requests for FlowsWithdrawBuild
+func NewFlowsWithdrawBuildRequest(server string, projectId string, flowId string, buildId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "flowId", runtime.ParamLocationPath, flowId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "buildId", runtime.ParamLocationPath, buildId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/flows/%s/builds/%s/withdraw", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewFlowsGetBuildWithdrawalRequest generates requests for FlowsGetBuildWithdrawal
+func NewFlowsGetBuildWithdrawalRequest(server string, projectId string, flowId string, buildId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "flowId", runtime.ParamLocationPath, flowId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "buildId", runtime.ParamLocationPath, buildId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/flows/%s/builds/%s/withdrawal", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewFlowsDuplicateRequest calls the generic FlowsDuplicate builder with application/json body
+func NewFlowsDuplicateRequest(server string, projectId string, flowId string, body FlowsDuplicateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewFlowsDuplicateRequestWithBody(server, projectId, flowId, "application/json", bodyReader)
+}
+
+// NewFlowsDuplicateRequestWithBody generates requests for FlowsDuplicate with any type of body
+func NewFlowsDuplicateRequestWithBody(server string, projectId string, flowId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "flowId", runtime.ParamLocationPath, flowId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/flows/%s/duplicate", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewFlowsSetEnvironmentRequest calls the generic FlowsSetEnvironment builder with application/json body
+func NewFlowsSetEnvironmentRequest(server string, projectId string, flowId string, environment LocationEnvironment, body FlowsSetEnvironmentJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewFlowsSetEnvironmentRequestWithBody(server, projectId, flowId, environment, "application/json", bodyReader)
+}
+
+// NewFlowsSetEnvironmentRequestWithBody generates requests for FlowsSetEnvironment with any type of body
+func NewFlowsSetEnvironmentRequestWithBody(server string, projectId string, flowId string, environment LocationEnvironment, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "flowId", runtime.ParamLocationPath, flowId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "environment", runtime.ParamLocationPath, environment)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/flows/%s/environments/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PUT", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewFlowsListLocationsRequest generates requests for FlowsListLocations
+func NewFlowsListLocationsRequest(server string, projectId string, flowId string, params *FlowsListLocationsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "flowId", runtime.ParamLocationPath, flowId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/flows/%s/locations", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewFlowsRemoveLocationRequest generates requests for FlowsRemoveLocation
+func NewFlowsRemoveLocationRequest(server string, projectId string, flowId string, locationId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "flowId", runtime.ParamLocationPath, flowId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "locationId", runtime.ParamLocationPath, locationId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/flows/%s/locations/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewFlowsAddLocationRequest generates requests for FlowsAddLocation
+func NewFlowsAddLocationRequest(server string, projectId string, flowId string, locationId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "flowId", runtime.ParamLocationPath, flowId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "locationId", runtime.ParamLocationPath, locationId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/flows/%s/locations/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PUT", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewFlowsUnarchiveRequest generates requests for FlowsUnarchive
+func NewFlowsUnarchiveRequest(server string, projectId string, flowId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "flowId", runtime.ParamLocationPath, flowId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/flows/%s/unarchive", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewFlowsListUsesRequest generates requests for FlowsListUses
+func NewFlowsListUsesRequest(server string, projectId string, flowId string, params *FlowsListUsesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "flowId", runtime.ParamLocationPath, flowId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/flows/%s/uses", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewIdentityVerificationGetRequest generates requests for IdentityVerificationGet
 func NewIdentityVerificationGetRequest(server string, projectId string) (*http.Request, error) {
 	var err error
@@ -54056,6 +52539,1047 @@ func NewIngestPolicyUpsertCustomEventRequestWithBody(server string, projectId st
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewLocationsListRequest generates requests for LocationsList
+func NewLocationsListRequest(server string, projectId string, params *LocationsListParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/locations", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.IsArchived != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "isArchived", runtime.ParamLocationQuery, *params.IsArchived); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Slug != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "slug", runtime.ParamLocationQuery, *params.Slug); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewLocationsCreateRequest calls the generic LocationsCreate builder with application/json body
+func NewLocationsCreateRequest(server string, projectId string, body LocationsCreateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewLocationsCreateRequestWithBody(server, projectId, "application/json", bodyReader)
+}
+
+// NewLocationsCreateRequestWithBody generates requests for LocationsCreate with any type of body
+func NewLocationsCreateRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/locations", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewLocationsGetRequest generates requests for LocationsGet
+func NewLocationsGetRequest(server string, projectId string, locationId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "locationId", runtime.ParamLocationPath, locationId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/locations/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewLocationsUpdateRequest calls the generic LocationsUpdate builder with application/json body
+func NewLocationsUpdateRequest(server string, projectId string, locationId string, body LocationsUpdateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewLocationsUpdateRequestWithBody(server, projectId, locationId, "application/json", bodyReader)
+}
+
+// NewLocationsUpdateRequestWithBody generates requests for LocationsUpdate with any type of body
+func NewLocationsUpdateRequestWithBody(server string, projectId string, locationId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "locationId", runtime.ParamLocationPath, locationId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/locations/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewLocationsArchiveRequest generates requests for LocationsArchive
+func NewLocationsArchiveRequest(server string, projectId string, locationId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "locationId", runtime.ParamLocationPath, locationId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/locations/%s/archive", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewLocationsGetDefaultAnswerRequest generates requests for LocationsGetDefaultAnswer
+func NewLocationsGetDefaultAnswerRequest(server string, projectId string, locationId string, params *LocationsGetDefaultAnswerParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "locationId", runtime.ParamLocationPath, locationId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/locations/%s/default-answer", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.InterfaceRevision != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "interfaceRevision", runtime.ParamLocationQuery, *params.InterfaceRevision); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewLocationsSetInterfaceRequest calls the generic LocationsSetInterface builder with application/json body
+func NewLocationsSetInterfaceRequest(server string, projectId string, locationId string, body LocationsSetInterfaceJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewLocationsSetInterfaceRequestWithBody(server, projectId, locationId, "application/json", bodyReader)
+}
+
+// NewLocationsSetInterfaceRequestWithBody generates requests for LocationsSetInterface with any type of body
+func NewLocationsSetInterfaceRequestWithBody(server string, projectId string, locationId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "locationId", runtime.ParamLocationPath, locationId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/locations/%s/interface", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PUT", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewLocationsListPinsRequest generates requests for LocationsListPins
+func NewLocationsListPinsRequest(server string, projectId string, locationId string, params *LocationsListPinsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "locationId", runtime.ParamLocationPath, locationId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/locations/%s/pins", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Environment != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "environment", runtime.ParamLocationQuery, *params.Environment); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewLocationsRemovePinRequest generates requests for LocationsRemovePin
+func NewLocationsRemovePinRequest(server string, projectId string, locationId string, identity string, params *LocationsRemovePinParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "locationId", runtime.ParamLocationPath, locationId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "identity", runtime.ParamLocationPath, identity)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/locations/%s/pins/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Environment != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "environment", runtime.ParamLocationQuery, *params.Environment); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewLocationsUpsertPinRequest calls the generic LocationsUpsertPin builder with application/json body
+func NewLocationsUpsertPinRequest(server string, projectId string, locationId string, identity string, params *LocationsUpsertPinParams, body LocationsUpsertPinJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewLocationsUpsertPinRequestWithBody(server, projectId, locationId, identity, params, "application/json", bodyReader)
+}
+
+// NewLocationsUpsertPinRequestWithBody generates requests for LocationsUpsertPin with any type of body
+func NewLocationsUpsertPinRequestWithBody(server string, projectId string, locationId string, identity string, params *LocationsUpsertPinParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "locationId", runtime.ParamLocationPath, locationId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "identity", runtime.ParamLocationPath, identity)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/locations/%s/pins/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Environment != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "environment", runtime.ParamLocationQuery, *params.Environment); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("PUT", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewLocationsListRulesRequest generates requests for LocationsListRules
+func NewLocationsListRulesRequest(server string, projectId string, locationId string, params *LocationsListRulesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "locationId", runtime.ParamLocationPath, locationId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/locations/%s/rules", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Environment != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "environment", runtime.ParamLocationQuery, *params.Environment); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewLocationsReplaceRulesRequest calls the generic LocationsReplaceRules builder with application/json body
+func NewLocationsReplaceRulesRequest(server string, projectId string, locationId string, params *LocationsReplaceRulesParams, body LocationsReplaceRulesJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewLocationsReplaceRulesRequestWithBody(server, projectId, locationId, params, "application/json", bodyReader)
+}
+
+// NewLocationsReplaceRulesRequestWithBody generates requests for LocationsReplaceRules with any type of body
+func NewLocationsReplaceRulesRequestWithBody(server string, projectId string, locationId string, params *LocationsReplaceRulesParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "locationId", runtime.ParamLocationPath, locationId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/locations/%s/rules", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Environment != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "environment", runtime.ParamLocationQuery, *params.Environment); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("PUT", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewLocationsClearShowingRequest generates requests for LocationsClearShowing
+func NewLocationsClearShowingRequest(server string, projectId string, locationId string, params *LocationsClearShowingParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "locationId", runtime.ParamLocationPath, locationId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/locations/%s/showing", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Environment != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "environment", runtime.ParamLocationQuery, *params.Environment); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewLocationsSetShowingRequest calls the generic LocationsSetShowing builder with application/json body
+func NewLocationsSetShowingRequest(server string, projectId string, locationId string, params *LocationsSetShowingParams, body LocationsSetShowingJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewLocationsSetShowingRequestWithBody(server, projectId, locationId, params, "application/json", bodyReader)
+}
+
+// NewLocationsSetShowingRequestWithBody generates requests for LocationsSetShowing with any type of body
+func NewLocationsSetShowingRequestWithBody(server string, projectId string, locationId string, params *LocationsSetShowingParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "locationId", runtime.ParamLocationPath, locationId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/locations/%s/showing", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Environment != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "environment", runtime.ParamLocationQuery, *params.Environment); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("PUT", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewLocationsListShowingsRequest generates requests for LocationsListShowings
+func NewLocationsListShowingsRequest(server string, projectId string, locationId string, params *LocationsListShowingsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "locationId", runtime.ParamLocationPath, locationId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/locations/%s/showings", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -55857,2262 +55381,6 @@ func NewPaymentProvidersListUnmappedProductsRequest(server string, projectId str
 	}
 
 	operationPath := fmt.Sprintf("/api/v1/projects/%s/payment-providers/%s/unmapped-products", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Cursor != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPaywallLocationsListRequest generates requests for PaywallLocationsList
-func NewPaywallLocationsListRequest(server string, projectId string, params *PaywallLocationsListParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywall-locations", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Cursor != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.IsArchived != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "isArchived", runtime.ParamLocationQuery, *params.IsArchived); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Slug != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "slug", runtime.ParamLocationQuery, *params.Slug); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPaywallLocationsCreateRequest calls the generic PaywallLocationsCreate builder with application/json body
-func NewPaywallLocationsCreateRequest(server string, projectId string, body PaywallLocationsCreateJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewPaywallLocationsCreateRequestWithBody(server, projectId, "application/json", bodyReader)
-}
-
-// NewPaywallLocationsCreateRequestWithBody generates requests for PaywallLocationsCreate with any type of body
-func NewPaywallLocationsCreateRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywall-locations", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewPaywallLocationsGetRequest generates requests for PaywallLocationsGet
-func NewPaywallLocationsGetRequest(server string, projectId string, paywallLocationId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallLocationId", runtime.ParamLocationPath, paywallLocationId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywall-locations/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPaywallLocationsUpdateRequest calls the generic PaywallLocationsUpdate builder with application/json body
-func NewPaywallLocationsUpdateRequest(server string, projectId string, paywallLocationId string, body PaywallLocationsUpdateJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewPaywallLocationsUpdateRequestWithBody(server, projectId, paywallLocationId, "application/json", bodyReader)
-}
-
-// NewPaywallLocationsUpdateRequestWithBody generates requests for PaywallLocationsUpdate with any type of body
-func NewPaywallLocationsUpdateRequestWithBody(server string, projectId string, paywallLocationId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallLocationId", runtime.ParamLocationPath, paywallLocationId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywall-locations/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("PATCH", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewPaywallLocationsArchiveRequest generates requests for PaywallLocationsArchive
-func NewPaywallLocationsArchiveRequest(server string, projectId string, paywallLocationId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallLocationId", runtime.ParamLocationPath, paywallLocationId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywall-locations/%s/archive", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPaywallLocationsGetDefaultAnswerRequest generates requests for PaywallLocationsGetDefaultAnswer
-func NewPaywallLocationsGetDefaultAnswerRequest(server string, projectId string, paywallLocationId string, params *PaywallLocationsGetDefaultAnswerParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallLocationId", runtime.ParamLocationPath, paywallLocationId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywall-locations/%s/default-answer", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.InterfaceRevision != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "interfaceRevision", runtime.ParamLocationQuery, *params.InterfaceRevision); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPaywallLocationsSetInterfaceRequest calls the generic PaywallLocationsSetInterface builder with application/json body
-func NewPaywallLocationsSetInterfaceRequest(server string, projectId string, paywallLocationId string, body PaywallLocationsSetInterfaceJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewPaywallLocationsSetInterfaceRequestWithBody(server, projectId, paywallLocationId, "application/json", bodyReader)
-}
-
-// NewPaywallLocationsSetInterfaceRequestWithBody generates requests for PaywallLocationsSetInterface with any type of body
-func NewPaywallLocationsSetInterfaceRequestWithBody(server string, projectId string, paywallLocationId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallLocationId", runtime.ParamLocationPath, paywallLocationId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywall-locations/%s/interface", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("PUT", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewPaywallLocationsListPinsRequest generates requests for PaywallLocationsListPins
-func NewPaywallLocationsListPinsRequest(server string, projectId string, paywallLocationId string, params *PaywallLocationsListPinsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallLocationId", runtime.ParamLocationPath, paywallLocationId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywall-locations/%s/pins", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Cursor != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Environment != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "environment", runtime.ParamLocationQuery, *params.Environment); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPaywallLocationsRemovePinRequest generates requests for PaywallLocationsRemovePin
-func NewPaywallLocationsRemovePinRequest(server string, projectId string, paywallLocationId string, identity string, params *PaywallLocationsRemovePinParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallLocationId", runtime.ParamLocationPath, paywallLocationId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "identity", runtime.ParamLocationPath, identity)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywall-locations/%s/pins/%s", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Environment != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "environment", runtime.ParamLocationQuery, *params.Environment); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPaywallLocationsUpsertPinRequest calls the generic PaywallLocationsUpsertPin builder with application/json body
-func NewPaywallLocationsUpsertPinRequest(server string, projectId string, paywallLocationId string, identity string, params *PaywallLocationsUpsertPinParams, body PaywallLocationsUpsertPinJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewPaywallLocationsUpsertPinRequestWithBody(server, projectId, paywallLocationId, identity, params, "application/json", bodyReader)
-}
-
-// NewPaywallLocationsUpsertPinRequestWithBody generates requests for PaywallLocationsUpsertPin with any type of body
-func NewPaywallLocationsUpsertPinRequestWithBody(server string, projectId string, paywallLocationId string, identity string, params *PaywallLocationsUpsertPinParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallLocationId", runtime.ParamLocationPath, paywallLocationId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "identity", runtime.ParamLocationPath, identity)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywall-locations/%s/pins/%s", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Environment != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "environment", runtime.ParamLocationQuery, *params.Environment); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("PUT", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewPaywallLocationsListRulesRequest generates requests for PaywallLocationsListRules
-func NewPaywallLocationsListRulesRequest(server string, projectId string, paywallLocationId string, params *PaywallLocationsListRulesParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallLocationId", runtime.ParamLocationPath, paywallLocationId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywall-locations/%s/rules", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Cursor != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Environment != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "environment", runtime.ParamLocationQuery, *params.Environment); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPaywallLocationsReplaceRulesRequest calls the generic PaywallLocationsReplaceRules builder with application/json body
-func NewPaywallLocationsReplaceRulesRequest(server string, projectId string, paywallLocationId string, params *PaywallLocationsReplaceRulesParams, body PaywallLocationsReplaceRulesJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewPaywallLocationsReplaceRulesRequestWithBody(server, projectId, paywallLocationId, params, "application/json", bodyReader)
-}
-
-// NewPaywallLocationsReplaceRulesRequestWithBody generates requests for PaywallLocationsReplaceRules with any type of body
-func NewPaywallLocationsReplaceRulesRequestWithBody(server string, projectId string, paywallLocationId string, params *PaywallLocationsReplaceRulesParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallLocationId", runtime.ParamLocationPath, paywallLocationId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywall-locations/%s/rules", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Environment != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "environment", runtime.ParamLocationQuery, *params.Environment); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("PUT", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewPaywallLocationsClearShowingRequest generates requests for PaywallLocationsClearShowing
-func NewPaywallLocationsClearShowingRequest(server string, projectId string, paywallLocationId string, params *PaywallLocationsClearShowingParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallLocationId", runtime.ParamLocationPath, paywallLocationId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywall-locations/%s/showing", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Environment != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "environment", runtime.ParamLocationQuery, *params.Environment); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPaywallLocationsSetShowingRequest calls the generic PaywallLocationsSetShowing builder with application/json body
-func NewPaywallLocationsSetShowingRequest(server string, projectId string, paywallLocationId string, params *PaywallLocationsSetShowingParams, body PaywallLocationsSetShowingJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewPaywallLocationsSetShowingRequestWithBody(server, projectId, paywallLocationId, params, "application/json", bodyReader)
-}
-
-// NewPaywallLocationsSetShowingRequestWithBody generates requests for PaywallLocationsSetShowing with any type of body
-func NewPaywallLocationsSetShowingRequestWithBody(server string, projectId string, paywallLocationId string, params *PaywallLocationsSetShowingParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallLocationId", runtime.ParamLocationPath, paywallLocationId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywall-locations/%s/showing", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Environment != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "environment", runtime.ParamLocationQuery, *params.Environment); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("PUT", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewPaywallLocationsListShowingsRequest generates requests for PaywallLocationsListShowings
-func NewPaywallLocationsListShowingsRequest(server string, projectId string, paywallLocationId string, params *PaywallLocationsListShowingsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallLocationId", runtime.ParamLocationPath, paywallLocationId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywall-locations/%s/showings", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Cursor != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPaywallTemplatesListRequest generates requests for PaywallTemplatesList
-func NewPaywallTemplatesListRequest(server string, projectId string, params *PaywallTemplatesListParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywall-templates", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Cursor != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Kind != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "kind", runtime.ParamLocationQuery, *params.Kind); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPaywallsListRequest generates requests for PaywallsList
-func NewPaywallsListRequest(server string, projectId string, params *PaywallsListParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywalls", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Cursor != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.IsArchived != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "isArchived", runtime.ParamLocationQuery, *params.IsArchived); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Slug != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "slug", runtime.ParamLocationQuery, *params.Slug); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPaywallsCreateRequest calls the generic PaywallsCreate builder with application/json body
-func NewPaywallsCreateRequest(server string, projectId string, body PaywallsCreateJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewPaywallsCreateRequestWithBody(server, projectId, "application/json", bodyReader)
-}
-
-// NewPaywallsCreateRequestWithBody generates requests for PaywallsCreate with any type of body
-func NewPaywallsCreateRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywalls", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewPaywallsDeleteRequest generates requests for PaywallsDelete
-func NewPaywallsDeleteRequest(server string, projectId string, paywallId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallId", runtime.ParamLocationPath, paywallId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywalls/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPaywallsGetRequest generates requests for PaywallsGet
-func NewPaywallsGetRequest(server string, projectId string, paywallId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallId", runtime.ParamLocationPath, paywallId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywalls/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPaywallsUpdateRequest calls the generic PaywallsUpdate builder with application/json body
-func NewPaywallsUpdateRequest(server string, projectId string, paywallId string, body PaywallsUpdateJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewPaywallsUpdateRequestWithBody(server, projectId, paywallId, "application/json", bodyReader)
-}
-
-// NewPaywallsUpdateRequestWithBody generates requests for PaywallsUpdate with any type of body
-func NewPaywallsUpdateRequestWithBody(server string, projectId string, paywallId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallId", runtime.ParamLocationPath, paywallId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywalls/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("PATCH", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewPaywallsArchiveRequest generates requests for PaywallsArchive
-func NewPaywallsArchiveRequest(server string, projectId string, paywallId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallId", runtime.ParamLocationPath, paywallId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywalls/%s/archive", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPaywallsListBuildsRequest generates requests for PaywallsListBuilds
-func NewPaywallsListBuildsRequest(server string, projectId string, paywallId string, params *PaywallsListBuildsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallId", runtime.ParamLocationPath, paywallId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywalls/%s/builds", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Cursor != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.IsWithdrawn != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "isWithdrawn", runtime.ParamLocationQuery, *params.IsWithdrawn); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPaywallsCreateBuildRequest calls the generic PaywallsCreateBuild builder with application/json body
-func NewPaywallsCreateBuildRequest(server string, projectId string, paywallId string, body PaywallsCreateBuildJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewPaywallsCreateBuildRequestWithBody(server, projectId, paywallId, "application/json", bodyReader)
-}
-
-// NewPaywallsCreateBuildRequestWithBody generates requests for PaywallsCreateBuild with any type of body
-func NewPaywallsCreateBuildRequestWithBody(server string, projectId string, paywallId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallId", runtime.ParamLocationPath, paywallId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywalls/%s/builds", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewPaywallsGetBuildRequest generates requests for PaywallsGetBuild
-func NewPaywallsGetBuildRequest(server string, projectId string, paywallId string, buildId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallId", runtime.ParamLocationPath, paywallId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "buildId", runtime.ParamLocationPath, buildId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywalls/%s/builds/%s", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPaywallsDeployBuildRequest generates requests for PaywallsDeployBuild
-func NewPaywallsDeployBuildRequest(server string, projectId string, paywallId string, buildId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallId", runtime.ParamLocationPath, paywallId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "buildId", runtime.ParamLocationPath, buildId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywalls/%s/builds/%s/deploy", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPaywallsRestoreBuildRequest generates requests for PaywallsRestoreBuild
-func NewPaywallsRestoreBuildRequest(server string, projectId string, paywallId string, buildId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallId", runtime.ParamLocationPath, paywallId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "buildId", runtime.ParamLocationPath, buildId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywalls/%s/builds/%s/restore", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPaywallsWithdrawBuildRequest generates requests for PaywallsWithdrawBuild
-func NewPaywallsWithdrawBuildRequest(server string, projectId string, paywallId string, buildId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallId", runtime.ParamLocationPath, paywallId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "buildId", runtime.ParamLocationPath, buildId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywalls/%s/builds/%s/withdraw", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPaywallsGetBuildWithdrawalRequest generates requests for PaywallsGetBuildWithdrawal
-func NewPaywallsGetBuildWithdrawalRequest(server string, projectId string, paywallId string, buildId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallId", runtime.ParamLocationPath, paywallId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "buildId", runtime.ParamLocationPath, buildId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywalls/%s/builds/%s/withdrawal", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPaywallsDuplicateRequest calls the generic PaywallsDuplicate builder with application/json body
-func NewPaywallsDuplicateRequest(server string, projectId string, paywallId string, body PaywallsDuplicateJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewPaywallsDuplicateRequestWithBody(server, projectId, paywallId, "application/json", bodyReader)
-}
-
-// NewPaywallsDuplicateRequestWithBody generates requests for PaywallsDuplicate with any type of body
-func NewPaywallsDuplicateRequestWithBody(server string, projectId string, paywallId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallId", runtime.ParamLocationPath, paywallId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywalls/%s/duplicate", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewPaywallsSetEnvironmentRequest calls the generic PaywallsSetEnvironment builder with application/json body
-func NewPaywallsSetEnvironmentRequest(server string, projectId string, paywallId string, environment PaywallLocationEnvironment, body PaywallsSetEnvironmentJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewPaywallsSetEnvironmentRequestWithBody(server, projectId, paywallId, environment, "application/json", bodyReader)
-}
-
-// NewPaywallsSetEnvironmentRequestWithBody generates requests for PaywallsSetEnvironment with any type of body
-func NewPaywallsSetEnvironmentRequestWithBody(server string, projectId string, paywallId string, environment PaywallLocationEnvironment, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallId", runtime.ParamLocationPath, paywallId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "environment", runtime.ParamLocationPath, environment)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywalls/%s/environments/%s", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("PUT", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewPaywallsListLocationsRequest generates requests for PaywallsListLocations
-func NewPaywallsListLocationsRequest(server string, projectId string, paywallId string, params *PaywallsListLocationsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallId", runtime.ParamLocationPath, paywallId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywalls/%s/locations", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Cursor != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPaywallsRemoveLocationRequest generates requests for PaywallsRemoveLocation
-func NewPaywallsRemoveLocationRequest(server string, projectId string, paywallId string, paywallLocationId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallId", runtime.ParamLocationPath, paywallId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "paywallLocationId", runtime.ParamLocationPath, paywallLocationId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywalls/%s/locations/%s", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPaywallsAddLocationRequest generates requests for PaywallsAddLocation
-func NewPaywallsAddLocationRequest(server string, projectId string, paywallId string, paywallLocationId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallId", runtime.ParamLocationPath, paywallId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "paywallLocationId", runtime.ParamLocationPath, paywallLocationId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywalls/%s/locations/%s", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("PUT", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPaywallsUnarchiveRequest generates requests for PaywallsUnarchive
-func NewPaywallsUnarchiveRequest(server string, projectId string, paywallId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallId", runtime.ParamLocationPath, paywallId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywalls/%s/unarchive", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewPaywallsListUsesRequest generates requests for PaywallsListUses
-func NewPaywallsListUsesRequest(server string, projectId string, paywallId string, params *PaywallsListUsesParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "paywallId", runtime.ParamLocationPath, paywallId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/paywalls/%s/uses", pathParam0, pathParam1)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -61613,713 +58881,6 @@ func NewRefundRequestsUpdateSettingsRequestWithBody(server string, projectId str
 	}
 
 	req, err := http.NewRequest("PATCH", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewComponentRegistryListRequest generates requests for ComponentRegistryList
-func NewComponentRegistryListRequest(server string, projectId string, params *ComponentRegistryListParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/registry-components", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Cursor != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Slug != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "slug", runtime.ParamLocationQuery, *params.Slug); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewComponentRegistryCreateVersionFromBundleRequest calls the generic ComponentRegistryCreateVersionFromBundle builder with application/json body
-func NewComponentRegistryCreateVersionFromBundleRequest(server string, projectId string, body ComponentRegistryCreateVersionFromBundleJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewComponentRegistryCreateVersionFromBundleRequestWithBody(server, projectId, "application/json", bodyReader)
-}
-
-// NewComponentRegistryCreateVersionFromBundleRequestWithBody generates requests for ComponentRegistryCreateVersionFromBundle with any type of body
-func NewComponentRegistryCreateVersionFromBundleRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/registry-components/bundles", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewComponentRegistryCreateVersionFromComponentRequest calls the generic ComponentRegistryCreateVersionFromComponent builder with application/json body
-func NewComponentRegistryCreateVersionFromComponentRequest(server string, projectId string, body ComponentRegistryCreateVersionFromComponentJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewComponentRegistryCreateVersionFromComponentRequestWithBody(server, projectId, "application/json", bodyReader)
-}
-
-// NewComponentRegistryCreateVersionFromComponentRequestWithBody generates requests for ComponentRegistryCreateVersionFromComponent with any type of body
-func NewComponentRegistryCreateVersionFromComponentRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/registry-components/promotions", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewComponentRegistryGetRequest generates requests for ComponentRegistryGet
-func NewComponentRegistryGetRequest(server string, projectId string, registryComponentId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "registryComponentId", runtime.ParamLocationPath, registryComponentId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/registry-components/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewComponentRegistryUpdateRequest calls the generic ComponentRegistryUpdate builder with application/json body
-func NewComponentRegistryUpdateRequest(server string, projectId string, registryComponentId string, body ComponentRegistryUpdateJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewComponentRegistryUpdateRequestWithBody(server, projectId, registryComponentId, "application/json", bodyReader)
-}
-
-// NewComponentRegistryUpdateRequestWithBody generates requests for ComponentRegistryUpdate with any type of body
-func NewComponentRegistryUpdateRequestWithBody(server string, projectId string, registryComponentId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "registryComponentId", runtime.ParamLocationPath, registryComponentId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/registry-components/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("PATCH", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewComponentRegistryGetVersionFileRequest generates requests for ComponentRegistryGetVersionFile
-func NewComponentRegistryGetVersionFileRequest(server string, projectId string, registryComponentId string, file PublishedComponentFileKind, params *ComponentRegistryGetVersionFileParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "registryComponentId", runtime.ParamLocationPath, registryComponentId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "file", runtime.ParamLocationPath, file)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/registry-components/%s/files/%s", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if queryFrag, err := runtime.StyleParamWithLocation("form", true, "versionId", runtime.ParamLocationQuery, params.VersionId); err != nil {
-			return nil, err
-		} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-			return nil, err
-		} else {
-			for k, v := range parsed {
-				for _, v2 := range v {
-					queryValues.Add(k, v2)
-				}
-			}
-		}
-
-		if params.State != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "state", runtime.ParamLocationQuery, *params.State); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewComponentRegistryGetInstallReviewRequest generates requests for ComponentRegistryGetInstallReview
-func NewComponentRegistryGetInstallReviewRequest(server string, projectId string, registryComponentId string, params *ComponentRegistryGetInstallReviewParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "registryComponentId", runtime.ParamLocationPath, registryComponentId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/registry-components/%s/install-review", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.VersionRange != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "versionRange", runtime.ParamLocationQuery, *params.VersionRange); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewComponentRegistryListVersionsRequest generates requests for ComponentRegistryListVersions
-func NewComponentRegistryListVersionsRequest(server string, projectId string, registryComponentId string, params *ComponentRegistryListVersionsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "registryComponentId", runtime.ParamLocationPath, registryComponentId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/registry-components/%s/versions", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		queryValues := queryURL.Query()
-
-		if params.Cursor != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		if params.Version != nil {
-
-			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "version", runtime.ParamLocationQuery, *params.Version); err != nil {
-				return nil, err
-			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
-				return nil, err
-			} else {
-				for k, v := range parsed {
-					for _, v2 := range v {
-						queryValues.Add(k, v2)
-					}
-				}
-			}
-
-		}
-
-		queryURL.RawQuery = queryValues.Encode()
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewComponentRegistryGetVersionRequest generates requests for ComponentRegistryGetVersion
-func NewComponentRegistryGetVersionRequest(server string, projectId string, registryComponentId string, versionId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "registryComponentId", runtime.ParamLocationPath, registryComponentId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "versionId", runtime.ParamLocationPath, versionId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/registry-components/%s/versions/%s", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewComponentRegistryUpdateVersionRequest calls the generic ComponentRegistryUpdateVersion builder with application/json body
-func NewComponentRegistryUpdateVersionRequest(server string, projectId string, registryComponentId string, versionId string, body ComponentRegistryUpdateVersionJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewComponentRegistryUpdateVersionRequestWithBody(server, projectId, registryComponentId, versionId, "application/json", bodyReader)
-}
-
-// NewComponentRegistryUpdateVersionRequestWithBody generates requests for ComponentRegistryUpdateVersion with any type of body
-func NewComponentRegistryUpdateVersionRequestWithBody(server string, projectId string, registryComponentId string, versionId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "registryComponentId", runtime.ParamLocationPath, registryComponentId)
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "versionId", runtime.ParamLocationPath, versionId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/registry-components/%s/versions/%s", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("PATCH", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	return req, nil
-}
-
-// NewComponentRegistryGetPublisherRequest generates requests for ComponentRegistryGetPublisher
-func NewComponentRegistryGetPublisherRequest(server string, projectId string) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/registry-publisher", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("GET", queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewComponentRegistryUpsertPublisherRequest calls the generic ComponentRegistryUpsertPublisher builder with application/json body
-func NewComponentRegistryUpsertPublisherRequest(server string, projectId string, body ComponentRegistryUpsertPublisherJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewComponentRegistryUpsertPublisherRequestWithBody(server, projectId, "application/json", bodyReader)
-}
-
-// NewComponentRegistryUpsertPublisherRequestWithBody generates requests for ComponentRegistryUpsertPublisher with any type of body
-func NewComponentRegistryUpsertPublisherRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/api/v1/projects/%s/registry-publisher", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("PUT", queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
@@ -68828,48 +65389,103 @@ func NewSdkResolvePaywallRequestWithBody(server string, params *SdkResolvePaywal
 			req.Header.Set("x-storefront", headerParam20)
 		}
 
-		if params.XUiPackageAbi != nil {
+		if params.XUiFamily != nil {
 			var headerParam21 string
 
-			headerParam21, err = runtime.StyleParamWithLocation("simple", false, "x-ui-package-abi", runtime.ParamLocationHeader, *params.XUiPackageAbi)
+			headerParam21, err = runtime.StyleParamWithLocation("simple", false, "x-ui-family", runtime.ParamLocationHeader, *params.XUiFamily)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-ui-package-abi", headerParam21)
+			req.Header.Set("x-ui-family", headerParam21)
+		}
+
+		if params.XUiFeatures != nil {
+			var headerParam22 string
+
+			headerParam22, err = runtime.StyleParamWithLocation("simple", false, "x-ui-features", runtime.ParamLocationHeader, *params.XUiFeatures)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-ui-features", headerParam22)
+		}
+
+		if params.XUiPackageAbi != nil {
+			var headerParam23 string
+
+			headerParam23, err = runtime.StyleParamWithLocation("simple", false, "x-ui-package-abi", runtime.ParamLocationHeader, *params.XUiPackageAbi)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-ui-package-abi", headerParam23)
+		}
+
+		if params.XUiPackageFlags != nil {
+			var headerParam24 string
+
+			headerParam24, err = runtime.StyleParamWithLocation("simple", false, "x-ui-package-flags", runtime.ParamLocationHeader, *params.XUiPackageFlags)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-ui-package-flags", headerParam24)
 		}
 
 		if params.XUiGuestAbi != nil {
-			var headerParam22 string
+			var headerParam25 string
 
-			headerParam22, err = runtime.StyleParamWithLocation("simple", false, "x-ui-guest-abi", runtime.ParamLocationHeader, *params.XUiGuestAbi)
+			headerParam25, err = runtime.StyleParamWithLocation("simple", false, "x-ui-guest-abi", runtime.ParamLocationHeader, *params.XUiGuestAbi)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-ui-guest-abi", headerParam22)
+			req.Header.Set("x-ui-guest-abi", headerParam25)
+		}
+
+		if params.XUiDrawList != nil {
+			var headerParam26 string
+
+			headerParam26, err = runtime.StyleParamWithLocation("simple", false, "x-ui-draw-list", runtime.ParamLocationHeader, *params.XUiDrawList)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-ui-draw-list", headerParam26)
+		}
+
+		if params.XUiSubjectGeneration != nil {
+			var headerParam27 string
+
+			headerParam27, err = runtime.StyleParamWithLocation("simple", false, "x-ui-subject-generation", runtime.ParamLocationHeader, *params.XUiSubjectGeneration)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("x-ui-subject-generation", headerParam27)
 		}
 
 		if params.XUiNativeComponents != nil {
-			var headerParam23 string
+			var headerParam28 string
 
-			headerParam23, err = runtime.StyleParamWithLocation("simple", false, "x-ui-native-components", runtime.ParamLocationHeader, *params.XUiNativeComponents)
+			headerParam28, err = runtime.StyleParamWithLocation("simple", false, "x-ui-native-components", runtime.ParamLocationHeader, *params.XUiNativeComponents)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-ui-native-components", headerParam23)
+			req.Header.Set("x-ui-native-components", headerParam28)
 		}
 
 		if params.XUiRuntimeBridge != nil {
-			var headerParam24 string
+			var headerParam29 string
 
-			headerParam24, err = runtime.StyleParamWithLocation("simple", false, "x-ui-runtime-bridge", runtime.ParamLocationHeader, *params.XUiRuntimeBridge)
+			headerParam29, err = runtime.StyleParamWithLocation("simple", false, "x-ui-runtime-bridge", runtime.ParamLocationHeader, *params.XUiRuntimeBridge)
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("x-ui-runtime-bridge", headerParam24)
+			req.Header.Set("x-ui-runtime-bridge", headerParam29)
 		}
 
 	}
@@ -70244,82 +66860,6 @@ type ClientWithResponsesInterface interface {
 	// CommentsAddReactionWithResponse request
 	CommentsAddReactionWithResponse(ctx context.Context, projectId string, commentId string, emoji string, reqEditors ...RequestEditorFn) (*CommentsAddReactionResponse, error)
 
-	// ComponentDevSessionsListWithResponse request
-	ComponentDevSessionsListWithResponse(ctx context.Context, projectId string, params *ComponentDevSessionsListParams, reqEditors ...RequestEditorFn) (*ComponentDevSessionsListResponse, error)
-
-	// ComponentDevSessionsCreateWithBodyWithResponse request with any body
-	ComponentDevSessionsCreateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentDevSessionsCreateResponse, error)
-
-	ComponentDevSessionsCreateWithResponse(ctx context.Context, projectId string, body ComponentDevSessionsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentDevSessionsCreateResponse, error)
-
-	// ComponentDevSessionsDeleteWithResponse request
-	ComponentDevSessionsDeleteWithResponse(ctx context.Context, projectId string, devSessionId string, reqEditors ...RequestEditorFn) (*ComponentDevSessionsDeleteResponse, error)
-
-	// ComponentDevSessionsGetWithResponse request
-	ComponentDevSessionsGetWithResponse(ctx context.Context, projectId string, devSessionId string, reqEditors ...RequestEditorFn) (*ComponentDevSessionsGetResponse, error)
-
-	// ComponentDevSessionsUpdateWithBodyWithResponse request with any body
-	ComponentDevSessionsUpdateWithBodyWithResponse(ctx context.Context, projectId string, devSessionId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentDevSessionsUpdateResponse, error)
-
-	ComponentDevSessionsUpdateWithResponse(ctx context.Context, projectId string, devSessionId string, body ComponentDevSessionsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentDevSessionsUpdateResponse, error)
-
-	// ComponentRegistryListInstallsWithResponse request
-	ComponentRegistryListInstallsWithResponse(ctx context.Context, projectId string, params *ComponentRegistryListInstallsParams, reqEditors ...RequestEditorFn) (*ComponentRegistryListInstallsResponse, error)
-
-	// ComponentRegistryCreateInstallWithBodyWithResponse request with any body
-	ComponentRegistryCreateInstallWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentRegistryCreateInstallResponse, error)
-
-	ComponentRegistryCreateInstallWithResponse(ctx context.Context, projectId string, body ComponentRegistryCreateInstallJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentRegistryCreateInstallResponse, error)
-
-	// ComponentRegistryDeleteInstallWithResponse request
-	ComponentRegistryDeleteInstallWithResponse(ctx context.Context, projectId string, installId string, reqEditors ...RequestEditorFn) (*ComponentRegistryDeleteInstallResponse, error)
-
-	// ComponentRegistryGetInstallWithResponse request
-	ComponentRegistryGetInstallWithResponse(ctx context.Context, projectId string, installId string, reqEditors ...RequestEditorFn) (*ComponentRegistryGetInstallResponse, error)
-
-	// ComponentRegistryUpdateInstallWithBodyWithResponse request with any body
-	ComponentRegistryUpdateInstallWithBodyWithResponse(ctx context.Context, projectId string, installId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentRegistryUpdateInstallResponse, error)
-
-	ComponentRegistryUpdateInstallWithResponse(ctx context.Context, projectId string, installId string, body ComponentRegistryUpdateInstallJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentRegistryUpdateInstallResponse, error)
-
-	// ComponentsListUsesWithResponse request
-	ComponentsListUsesWithResponse(ctx context.Context, projectId string, params *ComponentsListUsesParams, reqEditors ...RequestEditorFn) (*ComponentsListUsesResponse, error)
-
-	// ComponentsListWithResponse request
-	ComponentsListWithResponse(ctx context.Context, projectId string, params *ComponentsListParams, reqEditors ...RequestEditorFn) (*ComponentsListResponse, error)
-
-	// ComponentsCreateVersionFromModuleWithBodyWithResponse request with any body
-	ComponentsCreateVersionFromModuleWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentsCreateVersionFromModuleResponse, error)
-
-	ComponentsCreateVersionFromModuleWithResponse(ctx context.Context, projectId string, body ComponentsCreateVersionFromModuleJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentsCreateVersionFromModuleResponse, error)
-
-	// ComponentsCreateVersionFromSourceWithBodyWithResponse request with any body
-	ComponentsCreateVersionFromSourceWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentsCreateVersionFromSourceResponse, error)
-
-	ComponentsCreateVersionFromSourceWithResponse(ctx context.Context, projectId string, body ComponentsCreateVersionFromSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentsCreateVersionFromSourceResponse, error)
-
-	// ComponentsDeleteWithResponse request
-	ComponentsDeleteWithResponse(ctx context.Context, projectId string, componentId string, reqEditors ...RequestEditorFn) (*ComponentsDeleteResponse, error)
-
-	// ComponentsGetWithResponse request
-	ComponentsGetWithResponse(ctx context.Context, projectId string, componentId string, reqEditors ...RequestEditorFn) (*ComponentsGetResponse, error)
-
-	// ComponentsUpdateWithBodyWithResponse request with any body
-	ComponentsUpdateWithBodyWithResponse(ctx context.Context, projectId string, componentId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentsUpdateResponse, error)
-
-	ComponentsUpdateWithResponse(ctx context.Context, projectId string, componentId string, body ComponentsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentsUpdateResponse, error)
-
-	// ComponentsListVersionsWithResponse request
-	ComponentsListVersionsWithResponse(ctx context.Context, projectId string, componentId string, params *ComponentsListVersionsParams, reqEditors ...RequestEditorFn) (*ComponentsListVersionsResponse, error)
-
-	// ComponentsGetVersionWithResponse request
-	ComponentsGetVersionWithResponse(ctx context.Context, projectId string, componentId string, versionId string, reqEditors ...RequestEditorFn) (*ComponentsGetVersionResponse, error)
-
-	// ComponentsUpdateVersionWithBodyWithResponse request with any body
-	ComponentsUpdateVersionWithBodyWithResponse(ctx context.Context, projectId string, componentId string, versionId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentsUpdateVersionResponse, error)
-
-	ComponentsUpdateVersionWithResponse(ctx context.Context, projectId string, componentId string, versionId string, body ComponentsUpdateVersionJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentsUpdateVersionResponse, error)
-
 	// CreditsGetBalancesWithResponse request
 	CreditsGetBalancesWithResponse(ctx context.Context, projectId string, params *CreditsGetBalancesParams, reqEditors ...RequestEditorFn) (*CreditsGetBalancesResponse, error)
 
@@ -70495,6 +67035,76 @@ type ClientWithResponsesInterface interface {
 	// FilesUnarchiveWithResponse request
 	FilesUnarchiveWithResponse(ctx context.Context, projectId string, fileId string, reqEditors ...RequestEditorFn) (*FilesUnarchiveResponse, error)
 
+	// FlowTemplatesListWithResponse request
+	FlowTemplatesListWithResponse(ctx context.Context, projectId string, params *FlowTemplatesListParams, reqEditors ...RequestEditorFn) (*FlowTemplatesListResponse, error)
+
+	// FlowsListWithResponse request
+	FlowsListWithResponse(ctx context.Context, projectId string, params *FlowsListParams, reqEditors ...RequestEditorFn) (*FlowsListResponse, error)
+
+	// FlowsCreateWithBodyWithResponse request with any body
+	FlowsCreateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FlowsCreateResponse, error)
+
+	FlowsCreateWithResponse(ctx context.Context, projectId string, body FlowsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*FlowsCreateResponse, error)
+
+	// FlowsDeleteWithResponse request
+	FlowsDeleteWithResponse(ctx context.Context, projectId string, flowId string, reqEditors ...RequestEditorFn) (*FlowsDeleteResponse, error)
+
+	// FlowsGetWithResponse request
+	FlowsGetWithResponse(ctx context.Context, projectId string, flowId string, reqEditors ...RequestEditorFn) (*FlowsGetResponse, error)
+
+	// FlowsUpdateWithBodyWithResponse request with any body
+	FlowsUpdateWithBodyWithResponse(ctx context.Context, projectId string, flowId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FlowsUpdateResponse, error)
+
+	FlowsUpdateWithResponse(ctx context.Context, projectId string, flowId string, body FlowsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*FlowsUpdateResponse, error)
+
+	// FlowsArchiveWithResponse request
+	FlowsArchiveWithResponse(ctx context.Context, projectId string, flowId string, reqEditors ...RequestEditorFn) (*FlowsArchiveResponse, error)
+
+	// FlowsListBuildsWithResponse request
+	FlowsListBuildsWithResponse(ctx context.Context, projectId string, flowId string, params *FlowsListBuildsParams, reqEditors ...RequestEditorFn) (*FlowsListBuildsResponse, error)
+
+	// FlowsCreateBuildWithBodyWithResponse request with any body
+	FlowsCreateBuildWithBodyWithResponse(ctx context.Context, projectId string, flowId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FlowsCreateBuildResponse, error)
+
+	FlowsCreateBuildWithResponse(ctx context.Context, projectId string, flowId string, body FlowsCreateBuildJSONRequestBody, reqEditors ...RequestEditorFn) (*FlowsCreateBuildResponse, error)
+
+	// FlowsGetBuildWithResponse request
+	FlowsGetBuildWithResponse(ctx context.Context, projectId string, flowId string, buildId string, reqEditors ...RequestEditorFn) (*FlowsGetBuildResponse, error)
+
+	// FlowsDeployBuildWithResponse request
+	FlowsDeployBuildWithResponse(ctx context.Context, projectId string, flowId string, buildId string, reqEditors ...RequestEditorFn) (*FlowsDeployBuildResponse, error)
+
+	// FlowsWithdrawBuildWithResponse request
+	FlowsWithdrawBuildWithResponse(ctx context.Context, projectId string, flowId string, buildId string, reqEditors ...RequestEditorFn) (*FlowsWithdrawBuildResponse, error)
+
+	// FlowsGetBuildWithdrawalWithResponse request
+	FlowsGetBuildWithdrawalWithResponse(ctx context.Context, projectId string, flowId string, buildId string, reqEditors ...RequestEditorFn) (*FlowsGetBuildWithdrawalResponse, error)
+
+	// FlowsDuplicateWithBodyWithResponse request with any body
+	FlowsDuplicateWithBodyWithResponse(ctx context.Context, projectId string, flowId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FlowsDuplicateResponse, error)
+
+	FlowsDuplicateWithResponse(ctx context.Context, projectId string, flowId string, body FlowsDuplicateJSONRequestBody, reqEditors ...RequestEditorFn) (*FlowsDuplicateResponse, error)
+
+	// FlowsSetEnvironmentWithBodyWithResponse request with any body
+	FlowsSetEnvironmentWithBodyWithResponse(ctx context.Context, projectId string, flowId string, environment LocationEnvironment, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FlowsSetEnvironmentResponse, error)
+
+	FlowsSetEnvironmentWithResponse(ctx context.Context, projectId string, flowId string, environment LocationEnvironment, body FlowsSetEnvironmentJSONRequestBody, reqEditors ...RequestEditorFn) (*FlowsSetEnvironmentResponse, error)
+
+	// FlowsListLocationsWithResponse request
+	FlowsListLocationsWithResponse(ctx context.Context, projectId string, flowId string, params *FlowsListLocationsParams, reqEditors ...RequestEditorFn) (*FlowsListLocationsResponse, error)
+
+	// FlowsRemoveLocationWithResponse request
+	FlowsRemoveLocationWithResponse(ctx context.Context, projectId string, flowId string, locationId string, reqEditors ...RequestEditorFn) (*FlowsRemoveLocationResponse, error)
+
+	// FlowsAddLocationWithResponse request
+	FlowsAddLocationWithResponse(ctx context.Context, projectId string, flowId string, locationId string, reqEditors ...RequestEditorFn) (*FlowsAddLocationResponse, error)
+
+	// FlowsUnarchiveWithResponse request
+	FlowsUnarchiveWithResponse(ctx context.Context, projectId string, flowId string, reqEditors ...RequestEditorFn) (*FlowsUnarchiveResponse, error)
+
+	// FlowsListUsesWithResponse request
+	FlowsListUsesWithResponse(ctx context.Context, projectId string, flowId string, params *FlowsListUsesParams, reqEditors ...RequestEditorFn) (*FlowsListUsesResponse, error)
+
 	// IdentityVerificationGetWithResponse request
 	IdentityVerificationGetWithResponse(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*IdentityVerificationGetResponse, error)
 
@@ -70539,6 +67149,63 @@ type ClientWithResponsesInterface interface {
 	IngestPolicyUpsertCustomEventWithBodyWithResponse(ctx context.Context, projectId string, eventName string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*IngestPolicyUpsertCustomEventResponse, error)
 
 	IngestPolicyUpsertCustomEventWithResponse(ctx context.Context, projectId string, eventName string, body IngestPolicyUpsertCustomEventJSONRequestBody, reqEditors ...RequestEditorFn) (*IngestPolicyUpsertCustomEventResponse, error)
+
+	// LocationsListWithResponse request
+	LocationsListWithResponse(ctx context.Context, projectId string, params *LocationsListParams, reqEditors ...RequestEditorFn) (*LocationsListResponse, error)
+
+	// LocationsCreateWithBodyWithResponse request with any body
+	LocationsCreateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*LocationsCreateResponse, error)
+
+	LocationsCreateWithResponse(ctx context.Context, projectId string, body LocationsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*LocationsCreateResponse, error)
+
+	// LocationsGetWithResponse request
+	LocationsGetWithResponse(ctx context.Context, projectId string, locationId string, reqEditors ...RequestEditorFn) (*LocationsGetResponse, error)
+
+	// LocationsUpdateWithBodyWithResponse request with any body
+	LocationsUpdateWithBodyWithResponse(ctx context.Context, projectId string, locationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*LocationsUpdateResponse, error)
+
+	LocationsUpdateWithResponse(ctx context.Context, projectId string, locationId string, body LocationsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*LocationsUpdateResponse, error)
+
+	// LocationsArchiveWithResponse request
+	LocationsArchiveWithResponse(ctx context.Context, projectId string, locationId string, reqEditors ...RequestEditorFn) (*LocationsArchiveResponse, error)
+
+	// LocationsGetDefaultAnswerWithResponse request
+	LocationsGetDefaultAnswerWithResponse(ctx context.Context, projectId string, locationId string, params *LocationsGetDefaultAnswerParams, reqEditors ...RequestEditorFn) (*LocationsGetDefaultAnswerResponse, error)
+
+	// LocationsSetInterfaceWithBodyWithResponse request with any body
+	LocationsSetInterfaceWithBodyWithResponse(ctx context.Context, projectId string, locationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*LocationsSetInterfaceResponse, error)
+
+	LocationsSetInterfaceWithResponse(ctx context.Context, projectId string, locationId string, body LocationsSetInterfaceJSONRequestBody, reqEditors ...RequestEditorFn) (*LocationsSetInterfaceResponse, error)
+
+	// LocationsListPinsWithResponse request
+	LocationsListPinsWithResponse(ctx context.Context, projectId string, locationId string, params *LocationsListPinsParams, reqEditors ...RequestEditorFn) (*LocationsListPinsResponse, error)
+
+	// LocationsRemovePinWithResponse request
+	LocationsRemovePinWithResponse(ctx context.Context, projectId string, locationId string, identity string, params *LocationsRemovePinParams, reqEditors ...RequestEditorFn) (*LocationsRemovePinResponse, error)
+
+	// LocationsUpsertPinWithBodyWithResponse request with any body
+	LocationsUpsertPinWithBodyWithResponse(ctx context.Context, projectId string, locationId string, identity string, params *LocationsUpsertPinParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*LocationsUpsertPinResponse, error)
+
+	LocationsUpsertPinWithResponse(ctx context.Context, projectId string, locationId string, identity string, params *LocationsUpsertPinParams, body LocationsUpsertPinJSONRequestBody, reqEditors ...RequestEditorFn) (*LocationsUpsertPinResponse, error)
+
+	// LocationsListRulesWithResponse request
+	LocationsListRulesWithResponse(ctx context.Context, projectId string, locationId string, params *LocationsListRulesParams, reqEditors ...RequestEditorFn) (*LocationsListRulesResponse, error)
+
+	// LocationsReplaceRulesWithBodyWithResponse request with any body
+	LocationsReplaceRulesWithBodyWithResponse(ctx context.Context, projectId string, locationId string, params *LocationsReplaceRulesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*LocationsReplaceRulesResponse, error)
+
+	LocationsReplaceRulesWithResponse(ctx context.Context, projectId string, locationId string, params *LocationsReplaceRulesParams, body LocationsReplaceRulesJSONRequestBody, reqEditors ...RequestEditorFn) (*LocationsReplaceRulesResponse, error)
+
+	// LocationsClearShowingWithResponse request
+	LocationsClearShowingWithResponse(ctx context.Context, projectId string, locationId string, params *LocationsClearShowingParams, reqEditors ...RequestEditorFn) (*LocationsClearShowingResponse, error)
+
+	// LocationsSetShowingWithBodyWithResponse request with any body
+	LocationsSetShowingWithBodyWithResponse(ctx context.Context, projectId string, locationId string, params *LocationsSetShowingParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*LocationsSetShowingResponse, error)
+
+	LocationsSetShowingWithResponse(ctx context.Context, projectId string, locationId string, params *LocationsSetShowingParams, body LocationsSetShowingJSONRequestBody, reqEditors ...RequestEditorFn) (*LocationsSetShowingResponse, error)
+
+	// LocationsListShowingsWithResponse request
+	LocationsListShowingsWithResponse(ctx context.Context, projectId string, locationId string, params *LocationsListShowingsParams, reqEditors ...RequestEditorFn) (*LocationsListShowingsResponse, error)
 
 	// ParticipantsListWithResponse request
 	ParticipantsListWithResponse(ctx context.Context, projectId string, params *ParticipantsListParams, reqEditors ...RequestEditorFn) (*ParticipantsListResponse, error)
@@ -70650,136 +67317,6 @@ type ClientWithResponsesInterface interface {
 
 	// PaymentProvidersListUnmappedProductsWithResponse request
 	PaymentProvidersListUnmappedProductsWithResponse(ctx context.Context, projectId string, paymentProviderId string, params *PaymentProvidersListUnmappedProductsParams, reqEditors ...RequestEditorFn) (*PaymentProvidersListUnmappedProductsResponse, error)
-
-	// PaywallLocationsListWithResponse request
-	PaywallLocationsListWithResponse(ctx context.Context, projectId string, params *PaywallLocationsListParams, reqEditors ...RequestEditorFn) (*PaywallLocationsListResponse, error)
-
-	// PaywallLocationsCreateWithBodyWithResponse request with any body
-	PaywallLocationsCreateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PaywallLocationsCreateResponse, error)
-
-	PaywallLocationsCreateWithResponse(ctx context.Context, projectId string, body PaywallLocationsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*PaywallLocationsCreateResponse, error)
-
-	// PaywallLocationsGetWithResponse request
-	PaywallLocationsGetWithResponse(ctx context.Context, projectId string, paywallLocationId string, reqEditors ...RequestEditorFn) (*PaywallLocationsGetResponse, error)
-
-	// PaywallLocationsUpdateWithBodyWithResponse request with any body
-	PaywallLocationsUpdateWithBodyWithResponse(ctx context.Context, projectId string, paywallLocationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PaywallLocationsUpdateResponse, error)
-
-	PaywallLocationsUpdateWithResponse(ctx context.Context, projectId string, paywallLocationId string, body PaywallLocationsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*PaywallLocationsUpdateResponse, error)
-
-	// PaywallLocationsArchiveWithResponse request
-	PaywallLocationsArchiveWithResponse(ctx context.Context, projectId string, paywallLocationId string, reqEditors ...RequestEditorFn) (*PaywallLocationsArchiveResponse, error)
-
-	// PaywallLocationsGetDefaultAnswerWithResponse request
-	PaywallLocationsGetDefaultAnswerWithResponse(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsGetDefaultAnswerParams, reqEditors ...RequestEditorFn) (*PaywallLocationsGetDefaultAnswerResponse, error)
-
-	// PaywallLocationsSetInterfaceWithBodyWithResponse request with any body
-	PaywallLocationsSetInterfaceWithBodyWithResponse(ctx context.Context, projectId string, paywallLocationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PaywallLocationsSetInterfaceResponse, error)
-
-	PaywallLocationsSetInterfaceWithResponse(ctx context.Context, projectId string, paywallLocationId string, body PaywallLocationsSetInterfaceJSONRequestBody, reqEditors ...RequestEditorFn) (*PaywallLocationsSetInterfaceResponse, error)
-
-	// PaywallLocationsListPinsWithResponse request
-	PaywallLocationsListPinsWithResponse(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsListPinsParams, reqEditors ...RequestEditorFn) (*PaywallLocationsListPinsResponse, error)
-
-	// PaywallLocationsRemovePinWithResponse request
-	PaywallLocationsRemovePinWithResponse(ctx context.Context, projectId string, paywallLocationId string, identity string, params *PaywallLocationsRemovePinParams, reqEditors ...RequestEditorFn) (*PaywallLocationsRemovePinResponse, error)
-
-	// PaywallLocationsUpsertPinWithBodyWithResponse request with any body
-	PaywallLocationsUpsertPinWithBodyWithResponse(ctx context.Context, projectId string, paywallLocationId string, identity string, params *PaywallLocationsUpsertPinParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PaywallLocationsUpsertPinResponse, error)
-
-	PaywallLocationsUpsertPinWithResponse(ctx context.Context, projectId string, paywallLocationId string, identity string, params *PaywallLocationsUpsertPinParams, body PaywallLocationsUpsertPinJSONRequestBody, reqEditors ...RequestEditorFn) (*PaywallLocationsUpsertPinResponse, error)
-
-	// PaywallLocationsListRulesWithResponse request
-	PaywallLocationsListRulesWithResponse(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsListRulesParams, reqEditors ...RequestEditorFn) (*PaywallLocationsListRulesResponse, error)
-
-	// PaywallLocationsReplaceRulesWithBodyWithResponse request with any body
-	PaywallLocationsReplaceRulesWithBodyWithResponse(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsReplaceRulesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PaywallLocationsReplaceRulesResponse, error)
-
-	PaywallLocationsReplaceRulesWithResponse(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsReplaceRulesParams, body PaywallLocationsReplaceRulesJSONRequestBody, reqEditors ...RequestEditorFn) (*PaywallLocationsReplaceRulesResponse, error)
-
-	// PaywallLocationsClearShowingWithResponse request
-	PaywallLocationsClearShowingWithResponse(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsClearShowingParams, reqEditors ...RequestEditorFn) (*PaywallLocationsClearShowingResponse, error)
-
-	// PaywallLocationsSetShowingWithBodyWithResponse request with any body
-	PaywallLocationsSetShowingWithBodyWithResponse(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsSetShowingParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PaywallLocationsSetShowingResponse, error)
-
-	PaywallLocationsSetShowingWithResponse(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsSetShowingParams, body PaywallLocationsSetShowingJSONRequestBody, reqEditors ...RequestEditorFn) (*PaywallLocationsSetShowingResponse, error)
-
-	// PaywallLocationsListShowingsWithResponse request
-	PaywallLocationsListShowingsWithResponse(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsListShowingsParams, reqEditors ...RequestEditorFn) (*PaywallLocationsListShowingsResponse, error)
-
-	// PaywallTemplatesListWithResponse request
-	PaywallTemplatesListWithResponse(ctx context.Context, projectId string, params *PaywallTemplatesListParams, reqEditors ...RequestEditorFn) (*PaywallTemplatesListResponse, error)
-
-	// PaywallsListWithResponse request
-	PaywallsListWithResponse(ctx context.Context, projectId string, params *PaywallsListParams, reqEditors ...RequestEditorFn) (*PaywallsListResponse, error)
-
-	// PaywallsCreateWithBodyWithResponse request with any body
-	PaywallsCreateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PaywallsCreateResponse, error)
-
-	PaywallsCreateWithResponse(ctx context.Context, projectId string, body PaywallsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*PaywallsCreateResponse, error)
-
-	// PaywallsDeleteWithResponse request
-	PaywallsDeleteWithResponse(ctx context.Context, projectId string, paywallId string, reqEditors ...RequestEditorFn) (*PaywallsDeleteResponse, error)
-
-	// PaywallsGetWithResponse request
-	PaywallsGetWithResponse(ctx context.Context, projectId string, paywallId string, reqEditors ...RequestEditorFn) (*PaywallsGetResponse, error)
-
-	// PaywallsUpdateWithBodyWithResponse request with any body
-	PaywallsUpdateWithBodyWithResponse(ctx context.Context, projectId string, paywallId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PaywallsUpdateResponse, error)
-
-	PaywallsUpdateWithResponse(ctx context.Context, projectId string, paywallId string, body PaywallsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*PaywallsUpdateResponse, error)
-
-	// PaywallsArchiveWithResponse request
-	PaywallsArchiveWithResponse(ctx context.Context, projectId string, paywallId string, reqEditors ...RequestEditorFn) (*PaywallsArchiveResponse, error)
-
-	// PaywallsListBuildsWithResponse request
-	PaywallsListBuildsWithResponse(ctx context.Context, projectId string, paywallId string, params *PaywallsListBuildsParams, reqEditors ...RequestEditorFn) (*PaywallsListBuildsResponse, error)
-
-	// PaywallsCreateBuildWithBodyWithResponse request with any body
-	PaywallsCreateBuildWithBodyWithResponse(ctx context.Context, projectId string, paywallId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PaywallsCreateBuildResponse, error)
-
-	PaywallsCreateBuildWithResponse(ctx context.Context, projectId string, paywallId string, body PaywallsCreateBuildJSONRequestBody, reqEditors ...RequestEditorFn) (*PaywallsCreateBuildResponse, error)
-
-	// PaywallsGetBuildWithResponse request
-	PaywallsGetBuildWithResponse(ctx context.Context, projectId string, paywallId string, buildId string, reqEditors ...RequestEditorFn) (*PaywallsGetBuildResponse, error)
-
-	// PaywallsDeployBuildWithResponse request
-	PaywallsDeployBuildWithResponse(ctx context.Context, projectId string, paywallId string, buildId string, reqEditors ...RequestEditorFn) (*PaywallsDeployBuildResponse, error)
-
-	// PaywallsRestoreBuildWithResponse request
-	PaywallsRestoreBuildWithResponse(ctx context.Context, projectId string, paywallId string, buildId string, reqEditors ...RequestEditorFn) (*PaywallsRestoreBuildResponse, error)
-
-	// PaywallsWithdrawBuildWithResponse request
-	PaywallsWithdrawBuildWithResponse(ctx context.Context, projectId string, paywallId string, buildId string, reqEditors ...RequestEditorFn) (*PaywallsWithdrawBuildResponse, error)
-
-	// PaywallsGetBuildWithdrawalWithResponse request
-	PaywallsGetBuildWithdrawalWithResponse(ctx context.Context, projectId string, paywallId string, buildId string, reqEditors ...RequestEditorFn) (*PaywallsGetBuildWithdrawalResponse, error)
-
-	// PaywallsDuplicateWithBodyWithResponse request with any body
-	PaywallsDuplicateWithBodyWithResponse(ctx context.Context, projectId string, paywallId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PaywallsDuplicateResponse, error)
-
-	PaywallsDuplicateWithResponse(ctx context.Context, projectId string, paywallId string, body PaywallsDuplicateJSONRequestBody, reqEditors ...RequestEditorFn) (*PaywallsDuplicateResponse, error)
-
-	// PaywallsSetEnvironmentWithBodyWithResponse request with any body
-	PaywallsSetEnvironmentWithBodyWithResponse(ctx context.Context, projectId string, paywallId string, environment PaywallLocationEnvironment, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PaywallsSetEnvironmentResponse, error)
-
-	PaywallsSetEnvironmentWithResponse(ctx context.Context, projectId string, paywallId string, environment PaywallLocationEnvironment, body PaywallsSetEnvironmentJSONRequestBody, reqEditors ...RequestEditorFn) (*PaywallsSetEnvironmentResponse, error)
-
-	// PaywallsListLocationsWithResponse request
-	PaywallsListLocationsWithResponse(ctx context.Context, projectId string, paywallId string, params *PaywallsListLocationsParams, reqEditors ...RequestEditorFn) (*PaywallsListLocationsResponse, error)
-
-	// PaywallsRemoveLocationWithResponse request
-	PaywallsRemoveLocationWithResponse(ctx context.Context, projectId string, paywallId string, paywallLocationId string, reqEditors ...RequestEditorFn) (*PaywallsRemoveLocationResponse, error)
-
-	// PaywallsAddLocationWithResponse request
-	PaywallsAddLocationWithResponse(ctx context.Context, projectId string, paywallId string, paywallLocationId string, reqEditors ...RequestEditorFn) (*PaywallsAddLocationResponse, error)
-
-	// PaywallsUnarchiveWithResponse request
-	PaywallsUnarchiveWithResponse(ctx context.Context, projectId string, paywallId string, reqEditors ...RequestEditorFn) (*PaywallsUnarchiveResponse, error)
-
-	// PaywallsListUsesWithResponse request
-	PaywallsListUsesWithResponse(ctx context.Context, projectId string, paywallId string, params *PaywallsListUsesParams, reqEditors ...RequestEditorFn) (*PaywallsListUsesResponse, error)
 
 	// PerksListWithResponse request
 	PerksListWithResponse(ctx context.Context, projectId string, params *PerksListParams, reqEditors ...RequestEditorFn) (*PerksListResponse, error)
@@ -70994,52 +67531,6 @@ type ClientWithResponsesInterface interface {
 	RefundRequestsUpdateSettingsWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RefundRequestsUpdateSettingsResponse, error)
 
 	RefundRequestsUpdateSettingsWithResponse(ctx context.Context, projectId string, body RefundRequestsUpdateSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*RefundRequestsUpdateSettingsResponse, error)
-
-	// ComponentRegistryListWithResponse request
-	ComponentRegistryListWithResponse(ctx context.Context, projectId string, params *ComponentRegistryListParams, reqEditors ...RequestEditorFn) (*ComponentRegistryListResponse, error)
-
-	// ComponentRegistryCreateVersionFromBundleWithBodyWithResponse request with any body
-	ComponentRegistryCreateVersionFromBundleWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentRegistryCreateVersionFromBundleResponse, error)
-
-	ComponentRegistryCreateVersionFromBundleWithResponse(ctx context.Context, projectId string, body ComponentRegistryCreateVersionFromBundleJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentRegistryCreateVersionFromBundleResponse, error)
-
-	// ComponentRegistryCreateVersionFromComponentWithBodyWithResponse request with any body
-	ComponentRegistryCreateVersionFromComponentWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentRegistryCreateVersionFromComponentResponse, error)
-
-	ComponentRegistryCreateVersionFromComponentWithResponse(ctx context.Context, projectId string, body ComponentRegistryCreateVersionFromComponentJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentRegistryCreateVersionFromComponentResponse, error)
-
-	// ComponentRegistryGetWithResponse request
-	ComponentRegistryGetWithResponse(ctx context.Context, projectId string, registryComponentId string, reqEditors ...RequestEditorFn) (*ComponentRegistryGetResponse, error)
-
-	// ComponentRegistryUpdateWithBodyWithResponse request with any body
-	ComponentRegistryUpdateWithBodyWithResponse(ctx context.Context, projectId string, registryComponentId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentRegistryUpdateResponse, error)
-
-	ComponentRegistryUpdateWithResponse(ctx context.Context, projectId string, registryComponentId string, body ComponentRegistryUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentRegistryUpdateResponse, error)
-
-	// ComponentRegistryGetVersionFileWithResponse request
-	ComponentRegistryGetVersionFileWithResponse(ctx context.Context, projectId string, registryComponentId string, file PublishedComponentFileKind, params *ComponentRegistryGetVersionFileParams, reqEditors ...RequestEditorFn) (*ComponentRegistryGetVersionFileResponse, error)
-
-	// ComponentRegistryGetInstallReviewWithResponse request
-	ComponentRegistryGetInstallReviewWithResponse(ctx context.Context, projectId string, registryComponentId string, params *ComponentRegistryGetInstallReviewParams, reqEditors ...RequestEditorFn) (*ComponentRegistryGetInstallReviewResponse, error)
-
-	// ComponentRegistryListVersionsWithResponse request
-	ComponentRegistryListVersionsWithResponse(ctx context.Context, projectId string, registryComponentId string, params *ComponentRegistryListVersionsParams, reqEditors ...RequestEditorFn) (*ComponentRegistryListVersionsResponse, error)
-
-	// ComponentRegistryGetVersionWithResponse request
-	ComponentRegistryGetVersionWithResponse(ctx context.Context, projectId string, registryComponentId string, versionId string, reqEditors ...RequestEditorFn) (*ComponentRegistryGetVersionResponse, error)
-
-	// ComponentRegistryUpdateVersionWithBodyWithResponse request with any body
-	ComponentRegistryUpdateVersionWithBodyWithResponse(ctx context.Context, projectId string, registryComponentId string, versionId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentRegistryUpdateVersionResponse, error)
-
-	ComponentRegistryUpdateVersionWithResponse(ctx context.Context, projectId string, registryComponentId string, versionId string, body ComponentRegistryUpdateVersionJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentRegistryUpdateVersionResponse, error)
-
-	// ComponentRegistryGetPublisherWithResponse request
-	ComponentRegistryGetPublisherWithResponse(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*ComponentRegistryGetPublisherResponse, error)
-
-	// ComponentRegistryUpsertPublisherWithBodyWithResponse request with any body
-	ComponentRegistryUpsertPublisherWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentRegistryUpsertPublisherResponse, error)
-
-	ComponentRegistryUpsertPublisherWithResponse(ctx context.Context, projectId string, body ComponentRegistryUpsertPublisherJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentRegistryUpsertPublisherResponse, error)
 
 	// ReportsGetWithResponse request
 	ReportsGetWithResponse(ctx context.Context, projectId string, reportId string, reqEditors ...RequestEditorFn) (*ReportsGetResponse, error)
@@ -76978,580 +73469,6 @@ func (r CommentsAddReactionResponse) StatusCode() int {
 	return 0
 }
 
-type ComponentDevSessionsListResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *struct {
-		// Data The items on this page, in list order.
-		Data []DevSessionJsonEncoding `json:"data"`
-
-		// PageInfo Where this page ends.
-		PageInfo PageInfo `json:"pageInfo"`
-	}
-	JSON400 *InvalidRequestErrorJsonEncoding
-	JSON401 *UnauthenticatedErrorJsonEncoding
-	JSON403 *PermissionDeniedErrorJsonEncoding
-	JSON404 *NotFoundErrorJsonEncoding
-	JSON500 *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentDevSessionsListResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentDevSessionsListResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentDevSessionsCreateResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON201      *DevSessionJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentDevSessionsCreateResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentDevSessionsCreateResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentDevSessionsDeleteResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentDevSessionsDeleteResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentDevSessionsDeleteResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentDevSessionsGetResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DevSessionJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentDevSessionsGetResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentDevSessionsGetResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentDevSessionsUpdateResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *DevSessionJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentDevSessionsUpdateResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentDevSessionsUpdateResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentRegistryListInstallsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *struct {
-		// Data The items on this page, in list order.
-		Data []PublishedComponentInstallJsonEncoding `json:"data"`
-
-		// PageInfo Where this page ends.
-		PageInfo PageInfo `json:"pageInfo"`
-	}
-	JSON400 *InvalidRequestErrorJsonEncoding
-	JSON401 *UnauthenticatedErrorJsonEncoding
-	JSON403 *PermissionDeniedErrorJsonEncoding
-	JSON404 *NotFoundErrorJsonEncoding
-	JSON500 *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentRegistryListInstallsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentRegistryListInstallsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentRegistryCreateInstallResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON201      *PublishedComponentInstallJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentRegistryCreateInstallResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentRegistryCreateInstallResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentRegistryDeleteInstallResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentRegistryDeleteInstallResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentRegistryDeleteInstallResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentRegistryGetInstallResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PublishedComponentInstallJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentRegistryGetInstallResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentRegistryGetInstallResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentRegistryUpdateInstallResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PublishedComponentInstallJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentRegistryUpdateInstallResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentRegistryUpdateInstallResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentsListUsesResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *struct {
-		// Data The items on this page, in list order.
-		Data []PaywallComponentUseJsonEncoding `json:"data"`
-
-		// PageInfo Where this page ends.
-		PageInfo PageInfo `json:"pageInfo"`
-	}
-	JSON400 *InvalidRequestErrorJsonEncoding
-	JSON401 *UnauthenticatedErrorJsonEncoding
-	JSON403 *PermissionDeniedErrorJsonEncoding
-	JSON404 *NotFoundErrorJsonEncoding
-	JSON500 *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentsListUsesResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentsListUsesResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentsListResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *struct {
-		// Data The items on this page, in list order.
-		Data []PaywallComponentJsonEncoding `json:"data"`
-
-		// PageInfo Where this page ends.
-		PageInfo PageInfo `json:"pageInfo"`
-	}
-	JSON400 *InvalidRequestErrorJsonEncoding
-	JSON401 *UnauthenticatedErrorJsonEncoding
-	JSON403 *PermissionDeniedErrorJsonEncoding
-	JSON404 *NotFoundErrorJsonEncoding
-	JSON500 *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentsListResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentsListResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentsCreateVersionFromModuleResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON201      *PaywallComponentVersionJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON429      *RateLimitedErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-	JSON503      *UnavailableErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentsCreateVersionFromModuleResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentsCreateVersionFromModuleResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentsCreateVersionFromSourceResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON202      *PaywallComponentVersionJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON429      *RateLimitedErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentsCreateVersionFromSourceResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentsCreateVersionFromSourceResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentsDeleteResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentsDeleteResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentsDeleteResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentsGetResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PaywallComponentJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentsGetResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentsGetResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentsUpdateResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PaywallComponentJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentsUpdateResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentsUpdateResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentsListVersionsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *struct {
-		// Data The items on this page, in list order.
-		Data []PaywallComponentVersionJsonEncoding `json:"data"`
-
-		// PageInfo Where this page ends.
-		PageInfo PageInfo `json:"pageInfo"`
-	}
-	JSON400 *InvalidRequestErrorJsonEncoding
-	JSON401 *UnauthenticatedErrorJsonEncoding
-	JSON403 *PermissionDeniedErrorJsonEncoding
-	JSON404 *NotFoundErrorJsonEncoding
-	JSON500 *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentsListVersionsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentsListVersionsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentsGetVersionResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PaywallComponentVersionDetailJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentsGetVersionResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentsGetVersionResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentsUpdateVersionResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PaywallComponentVersionJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentsUpdateVersionResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentsUpdateVersionResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
 type CreditsGetBalancesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -78922,6 +74839,585 @@ func (r FilesUnarchiveResponse) StatusCode() int {
 	return 0
 }
 
+type FlowTemplatesListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []FlowTemplateJsonEncoding `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r FlowTemplatesListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FlowTemplatesListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type FlowsListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []FlowJsonEncoding `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r FlowsListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FlowsListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type FlowsCreateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *FlowJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r FlowsCreateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FlowsCreateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type FlowsDeleteResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r FlowsDeleteResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FlowsDeleteResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type FlowsGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *FlowJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r FlowsGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FlowsGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type FlowsUpdateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *FlowJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r FlowsUpdateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FlowsUpdateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type FlowsArchiveResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *FlowJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r FlowsArchiveResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FlowsArchiveResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type FlowsListBuildsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []FlowBuildJsonEncoding `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r FlowsListBuildsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FlowsListBuildsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type FlowsCreateBuildResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON202      *FlowBuildJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON429      *RateLimitedErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r FlowsCreateBuildResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FlowsCreateBuildResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type FlowsGetBuildResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *FlowBuildJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r FlowsGetBuildResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FlowsGetBuildResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type FlowsDeployBuildResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *FlowBuildJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r FlowsDeployBuildResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FlowsDeployBuildResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type FlowsWithdrawBuildResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *FlowBuildJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r FlowsWithdrawBuildResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FlowsWithdrawBuildResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type FlowsGetBuildWithdrawalResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *FlowBuildWithdrawalJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r FlowsGetBuildWithdrawalResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FlowsGetBuildWithdrawalResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type FlowsDuplicateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *FlowJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r FlowsDuplicateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FlowsDuplicateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type FlowsSetEnvironmentResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *FlowBuildJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r FlowsSetEnvironmentResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FlowsSetEnvironmentResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type FlowsListLocationsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []FlowSupportedLocationJsonEncoding `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r FlowsListLocationsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FlowsListLocationsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type FlowsRemoveLocationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r FlowsRemoveLocationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FlowsRemoveLocationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type FlowsAddLocationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *FlowSupportedLocationJsonEncoding
+	JSON201      *FlowSupportedLocationJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r FlowsAddLocationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FlowsAddLocationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type FlowsUnarchiveResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *FlowJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r FlowsUnarchiveResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FlowsUnarchiveResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type FlowsListUsesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []FlowUseJsonEncoding `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r FlowsListUsesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r FlowsListUsesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type IdentityVerificationGetResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -79229,6 +75725,442 @@ func (r IngestPolicyUpsertCustomEventResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r IngestPolicyUpsertCustomEventResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type LocationsListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []LocationJsonEncoding `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r LocationsListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r LocationsListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type LocationsCreateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *LocationJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r LocationsCreateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r LocationsCreateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type LocationsGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *LocationJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r LocationsGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r LocationsGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type LocationsUpdateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *LocationJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r LocationsUpdateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r LocationsUpdateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type LocationsArchiveResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *LocationJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r LocationsArchiveResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r LocationsArchiveResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type LocationsGetDefaultAnswerResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *LocationDefaultAnswerJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r LocationsGetDefaultAnswerResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r LocationsGetDefaultAnswerResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type LocationsSetInterfaceResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *LocationInterfaceSet
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r LocationsSetInterfaceResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r LocationsSetInterfaceResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type LocationsListPinsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []LocationPinJsonEncoding `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r LocationsListPinsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r LocationsListPinsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type LocationsRemovePinResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r LocationsRemovePinResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r LocationsRemovePinResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type LocationsUpsertPinResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *LocationPinJsonEncoding
+	JSON201      *LocationPinJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r LocationsUpsertPinResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r LocationsUpsertPinResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type LocationsListRulesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []LocationRuleJsonEncoding `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r LocationsListRulesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r LocationsListRulesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type LocationsReplaceRulesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *LocationRulesJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r LocationsReplaceRulesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r LocationsReplaceRulesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type LocationsClearShowingResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r LocationsClearShowingResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r LocationsClearShowingResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type LocationsSetShowingResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *LocationShowingJsonEncoding
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r LocationsSetShowingResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r LocationsSetShowingResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type LocationsListShowingsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []LocationShowingJsonEncoding `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r LocationsListShowingsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r LocationsListShowingsResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -80070,1049 +77002,6 @@ func (r PaymentProvidersListUnmappedProductsResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r PaymentProvidersListUnmappedProductsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallLocationsListResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *struct {
-		// Data The items on this page, in list order.
-		Data []PaywallLocationJsonEncoding `json:"data"`
-
-		// PageInfo Where this page ends.
-		PageInfo PageInfo `json:"pageInfo"`
-	}
-	JSON400 *InvalidRequestErrorJsonEncoding
-	JSON401 *UnauthenticatedErrorJsonEncoding
-	JSON403 *PermissionDeniedErrorJsonEncoding
-	JSON404 *NotFoundErrorJsonEncoding
-	JSON500 *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallLocationsListResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallLocationsListResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallLocationsCreateResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON201      *PaywallLocationJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallLocationsCreateResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallLocationsCreateResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallLocationsGetResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PaywallLocationJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallLocationsGetResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallLocationsGetResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallLocationsUpdateResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PaywallLocationJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallLocationsUpdateResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallLocationsUpdateResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallLocationsArchiveResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PaywallLocationJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallLocationsArchiveResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallLocationsArchiveResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallLocationsGetDefaultAnswerResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PaywallLocationDefaultAnswerJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallLocationsGetDefaultAnswerResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallLocationsGetDefaultAnswerResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallLocationsSetInterfaceResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PaywallLocationInterfaceSet
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallLocationsSetInterfaceResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallLocationsSetInterfaceResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallLocationsListPinsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *struct {
-		// Data The items on this page, in list order.
-		Data []PaywallLocationPinJsonEncoding `json:"data"`
-
-		// PageInfo Where this page ends.
-		PageInfo PageInfo `json:"pageInfo"`
-	}
-	JSON400 *InvalidRequestErrorJsonEncoding
-	JSON401 *UnauthenticatedErrorJsonEncoding
-	JSON403 *PermissionDeniedErrorJsonEncoding
-	JSON404 *NotFoundErrorJsonEncoding
-	JSON500 *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallLocationsListPinsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallLocationsListPinsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallLocationsRemovePinResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallLocationsRemovePinResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallLocationsRemovePinResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallLocationsUpsertPinResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PaywallLocationPinJsonEncoding
-	JSON201      *PaywallLocationPinJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallLocationsUpsertPinResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallLocationsUpsertPinResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallLocationsListRulesResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *struct {
-		// Data The items on this page, in list order.
-		Data []PaywallLocationRuleJsonEncoding `json:"data"`
-
-		// PageInfo Where this page ends.
-		PageInfo PageInfo `json:"pageInfo"`
-	}
-	JSON400 *InvalidRequestErrorJsonEncoding
-	JSON401 *UnauthenticatedErrorJsonEncoding
-	JSON403 *PermissionDeniedErrorJsonEncoding
-	JSON404 *NotFoundErrorJsonEncoding
-	JSON500 *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallLocationsListRulesResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallLocationsListRulesResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallLocationsReplaceRulesResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PaywallLocationRulesJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallLocationsReplaceRulesResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallLocationsReplaceRulesResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallLocationsClearShowingResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallLocationsClearShowingResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallLocationsClearShowingResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallLocationsSetShowingResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PaywallLocationShowingJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallLocationsSetShowingResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallLocationsSetShowingResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallLocationsListShowingsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *struct {
-		// Data The items on this page, in list order.
-		Data []PaywallLocationShowingJsonEncoding `json:"data"`
-
-		// PageInfo Where this page ends.
-		PageInfo PageInfo `json:"pageInfo"`
-	}
-	JSON400 *InvalidRequestErrorJsonEncoding
-	JSON401 *UnauthenticatedErrorJsonEncoding
-	JSON403 *PermissionDeniedErrorJsonEncoding
-	JSON404 *NotFoundErrorJsonEncoding
-	JSON500 *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallLocationsListShowingsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallLocationsListShowingsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallTemplatesListResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *struct {
-		// Data The items on this page, in list order.
-		Data []PaywallTemplateJsonEncoding `json:"data"`
-
-		// PageInfo Where this page ends.
-		PageInfo PageInfo `json:"pageInfo"`
-	}
-	JSON400 *InvalidRequestErrorJsonEncoding
-	JSON401 *UnauthenticatedErrorJsonEncoding
-	JSON403 *PermissionDeniedErrorJsonEncoding
-	JSON404 *NotFoundErrorJsonEncoding
-	JSON500 *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallTemplatesListResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallTemplatesListResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallsListResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *struct {
-		// Data The items on this page, in list order.
-		Data []PaywallJsonEncoding `json:"data"`
-
-		// PageInfo Where this page ends.
-		PageInfo PageInfo `json:"pageInfo"`
-	}
-	JSON400 *InvalidRequestErrorJsonEncoding
-	JSON401 *UnauthenticatedErrorJsonEncoding
-	JSON403 *PermissionDeniedErrorJsonEncoding
-	JSON404 *NotFoundErrorJsonEncoding
-	JSON500 *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallsListResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallsListResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallsCreateResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON201      *PaywallJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallsCreateResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallsCreateResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallsDeleteResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallsDeleteResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallsDeleteResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallsGetResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PaywallJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallsGetResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallsGetResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallsUpdateResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PaywallJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallsUpdateResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallsUpdateResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallsArchiveResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PaywallJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallsArchiveResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallsArchiveResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallsListBuildsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *struct {
-		// Data The items on this page, in list order.
-		Data []PaywallBuildJsonEncoding `json:"data"`
-
-		// PageInfo Where this page ends.
-		PageInfo PageInfo `json:"pageInfo"`
-	}
-	JSON400 *InvalidRequestErrorJsonEncoding
-	JSON401 *UnauthenticatedErrorJsonEncoding
-	JSON403 *PermissionDeniedErrorJsonEncoding
-	JSON404 *NotFoundErrorJsonEncoding
-	JSON500 *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallsListBuildsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallsListBuildsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallsCreateBuildResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON202      *PaywallBuildJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON429      *RateLimitedErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallsCreateBuildResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallsCreateBuildResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallsGetBuildResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PaywallBuildJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallsGetBuildResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallsGetBuildResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallsDeployBuildResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PaywallBuildJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallsDeployBuildResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallsDeployBuildResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallsRestoreBuildResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PaywallBuildJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallsRestoreBuildResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallsRestoreBuildResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallsWithdrawBuildResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PaywallBuildJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallsWithdrawBuildResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallsWithdrawBuildResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallsGetBuildWithdrawalResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PaywallBuildWithdrawalJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallsGetBuildWithdrawalResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallsGetBuildWithdrawalResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallsDuplicateResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON201      *PaywallJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallsDuplicateResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallsDuplicateResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallsSetEnvironmentResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PaywallBuildJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallsSetEnvironmentResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallsSetEnvironmentResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallsListLocationsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *struct {
-		// Data The items on this page, in list order.
-		Data []PaywallSupportedLocationJsonEncoding `json:"data"`
-
-		// PageInfo Where this page ends.
-		PageInfo PageInfo `json:"pageInfo"`
-	}
-	JSON400 *InvalidRequestErrorJsonEncoding
-	JSON401 *UnauthenticatedErrorJsonEncoding
-	JSON403 *PermissionDeniedErrorJsonEncoding
-	JSON404 *NotFoundErrorJsonEncoding
-	JSON500 *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallsListLocationsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallsListLocationsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallsRemoveLocationResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallsRemoveLocationResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallsRemoveLocationResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallsAddLocationResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PaywallSupportedLocationJsonEncoding
-	JSON201      *PaywallSupportedLocationJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallsAddLocationResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallsAddLocationResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallsUnarchiveResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PaywallJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallsUnarchiveResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallsUnarchiveResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type PaywallsListUsesResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *struct {
-		// Data The items on this page, in list order.
-		Data []PaywallUseJsonEncoding `json:"data"`
-
-		// PageInfo Where this page ends.
-		PageInfo PageInfo `json:"pageInfo"`
-	}
-	JSON400 *InvalidRequestErrorJsonEncoding
-	JSON401 *UnauthenticatedErrorJsonEncoding
-	JSON403 *PermissionDeniedErrorJsonEncoding
-	JSON404 *NotFoundErrorJsonEncoding
-	JSON500 *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r PaywallsListUsesResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PaywallsListUsesResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -82792,350 +78681,6 @@ func (r RefundRequestsUpdateSettingsResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r RefundRequestsUpdateSettingsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentRegistryListResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *struct {
-		// Data The items on this page, in list order.
-		Data []PublishedComponentJsonEncoding `json:"data"`
-
-		// PageInfo Where this page ends.
-		PageInfo PageInfo `json:"pageInfo"`
-	}
-	JSON400 *InvalidRequestErrorJsonEncoding
-	JSON401 *UnauthenticatedErrorJsonEncoding
-	JSON403 *PermissionDeniedErrorJsonEncoding
-	JSON404 *NotFoundErrorJsonEncoding
-	JSON500 *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentRegistryListResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentRegistryListResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentRegistryCreateVersionFromBundleResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON201      *PublishedComponentVersionJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-	JSON503      *UnavailableErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentRegistryCreateVersionFromBundleResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentRegistryCreateVersionFromBundleResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentRegistryCreateVersionFromComponentResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON201      *PublishedComponentVersionJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-	JSON503      *UnavailableErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentRegistryCreateVersionFromComponentResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentRegistryCreateVersionFromComponentResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentRegistryGetResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PublishedComponentJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentRegistryGetResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentRegistryGetResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentRegistryUpdateResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PublishedComponentJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentRegistryUpdateResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentRegistryUpdateResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentRegistryGetVersionFileResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PublishedComponentFileJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentRegistryGetVersionFileResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentRegistryGetVersionFileResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentRegistryGetInstallReviewResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PublishedComponentInstallReviewJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentRegistryGetInstallReviewResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentRegistryGetInstallReviewResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentRegistryListVersionsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *struct {
-		// Data The items on this page, in list order.
-		Data []PublishedComponentVersionJsonEncoding `json:"data"`
-
-		// PageInfo Where this page ends.
-		PageInfo PageInfo `json:"pageInfo"`
-	}
-	JSON400 *InvalidRequestErrorJsonEncoding
-	JSON401 *UnauthenticatedErrorJsonEncoding
-	JSON403 *PermissionDeniedErrorJsonEncoding
-	JSON404 *NotFoundErrorJsonEncoding
-	JSON500 *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentRegistryListVersionsResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentRegistryListVersionsResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentRegistryGetVersionResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PublishedComponentVersionJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentRegistryGetVersionResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentRegistryGetVersionResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentRegistryUpdateVersionResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *PublishedComponentVersionJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentRegistryUpdateVersionResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentRegistryUpdateVersionResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentRegistryGetPublisherResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *RegistryPublisherJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentRegistryGetPublisherResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentRegistryGetPublisherResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-type ComponentRegistryUpsertPublisherResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON200      *RegistryPublisherJsonEncoding
-	JSON400      *InvalidRequestErrorJsonEncoding
-	JSON401      *UnauthenticatedErrorJsonEncoding
-	JSON403      *PermissionDeniedErrorJsonEncoding
-	JSON404      *NotFoundErrorJsonEncoding
-	JSON409      *ConflictErrorJsonEncoding
-	JSON500      *InternalErrorJsonEncoding
-}
-
-// Status returns HTTPResponse.Status
-func (r ComponentRegistryUpsertPublisherResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r ComponentRegistryUpsertPublisherResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -87272,250 +82817,6 @@ func (c *ClientWithResponses) CommentsAddReactionWithResponse(ctx context.Contex
 	return ParseCommentsAddReactionResponse(rsp)
 }
 
-// ComponentDevSessionsListWithResponse request returning *ComponentDevSessionsListResponse
-func (c *ClientWithResponses) ComponentDevSessionsListWithResponse(ctx context.Context, projectId string, params *ComponentDevSessionsListParams, reqEditors ...RequestEditorFn) (*ComponentDevSessionsListResponse, error) {
-	rsp, err := c.ComponentDevSessionsList(ctx, projectId, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentDevSessionsListResponse(rsp)
-}
-
-// ComponentDevSessionsCreateWithBodyWithResponse request with arbitrary body returning *ComponentDevSessionsCreateResponse
-func (c *ClientWithResponses) ComponentDevSessionsCreateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentDevSessionsCreateResponse, error) {
-	rsp, err := c.ComponentDevSessionsCreateWithBody(ctx, projectId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentDevSessionsCreateResponse(rsp)
-}
-
-func (c *ClientWithResponses) ComponentDevSessionsCreateWithResponse(ctx context.Context, projectId string, body ComponentDevSessionsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentDevSessionsCreateResponse, error) {
-	rsp, err := c.ComponentDevSessionsCreate(ctx, projectId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentDevSessionsCreateResponse(rsp)
-}
-
-// ComponentDevSessionsDeleteWithResponse request returning *ComponentDevSessionsDeleteResponse
-func (c *ClientWithResponses) ComponentDevSessionsDeleteWithResponse(ctx context.Context, projectId string, devSessionId string, reqEditors ...RequestEditorFn) (*ComponentDevSessionsDeleteResponse, error) {
-	rsp, err := c.ComponentDevSessionsDelete(ctx, projectId, devSessionId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentDevSessionsDeleteResponse(rsp)
-}
-
-// ComponentDevSessionsGetWithResponse request returning *ComponentDevSessionsGetResponse
-func (c *ClientWithResponses) ComponentDevSessionsGetWithResponse(ctx context.Context, projectId string, devSessionId string, reqEditors ...RequestEditorFn) (*ComponentDevSessionsGetResponse, error) {
-	rsp, err := c.ComponentDevSessionsGet(ctx, projectId, devSessionId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentDevSessionsGetResponse(rsp)
-}
-
-// ComponentDevSessionsUpdateWithBodyWithResponse request with arbitrary body returning *ComponentDevSessionsUpdateResponse
-func (c *ClientWithResponses) ComponentDevSessionsUpdateWithBodyWithResponse(ctx context.Context, projectId string, devSessionId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentDevSessionsUpdateResponse, error) {
-	rsp, err := c.ComponentDevSessionsUpdateWithBody(ctx, projectId, devSessionId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentDevSessionsUpdateResponse(rsp)
-}
-
-func (c *ClientWithResponses) ComponentDevSessionsUpdateWithResponse(ctx context.Context, projectId string, devSessionId string, body ComponentDevSessionsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentDevSessionsUpdateResponse, error) {
-	rsp, err := c.ComponentDevSessionsUpdate(ctx, projectId, devSessionId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentDevSessionsUpdateResponse(rsp)
-}
-
-// ComponentRegistryListInstallsWithResponse request returning *ComponentRegistryListInstallsResponse
-func (c *ClientWithResponses) ComponentRegistryListInstallsWithResponse(ctx context.Context, projectId string, params *ComponentRegistryListInstallsParams, reqEditors ...RequestEditorFn) (*ComponentRegistryListInstallsResponse, error) {
-	rsp, err := c.ComponentRegistryListInstalls(ctx, projectId, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentRegistryListInstallsResponse(rsp)
-}
-
-// ComponentRegistryCreateInstallWithBodyWithResponse request with arbitrary body returning *ComponentRegistryCreateInstallResponse
-func (c *ClientWithResponses) ComponentRegistryCreateInstallWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentRegistryCreateInstallResponse, error) {
-	rsp, err := c.ComponentRegistryCreateInstallWithBody(ctx, projectId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentRegistryCreateInstallResponse(rsp)
-}
-
-func (c *ClientWithResponses) ComponentRegistryCreateInstallWithResponse(ctx context.Context, projectId string, body ComponentRegistryCreateInstallJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentRegistryCreateInstallResponse, error) {
-	rsp, err := c.ComponentRegistryCreateInstall(ctx, projectId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentRegistryCreateInstallResponse(rsp)
-}
-
-// ComponentRegistryDeleteInstallWithResponse request returning *ComponentRegistryDeleteInstallResponse
-func (c *ClientWithResponses) ComponentRegistryDeleteInstallWithResponse(ctx context.Context, projectId string, installId string, reqEditors ...RequestEditorFn) (*ComponentRegistryDeleteInstallResponse, error) {
-	rsp, err := c.ComponentRegistryDeleteInstall(ctx, projectId, installId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentRegistryDeleteInstallResponse(rsp)
-}
-
-// ComponentRegistryGetInstallWithResponse request returning *ComponentRegistryGetInstallResponse
-func (c *ClientWithResponses) ComponentRegistryGetInstallWithResponse(ctx context.Context, projectId string, installId string, reqEditors ...RequestEditorFn) (*ComponentRegistryGetInstallResponse, error) {
-	rsp, err := c.ComponentRegistryGetInstall(ctx, projectId, installId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentRegistryGetInstallResponse(rsp)
-}
-
-// ComponentRegistryUpdateInstallWithBodyWithResponse request with arbitrary body returning *ComponentRegistryUpdateInstallResponse
-func (c *ClientWithResponses) ComponentRegistryUpdateInstallWithBodyWithResponse(ctx context.Context, projectId string, installId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentRegistryUpdateInstallResponse, error) {
-	rsp, err := c.ComponentRegistryUpdateInstallWithBody(ctx, projectId, installId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentRegistryUpdateInstallResponse(rsp)
-}
-
-func (c *ClientWithResponses) ComponentRegistryUpdateInstallWithResponse(ctx context.Context, projectId string, installId string, body ComponentRegistryUpdateInstallJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentRegistryUpdateInstallResponse, error) {
-	rsp, err := c.ComponentRegistryUpdateInstall(ctx, projectId, installId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentRegistryUpdateInstallResponse(rsp)
-}
-
-// ComponentsListUsesWithResponse request returning *ComponentsListUsesResponse
-func (c *ClientWithResponses) ComponentsListUsesWithResponse(ctx context.Context, projectId string, params *ComponentsListUsesParams, reqEditors ...RequestEditorFn) (*ComponentsListUsesResponse, error) {
-	rsp, err := c.ComponentsListUses(ctx, projectId, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentsListUsesResponse(rsp)
-}
-
-// ComponentsListWithResponse request returning *ComponentsListResponse
-func (c *ClientWithResponses) ComponentsListWithResponse(ctx context.Context, projectId string, params *ComponentsListParams, reqEditors ...RequestEditorFn) (*ComponentsListResponse, error) {
-	rsp, err := c.ComponentsList(ctx, projectId, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentsListResponse(rsp)
-}
-
-// ComponentsCreateVersionFromModuleWithBodyWithResponse request with arbitrary body returning *ComponentsCreateVersionFromModuleResponse
-func (c *ClientWithResponses) ComponentsCreateVersionFromModuleWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentsCreateVersionFromModuleResponse, error) {
-	rsp, err := c.ComponentsCreateVersionFromModuleWithBody(ctx, projectId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentsCreateVersionFromModuleResponse(rsp)
-}
-
-func (c *ClientWithResponses) ComponentsCreateVersionFromModuleWithResponse(ctx context.Context, projectId string, body ComponentsCreateVersionFromModuleJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentsCreateVersionFromModuleResponse, error) {
-	rsp, err := c.ComponentsCreateVersionFromModule(ctx, projectId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentsCreateVersionFromModuleResponse(rsp)
-}
-
-// ComponentsCreateVersionFromSourceWithBodyWithResponse request with arbitrary body returning *ComponentsCreateVersionFromSourceResponse
-func (c *ClientWithResponses) ComponentsCreateVersionFromSourceWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentsCreateVersionFromSourceResponse, error) {
-	rsp, err := c.ComponentsCreateVersionFromSourceWithBody(ctx, projectId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentsCreateVersionFromSourceResponse(rsp)
-}
-
-func (c *ClientWithResponses) ComponentsCreateVersionFromSourceWithResponse(ctx context.Context, projectId string, body ComponentsCreateVersionFromSourceJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentsCreateVersionFromSourceResponse, error) {
-	rsp, err := c.ComponentsCreateVersionFromSource(ctx, projectId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentsCreateVersionFromSourceResponse(rsp)
-}
-
-// ComponentsDeleteWithResponse request returning *ComponentsDeleteResponse
-func (c *ClientWithResponses) ComponentsDeleteWithResponse(ctx context.Context, projectId string, componentId string, reqEditors ...RequestEditorFn) (*ComponentsDeleteResponse, error) {
-	rsp, err := c.ComponentsDelete(ctx, projectId, componentId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentsDeleteResponse(rsp)
-}
-
-// ComponentsGetWithResponse request returning *ComponentsGetResponse
-func (c *ClientWithResponses) ComponentsGetWithResponse(ctx context.Context, projectId string, componentId string, reqEditors ...RequestEditorFn) (*ComponentsGetResponse, error) {
-	rsp, err := c.ComponentsGet(ctx, projectId, componentId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentsGetResponse(rsp)
-}
-
-// ComponentsUpdateWithBodyWithResponse request with arbitrary body returning *ComponentsUpdateResponse
-func (c *ClientWithResponses) ComponentsUpdateWithBodyWithResponse(ctx context.Context, projectId string, componentId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentsUpdateResponse, error) {
-	rsp, err := c.ComponentsUpdateWithBody(ctx, projectId, componentId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentsUpdateResponse(rsp)
-}
-
-func (c *ClientWithResponses) ComponentsUpdateWithResponse(ctx context.Context, projectId string, componentId string, body ComponentsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentsUpdateResponse, error) {
-	rsp, err := c.ComponentsUpdate(ctx, projectId, componentId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentsUpdateResponse(rsp)
-}
-
-// ComponentsListVersionsWithResponse request returning *ComponentsListVersionsResponse
-func (c *ClientWithResponses) ComponentsListVersionsWithResponse(ctx context.Context, projectId string, componentId string, params *ComponentsListVersionsParams, reqEditors ...RequestEditorFn) (*ComponentsListVersionsResponse, error) {
-	rsp, err := c.ComponentsListVersions(ctx, projectId, componentId, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentsListVersionsResponse(rsp)
-}
-
-// ComponentsGetVersionWithResponse request returning *ComponentsGetVersionResponse
-func (c *ClientWithResponses) ComponentsGetVersionWithResponse(ctx context.Context, projectId string, componentId string, versionId string, reqEditors ...RequestEditorFn) (*ComponentsGetVersionResponse, error) {
-	rsp, err := c.ComponentsGetVersion(ctx, projectId, componentId, versionId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentsGetVersionResponse(rsp)
-}
-
-// ComponentsUpdateVersionWithBodyWithResponse request with arbitrary body returning *ComponentsUpdateVersionResponse
-func (c *ClientWithResponses) ComponentsUpdateVersionWithBodyWithResponse(ctx context.Context, projectId string, componentId string, versionId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentsUpdateVersionResponse, error) {
-	rsp, err := c.ComponentsUpdateVersionWithBody(ctx, projectId, componentId, versionId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentsUpdateVersionResponse(rsp)
-}
-
-func (c *ClientWithResponses) ComponentsUpdateVersionWithResponse(ctx context.Context, projectId string, componentId string, versionId string, body ComponentsUpdateVersionJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentsUpdateVersionResponse, error) {
-	rsp, err := c.ComponentsUpdateVersion(ctx, projectId, componentId, versionId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentsUpdateVersionResponse(rsp)
-}
-
 // CreditsGetBalancesWithResponse request returning *CreditsGetBalancesResponse
 func (c *ClientWithResponses) CreditsGetBalancesWithResponse(ctx context.Context, projectId string, params *CreditsGetBalancesParams, reqEditors ...RequestEditorFn) (*CreditsGetBalancesResponse, error) {
 	rsp, err := c.CreditsGetBalances(ctx, projectId, params, reqEditors...)
@@ -88075,6 +83376,226 @@ func (c *ClientWithResponses) FilesUnarchiveWithResponse(ctx context.Context, pr
 	return ParseFilesUnarchiveResponse(rsp)
 }
 
+// FlowTemplatesListWithResponse request returning *FlowTemplatesListResponse
+func (c *ClientWithResponses) FlowTemplatesListWithResponse(ctx context.Context, projectId string, params *FlowTemplatesListParams, reqEditors ...RequestEditorFn) (*FlowTemplatesListResponse, error) {
+	rsp, err := c.FlowTemplatesList(ctx, projectId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFlowTemplatesListResponse(rsp)
+}
+
+// FlowsListWithResponse request returning *FlowsListResponse
+func (c *ClientWithResponses) FlowsListWithResponse(ctx context.Context, projectId string, params *FlowsListParams, reqEditors ...RequestEditorFn) (*FlowsListResponse, error) {
+	rsp, err := c.FlowsList(ctx, projectId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFlowsListResponse(rsp)
+}
+
+// FlowsCreateWithBodyWithResponse request with arbitrary body returning *FlowsCreateResponse
+func (c *ClientWithResponses) FlowsCreateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FlowsCreateResponse, error) {
+	rsp, err := c.FlowsCreateWithBody(ctx, projectId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFlowsCreateResponse(rsp)
+}
+
+func (c *ClientWithResponses) FlowsCreateWithResponse(ctx context.Context, projectId string, body FlowsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*FlowsCreateResponse, error) {
+	rsp, err := c.FlowsCreate(ctx, projectId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFlowsCreateResponse(rsp)
+}
+
+// FlowsDeleteWithResponse request returning *FlowsDeleteResponse
+func (c *ClientWithResponses) FlowsDeleteWithResponse(ctx context.Context, projectId string, flowId string, reqEditors ...RequestEditorFn) (*FlowsDeleteResponse, error) {
+	rsp, err := c.FlowsDelete(ctx, projectId, flowId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFlowsDeleteResponse(rsp)
+}
+
+// FlowsGetWithResponse request returning *FlowsGetResponse
+func (c *ClientWithResponses) FlowsGetWithResponse(ctx context.Context, projectId string, flowId string, reqEditors ...RequestEditorFn) (*FlowsGetResponse, error) {
+	rsp, err := c.FlowsGet(ctx, projectId, flowId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFlowsGetResponse(rsp)
+}
+
+// FlowsUpdateWithBodyWithResponse request with arbitrary body returning *FlowsUpdateResponse
+func (c *ClientWithResponses) FlowsUpdateWithBodyWithResponse(ctx context.Context, projectId string, flowId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FlowsUpdateResponse, error) {
+	rsp, err := c.FlowsUpdateWithBody(ctx, projectId, flowId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFlowsUpdateResponse(rsp)
+}
+
+func (c *ClientWithResponses) FlowsUpdateWithResponse(ctx context.Context, projectId string, flowId string, body FlowsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*FlowsUpdateResponse, error) {
+	rsp, err := c.FlowsUpdate(ctx, projectId, flowId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFlowsUpdateResponse(rsp)
+}
+
+// FlowsArchiveWithResponse request returning *FlowsArchiveResponse
+func (c *ClientWithResponses) FlowsArchiveWithResponse(ctx context.Context, projectId string, flowId string, reqEditors ...RequestEditorFn) (*FlowsArchiveResponse, error) {
+	rsp, err := c.FlowsArchive(ctx, projectId, flowId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFlowsArchiveResponse(rsp)
+}
+
+// FlowsListBuildsWithResponse request returning *FlowsListBuildsResponse
+func (c *ClientWithResponses) FlowsListBuildsWithResponse(ctx context.Context, projectId string, flowId string, params *FlowsListBuildsParams, reqEditors ...RequestEditorFn) (*FlowsListBuildsResponse, error) {
+	rsp, err := c.FlowsListBuilds(ctx, projectId, flowId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFlowsListBuildsResponse(rsp)
+}
+
+// FlowsCreateBuildWithBodyWithResponse request with arbitrary body returning *FlowsCreateBuildResponse
+func (c *ClientWithResponses) FlowsCreateBuildWithBodyWithResponse(ctx context.Context, projectId string, flowId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FlowsCreateBuildResponse, error) {
+	rsp, err := c.FlowsCreateBuildWithBody(ctx, projectId, flowId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFlowsCreateBuildResponse(rsp)
+}
+
+func (c *ClientWithResponses) FlowsCreateBuildWithResponse(ctx context.Context, projectId string, flowId string, body FlowsCreateBuildJSONRequestBody, reqEditors ...RequestEditorFn) (*FlowsCreateBuildResponse, error) {
+	rsp, err := c.FlowsCreateBuild(ctx, projectId, flowId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFlowsCreateBuildResponse(rsp)
+}
+
+// FlowsGetBuildWithResponse request returning *FlowsGetBuildResponse
+func (c *ClientWithResponses) FlowsGetBuildWithResponse(ctx context.Context, projectId string, flowId string, buildId string, reqEditors ...RequestEditorFn) (*FlowsGetBuildResponse, error) {
+	rsp, err := c.FlowsGetBuild(ctx, projectId, flowId, buildId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFlowsGetBuildResponse(rsp)
+}
+
+// FlowsDeployBuildWithResponse request returning *FlowsDeployBuildResponse
+func (c *ClientWithResponses) FlowsDeployBuildWithResponse(ctx context.Context, projectId string, flowId string, buildId string, reqEditors ...RequestEditorFn) (*FlowsDeployBuildResponse, error) {
+	rsp, err := c.FlowsDeployBuild(ctx, projectId, flowId, buildId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFlowsDeployBuildResponse(rsp)
+}
+
+// FlowsWithdrawBuildWithResponse request returning *FlowsWithdrawBuildResponse
+func (c *ClientWithResponses) FlowsWithdrawBuildWithResponse(ctx context.Context, projectId string, flowId string, buildId string, reqEditors ...RequestEditorFn) (*FlowsWithdrawBuildResponse, error) {
+	rsp, err := c.FlowsWithdrawBuild(ctx, projectId, flowId, buildId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFlowsWithdrawBuildResponse(rsp)
+}
+
+// FlowsGetBuildWithdrawalWithResponse request returning *FlowsGetBuildWithdrawalResponse
+func (c *ClientWithResponses) FlowsGetBuildWithdrawalWithResponse(ctx context.Context, projectId string, flowId string, buildId string, reqEditors ...RequestEditorFn) (*FlowsGetBuildWithdrawalResponse, error) {
+	rsp, err := c.FlowsGetBuildWithdrawal(ctx, projectId, flowId, buildId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFlowsGetBuildWithdrawalResponse(rsp)
+}
+
+// FlowsDuplicateWithBodyWithResponse request with arbitrary body returning *FlowsDuplicateResponse
+func (c *ClientWithResponses) FlowsDuplicateWithBodyWithResponse(ctx context.Context, projectId string, flowId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FlowsDuplicateResponse, error) {
+	rsp, err := c.FlowsDuplicateWithBody(ctx, projectId, flowId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFlowsDuplicateResponse(rsp)
+}
+
+func (c *ClientWithResponses) FlowsDuplicateWithResponse(ctx context.Context, projectId string, flowId string, body FlowsDuplicateJSONRequestBody, reqEditors ...RequestEditorFn) (*FlowsDuplicateResponse, error) {
+	rsp, err := c.FlowsDuplicate(ctx, projectId, flowId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFlowsDuplicateResponse(rsp)
+}
+
+// FlowsSetEnvironmentWithBodyWithResponse request with arbitrary body returning *FlowsSetEnvironmentResponse
+func (c *ClientWithResponses) FlowsSetEnvironmentWithBodyWithResponse(ctx context.Context, projectId string, flowId string, environment LocationEnvironment, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FlowsSetEnvironmentResponse, error) {
+	rsp, err := c.FlowsSetEnvironmentWithBody(ctx, projectId, flowId, environment, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFlowsSetEnvironmentResponse(rsp)
+}
+
+func (c *ClientWithResponses) FlowsSetEnvironmentWithResponse(ctx context.Context, projectId string, flowId string, environment LocationEnvironment, body FlowsSetEnvironmentJSONRequestBody, reqEditors ...RequestEditorFn) (*FlowsSetEnvironmentResponse, error) {
+	rsp, err := c.FlowsSetEnvironment(ctx, projectId, flowId, environment, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFlowsSetEnvironmentResponse(rsp)
+}
+
+// FlowsListLocationsWithResponse request returning *FlowsListLocationsResponse
+func (c *ClientWithResponses) FlowsListLocationsWithResponse(ctx context.Context, projectId string, flowId string, params *FlowsListLocationsParams, reqEditors ...RequestEditorFn) (*FlowsListLocationsResponse, error) {
+	rsp, err := c.FlowsListLocations(ctx, projectId, flowId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFlowsListLocationsResponse(rsp)
+}
+
+// FlowsRemoveLocationWithResponse request returning *FlowsRemoveLocationResponse
+func (c *ClientWithResponses) FlowsRemoveLocationWithResponse(ctx context.Context, projectId string, flowId string, locationId string, reqEditors ...RequestEditorFn) (*FlowsRemoveLocationResponse, error) {
+	rsp, err := c.FlowsRemoveLocation(ctx, projectId, flowId, locationId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFlowsRemoveLocationResponse(rsp)
+}
+
+// FlowsAddLocationWithResponse request returning *FlowsAddLocationResponse
+func (c *ClientWithResponses) FlowsAddLocationWithResponse(ctx context.Context, projectId string, flowId string, locationId string, reqEditors ...RequestEditorFn) (*FlowsAddLocationResponse, error) {
+	rsp, err := c.FlowsAddLocation(ctx, projectId, flowId, locationId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFlowsAddLocationResponse(rsp)
+}
+
+// FlowsUnarchiveWithResponse request returning *FlowsUnarchiveResponse
+func (c *ClientWithResponses) FlowsUnarchiveWithResponse(ctx context.Context, projectId string, flowId string, reqEditors ...RequestEditorFn) (*FlowsUnarchiveResponse, error) {
+	rsp, err := c.FlowsUnarchive(ctx, projectId, flowId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFlowsUnarchiveResponse(rsp)
+}
+
+// FlowsListUsesWithResponse request returning *FlowsListUsesResponse
+func (c *ClientWithResponses) FlowsListUsesWithResponse(ctx context.Context, projectId string, flowId string, params *FlowsListUsesParams, reqEditors ...RequestEditorFn) (*FlowsListUsesResponse, error) {
+	rsp, err := c.FlowsListUses(ctx, projectId, flowId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseFlowsListUsesResponse(rsp)
+}
+
 // IdentityVerificationGetWithResponse request returning *IdentityVerificationGetResponse
 func (c *ClientWithResponses) IdentityVerificationGetWithResponse(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*IdentityVerificationGetResponse, error) {
 	rsp, err := c.IdentityVerificationGet(ctx, projectId, reqEditors...)
@@ -88220,6 +83741,189 @@ func (c *ClientWithResponses) IngestPolicyUpsertCustomEventWithResponse(ctx cont
 		return nil, err
 	}
 	return ParseIngestPolicyUpsertCustomEventResponse(rsp)
+}
+
+// LocationsListWithResponse request returning *LocationsListResponse
+func (c *ClientWithResponses) LocationsListWithResponse(ctx context.Context, projectId string, params *LocationsListParams, reqEditors ...RequestEditorFn) (*LocationsListResponse, error) {
+	rsp, err := c.LocationsList(ctx, projectId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLocationsListResponse(rsp)
+}
+
+// LocationsCreateWithBodyWithResponse request with arbitrary body returning *LocationsCreateResponse
+func (c *ClientWithResponses) LocationsCreateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*LocationsCreateResponse, error) {
+	rsp, err := c.LocationsCreateWithBody(ctx, projectId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLocationsCreateResponse(rsp)
+}
+
+func (c *ClientWithResponses) LocationsCreateWithResponse(ctx context.Context, projectId string, body LocationsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*LocationsCreateResponse, error) {
+	rsp, err := c.LocationsCreate(ctx, projectId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLocationsCreateResponse(rsp)
+}
+
+// LocationsGetWithResponse request returning *LocationsGetResponse
+func (c *ClientWithResponses) LocationsGetWithResponse(ctx context.Context, projectId string, locationId string, reqEditors ...RequestEditorFn) (*LocationsGetResponse, error) {
+	rsp, err := c.LocationsGet(ctx, projectId, locationId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLocationsGetResponse(rsp)
+}
+
+// LocationsUpdateWithBodyWithResponse request with arbitrary body returning *LocationsUpdateResponse
+func (c *ClientWithResponses) LocationsUpdateWithBodyWithResponse(ctx context.Context, projectId string, locationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*LocationsUpdateResponse, error) {
+	rsp, err := c.LocationsUpdateWithBody(ctx, projectId, locationId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLocationsUpdateResponse(rsp)
+}
+
+func (c *ClientWithResponses) LocationsUpdateWithResponse(ctx context.Context, projectId string, locationId string, body LocationsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*LocationsUpdateResponse, error) {
+	rsp, err := c.LocationsUpdate(ctx, projectId, locationId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLocationsUpdateResponse(rsp)
+}
+
+// LocationsArchiveWithResponse request returning *LocationsArchiveResponse
+func (c *ClientWithResponses) LocationsArchiveWithResponse(ctx context.Context, projectId string, locationId string, reqEditors ...RequestEditorFn) (*LocationsArchiveResponse, error) {
+	rsp, err := c.LocationsArchive(ctx, projectId, locationId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLocationsArchiveResponse(rsp)
+}
+
+// LocationsGetDefaultAnswerWithResponse request returning *LocationsGetDefaultAnswerResponse
+func (c *ClientWithResponses) LocationsGetDefaultAnswerWithResponse(ctx context.Context, projectId string, locationId string, params *LocationsGetDefaultAnswerParams, reqEditors ...RequestEditorFn) (*LocationsGetDefaultAnswerResponse, error) {
+	rsp, err := c.LocationsGetDefaultAnswer(ctx, projectId, locationId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLocationsGetDefaultAnswerResponse(rsp)
+}
+
+// LocationsSetInterfaceWithBodyWithResponse request with arbitrary body returning *LocationsSetInterfaceResponse
+func (c *ClientWithResponses) LocationsSetInterfaceWithBodyWithResponse(ctx context.Context, projectId string, locationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*LocationsSetInterfaceResponse, error) {
+	rsp, err := c.LocationsSetInterfaceWithBody(ctx, projectId, locationId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLocationsSetInterfaceResponse(rsp)
+}
+
+func (c *ClientWithResponses) LocationsSetInterfaceWithResponse(ctx context.Context, projectId string, locationId string, body LocationsSetInterfaceJSONRequestBody, reqEditors ...RequestEditorFn) (*LocationsSetInterfaceResponse, error) {
+	rsp, err := c.LocationsSetInterface(ctx, projectId, locationId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLocationsSetInterfaceResponse(rsp)
+}
+
+// LocationsListPinsWithResponse request returning *LocationsListPinsResponse
+func (c *ClientWithResponses) LocationsListPinsWithResponse(ctx context.Context, projectId string, locationId string, params *LocationsListPinsParams, reqEditors ...RequestEditorFn) (*LocationsListPinsResponse, error) {
+	rsp, err := c.LocationsListPins(ctx, projectId, locationId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLocationsListPinsResponse(rsp)
+}
+
+// LocationsRemovePinWithResponse request returning *LocationsRemovePinResponse
+func (c *ClientWithResponses) LocationsRemovePinWithResponse(ctx context.Context, projectId string, locationId string, identity string, params *LocationsRemovePinParams, reqEditors ...RequestEditorFn) (*LocationsRemovePinResponse, error) {
+	rsp, err := c.LocationsRemovePin(ctx, projectId, locationId, identity, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLocationsRemovePinResponse(rsp)
+}
+
+// LocationsUpsertPinWithBodyWithResponse request with arbitrary body returning *LocationsUpsertPinResponse
+func (c *ClientWithResponses) LocationsUpsertPinWithBodyWithResponse(ctx context.Context, projectId string, locationId string, identity string, params *LocationsUpsertPinParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*LocationsUpsertPinResponse, error) {
+	rsp, err := c.LocationsUpsertPinWithBody(ctx, projectId, locationId, identity, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLocationsUpsertPinResponse(rsp)
+}
+
+func (c *ClientWithResponses) LocationsUpsertPinWithResponse(ctx context.Context, projectId string, locationId string, identity string, params *LocationsUpsertPinParams, body LocationsUpsertPinJSONRequestBody, reqEditors ...RequestEditorFn) (*LocationsUpsertPinResponse, error) {
+	rsp, err := c.LocationsUpsertPin(ctx, projectId, locationId, identity, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLocationsUpsertPinResponse(rsp)
+}
+
+// LocationsListRulesWithResponse request returning *LocationsListRulesResponse
+func (c *ClientWithResponses) LocationsListRulesWithResponse(ctx context.Context, projectId string, locationId string, params *LocationsListRulesParams, reqEditors ...RequestEditorFn) (*LocationsListRulesResponse, error) {
+	rsp, err := c.LocationsListRules(ctx, projectId, locationId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLocationsListRulesResponse(rsp)
+}
+
+// LocationsReplaceRulesWithBodyWithResponse request with arbitrary body returning *LocationsReplaceRulesResponse
+func (c *ClientWithResponses) LocationsReplaceRulesWithBodyWithResponse(ctx context.Context, projectId string, locationId string, params *LocationsReplaceRulesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*LocationsReplaceRulesResponse, error) {
+	rsp, err := c.LocationsReplaceRulesWithBody(ctx, projectId, locationId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLocationsReplaceRulesResponse(rsp)
+}
+
+func (c *ClientWithResponses) LocationsReplaceRulesWithResponse(ctx context.Context, projectId string, locationId string, params *LocationsReplaceRulesParams, body LocationsReplaceRulesJSONRequestBody, reqEditors ...RequestEditorFn) (*LocationsReplaceRulesResponse, error) {
+	rsp, err := c.LocationsReplaceRules(ctx, projectId, locationId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLocationsReplaceRulesResponse(rsp)
+}
+
+// LocationsClearShowingWithResponse request returning *LocationsClearShowingResponse
+func (c *ClientWithResponses) LocationsClearShowingWithResponse(ctx context.Context, projectId string, locationId string, params *LocationsClearShowingParams, reqEditors ...RequestEditorFn) (*LocationsClearShowingResponse, error) {
+	rsp, err := c.LocationsClearShowing(ctx, projectId, locationId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLocationsClearShowingResponse(rsp)
+}
+
+// LocationsSetShowingWithBodyWithResponse request with arbitrary body returning *LocationsSetShowingResponse
+func (c *ClientWithResponses) LocationsSetShowingWithBodyWithResponse(ctx context.Context, projectId string, locationId string, params *LocationsSetShowingParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*LocationsSetShowingResponse, error) {
+	rsp, err := c.LocationsSetShowingWithBody(ctx, projectId, locationId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLocationsSetShowingResponse(rsp)
+}
+
+func (c *ClientWithResponses) LocationsSetShowingWithResponse(ctx context.Context, projectId string, locationId string, params *LocationsSetShowingParams, body LocationsSetShowingJSONRequestBody, reqEditors ...RequestEditorFn) (*LocationsSetShowingResponse, error) {
+	rsp, err := c.LocationsSetShowing(ctx, projectId, locationId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLocationsSetShowingResponse(rsp)
+}
+
+// LocationsListShowingsWithResponse request returning *LocationsListShowingsResponse
+func (c *ClientWithResponses) LocationsListShowingsWithResponse(ctx context.Context, projectId string, locationId string, params *LocationsListShowingsParams, reqEditors ...RequestEditorFn) (*LocationsListShowingsResponse, error) {
+	rsp, err := c.LocationsListShowings(ctx, projectId, locationId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseLocationsListShowingsResponse(rsp)
 }
 
 // ParticipantsListWithResponse request returning *ParticipantsListResponse
@@ -88577,418 +84281,6 @@ func (c *ClientWithResponses) PaymentProvidersListUnmappedProductsWithResponse(c
 		return nil, err
 	}
 	return ParsePaymentProvidersListUnmappedProductsResponse(rsp)
-}
-
-// PaywallLocationsListWithResponse request returning *PaywallLocationsListResponse
-func (c *ClientWithResponses) PaywallLocationsListWithResponse(ctx context.Context, projectId string, params *PaywallLocationsListParams, reqEditors ...RequestEditorFn) (*PaywallLocationsListResponse, error) {
-	rsp, err := c.PaywallLocationsList(ctx, projectId, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallLocationsListResponse(rsp)
-}
-
-// PaywallLocationsCreateWithBodyWithResponse request with arbitrary body returning *PaywallLocationsCreateResponse
-func (c *ClientWithResponses) PaywallLocationsCreateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PaywallLocationsCreateResponse, error) {
-	rsp, err := c.PaywallLocationsCreateWithBody(ctx, projectId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallLocationsCreateResponse(rsp)
-}
-
-func (c *ClientWithResponses) PaywallLocationsCreateWithResponse(ctx context.Context, projectId string, body PaywallLocationsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*PaywallLocationsCreateResponse, error) {
-	rsp, err := c.PaywallLocationsCreate(ctx, projectId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallLocationsCreateResponse(rsp)
-}
-
-// PaywallLocationsGetWithResponse request returning *PaywallLocationsGetResponse
-func (c *ClientWithResponses) PaywallLocationsGetWithResponse(ctx context.Context, projectId string, paywallLocationId string, reqEditors ...RequestEditorFn) (*PaywallLocationsGetResponse, error) {
-	rsp, err := c.PaywallLocationsGet(ctx, projectId, paywallLocationId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallLocationsGetResponse(rsp)
-}
-
-// PaywallLocationsUpdateWithBodyWithResponse request with arbitrary body returning *PaywallLocationsUpdateResponse
-func (c *ClientWithResponses) PaywallLocationsUpdateWithBodyWithResponse(ctx context.Context, projectId string, paywallLocationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PaywallLocationsUpdateResponse, error) {
-	rsp, err := c.PaywallLocationsUpdateWithBody(ctx, projectId, paywallLocationId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallLocationsUpdateResponse(rsp)
-}
-
-func (c *ClientWithResponses) PaywallLocationsUpdateWithResponse(ctx context.Context, projectId string, paywallLocationId string, body PaywallLocationsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*PaywallLocationsUpdateResponse, error) {
-	rsp, err := c.PaywallLocationsUpdate(ctx, projectId, paywallLocationId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallLocationsUpdateResponse(rsp)
-}
-
-// PaywallLocationsArchiveWithResponse request returning *PaywallLocationsArchiveResponse
-func (c *ClientWithResponses) PaywallLocationsArchiveWithResponse(ctx context.Context, projectId string, paywallLocationId string, reqEditors ...RequestEditorFn) (*PaywallLocationsArchiveResponse, error) {
-	rsp, err := c.PaywallLocationsArchive(ctx, projectId, paywallLocationId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallLocationsArchiveResponse(rsp)
-}
-
-// PaywallLocationsGetDefaultAnswerWithResponse request returning *PaywallLocationsGetDefaultAnswerResponse
-func (c *ClientWithResponses) PaywallLocationsGetDefaultAnswerWithResponse(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsGetDefaultAnswerParams, reqEditors ...RequestEditorFn) (*PaywallLocationsGetDefaultAnswerResponse, error) {
-	rsp, err := c.PaywallLocationsGetDefaultAnswer(ctx, projectId, paywallLocationId, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallLocationsGetDefaultAnswerResponse(rsp)
-}
-
-// PaywallLocationsSetInterfaceWithBodyWithResponse request with arbitrary body returning *PaywallLocationsSetInterfaceResponse
-func (c *ClientWithResponses) PaywallLocationsSetInterfaceWithBodyWithResponse(ctx context.Context, projectId string, paywallLocationId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PaywallLocationsSetInterfaceResponse, error) {
-	rsp, err := c.PaywallLocationsSetInterfaceWithBody(ctx, projectId, paywallLocationId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallLocationsSetInterfaceResponse(rsp)
-}
-
-func (c *ClientWithResponses) PaywallLocationsSetInterfaceWithResponse(ctx context.Context, projectId string, paywallLocationId string, body PaywallLocationsSetInterfaceJSONRequestBody, reqEditors ...RequestEditorFn) (*PaywallLocationsSetInterfaceResponse, error) {
-	rsp, err := c.PaywallLocationsSetInterface(ctx, projectId, paywallLocationId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallLocationsSetInterfaceResponse(rsp)
-}
-
-// PaywallLocationsListPinsWithResponse request returning *PaywallLocationsListPinsResponse
-func (c *ClientWithResponses) PaywallLocationsListPinsWithResponse(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsListPinsParams, reqEditors ...RequestEditorFn) (*PaywallLocationsListPinsResponse, error) {
-	rsp, err := c.PaywallLocationsListPins(ctx, projectId, paywallLocationId, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallLocationsListPinsResponse(rsp)
-}
-
-// PaywallLocationsRemovePinWithResponse request returning *PaywallLocationsRemovePinResponse
-func (c *ClientWithResponses) PaywallLocationsRemovePinWithResponse(ctx context.Context, projectId string, paywallLocationId string, identity string, params *PaywallLocationsRemovePinParams, reqEditors ...RequestEditorFn) (*PaywallLocationsRemovePinResponse, error) {
-	rsp, err := c.PaywallLocationsRemovePin(ctx, projectId, paywallLocationId, identity, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallLocationsRemovePinResponse(rsp)
-}
-
-// PaywallLocationsUpsertPinWithBodyWithResponse request with arbitrary body returning *PaywallLocationsUpsertPinResponse
-func (c *ClientWithResponses) PaywallLocationsUpsertPinWithBodyWithResponse(ctx context.Context, projectId string, paywallLocationId string, identity string, params *PaywallLocationsUpsertPinParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PaywallLocationsUpsertPinResponse, error) {
-	rsp, err := c.PaywallLocationsUpsertPinWithBody(ctx, projectId, paywallLocationId, identity, params, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallLocationsUpsertPinResponse(rsp)
-}
-
-func (c *ClientWithResponses) PaywallLocationsUpsertPinWithResponse(ctx context.Context, projectId string, paywallLocationId string, identity string, params *PaywallLocationsUpsertPinParams, body PaywallLocationsUpsertPinJSONRequestBody, reqEditors ...RequestEditorFn) (*PaywallLocationsUpsertPinResponse, error) {
-	rsp, err := c.PaywallLocationsUpsertPin(ctx, projectId, paywallLocationId, identity, params, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallLocationsUpsertPinResponse(rsp)
-}
-
-// PaywallLocationsListRulesWithResponse request returning *PaywallLocationsListRulesResponse
-func (c *ClientWithResponses) PaywallLocationsListRulesWithResponse(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsListRulesParams, reqEditors ...RequestEditorFn) (*PaywallLocationsListRulesResponse, error) {
-	rsp, err := c.PaywallLocationsListRules(ctx, projectId, paywallLocationId, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallLocationsListRulesResponse(rsp)
-}
-
-// PaywallLocationsReplaceRulesWithBodyWithResponse request with arbitrary body returning *PaywallLocationsReplaceRulesResponse
-func (c *ClientWithResponses) PaywallLocationsReplaceRulesWithBodyWithResponse(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsReplaceRulesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PaywallLocationsReplaceRulesResponse, error) {
-	rsp, err := c.PaywallLocationsReplaceRulesWithBody(ctx, projectId, paywallLocationId, params, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallLocationsReplaceRulesResponse(rsp)
-}
-
-func (c *ClientWithResponses) PaywallLocationsReplaceRulesWithResponse(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsReplaceRulesParams, body PaywallLocationsReplaceRulesJSONRequestBody, reqEditors ...RequestEditorFn) (*PaywallLocationsReplaceRulesResponse, error) {
-	rsp, err := c.PaywallLocationsReplaceRules(ctx, projectId, paywallLocationId, params, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallLocationsReplaceRulesResponse(rsp)
-}
-
-// PaywallLocationsClearShowingWithResponse request returning *PaywallLocationsClearShowingResponse
-func (c *ClientWithResponses) PaywallLocationsClearShowingWithResponse(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsClearShowingParams, reqEditors ...RequestEditorFn) (*PaywallLocationsClearShowingResponse, error) {
-	rsp, err := c.PaywallLocationsClearShowing(ctx, projectId, paywallLocationId, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallLocationsClearShowingResponse(rsp)
-}
-
-// PaywallLocationsSetShowingWithBodyWithResponse request with arbitrary body returning *PaywallLocationsSetShowingResponse
-func (c *ClientWithResponses) PaywallLocationsSetShowingWithBodyWithResponse(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsSetShowingParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PaywallLocationsSetShowingResponse, error) {
-	rsp, err := c.PaywallLocationsSetShowingWithBody(ctx, projectId, paywallLocationId, params, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallLocationsSetShowingResponse(rsp)
-}
-
-func (c *ClientWithResponses) PaywallLocationsSetShowingWithResponse(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsSetShowingParams, body PaywallLocationsSetShowingJSONRequestBody, reqEditors ...RequestEditorFn) (*PaywallLocationsSetShowingResponse, error) {
-	rsp, err := c.PaywallLocationsSetShowing(ctx, projectId, paywallLocationId, params, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallLocationsSetShowingResponse(rsp)
-}
-
-// PaywallLocationsListShowingsWithResponse request returning *PaywallLocationsListShowingsResponse
-func (c *ClientWithResponses) PaywallLocationsListShowingsWithResponse(ctx context.Context, projectId string, paywallLocationId string, params *PaywallLocationsListShowingsParams, reqEditors ...RequestEditorFn) (*PaywallLocationsListShowingsResponse, error) {
-	rsp, err := c.PaywallLocationsListShowings(ctx, projectId, paywallLocationId, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallLocationsListShowingsResponse(rsp)
-}
-
-// PaywallTemplatesListWithResponse request returning *PaywallTemplatesListResponse
-func (c *ClientWithResponses) PaywallTemplatesListWithResponse(ctx context.Context, projectId string, params *PaywallTemplatesListParams, reqEditors ...RequestEditorFn) (*PaywallTemplatesListResponse, error) {
-	rsp, err := c.PaywallTemplatesList(ctx, projectId, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallTemplatesListResponse(rsp)
-}
-
-// PaywallsListWithResponse request returning *PaywallsListResponse
-func (c *ClientWithResponses) PaywallsListWithResponse(ctx context.Context, projectId string, params *PaywallsListParams, reqEditors ...RequestEditorFn) (*PaywallsListResponse, error) {
-	rsp, err := c.PaywallsList(ctx, projectId, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallsListResponse(rsp)
-}
-
-// PaywallsCreateWithBodyWithResponse request with arbitrary body returning *PaywallsCreateResponse
-func (c *ClientWithResponses) PaywallsCreateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PaywallsCreateResponse, error) {
-	rsp, err := c.PaywallsCreateWithBody(ctx, projectId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallsCreateResponse(rsp)
-}
-
-func (c *ClientWithResponses) PaywallsCreateWithResponse(ctx context.Context, projectId string, body PaywallsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*PaywallsCreateResponse, error) {
-	rsp, err := c.PaywallsCreate(ctx, projectId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallsCreateResponse(rsp)
-}
-
-// PaywallsDeleteWithResponse request returning *PaywallsDeleteResponse
-func (c *ClientWithResponses) PaywallsDeleteWithResponse(ctx context.Context, projectId string, paywallId string, reqEditors ...RequestEditorFn) (*PaywallsDeleteResponse, error) {
-	rsp, err := c.PaywallsDelete(ctx, projectId, paywallId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallsDeleteResponse(rsp)
-}
-
-// PaywallsGetWithResponse request returning *PaywallsGetResponse
-func (c *ClientWithResponses) PaywallsGetWithResponse(ctx context.Context, projectId string, paywallId string, reqEditors ...RequestEditorFn) (*PaywallsGetResponse, error) {
-	rsp, err := c.PaywallsGet(ctx, projectId, paywallId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallsGetResponse(rsp)
-}
-
-// PaywallsUpdateWithBodyWithResponse request with arbitrary body returning *PaywallsUpdateResponse
-func (c *ClientWithResponses) PaywallsUpdateWithBodyWithResponse(ctx context.Context, projectId string, paywallId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PaywallsUpdateResponse, error) {
-	rsp, err := c.PaywallsUpdateWithBody(ctx, projectId, paywallId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallsUpdateResponse(rsp)
-}
-
-func (c *ClientWithResponses) PaywallsUpdateWithResponse(ctx context.Context, projectId string, paywallId string, body PaywallsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*PaywallsUpdateResponse, error) {
-	rsp, err := c.PaywallsUpdate(ctx, projectId, paywallId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallsUpdateResponse(rsp)
-}
-
-// PaywallsArchiveWithResponse request returning *PaywallsArchiveResponse
-func (c *ClientWithResponses) PaywallsArchiveWithResponse(ctx context.Context, projectId string, paywallId string, reqEditors ...RequestEditorFn) (*PaywallsArchiveResponse, error) {
-	rsp, err := c.PaywallsArchive(ctx, projectId, paywallId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallsArchiveResponse(rsp)
-}
-
-// PaywallsListBuildsWithResponse request returning *PaywallsListBuildsResponse
-func (c *ClientWithResponses) PaywallsListBuildsWithResponse(ctx context.Context, projectId string, paywallId string, params *PaywallsListBuildsParams, reqEditors ...RequestEditorFn) (*PaywallsListBuildsResponse, error) {
-	rsp, err := c.PaywallsListBuilds(ctx, projectId, paywallId, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallsListBuildsResponse(rsp)
-}
-
-// PaywallsCreateBuildWithBodyWithResponse request with arbitrary body returning *PaywallsCreateBuildResponse
-func (c *ClientWithResponses) PaywallsCreateBuildWithBodyWithResponse(ctx context.Context, projectId string, paywallId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PaywallsCreateBuildResponse, error) {
-	rsp, err := c.PaywallsCreateBuildWithBody(ctx, projectId, paywallId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallsCreateBuildResponse(rsp)
-}
-
-func (c *ClientWithResponses) PaywallsCreateBuildWithResponse(ctx context.Context, projectId string, paywallId string, body PaywallsCreateBuildJSONRequestBody, reqEditors ...RequestEditorFn) (*PaywallsCreateBuildResponse, error) {
-	rsp, err := c.PaywallsCreateBuild(ctx, projectId, paywallId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallsCreateBuildResponse(rsp)
-}
-
-// PaywallsGetBuildWithResponse request returning *PaywallsGetBuildResponse
-func (c *ClientWithResponses) PaywallsGetBuildWithResponse(ctx context.Context, projectId string, paywallId string, buildId string, reqEditors ...RequestEditorFn) (*PaywallsGetBuildResponse, error) {
-	rsp, err := c.PaywallsGetBuild(ctx, projectId, paywallId, buildId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallsGetBuildResponse(rsp)
-}
-
-// PaywallsDeployBuildWithResponse request returning *PaywallsDeployBuildResponse
-func (c *ClientWithResponses) PaywallsDeployBuildWithResponse(ctx context.Context, projectId string, paywallId string, buildId string, reqEditors ...RequestEditorFn) (*PaywallsDeployBuildResponse, error) {
-	rsp, err := c.PaywallsDeployBuild(ctx, projectId, paywallId, buildId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallsDeployBuildResponse(rsp)
-}
-
-// PaywallsRestoreBuildWithResponse request returning *PaywallsRestoreBuildResponse
-func (c *ClientWithResponses) PaywallsRestoreBuildWithResponse(ctx context.Context, projectId string, paywallId string, buildId string, reqEditors ...RequestEditorFn) (*PaywallsRestoreBuildResponse, error) {
-	rsp, err := c.PaywallsRestoreBuild(ctx, projectId, paywallId, buildId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallsRestoreBuildResponse(rsp)
-}
-
-// PaywallsWithdrawBuildWithResponse request returning *PaywallsWithdrawBuildResponse
-func (c *ClientWithResponses) PaywallsWithdrawBuildWithResponse(ctx context.Context, projectId string, paywallId string, buildId string, reqEditors ...RequestEditorFn) (*PaywallsWithdrawBuildResponse, error) {
-	rsp, err := c.PaywallsWithdrawBuild(ctx, projectId, paywallId, buildId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallsWithdrawBuildResponse(rsp)
-}
-
-// PaywallsGetBuildWithdrawalWithResponse request returning *PaywallsGetBuildWithdrawalResponse
-func (c *ClientWithResponses) PaywallsGetBuildWithdrawalWithResponse(ctx context.Context, projectId string, paywallId string, buildId string, reqEditors ...RequestEditorFn) (*PaywallsGetBuildWithdrawalResponse, error) {
-	rsp, err := c.PaywallsGetBuildWithdrawal(ctx, projectId, paywallId, buildId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallsGetBuildWithdrawalResponse(rsp)
-}
-
-// PaywallsDuplicateWithBodyWithResponse request with arbitrary body returning *PaywallsDuplicateResponse
-func (c *ClientWithResponses) PaywallsDuplicateWithBodyWithResponse(ctx context.Context, projectId string, paywallId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PaywallsDuplicateResponse, error) {
-	rsp, err := c.PaywallsDuplicateWithBody(ctx, projectId, paywallId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallsDuplicateResponse(rsp)
-}
-
-func (c *ClientWithResponses) PaywallsDuplicateWithResponse(ctx context.Context, projectId string, paywallId string, body PaywallsDuplicateJSONRequestBody, reqEditors ...RequestEditorFn) (*PaywallsDuplicateResponse, error) {
-	rsp, err := c.PaywallsDuplicate(ctx, projectId, paywallId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallsDuplicateResponse(rsp)
-}
-
-// PaywallsSetEnvironmentWithBodyWithResponse request with arbitrary body returning *PaywallsSetEnvironmentResponse
-func (c *ClientWithResponses) PaywallsSetEnvironmentWithBodyWithResponse(ctx context.Context, projectId string, paywallId string, environment PaywallLocationEnvironment, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PaywallsSetEnvironmentResponse, error) {
-	rsp, err := c.PaywallsSetEnvironmentWithBody(ctx, projectId, paywallId, environment, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallsSetEnvironmentResponse(rsp)
-}
-
-func (c *ClientWithResponses) PaywallsSetEnvironmentWithResponse(ctx context.Context, projectId string, paywallId string, environment PaywallLocationEnvironment, body PaywallsSetEnvironmentJSONRequestBody, reqEditors ...RequestEditorFn) (*PaywallsSetEnvironmentResponse, error) {
-	rsp, err := c.PaywallsSetEnvironment(ctx, projectId, paywallId, environment, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallsSetEnvironmentResponse(rsp)
-}
-
-// PaywallsListLocationsWithResponse request returning *PaywallsListLocationsResponse
-func (c *ClientWithResponses) PaywallsListLocationsWithResponse(ctx context.Context, projectId string, paywallId string, params *PaywallsListLocationsParams, reqEditors ...RequestEditorFn) (*PaywallsListLocationsResponse, error) {
-	rsp, err := c.PaywallsListLocations(ctx, projectId, paywallId, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallsListLocationsResponse(rsp)
-}
-
-// PaywallsRemoveLocationWithResponse request returning *PaywallsRemoveLocationResponse
-func (c *ClientWithResponses) PaywallsRemoveLocationWithResponse(ctx context.Context, projectId string, paywallId string, paywallLocationId string, reqEditors ...RequestEditorFn) (*PaywallsRemoveLocationResponse, error) {
-	rsp, err := c.PaywallsRemoveLocation(ctx, projectId, paywallId, paywallLocationId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallsRemoveLocationResponse(rsp)
-}
-
-// PaywallsAddLocationWithResponse request returning *PaywallsAddLocationResponse
-func (c *ClientWithResponses) PaywallsAddLocationWithResponse(ctx context.Context, projectId string, paywallId string, paywallLocationId string, reqEditors ...RequestEditorFn) (*PaywallsAddLocationResponse, error) {
-	rsp, err := c.PaywallsAddLocation(ctx, projectId, paywallId, paywallLocationId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallsAddLocationResponse(rsp)
-}
-
-// PaywallsUnarchiveWithResponse request returning *PaywallsUnarchiveResponse
-func (c *ClientWithResponses) PaywallsUnarchiveWithResponse(ctx context.Context, projectId string, paywallId string, reqEditors ...RequestEditorFn) (*PaywallsUnarchiveResponse, error) {
-	rsp, err := c.PaywallsUnarchive(ctx, projectId, paywallId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallsUnarchiveResponse(rsp)
-}
-
-// PaywallsListUsesWithResponse request returning *PaywallsListUsesResponse
-func (c *ClientWithResponses) PaywallsListUsesWithResponse(ctx context.Context, projectId string, paywallId string, params *PaywallsListUsesParams, reqEditors ...RequestEditorFn) (*PaywallsListUsesResponse, error) {
-	rsp, err := c.PaywallsListUses(ctx, projectId, paywallId, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParsePaywallsListUsesResponse(rsp)
 }
 
 // PerksListWithResponse request returning *PerksListResponse
@@ -89671,154 +84963,6 @@ func (c *ClientWithResponses) RefundRequestsUpdateSettingsWithResponse(ctx conte
 		return nil, err
 	}
 	return ParseRefundRequestsUpdateSettingsResponse(rsp)
-}
-
-// ComponentRegistryListWithResponse request returning *ComponentRegistryListResponse
-func (c *ClientWithResponses) ComponentRegistryListWithResponse(ctx context.Context, projectId string, params *ComponentRegistryListParams, reqEditors ...RequestEditorFn) (*ComponentRegistryListResponse, error) {
-	rsp, err := c.ComponentRegistryList(ctx, projectId, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentRegistryListResponse(rsp)
-}
-
-// ComponentRegistryCreateVersionFromBundleWithBodyWithResponse request with arbitrary body returning *ComponentRegistryCreateVersionFromBundleResponse
-func (c *ClientWithResponses) ComponentRegistryCreateVersionFromBundleWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentRegistryCreateVersionFromBundleResponse, error) {
-	rsp, err := c.ComponentRegistryCreateVersionFromBundleWithBody(ctx, projectId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentRegistryCreateVersionFromBundleResponse(rsp)
-}
-
-func (c *ClientWithResponses) ComponentRegistryCreateVersionFromBundleWithResponse(ctx context.Context, projectId string, body ComponentRegistryCreateVersionFromBundleJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentRegistryCreateVersionFromBundleResponse, error) {
-	rsp, err := c.ComponentRegistryCreateVersionFromBundle(ctx, projectId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentRegistryCreateVersionFromBundleResponse(rsp)
-}
-
-// ComponentRegistryCreateVersionFromComponentWithBodyWithResponse request with arbitrary body returning *ComponentRegistryCreateVersionFromComponentResponse
-func (c *ClientWithResponses) ComponentRegistryCreateVersionFromComponentWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentRegistryCreateVersionFromComponentResponse, error) {
-	rsp, err := c.ComponentRegistryCreateVersionFromComponentWithBody(ctx, projectId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentRegistryCreateVersionFromComponentResponse(rsp)
-}
-
-func (c *ClientWithResponses) ComponentRegistryCreateVersionFromComponentWithResponse(ctx context.Context, projectId string, body ComponentRegistryCreateVersionFromComponentJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentRegistryCreateVersionFromComponentResponse, error) {
-	rsp, err := c.ComponentRegistryCreateVersionFromComponent(ctx, projectId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentRegistryCreateVersionFromComponentResponse(rsp)
-}
-
-// ComponentRegistryGetWithResponse request returning *ComponentRegistryGetResponse
-func (c *ClientWithResponses) ComponentRegistryGetWithResponse(ctx context.Context, projectId string, registryComponentId string, reqEditors ...RequestEditorFn) (*ComponentRegistryGetResponse, error) {
-	rsp, err := c.ComponentRegistryGet(ctx, projectId, registryComponentId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentRegistryGetResponse(rsp)
-}
-
-// ComponentRegistryUpdateWithBodyWithResponse request with arbitrary body returning *ComponentRegistryUpdateResponse
-func (c *ClientWithResponses) ComponentRegistryUpdateWithBodyWithResponse(ctx context.Context, projectId string, registryComponentId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentRegistryUpdateResponse, error) {
-	rsp, err := c.ComponentRegistryUpdateWithBody(ctx, projectId, registryComponentId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentRegistryUpdateResponse(rsp)
-}
-
-func (c *ClientWithResponses) ComponentRegistryUpdateWithResponse(ctx context.Context, projectId string, registryComponentId string, body ComponentRegistryUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentRegistryUpdateResponse, error) {
-	rsp, err := c.ComponentRegistryUpdate(ctx, projectId, registryComponentId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentRegistryUpdateResponse(rsp)
-}
-
-// ComponentRegistryGetVersionFileWithResponse request returning *ComponentRegistryGetVersionFileResponse
-func (c *ClientWithResponses) ComponentRegistryGetVersionFileWithResponse(ctx context.Context, projectId string, registryComponentId string, file PublishedComponentFileKind, params *ComponentRegistryGetVersionFileParams, reqEditors ...RequestEditorFn) (*ComponentRegistryGetVersionFileResponse, error) {
-	rsp, err := c.ComponentRegistryGetVersionFile(ctx, projectId, registryComponentId, file, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentRegistryGetVersionFileResponse(rsp)
-}
-
-// ComponentRegistryGetInstallReviewWithResponse request returning *ComponentRegistryGetInstallReviewResponse
-func (c *ClientWithResponses) ComponentRegistryGetInstallReviewWithResponse(ctx context.Context, projectId string, registryComponentId string, params *ComponentRegistryGetInstallReviewParams, reqEditors ...RequestEditorFn) (*ComponentRegistryGetInstallReviewResponse, error) {
-	rsp, err := c.ComponentRegistryGetInstallReview(ctx, projectId, registryComponentId, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentRegistryGetInstallReviewResponse(rsp)
-}
-
-// ComponentRegistryListVersionsWithResponse request returning *ComponentRegistryListVersionsResponse
-func (c *ClientWithResponses) ComponentRegistryListVersionsWithResponse(ctx context.Context, projectId string, registryComponentId string, params *ComponentRegistryListVersionsParams, reqEditors ...RequestEditorFn) (*ComponentRegistryListVersionsResponse, error) {
-	rsp, err := c.ComponentRegistryListVersions(ctx, projectId, registryComponentId, params, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentRegistryListVersionsResponse(rsp)
-}
-
-// ComponentRegistryGetVersionWithResponse request returning *ComponentRegistryGetVersionResponse
-func (c *ClientWithResponses) ComponentRegistryGetVersionWithResponse(ctx context.Context, projectId string, registryComponentId string, versionId string, reqEditors ...RequestEditorFn) (*ComponentRegistryGetVersionResponse, error) {
-	rsp, err := c.ComponentRegistryGetVersion(ctx, projectId, registryComponentId, versionId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentRegistryGetVersionResponse(rsp)
-}
-
-// ComponentRegistryUpdateVersionWithBodyWithResponse request with arbitrary body returning *ComponentRegistryUpdateVersionResponse
-func (c *ClientWithResponses) ComponentRegistryUpdateVersionWithBodyWithResponse(ctx context.Context, projectId string, registryComponentId string, versionId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentRegistryUpdateVersionResponse, error) {
-	rsp, err := c.ComponentRegistryUpdateVersionWithBody(ctx, projectId, registryComponentId, versionId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentRegistryUpdateVersionResponse(rsp)
-}
-
-func (c *ClientWithResponses) ComponentRegistryUpdateVersionWithResponse(ctx context.Context, projectId string, registryComponentId string, versionId string, body ComponentRegistryUpdateVersionJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentRegistryUpdateVersionResponse, error) {
-	rsp, err := c.ComponentRegistryUpdateVersion(ctx, projectId, registryComponentId, versionId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentRegistryUpdateVersionResponse(rsp)
-}
-
-// ComponentRegistryGetPublisherWithResponse request returning *ComponentRegistryGetPublisherResponse
-func (c *ClientWithResponses) ComponentRegistryGetPublisherWithResponse(ctx context.Context, projectId string, reqEditors ...RequestEditorFn) (*ComponentRegistryGetPublisherResponse, error) {
-	rsp, err := c.ComponentRegistryGetPublisher(ctx, projectId, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentRegistryGetPublisherResponse(rsp)
-}
-
-// ComponentRegistryUpsertPublisherWithBodyWithResponse request with arbitrary body returning *ComponentRegistryUpsertPublisherResponse
-func (c *ClientWithResponses) ComponentRegistryUpsertPublisherWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ComponentRegistryUpsertPublisherResponse, error) {
-	rsp, err := c.ComponentRegistryUpsertPublisherWithBody(ctx, projectId, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentRegistryUpsertPublisherResponse(rsp)
-}
-
-func (c *ClientWithResponses) ComponentRegistryUpsertPublisherWithResponse(ctx context.Context, projectId string, body ComponentRegistryUpsertPublisherJSONRequestBody, reqEditors ...RequestEditorFn) (*ComponentRegistryUpsertPublisherResponse, error) {
-	rsp, err := c.ComponentRegistryUpsertPublisher(ctx, projectId, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseComponentRegistryUpsertPublisherResponse(rsp)
 }
 
 // ReportsGetWithResponse request returning *ReportsGetResponse
@@ -103621,1284 +98765,6 @@ func ParseCommentsAddReactionResponse(rsp *http.Response) (*CommentsAddReactionR
 	return response, nil
 }
 
-// ParseComponentDevSessionsListResponse parses an HTTP response from a ComponentDevSessionsListWithResponse call
-func ParseComponentDevSessionsListResponse(rsp *http.Response) (*ComponentDevSessionsListResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentDevSessionsListResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest struct {
-			// Data The items on this page, in list order.
-			Data []DevSessionJsonEncoding `json:"data"`
-
-			// PageInfo Where this page ends.
-			PageInfo PageInfo `json:"pageInfo"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentDevSessionsCreateResponse parses an HTTP response from a ComponentDevSessionsCreateWithResponse call
-func ParseComponentDevSessionsCreateResponse(rsp *http.Response) (*ComponentDevSessionsCreateResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentDevSessionsCreateResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
-		var dest DevSessionJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON201 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentDevSessionsDeleteResponse parses an HTTP response from a ComponentDevSessionsDeleteWithResponse call
-func ParseComponentDevSessionsDeleteResponse(rsp *http.Response) (*ComponentDevSessionsDeleteResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentDevSessionsDeleteResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentDevSessionsGetResponse parses an HTTP response from a ComponentDevSessionsGetWithResponse call
-func ParseComponentDevSessionsGetResponse(rsp *http.Response) (*ComponentDevSessionsGetResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentDevSessionsGetResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DevSessionJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentDevSessionsUpdateResponse parses an HTTP response from a ComponentDevSessionsUpdateWithResponse call
-func ParseComponentDevSessionsUpdateResponse(rsp *http.Response) (*ComponentDevSessionsUpdateResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentDevSessionsUpdateResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DevSessionJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentRegistryListInstallsResponse parses an HTTP response from a ComponentRegistryListInstallsWithResponse call
-func ParseComponentRegistryListInstallsResponse(rsp *http.Response) (*ComponentRegistryListInstallsResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentRegistryListInstallsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest struct {
-			// Data The items on this page, in list order.
-			Data []PublishedComponentInstallJsonEncoding `json:"data"`
-
-			// PageInfo Where this page ends.
-			PageInfo PageInfo `json:"pageInfo"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentRegistryCreateInstallResponse parses an HTTP response from a ComponentRegistryCreateInstallWithResponse call
-func ParseComponentRegistryCreateInstallResponse(rsp *http.Response) (*ComponentRegistryCreateInstallResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentRegistryCreateInstallResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
-		var dest PublishedComponentInstallJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON201 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentRegistryDeleteInstallResponse parses an HTTP response from a ComponentRegistryDeleteInstallWithResponse call
-func ParseComponentRegistryDeleteInstallResponse(rsp *http.Response) (*ComponentRegistryDeleteInstallResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentRegistryDeleteInstallResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentRegistryGetInstallResponse parses an HTTP response from a ComponentRegistryGetInstallWithResponse call
-func ParseComponentRegistryGetInstallResponse(rsp *http.Response) (*ComponentRegistryGetInstallResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentRegistryGetInstallResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PublishedComponentInstallJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentRegistryUpdateInstallResponse parses an HTTP response from a ComponentRegistryUpdateInstallWithResponse call
-func ParseComponentRegistryUpdateInstallResponse(rsp *http.Response) (*ComponentRegistryUpdateInstallResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentRegistryUpdateInstallResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PublishedComponentInstallJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentsListUsesResponse parses an HTTP response from a ComponentsListUsesWithResponse call
-func ParseComponentsListUsesResponse(rsp *http.Response) (*ComponentsListUsesResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentsListUsesResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest struct {
-			// Data The items on this page, in list order.
-			Data []PaywallComponentUseJsonEncoding `json:"data"`
-
-			// PageInfo Where this page ends.
-			PageInfo PageInfo `json:"pageInfo"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentsListResponse parses an HTTP response from a ComponentsListWithResponse call
-func ParseComponentsListResponse(rsp *http.Response) (*ComponentsListResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentsListResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest struct {
-			// Data The items on this page, in list order.
-			Data []PaywallComponentJsonEncoding `json:"data"`
-
-			// PageInfo Where this page ends.
-			PageInfo PageInfo `json:"pageInfo"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentsCreateVersionFromModuleResponse parses an HTTP response from a ComponentsCreateVersionFromModuleWithResponse call
-func ParseComponentsCreateVersionFromModuleResponse(rsp *http.Response) (*ComponentsCreateVersionFromModuleResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentsCreateVersionFromModuleResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
-		var dest PaywallComponentVersionJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON201 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest RateLimitedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON429 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest UnavailableErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON503 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentsCreateVersionFromSourceResponse parses an HTTP response from a ComponentsCreateVersionFromSourceWithResponse call
-func ParseComponentsCreateVersionFromSourceResponse(rsp *http.Response) (*ComponentsCreateVersionFromSourceResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentsCreateVersionFromSourceResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
-		var dest PaywallComponentVersionJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON202 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest RateLimitedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON429 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentsDeleteResponse parses an HTTP response from a ComponentsDeleteWithResponse call
-func ParseComponentsDeleteResponse(rsp *http.Response) (*ComponentsDeleteResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentsDeleteResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentsGetResponse parses an HTTP response from a ComponentsGetWithResponse call
-func ParseComponentsGetResponse(rsp *http.Response) (*ComponentsGetResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentsGetResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PaywallComponentJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentsUpdateResponse parses an HTTP response from a ComponentsUpdateWithResponse call
-func ParseComponentsUpdateResponse(rsp *http.Response) (*ComponentsUpdateResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentsUpdateResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PaywallComponentJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentsListVersionsResponse parses an HTTP response from a ComponentsListVersionsWithResponse call
-func ParseComponentsListVersionsResponse(rsp *http.Response) (*ComponentsListVersionsResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentsListVersionsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest struct {
-			// Data The items on this page, in list order.
-			Data []PaywallComponentVersionJsonEncoding `json:"data"`
-
-			// PageInfo Where this page ends.
-			PageInfo PageInfo `json:"pageInfo"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentsGetVersionResponse parses an HTTP response from a ComponentsGetVersionWithResponse call
-func ParseComponentsGetVersionResponse(rsp *http.Response) (*ComponentsGetVersionResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentsGetVersionResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PaywallComponentVersionDetailJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentsUpdateVersionResponse parses an HTTP response from a ComponentsUpdateVersionWithResponse call
-func ParseComponentsUpdateVersionResponse(rsp *http.Response) (*ComponentsUpdateVersionResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentsUpdateVersionResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PaywallComponentVersionJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
 // ParseCreditsGetBalancesResponse parses an HTTP response from a CreditsGetBalancesWithResponse call
 func ParseCreditsGetBalancesResponse(rsp *http.Response) (*CreditsGetBalancesResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -108041,6 +101907,1319 @@ func ParseFilesUnarchiveResponse(rsp *http.Response) (*FilesUnarchiveResponse, e
 	return response, nil
 }
 
+// ParseFlowTemplatesListResponse parses an HTTP response from a FlowTemplatesListWithResponse call
+func ParseFlowTemplatesListResponse(rsp *http.Response) (*FlowTemplatesListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FlowTemplatesListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []FlowTemplateJsonEncoding `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseFlowsListResponse parses an HTTP response from a FlowsListWithResponse call
+func ParseFlowsListResponse(rsp *http.Response) (*FlowsListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FlowsListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []FlowJsonEncoding `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseFlowsCreateResponse parses an HTTP response from a FlowsCreateWithResponse call
+func ParseFlowsCreateResponse(rsp *http.Response) (*FlowsCreateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FlowsCreateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest FlowJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseFlowsDeleteResponse parses an HTTP response from a FlowsDeleteWithResponse call
+func ParseFlowsDeleteResponse(rsp *http.Response) (*FlowsDeleteResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FlowsDeleteResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseFlowsGetResponse parses an HTTP response from a FlowsGetWithResponse call
+func ParseFlowsGetResponse(rsp *http.Response) (*FlowsGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FlowsGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest FlowJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseFlowsUpdateResponse parses an HTTP response from a FlowsUpdateWithResponse call
+func ParseFlowsUpdateResponse(rsp *http.Response) (*FlowsUpdateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FlowsUpdateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest FlowJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseFlowsArchiveResponse parses an HTTP response from a FlowsArchiveWithResponse call
+func ParseFlowsArchiveResponse(rsp *http.Response) (*FlowsArchiveResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FlowsArchiveResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest FlowJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseFlowsListBuildsResponse parses an HTTP response from a FlowsListBuildsWithResponse call
+func ParseFlowsListBuildsResponse(rsp *http.Response) (*FlowsListBuildsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FlowsListBuildsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []FlowBuildJsonEncoding `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseFlowsCreateBuildResponse parses an HTTP response from a FlowsCreateBuildWithResponse call
+func ParseFlowsCreateBuildResponse(rsp *http.Response) (*FlowsCreateBuildResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FlowsCreateBuildResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest FlowBuildJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseFlowsGetBuildResponse parses an HTTP response from a FlowsGetBuildWithResponse call
+func ParseFlowsGetBuildResponse(rsp *http.Response) (*FlowsGetBuildResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FlowsGetBuildResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest FlowBuildJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseFlowsDeployBuildResponse parses an HTTP response from a FlowsDeployBuildWithResponse call
+func ParseFlowsDeployBuildResponse(rsp *http.Response) (*FlowsDeployBuildResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FlowsDeployBuildResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest FlowBuildJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseFlowsWithdrawBuildResponse parses an HTTP response from a FlowsWithdrawBuildWithResponse call
+func ParseFlowsWithdrawBuildResponse(rsp *http.Response) (*FlowsWithdrawBuildResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FlowsWithdrawBuildResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest FlowBuildJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseFlowsGetBuildWithdrawalResponse parses an HTTP response from a FlowsGetBuildWithdrawalWithResponse call
+func ParseFlowsGetBuildWithdrawalResponse(rsp *http.Response) (*FlowsGetBuildWithdrawalResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FlowsGetBuildWithdrawalResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest FlowBuildWithdrawalJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseFlowsDuplicateResponse parses an HTTP response from a FlowsDuplicateWithResponse call
+func ParseFlowsDuplicateResponse(rsp *http.Response) (*FlowsDuplicateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FlowsDuplicateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest FlowJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseFlowsSetEnvironmentResponse parses an HTTP response from a FlowsSetEnvironmentWithResponse call
+func ParseFlowsSetEnvironmentResponse(rsp *http.Response) (*FlowsSetEnvironmentResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FlowsSetEnvironmentResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest FlowBuildJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseFlowsListLocationsResponse parses an HTTP response from a FlowsListLocationsWithResponse call
+func ParseFlowsListLocationsResponse(rsp *http.Response) (*FlowsListLocationsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FlowsListLocationsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []FlowSupportedLocationJsonEncoding `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseFlowsRemoveLocationResponse parses an HTTP response from a FlowsRemoveLocationWithResponse call
+func ParseFlowsRemoveLocationResponse(rsp *http.Response) (*FlowsRemoveLocationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FlowsRemoveLocationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseFlowsAddLocationResponse parses an HTTP response from a FlowsAddLocationWithResponse call
+func ParseFlowsAddLocationResponse(rsp *http.Response) (*FlowsAddLocationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FlowsAddLocationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest FlowSupportedLocationJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest FlowSupportedLocationJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseFlowsUnarchiveResponse parses an HTTP response from a FlowsUnarchiveWithResponse call
+func ParseFlowsUnarchiveResponse(rsp *http.Response) (*FlowsUnarchiveResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FlowsUnarchiveResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest FlowJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseFlowsListUsesResponse parses an HTTP response from a FlowsListUsesWithResponse call
+func ParseFlowsListUsesResponse(rsp *http.Response) (*FlowsListUsesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &FlowsListUsesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []FlowUseJsonEncoding `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseIdentityVerificationGetResponse parses an HTTP response from a IdentityVerificationGetWithResponse call
 func ParseIdentityVerificationGetResponse(rsp *http.Response) (*IdentityVerificationGetResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -108743,6 +103922,994 @@ func ParseIngestPolicyUpsertCustomEventResponse(rsp *http.Response) (*IngestPoli
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest CustomEventSettingJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseLocationsListResponse parses an HTTP response from a LocationsListWithResponse call
+func ParseLocationsListResponse(rsp *http.Response) (*LocationsListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &LocationsListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []LocationJsonEncoding `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseLocationsCreateResponse parses an HTTP response from a LocationsCreateWithResponse call
+func ParseLocationsCreateResponse(rsp *http.Response) (*LocationsCreateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &LocationsCreateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest LocationJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseLocationsGetResponse parses an HTTP response from a LocationsGetWithResponse call
+func ParseLocationsGetResponse(rsp *http.Response) (*LocationsGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &LocationsGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest LocationJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseLocationsUpdateResponse parses an HTTP response from a LocationsUpdateWithResponse call
+func ParseLocationsUpdateResponse(rsp *http.Response) (*LocationsUpdateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &LocationsUpdateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest LocationJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseLocationsArchiveResponse parses an HTTP response from a LocationsArchiveWithResponse call
+func ParseLocationsArchiveResponse(rsp *http.Response) (*LocationsArchiveResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &LocationsArchiveResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest LocationJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseLocationsGetDefaultAnswerResponse parses an HTTP response from a LocationsGetDefaultAnswerWithResponse call
+func ParseLocationsGetDefaultAnswerResponse(rsp *http.Response) (*LocationsGetDefaultAnswerResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &LocationsGetDefaultAnswerResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest LocationDefaultAnswerJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseLocationsSetInterfaceResponse parses an HTTP response from a LocationsSetInterfaceWithResponse call
+func ParseLocationsSetInterfaceResponse(rsp *http.Response) (*LocationsSetInterfaceResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &LocationsSetInterfaceResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest LocationInterfaceSet
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseLocationsListPinsResponse parses an HTTP response from a LocationsListPinsWithResponse call
+func ParseLocationsListPinsResponse(rsp *http.Response) (*LocationsListPinsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &LocationsListPinsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []LocationPinJsonEncoding `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseLocationsRemovePinResponse parses an HTTP response from a LocationsRemovePinWithResponse call
+func ParseLocationsRemovePinResponse(rsp *http.Response) (*LocationsRemovePinResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &LocationsRemovePinResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseLocationsUpsertPinResponse parses an HTTP response from a LocationsUpsertPinWithResponse call
+func ParseLocationsUpsertPinResponse(rsp *http.Response) (*LocationsUpsertPinResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &LocationsUpsertPinResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest LocationPinJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest LocationPinJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseLocationsListRulesResponse parses an HTTP response from a LocationsListRulesWithResponse call
+func ParseLocationsListRulesResponse(rsp *http.Response) (*LocationsListRulesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &LocationsListRulesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []LocationRuleJsonEncoding `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseLocationsReplaceRulesResponse parses an HTTP response from a LocationsReplaceRulesWithResponse call
+func ParseLocationsReplaceRulesResponse(rsp *http.Response) (*LocationsReplaceRulesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &LocationsReplaceRulesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest LocationRulesJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseLocationsClearShowingResponse parses an HTTP response from a LocationsClearShowingWithResponse call
+func ParseLocationsClearShowingResponse(rsp *http.Response) (*LocationsClearShowingResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &LocationsClearShowingResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseLocationsSetShowingResponse parses an HTTP response from a LocationsSetShowingWithResponse call
+func ParseLocationsSetShowingResponse(rsp *http.Response) (*LocationsSetShowingResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &LocationsSetShowingResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest LocationShowingJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseLocationsListShowingsResponse parses an HTTP response from a LocationsListShowingsWithResponse call
+func ParseLocationsListShowingsResponse(rsp *http.Response) (*LocationsListShowingsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &LocationsListShowingsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []LocationShowingJsonEncoding `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -110662,2375 +106829,6 @@ func ParsePaymentProvidersListUnmappedProductsResponse(rsp *http.Response) (*Pay
 		var dest struct {
 			// Data The items on this page, in list order.
 			Data []PaymentProviderUnmappedProduct `json:"data"`
-
-			// PageInfo Where this page ends.
-			PageInfo PageInfo `json:"pageInfo"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallLocationsListResponse parses an HTTP response from a PaywallLocationsListWithResponse call
-func ParsePaywallLocationsListResponse(rsp *http.Response) (*PaywallLocationsListResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallLocationsListResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest struct {
-			// Data The items on this page, in list order.
-			Data []PaywallLocationJsonEncoding `json:"data"`
-
-			// PageInfo Where this page ends.
-			PageInfo PageInfo `json:"pageInfo"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallLocationsCreateResponse parses an HTTP response from a PaywallLocationsCreateWithResponse call
-func ParsePaywallLocationsCreateResponse(rsp *http.Response) (*PaywallLocationsCreateResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallLocationsCreateResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
-		var dest PaywallLocationJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON201 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallLocationsGetResponse parses an HTTP response from a PaywallLocationsGetWithResponse call
-func ParsePaywallLocationsGetResponse(rsp *http.Response) (*PaywallLocationsGetResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallLocationsGetResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PaywallLocationJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallLocationsUpdateResponse parses an HTTP response from a PaywallLocationsUpdateWithResponse call
-func ParsePaywallLocationsUpdateResponse(rsp *http.Response) (*PaywallLocationsUpdateResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallLocationsUpdateResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PaywallLocationJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallLocationsArchiveResponse parses an HTTP response from a PaywallLocationsArchiveWithResponse call
-func ParsePaywallLocationsArchiveResponse(rsp *http.Response) (*PaywallLocationsArchiveResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallLocationsArchiveResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PaywallLocationJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallLocationsGetDefaultAnswerResponse parses an HTTP response from a PaywallLocationsGetDefaultAnswerWithResponse call
-func ParsePaywallLocationsGetDefaultAnswerResponse(rsp *http.Response) (*PaywallLocationsGetDefaultAnswerResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallLocationsGetDefaultAnswerResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PaywallLocationDefaultAnswerJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallLocationsSetInterfaceResponse parses an HTTP response from a PaywallLocationsSetInterfaceWithResponse call
-func ParsePaywallLocationsSetInterfaceResponse(rsp *http.Response) (*PaywallLocationsSetInterfaceResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallLocationsSetInterfaceResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PaywallLocationInterfaceSet
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallLocationsListPinsResponse parses an HTTP response from a PaywallLocationsListPinsWithResponse call
-func ParsePaywallLocationsListPinsResponse(rsp *http.Response) (*PaywallLocationsListPinsResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallLocationsListPinsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest struct {
-			// Data The items on this page, in list order.
-			Data []PaywallLocationPinJsonEncoding `json:"data"`
-
-			// PageInfo Where this page ends.
-			PageInfo PageInfo `json:"pageInfo"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallLocationsRemovePinResponse parses an HTTP response from a PaywallLocationsRemovePinWithResponse call
-func ParsePaywallLocationsRemovePinResponse(rsp *http.Response) (*PaywallLocationsRemovePinResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallLocationsRemovePinResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallLocationsUpsertPinResponse parses an HTTP response from a PaywallLocationsUpsertPinWithResponse call
-func ParsePaywallLocationsUpsertPinResponse(rsp *http.Response) (*PaywallLocationsUpsertPinResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallLocationsUpsertPinResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PaywallLocationPinJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
-		var dest PaywallLocationPinJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON201 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallLocationsListRulesResponse parses an HTTP response from a PaywallLocationsListRulesWithResponse call
-func ParsePaywallLocationsListRulesResponse(rsp *http.Response) (*PaywallLocationsListRulesResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallLocationsListRulesResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest struct {
-			// Data The items on this page, in list order.
-			Data []PaywallLocationRuleJsonEncoding `json:"data"`
-
-			// PageInfo Where this page ends.
-			PageInfo PageInfo `json:"pageInfo"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallLocationsReplaceRulesResponse parses an HTTP response from a PaywallLocationsReplaceRulesWithResponse call
-func ParsePaywallLocationsReplaceRulesResponse(rsp *http.Response) (*PaywallLocationsReplaceRulesResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallLocationsReplaceRulesResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PaywallLocationRulesJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallLocationsClearShowingResponse parses an HTTP response from a PaywallLocationsClearShowingWithResponse call
-func ParsePaywallLocationsClearShowingResponse(rsp *http.Response) (*PaywallLocationsClearShowingResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallLocationsClearShowingResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallLocationsSetShowingResponse parses an HTTP response from a PaywallLocationsSetShowingWithResponse call
-func ParsePaywallLocationsSetShowingResponse(rsp *http.Response) (*PaywallLocationsSetShowingResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallLocationsSetShowingResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PaywallLocationShowingJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallLocationsListShowingsResponse parses an HTTP response from a PaywallLocationsListShowingsWithResponse call
-func ParsePaywallLocationsListShowingsResponse(rsp *http.Response) (*PaywallLocationsListShowingsResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallLocationsListShowingsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest struct {
-			// Data The items on this page, in list order.
-			Data []PaywallLocationShowingJsonEncoding `json:"data"`
-
-			// PageInfo Where this page ends.
-			PageInfo PageInfo `json:"pageInfo"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallTemplatesListResponse parses an HTTP response from a PaywallTemplatesListWithResponse call
-func ParsePaywallTemplatesListResponse(rsp *http.Response) (*PaywallTemplatesListResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallTemplatesListResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest struct {
-			// Data The items on this page, in list order.
-			Data []PaywallTemplateJsonEncoding `json:"data"`
-
-			// PageInfo Where this page ends.
-			PageInfo PageInfo `json:"pageInfo"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallsListResponse parses an HTTP response from a PaywallsListWithResponse call
-func ParsePaywallsListResponse(rsp *http.Response) (*PaywallsListResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallsListResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest struct {
-			// Data The items on this page, in list order.
-			Data []PaywallJsonEncoding `json:"data"`
-
-			// PageInfo Where this page ends.
-			PageInfo PageInfo `json:"pageInfo"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallsCreateResponse parses an HTTP response from a PaywallsCreateWithResponse call
-func ParsePaywallsCreateResponse(rsp *http.Response) (*PaywallsCreateResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallsCreateResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
-		var dest PaywallJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON201 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallsDeleteResponse parses an HTTP response from a PaywallsDeleteWithResponse call
-func ParsePaywallsDeleteResponse(rsp *http.Response) (*PaywallsDeleteResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallsDeleteResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallsGetResponse parses an HTTP response from a PaywallsGetWithResponse call
-func ParsePaywallsGetResponse(rsp *http.Response) (*PaywallsGetResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallsGetResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PaywallJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallsUpdateResponse parses an HTTP response from a PaywallsUpdateWithResponse call
-func ParsePaywallsUpdateResponse(rsp *http.Response) (*PaywallsUpdateResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallsUpdateResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PaywallJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallsArchiveResponse parses an HTTP response from a PaywallsArchiveWithResponse call
-func ParsePaywallsArchiveResponse(rsp *http.Response) (*PaywallsArchiveResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallsArchiveResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PaywallJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallsListBuildsResponse parses an HTTP response from a PaywallsListBuildsWithResponse call
-func ParsePaywallsListBuildsResponse(rsp *http.Response) (*PaywallsListBuildsResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallsListBuildsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest struct {
-			// Data The items on this page, in list order.
-			Data []PaywallBuildJsonEncoding `json:"data"`
-
-			// PageInfo Where this page ends.
-			PageInfo PageInfo `json:"pageInfo"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallsCreateBuildResponse parses an HTTP response from a PaywallsCreateBuildWithResponse call
-func ParsePaywallsCreateBuildResponse(rsp *http.Response) (*PaywallsCreateBuildResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallsCreateBuildResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
-		var dest PaywallBuildJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON202 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest RateLimitedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON429 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallsGetBuildResponse parses an HTTP response from a PaywallsGetBuildWithResponse call
-func ParsePaywallsGetBuildResponse(rsp *http.Response) (*PaywallsGetBuildResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallsGetBuildResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PaywallBuildJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallsDeployBuildResponse parses an HTTP response from a PaywallsDeployBuildWithResponse call
-func ParsePaywallsDeployBuildResponse(rsp *http.Response) (*PaywallsDeployBuildResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallsDeployBuildResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PaywallBuildJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallsRestoreBuildResponse parses an HTTP response from a PaywallsRestoreBuildWithResponse call
-func ParsePaywallsRestoreBuildResponse(rsp *http.Response) (*PaywallsRestoreBuildResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallsRestoreBuildResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PaywallBuildJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallsWithdrawBuildResponse parses an HTTP response from a PaywallsWithdrawBuildWithResponse call
-func ParsePaywallsWithdrawBuildResponse(rsp *http.Response) (*PaywallsWithdrawBuildResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallsWithdrawBuildResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PaywallBuildJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallsGetBuildWithdrawalResponse parses an HTTP response from a PaywallsGetBuildWithdrawalWithResponse call
-func ParsePaywallsGetBuildWithdrawalResponse(rsp *http.Response) (*PaywallsGetBuildWithdrawalResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallsGetBuildWithdrawalResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PaywallBuildWithdrawalJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallsDuplicateResponse parses an HTTP response from a PaywallsDuplicateWithResponse call
-func ParsePaywallsDuplicateResponse(rsp *http.Response) (*PaywallsDuplicateResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallsDuplicateResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
-		var dest PaywallJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON201 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallsSetEnvironmentResponse parses an HTTP response from a PaywallsSetEnvironmentWithResponse call
-func ParsePaywallsSetEnvironmentResponse(rsp *http.Response) (*PaywallsSetEnvironmentResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallsSetEnvironmentResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PaywallBuildJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallsListLocationsResponse parses an HTTP response from a PaywallsListLocationsWithResponse call
-func ParsePaywallsListLocationsResponse(rsp *http.Response) (*PaywallsListLocationsResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallsListLocationsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest struct {
-			// Data The items on this page, in list order.
-			Data []PaywallSupportedLocationJsonEncoding `json:"data"`
-
-			// PageInfo Where this page ends.
-			PageInfo PageInfo `json:"pageInfo"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallsRemoveLocationResponse parses an HTTP response from a PaywallsRemoveLocationWithResponse call
-func ParsePaywallsRemoveLocationResponse(rsp *http.Response) (*PaywallsRemoveLocationResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallsRemoveLocationResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallsAddLocationResponse parses an HTTP response from a PaywallsAddLocationWithResponse call
-func ParsePaywallsAddLocationResponse(rsp *http.Response) (*PaywallsAddLocationResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallsAddLocationResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PaywallSupportedLocationJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
-		var dest PaywallSupportedLocationJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON201 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallsUnarchiveResponse parses an HTTP response from a PaywallsUnarchiveWithResponse call
-func ParsePaywallsUnarchiveResponse(rsp *http.Response) (*PaywallsUnarchiveResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallsUnarchiveResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PaywallJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePaywallsListUsesResponse parses an HTTP response from a PaywallsListUsesWithResponse call
-func ParsePaywallsListUsesResponse(rsp *http.Response) (*PaywallsListUsesResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PaywallsListUsesResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest struct {
-			// Data The items on this page, in list order.
-			Data []PaywallUseJsonEncoding `json:"data"`
 
 			// PageInfo Where this page ends.
 			PageInfo PageInfo `json:"pageInfo"`
@@ -116784,806 +110582,6 @@ func ParseRefundRequestsUpdateSettingsResponse(rsp *http.Response) (*RefundReque
 			return nil, err
 		}
 		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentRegistryListResponse parses an HTTP response from a ComponentRegistryListWithResponse call
-func ParseComponentRegistryListResponse(rsp *http.Response) (*ComponentRegistryListResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentRegistryListResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest struct {
-			// Data The items on this page, in list order.
-			Data []PublishedComponentJsonEncoding `json:"data"`
-
-			// PageInfo Where this page ends.
-			PageInfo PageInfo `json:"pageInfo"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentRegistryCreateVersionFromBundleResponse parses an HTTP response from a ComponentRegistryCreateVersionFromBundleWithResponse call
-func ParseComponentRegistryCreateVersionFromBundleResponse(rsp *http.Response) (*ComponentRegistryCreateVersionFromBundleResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentRegistryCreateVersionFromBundleResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
-		var dest PublishedComponentVersionJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON201 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest UnavailableErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON503 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentRegistryCreateVersionFromComponentResponse parses an HTTP response from a ComponentRegistryCreateVersionFromComponentWithResponse call
-func ParseComponentRegistryCreateVersionFromComponentResponse(rsp *http.Response) (*ComponentRegistryCreateVersionFromComponentResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentRegistryCreateVersionFromComponentResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
-		var dest PublishedComponentVersionJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON201 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest UnavailableErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON503 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentRegistryGetResponse parses an HTTP response from a ComponentRegistryGetWithResponse call
-func ParseComponentRegistryGetResponse(rsp *http.Response) (*ComponentRegistryGetResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentRegistryGetResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PublishedComponentJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentRegistryUpdateResponse parses an HTTP response from a ComponentRegistryUpdateWithResponse call
-func ParseComponentRegistryUpdateResponse(rsp *http.Response) (*ComponentRegistryUpdateResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentRegistryUpdateResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PublishedComponentJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentRegistryGetVersionFileResponse parses an HTTP response from a ComponentRegistryGetVersionFileWithResponse call
-func ParseComponentRegistryGetVersionFileResponse(rsp *http.Response) (*ComponentRegistryGetVersionFileResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentRegistryGetVersionFileResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PublishedComponentFileJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentRegistryGetInstallReviewResponse parses an HTTP response from a ComponentRegistryGetInstallReviewWithResponse call
-func ParseComponentRegistryGetInstallReviewResponse(rsp *http.Response) (*ComponentRegistryGetInstallReviewResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentRegistryGetInstallReviewResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PublishedComponentInstallReviewJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentRegistryListVersionsResponse parses an HTTP response from a ComponentRegistryListVersionsWithResponse call
-func ParseComponentRegistryListVersionsResponse(rsp *http.Response) (*ComponentRegistryListVersionsResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentRegistryListVersionsResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest struct {
-			// Data The items on this page, in list order.
-			Data []PublishedComponentVersionJsonEncoding `json:"data"`
-
-			// PageInfo Where this page ends.
-			PageInfo PageInfo `json:"pageInfo"`
-		}
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentRegistryGetVersionResponse parses an HTTP response from a ComponentRegistryGetVersionWithResponse call
-func ParseComponentRegistryGetVersionResponse(rsp *http.Response) (*ComponentRegistryGetVersionResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentRegistryGetVersionResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PublishedComponentVersionJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentRegistryUpdateVersionResponse parses an HTTP response from a ComponentRegistryUpdateVersionWithResponse call
-func ParseComponentRegistryUpdateVersionResponse(rsp *http.Response) (*ComponentRegistryUpdateVersionResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentRegistryUpdateVersionResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest PublishedComponentVersionJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentRegistryGetPublisherResponse parses an HTTP response from a ComponentRegistryGetPublisherWithResponse call
-func ParseComponentRegistryGetPublisherResponse(rsp *http.Response) (*ComponentRegistryGetPublisherResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentRegistryGetPublisherResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest RegistryPublisherJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseComponentRegistryUpsertPublisherResponse parses an HTTP response from a ComponentRegistryUpsertPublisherWithResponse call
-func ParseComponentRegistryUpsertPublisherResponse(rsp *http.Response) (*ComponentRegistryUpsertPublisherResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &ComponentRegistryUpsertPublisherResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest RegistryPublisherJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest InvalidRequestErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthenticatedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest PermissionDeniedErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest ConflictErrorJsonEncoding
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest InternalErrorJsonEncoding

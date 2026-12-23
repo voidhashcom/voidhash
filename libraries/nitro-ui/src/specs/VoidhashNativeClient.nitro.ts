@@ -10,11 +10,11 @@ export * from "#nitro/VoidhashNativeClient";
  * (the Swift `VoidhashClient` and the Kotlin `com.voidhash.sdk.VoidhashClient`)
  * it is moving onto. The facade keeps its public surface: option validation,
  * the `Result` and `VoidhashError` shapes, the provider and the hooks stay in
- * TypeScript; identity, purchases, analytics, flags, the schema and paywalls
+ * TypeScript; identity, purchases, analytics, flags, the schema and flows
  * are the native client's.
  *
  * Shapes the SDK defines are Nitro structs. Payloads the Voidhash API defines
- * (a person snapshot, a paywall, a schema, a flag payload, event properties)
+ * (a person snapshot, a flow answer, a schema, a flag payload, event properties)
  * cross as JSON strings, so a server that adds a field needs no new binary.
  *
  * Errors: every promise rejects with an error whose message is
@@ -23,7 +23,7 @@ export * from "#nitro/VoidhashNativeClient";
  * platforms a synchronous throw gets the method's name in front; the facade
  * reads the code through all of that. Use a facade `VoidhashErrorCode` where
  * one fits (`AUTHENTICATION_FAILED`, `INVALID_ARGUMENT`, `OFFER_UNAVAILABLE`,
- * `PAYWALL_UNAVAILABLE`, `PURCHASE_IN_PROGRESS`,
+ * `FLOW_UNAVAILABLE`, `PURCHASE_IN_PROGRESS`,
  * `READ_ONLY_PURCHASE_NOT_ALLOWED`, `REPLACED_SUBSCRIPTION_NOT_OWNED`,
  * `SUBSCRIPTION_REPLACEMENT_REFUSED`, `UNSUPPORTED_PLATFORM`, a `FLOW_*`
  * code), `NOT_INITIALIZED` before `start()`, after `shutdown()` and from a
@@ -58,12 +58,12 @@ export * from "#nitro/VoidhashNativeClient";
  *
  * Rejected publishable key: while API requests are paused because the key
  * was rejected (`401`/`403`), the first `getPersonState`, `getFeatureFlags`
- * or `getPaywall` call that has nothing cached to answer with rejects
+ * or `getFlow` call that has nothing cached to answer with rejects
  * `AUTHENTICATION_FAILED`. That happens once per pause, shared across the
  * three reads; a request the pause lets through that succeeds, or a new
  * `start()`, ends the pause. Every later read answers as it would offline:
- * from its cache, with an empty answer marked stale, or for a paywall with
- * nothing cached `PAYWALL_UNAVAILABLE`. A read that can answer from its cache
+ * from its cache, with an empty answer marked stale, or for a flow with
+ * nothing cached `FLOW_UNAVAILABLE`. A read that can answer from its cache
  * never rejects with it. The rejection is reported through the `diagnostic`
  * event either way.
  *
@@ -1049,7 +1049,7 @@ export declare class VoidhashNativeClient extends HybridObject {
    */
   resetPersonCache(): Promise<void>;
 
-  // ---- Flags, paywalls and products ----
+  // ---- Flags, flows and products ----
 
   /**
    * Evaluates `flagKeys` (every flag when absent), cache-first. With nothing
@@ -1061,11 +1061,11 @@ export declare class VoidhashNativeClient extends HybridObject {
    */
   getFeatureFlags(flagKeys?: string[]): Promise<NativeFeatureFlagsResult>;
   /**
-   * The paywall assigned to `location` as JSON, `"null"` when none is.
-   * Rejects `PAYWALL_UNAVAILABLE` when nothing is cached and the server
+   * The flow assigned to `location` as JSON, `"null"` when none is.
+   * Rejects `FLOW_UNAVAILABLE` when nothing is cached and the server
    * cannot be reached.
    */
-  getPaywall(location: string): Promise<string>;
+  getFlow(location: string): Promise<string>;
   /**
    * Every product the store returned, one per Studio product slug, sorted by
    * slug: the native SDK's `getProducts()`, one store query per call. A

@@ -34,9 +34,11 @@ async fn main() -> Result<(), voidhash::Error> {
 ```
 
 Resources: `client.auth()`, `api_keys()`, `persons()`, `perks()`,
-`organizations()`, `projects()`, `products()`, `credits()`, `paywalls()`,
-`schema()`, `notifications()`, `users()`, `webhooks()`, `refund_requests()` and
+`organizations()`, `projects()`, `products()`, `credits()`, `schema()`,
+`notifications()`, `users()`, `webhooks()`, `refund_requests()` and
 `event_capture()`.
+
+Use the generated client for flow management. Call `flows_list`, `locations_list` and `flow_templates_list` to list flows, locations and templates in a project.
 
 The client sends the secret key as an `Authorization: Bearer` header.
 

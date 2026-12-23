@@ -26,7 +26,10 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.launch
+import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
+import java.util.UUID
 
 /** The native renderer mounts controls above a preview, including on a hard paywall. */
 @VoidhashHostApi
@@ -45,6 +48,8 @@ internal class PreviewWindow(
     private var running: Run? = null
     private var withdrawn = false
     private val density = activity.resources.displayMetrics.density
+    /** The temporary attempt journals of preview runs; one preview runs at a time. */
+    private val journals = File(activity.cacheDir, "voidhash-preview-journal").also { it.deleteRecursively() }
     private fun dp(value: Int) = (value * density).toInt()
 
     private fun panel(title: String, message: String): AlertDialog.Builder {
@@ -86,6 +91,13 @@ internal class PreviewWindow(
         dialog = panel("Couldn’t open this build", "Check your network and SDK version, then send another build from Studio.").show()
     }
 
+    fun refused() {
+        dialog = panel(
+            "Couldn’t check this build",
+            "This build couldn’t be confirmed as sent to this device. Send it again from Studio.",
+        ).show()
+    }
+
     fun ended(title: String, message: String, again: () -> Unit) {
         dialog = panel(title, message).setPositiveButton("Get new code") { _, _ -> again() }.show()
     }
@@ -97,6 +109,7 @@ internal class PreviewWindow(
         running = null
         old?.imageLoads?.cancel()
         old?.session?.dismiss()
+        old?.discardJournal()
     }
 
     fun show(build: PreviewBuild, bytes: ByteArray, renderer: FlowRenderer) {
@@ -111,13 +124,32 @@ internal class PreviewWindow(
         val bytes: ByteArray,
         val renderer: FlowRenderer,
         val inputs: JSONObject,
-    ) : FlowPreviewHost, PreviewControls {
+    ) : FlowPreviewHost, FlowPresentationGrant, PreviewControls {
         val imageLoads = scope + SupervisorJob(scope.coroutineContext[Job])
         var session: FlowRendererSession? = null
         private val simulation = PreviewSimulation(build, inputs, this)
-        private val hashes = FlowPackageImages.of(bytes).sha256
+        private val manifest = FlowPackageImages.of(bytes)
         private var hold: ((Boolean) -> Unit)? = null
         private var readied = false
+
+        /**
+         * A signed-format draft runs with an attempt journal of its own: a scope no delivered
+         * flow has (a fresh subject generation, the build as the release) in a temporary
+         * directory removed when the run ends. Its checkouts stay simulated.
+         */
+        override val journalDirectory = File(journals, UUID.randomUUID().toString())
+
+        override val journalScope: String? =
+            if (build.reference.abiVersion < FlowEngineCapabilities.DELIVERED_PACKAGE_ABI) null
+            else JSONArray(listOf("preview", "preview", "preview", UUID.randomUUID().toString(), build.id)).toString()
+
+        override val endpoints: List<String> = APPROVED_KINDS + build.replies.keys.sorted()
+
+        override fun pressed(requestId: String) {}
+
+        fun discardJournal() {
+            journalDirectory.deleteRecursively()
+        }
 
         fun start() {
             dismiss()
@@ -125,7 +157,10 @@ internal class PreviewWindow(
             try {
                 session = renderer.present(activity, bytes, build.reference, this)
                 when {
-                    running !== this -> session?.dismiss()
+                    running !== this -> {
+                        session?.dismiss()
+                        discardJournal()
+                    }
                     // Never leave a tester on a hard paywall without a way out.
                     hold == null -> unavailable()
                     else -> simulation.configure()
@@ -228,9 +263,10 @@ internal class PreviewWindow(
         }
 
         override fun loadImage(url: String, onResult: (Result<ByteArray>) -> Unit): Boolean {
-            imageLoads.launch(Dispatchers.Main.immediate) {
+            val job = imageLoads.launch(Dispatchers.Main.immediate) {
                 val result = try {
-                    Result.success(images.load(url, hashes[url]))
+                    if (url !in manifest.urls) throw FlowImageMismatchException()
+                    Result.success(images.load(url, manifest.sha256[url]))
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (error: Exception) {
@@ -238,6 +274,7 @@ internal class PreviewWindow(
                 }
                 if (running === this@Run) onResult(result)
             }
+            (onResult as? FlowImageReply)?.job = job
             return true
         }
 

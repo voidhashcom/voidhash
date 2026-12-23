@@ -37,7 +37,7 @@ public protocol HybridVoidhashNativeClientSpec_protocol: HybridVoidhashNativeCli
   func getPersonState(forceFetch: Bool) throws -> any Promise<NativePersonState>
   func resetPersonCache() throws -> any Promise<Void>
   func getFeatureFlags(flagKeys: [String]?) throws -> any Promise<NativeFeatureFlagsResult>
-  func getPaywall(location: String) throws -> any Promise<String>
+  func getFlow(location: String) throws -> any Promise<String>
   func getProducts() throws -> any Promise<[NativeProduct]>
   func purchase(productSlug: String, options: NativePurchaseOptions) throws -> any Promise<NativePurchaseResult>
   func restorePurchases() throws -> any Promise<NativePersonState>

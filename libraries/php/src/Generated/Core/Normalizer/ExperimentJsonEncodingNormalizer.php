@@ -77,12 +77,12 @@ class ExperimentJsonEncodingNormalizer implements DenormalizerInterface, Normali
             }
             $object->setSecondaryMetricEventNames($values);
         }
-        if (\array_key_exists('paywallLocationIds', $data)) {
+        if (\array_key_exists('locationIds', $data)) {
             $values_1 = [];
-            foreach ($data['paywallLocationIds'] as $value_1) {
+            foreach ($data['locationIds'] as $value_1) {
                 $values_1[] = $value_1;
             }
-            $object->setPaywallLocationIds($values_1);
+            $object->setLocationIds($values_1);
         }
         if (\array_key_exists('testedFeatureFlagIds', $data)) {
             $values_2 = [];
@@ -161,10 +161,10 @@ class ExperimentJsonEncodingNormalizer implements DenormalizerInterface, Normali
         }
         $dataArray['secondaryMetricEventNames'] = $values;
         $values_1 = [];
-        foreach ($data->getPaywallLocationIds() as $value_1) {
+        foreach ($data->getLocationIds() as $value_1) {
             $values_1[] = $value_1;
         }
-        $dataArray['paywallLocationIds'] = $values_1;
+        $dataArray['locationIds'] = $values_1;
         $values_2 = [];
         foreach ($data->getTestedFeatureFlagIds() as $value_2) {
             $values_2[] = $value_2;

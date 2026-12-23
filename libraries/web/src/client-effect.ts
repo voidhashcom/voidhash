@@ -80,7 +80,7 @@ import {
 } from "./core/identity/identity-manager";
 import { IdentityTokens, makeIdentityTokens } from "./core/identity/identity-tokens";
 import { toPersonTraits } from "./core/identity/person-traits";
-import { isBooleanRecord, isJsonObject, isStringRecord } from "./core/json";
+import { isBooleanRecord, isJsonObject, isStringRecord, parseJson } from "./core/json";
 import {
   ApiClient,
   errorBodyOf,
@@ -383,6 +383,44 @@ export const initializeEffect = (initialDistinctId?: string) =>
     // Choices an earlier page could not deliver.
     yield* retryTopicChoicesEffect();
     return distinctId;
+  });
+
+/**
+ * Sends a request the flows make for `person` with their identity token, replacing one Voidhash
+ * refuses once. `isOptional` says that Voidhash answers it without a token too. Fails as `request`
+ * does, or with `undefined` where the request waits for a token and was not sent.
+ */
+export const sendForPersonEffect = (
+  person: string,
+  // oxlint-disable-next-line effect/prefer-option-over-null -- flows run on plain promises and need no Effect.
+  request: (token: string | undefined) => Promise<Response>,
+  isOptional: boolean,
+) =>
+  Effect.gen(function* sendForPerson() {
+    const identityTokens = yield* IdentityTokens;
+    // oxlint-disable-next-line effect/prefer-option-over-null -- flows run on plain promises and need no Effect.
+    let answer: Response | undefined;
+    const { json } = yield* identityTokens.send(
+      person,
+      (token) =>
+        Effect.gen(function* attempt() {
+          const response = yield* Effect.tryPromise({
+            catch: (error) => error,
+            try: () => request(Option.getOrUndefined(token)),
+          });
+          answer = response;
+          // Only a refusal can be about the token; the caller reads any other answer itself.
+          const isRefusal = response.status === 400 || response.status === 401;
+          const text = isRefusal
+            ? yield* Effect.tryPromise(() => response.clone().text()).pipe(
+                Effect.orElseSucceed(() => ""),
+              )
+            : "";
+          return { headers: {}, json: parseJson(text), status: response.status };
+        }),
+      isOptional,
+    );
+    return { answer, isAwaited: identityTokens.isAwaited(Option.getOrUndefined(json)) };
   });
 
 /**

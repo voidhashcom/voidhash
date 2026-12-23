@@ -453,13 +453,13 @@ data class RuntimeModuleReference(
 /**
  * The paywall release resolved for a location.
  *
- * @property paywallId the paywall the release belongs to; a flow's saved state is kept per
+ * @property flowId the paywall the release belongs to; a flow's saved state is kept per
  *   paywall. `null` when the server did not name it.
  * @property flowPackage the release's flow package; `null` when the release has none.
  */
-data class ResolvedPaywall(
+data class ResolvedFlow(
     val locationSlug: String,
-    val paywallId: String?,
+    val flowId: String?,
     val releaseId: String,
     val version: Int?,
     val publishedAt: String?,
@@ -468,13 +468,13 @@ data class ResolvedPaywall(
     val showingId: String? = null,
 ) {
     companion object {
-        internal fun fromJson(json: JSONObject): ResolvedPaywall? {
+        internal fun fromJson(json: JSONObject): ResolvedFlow? {
             val showing = json.optJSONObject("showing") ?: return null
             val release = showing.optJSONObjectOrNull("paywallRelease") ?: return null
 
-            return ResolvedPaywall(
+            return ResolvedFlow(
                 locationSlug = json.optJSONObject("location")?.optString("slug").orEmpty(),
-                paywallId = showing.optStringOrNull("paywallId")?.takeIf(String::isNotEmpty)
+                flowId = showing.optStringOrNull("paywallId")?.takeIf(String::isNotEmpty)
                     ?: showing.optJSONObjectOrNull("paywall")?.optStringOrNull("id")?.takeIf(String::isNotEmpty),
                 releaseId = release.optString("releaseId"),
                 version = (release.opt("version") as? Number)?.toInt(),
@@ -499,7 +499,7 @@ data class ResolvedPaywall(
  *   location, newest first: never shown, not even as a fallback.
  */
 internal class PaywallAnswer(
-    val paywall: ResolvedPaywall,
+    val paywall: ResolvedFlow,
     val locationId: String? = null,
     val releaseId: String? = paywall.releaseId.takeIf(String::isNotEmpty),
     val exposureToken: ExposureToken? = null,
@@ -511,7 +511,7 @@ internal class PaywallAnswer(
     companion object {
         /** The answer [json] is, or `null` when it names no paywall release. */
         fun fromJson(json: JSONObject): PaywallAnswer? {
-            val paywall = ResolvedPaywall.fromJson(json) ?: return null
+            val paywall = ResolvedFlow.fromJson(json) ?: return null
             val showing = json.getJSONObject("showing")
             val withdrawn = json.optJSONArray("withdrawnPackages") ?: JSONArray()
             return PaywallAnswer(
@@ -583,11 +583,11 @@ const val SYNC_TRANSACTION_INTENT_PURCHASE = "purchase"
  * placement, paywall, release and experiment variant that sold it. The backend validates
  * [showingId] and derives the rest; the other fields are informational.
  */
-data class PurchasePaywallContext(
+data class PurchaseFlowContext(
     val showingId: String,
     val placement: String? = null,
-    val paywallId: String? = null,
-    val paywallReleaseId: String? = null,
+    val flowId: String? = null,
+    val flowReleaseId: String? = null,
 ) {
     /**
      * Where the flow the purchase was started from came from, when that is not Voidhash's answer:
@@ -600,19 +600,19 @@ data class PurchasePaywallContext(
         .put("showingId", showingId)
         .apply {
             placement?.let { put("placement", it) }
-            paywallId?.let { put("paywallId", it) }
-            paywallReleaseId?.let { put("paywallReleaseId", it) }
+            flowId?.let { put("paywallId", it) }
+            flowReleaseId?.let { put("paywallReleaseId", it) }
             source?.let { put("source", it) }
         }
 
     internal companion object {
-        fun fromJson(json: JSONObject?): PurchasePaywallContext? {
+        fun fromJson(json: JSONObject?): PurchaseFlowContext? {
             val showingId = json?.optStringOrNull("showingId")?.takeIf(String::isNotEmpty) ?: return null
-            return PurchasePaywallContext(
+            return PurchaseFlowContext(
                 showingId = showingId,
                 placement = json.optStringOrNull("placement"),
-                paywallId = json.optStringOrNull("paywallId"),
-                paywallReleaseId = json.optStringOrNull("paywallReleaseId"),
+                flowId = json.optStringOrNull("paywallId"),
+                flowReleaseId = json.optStringOrNull("paywallReleaseId"),
             ).also { it.source = json.optStringOrNull("source") }
         }
     }
@@ -628,7 +628,7 @@ data class PurchasePaywallContext(
  * @property isStartedBySdk whether this SDK bought the purchase itself in owner mode, so the
  *   server may acknowledge it too in case the app stops first. Sent only when true, and kept
  *   with a receipt waiting in the outbox, which is sent the same way later.
- * @property paywallContext the paywall this SDK's purchase was started from; never sent with a
+ * @property flowContext the paywall this SDK's purchase was started from; never sent with a
  *   restore. Kept with a receipt waiting in the outbox, like [isStartedBySdk].
  */
 data class SyncTransactionRequest(
@@ -642,14 +642,14 @@ data class SyncTransactionRequest(
     val transactionId: String,
     val intent: String = SYNC_TRANSACTION_INTENT_SYNC,
     val isStartedBySdk: Boolean = false,
-    val paywallContext: PurchasePaywallContext? = null,
+    val flowContext: PurchaseFlowContext? = null,
 ) {
     internal fun toJson(): JSONObject = JSONObject()
         .put("platform", "android")
         .put("purchaseToken", purchaseToken)
         .put("intent", intent)
         .apply { if (isStartedBySdk) put("isStartedBySdk", true) }
-        .apply { paywallContext?.let { put("paywallContext", it.toJson()) } }
+        .apply { flowContext?.let { put("paywallContext", it.toJson()) } }
 
     internal fun toStorageJson(): JSONObject = toJson().apply {
         if (providerProductId.isNotEmpty()) {

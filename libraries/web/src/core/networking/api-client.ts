@@ -13,6 +13,7 @@ import type {
   SdkSetPushTopicBody,
   SdkSyncPersonAttributesBody,
 } from "@voidhash/generated-clients";
+import * as Arr from "effect/Array";
 import * as Context from "effect/Context";
 import * as Data from "effect/Data";
 import * as Effect from "effect/Effect";
@@ -123,10 +124,11 @@ const decodeFlag = (value: unknown) => {
  * The flags evaluate-flags answers with. One malformed flag makes the whole
  * answer unreadable, rather than some flags silently reading as off.
  */
-const decodeFeatureFlags = (value: unknown) =>
-  isJsonObject(value) && Array.isArray(value.flags)
-    ? Option.all(value.flags.map(decodeFlag))
-    : Option.none();
+const decodeFeatureFlags = (value: unknown) => {
+  if (!isJsonObject(value) || !Array.isArray(value.flags)) return Option.none();
+  const flags = Arr.getSomes(value.flags.map(decodeFlag));
+  return flags.length === value.flags.length ? Option.some(flags) : Option.none();
+};
 
 const decodeTopic = (value: unknown): Option.Option<Topic> => {
   if (!isJsonObject(value)) return Option.none();
@@ -188,9 +190,10 @@ export const makeApiClient = Effect.fnUntraced(function* makeApiClient() {
           }),
         )
         .pipe(
-          Effect.mapError(
-            (cause) =>
+          Effect.catch((cause) =>
+            Effect.fail(
               new SdkRequestError({ cause, operation: input.operation, status: Option.none() }),
+            ),
           ),
         );
       if (response.status < 200 || response.status >= 300) {

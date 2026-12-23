@@ -1,19 +1,17 @@
-Show a paywall's live build at a location from now on. Deploying a newer build of the paywall
-updates the location too. A paywall not yet made for the location is made for it first, as the
-dashboard does. That applies in every environment, --env test included, as a paywall's locations are
-not per environment; it changes no build and nothing any app is served: what the paywall's design
-may exchange with apps follows the location from its next build. A location whose interface doesn't
-fit the paywall's design is refused with what to change.
+Show a flow at a location. The location follows future deployments.
 
-Asks first when it replaces what end users see there; --yes skips that. With --env test only apps
-using a test key see it, production keeps what it shows, and nothing is asked.
+Replacing the production selection asks for confirmation unless you pass --yes. Use --env test to
+change only what apps using a test key see, without confirmation.
+
+If needed, the CLI adds the location to the flow in both environments, even with --env test. Its
+interface applies from the next build. Incompatible locations are rejected.
 
 Usage:
-  voidhash location show [location] [paywall] [flags]
+  voidhash location show [location] [flow] [flags]
 
 Arguments:
   location  The location's slug, name or id
-  paywall   The paywall's slug, name or id
+  flow      The flow's slug, name or id
 
 Flags:
       --app <app>              The app to act on: its id, slug, organization/slug or name (default:

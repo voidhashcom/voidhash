@@ -9,6 +9,21 @@
         /// transitions, and the flow sizes its texts by `fontScale`.
         @MainActor
         package static func contextEnvelope(for traits: UITraitCollection) -> String? {
+            let envelope: [String: Any] = [
+                "version": 1, "type": "context", "payload": contextPayload(for: traits),
+            ]
+            guard
+                let data = try? JSONSerialization.data(
+                    withJSONObject: envelope, options: [.sortedKeys])
+            else {
+                return nil
+            }
+            return String(data: data, encoding: .utf8)
+        }
+
+        /// What ``contextEnvelope(for:)`` carries.
+        @MainActor
+        static func contextPayload(for traits: UITraitCollection) -> [String: Any] {
             var payload: [String: Any] = [
                 "reducedMotion": UIAccessibility.isReduceMotionEnabled,
                 "colorScheme": traits.userInterfaceStyle == .dark ? "dark" : "light",
@@ -21,14 +36,7 @@
             if let locale = Locale.preferredLanguages.first {
                 payload["locale"] = locale
             }
-            let envelope: [String: Any] = ["version": 1, "type": "context", "payload": payload]
-            guard
-                let data = try? JSONSerialization.data(
-                    withJSONObject: envelope, options: [.sortedKeys])
-            else {
-                return nil
-            }
-            return String(data: data, encoding: .utf8)
+            return payload
         }
 
         /// The text styles the size curve samples, from caption 2 to large title. Headline

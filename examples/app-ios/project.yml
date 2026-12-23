@@ -49,4 +49,6 @@ targets:
         INFOPLIST_FILE: Nimbus/Info.plist
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
-        CODE_SIGNING_ALLOWED: NO
+        # Signed on your Mac for the simulator, which needs no team or certificate. An unsigned
+        # app has no access to the Keychain, and the SDK can't show it a flow.
+        "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"

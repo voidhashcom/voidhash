@@ -7,7 +7,7 @@ class ExperimentsListVariants extends \Voidhash\Generated\Core\Runtime\Client\Ba
     protected $projectId;
     protected $experimentId;
     /**
-     * Lists the experiment's arms with their weights, the paywall each shows at each location and the value each gives the feature flags the experiment sets.
+     * Lists the experiment's arms with their weights, the flow each shows at each location and the value each gives the feature flags the experiment sets.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $experimentId The experiment's id, `exp_...`.
      * @param array{

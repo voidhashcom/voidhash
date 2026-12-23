@@ -21,7 +21,7 @@ class LocationInterfaceOutput
      */
     protected $type;
     /**
-     * What an app reads when the flow never set the output. A list output's default is an array of strings.
+     * No longer used, but still required: an output nobody answered is left out of the result. A list output's default is an array of strings.
      *
      * @var mixed
      */
@@ -75,7 +75,7 @@ class LocationInterfaceOutput
         return $this;
     }
     /**
-     * What an app reads when the flow never set the output. A list output's default is an array of strings.
+     * No longer used, but still required: an output nobody answered is left out of the result. A list output's default is an array of strings.
      *
      * @return mixed
      */
@@ -84,7 +84,7 @@ class LocationInterfaceOutput
         return $this->default;
     }
     /**
-     * What an app reads when the flow never set the output. A list output's default is an array of strings.
+     * No longer used, but still required: an output nobody answered is left out of the result. A list output's default is an array of strings.
      *
      * @param mixed $default
      *

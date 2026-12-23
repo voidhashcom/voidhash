@@ -58,7 +58,7 @@ func (f Facts) Capabilities() string {
 		"identify":  "user identity",
 		"perks":     "access checks",
 		"purchases": "in-app purchases",
-		"paywalls":  "paywalls",
+		"flows":     "flows",
 		"events":    "analytics events",
 		"flags":     "feature flags",
 		"webhooks":  "webhooks",

@@ -53,7 +53,7 @@ type Platform struct {
 	// Key is the kind of key the SDK starts with.
 	Key string `json:"key"`
 	// Capabilities are what the SDK does on this platform: identify, perks,
-	// purchases, paywalls, events, flags, webhooks.
+	// purchases, flows, events, flags, webhooks.
 	Capabilities []string `json:"capabilities"`
 	// Types is the language of the generated slug types, or empty.
 	Types string `json:"types"`

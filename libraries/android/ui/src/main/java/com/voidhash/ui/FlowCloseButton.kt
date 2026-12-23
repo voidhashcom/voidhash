@@ -190,13 +190,13 @@ internal class FallbackClose(
     private var fade: ObjectAnimator? = null
 
     /**
-     * Shows or hides the button; it fades unless this is the first time. It leaves a press's
+     * Shows or hides the button; it fades unless this is the first time or [fades] is off. It leaves a press's
      * guard window as it is: the flow's answer to a press does not let the next one through.
      */
-    fun show(shows: Boolean) {
-        val first = !set
+    fun show(shows: Boolean, fades: Boolean = true) {
+        if (shows == this.shows && set) return
+        val atOnce = !set || !fades
         set = true
-        if (shows == this.shows && !first) return
         this.shows = shows
         fade?.cancel()
         fade = null
@@ -204,11 +204,11 @@ internal class FallbackClose(
             if (button.visibility != View.VISIBLE) button.alpha = 0f
             button.visibility = View.VISIBLE
             button.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
-            if (first) button.alpha = 1f else fadeTo(1f)
+            if (atOnce) button.alpha = 1f else fadeTo(1f)
         } else {
             // Gone for TalkBack at once; pressing it while it fades does nothing.
             button.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-            if (first || button.visibility != View.VISIBLE) {
+            if (atOnce || button.visibility != View.VISIBLE) {
                 button.alpha = 0f
                 button.visibility = View.GONE
             } else {

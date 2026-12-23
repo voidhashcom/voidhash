@@ -58,12 +58,14 @@ const cookieAttributes = (domain: string) =>
  */
 const findRegistrableDomain = (cookieName: string) => {
   const probeName = `${cookieName}_probe`;
-  return Arr.findFirst(candidateDomains(), (domain) => {
-    setCookie(`${probeName}=1${cookieAttributes(domain)}`);
-    const isAccepted = Option.isSome(readCookie(probeName));
-    setCookie(`${probeName}=${cookieAttributes(domain)}; Max-Age=0`);
-    return isAccepted;
-  });
+  return Option.fromUndefinedOr(
+    candidateDomains().find((domain) => {
+      setCookie(`${probeName}=1${cookieAttributes(domain)}`);
+      const isAccepted = Option.isSome(readCookie(probeName));
+      setCookie(`${probeName}=${cookieAttributes(domain)}; Max-Age=0`);
+      return isAccepted;
+    }),
+  );
 };
 
 /**

@@ -1,12 +1,12 @@
-A/B tests of paywalls and feature flags: set up arms, start, follow the results, and conclude with a
+A/B tests of flows and feature flags: set up arms, start, follow the results, and conclude with a
 winner.
 
-An experiment splits end users between arms. Each arm shows a paywall at its paywall locations,
-gives feature flags a value, or both. What counts as a conversion is fixed once it starts, and the
-arms are locked while it runs.
+An experiment splits end users between arms. Each arm shows a flow at its locations, gives feature
+flags a value, or both. What counts as a conversion is fixed once it starts, and the arms are locked
+while it runs.
 
-Each arm keeps the build of its paywall deployed when the experiment started, whatever 'voidhash
-paywall deploy' deploys later; 'voidhash experiment deploy-arm' moves one arm to another build.
+Each arm keeps the build of its flow deployed when the experiment started, whatever 'voidhash flow
+deploy' deploys later; 'voidhash experiment deploy-arm' moves one arm to another build.
 
 Usage:
   voidhash experiment <command> [flags]
@@ -22,7 +22,7 @@ Commands:
   start       Start or resume an experiment.
   pause       Pause an experiment: everyone sees the control arm until it resumes.
   results     Show how each arm converts, with an honest verdict.
-  deploy-arm  Move one arm of a running experiment to another build of its paywall.
+  deploy-arm  Move one arm of a running experiment to another build of its flow.
   conclude    End an experiment for good with a winner.
   archive     Archive a draft or concluded experiment.
   restore     Bring back an archived experiment.

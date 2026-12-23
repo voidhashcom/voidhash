@@ -16,8 +16,8 @@ import (
 // further item is started, and Each returns the failure of the earliest
 // item that failed by itself, with no results.
 //
-//	builds, err := cli.Each(ctx, paywalls, 8, func(ctx context.Context, paywall api.PaywallJsonEncoding) (cli.List[api.BuildJsonEncoding], error) {
-//		return listBuilds(ctx, app, paywall.Id)
+//	builds, err := cli.Each(ctx, flows, 8, func(ctx context.Context, flow api.FlowJsonEncoding) (cli.List[api.BuildJsonEncoding], error) {
+//		return listBuilds(ctx, app, flow.Id)
 //	})
 func Each[T, R any](ctx context.Context, items []T, limit int, fn func(ctx context.Context, item T) (R, error)) ([]R, error) {
 	results := make([]R, len(items))

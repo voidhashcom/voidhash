@@ -43,7 +43,7 @@ class PaymentProviderProductMappingJsonEncoding
      */
     protected $isActive;
     /**
-     * Whether the product sells this store product on this provider: the one apps are offered and paywalls list. A product sells one store product per provider and environment; its other linked store products there are not offered to new buyers, and people who bought them keep their access.
+     * Whether the product sells this store product on this provider: the one apps are offered and flows list. A product sells one store product per provider and environment; its other linked store products there are not offered to new buyers, and people who bought them keep their access.
      *
      * @var bool
      */
@@ -171,7 +171,7 @@ class PaymentProviderProductMappingJsonEncoding
         return $this;
     }
     /**
-     * Whether the product sells this store product on this provider: the one apps are offered and paywalls list. A product sells one store product per provider and environment; its other linked store products there are not offered to new buyers, and people who bought them keep their access.
+     * Whether the product sells this store product on this provider: the one apps are offered and flows list. A product sells one store product per provider and environment; its other linked store products there are not offered to new buyers, and people who bought them keep their access.
      *
      * @return bool
      */
@@ -180,7 +180,7 @@ class PaymentProviderProductMappingJsonEncoding
         return $this->isSold;
     }
     /**
-     * Whether the product sells this store product on this provider: the one apps are offered and paywalls list. A product sells one store product per provider and environment; its other linked store products there are not offered to new buyers, and people who bought them keep their access.
+     * Whether the product sells this store product on this provider: the one apps are offered and flows list. A product sells one store product per provider and environment; its other linked store products there are not offered to new buyers, and people who bought them keep their access.
      *
      * @param bool $isSold
      *

@@ -627,7 +627,7 @@ try {
     },
   });
   // { outcome, output, productId? }
-  if (result.outcome === "completed") saveGoal(result.output.goal);
+  if (result.output.goal !== undefined) saveGoal(result.output.goal);
 } catch (error) {
   // A VoidhashError; error.code is one of the FLOW_* codes.
   showOwnUpgradeScreen();
@@ -639,19 +639,21 @@ try {
 - `actions` holds a handler per app action the flow can call. A handler receives the action's
   arguments and returns its reply. When a handler throws or rejects, is missing, or is slower than
   the action allows, the flow runs that action's failure path, so the user is never left waiting.
+  A handler may sign the person in or out, for example in an onboarding's sign-up step: the flow
+  stays open, its other actions keep working and `presentFlow()` returns its result.
 - `outcome` is `purchased` (a purchase ended the flow; `productId` names the product), `restored`,
   `dismissed` (the user or `dismissFlow()` closed it, or another flow replaced it), or the outcome
-  the flow finished with. `output` holds the flow's outputs by name.
+  the flow finished with. `output` holds the flow's outputs by name. An answer nobody gave is left
+  out: one that was skipped or left empty, or on a screen the user closed or went back from.
 - Values are strings, numbers and booleans.
 
 A flow that cannot be shown rejects with a `VoidhashError` carrying a `FLOW_*` code
 (`FLOW_NOT_ASSIGNED`, `FLOW_UNAVAILABLE`, `FLOW_RENDERER_MISSING`, `FLOW_UNSUPPORTED_PACKAGE`,
 `FLOW_PRODUCTS_UNAVAILABLE`, `FLOW_PRESENTATION_FAILED`, `FLOW_DISABLED`); keep your own upgrade
-screen for it. `FLOW_PRODUCTS_UNAVAILABLE` means the store returned no price for a product the
-paywall sells, or could not be read; nothing was shown. The SDK looks up a paywall's products
-before showing it, so a paywall that sells products, cached or shipped with the app, is not shown
-while the store cannot be reached, as on a first launch without a connection. A flow that sells
-nothing is not looked up.
+screen for it. `FLOW_PRODUCTS_UNAVAILABLE` means the store has none of the products the flow
+sells; nothing was shown. A flow that is ready waits at most a second for the store. While the store
+is slow or can't be reached, or has only some of the products, the flow is shown with those prices
+missing, and they appear once the store answers. A flow that sells nothing is not looked up.
 
 The declarations `voidhash-cli types generate` writes type each location's inputs, outputs,
 outcomes and handlers, so `presentFlow("onboarding", …)` is checked at compile time and its result
@@ -671,8 +673,8 @@ corner, which VoiceOver and TalkBack read as "Close". Pressing it closes the flo
 does, after any close attempt the design shows first, and `presentFlow` resolves as `dismissed`;
 while a purchase or restore runs it does nothing. A paywall marked in Studio as one that can't be
 closed gets none, and a flow built before Voidhash recorded such screens gets none until it is
-built again. Flow files shipped with the app (`voidhash location bundle`) carry the screens only
-when they come from a build made since; bundle older files again.
+built again. Each assignment is signed for one installation, so `voidhash location bundle`
+can’t create an offline bundle.
 
 `client.dismissFlow()` closes the flow on screen. Purchases
 and restores started from a flow go through `purchase()` and `restorePurchases()`, so in observer
@@ -702,11 +704,21 @@ Flows can open links, set person attributes and ask for permissions by default. 
 only when a flow reaches a permission action. For notifications on Android 13 and later, declare
 `android.permission.POST_NOTIFICATIONS`. For tracking on iOS, supply `NSUserTrackingUsageDescription`
 in `Info.plist`. Missing declarations and tracking on Android take the unavailable path.
-An explicit `flowCapabilities` list restricts these actions.
+Use `flowCapabilities` to restrict these actions.
 
-A flow resumes with the current person’s saved answers until it finishes. A purchase clears those
-answers in a paywall. An onboarding flow keeps its answers and continues after purchase.
-`identify()` and `reset()` clear saved answers.
+Links open only when someone presses them while the flow is in front. The HTTPS, `mailto:` and
+`tel:` addresses written in the flow open without any setup in your app. An HTTPS address a flow
+works out while it runs opens only on an exact origin you list under `VoidhashFlowLinkOrigins`: a
+string array in `Info.plist` and comma-separated application metadata on Android. To keep flows
+from opening links at all, pass `flowCapabilities` without `"links"`.
+
+The SDK saves a flow's answers on the device for each person and flow, for 90 days after the last
+change. Presenting the flow again starts on the first screen with those answers and the inputs your
+app passes now.
+
+Finishing the flow clears its answers, and so does a purchase or restore that ends it. Someone who
+signs in while a flow is open keeps their answers. After a sign-out, or when another person signs
+in, the flow starts without them.
 
 ## Feature flags
 
@@ -940,8 +952,8 @@ retry that was scheduled before the clock moved backwards is treated as due.
 ### Paywalls
 
 A location whose assignment has ever been resolved on this device is cached and shown during an
-outage, and its flow package stays on disk. A paywall that sells products also needs the store's
-prices; without them `presentFlow()` rejects with `FLOW_PRODUCTS_UNAVAILABLE`. A location that has never resolved makes
+outage, and its flow package stays on disk. While the store can't be reached, a paywall
+is shown with its prices missing until the store answers. A location that has never resolved makes
 `presentFlow()` reject with `FLOW_UNAVAILABLE`, a state to retry rather than a failure to report.
 `preloadLocations` downloads flows ahead of the first presentation, and locations the device has
 shown before are downloaded again at every launch without being listed.
@@ -1010,7 +1022,7 @@ Swallowed (warn, return `Result.ok`): `init()`, `end()`, `identify(...)`, `reset
 so a failure has to reach the caller.
 
 Strict (return `Result.err` on failure): `getCurrentPerson(...)`, `getFeatureFlags(...)`,
-`getPaywallForLocation(...)`, `getProducts()`, `hasPerk(...)`, `setPersonAttributesSync(...)`,
+`getFlowForLocation(...)`, `getProducts()`, `hasPerk(...)`, `setPersonAttributesSync(...)`,
 `purchase(...)`. In practice these no longer fail for transport reasons — they answer from cache
 instead.
 

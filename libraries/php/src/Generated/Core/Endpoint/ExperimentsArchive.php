@@ -7,7 +7,7 @@ class ExperimentsArchive extends \Voidhash\Generated\Core\Runtime\Client\BaseEnd
     protected $projectId;
     protected $experimentId;
     /**
-     * Archives a draft or concluded experiment; its status stays as it was. Fails with `conflict` (`experiment_in_progress`) while it runs or is paused, because its paywall locations would then show nothing; conclude it first.
+     * Archives a draft or concluded experiment; its status stays as it was. Fails with `conflict` (`experiment_in_progress`) while it runs or is paused, because its locations would then show nothing; conclude it first.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $experimentId The experiment's id, `exp_...`.
      */

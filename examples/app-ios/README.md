@@ -43,7 +43,9 @@ cp Config/Secrets.xcconfig.example Config/Secrets.xcconfig
 xcodegen generate && open NimbusExample.xcodeproj
 ```
 
-Then run the `NimbusExample` scheme on any simulator.
+Then run the `NimbusExample` scheme on any simulator. To run it on a device, choose your team under
+_Signing & Capabilities_ first. Keep signing on: an unsigned build has no access to the Keychain,
+and the SDK shows it no flow.
 
 `NimbusExample.xcodeproj` is build output — [`project.yml`](project.yml) is the source of
 truth and the generated project is git-ignored. Re-run `xcodegen generate` after adding a file.

@@ -36,11 +36,10 @@ var pages = []page{
 	{name: "flag", item: flagPage},
 	{name: "experiments", path: "experiments"},
 	{name: "experiment", item: experimentPage},
-	{name: "paywalls", path: "paywalls"},
-	{name: "paywall", item: paywallPage},
-	{name: "locations", path: "settings/paywall-locations"},
+	{name: "flows", path: "flows"},
+	{name: "flow", item: flowPage},
+	{name: "locations", path: "locations"},
 	{name: "location", item: locationPage},
-	{name: "components", path: "components"},
 	{name: "events", path: "activity/events"},
 	{name: "event-settings", path: "settings/events"},
 	{name: "analytics", path: "analytics/dashboards"},
@@ -78,7 +77,7 @@ func New(app *cli.App) *cobra.Command {
 
 Pages: ` + strings.Join(pageNames(), ", ") + `.
 
-product, person, flag, experiment, paywall, location, webhook and provider open the page of one item, which you name after it or choose on a terminal.`,
+product, person, flag, experiment, flow, location, webhook and provider open the page of one item, which you name after it or choose on a terminal.`,
 		Example: `voidhash open
 voidhash open products
 voidhash open product pro-monthly
@@ -92,7 +91,7 @@ voidhash open person ada@example.com --no-browser`,
 	}
 	cli.SetArgs(cmd,
 		cli.Arg{Name: "page", Help: "The dashboard page to open (default: overview)", Optional: true},
-		cli.Arg{Name: "item", Help: "For product, paywall or location: its slug, name or id; for person: their email, distinct id or id; for flag: its key or id; for experiment: its name or id; for webhook: its name, URL or id; for provider: app-store, google-play, stripe or a payment source's slug", Optional: true},
+		cli.Arg{Name: "item", Help: "For product, flow or location: its slug, name or id; for person: their email, distinct id or id; for flag: its key or id; for experiment: its name or id; for webhook: its name, URL or id; for provider: app-store, google-play, stripe or a payment source's slug", Optional: true},
 	)
 	noBrowser := cmd.Flags().Bool("no-browser", false, "Only print the page's address")
 	// The earlier spelling: --browser=false is --no-browser.
@@ -214,17 +213,17 @@ func productPage(ctx context.Context, app *cli.App, projectID, input string) (st
 		})
 }
 
-func paywallPage(ctx context.Context, app *cli.App, projectID, input string) (string, error) {
-	return pageOf(ctx, app, kindOf("paywall", "paywall", nameAndSlug, slugOf, nameOf), input, "voidhash open paywall <paywall>", "paywalls/",
+func flowPage(ctx context.Context, app *cli.App, projectID, input string) (string, error) {
+	return pageOf(ctx, app, kindOf("flow", "flow", nameAndSlug, slugOf, nameOf), input, "voidhash open flow <flow>", "flows/",
 		func(c *api.Client, page cli.Page) (*http.Response, error) {
-			return c.PaywallsList(ctx, projectID, &api.PaywallsListParams{Cursor: page.Cursor, Limit: page.Limit})
+			return c.FlowsList(ctx, projectID, &api.FlowsListParams{Cursor: page.Cursor, Limit: page.Limit})
 		})
 }
 
 func locationPage(ctx context.Context, app *cli.App, projectID, input string) (string, error) {
-	return pageOf(ctx, app, kindOf("location", "location", nameAndSlug, slugOf, nameOf), input, "voidhash open location <location>", "settings/paywall-locations/",
+	return pageOf(ctx, app, kindOf("location", "location", nameAndSlug, slugOf, nameOf), input, "voidhash open location <location>", "locations/",
 		func(c *api.Client, page cli.Page) (*http.Response, error) {
-			return c.PaywallLocationsList(ctx, projectID, &api.PaywallLocationsListParams{Cursor: page.Cursor, Limit: page.Limit})
+			return c.LocationsList(ctx, projectID, &api.LocationsListParams{Cursor: page.Cursor, Limit: page.Limit})
 		})
 }
 

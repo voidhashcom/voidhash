@@ -50,21 +50,21 @@ func (s *PerksService) List(ctx context.Context) ([]Perk, error) {
 	})
 }
 
-// PaywallsService lists paywall locations.
-type PaywallsService struct {
+// FlowsService lists locations.
+type FlowsService struct {
 	client *Client
 }
 
-// Locations returns every paywall location that is not archived, with what
+// Locations returns every location that is not archived, with what
 // each shows now.
-func (s *PaywallsService) Locations(ctx context.Context) ([]PaywallLocation, error) {
+func (s *FlowsService) Locations(ctx context.Context) ([]Location, error) {
 	projectID, err := s.client.project(ctx)
 	if err != nil {
 		return nil, err
 	}
-	notArchived := api.PaywallLocationsListParamsIsArchivedFalse
-	return listAll[PaywallLocation](s.client, func(cursor *string) (*http.Response, error) {
-		return s.client.core.PaywallLocationsList(ctx, projectID, &api.PaywallLocationsListParams{
+	notArchived := api.LocationsListParamsIsArchivedFalse
+	return listAll[Location](s.client, func(cursor *string) (*http.Response, error) {
+		return s.client.core.LocationsList(ctx, projectID, &api.LocationsListParams{
 			Cursor:     cursor,
 			IsArchived: &notArchived,
 		})

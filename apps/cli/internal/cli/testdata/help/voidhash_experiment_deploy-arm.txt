@@ -1,12 +1,12 @@
-Move one arm of a running or paused experiment to another build of the paywall it shows at a
-location, such as a build that fixes a crash: the arm's end users get it on their next visit. Every
-arm keeps the build its paywall had deployed when the experiment started, and 'voidhash paywall
-deploy' never changes it; this is how one changes.
+Move one arm of a running or paused experiment to another build of the flow it shows at a location,
+such as a build that fixes a crash: the arm's end users get it on their next visit. Every arm keeps
+the build its flow had deployed when the experiment started, and 'voidhash flow deploy' never
+changes it; this is how one changes.
 
-The build must be a ready build of the same paywall deployed to that environment before; without
---build, the paywall's deployed build. Without --env, both environments. Results go on counting
+The build must be a ready build of the same flow deployed to that environment before; without
+--build, the flow's deployed build. Without --env, both environments. Results go on counting
 everyone in the arm, and the move is recorded with it. Asks first; --yes skips the question. Needs
-permission to publish paywalls.
+permission to publish flows.
 
 Usage:
   voidhash experiment deploy-arm [experiment] [flags]
@@ -18,12 +18,12 @@ Flags:
       --app <app>              The app to act on: its id, slug, organization/slug or name (default:
                                this directory's app, then your default app)
       --arm <arm>              The arm by name, or control
-      --build <number>         The build number or id (default: the paywall's deployed build)
+      --build <number>         The build number or id (default: the flow's deployed build)
       --env <production|test>  Change this environment only (default: both)
   -h, --help                   Show help for this command
       --json                   Print the API objects as JSON, for scripts
-      --location <location>    The location the arm shows the paywall at (needed when it shows one
-                               at several)
+      --location <location>    The location the arm shows the flow at (needed when it shows one at
+                               several)
   -q, --quiet                  Print only ids, one per line
   -y, --yes                    Make the change without asking for confirmation
 

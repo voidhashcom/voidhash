@@ -22,6 +22,9 @@ public enum NetworkPolicy {
     /// Longest a purchase or restore in a flow that goes on waits for the store's products read
     /// again before the flow hears the result; products that take longer reach the flow after it.
     public static let flowProductRefreshBudgetSeconds: TimeInterval = 2
+    /// Longest a flow that is ready to be shown waits for the store's first answer about the
+    /// products it sells; a slower one reaches the flow once it is on screen.
+    public static let flowProductLookupBudgetSeconds: TimeInterval = 1
     /// Backoff ceiling for queue and outbox retries.
     public static let queueBackoffCapMilliseconds: Double = 30_000
     /// Backoff ceiling for config refreshes (person, flags, paywalls, schema) after a failure.

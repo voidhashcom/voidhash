@@ -45,6 +45,7 @@ import {
   isRefusal,
   isVoidhashError,
 } from "../networking/network-policy";
+import { requestOutcome } from "../networking/request-outcome";
 import { SingleFlight } from "../networking/single-flight";
 import { PlatformProvider } from "../platform/platform-provider";
 import { SdkConfiguration } from "../sdk-configuration";
@@ -462,7 +463,9 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
     Effect.gen(function* appendToOutbox() {
       const entries = yield* readOutbox();
       const queued = options.hasFreshAlias
-        ? Arr.findLast(entries, (other) => other.distinctId === entry.distinctId)
+        ? Option.fromUndefinedOr(
+            entries.filter((other) => other.distinctId === entry.distinctId).pop(),
+          )
         : Option.none<OutboxEntry>();
       const merged = Option.match(queued, {
         onNone: () => [...entries, entry],
@@ -718,7 +721,7 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
         return "retry";
       }
 
-      const outcome = yield* Effect.result(request);
+      const outcome = yield* requestOutcome(request);
       if (Result.isSuccess(outcome)) {
         if (authProbe) yield* authGate.completeProbe(true);
         yield* breaker.recordSuccess(apiBreakerKey);
@@ -855,9 +858,8 @@ export const makeIdentityManager = Effect.fnUntraced(function* makeIdentityManag
    */
   const deliverRemaining = (unsigned: ReadonlyArray<string> = []): Effect.Effect<number> =>
     Effect.gen(function* deliverRemainingEntries() {
-      const link = Arr.findFirst(
-        yield* readOutbox(),
-        (entry) => !unsigned.includes(entry.distinctId),
+      const link = Option.fromUndefinedOr(
+        (yield* readOutbox()).find((entry) => !unsigned.includes(entry.distinctId)),
       );
       if (Option.isSome(link)) {
         const outcome = yield* attemptDelivery("identity.link", sendEntry(link.value));

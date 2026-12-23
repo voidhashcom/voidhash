@@ -84,7 +84,7 @@ import type {
   Groups,
   PersonAttributes,
   PersonOperations,
-  ResolvedPaywall,
+  ResolvedFlow,
   SdkFeatureFlag,
 } from "../facade-types";
 import {
@@ -101,6 +101,7 @@ import {
 } from "../reactivity/client-state";
 import { makeTopics, TOPIC_CHOICE_REFUSED, topicsAtom } from "../push-topics";
 import type { FlowValues, PerkSlug } from "../schema/registry";
+import type { SdkResolvedPaywallJsonEncoding as SdkResolvedAnswer } from "../networking/generated/sdk-client";
 import { decodeRuntimeSchema } from "../schema/decode";
 import {
   type AdAttributionConsent,
@@ -265,9 +266,9 @@ const FAILURES = {
     fallback: "FAILED_TO_GET_FEATURE_FLAGS",
     passThrough: ["AUTHENTICATION_FAILED"],
   },
-  getPaywallForLocation: {
-    fallback: "FAILED_TO_GET_PAYWALL_FOR_LOCATION",
-    passThrough: ["AUTHENTICATION_FAILED", "PAYWALL_UNAVAILABLE"],
+  getFlowForLocation: {
+    fallback: "FAILED_TO_GET_FLOW_FOR_LOCATION",
+    passThrough: ["AUTHENTICATION_FAILED", "FLOW_UNAVAILABLE"],
   },
   getProducts: { fallback: "FAILED_TO_GET_PRODUCTS" },
   getStorefront: { fallback: "FAILED_TO_GET_STOREFRONT" },
@@ -395,10 +396,29 @@ const toPushOpened = (push: NativePush): PushOpened => ({
   ...(push.actionId === undefined ? {} : { actionId: push.actionId }),
 });
 
-const PaywallValue = Schema.declare(
-  (value: unknown): value is ResolvedPaywall => value === null || P.isObject(value),
+const AnswerValue = Schema.declare(
+  // oxlint-disable-next-line effect/prefer-option-over-null -- the server's "no flow assigned" answer is `null`.
+  (value: unknown): value is SdkResolvedAnswer | null =>
+    value === null || (P.isObject(value) && P.isObject(value.showing)),
 );
-const decodePaywall = Schema.decodeUnknownResult(PaywallValue);
+const decodeAnswer = Schema.decodeUnknownResult(AnswerValue);
+
+/** The server's answer with the showing's fields named as the SDK names them; the keys it is sent and cached by stay. */
+// oxlint-disable-next-line effect/prefer-option-over-null -- passes the server's `null` answer through, as `ResolvedFlow` does.
+const toResolvedFlow = (answer: SdkResolvedAnswer | null): ResolvedFlow => {
+  if (answer === null) return null;
+  const { paywall, paywallId, paywallRelease, paywallReleaseId, ...showing } = answer.showing;
+  return {
+    ...answer,
+    showing: {
+      ...showing,
+      flow: paywall,
+      flowId: paywallId,
+      flowRelease: paywallRelease,
+      flowReleaseId: paywallReleaseId,
+    },
+  };
+};
 
 /** A person snapshot crossing as JSON; one that is absent or unreadable counts as none. */
 const personOf = (payload: { readonly personJson?: string }): Option.Option<Person> =>
@@ -611,6 +631,11 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
       MutableRef.get(currentIdentity),
       (identity) => identity.generation === generation,
     );
+
+  // An assignment belongs to the identity that asked for it, even when a later
+  // sign-in has the same distinct id.
+  const ownsAssignment = (identity: Option.Option<NativeIdentityChange>) =>
+    MutableRef.get(listening) && Option.isSome(identity) && isCurrent(identity.value.generation);
 
   const publishPerson = (state: NativePersonState) => {
     if (!isCurrent(state.generation)) return;
@@ -1168,18 +1193,25 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
         return toFlags(result);
       }),
 
-    getPaywallForLocation: async (location: string) => {
-      const json = await call(FAILURES.getPaywallForLocation, () => native.getPaywall(location));
+    getFlowForLocation: async (location: string) => {
+      const identity = MutableRef.get(currentIdentity);
+      if (!ownsAssignment(identity)) return Result.err(new NotInitializedError());
+      const json = await call(FAILURES.getFlowForLocation, () => native.getFlow(location));
+      if (!ownsAssignment(identity)) {
+        return Result.err(
+          new VoidhashError("FLOW_UNAVAILABLE", "FLOW_UNAVAILABLE: the session ended"),
+        );
+      }
       return json.andThen((value) =>
-        EffectResult.match(EffectResult.flatMap(decodeJson(value), decodePaywall), {
+        EffectResult.match(EffectResult.flatMap(decodeJson(value), decodeAnswer), {
           onFailure: () =>
             Result.err(
               new VoidhashError(
-                "FAILED_TO_GET_PAYWALL_FOR_LOCATION",
-                `FAILED_TO_GET_PAYWALL_FOR_LOCATION: unreadable paywall for "${location}"`,
+                "FAILED_TO_GET_FLOW_FOR_LOCATION",
+                `FAILED_TO_GET_FLOW_FOR_LOCATION: unreadable flow for "${location}"`,
               ),
             ),
-          onSuccess: (paywall) => Result.ok(paywall),
+          onSuccess: (answer) => Result.ok(toResolvedFlow(answer)),
         }),
       );
     },
@@ -1521,6 +1553,8 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
      * The native coordinator runs the flow: it calls back only for the
      * actions named here, and answers a rejected call, a slow one and one
      * whose flow has ended itself.
+     * An open flow outlives a sign-in and a sign-out, which its own actions may
+     * cause: its actions keep running and its answer is passed on as it is.
      * A flow that ended in a purchase or a restore outdates the products, as
      * `purchase()` and `restorePurchases()` do: the native client reports
      * neither as a transaction update.
@@ -1529,10 +1563,14 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
       location: string,
       options: PresentFlowOptions = {},
     ): Promise<FlowResult> => {
-      const handlers = options.actions ?? {};
+      const ended = MutableRef.make(false);
+      const handlers = { ...options.actions };
       const onAction = async (name: string, argsJson: string) => {
+        if (MutableRef.get(ended)) {
+          throw flowError("FLOW_UNAVAILABLE", "the presentation ended");
+        }
         const handler = handlers[name];
-        if (handler === undefined) {
+        if (!Object.hasOwn(handlers, name) || handler === undefined) {
           throw new VoidhashError("INVALID_ARGUMENT", `no handler for app action "${name}"`);
         }
         const reply = await handler(decodeFlowValues(argsJson));
@@ -1553,6 +1591,7 @@ export const makeNativeClientAdapter = (options: NativeClientAdapterOptions) => 
             ),
         }),
       );
+      MutableRef.set(ended, true);
       if (Exit.isSuccess(exit)) {
         const parsed = parseFlowResult(exit.value);
         if (EffectResult.isFailure(parsed)) throw parsed.failure;

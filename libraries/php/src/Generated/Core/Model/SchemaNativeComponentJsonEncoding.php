@@ -31,11 +31,11 @@ class SchemaNativeComponentJsonEncoding
      */
     protected $name;
     /**
-     * The paywalls whose deployed release uses this contract, by slug.
+     * The flows whose deployed release uses this contract, by slug.
      *
-     * @var list<SchemaNativeComponentPaywallJsonEncoding>
+     * @var list<SchemaNativeComponentFlowJsonEncoding>
      */
-    protected $paywalls;
+    protected $flows;
     /**
      * The properties the view reads, by key.
      *
@@ -115,25 +115,25 @@ class SchemaNativeComponentJsonEncoding
         return $this;
     }
     /**
-     * The paywalls whose deployed release uses this contract, by slug.
+     * The flows whose deployed release uses this contract, by slug.
      *
-     * @return list<SchemaNativeComponentPaywallJsonEncoding>
+     * @return list<SchemaNativeComponentFlowJsonEncoding>
      */
-    public function getPaywalls(): array
+    public function getFlows(): array
     {
-        return $this->paywalls;
+        return $this->flows;
     }
     /**
-     * The paywalls whose deployed release uses this contract, by slug.
+     * The flows whose deployed release uses this contract, by slug.
      *
-     * @param list<SchemaNativeComponentPaywallJsonEncoding> $paywalls
+     * @param list<SchemaNativeComponentFlowJsonEncoding> $flows
      *
      * @return self
      */
-    public function setPaywalls(array $paywalls): self
+    public function setFlows(array $flows): self
     {
-        $this->initialized['paywalls'] = true;
-        $this->paywalls = $paywalls;
+        $this->initialized['flows'] = true;
+        $this->flows = $flows;
         return $this;
     }
     /**

@@ -1,6 +1,5 @@
-Show a location: what it shows now, what apps using a test key see, the end users pinned to a
-paywall of their own, its rules in the order they are read, and what it showed before. With --json
-the location is printed with pins, rules and history (its five most recent showings) added.
+Show a location's production and test settings, pins, rules in priority order and recent history.
+--json includes pins, rules and up to five history entries.
 
 Usage:
   voidhash location view [location] [flags]

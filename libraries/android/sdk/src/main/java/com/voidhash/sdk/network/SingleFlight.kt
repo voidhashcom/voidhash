@@ -21,6 +21,18 @@ class SingleFlight {
     // `finally` below must succeed even when the leader has already been cancelled.
     private val inFlight = mutableMapOf<String, CompletableDeferred<Any?>>()
 
+    /** What the run in flight for [key] returns; `null` when there is none, or it fails. */
+    @Suppress("UNCHECKED_CAST")
+    suspend fun <T : Any> join(key: String): T? {
+        val running = synchronized(inFlight) { inFlight[key] } ?: return null
+        return try {
+            running.await() as T?
+        } catch (_: Throwable) {
+            currentCoroutineContext().ensureActive()
+            null
+        }
+    }
+
     /** Runs [block] for [key], or joins the run already in flight for it. */
     @Suppress("UNCHECKED_CAST")
     suspend fun <T> run(key: String, block: suspend () -> T): T {

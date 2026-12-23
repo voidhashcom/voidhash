@@ -40,10 +40,9 @@ Payments:
   refund, refunds          Refunds people asked the App Store for, and what Apple is told about
                            them.
 
-Paywalls:
-  paywall, paywalls        Paywalls and onboarding flows: create, build, deploy, archive and delete
-                           them.
-  location, locations      The places in your apps that show a paywall, and what each shows.
+Flows:
+  flow                     Manage flows and their builds.
+  location, locations      Manage where flows appear in your app.
 
 Flags and experiments:
   flag, flags              Feature flags: roll features out, fix them for testers, and see who gets
@@ -79,17 +78,6 @@ Team and settings:
   notices, notice          Choose how your organizations' notices reach you; read them with
                            'voidhash inbox list'.
   feedback                 Send feedback to the Voidhash team.
-
-Paywall components:
-  dev                      Build the app's components on every change and serve them to your paywall
-                           editor.
-  new                      Add a component with its editor panel to the working copy in
-                           .voidhash/components/.
-  publish                  Publish the new and modified components of .voidhash/ as new catalog
-                           versions.
-  test                     Check a component module against the conformance suite and its editor
-                           panel against the panel checks.
-  registry                 Publish components to your organization's registry, and install them.
 
 More:
   types                    Generate and check the type files of the app's slugs.

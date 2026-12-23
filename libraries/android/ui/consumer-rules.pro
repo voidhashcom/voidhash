@@ -3,8 +3,13 @@
     native <methods>;
 }
 -keep class com.voidhash.ui.ViewsTextHost {
-    long measureText(java.lang.String, java.lang.String, float, float, float, int, boolean, int, int, float, float);
+    long measureText(java.lang.String, java.lang.String, float, float, float, int, boolean, int, int, float, float, int[]);
     boolean registerFont(java.lang.String, byte[]);
+}
+# The closed flow runtime measures port text through these, found by name.
+-keep class com.voidhash.ui.CanvasMeasurements {
+    double[] measureCanvas(java.lang.String, float);
+    double[] measureWeightedCanvas(java.lang.String, float, int);
 }
 
 # The SDK finds the renderer through java.util.ServiceLoader, by the names in

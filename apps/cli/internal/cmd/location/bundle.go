@@ -66,7 +66,7 @@ type withdrawnBuild struct {
 	BuildNumber int    `json:"buildNumber"`
 }
 
-// defaultAnswer is what `paywall_locations.getDefaultAnswer` answers.
+// defaultAnswer is what `locations.getDefaultAnswer` answers.
 type defaultAnswer struct {
 	Answer            json.RawMessage   `json:"answer"`
 	InterfaceRevision int               `json:"interfaceRevision"`
@@ -81,7 +81,9 @@ type defaultAnswer struct {
 // answerView is what the command reads of an answer; the file holds the
 // answer whole.
 type answerView struct {
+	Proof    json.RawMessage `json:"proof"`
 	Location struct {
+		ID                string `json:"id"`
 		Slug              string `json:"slug"`
 		InterfaceRevision int    `json:"interfaceRevision"`
 	} `json:"location"`
@@ -93,8 +95,9 @@ type answerView struct {
 		PaywallID      *string `json:"paywallId"`
 		PaywallRelease *struct {
 			FlowPackage *struct {
-				SHA256 string `json:"sha256"`
-				URL    string `json:"url"`
+				ABIVersion int    `json:"abiVersion"`
+				SHA256     string `json:"sha256"`
+				URL        string `json:"url"`
 			} `json:"flowPackage"`
 			ReleaseID string `json:"releaseId"`
 			Version   int    `json:"version"`
@@ -121,7 +124,7 @@ type bundleResult struct {
 	SHA256            string            `json:"sha256"`
 	InterfaceRevision int               `json:"interfaceRevision"`
 	NotAfter          *string           `json:"notAfter"`
-	PaywallID         *string           `json:"paywallId"`
+	FlowID            *string           `json:"flowId"`
 	ReleaseID         string            `json:"releaseId"`
 	BuildNumber       int               `json:"buildNumber"`
 	PackageFormat     int               `json:"packageFormat"`
@@ -134,12 +137,10 @@ type bundleResult struct {
 func newBundle(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "bundle",
-		Short: "Write the flows your app ships, shown when a location cannot be loaded.",
-		Long: `Write the flows your app ships for locations: for each, <location>.json, its answer, and <location>.vhfp, its flow package, checked against the answer's SHA-256. Put them in the app's VoidhashFlows folder (iOS) or assets/voidhash-flows (Android); files already there are replaced. The SDK shows one only when it cannot reach Voidhash and holds no answer for the location.
+		Short: "Request offline defaults for locations.",
+		Long: `Request offline defaults for one or more locations. Current flows require authorization for each installation and cannot be bundled. If any location is refused, no files are written.
 
-The answer is what a new anonymous person is shown in production: never a pin or a rule, and the control arm of an A/B test there. While the build a location shows is withdrawn, it is the earlier build apps are served instead, with a warning. Pass --revision for a location your app presents at a revision of its interface (its flowRevisions, or the generated types); without it the flow is for revision 0, and the SDK skips a flow taken for another revision. A location that shows nothing, or that has no build to serve, is refused, and nothing is written. The result names what an app's SDK needs to show each flow: the flow package format it reads, and any native components the build has no fallback for.
-
-The SDK stops showing the flows after --not-after, 90 days from the day the command runs by default: run it in your release build. Running it again writes the same files unless what the location shows, or the day, has changed.`,
+Use --revision to specify the interface revision your app uses for each location (default: 0).`,
 		Example: `voidhash location bundle onboarding --out MyApp/VoidhashFlows
 voidhash location bundle onboarding upgrade --revision onboarding=3 --out app/src/main/assets/voidhash-flows
 voidhash location bundle onboarding --out MyApp/VoidhashFlows --not-after 2027-03-01 --json`,
@@ -186,67 +187,78 @@ voidhash location bundle onboarding --out MyApp/VoidhashFlows --not-after 2027-0
 			if !given {
 				revision = revisions[location.ID]
 			}
-			one, err := bundleLocation(ctx, app, projectID, location, revision, notAfter)
+			answer, err := fetchDefaultAnswer(ctx, app, projectID, location, revision)
+			if err != nil {
+				return err
+			}
+			if err := checkBundleAuthority(location, revision, answer); err != nil {
+				return err
+			}
+			one, err := prepareBundle(ctx, app, location, answer, notAfter)
 			if err != nil {
 				return err
 			}
 			all = append(all, one)
 		}
 
-		// Relative to the directory the command runs in; the result names the files as given.
-		dir := *out
-		if !filepath.IsAbs(dir) {
-			dir = filepath.Join(app.Dir, dir)
-		}
-		if err := os.MkdirAll(dir, 0o755); err != nil {
-			return cli.Failf("Could not create %s: %v", *out, err)
-		}
-		// Every package before any answer: a run stopped midway leaves an answer beside the
-		// package it names, old or new, and the SDK refuses a package its answer does not name.
-		for _, one := range all {
-			if err := writeBundleFile(dir, *out, one.location.Slug+".vhfp", one.pkg); err != nil {
-				return err
-			}
-		}
-		for _, one := range all {
-			if err := writeBundleFile(dir, *out, one.location.Slug+".json", one.answer); err != nil {
-				return err
-			}
-		}
-
-		results := make([]bundleResult, len(all))
-		for index, one := range all {
-			release := one.view.Showing.PaywallRelease
-			results[index] = bundleResult{
-				Location: one.location.Slug, AnswerFile: filepath.Join(*out, one.location.Slug+".json"),
-				PackageFile: filepath.Join(*out, one.location.Slug+".vhfp"), PackageBytes: len(one.pkg),
-				SHA256: strings.ToLower(release.FlowPackage.SHA256), InterfaceRevision: one.fetched.InterfaceRevision,
-				PaywallID: one.view.Showing.PaywallID, ReleaseID: release.ReleaseID, BuildNumber: release.Version,
-				PackageFormat: one.fetched.Requirements.PackageFormat, NativeComponents: one.fetched.Requirements.NativeComponents,
-				Experiment: one.fetched.Experiment, WithdrawnBuild: one.fetched.WithdrawnBuild,
-			}
-			if results[index].NativeComponents == nil {
-				results[index].NativeComponents = []nativeComponent{}
-			}
-			if one.notAfter != "" {
-				results[index].NotAfter = &one.notAfter
-			}
-		}
-		for _, one := range all {
-			noteBundle(app, one, revisions)
-		}
-		if notAfter == "" {
-			app.Warnf("The flows never expire: an app shows them offline however old they are, even after a product they offer is unlinked. Bundle again with each release.")
-		}
-		if *asJSON {
-			return app.PrintJSON(results)
-		}
-		for index, one := range all {
-			app.Println(describeBundle(one, results[index]))
-		}
-		return nil
+		return writeBundles(app, all, *out, revisions, *asJSON)
 	}
 	return cmd
+}
+
+func writeBundles(app *cli.App, all []bundled, out string, revisions map[string]int, asJSON bool) error {
+	// Relative to the directory the command runs in; the result names the files as given.
+	dir := out
+	if !filepath.IsAbs(dir) {
+		dir = filepath.Join(app.Dir, dir)
+	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return cli.Failf("Could not create %s: %v", out, err)
+	}
+	// Every package before any answer: a run stopped midway leaves an answer beside the
+	// package it names, old or new, and the SDK refuses a package its answer does not name.
+	for _, one := range all {
+		if err := writeBundleFile(dir, out, one.location.Slug+".vhfp", one.pkg); err != nil {
+			return err
+		}
+	}
+	for _, one := range all {
+		if err := writeBundleFile(dir, out, one.location.Slug+".json", one.answer); err != nil {
+			return err
+		}
+	}
+
+	results := make([]bundleResult, len(all))
+	for index, one := range all {
+		release := one.view.Showing.PaywallRelease
+		results[index] = bundleResult{
+			Location: one.location.Slug, AnswerFile: filepath.Join(out, one.location.Slug+".json"),
+			PackageFile: filepath.Join(out, one.location.Slug+".vhfp"), PackageBytes: len(one.pkg),
+			SHA256: strings.ToLower(release.FlowPackage.SHA256), InterfaceRevision: one.fetched.InterfaceRevision,
+			FlowID: one.view.Showing.PaywallID, ReleaseID: release.ReleaseID, BuildNumber: release.Version,
+			PackageFormat: one.fetched.Requirements.PackageFormat, NativeComponents: one.fetched.Requirements.NativeComponents,
+			Experiment: one.fetched.Experiment, WithdrawnBuild: one.fetched.WithdrawnBuild,
+		}
+		if results[index].NativeComponents == nil {
+			results[index].NativeComponents = []nativeComponent{}
+		}
+		if one.notAfter != "" {
+			results[index].NotAfter = &one.notAfter
+		}
+	}
+	for _, one := range all {
+		noteBundle(app, one, revisions)
+	}
+	if len(all) > 0 && all[0].notAfter == "" {
+		app.Warnf("The flows never expire: an app shows them offline however old they are, even after a product they offer is unlinked. Bundle again with each release.")
+	}
+	if asJSON {
+		return app.PrintJSON(results)
+	}
+	for index, one := range all {
+		app.Println(describeBundle(one, results[index]))
+	}
+	return nil
 }
 
 // bundleExpiry is the notAfter to write: empty with --no-expiry, the time
@@ -320,39 +332,58 @@ func chooseLocations(ctx context.Context, app *cli.App, projectID string, inputs
 	return chosen, nil
 }
 
-// bundleLocation reads the location's answer for an app at revision,
-// downloads the package it names and checks it, without writing anything.
-// The file holds the answer as the API gave it, members a newer SDK may read
-// included, but for what must not ship; its keys are sorted, so the same
-// answer is the same bytes.
-func bundleLocation(ctx context.Context, app *cli.App, projectID string, location paywalls.Location, revision int, notAfter string) (bundled, error) {
+// fetchDefaultAnswer requests an anonymous production answer at the app's revision.
+func fetchDefaultAnswer(ctx context.Context, app *cli.App, projectID string, location paywalls.Location, revision int) (defaultAnswer, error) {
 	if err := refuseArchived(location); err != nil {
-		return bundled{}, err
+		return defaultAnswer{}, err
 	}
 	if !bundleFileName.MatchString(location.Slug) {
-		return bundled{}, cli.Failf("%s cannot be bundled: the SDKs read its files by its slug, which is not a plain file name.", label(location))
+		return defaultAnswer{}, cli.Failf("%s cannot be bundled: the SDKs read its files by its slug, which is not a plain file name.", label(location))
 	}
 	fetched, err := cli.Fetch[defaultAnswer](ctx, app, func(c *api.Client) (*http.Response, error) {
-		return c.PaywallLocationsGetDefaultAnswer(ctx, projectID, location.ID, &api.PaywallLocationsGetDefaultAnswerParams{InterfaceRevision: &revision})
+		return c.LocationsGetDefaultAnswer(ctx, projectID, location.ID, &api.LocationsGetDefaultAnswerParams{InterfaceRevision: &revision})
 	})
 	if err != nil {
-		return bundled{}, cli.APIError(err, map[string]string{
-			"paywall_location_shows_nothing": fmt.Sprintf("Show a paywall there first: 'voidhash location show %s <paywall>'.", location.Slug),
-			"paywall_release_withdrawn":      fmt.Sprintf("Deploy a build that is not withdrawn ('voidhash paywall deploy <paywall>'), then bundle %s again.", location.Slug),
-			"paywall_interface_revision_unsupported": fmt.Sprintf(
-				"Pass the revision your app presents %s at (its flowRevisions, or the generated types) as --revision %s=<n>.", location.Slug, location.Slug),
+		return defaultAnswer{}, cli.APIError(err, map[string]string{
+			"location_shows_nothing": fmt.Sprintf("Show a flow there first: 'voidhash location show %s <flow>'.", location.Slug),
+			"flow_release_withdrawn": fmt.Sprintf("Deploy a build that is not withdrawn with 'voidhash flow deploy <flow>' before requesting a bundle for %s.", location.Slug),
+			"flow_interface_revision_unsupported": fmt.Sprintf(
+				"Check the interface revision for %s with --revision %s=<n>. Flows authorized per installation cannot be bundled.", location.Slug, location.Slug),
 		})
 	}
+	return fetched.Value, nil
+}
+
+// An SDK assignment is bound to an installation, subject and nonce. It cannot
+// authorize distribution in an app, even with valid release and assignment signatures.
+func checkBundleAuthority(location paywalls.Location, revision int, answer defaultAnswer) error {
+	var view answerView
+	if err := json.Unmarshal(answer.Answer, &view); err != nil || view.Location.ID != location.ID || view.Location.Slug != location.Slug || answer.InterfaceRevision != revision {
+		return cli.Failf("The offline default does not match %s or the requested revision.", label(location))
+	}
+	release := view.Showing.PaywallRelease
+	if release == nil || release.FlowPackage == nil || release.FlowPackage.ABIVersion != 19 || answer.Requirements.PackageFormat != 19 {
+		return cli.Failf("The offline default for %s uses an unsupported flow package.", label(location))
+	}
+	if len(view.Proof) != 0 {
+		return cli.Failf("The offline default for %s is valid for one installation and cannot be bundled.", label(location))
+	}
+	// The default-answer contract has no independent offline authorization.
+	return cli.Failf("The offline default for %s lacks authorization for anonymous use.", label(location))
+}
+
+// prepareBundle preserves unknown SDK fields and verifies the package before any files change.
+func prepareBundle(ctx context.Context, app *cli.App, location paywalls.Location, fetched defaultAnswer, notAfter string) (bundled, error) {
 	unreadable := cli.Failf("The Voidhash API answered with an answer for %s that could not be read.", label(location))
 	var view answerView
-	if err := json.Unmarshal(fetched.Value.Answer, &view); err != nil {
+	if err := json.Unmarshal(fetched.Answer, &view); err != nil {
 		return bundled{}, unreadable
 	}
 	release := view.Showing.PaywallRelease
 	if view.Location.Slug != location.Slug || release == nil || release.FlowPackage == nil {
 		return bundled{}, cli.Failf("The answer for %s names no flow package, so there is nothing to bundle.", label(location))
 	}
-	decoder := json.NewDecoder(bytes.NewReader(fetched.Value.Answer))
+	decoder := json.NewDecoder(bytes.NewReader(fetched.Answer))
 	decoder.UseNumber()
 	var answer map[string]any
 	if err := decoder.Decode(&answer); err != nil {
@@ -364,7 +395,7 @@ func bundleLocation(ctx context.Context, app *cli.App, projectID string, locatio
 	if showing, ok := answer["showing"].(map[string]any); ok {
 		delete(showing, "exposureToken")
 	}
-	answer["interfaceRevision"] = fetched.Value.InterfaceRevision
+	answer["interfaceRevision"] = fetched.InterfaceRevision
 	if notAfter != "" {
 		answer["notAfter"] = notAfter
 	}
@@ -386,7 +417,7 @@ func bundleLocation(ctx context.Context, app *cli.App, projectID string, locatio
 	if err := encoder.Encode(answer); err != nil {
 		return bundled{}, err
 	}
-	return bundled{location: location, view: view, fetched: fetched.Value, answer: encoded.Bytes(), pkg: data, notAfter: notAfter}, nil
+	return bundled{location: location, view: view, fetched: fetched, answer: encoded.Bytes(), pkg: data, notAfter: notAfter}, nil
 }
 
 // downloadPackage reads the flow package at url, sending no credential.
@@ -492,8 +523,8 @@ func noteBundle(app *cli.App, one bundled, revisions map[string]int) {
 // needs to show it.
 func describeBundle(one bundled, result bundleResult) string {
 	shows := "build #" + strconv.Itoa(result.BuildNumber)
-	if paywall := one.view.Showing.Paywall; paywall != nil {
-		shows = fmt.Sprintf("%s (%s), %s", paywall.Name, paywall.Slug, shows)
+	if flow := one.view.Showing.Paywall; flow != nil {
+		shows = fmt.Sprintf("%s (%s), %s", flow.Name, flow.Slug, shows)
 	}
 	until := "with no expiry"
 	if result.NotAfter != nil {

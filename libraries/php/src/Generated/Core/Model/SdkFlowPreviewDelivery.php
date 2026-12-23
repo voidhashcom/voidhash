@@ -43,6 +43,12 @@ class SdkFlowPreviewDelivery
      */
     protected $products;
     /**
+     * Signed permission to preview this build on this device, valid until expiresAt (Unix milliseconds). It covers the pairing, the app and SDK that asked and the package. Poll without `lastDeliveryId` for a new one. It never permits showing the flow at a location.
+     *
+     * @var SdkFlowPreviewDeliveryLease
+     */
+    protected $lease;
+    /**
      * @return string
      */
     public function getId(): string
@@ -170,6 +176,28 @@ class SdkFlowPreviewDelivery
     {
         $this->initialized['products'] = true;
         $this->products = $products;
+        return $this;
+    }
+    /**
+     * Signed permission to preview this build on this device, valid until expiresAt (Unix milliseconds). It covers the pairing, the app and SDK that asked and the package. Poll without `lastDeliveryId` for a new one. It never permits showing the flow at a location.
+     *
+     * @return SdkFlowPreviewDeliveryLease
+     */
+    public function getLease(): SdkFlowPreviewDeliveryLease
+    {
+        return $this->lease;
+    }
+    /**
+     * Signed permission to preview this build on this device, valid until expiresAt (Unix milliseconds). It covers the pairing, the app and SDK that asked and the package. Poll without `lastDeliveryId` for a new one. It never permits showing the flow at a location.
+     *
+     * @param SdkFlowPreviewDeliveryLease $lease
+     *
+     * @return self
+     */
+    public function setLease(SdkFlowPreviewDeliveryLease $lease): self
+    {
+        $this->initialized['lease'] = true;
+        $this->lease = $lease;
         return $this;
     }
 }

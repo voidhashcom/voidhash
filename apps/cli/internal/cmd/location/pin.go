@@ -46,18 +46,18 @@ func testSuffix(env, suffix string) string {
 	return ""
 }
 
-// newPin creates `voidhash location pin <location> <person> <paywall> [--env] [--note]`.
+// newPin creates `voidhash location pin <location> <person> <flow> [--env] [--note]`.
 func newPin(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "pin",
-		Short: "Show one end user a paywall of their own at a location.",
-		Long: `Show one end user a paywall of their own at a location, whatever it shows everyone else; they are outside an experiment running there. Pinning them again changes their pin. A paywall not yet made for the location is made for it first, as the dashboard does. That applies in every environment, --env test included, as a paywall's locations are not per environment; it changes no build and nothing any app is served: what the paywall's design may exchange with apps follows the location from its next build. A location whose interface doesn't fit the paywall's design is refused with what to change.
+		Short: "Pin a flow for one person at a location.",
+		Long: `Set or replace a person's pin. Pins override rules and exclude pinned users from experiments at this location. A pin only applies when the location has a default. Use --env test for apps using a test key only.
 
-With --env test the pin answers apps using a test key only. A pin shows only where the location shows something.`,
+If needed, the CLI adds the location to the flow in both environments, even with --env test. Its interface applies from the next build. Incompatible locations are rejected.`,
 		Example: `voidhash location pin home ada@example.com pro --note QA
 voidhash location pin home distinct_id:device-qa pro --env test`,
 	}
-	cli.SetArgs(cmd, locationArg, pinnedArg, paywallArg)
+	cli.SetArgs(cmd, locationArg, pinnedArg, flowArg)
 	note := cmd.Flags().String("note", "", "Why, such as QA")
 	env := addEnvFlag(cmd, pinEnvUsage)
 	project := cli.AddProjectFlag(cmd)
@@ -73,7 +73,7 @@ voidhash location pin home distinct_id:device-qa pro --env test`,
 			return err
 		}
 		projectID := target.Project.Id
-		const usage = "voidhash location pin <location> <person> <paywall> [--env test]"
+		const usage = "voidhash location pin <location> <person> <flow> [--env test]"
 		found, err := paywalls.RequireLocation(ctx, app, projectID, cli.ArgAt(args, 0), usage)
 		if err != nil {
 			return err
@@ -90,28 +90,28 @@ voidhash location pin home distinct_id:device-qa pro --env test`,
 		if err != nil {
 			return err
 		}
-		if err := makeFor(ctx, app, projectID, chosen.paywall, location); err != nil {
+		if err := makeFor(ctx, app, projectID, chosen.flow, location); err != nil {
 			return err
 		}
-		body := api.PutPaywallLocationPinBodyJsonEncoding{PaywallId: chosen.paywall.Id}
+		body := api.PutLocationPinBodyJsonEncoding{FlowId: chosen.flow.Id}
 		if *note != "" {
 			body.Note = note
 		}
 		saved, err := cli.Fetch[pin](ctx, app, func(c *api.Client) (*http.Response, error) {
-			return c.PaywallLocationsUpsertPin(ctx, projectID, location.ID, pinSegment(named),
-				&api.PaywallLocationsUpsertPinParams{Environment: environmentOf(*env)}, body)
+			return c.LocationsUpsertPin(ctx, projectID, location.ID, pinSegment(named),
+				&api.LocationsUpsertPinParams{Environment: environmentOf(*env)}, body)
 		})
 		if err != nil {
 			return cli.APIError(err, map[string]string{
-				"paywall_not_deployed":       fmt.Sprintf("Deploy it first: 'voidhash paywall deploy %s'.", chosen.paywall.Slug),
-				"paywall_location_pin_limit": fmt.Sprintf("'voidhash location view %s' lists its pins; remove one with 'voidhash location unpin'.", location.Slug),
+				"flow_not_deployed":  fmt.Sprintf("Deploy it first: 'voidhash flow deploy %s'.", chosen.flow.Slug),
+				"location_pin_limit": fmt.Sprintf("'voidhash location view %s' lists its pins; remove one with 'voidhash location unpin'.", location.Slug),
 			})
 		}
 		who := identityLabel(string(saved.Value.IdentityType), saved.Value.IdentityValue)
 		// The kind starts the sentence: "Distinct id device-qa now sees …".
 		who = strings.ToUpper(who[:1]) + who[1:]
 		human := fmt.Sprintf("%s now sees %s, %s, at %s%s, whatever it shows everyone else.",
-			who, paywallLabel(chosen.paywall), paywalls.BuildLabel(chosen.build.Number), label(location), testSuffix(*env, " in apps using a test key"))
+			who, flowLabel(chosen.flow), paywalls.BuildLabel(chosen.build.Number), label(location), testSuffix(*env, " in apps using a test key"))
 		// What the location shows everyone else there: test follows production without its own.
 		shown, where := location.Showing, "in production"
 		if *env == "test" {
@@ -122,7 +122,7 @@ voidhash location pin home distinct_id:device-qa pro --env test`,
 		}
 		switch {
 		case shown == nil:
-			human += fmt.Sprintf("\n%s shows nothing %s, and a pin shows only where the location shows something: 'voidhash location show %s <paywall>'.",
+			human += fmt.Sprintf("\n%s shows nothing %s. To activate the pin, set a default flow with 'voidhash location show %s <flow>'.",
 				label(location), where, location.Slug)
 		case shown.Type == "feature_flag":
 			human += "\nThey are outside the experiment running there: not in an arm, and not counted."
@@ -163,11 +163,11 @@ voidhash location unpin home distinct_id:device-qa --env test`,
 			return err
 		}
 		if err := cli.Call(ctx, app, func(c *api.Client) (*http.Response, error) {
-			return c.PaywallLocationsRemovePin(ctx, target.Project.Id, location.ID, pinSegment(named),
-				&api.PaywallLocationsRemovePinParams{Environment: environmentOf(*env)})
+			return c.LocationsRemovePin(ctx, target.Project.Id, location.ID, pinSegment(named),
+				&api.LocationsRemovePinParams{Environment: environmentOf(*env)})
 		}); err != nil {
 			return cli.APIError(err, map[string]string{
-				"paywall_location_pin_not_found": fmt.Sprintf("'voidhash location view %s' lists its pins in each environment.", location.Slug),
+				"location_pin_not_found": fmt.Sprintf("'voidhash location view %s' lists its pins in each environment.", location.Slug),
 			})
 		}
 		app.Println(cli.Printable(fmt.Sprintf("Removed the %s pin of %s at %s; they see what it shows everyone else again.",

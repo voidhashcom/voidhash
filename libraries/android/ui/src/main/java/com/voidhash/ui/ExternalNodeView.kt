@@ -23,7 +23,8 @@ private val CONTEXT_KEYS = setOf(CONTEXT_PROP, STATE_PROP, DISABLED_PROP)
  */
 internal class ExternalNodeView(context: Context, nodeId: Int, kind: NodeKind, host: NodeHost?) : NodeView(context, nodeId, kind, host) {
     private var drawList = ByteArray(0)
-    private var images: List<String> = emptyList()
+    var images: List<String> = emptyList()
+        private set
 
     /** Subviews the protocol may give the view, kept apart from the component's view. */
     private val subviews = NodeHolder(context)
@@ -56,6 +57,9 @@ internal class ExternalNodeView(context: Context, nodeId: Int, kind: NodeKind, h
     }
 
     override val contentHost: ViewGroup get() = subviews
+
+    /** Whether a drawing arrived; before that a `vh.canvas` shows nothing. */
+    val hasDrawing: Boolean get() = drawList.isNotEmpty()
 
     /** Keeps the list until the next one arrives. */
     fun show(drawList: ByteArray, images: List<String>) {
@@ -228,13 +232,15 @@ internal class ExternalNodeView(context: Context, nodeId: Int, kind: NodeKind, h
 
     /**
      * The settings the flow shows the component with: its `$context`, which a component node
-     * carries, else the device's (a `native` element of a code component carries none).
+     * carries, else the device's (a `native` element of a code component carries none). A system
+     * control's view names the scheme for what the control stands on (views protocol, "The view").
      */
     private fun environment(raw: PropValue?): NativeComponentEnvironment {
         val flow = raw?.get(CONTEXT_PROP)?.obj
         val configuration = resources.configuration
         val locale = if (flow != null) flow["locale"]?.string else primaryLocale(configuration)
-        val dark = flow?.get("colorScheme")?.string?.let { it == "dark" } ?: darkTheme(configuration)
+        val scheme = props["colorScheme"]?.string ?: flow?.get("colorScheme")?.string
+        val dark = scheme?.let { it == "dark" } ?: darkTheme(configuration)
         return NativeComponentEnvironment(
             locale = locale?.let(Locale::forLanguageTag),
             reducedMotion = flow?.get("reducedMotion")?.bool ?: reducedMotion(context),

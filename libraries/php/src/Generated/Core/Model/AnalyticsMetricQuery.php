@@ -51,7 +51,7 @@ class AnalyticsMetricQuery
     /**
      * What a metric is split or narrowed by; `kind` says which.
      *
-     * @var AnalyticsStoreDimension|AnalyticsProductDimension|AnalyticsStoreProductDimension|AnalyticsCountryDimension|AnalyticsBillingPeriodDimension|AnalyticsPaywallDimension|AnalyticsPlacementDimension|AnalyticsOfferDimension|AnalyticsAcquisitionSourceDimension|AnalyticsPlanDimension|AnalyticsTraitDimension|AnalyticsPropertyDimension|AnalyticsCohortDimension|AnalyticsGroupDimension
+     * @var AnalyticsStoreDimension|AnalyticsProductDimension|AnalyticsStoreProductDimension|AnalyticsCountryDimension|AnalyticsBillingPeriodDimension|AnalyticsFlowDimension|AnalyticsPlacementDimension|AnalyticsOfferDimension|AnalyticsAcquisitionSourceDimension|AnalyticsPlanDimension|AnalyticsTraitDimension|AnalyticsPropertyDimension|AnalyticsCohortDimension|AnalyticsGroupDimension
      */
     protected $split;
     /**
@@ -79,7 +79,7 @@ class AnalyticsMetricQuery
     /**
      * What a metric is split or narrowed by; `kind` says which.
      *
-     * @var AnalyticsStoreDimension|AnalyticsProductDimension|AnalyticsStoreProductDimension|AnalyticsCountryDimension|AnalyticsBillingPeriodDimension|AnalyticsPaywallDimension|AnalyticsPlacementDimension|AnalyticsOfferDimension|AnalyticsAcquisitionSourceDimension|AnalyticsPlanDimension|AnalyticsTraitDimension|AnalyticsPropertyDimension|AnalyticsCohortDimension|AnalyticsGroupDimension
+     * @var AnalyticsStoreDimension|AnalyticsProductDimension|AnalyticsStoreProductDimension|AnalyticsCountryDimension|AnalyticsBillingPeriodDimension|AnalyticsFlowDimension|AnalyticsPlacementDimension|AnalyticsOfferDimension|AnalyticsAcquisitionSourceDimension|AnalyticsPlanDimension|AnalyticsTraitDimension|AnalyticsPropertyDimension|AnalyticsCohortDimension|AnalyticsGroupDimension
      */
     protected $secondSplit;
     /**
@@ -223,7 +223,7 @@ class AnalyticsMetricQuery
     /**
      * What a metric is split or narrowed by; `kind` says which.
      *
-     * @return AnalyticsStoreDimension|AnalyticsProductDimension|AnalyticsStoreProductDimension|AnalyticsCountryDimension|AnalyticsBillingPeriodDimension|AnalyticsPaywallDimension|AnalyticsPlacementDimension|AnalyticsOfferDimension|AnalyticsAcquisitionSourceDimension|AnalyticsPlanDimension|AnalyticsTraitDimension|AnalyticsPropertyDimension|AnalyticsCohortDimension|AnalyticsGroupDimension
+     * @return AnalyticsStoreDimension|AnalyticsProductDimension|AnalyticsStoreProductDimension|AnalyticsCountryDimension|AnalyticsBillingPeriodDimension|AnalyticsFlowDimension|AnalyticsPlacementDimension|AnalyticsOfferDimension|AnalyticsAcquisitionSourceDimension|AnalyticsPlanDimension|AnalyticsTraitDimension|AnalyticsPropertyDimension|AnalyticsCohortDimension|AnalyticsGroupDimension
      */
     public function getSplit()
     {
@@ -232,7 +232,7 @@ class AnalyticsMetricQuery
     /**
      * What a metric is split or narrowed by; `kind` says which.
      *
-     * @param AnalyticsStoreDimension|AnalyticsProductDimension|AnalyticsStoreProductDimension|AnalyticsCountryDimension|AnalyticsBillingPeriodDimension|AnalyticsPaywallDimension|AnalyticsPlacementDimension|AnalyticsOfferDimension|AnalyticsAcquisitionSourceDimension|AnalyticsPlanDimension|AnalyticsTraitDimension|AnalyticsPropertyDimension|AnalyticsCohortDimension|AnalyticsGroupDimension $split
+     * @param AnalyticsStoreDimension|AnalyticsProductDimension|AnalyticsStoreProductDimension|AnalyticsCountryDimension|AnalyticsBillingPeriodDimension|AnalyticsFlowDimension|AnalyticsPlacementDimension|AnalyticsOfferDimension|AnalyticsAcquisitionSourceDimension|AnalyticsPlanDimension|AnalyticsTraitDimension|AnalyticsPropertyDimension|AnalyticsCohortDimension|AnalyticsGroupDimension $split
      *
      * @return self
      */
@@ -329,7 +329,7 @@ class AnalyticsMetricQuery
     /**
      * What a metric is split or narrowed by; `kind` says which.
      *
-     * @return AnalyticsStoreDimension|AnalyticsProductDimension|AnalyticsStoreProductDimension|AnalyticsCountryDimension|AnalyticsBillingPeriodDimension|AnalyticsPaywallDimension|AnalyticsPlacementDimension|AnalyticsOfferDimension|AnalyticsAcquisitionSourceDimension|AnalyticsPlanDimension|AnalyticsTraitDimension|AnalyticsPropertyDimension|AnalyticsCohortDimension|AnalyticsGroupDimension
+     * @return AnalyticsStoreDimension|AnalyticsProductDimension|AnalyticsStoreProductDimension|AnalyticsCountryDimension|AnalyticsBillingPeriodDimension|AnalyticsFlowDimension|AnalyticsPlacementDimension|AnalyticsOfferDimension|AnalyticsAcquisitionSourceDimension|AnalyticsPlanDimension|AnalyticsTraitDimension|AnalyticsPropertyDimension|AnalyticsCohortDimension|AnalyticsGroupDimension
      */
     public function getSecondSplit()
     {
@@ -338,7 +338,7 @@ class AnalyticsMetricQuery
     /**
      * What a metric is split or narrowed by; `kind` says which.
      *
-     * @param AnalyticsStoreDimension|AnalyticsProductDimension|AnalyticsStoreProductDimension|AnalyticsCountryDimension|AnalyticsBillingPeriodDimension|AnalyticsPaywallDimension|AnalyticsPlacementDimension|AnalyticsOfferDimension|AnalyticsAcquisitionSourceDimension|AnalyticsPlanDimension|AnalyticsTraitDimension|AnalyticsPropertyDimension|AnalyticsCohortDimension|AnalyticsGroupDimension $secondSplit
+     * @param AnalyticsStoreDimension|AnalyticsProductDimension|AnalyticsStoreProductDimension|AnalyticsCountryDimension|AnalyticsBillingPeriodDimension|AnalyticsFlowDimension|AnalyticsPlacementDimension|AnalyticsOfferDimension|AnalyticsAcquisitionSourceDimension|AnalyticsPlanDimension|AnalyticsTraitDimension|AnalyticsPropertyDimension|AnalyticsCohortDimension|AnalyticsGroupDimension $secondSplit
      *
      * @return self
      */

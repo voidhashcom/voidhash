@@ -25,10 +25,22 @@ package final class FontRegistry {
         let size: UInt32
     }
 
+    /// A file of the default font, and the CSS weight of its face.
+    package struct DefaultFont {
+        let weight: Int
+        let data: Data
+    }
+
     private var families: [String: [Face]] = [:]
     private var fonts: [FontKey: CTFont] = [:]
+    /// Hands over the default font's files; `nil` once they are registered.
+    private var defaultFonts: (() -> [DefaultFont])?
 
-    package init() {}
+    /// `defaultFonts` is asked for the default family's files once, when text first needs that
+    /// family: unpacking them is work a flow that carries its own fonts never pays for.
+    package init(defaultFonts: (() -> [DefaultFont])? = nil) {
+        self.defaultFonts = defaultFonts
+    }
 
     /// Registers a TrueType or OpenType file (or collection) under `family`; `weight` overrides
     /// the weight the file declares. Returns whether the file held a font.
@@ -60,7 +72,23 @@ package final class FontRegistry {
 
     /// Whether `family` has a font registered.
     package func contains(family: String) -> Bool {
-        return families[family] != nil
+        return families[family] != nil || (family == Self.defaultFamily && defaultFonts != nil)
+    }
+
+    private func registerDefaultFonts() {
+        guard let files = defaultFonts?() else {
+            return
+        }
+        defaultFonts = nil
+        // A package may carry faces of the same family: they come after the default ones, which
+        // win at equal weight.
+        let carried = families.removeValue(forKey: Self.defaultFamily) ?? []
+        for file in files {
+            register(family: Self.defaultFamily, data: file.data, weight: file.weight)
+        }
+        if !carried.isEmpty {
+            families[Self.defaultFamily, default: []] += carried
+        }
     }
 
     /// The font for text naming `family` (empty or unregistered: the default family) at
@@ -68,6 +96,9 @@ package final class FontRegistry {
     /// an italic face is slanted.
     package func font(family: String, weight: Int, italic: Bool, size: CGFloat) -> CTFont {
         let resolved = families[family] != nil ? family : Self.defaultFamily
+        if resolved == Self.defaultFamily {
+            registerDefaultFonts()
+        }
         let key = FontKey(
             family: resolved, weight: weight, italic: italic, size: Float(size).bitPattern)
         if let font = fonts[key] {

@@ -86,7 +86,7 @@ export const DIAGNOSTIC_CODES = {
   /** A background task the SDK owns failed outright. */
   BACKGROUND_TASK_FAILED: "BACKGROUND_TASK_FAILED",
   /**
-   * A product, perk or paywall location in the project schema could not be
+   * A product, perk or location in the project schema could not be
    * read by this SDK version and was left out. Every other entry is still
    * served; updating the SDK makes the entry available.
    */

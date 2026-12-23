@@ -7,6 +7,7 @@ import android.content.Context
 import com.voidhash.sdk.api.FlowPackageReference
 import com.voidhash.sdk.flows.FlowEngineCapabilities
 import com.voidhash.sdk.flows.FlowLoadingSession
+import com.voidhash.sdk.flows.FlowPresentationGrant
 import com.voidhash.sdk.flows.FlowRenderer
 import com.voidhash.sdk.flows.FlowRendererHost
 import com.voidhash.sdk.flows.FlowRendererSession
@@ -98,7 +99,9 @@ class FlowViewRenderer @ExperimentalNativeComponents constructor(
          * The flow runtime flows are drawn with, process-wide: [RuntimeMode.LINKED] (the default)
          * or [RuntimeMode.MODULE]. Set it before the SDK resolves its first flow: what the
          * renderer reports, and so which releases it is served, depends on it. It reads
-         * [RuntimeMode.LINKED] in a build that trusts no key that signs runtime modules.
+         * [RuntimeMode.LINKED] in a build that trusts no key that signs runtime modules. An SDK that
+         * trusts no production key bundles no module either: in a debug build, a flow whose release
+         * names no module then fails to load, saying so.
          */
         @JvmStatic
         var runtimeMode: RuntimeMode
@@ -162,7 +165,7 @@ class FlowViewRenderer @ExperimentalNativeComponents constructor(
     override val engineCapabilities: FlowEngineCapabilities?
         get() {
             val registry = registry ?: return null
-            return FlowEngineCapabilities(
+            return linkedEngineCapabilities(
                 packageAbiVersion = ViewsNative.nativePackageAbiVersion(),
                 guestAbiVersion = ViewsNative.nativeGuestAbiVersion(),
                 nativeComponents = registry.capabilities,
@@ -215,14 +218,35 @@ class FlowViewRenderer @ExperimentalNativeComponents constructor(
         runtimeSha256: String,
         host: FlowRendererHost,
     ): FlowRendererSession {
-        val view = newView(activity)
+        // A flow the SDK presents: the journal scope of its verified delivery, the app's
+        // endpoints, where a fresh press goes so a checkout it sends can start, and what ran the
+        // flow until its activity was destroyed to be created anew.
+        val grant = host as? FlowPresentationGrant
+        val retained = grant?.takeRetained() as? FlowSurface
+        retained?.onLastState = null
+        val view = newView(activity, retained)
         // From the images the SDK keeps on the device, so a cached flow shows them offline too.
         view.imageSource = host::loadImage
         view.imageRejected = host::onImageRejected
+        view.onCheckoutPressed = grant?.let { it::pressed }
+        view.onDisplayedBehind = grant?.let { it::displayedBehind }
+        val inputs = FlowSurfaceInputs(
+            grant?.journalDirectory ?: journalDirectory(activity),
+            grant?.journalScope,
+            grant?.endpoints.orEmpty(),
+        )
         // Over a loading state the window is clear until the flow draws, so the loading state shows
         // through rather than an empty window; it turns black like every flow's once that ends.
-        val loading = loadings.firstOrNull { it.activity === activity && it.isShowing }
-        return presentInDialog(activity, view, host, view::postMessage, view::release, view.predictiveBack, loading) { fail ->
+        val loading = loadings.firstOrNull { it.activity === activity }
+        val release = {
+            view.release { surface ->
+                val goesOn = grant?.retain(surface) == true
+                // Should no view go on with it after all, it still reports its last answers.
+                if (goesOn) surface.onLastState = host::onMessage
+                goesOn
+            }
+        }
+        return presentInDialog(activity, view, host, view::postMessage, release, view.predictiveBack, loading) { fail ->
             view.listener = object : FlowView.Listener {
                 override fun onMessage(message: String) = host.onMessage(message)
 
@@ -230,7 +254,7 @@ class FlowViewRenderer @ExperimentalNativeComponents constructor(
 
                 override fun onFailure(message: String) = fail(message)
             }
-            view.loadPackage(flowPackage, runtimeSha256)
+            if (retained != null) view.takeOver(flowPackage) else view.loadPackage(flowPackage, runtimeSha256, inputs)
         }
     }
 
@@ -260,7 +284,8 @@ class FlowViewRenderer @ExperimentalNativeComponents constructor(
     }
 
     /** A view showing flows with this renderer's native components. */
-    internal fun newView(context: Context): FlowView = FlowView(context, null, registry, components)
+    internal fun newView(context: Context, retained: FlowSurface? = null): FlowView =
+        FlowView(context, null, registry, SystemControls.factories + components, retained)
 }
 
 /**
@@ -278,6 +303,12 @@ internal class ComponentRegistry(
 
     init {
         check(handle != 0L) { "The views core could not create a component registry" }
+        // The platform's own controls come with every registry, apart from the app's.
+        for (id in SystemControls.factories.keys) {
+            ViewsNative.nativeComponentsProvideSystem(handle, id)?.let { reason ->
+                error("The views core does not provide the system control $id: $reason")
+            }
+        }
     }
 
     /** Registers a component; `null` on success, otherwise why the core refused it. */
@@ -302,4 +333,36 @@ internal class ComponentRegistry(
 
     // The renderer has no end of its own: it lives as long as the app keeps it configured.
     protected fun finalize() = release()
+}
+
+/** The closed features the linked core runs when this module presents it, in the order it reports them. */
+internal val LINKED_CLOSED_FEATURES = listOf(
+    "as-buffer-1", "as-draw-1", "as-draw-2", "as-ports-1", "closed-accessibility-1",
+    "closed-accessibility-2", "closed-logic", "feedback-1", "keyed-paging-1", "store-results",
+)
+
+/**
+ * What a views core that reads [packageAbiVersion] and runs code components of [guestAbiVersion]
+ * runs with this module's presenter. A core of the closed flow family (format 19, guest ABI 5)
+ * running its linked runtime reports the family, package flags 1, the weighted drawing list (the
+ * presenter installs a weighted shaper) and [LINKED_CLOSED_FEATURES]; any other core, and module
+ * mode, reports only its versions, so it is never served a signed flow.
+ */
+internal fun linkedEngineCapabilities(
+    packageAbiVersion: Int,
+    guestAbiVersion: Int,
+    nativeComponents: List<String>,
+    runtimeBridgeVersion: Int?,
+): FlowEngineCapabilities = if (runtimeBridgeVersion == null && packageAbiVersion == 19 && guestAbiVersion == 5) {
+    FlowEngineCapabilities(
+        packageAbiVersion = packageAbiVersion,
+        guestAbiVersion = guestAbiVersion,
+        nativeComponents = nativeComponents,
+        family = "flow:1",
+        packageFlags = 1,
+        drawList = 3,
+        features = LINKED_CLOSED_FEATURES,
+    )
+} else {
+    FlowEngineCapabilities(packageAbiVersion, guestAbiVersion, nativeComponents, runtimeBridgeVersion)
 }

@@ -26,7 +26,7 @@ Read first: [[codeList .Platform.Reference]] (the API of the installed SDK)[[if 
 
 5. **Identify the user.** Where the app has a signed-in user (after sign-in and when a stored session is restored), call `await voidhash.client.identify(userId, { email, name })` with the app's own stable user id; pass only the traits the app already has. It returns a `Result` and does not throw. Where the user signs out, call `await voidhash.client.signOut()`. If the app has no accounts, skip this step and say so in the report: Voidhash then keeps an anonymous id per install.
    [[if .Perk]]
-6. **Gate on the perk `[[.Perk]]`.** Find where the app decides whether someone has its paid tier (a flag such as `isPro` or `isPremium`, a paywalled screen or a locked feature) and take the answer from Voidhash:
+6. **Gate on the perk `[[.Perk]]`.** Find where the app decides whether someone has its paid tier (a flag such as `isPro` or `isPremium`, a screen that requires a purchase or a locked feature) and take the answer from Voidhash:
 
    ```tsx
    const { hasAccess, isLoading } = voidhash.useHasPerk("[[.Perk]]");
@@ -52,7 +52,7 @@ Read first: [[codeList .Platform.Reference]] (the API of the installed SDK)[[if 
 
 9. **Purchases.** The project has no product yet, so add no purchase code. Say in the report where an upgrade screen belongs.
    [[end]][[if .Location]]
-10. **Present the paywall at `[[.Location]]`.** Where the app should offer the upgrade, present the location's paywall and fall back to the screen of step 5 when it cannot be shown:
+10. **Present the flow at `[[.Location]]`.** Where the app should offer the upgrade, present the location's flow and fall back to the screen of step 5 when it cannot be shown:
 
     ```tsx
     const { present } = voidhash.usePresentFlow("[[.Location]]");
@@ -60,7 +60,7 @@ Read first: [[codeList .Platform.Reference]] (the API of the installed SDK)[[if 
       const { outcome } = await present();
       // "purchased" and "restored" grant access; "dismissed" does not.
     } catch {
-      // No paywall is assigned, or this build has no paywall renderer: show the app's own upgrade screen.
+      // No flow is assigned, or this build has no flow renderer: show the app's own upgrade screen.
     }
     ```
 

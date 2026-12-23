@@ -132,7 +132,7 @@ namespace margelo::nitro::voidhash {
     jni::local_ref<JTypedPromise<jni::local_ref<JNativePersonState>>> getPersonState(jboolean forceFetch);
     jni::local_ref<JTypedPromise<void>> resetPersonCache();
     jni::local_ref<JTypedPromise<jni::local_ref<JNativeFeatureFlagsResult>>> getFeatureFlags(const jni::local_ref<JOptional<jni::JArrayClass<jni::JString>>>& flagKeys);
-    jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>> getPaywall(const jni::local_ref<jni::JString>& location);
+    jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>> getFlow(const jni::local_ref<jni::JString>& location);
     jni::local_ref<JTypedPromise<jni::local_ref<jni::JArrayClass<JNativeProduct>>>> getProducts();
     jni::local_ref<JTypedPromise<jni::local_ref<JNativePurchaseResult>>> purchase(const jni::local_ref<jni::JString>& productSlug, const jni::local_ref<JNativePurchaseOptions>& options);
     jni::local_ref<JTypedPromise<jni::local_ref<JNativePersonState>>> restorePurchases();

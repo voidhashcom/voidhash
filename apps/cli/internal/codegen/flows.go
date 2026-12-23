@@ -21,10 +21,9 @@ type FlowField struct {
 	Name string
 	// Type is "string", "number", "boolean" or "list".
 	Type string
-	// Default is what an app reads when a flow never set an output, or what
-	// a flow holds when the app passes no value for an input (a []any of
-	// strings for a list); nil for an argument or reply field, and for an
-	// input whose location declares no default.
+	// Default is what a flow holds when the app passes no value for an input
+	// (a []any of strings for a list); nil for an input whose location
+	// declares no default, and unused for every other field.
 	Default any
 }
 
@@ -123,7 +122,7 @@ func tsType(kind string) string {
 	}
 }
 
-// listDefault is the strings of a list output's default, in order.
+// listDefault is the strings of a list input's default, in order.
 func listDefault(value any) []string {
 	items, _ := value.([]any)
 	strings := make([]string, 0, len(items))
@@ -172,7 +171,7 @@ func tsFlows(flows []Flow) []string {
 		lines = append(lines,
 			"      "+jsStringLiteral(flow.Slug)+": {",
 			"        input: "+tsFields(flow.Inputs, true)+";",
-			"        output: "+tsFields(flow.Outputs, false)+";",
+			"        output: "+tsFields(flow.Outputs, true)+";",
 			"        outcome: "+outcomes+";",
 		)
 		if len(flow.Actions) == 0 {
@@ -326,18 +325,18 @@ func swiftFlow(name string, flow Flow) []string {
 		lines = append(lines, "            return values", "        }", "    }")
 	}
 
-	// Output: a value the flow did not report reads as the location's default.
+	// Output: an answer nobody gave is nil.
 	if len(flow.Outputs) == 0 {
 		lines = append(lines, "", "    public typealias Output = NoFlowOutput")
 	} else {
-		lines = append(lines, "", "    /// What the app reads back, however the flow ended.", "    public struct Output: FlowOutput, Equatable {")
+		lines = append(lines, "", "    /// What the app reads back, however the flow ended; an answer nobody gave is nil.", "    public struct Output: FlowOutput, Equatable {")
 		for _, field := range flow.Outputs {
-			lines = append(lines, "        public var "+swiftName(field.Name)+": "+swiftType(field.Type))
+			lines = append(lines, "        public var "+swiftName(field.Name)+": "+swiftType(field.Type)+"?")
 		}
 		lines = append(lines, "", "        public init(flowValues: [String: FlowValue]) {")
 		for _, field := range flow.Outputs {
-			lines = append(lines, fmt.Sprintf("            self.%s = flowValues[%q]?.%sValue ?? %s",
-				swiftName(field.Name), field.Name, swiftCase(field.Type), swiftLiteral(field)))
+			lines = append(lines, fmt.Sprintf("            self.%s = flowValues[%q]?.%sValue",
+				swiftName(field.Name), field.Name, swiftCase(field.Type)))
 		}
 		lines = append(lines, "        }", "    }")
 	}
@@ -491,17 +490,18 @@ func kotlinLiteral(field FlowField) string {
 	}
 }
 
-// kotlinRead is how a value of kind is read out of what the SDK hands over.
-func kotlinRead(source, name, kind, fallback string) string {
+// kotlinRead is how a value of kind is read out of what the SDK hands over;
+// null when it is not there.
+func kotlinRead(source, name, kind string) string {
 	switch kind {
 	case flowNumber:
-		return fmt.Sprintf("(%s[%q] as? Number)?.toDouble() ?: %s", source, name, fallback)
+		return fmt.Sprintf("(%s[%q] as? Number)?.toDouble()", source, name)
 	case flowBoolean:
-		return fmt.Sprintf("%s[%q] as? Boolean ?: %s", source, name, fallback)
+		return fmt.Sprintf("%s[%q] as? Boolean", source, name)
 	case flowList:
-		return fmt.Sprintf("(%s[%q] as? List<*>)?.filterIsInstance<String>() ?: %s", source, name, fallback)
+		return fmt.Sprintf("(%s[%q] as? List<*>)?.filterIsInstance<String>()", source, name)
 	default:
-		return fmt.Sprintf("%s[%q] as? String ?: %s", source, name, fallback)
+		return fmt.Sprintf("%s[%q] as? String", source, name)
 	}
 }
 
@@ -561,15 +561,14 @@ func kotlinFlow(name string, flow Flow) []string {
 	output, outputOf := "Unit", "{ }"
 	if len(flow.Outputs) > 0 {
 		output, outputOf = "Output", "Output::from"
-		lines = append(lines, "    /** What the app reads back, however the flow ended. */", "    data class Output(")
+		lines = append(lines, "    /** What the app reads back, however the flow ended; an answer nobody gave is null. */", "    data class Output(")
 		for _, field := range flow.Outputs {
-			lines = append(lines, "        val "+kotlinName(field.Name)+": "+kotlinType(field.Type)+",")
+			lines = append(lines, "        val "+kotlinName(field.Name)+": "+kotlinType(field.Type)+"?,")
 		}
 		lines = append(lines, "    ) {", "        companion object {",
-			"            /** An output the flow did not report reads as the location's default. */",
 			"            fun from(values: Map<String, Any>) = Output(")
 		for _, field := range flow.Outputs {
-			lines = append(lines, "                "+kotlinName(field.Name)+" = "+kotlinRead("values", field.Name, field.Type, kotlinLiteral(field))+",")
+			lines = append(lines, "                "+kotlinName(field.Name)+" = "+kotlinRead("values", field.Name, field.Type)+",")
 		}
 		lines = append(lines, "            )", "        }", "    }", "")
 	}
@@ -621,7 +620,7 @@ func kotlinFlow(name string, flow Flow) []string {
 			var signature, passed []string
 			for _, arg := range action.Args {
 				signature = append(signature, kotlinName(arg.Name)+": "+kotlinType(arg.Type))
-				passed = append(passed, kotlinName(arg.Name)+" = "+kotlinRead("arguments", arg.Name, arg.Type, kotlinZero(arg.Type)))
+				passed = append(passed, kotlinName(arg.Name)+" = "+kotlinRead("arguments", arg.Name, arg.Type)+" ?: "+kotlinZero(arg.Type))
 			}
 			methods = append(methods, "        suspend fun "+kotlinName(action.Name)+"("+strings.Join(signature, ", ")+")"+result)
 			parameter := "arguments"

@@ -13,19 +13,19 @@ class ExperimentArmPlacementBuilds
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * The build an arm keeps at a location in one environment, beside the paywall's deployed build.
+     * The build an arm keeps at a location in one environment, beside the flow's deployed build.
      *
      * @var ExperimentArmBuild
      */
     protected $production;
     /**
-     * The build an arm keeps at a location in one environment, beside the paywall's deployed build.
+     * The build an arm keeps at a location in one environment, beside the flow's deployed build.
      *
      * @var ExperimentArmBuild
      */
     protected $test;
     /**
-     * The build an arm keeps at a location in one environment, beside the paywall's deployed build.
+     * The build an arm keeps at a location in one environment, beside the flow's deployed build.
      *
      * @return ExperimentArmBuild
      */
@@ -34,7 +34,7 @@ class ExperimentArmPlacementBuilds
         return $this->production;
     }
     /**
-     * The build an arm keeps at a location in one environment, beside the paywall's deployed build.
+     * The build an arm keeps at a location in one environment, beside the flow's deployed build.
      *
      * @param ExperimentArmBuild $production
      *
@@ -47,7 +47,7 @@ class ExperimentArmPlacementBuilds
         return $this;
     }
     /**
-     * The build an arm keeps at a location in one environment, beside the paywall's deployed build.
+     * The build an arm keeps at a location in one environment, beside the flow's deployed build.
      *
      * @return ExperimentArmBuild
      */
@@ -56,7 +56,7 @@ class ExperimentArmPlacementBuilds
         return $this->test;
     }
     /**
-     * The build an arm keeps at a location in one environment, beside the paywall's deployed build.
+     * The build an arm keeps at a location in one environment, beside the flow's deployed build.
      *
      * @param ExperimentArmBuild $test
      *

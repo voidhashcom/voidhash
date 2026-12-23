@@ -25,15 +25,14 @@ export const VOIDHASH_ERROR_CODES = [
   "FAILED_TO_SET_GROUP",
   "FAILED_TO_RESET_GROUPS",
   "FAILED_TO_GET_FEATURE_FLAGS",
-  "FAILED_TO_GET_PAYWALL_FOR_LOCATION",
-  "PAYWALL_UNAVAILABLE",
+  "FAILED_TO_GET_FLOW_FOR_LOCATION",
   "FLOW_DISABLED",
   "FLOW_NOT_ASSIGNED",
   "FLOW_UNAVAILABLE",
   "FLOW_RENDERER_MISSING",
   "FLOW_UNSUPPORTED_PACKAGE",
   /**
-   * The paywall sells a product the store returned no price for, or the
+   * The flow sells a product the store returned no price for, or the
    * store's products could not be read; nothing was shown.
    */
   "FLOW_PRODUCTS_UNAVAILABLE",
@@ -191,14 +190,14 @@ export class FailedToFetchSchemaError extends VoidhashError {
 }
 
 /**
- * No paywall configuration has ever been cached for a location and the
+ * No flow configuration has ever been cached for a location and the
  * server cannot be reached. Distinct from a failure: there is simply nothing
- * to show yet, so callers hide the paywall and try again later.
+ * to show yet, so callers hide the flow and try again later.
  */
-export class PaywallUnavailableError extends VoidhashError {
+export class FlowUnavailableError extends VoidhashError {
   constructor(message?: string, options?: { cause?: unknown }) {
-    super("PAYWALL_UNAVAILABLE", message, options);
-    this.name = "PaywallUnavailableError";
+    super("FLOW_UNAVAILABLE", message, options);
+    this.name = "FlowUnavailableError";
   }
 }
 

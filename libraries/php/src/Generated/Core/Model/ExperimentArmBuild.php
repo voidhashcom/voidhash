@@ -13,7 +13,7 @@ class ExperimentArmBuild
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * The build the arm keeps in this environment whatever is deployed to the paywall, `pw_build_...`: the one deployed when the experiment started, or the one the arm was deployed to since (`experiments.deployVariant`). Null while the arm follows the paywall's deployed build: in a draft, in an experiment started before arms kept their build, and for a build made before builds were recorded.
+     * The build the arm keeps in this environment whatever is deployed to the flow, `pw_build_...`: the one deployed when the experiment started, or the one the arm was deployed to since (`experiments.deployVariant`). Null while the arm follows the flow's deployed build: in a draft, in an experiment started before arms kept their build, and for a build made before builds were recorded.
      *
      * @var string|null
      */
@@ -25,7 +25,7 @@ class ExperimentArmBuild
      */
     protected $keptBuildNumber;
     /**
-     * The number of the paywall's build deployed to this environment now, which the paywall shows everywhere outside the experiment; null when none is.
+     * The number of the flow's build deployed to this environment now, which the flow shows everywhere outside the experiment; null when none is.
      *
      * @var int|null
      */
@@ -37,7 +37,7 @@ class ExperimentArmBuild
      */
     protected $concludedBuildNumber;
     /**
-     * The build the arm keeps in this environment whatever is deployed to the paywall, `pw_build_...`: the one deployed when the experiment started, or the one the arm was deployed to since (`experiments.deployVariant`). Null while the arm follows the paywall's deployed build: in a draft, in an experiment started before arms kept their build, and for a build made before builds were recorded.
+     * The build the arm keeps in this environment whatever is deployed to the flow, `pw_build_...`: the one deployed when the experiment started, or the one the arm was deployed to since (`experiments.deployVariant`). Null while the arm follows the flow's deployed build: in a draft, in an experiment started before arms kept their build, and for a build made before builds were recorded.
      *
      * @return string|null
      */
@@ -46,7 +46,7 @@ class ExperimentArmBuild
         return $this->keptBuildId;
     }
     /**
-     * The build the arm keeps in this environment whatever is deployed to the paywall, `pw_build_...`: the one deployed when the experiment started, or the one the arm was deployed to since (`experiments.deployVariant`). Null while the arm follows the paywall's deployed build: in a draft, in an experiment started before arms kept their build, and for a build made before builds were recorded.
+     * The build the arm keeps in this environment whatever is deployed to the flow, `pw_build_...`: the one deployed when the experiment started, or the one the arm was deployed to since (`experiments.deployVariant`). Null while the arm follows the flow's deployed build: in a draft, in an experiment started before arms kept their build, and for a build made before builds were recorded.
      *
      * @param string|null $keptBuildId
      *
@@ -81,7 +81,7 @@ class ExperimentArmBuild
         return $this;
     }
     /**
-     * The number of the paywall's build deployed to this environment now, which the paywall shows everywhere outside the experiment; null when none is.
+     * The number of the flow's build deployed to this environment now, which the flow shows everywhere outside the experiment; null when none is.
      *
      * @return int|null
      */
@@ -90,7 +90,7 @@ class ExperimentArmBuild
         return $this->deployedBuildNumber;
     }
     /**
-     * The number of the paywall's build deployed to this environment now, which the paywall shows everywhere outside the experiment; null when none is.
+     * The number of the flow's build deployed to this environment now, which the flow shows everywhere outside the experiment; null when none is.
      *
      * @param int|null $deployedBuildNumber
      *

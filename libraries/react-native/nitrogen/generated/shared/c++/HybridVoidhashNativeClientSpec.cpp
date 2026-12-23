@@ -35,7 +35,7 @@ namespace margelo::nitro::voidhash {
       prototype.registerHybridMethod("getPersonState", &HybridVoidhashNativeClientSpec::getPersonState);
       prototype.registerHybridMethod("resetPersonCache", &HybridVoidhashNativeClientSpec::resetPersonCache);
       prototype.registerHybridMethod("getFeatureFlags", &HybridVoidhashNativeClientSpec::getFeatureFlags);
-      prototype.registerHybridMethod("getPaywall", &HybridVoidhashNativeClientSpec::getPaywall);
+      prototype.registerHybridMethod("getFlow", &HybridVoidhashNativeClientSpec::getFlow);
       prototype.registerHybridMethod("getProducts", &HybridVoidhashNativeClientSpec::getProducts);
       prototype.registerHybridMethod("purchase", &HybridVoidhashNativeClientSpec::purchase);
       prototype.registerHybridMethod("restorePurchases", &HybridVoidhashNativeClientSpec::restorePurchases);

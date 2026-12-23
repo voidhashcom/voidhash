@@ -31,8 +31,7 @@ private val NAT64_PREFIX = byteArrayOf(0, 0x64, 0xff.toByte(), 0x9b.toByte(), 0,
  * `127.0.0.0/8`, `::1`), or the host of a `baseUrl` the app configured with `http`, such as
  * `http://10.0.2.2:8788` from an emulator, which it also downloads from over `http`. A redirect may
  * lead to such a server only from another one. Any other URL is refused before anything connects
- * to it, and its download fails. The rule is the one `libraries/test-fixtures/flow-url-policy.json`
- * lists cases of, which the iOS SDK and the flow compiler share.
+ * to it, and its download fails. The iOS SDK and the flow compiler apply the same rule.
  *
  * URLs are read as the SDK's HTTP client reads them, and the URL to request is the one this
  * returns. The SDK checks its own downloads; a [FlowRenderer] that downloads something a flow

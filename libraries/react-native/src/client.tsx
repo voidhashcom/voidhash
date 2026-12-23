@@ -70,7 +70,7 @@ import type {
   Groups,
   PersonAttributes,
   PersonOperations,
-  ResolvedPaywall,
+  ResolvedFlow,
 } from "./core/facade-types";
 import type { Topic } from "./core/push-topics";
 import {
@@ -137,7 +137,7 @@ export type {
   Groups,
   PersonAttributes,
   PersonOperations,
-  ResolvedPaywall,
+  ResolvedFlow,
 };
 
 /**
@@ -327,9 +327,9 @@ export interface VoidhashClientOptions {
    */
   enabled?: boolean;
   /**
-   * Optionally restrict flow actions. All four are enabled by default. Pass
-   * an empty list to prevent flows from opening links, setting attributes
-   * or asking for permissions. This does not change analytics consent.
+   * What flows may do: open links, set attributes and ask for permissions, all
+   * allowed by default. A list allows only what it names, and an empty one
+   * none of them. This does not change analytics consent.
    */
   flowCapabilities?: ReadonlyArray<FlowCapability>;
   /**
@@ -341,11 +341,11 @@ export interface VoidhashClientOptions {
    */
   flowRuntime?: FlowRuntime;
   /**
-   * What a paywall shows while it waits for the network (default `standard`):
+   * What a flow shows while it waits for the network (default `standard`):
    * the native SDK's loading screen, shown 0.4 seconds after `presentFlow` until
-   * the paywall takes its place, which the end user can close (`presentFlow`
+   * the flow takes its place, which the end user can close (`presentFlow`
    * then resolves with the outcome `dismissed` and `wasShown: false`). `none`
-   * keeps the app's screen as it is until the paywall is shown. A paywall
+   * keeps the app's screen as it is until the flow is shown. A flow
    * already on the device appears before then either way.
    */
   flowLoading?: FlowLoading;
@@ -2551,16 +2551,18 @@ export class VoidhashClient {
   }
 
   /**
-   * Resolves the currently assigned paywall showing for a location slug.
-   * Answers `Ok(null)` while disabled.
+   * Resolves the currently assigned flow showing for a location slug.
+   * Answers `Ok(null)` while disabled, and `FLOW_UNAVAILABLE` when nothing
+   * is cached and Voidhash cannot be reached, or when the assignment cannot be
+   * verified on this device.
    */
-  async getPaywallForLocation(
+  async getFlowForLocation(
     locationSlug: LocationSlug,
-  ): Promise<Result<ResolvedPaywall, VoidhashError>> {
+  ): Promise<Result<ResolvedFlow, VoidhashError>> {
     if (!this.setup.enabled) return Result.ok(null);
     const started = this.started();
     if (started.isErr()) return Result.err(started.error);
-    return started.value.getPaywallForLocation(String(locationSlug));
+    return started.value.getFlowForLocation(String(locationSlug));
   }
 
   /**
@@ -2895,6 +2897,8 @@ export class VoidhashClient {
    * In debug builds with a test key, holding two fingers down for two seconds
    * opens the same panel. Only expose this method from an internal testing menu.
    * Preview purchases and app actions are simulated. Resolves when the panel opens.
+   * Rejects with `FLOW_DISABLED`, `FLOW_RENDERER_MISSING` or `FLOW_UNAVAILABLE`
+   * when the preview cannot open, and `FLOW_PRESENTATION_FAILED` otherwise.
    */
   async presentPreview(): Promise<void> {
     if (!this.setup.enabled) throw flowError("FLOW_DISABLED", "Voidhash is disabled");

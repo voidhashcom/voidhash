@@ -440,8 +440,8 @@ namespace margelo::nitro::voidhash {
       auto __value = std::move(__result.value());
       return __value;
     }
-    inline std::shared_ptr<Promise<std::string>> getPaywall(const std::string& location) override {
-      auto __result = _swiftPart.getPaywall(location);
+    inline std::shared_ptr<Promise<std::string>> getFlow(const std::string& location) override {
+      auto __result = _swiftPart.getFlow(location);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }

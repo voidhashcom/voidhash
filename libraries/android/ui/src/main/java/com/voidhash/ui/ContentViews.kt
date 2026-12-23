@@ -1,6 +1,14 @@
 package com.voidhash.ui
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.content.Context
+import android.os.SystemClock
+import android.view.KeyEvent
+import android.view.VelocityTracker
+import android.view.animation.DecelerateInterpolator
+import kotlin.math.abs
 import android.graphics.Canvas
 import android.graphics.Matrix
 import android.graphics.Paint
@@ -32,7 +40,7 @@ import kotlin.math.roundToInt
  * A view group that only holds node views, laid out by their own frames, and hands touches to
  * them by the protocol's hit-testing (see [TouchDispatch]); it takes none itself.
  */
-internal open class NodeHolder(context: Context) : ViewGroup(context) {
+internal open class NodeHolder(context: Context) : ViewGroup(context), PaintsUnder {
     private val touches = TouchDispatch(this)
 
     init {
@@ -50,6 +58,12 @@ internal open class NodeHolder(context: Context) : ViewGroup(context) {
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         val children = (0 until childCount).mapNotNull { getChildAt(it) as? NodeView }
         return touches.dispatch(event, { x, y -> NodeView.touchedChild(this, children, x, y)?.first }, null)
+    }
+
+    override fun paintUnder(canvas: Canvas, child: View) {
+        for (index in 0 until indexOfChild(child)) {
+            getChildAt(index).takeIf { it.visibility == VISIBLE }?.let { drawChild(canvas, it, drawingTime) }
+        }
     }
 
     // A holder never intercepts touches; the request is for the views above it.
@@ -191,7 +205,9 @@ internal class TextNodeView(context: Context, nodeId: Int, kind: NodeKind, host:
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
                 val held = runPointers.remove(pointer) ?: return super.ownTouch(event)
                 // A tap: lifted over the run it went down on, not cancelled by a scroll view.
-                if (!held.ignored && pressableRun(event.getX(index), event.getY(index)) == held.run) {
+                if (!held.ignored && pressableRun(event.getX(index), event.getY(index)) == held.run &&
+                    host?.contacts?.presses(pointer) != false
+                ) {
                     runs[held.run].second?.let { host?.press(it) }
                 }
                 releaseLink()
@@ -663,6 +679,40 @@ internal class PathNodeView(context: Context, nodeId: Int, kind: NodeKind, host:
     }
 }
 
+/** Core-provided policy in logical points. Key order is independent of paint order. */
+internal data class PageStops(
+    val distance: Double, val speed: Double, val slop: Double, val maximum: Double,
+    val reversed: Boolean, val keys: List<Int>, val offsets: List<Double>,
+) {
+    fun logical(value: Double) = if (reversed) maximum - value else value
+
+    fun release(index: Int, offset: Double, velocity: Double): Int {
+        val delta = offset - offsets[index]
+        if (abs(delta) < distance && (abs(velocity) < speed || delta * velocity < 0)) return index
+        val direction = if (delta == 0.0) velocity else delta
+        return (index + if (direction > 0) 1 else -1).coerceIn(keys.indices)
+    }
+
+    companion object {
+        fun decode(value: PropValue): PageStops? {
+            val a = value.numbers ?: return null
+            if (a.size !in 7..205 || a.size % 2 == 0 || a[0] <= 0 || a[1] <= 0 || a[2] <= 0 ||
+                a[3] < 0 || (a[4] != 0.0 && a[4] != 1.0)) return null
+            val keys = ArrayList<Int>()
+            val offsets = ArrayList<Double>()
+            for (i in 5 until a.size step 2) {
+                val id = a[i].toInt()
+                val x = a[i + 1]
+                if (id == 0 || id.toDouble() != a[i] || id in keys || x !in 0.0..a[3] ||
+                    x <= (offsets.lastOrNull() ?: -1.0)) return null
+                keys.add(id)
+                offsets.add(x)
+            }
+            return PageStops(a[0], a[1], a[2], a[3], a[4] == 1.0, keys, offsets)
+        }
+    }
+}
+
 /**
  * A `scrollView`: the platform's own [ScrollView] or [HorizontalScrollView] along
  * `scrollDirection`, holding a content view of `contentSize` in which the subviews sit at their
@@ -670,6 +720,185 @@ internal class PathNodeView(context: Context, nodeId: Int, kind: NodeKind, host:
  * accessibility scroll actions and nested scrolling are the platform's.
  */
 internal class ScrollNodeView(context: Context, nodeId: Int, kind: NodeKind, host: NodeHost?) : NodeView(context, nodeId, kind, host) {
+    private var pages: PageStops? = null
+    private var index = 0
+    val settledKey: Int? get() = pages?.keys?.get(index)
+    var onPageSettled: ((Int) -> Unit)? = null
+    var onScrollSample: ((ScrollNodeView) -> Unit)? = null
+
+    fun cancelPageMotion() {
+        if (pages != null) settle(index, animate = false)
+    }
+
+    fun releaseMotion() {
+        interrupt()
+        onPageSettled = null
+        onScrollSample = null
+    }
+    var offset = 0.0
+        private set
+    var progress = 0.0
+        private set
+    var velocity = 0.0
+        private set
+    private var lastTime = 0L
+    private var snap: ValueAnimator? = null
+    private var tracker: VelocityTracker? = null
+    private var pointer = -1
+    private var downX = 0f
+    private var downY = 0f
+    private var locked: Boolean? = null
+    val horizontal get() = scroller is HorizontalScrollView
+
+    /**
+     * Whether it scrolls now. One that scrolls only when needed is a plain view while its content
+     * fits: it doesn't move, clip, or take a touch.
+     */
+    val scrolls: Boolean get() = props["scrolls"]?.bool != false
+
+    /** Whether the content is at its start: at the left or the top. */
+    val atStart: Boolean get() = !(if (horizontal) scroller.canScrollHorizontally(-1) else scroller.canScrollVertically(-1))
+
+    /** Whether the content is at its end, as content that fits always is. */
+    val atEnd: Boolean get() = !(if (horizontal) scroller.canScrollHorizontally(1) else scroller.canScrollVertically(1))
+
+    /** Whether the scroll view leaves [event] alone until it is settled who moves with the touch. */
+    private fun waits(event: MotionEvent) =
+        event.actionMasked == MotionEvent.ACTION_MOVE && host?.contacts?.holds(this) == true
+
+    // Platform flings lack an end callback. Publish rest after the final
+    // change, cancelling the pending notification on every further sample.
+    private val idle = Runnable {
+        velocity = 0.0
+        lastTime = 0
+        onScrollSample?.invoke(this)
+    }
+
+    private fun sample() {
+        val now = SystemClock.uptimeMillis()
+        val point = (if (horizontal) scroller.scrollX else scroller.scrollY) / density.toDouble()
+        val next = pages?.logical(point) ?: point
+        if (lastTime != 0L && now > lastTime) velocity = (next - offset) * 1000 / (now - lastTime)
+        lastTime = now
+        offset = next
+        val maximum = pages?.maximum ?: (if (horizontal) content.width - width else content.height - height) / density.toDouble()
+        progress = if (maximum > 0) (next / maximum).coerceIn(0.0, 1.0) else 0.0
+        if (pages == null && velocity != 0.0 && isAttachedToWindow) {
+            removeCallbacks(idle)
+            postOnAnimationDelayed(idle, 40)
+        }
+        onScrollSample?.invoke(this)
+        host?.scrolled(this)
+    }
+
+    private fun interrupt() {
+        removeCallbacks(idle)
+        val moving = snap
+        snap = null
+        moving?.cancel()
+        tracker?.recycle()
+        tracker = null
+        pointer = -1
+        velocity = 0.0
+        lastTime = 0
+    }
+
+    override fun onDetachedFromWindow() {
+        interrupt()
+        super.onDetachedFromWindow()
+    }
+
+    fun page(forward: Boolean): Boolean {
+        val stops = pages ?: return false
+        val next = index + if (forward) 1 else -1
+        if (next !in stops.keys.indices) return false
+        settle(next)
+        return true
+    }
+
+    private fun settle(next: Int, animate: Boolean = true) {
+        interrupt()
+        val stops = pages ?: return
+        val start = if (horizontal) scroller.scrollX else scroller.scrollY
+        val end = (stops.logical(stops.offsets[next]) * density).roundToInt()
+        fun move(x: Int) = if (horizontal) scroller.scrollTo(x, 0) else scroller.scrollTo(0, x)
+        fun finish() {
+            velocity = 0.0
+            lastTime = 0
+            if (index != next && (if (horizontal) scroller.scrollX else scroller.scrollY) == end) {
+                index = next
+                onPageSettled?.invoke(stops.keys[index])
+                scroller.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_SCROLLED)
+            }
+            onScrollSample?.invoke(this)
+        }
+        if (!animate || start == end || (Build.VERSION.SDK_INT >= 26 && !ValueAnimator.areAnimatorsEnabled())) {
+            move(end)
+            finish()
+            return
+        }
+        val animation = ValueAnimator.ofInt(start, end)
+        snap = animation
+        animation.duration = 260
+        animation.interpolator = DecelerateInterpolator()
+        animation.addUpdateListener { move(it.animatedValue as Int) }
+        animation.addListener(object : AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animator: Animator) {
+                if (snap !== animator) return
+                snap = null
+                finish()
+            }
+        })
+        animation.start()
+    }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        val stops = pages ?: return super.dispatchTouchEvent(event)
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            interrupt()
+            pointer = event.getPointerId(0)
+            downX = event.x
+            downY = event.y
+            locked = null
+            tracker = VelocityTracker.obtain()
+        }
+        tracker?.addMovement(event)
+        val at = event.findPointerIndex(pointer)
+        if (at >= 0 && event.actionMasked == MotionEvent.ACTION_MOVE && locked == null && !waits(event)) {
+            val dx = abs(event.getX(at) - downX)
+            val dy = abs(event.getY(at) - downY)
+            if (max(dx, dy) >= stops.slop * density) {
+                locked = if (horizontal) dx > dy else dy > dx
+                if (locked == true) parent?.requestDisallowInterceptTouchEvent(true)
+            }
+        }
+        val handled = super.dispatchTouchEvent(event)
+        val action = event.actionMasked
+        if (action == MotionEvent.ACTION_CANCEL || action == MotionEvent.ACTION_UP ||
+            (action == MotionEvent.ACTION_POINTER_UP && at == event.actionIndex)) {
+            tracker?.computeCurrentVelocity(1000)
+            val speed = tracker?.let { if (horizontal) it.getXVelocity(pointer) else it.getYVelocity(pointer) } ?: 0f
+            val logical = speed / density.toDouble() * (if (stops.reversed) 1 else -1)
+            settle(if (action == MotionEvent.ACTION_UP && locked == true && at >= 0) stops.release(index, offset, logical) else index)
+        }
+        return handled
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val stops = pages
+        if (stops != null && event.action == KeyEvent.ACTION_DOWN) {
+            when (event.keyCode) {
+                KeyEvent.KEYCODE_PAGE_DOWN -> return page(true)
+                KeyEvent.KEYCODE_PAGE_UP -> return page(false)
+                KeyEvent.KEYCODE_DPAD_LEFT -> if (horizontal) return page(stops.reversed)
+                KeyEvent.KEYCODE_DPAD_RIGHT -> if (horizontal) return page(!stops.reversed)
+                KeyEvent.KEYCODE_DPAD_UP -> if (!horizontal) return page(false)
+                KeyEvent.KEYCODE_DPAD_DOWN -> if (!horizontal) return page(true)
+            }
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
     private val content = ScrollContent(context)
     /** The platform scroll view. */
     var scroller: FrameLayout = scroller(horizontal = false)
@@ -684,15 +913,49 @@ internal class ScrollNodeView(context: Context, nodeId: Int, kind: NodeKind, hos
     override val clipsWithContainer: Boolean get() = false
 
     private fun scroller(horizontal: Boolean): FrameLayout =
-        (if (horizontal) HorizontalScrollView(context) else ScrollView(context)).apply {
+        (if (horizontal) object : HorizontalScrollView(context) {
+            override fun onInterceptTouchEvent(event: MotionEvent): Boolean =
+                scrolls && !waits(event) && (pages == null || event.actionMasked != MotionEvent.ACTION_MOVE || locked == true) &&
+                    super.onInterceptTouchEvent(event)
+            override fun onTouchEvent(event: MotionEvent): Boolean = scrolls && (waits(event) || super.onTouchEvent(event))
+            override fun fling(velocityX: Int) { if (pages == null) super.fling(velocityX) }
+        } else object : ScrollView(context) {
+            override fun onInterceptTouchEvent(event: MotionEvent): Boolean =
+                scrolls && !waits(event) && (pages == null || event.actionMasked != MotionEvent.ACTION_MOVE || locked == true) &&
+                    super.onInterceptTouchEvent(event)
+            override fun onTouchEvent(event: MotionEvent): Boolean = scrolls && (waits(event) || super.onTouchEvent(event))
+            override fun fling(velocityY: Int) { if (pages == null) super.fling(velocityY) }
+        }).apply {
+            accessibilityDelegate = object : View.AccessibilityDelegate() {
+                override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    if (!scrolls) info.className = View::class.java.name
+                }
+
+                override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean {
+                    if (pages != null) when (action) {
+                        AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> return page(true)
+                        AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> return page(false)
+                    }
+                    return super.performAccessibilityAction(host, action, args)
+                }
+            }
             isNestedScrollingEnabled = true
             addView(content)
-            setOnScrollChangeListener { _, _, _, _, _ -> host?.scrolled(this@ScrollNodeView) }
+            setOnScrollChangeListener { _, _, _, _, _ -> sample() }
         }
 
     override fun refreshContent(change: Change) {
-        if (!change.touches(setOf("scrollDirection", "showsIndicator", "contentSize"))) return
+        if (!change.touches(setOf("scrollDirection", "showsIndicator", "contentSize", "pageStops", "scrolls"))) return
         val horizontal = props["scrollDirection"]?.string == "horizontal"
+        val updated = props["pageStops"]?.let(PageStops::decode)
+        val reset = updated != pages || horizontal != this.horizontal
+        if (reset) {
+            interrupt()
+            val key = settledKey
+            pages = updated
+            index = updated?.keys?.indexOf(key)?.coerceAtLeast(0) ?: 0
+        }
         if (horizontal != (scroller is HorizontalScrollView)) {
             scroller.removeView(content)
             removeView(scroller)
@@ -702,11 +965,19 @@ internal class ScrollNodeView(context: Context, nodeId: Int, kind: NodeKind, hos
         val indicator = props["showsIndicator"]?.bool != false
         scroller.isVerticalScrollBarEnabled = indicator && !horizontal
         scroller.isHorizontalScrollBarEnabled = indicator && horizontal
+        scroller.clipChildren = scrolls
+        scroller.clipToPadding = scrolls
+        scroller.isFocusable = scrolls
+        if (!scrolls) scroller.scrollTo(0, 0)
         val size = props["contentSize"]?.numbers?.takeIf { it.size == 2 }
         // At least the viewport, so that every point in it reaches the content.
         content.extentWidth = max(width, ((size?.get(0) ?: 0.0) * density).roundToInt())
         content.extentHeight = max(height, ((size?.get(1) ?: 0.0) * density).roundToInt())
         layoutScroller()
+        if (reset && pages != null) {
+            settle(index, animate = false)
+            sample()
+        }
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) = layoutScroller()
@@ -721,13 +992,15 @@ internal class ScrollNodeView(context: Context, nodeId: Int, kind: NodeKind, hos
 
     /** The scroll view takes a touch anywhere in its bounds, its subviews only there. */
     override fun touchTarget(x: Float, y: Float): View? {
-        if (pointerEvents == "box-only" || !inside(x, y)) return null
+        if (pointerEvents == "box-only") return null
+        if (!scrolls) return if (hitTestChildren(x, y) == null) null else scroller
+        if (!inside(x, y)) return null
         if (pointerEvents == "box-none" && hitTestChildren(x, y) == null) return null
         return scroller
     }
 
     override fun hitTestChildren(x: Float, y: Float): NodeView? {
-        if (!inside(x, y)) return null
+        if (scrolls && !inside(x, y)) return null
         val point = floatArrayOf(x, y)
         toChild(this, scroller, point)
         toChild(scroller, content, point)
@@ -735,6 +1008,7 @@ internal class ScrollNodeView(context: Context, nodeId: Int, kind: NodeKind, hos
     }
 
     override fun dispatchDraw(canvas: Canvas) {
+        if (!scrolls) return super.dispatchDraw(canvas)
         val saved = canvas.save()
         canvas.clipPath(decoration.shapePath)
         super.dispatchDraw(canvas)

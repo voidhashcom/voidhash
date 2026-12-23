@@ -1,0 +1,28 @@
+Copy the current design, product selections and target locations to a new flow in this app. The copy
+has no builds. Deploy it and select it at a location to show it.
+
+Usage:
+  voidhash flow duplicate [flow] [flags]
+
+Arguments:
+  flow  The flow's slug, name or id
+
+Flags:
+      --app <app>    The app to act on: its id, slug, organization/slug or name (default: this
+                     directory's app, then your default app)
+  -h, --help         Show help for this command
+      --json         Print the API objects as JSON, for scripts
+      --name <name>  The copy's name (default: the flow's name followed by "copy")
+  -q, --quiet        Print only ids, one per line
+      --slug <slug>  The copy's slug, which cannot change later (default: the flow's slug followed
+                     by -copy)
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash flow duplicate summer-sale
+  voidhash flow duplicate summer-sale --name "Summer sale B" --slug summer-sale-b

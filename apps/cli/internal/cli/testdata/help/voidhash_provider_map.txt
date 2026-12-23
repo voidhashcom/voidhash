@@ -28,8 +28,8 @@ Flags:
       --json                       Print the API objects as JSON, for scripts
       --keep                       When the product already sells another store product of this
                                    provider, keep selling that one
-      --offer <id=store-offer-id>  An offer a paywall can sell on it, as id=store-offer-id; repeat
-                                   for each. Replaces the saved offers (can be repeated)
+      --offer <id=store-offer-id>  An offer a flow can sell on it, as id=store-offer-id; repeat for
+                                   each. Replaces the saved offers (can be repeated)
       --provider <provider>        The provider selling it (app-store, google-play, stripe, a
                                    payment source's slug); needed only when several do
   -q, --quiet                      Print only ids, one per line

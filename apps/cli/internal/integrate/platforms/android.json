@@ -10,7 +10,7 @@
   "docs": "https://voidhash.com/docs/sdks/kotlin/quickstart",
   "sdk": "com.voidhash:voidhash",
   "key": "publishable",
-  "capabilities": ["identify", "perks", "purchases", "paywalls", "events"],
+  "capabilities": ["identify", "perks", "purchases", "flows", "events"],
   "types": "kotlin",
   "markers": ["Voidhash.configure"],
   "sources": [".kt", ".java"],

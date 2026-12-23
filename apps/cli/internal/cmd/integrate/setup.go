@@ -272,9 +272,9 @@ func (r *run) planCatalog(ctx context.Context, facts *integrate.Facts) error {
 		}
 		r.create = append(r.create, creation{"product", facts.Product, command})
 	}
-	// A location is wired only when asked for: presenting needs a paywall
+	// A location is wired only when asked for: presenting needs a flow
 	// deployed to it.
-	if facts.Location, isNew, err = choose(r.opts.location, "location", "paywalls", "", &facts.Locations); err != nil {
+	if facts.Location, isNew, err = choose(r.opts.location, "location", "flows", "", &facts.Locations); err != nil {
 		return err
 	} else if isNew {
 		r.create = append(r.create, creation{"location", facts.Location,

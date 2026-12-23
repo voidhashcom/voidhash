@@ -147,8 +147,11 @@ class DefaultBillingEnginePort(private val engine: BillingEngine) : BillingEngin
         throw when {
             code != null -> VoidhashException(code, "$description ($detail)", error)
             error is BillingEngineException -> purchaseFailureReasonOf(error.subResponseCode)
-                ?.let { reason -> VoidhashPurchaseException(error.code, error.description, error, reason) }
-                ?: VoidhashException(error.code, error.description, error)
+                .let { reason ->
+                    if (reason != null) VoidhashPurchaseException(error.code, error.description, error, reason)
+                    else VoidhashException(error.code, error.description, error)
+                }
+                .also { it.nothingBought = error.nothingBought }
             else -> VoidhashException("BILLING_ERROR", "$description ($detail)", error)
         }
     }

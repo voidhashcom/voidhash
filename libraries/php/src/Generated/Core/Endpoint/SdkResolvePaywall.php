@@ -5,7 +5,7 @@ namespace Voidhash\Generated\Core\Endpoint;
 class SdkResolvePaywall extends \Voidhash\Generated\Core\Runtime\Client\BaseEndpoint implements \Voidhash\Generated\Core\Runtime\Client\Endpoint
 {
     /**
-     * Resolves what a paywall location shows the person: the paywall and its deployed build (`paywallRelease`), with where to download it. Answers null when the location does not exist, shows nothing, or shows a build this version of the SDK cannot display.
+     * Resolves what a paywall location shows the person: the paywall and its deployed build (`paywallRelease`), with where to download it. Requires a publishable key, a fresh x-nonce and a complete installation report. Answers null without a compatible, approved build and signed assignment for this app.
      * @param \Voidhash\Generated\Core\Model\SdkResolvePaywallBodyJsonEncoding $requestBody
      * @param array{
      *    "x-distinct-id": string, //The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
@@ -29,10 +29,15 @@ class SdkResolvePaywall extends \Voidhash\Generated\Core\Runtime\Client\BaseEndp
      *    "x-sdk": string, //The SDK making the request: `ios`, `android`, `react-native`, `nitro-ui` or `web`. A native SDK driven by another reports the outer one, such as `react-native` or `nitro-ui`.
      *    "x-sdk-version": string, //The version of the SDK making the request, such as `1.4.0`.
      *    "x-storefront"?: string, //The app store storefront (country) the end user buys from, when the SDK knows it.
-     *    "x-ui-package-abi"?: string, //The newest flow package format version the SDK's paywall engine reads.
-     *    "x-ui-guest-abi"?: string, //The newest component guest ABI version the SDK's paywall engine runs. Without it the other engine headers are ignored and only releases a guest ABI 1 engine without native components can show are served.
+     *    "x-ui-family"?: string, //The installed flow family, flow:1.
+     *    "x-ui-features"?: string, //Comma-separated installed features. Include closed-logic and only supported extensions from as-ports-1, as-buffer-1, as-draw-1, as-draw-2, closed-accessibility-1, closed-accessibility-2, keyed-paging-1, feedback-1 and store-results.
+     *    "x-ui-package-abi"?: string, //The exact installed flow package format, 19.
+     *    "x-ui-package-flags"?: string, //The exact supported package flags, 1.
+     *    "x-ui-guest-abi"?: string, //The installed guest ABI, 5 or 0 without a guest interpreter.
+     *    "x-ui-draw-list"?: string, //Installed draw list version, 0, 2 or 3. Weighted text requires 3.
+     *    "x-ui-subject-generation"?: string, //Opaque local identity generation. Rotate on sign-out or identity change and reject replies from previous generations.
      *    "x-ui-native-components"?: string, //The native components the SDK's paywall engine provides, as comma-separated `id@version` entries.
-     *    "x-ui-runtime-bridge"?: string, //The newest runtime bridge version the SDK's paywall engine hosts, sent only when it runs the flow runtime as a downloaded module. Such an engine reads no package format itself: a release is served when a runtime module for it exists on a bridge the engine hosts, and `x-ui-package-abi` is not checked.
+     *    "x-ui-runtime-bridge"?: string, //Omit for linked renderers. Module bridge 2 uses separate framing. Downloaded runtimes are disabled.
      * } $headerParameters
      */
     public function __construct(\Voidhash\Generated\Core\Model\SdkResolvePaywallBodyJsonEncoding $requestBody, array $headerParameters = [])
@@ -63,7 +68,7 @@ class SdkResolvePaywall extends \Voidhash\Generated\Core\Runtime\Client\BaseEndp
     protected function getHeadersOptionsResolver(): \Symfony\Component\OptionsResolver\OptionsResolver
     {
         $optionsResolver = parent::getHeadersOptionsResolver();
-        $optionsResolver->setDefined(['x-distinct-id', 'x-distinct-id-encoding', 'x-identity-token', 'x-publishable-key', 'x-client-bundle-id', 'x-client-locale', 'x-client-version', 'x-is-backgrounded', 'x-is-debug-build', 'x-nonce', 'x-observer-mode', 'x-platform', 'x-platform-brand', 'x-platform-device', 'x-platform-flavor', 'x-platform-flavor-version', 'x-platform-version', 'x-preferred-locales', 'x-sdk', 'x-sdk-version', 'x-storefront', 'x-ui-package-abi', 'x-ui-guest-abi', 'x-ui-native-components', 'x-ui-runtime-bridge']);
+        $optionsResolver->setDefined(['x-distinct-id', 'x-distinct-id-encoding', 'x-identity-token', 'x-publishable-key', 'x-client-bundle-id', 'x-client-locale', 'x-client-version', 'x-is-backgrounded', 'x-is-debug-build', 'x-nonce', 'x-observer-mode', 'x-platform', 'x-platform-brand', 'x-platform-device', 'x-platform-flavor', 'x-platform-flavor-version', 'x-platform-version', 'x-preferred-locales', 'x-sdk', 'x-sdk-version', 'x-storefront', 'x-ui-family', 'x-ui-features', 'x-ui-package-abi', 'x-ui-package-flags', 'x-ui-guest-abi', 'x-ui-draw-list', 'x-ui-subject-generation', 'x-ui-native-components', 'x-ui-runtime-bridge']);
         $optionsResolver->setRequired(['x-distinct-id', 'x-publishable-key', 'x-client-bundle-id', 'x-is-backgrounded', 'x-is-debug-build', 'x-observer-mode', 'x-platform', 'x-platform-flavor', 'x-sdk', 'x-sdk-version']);
         $optionsResolver->setDefaults([]);
         $optionsResolver->addAllowedTypes('x-distinct-id', ['string']);
@@ -87,8 +92,13 @@ class SdkResolvePaywall extends \Voidhash\Generated\Core\Runtime\Client\BaseEndp
         $optionsResolver->addAllowedTypes('x-sdk', ['string']);
         $optionsResolver->addAllowedTypes('x-sdk-version', ['string']);
         $optionsResolver->addAllowedTypes('x-storefront', ['string']);
+        $optionsResolver->addAllowedTypes('x-ui-family', ['string']);
+        $optionsResolver->addAllowedTypes('x-ui-features', ['string']);
         $optionsResolver->addAllowedTypes('x-ui-package-abi', ['string']);
+        $optionsResolver->addAllowedTypes('x-ui-package-flags', ['string']);
         $optionsResolver->addAllowedTypes('x-ui-guest-abi', ['string']);
+        $optionsResolver->addAllowedTypes('x-ui-draw-list', ['string']);
+        $optionsResolver->addAllowedTypes('x-ui-subject-generation', ['string']);
         $optionsResolver->addAllowedTypes('x-ui-native-components', ['string']);
         $optionsResolver->addAllowedTypes('x-ui-runtime-bridge', ['string']);
         return $optionsResolver;

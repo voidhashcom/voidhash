@@ -87,8 +87,10 @@ internal fun presentInDialog(
         view.watchedAreas = bars::areas
         view.onWatchedAreaChange = bars::changed
     }
+    var loadingClose = false
+    var screenClose = false
     val close = FallbackClose(content, view, lightBackground = (bars?.icons ?: initialIcons).darkStatusBar) {
-        postMessage(REQUEST_CLOSE_MESSAGE)
+        if (loadingClose) overLoading?.cancel() else postMessage(REQUEST_CLOSE_MESSAGE)
     }
     // Until what is under the button is read, which comes before the flow's first frame when it
     // shows from the first screen, it reads as the status bar's icons.
@@ -97,8 +99,22 @@ internal fun presentInDialog(
     if (host is FlowPreviewHost && flowView != null) {
         host.attachControls(content) { held -> flowView.isClockHeld = held }
     }
-    flowView?.onScreensChange = { close.direction(flowView.flowLayoutDirection) }
-    if (overLoading != null) {
+    flowView?.canDisplay = host::canDisplay
+    flowView?.inForeground = host::isForeground
+    // The loading state's button stays while there is nothing to see of the flow. Its first screen
+    // replaces it with its own way out, or with the button it needs, in the frame that draws it.
+    fun showClose(fades: Boolean) =
+        close.show(screenClose || (loadingClose && flowView?.hasScreen != true), fades)
+    flowView?.onScreensChange = {
+        close.direction(flowView.flowLayoutDirection)
+        if (flowView.hasScreen) overLoading?.hideClose()
+        if (loadingClose) showClose(fades = false)
+    }
+    overLoading?.handOver { waiting ->
+        loadingClose = waiting
+        showClose(fades = true)
+    }
+    if (overLoading?.isShowing == true) {
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         // Until the loading state ends it is what shows under the bars.
         overLoading.barIcons?.let { icons -> bars?.hold(icons) }
@@ -108,23 +124,39 @@ internal fun presentInDialog(
         }
     }
 
+    // Before the flow leaves the screen for good. One that goes on above the recreated activity
+    // reports to that one.
+    fun reportAnswers() {
+        if (!activity.isChangingConfigurations) flowView?.reportAnswers()
+    }
+
     // A dialog cannot outlive its activity; one destroyed underneath the paywall (a
     // configuration change, `finish()`) dismisses it instead of leaking its window. After a
     // configuration change the SDK presents the flow again above the recreated activity.
     val lifecycle = object : EmptyActivityLifecycleCallbacks() {
         override fun onActivityDestroyed(destroyed: Activity) {
-            if (destroyed === activity) dialog.dismiss()
+            if (destroyed !== activity) return
+            // Now, not when the dismissal is delivered: the next activity, which may show the
+            // flow again, starts before that.
+            reportAnswers()
+            release()
+            dialog.dismiss()
         }
     }
     activity.application.registerActivityLifecycleCallbacks(lifecycle)
 
-    // Back is the flow's to answer: it asks to close (a `close` message) only from its
-    // first screen, so the dialog does not cancel itself.
+    fun back() {
+        if (loadingClose) overLoading?.cancel() else postMessage(BACK_MESSAGE)
+    }
+
+    // Back is the flow's to answer: from its first screen it asks to close (a `close` message), or
+    // for the app to go to the background when it can't be closed, so the dialog does not cancel
+    // itself.
     dialog.setCancelable(false)
     dialog.setOnKeyListener { _, keyCode, event ->
         if (keyCode != KeyEvent.KEYCODE_BACK) return@setOnKeyListener false
         if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) {
-            postMessage(BACK_MESSAGE)
+            back()
         }
         true
     }
@@ -141,27 +173,47 @@ internal fun presentInDialog(
 
                 override fun onBackInvoked() {
                     predictiveBack.invoked()
-                    postMessage(BACK_MESSAGE)
+                    back()
                 }
             },
         )
     } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         dialog.onBackInvokedDispatcher.registerOnBackInvokedCallback(
             OnBackInvokedDispatcher.PRIORITY_DEFAULT,
-        ) { postMessage(BACK_MESSAGE) }
+        ) { back() }
     }
+    var terminated = false
     dialog.setOnDismissListener {
         activity.application.unregisterActivityLifecycleCallbacks(lifecycle)
         release()
-        host.onDismiss()
+        if (!terminated) {
+            terminated = true
+            host.onDismiss()
+        }
     }
 
     start { message ->
-        host.onFailure(message)
-        dialog.dismiss()
+        if (!terminated) {
+            terminated = true
+            try {
+                host.onFailure(message)
+            } finally {
+                dialog.dismiss()
+            }
+        }
     }
     try {
-        dialog.show()
+        // A load can fail synchronously. A dialog never shown has no dismiss callback.
+        if (!terminated && !host.canDisplay()) {
+            terminated = true
+            host.onFailure("The flow is no longer available")
+        }
+        if (terminated) {
+            activity.application.unregisterActivityLifecycleCallbacks(lifecycle)
+            release()
+        } else {
+            dialog.show()
+        }
     } catch (error: RuntimeException) {
         activity.application.unregisterActivityLifecycleCallbacks(lifecycle)
         release()
@@ -170,15 +222,20 @@ internal fun presentInDialog(
 
     val deliver = postMessage
     return object : FlowRendererSession {
-        override fun postMessage(message: String) = deliver(message)
+        override fun postMessage(message: String) { if (!terminated) deliver(message) }
 
-        override fun dismiss() = dialog.dismiss()
+        override fun dismiss() {
+            // Now, not when the dismissal is delivered: nobody listens to the flow by then.
+            if (!terminated) reportAnswers()
+            dialog.dismiss()
+        }
 
         override fun showFallbackClose(shows: Boolean) {
             flowView?.let { close.direction(it.flowLayoutDirection) }
             // Not read under the button yet: as the status bar's icons, until it is.
             if (shows && bars != null && bars.overlayOverLight == null) close.lightBackground = bars.icons.darkStatusBar
-            close.show(shows)
+            screenClose = shows
+            showClose(fades = !loadingClose)
         }
     }
 }
@@ -226,8 +283,12 @@ internal interface PredictiveBack {
     fun invoked()
 }
 
-/** The bridge envelope reporting the platform's back button or gesture to the flow. */
-private const val BACK_MESSAGE = """{"version":1,"type":"back","payload":{}}"""
+/**
+ * The bridge envelope reporting the platform's back button or gesture to the flow. `background`:
+ * the SDK can send the app to the background, which a flow that can't be closed asks for from its
+ * first screen.
+ */
+internal const val BACK_MESSAGE = """{"version":1,"type":"back","payload":{"background":true}}"""
 
 /**
  * The bridge envelope asking the flow to close whichever screen it shows, as the SDK's close

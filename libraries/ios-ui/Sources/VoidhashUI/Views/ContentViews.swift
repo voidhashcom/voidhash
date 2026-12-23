@@ -473,6 +473,74 @@
             }
         }
 
+        private var bottomEdge: (image: UIImage, shown: CGRect, edge: CGRect, color: CGColor?)?
+
+        /// The average colour of the picture along the edge.
+        override func colorAlongBottom(of area: NodeView) -> CGColor? {
+            let fill = super.colorAlongBottom(of: area)
+            guard let image = imageView.image, props["tintColor"] == nil, image.size.width > 0,
+                image.size.height > 0
+            else {
+                return fill
+            }
+            let edge = convert(
+                CGRect(x: 0, y: area.bounds.maxY - 1, width: area.bounds.width, height: 1), from: area)
+            var size = bounds.size
+            let scales = (size.width / image.size.width, size.height / image.size.height)
+            switch imageView.contentMode {
+            case .scaleToFill: break
+            case .center: size = image.size
+            case let mode:
+                let scale =
+                    mode == .scaleAspectFill ? max(scales.0, scales.1) : min(scales.0, scales.1)
+                size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+            }
+            let shown = CGRect(
+                x: bounds.midX - size.width / 2, y: bounds.midY - size.height / 2,
+                width: size.width, height: size.height)
+            // A picture that leaves the edge free shows what is beneath it there.
+            guard shown.insetBy(dx: -0.5, dy: -0.5).contains(edge) else {
+                return fill
+            }
+            if bottomEdge?.image !== image || bottomEdge?.shown != shown || bottomEdge?.edge != edge {
+                bottomEdge = (image, shown, edge, Self.average(of: image, in: shown, along: edge))
+            }
+            return BoxDecoration.color(bottomEdge?.color, over: fill)
+        }
+
+        /// The average colour in `edge` of `image` drawn in `frame`, of samples along the edge: drawn
+        /// into a single pixel, a wide picture is not averaged.
+        private static func average(of image: UIImage, in frame: CGRect, along edge: CGRect) -> CGColor? {
+            let samples = 64
+            guard edge.width > 0, let space = CGColorSpace(name: CGColorSpace.sRGB),
+                let context = CGContext(
+                    data: nil, width: samples, height: 1, bitsPerComponent: 8, bytesPerRow: samples * 4,
+                    space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            else {
+                return nil
+            }
+            context.interpolationQuality = .high
+            context.translateBy(x: 0, y: 1)
+            context.scaleBy(x: CGFloat(samples) / edge.width, y: -1 / edge.height)
+            context.translateBy(x: -edge.minX, y: -edge.minY)
+            UIGraphicsPushContext(context)
+            image.draw(in: frame)
+            UIGraphicsPopContext()
+            guard let data = context.data else {
+                return nil
+            }
+            let pixels = UnsafeRawBufferPointer(start: data, count: samples * 4)
+            let sums = (0..<4).map { channel in
+                stride(from: channel, to: pixels.count, by: 4).reduce(CGFloat(0)) { $0 + CGFloat(pixels[$1]) }
+            }
+            guard sums[3] > 0 else {
+                return nil
+            }
+            return CGColor(
+                srgbRed: sums[0] / sums[3], green: sums[1] / sums[3], blue: sums[2] / sums[3],
+                alpha: sums[3] / CGFloat(255 * samples))
+        }
+
         private func showImage() {
             guard let url = props["source"]?.string, let image = host?.image(for: url) else {
                 imageView.image = nil
@@ -562,17 +630,172 @@
 
     /// A `scrollView`: UIKit scrolls the subviews, which are placed in content coordinates.
     final class ScrollNodeView: NodeView, UIScrollViewDelegate {
-        let scrollView = UIScrollView()
+        final class PageScrollView: UIScrollView {
+            weak var owner: ScrollNodeView?
+
+            override func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
+                if gesture === panGestureRecognizer, let owner, owner.pages != nil {
+                    let v = panGestureRecognizer.velocity(in: self)
+                    let delta = panGestureRecognizer.translation(in: self)
+                    let slop = owner.pages?.stops.slop ?? 0
+                    let direction = max(abs(delta.x), abs(delta.y)) >= slop ? delta : v
+                    if owner.horizontal ? abs(direction.x) <= abs(direction.y) : abs(direction.y) <= abs(direction.x) {
+                        return false
+                    }
+                }
+                return super.gestureRecognizerShouldBegin(gesture)
+            }
+
+            override func accessibilityScroll(_ direction: UIAccessibilityScrollDirection) -> Bool {
+                guard let owner, let pages = owner.pages else { return super.accessibilityScroll(direction) }
+                switch direction {
+                case .next: return owner.page(forward: true)
+                case .previous: return owner.page(forward: false)
+                case .left where owner.horizontal, .right where owner.horizontal:
+                    return owner.page(forward: (direction == .left) != pages.stops.reversed)
+                case .up where !owner.horizontal, .down where !owner.horizontal: return owner.page(forward: direction == .up)
+                default: return false
+                }
+            }
+
+            override var keyCommands: [UIKeyCommand]? {
+                guard let owner, owner.pages != nil else { return super.keyCommands }
+                let keys = owner.horizontal ? [UIKeyCommand.inputLeftArrow, UIKeyCommand.inputRightArrow]
+                    : [UIKeyCommand.inputUpArrow, UIKeyCommand.inputDownArrow]
+                return keys.map { UIKeyCommand(input: $0, modifierFlags: [], action: #selector(step(_:))) }
+            }
+
+            @objc private func step(_ command: UIKeyCommand) {
+                let next = command.input == UIKeyCommand.inputRightArrow || command.input == UIKeyCommand.inputDownArrow
+                _ = owner?.page(forward: next != (owner?.pages?.stops.reversed == true))
+            }
+        }
+
+        let scrollView = PageScrollView()
+        private var horizontal: Bool { props["scrollDirection"]?.string == "horizontal" }
+        var scrollsHorizontally: Bool { horizontal }
+        /// Whether it scrolls now. One that scrolls only when needed is a plain view while its
+        /// content fits: it doesn't move, clip, or take a touch.
+        var scrolls: Bool { props["scrolls"]?.bool != false }
+        /// Whether the content is at its start: at the left or the top, or pulled past it.
+        var atStart: Bool {
+            return (horizontal ? scrollView.contentOffset.x : scrollView.contentOffset.y) <= 0.5
+        }
+        /// Whether the content is at its end, as content that fits always is.
+        var atEnd: Bool {
+            let hidden =
+                horizontal
+                ? scrollView.contentSize.width - scrollView.bounds.maxX
+                : scrollView.contentSize.height - scrollView.bounds.maxY
+            return hidden <= 0.5
+        }
+        private var pageAxisHorizontal = false
+        private(set) var pages: PageMotion?
+        private(set) var offset = 0.0
+        private(set) var progress = 0.0
+        private(set) var velocity = 0.0
+        private var lastTime: CFTimeInterval?
+        var onPageSettled: ((Int32) -> Void)?
+        var onScrollSample: ((ScrollNodeView) -> Void)?
+
+        func cancelPageMotion() {
+            guard let current = pages else { return }
+            pages?.target = nil
+            scrollView.setContentOffset(position(current.index, in: current), animated: false)
+            velocity = 0
+            lastTime = nil
+        }
+
+        private func position(_ index: Int, in pages: PageMotion) -> CGPoint {
+            let value = pages.stops.logical(pages.stops.offsets[index])
+            return horizontal ? CGPoint(x: value, y: 0) : CGPoint(x: 0, y: value)
+        }
+
+        @discardableResult
+        func page(forward: Bool) -> Bool {
+            guard let pages else { return false }
+            let index = pages.index + (forward ? 1 : -1)
+            guard pages.stops.keys.indices.contains(index) else { return false }
+            snap(index)
+            return true
+        }
+
+        private func snap(_ index: Int) {
+            pages?.target = index
+            guard let pages else { return }
+            let point = position(index, in: pages)
+            let animate = !UIAccessibility.isReduceMotionEnabled && point != scrollView.contentOffset
+            scrollView.setContentOffset(point, animated: animate)
+            if !animate { finishPage() }
+        }
+
+        private func finishPage() {
+            velocity = 0
+            lastTime = nil
+            let key = pages?.finish(at: offset)
+            onScrollSample?(self)
+            if let key {
+                onPageSettled?(key)
+                UIAccessibility.post(notification: .pageScrolled, argument: nil)
+            }
+        }
+
+        func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
+            pages?.target = nil
+            lastTime = nil
+        }
+
+        func scrollViewWillEndDragging(_ scrollView: UIScrollView, withVelocity velocity: CGPoint,
+            targetContentOffset target: UnsafeMutablePointer<CGPoint>) {
+            guard let current = pages else { return }
+            let speed = (horizontal ? velocity.x : velocity.y) * 1000 * (current.stops.reversed ? -1 : 1)
+            let index = current.stops.release(from: current.index, offset: offset, velocity: speed)
+            pages?.target = index
+            target.pointee = position(index, in: current)
+        }
+
+        func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
+            guard let pages else {
+                if !decelerate { finishPage() }
+                return
+            }
+            if scrollView.panGestureRecognizer.state == .cancelled {
+                snap(pages.index)
+            } else if !decelerate || UIAccessibility.isReduceMotionEnabled {
+                snap(pages.target ?? pages.index)
+            }
+        }
+
+        func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) { finishPage() }
+        func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) { finishPage() }
+
+        override func released() {
+            scrollView.delegate = nil
+            onPageSettled = nil
+            onScrollSample = nil
+            pages = nil
+        }
 
         required init(id: Int32, kind: NodeKind, host: NodeHost?) {
             super.init(id: id, kind: kind, host: host)
             scrollView.contentInsetAdjustmentBehavior = .never
             scrollView.clipsToBounds = true
             scrollView.delegate = self
+            scrollView.owner = self
             addSubview(scrollView)
         }
 
         func scrollViewDidScroll(_ scrollView: UIScrollView) {
+            let point = horizontal ? scrollView.contentOffset.x : scrollView.contentOffset.y
+            let next = pages?.stops.logical(point) ?? point
+            let now = CACurrentMediaTime()
+            if let lastTime, now > lastTime { velocity = (next - offset) / (now - lastTime) }
+            lastTime = now
+            offset = next
+            let maximum = horizontal ? scrollView.contentSize.width - scrollView.bounds.width
+                : scrollView.contentSize.height - scrollView.bounds.height
+            progress = maximum > 0 ? min(1, max(0, next / maximum)) : 0
+            onScrollSample?(self)
             host?.scrolled(self)
         }
 
@@ -587,7 +810,18 @@
         override func refreshContent(_ change: Change) {
             let size = nodeFrame.size
             scrollView.frame = CGRect(origin: .zero, size: size)
-            NodeView.clip(scrollView.layer, to: shape)
+            let scrolls = self.scrolls
+            scrollView.isScrollEnabled = scrolls
+            scrollView.clipsToBounds = scrolls
+            if scrolls {
+                NodeView.clip(scrollView.layer, to: shape)
+            } else {
+                scrollView.layer.cornerRadius = 0
+                scrollView.layer.mask = nil
+                if scrollView.contentOffset != .zero {
+                    scrollView.setContentOffset(.zero, animated: false)
+                }
+            }
             let content = props["contentSize"]?.numbers ?? []
             let width = content.count == 2 ? CGFloat(content[0]) : 0
             let height = content.count == 2 ? CGFloat(content[1]) : 0
@@ -595,14 +829,32 @@
             // Only the scroll direction scrolls.
             scrollView.contentSize =
                 horizontal ? CGSize(width: width, height: size.height) : CGSize(width: size.width, height: height)
-            scrollView.alwaysBounceVertical = !horizontal
-            scrollView.alwaysBounceHorizontal = horizontal
+            scrollView.alwaysBounceVertical = scrolls && !horizontal
+            scrollView.alwaysBounceHorizontal = scrolls && horizontal
             let indicator = props["showsIndicator"]?.bool ?? true
             scrollView.showsVerticalScrollIndicator = !horizontal && indicator
             scrollView.showsHorizontalScrollIndicator = horizontal && indicator
+            let stops = props["pageStops"].flatMap(PageStops.init)
+            if stops != pages?.stops || (stops != nil && horizontal != pageAxisHorizontal) {
+                pageAxisHorizontal = horizontal
+                scrollView.panGestureRecognizer.isEnabled = false
+                scrollView.panGestureRecognizer.isEnabled = true
+                let key = pages?.key
+                pages = stops.map { PageMotion($0, keeping: key) }
+                scrollView.isDirectionalLockEnabled = pages != nil
+                scrollView.decelerationRate = pages == nil ? .normal : .fast
+                if let pages {
+                    scrollView.setContentOffset(position(pages.index, in: pages), animated: false)
+                    offset = pages.stops.offsets[pages.index]
+                    progress = pages.stops.maximum > 0 ? offset / pages.stops.maximum : 0
+                    velocity = 0
+                    lastTime = nil
+                }
+            }
         }
 
         override func hitTestChildren(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+            guard scrolls else { return super.hitTestChildren(point, with: event) }
             let local = scrollView.convert(point, from: self)
             guard scrollView.point(inside: local, with: event) else {
                 return nil
@@ -612,8 +864,8 @@
                     return hit
                 }
             }
-            // Touches between the subviews still scroll.
-            return scrollView
+            // Touches between the subviews still scroll, unless they are for what is under it.
+            return pointerEvents == "box-none" ? nil : scrollView
         }
     }
 
@@ -703,3 +955,69 @@
         }
     }
 #endif
+
+import Foundation
+
+/// The core supplies the release thresholds, logical direction and every stop.
+struct PageStops: Equatable {
+    let distance: Double
+    let speed: Double
+    let slop: Double
+    let maximum: Double
+    let reversed: Bool
+    let keys: [Int32]
+    let offsets: [Double]
+
+    init?(_ value: PropValue) {
+        guard let a = value.numbers, (7...205).contains(a.count), !a.count.isMultiple(of: 2),
+            a[0] > 0, a[1] > 0, a[2] > 0, a[3] >= 0, a[4] == 0 || a[4] == 1
+        else { return nil }
+        distance = a[0]
+        speed = a[1]
+        slop = a[2]
+        maximum = a[3]
+        reversed = a[4] == 1
+        var ids: [Int32] = []
+        var positions: [Double] = []
+        for i in stride(from: 5, to: a.count, by: 2) {
+            guard let id = Int32(exactly: a[i]), id != 0, !ids.contains(id),
+                a[i+1] >= 0, a[i+1] <= maximum, a[i+1] > (positions.last ?? -1)
+            else { return nil }
+            ids.append(id)
+            positions.append(a[i+1])
+        }
+        keys = ids
+        offsets = positions
+    }
+
+    func logical(_ value: Double) -> Double { reversed ? maximum - value : value }
+
+    func release(from index: Int, offset: Double, velocity: Double) -> Int {
+        let delta = offset - offsets[index]
+        guard abs(delta) >= distance || (abs(velocity) >= speed && velocity * delta >= 0) else {
+            return index
+        }
+        return (delta == 0 ? velocity : delta) > 0 ? min(index + 1, keys.count - 1) : max(index - 1, 0)
+    }
+}
+
+/// Committing a page requires the actual end offset, even after interruption.
+struct PageMotion {
+    let stops: PageStops
+    private(set) var index: Int
+    var target: Int?
+    var key: Int32 { stops.keys[index] }
+
+    init(_ stops: PageStops, keeping key: Int32?) {
+        self.stops = stops
+        index = key.flatMap { stops.keys.firstIndex(of: $0) } ?? 0
+    }
+
+    mutating func finish(at offset: Double) -> Int32? {
+        guard let target, abs(stops.offsets[target] - offset) <= 0.5 else { return nil }
+        self.target = nil
+        guard index != target else { return nil }
+        index = target
+        return key
+    }
+}

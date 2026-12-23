@@ -16,7 +16,7 @@ private const val MAX_REDIRECTS = 5
  * before anything connects to it; [pinned] for an image its package pins. What is requested is
  * the URL the policy returns, read as the SDK reads URLs.
  */
-internal fun openFlowDownload(url: String, what: String, connectTimeoutMs: Int, readTimeoutMs: Int, pinned: Boolean = false): HttpURLConnection {
+internal fun openFlowDownload(url: String, what: String, connectTimeoutMs: Int, readTimeoutMs: Int, pinned: Boolean = false, onConnection: (HttpURLConnection) -> Unit = {}): HttpURLConnection {
     var current = FlowUrlPolicy.permitted(url, pinned) ?: throw IOException("$what URL refused: flows download only over https, from hosts on the internet")
     repeat(MAX_REDIRECTS + 1) {
         val connection = URL(current).openConnection() as HttpURLConnection
@@ -24,8 +24,9 @@ internal fun openFlowDownload(url: String, what: String, connectTimeoutMs: Int, 
         connection.connectTimeout = connectTimeoutMs
         connection.readTimeout = readTimeoutMs
         val status = try {
+            onConnection(connection)
             connection.responseCode
-        } catch (error: IOException) {
+        } catch (error: Exception) {
             connection.disconnect()
             throw error
         }

@@ -41,13 +41,20 @@ struct FlowPreviewBuild: Decodable, Sendable {
         let reply: [FlowPreviewField]
     }
 
+    /// Signed permission to show this build on this device; absent from an older backend.
+    struct Lease: Decodable, Sendable {
+        let keyId, organizationId, projectId, environment, nonce, signature: String
+        let issuedAt, expiresAt: Int64
+    }
+
     let id: String
     let name: String
     let number: Int
-    let flowPackage: SdkResolvedPaywall.FlowPackage
+    let flowPackage: SdkResolvedFlow.FlowPackage
     let inputs: [FlowPreviewField]
     let actions: [Action]
     let products: [FlowConfigurationProduct]
+    let lease: Lease?
 }
 
 /// A separate bridge with no access to the client, the store, app handlers, analytics or saved state.
@@ -82,6 +89,8 @@ struct FlowPreviewSimulation {
 
     func receive(_ event: PaywallBridgeEnvelope) -> [Effect] {
         switch event.type {
+        case .refresh:
+            return [.post(PaywallBridgeProtocol.statusMessage(.unavailable, requestId: event.requestId))]
         case .ready: return [.post(configuration(requestId: event.requestId))]
         case .close: return [.finished("Dismissed")]
         case .finish: return [.finished(event.string("result") ?? "Finished")]
@@ -89,7 +98,7 @@ struct FlowPreviewSimulation {
             let buying = event.type == .purchase
             return [
                 .post(PaywallBridgeProtocol.statusMessage(
-                    buying ? .purchasing : .restoring, requestId: event.requestId,
+                    buying ? .buying : .restoring, requestId: event.requestId,
                     productId: event.string("productId"))),
                 .choose(
                     buying ? "Simulate purchase" : "Simulate restore",
@@ -121,18 +130,20 @@ struct FlowPreviewSimulation {
         }
         let buying = event.type == .purchase
         if choice != 0 {
+            let status: PaywallBridgeStatus =
+                buying ? (choice == 1 ? .cancelled : .failure) : (choice == 1 ? .empty : .unreadable)
             let cancelled = buying && choice == 1
             let message = cancelled ? "Purchase cancelled"
                 : choice == 1 ? "No purchases to restore" : "Simulated failure"
             return [
                 .post(PaywallBridgeProtocol.statusMessage(
-                    cancelled ? .cancelled : .failed, requestId: id, error: message)),
+                    status, requestId: id, reason: status == .failure ? "SIMULATED_FAILURE" : nil)),
                 .post(PaywallBridgeProtocol.errorResponse(
                     event.type, code: "ACTION_FAILED", message: message, requestId: id)),
             ]
         }
         let product = event.string("productId")
-        let ends = !buying || (event.bool("endsFlow") ?? build.flowPackage.shouldEndFlowOnPurchase ?? true)
+        let ends = event.bool("endsFlow") ?? (!buying || (build.flowPackage.shouldEndFlowOnPurchase ?? true))
         var effects: [Effect] = []
         if !ends {
             for index in products.indices { products[index].introEligible = false }

@@ -25,7 +25,7 @@ func New(app *cli.App) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "api",
 		Short: "Find, describe and call any operation of the Voidhash API.",
-		Long: `Find, describe and call any operation of the Voidhash API: everything the dashboard can do except paywall design. Use it in scripts, and for what has no command of its own yet.
+		Long: `Find, describe and call any operation of the Voidhash API: everything the dashboard can do except flow design. Use it in scripts, and for what has no command of its own yet.
 
 The operations are read from the server the CLI talks to, so they are always the ones that server has.`,
 		Example: `voidhash api list webhooks

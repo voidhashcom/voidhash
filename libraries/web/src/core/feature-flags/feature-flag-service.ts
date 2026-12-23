@@ -27,6 +27,7 @@ import {
   isAuthStatus,
   isRefusal,
 } from "../networking/network-policy";
+import { requestOutcome } from "../networking/request-outcome";
 import { SingleFlight } from "../networking/single-flight";
 import { PlatformProvider } from "../platform/platform-provider";
 import { SdkConfiguration } from "../sdk-configuration";
@@ -159,7 +160,7 @@ export const makeFeatureFlagService = Effect.fnUntraced(function* makeFeatureFla
         return Option.none<FeatureFlagsResult>();
       }
 
-      const outcome = yield* Effect.result(
+      const outcome = yield* requestOutcome(
         apiClient.sdk.evaluateFeatureFlags({
           headers: buildHeaders(distinctId),
           payload: buildEvaluatePayload(keys),

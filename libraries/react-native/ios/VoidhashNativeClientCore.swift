@@ -44,6 +44,15 @@ struct NativeClientError: Error, CustomStringConvertible, LocalizedError, Equata
             return NativeClientError(code: error.code, detail: error.message)
         case let error as ReconcileTransactionsError:
             return NativeClientError(code: error.code, detail: error.message)
+        case let error as FlowError:
+            // Its description already starts with the code, as Android's `FLOW_<reason>` does.
+            let code = VoidhashNativeClientCore.flowErrorCode(error)
+            let prefix = "\(code): "
+            let description = error.description
+            return NativeClientError(
+                code: code,
+                detail: description.hasPrefix(prefix)
+                    ? String(description.dropFirst(prefix.count)) : description)
         case is CancellationError:
             return NativeClientError(code: "CANCELLED", detail: "the call was cancelled")
         default:
@@ -553,7 +562,7 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
         options.onWarning = VoidhashWarnings.ignore
         let host = VoidhashHostOptions(
             sdkName: sdkName, sdkVersion: configuration.sdkVersion,
-            internalSchema: internalSchema, resolvesPaywalls: true,
+            internalSchema: internalSchema, resolvesFlows: true,
             // Imported once the client holds the storage, after a client still holding it (a
             // JavaScript reload leaves one running) retired and handed its queues over.
             prepareStorage: { [weak self, importLegacyData] in
@@ -902,12 +911,19 @@ final class VoidhashNativeClientCore: @unchecked Sendable {
         }
     }
 
-    func getPaywall(location: String) async throws -> String {
+    func getFlow(location: String) async throws -> String {
         return try await call { client in
-            let state = try await client.getPaywallState(location: location)
+            let state: Stale<SdkResolvedFlow?>
+            do {
+                state = try await client.getFlowState(location: location)
+            } catch let error as FlowError {
+                // An assignment the SDK refuses to hand over (one it cannot verify) is
+                // unavailable, as on Android.
+                throw NativeClientError(code: "FLOW_UNAVAILABLE", detail: error.description)
+            }
             if state.value == nil, state.isStale, state.isExpired {
                 throw NativeClientError(
-                    code: "PAYWALL_UNAVAILABLE",
+                    code: "FLOW_UNAVAILABLE",
                     detail: "nothing is cached for \"\(location)\" and Voidhash cannot be reached")
             }
             return VoidhashNativeClientCore.json(state.value) ?? "null"

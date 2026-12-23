@@ -19,7 +19,7 @@ class AnalyticsChartMarkersResultMarkersItem
      */
     protected $at;
     /**
-     * What changed: a paywall release, a new app version, a feature flag's rollout or state, or an ad campaign; or `annotation`, a note someone put on the day, only when `options.knownMarkerKinds` names it. More kinds may be added, each only for a caller that names it.
+     * What changed: a flow release, a new app version, a feature flag's rollout or state, or an ad campaign; or `annotation`, a note someone put on the day, only when `options.knownMarkerKinds` names it. More kinds may be added, each only for a caller that names it.
      *
      * @var string
      */
@@ -59,7 +59,7 @@ class AnalyticsChartMarkersResultMarkersItem
         return $this;
     }
     /**
-     * What changed: a paywall release, a new app version, a feature flag's rollout or state, or an ad campaign; or `annotation`, a note someone put on the day, only when `options.knownMarkerKinds` names it. More kinds may be added, each only for a caller that names it.
+     * What changed: a flow release, a new app version, a feature flag's rollout or state, or an ad campaign; or `annotation`, a note someone put on the day, only when `options.knownMarkerKinds` names it. More kinds may be added, each only for a caller that names it.
      *
      * @return string
      */
@@ -68,7 +68,7 @@ class AnalyticsChartMarkersResultMarkersItem
         return $this->kind;
     }
     /**
-     * What changed: a paywall release, a new app version, a feature flag's rollout or state, or an ad campaign; or `annotation`, a note someone put on the day, only when `options.knownMarkerKinds` names it. More kinds may be added, each only for a caller that names it.
+     * What changed: a flow release, a new app version, a feature flag's rollout or state, or an ad campaign; or `annotation`, a note someone put on the day, only when `options.knownMarkerKinds` names it. More kinds may be added, each only for a caller that names it.
      *
      * @param string $kind
      *

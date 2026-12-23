@@ -37,7 +37,7 @@ class ExperimentVariantJsonEncoding
      */
     protected $weightPercentage;
     /**
-     * The paywall the arm shows at each location, at most one per location, with the builds it shows there.
+     * The flow the arm shows at each location, at most one per location, with the builds it shows there.
      *
      * @var list<ExperimentArmPlacement>
      */
@@ -49,7 +49,7 @@ class ExperimentVariantJsonEncoding
      */
     protected $flagValues;
     /**
-     * Locations the arm stopped showing a paywall at while the experiment was paused, each with its record of changes; they serve nothing and are not in `placements`. Empty unless that happened.
+     * Locations the arm stopped showing a flow at while the experiment was paused, each with its record of changes; they serve nothing and are not in `placements`. Empty unless that happened.
      *
      * @var list<ExperimentArmStoppedPlacement>
      */
@@ -143,7 +143,7 @@ class ExperimentVariantJsonEncoding
         return $this;
     }
     /**
-     * The paywall the arm shows at each location, at most one per location, with the builds it shows there.
+     * The flow the arm shows at each location, at most one per location, with the builds it shows there.
      *
      * @return list<ExperimentArmPlacement>
      */
@@ -152,7 +152,7 @@ class ExperimentVariantJsonEncoding
         return $this->placements;
     }
     /**
-     * The paywall the arm shows at each location, at most one per location, with the builds it shows there.
+     * The flow the arm shows at each location, at most one per location, with the builds it shows there.
      *
      * @param list<ExperimentArmPlacement> $placements
      *
@@ -187,7 +187,7 @@ class ExperimentVariantJsonEncoding
         return $this;
     }
     /**
-     * Locations the arm stopped showing a paywall at while the experiment was paused, each with its record of changes; they serve nothing and are not in `placements`. Empty unless that happened.
+     * Locations the arm stopped showing a flow at while the experiment was paused, each with its record of changes; they serve nothing and are not in `placements`. Empty unless that happened.
      *
      * @return list<ExperimentArmStoppedPlacement>
      */
@@ -196,7 +196,7 @@ class ExperimentVariantJsonEncoding
         return $this->stoppedPlacements;
     }
     /**
-     * Locations the arm stopped showing a paywall at while the experiment was paused, each with its record of changes; they serve nothing and are not in `placements`. Empty unless that happened.
+     * Locations the arm stopped showing a flow at while the experiment was paused, each with its record of changes; they serve nothing and are not in `placements`. Empty unless that happened.
      *
      * @param list<ExperimentArmStoppedPlacement> $stoppedPlacements
      *

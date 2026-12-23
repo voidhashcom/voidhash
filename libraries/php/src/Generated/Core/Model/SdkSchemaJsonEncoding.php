@@ -13,7 +13,7 @@ class SdkSchemaJsonEncoding
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * The project's paywall locations, keyed by slug.
+     * The project's locations, keyed by slug.
      *
      * @var array<string, SdkSchemaLocationJsonEncoding>
      */
@@ -31,13 +31,13 @@ class SdkSchemaJsonEncoding
      */
     protected $products;
     /**
-     * The schema's version, `sha256:<hex>`, which changes whenever code generated from the schema would: its perks, products, store mappings, locations or native component contracts. Enabling a store or another paywall using a component leaves it as it is.
+     * The schema's version, `sha256:<hex>`, which changes whenever code generated from the schema would: its perks, products, store mappings, locations or native component contracts. Enabling a store or another flow using a component leaves it as it is.
      *
      * @var string
      */
     protected $version;
     /**
-     * The project's paywall locations, keyed by slug.
+     * The project's locations, keyed by slug.
      *
      * @return array<string, SdkSchemaLocationJsonEncoding>
      */
@@ -46,7 +46,7 @@ class SdkSchemaJsonEncoding
         return $this->locations;
     }
     /**
-     * The project's paywall locations, keyed by slug.
+     * The project's locations, keyed by slug.
      *
      * @param array<string, SdkSchemaLocationJsonEncoding> $locations
      *
@@ -103,7 +103,7 @@ class SdkSchemaJsonEncoding
         return $this;
     }
     /**
-     * The schema's version, `sha256:<hex>`, which changes whenever code generated from the schema would: its perks, products, store mappings, locations or native component contracts. Enabling a store or another paywall using a component leaves it as it is.
+     * The schema's version, `sha256:<hex>`, which changes whenever code generated from the schema would: its perks, products, store mappings, locations or native component contracts. Enabling a store or another flow using a component leaves it as it is.
      *
      * @return string
      */
@@ -112,7 +112,7 @@ class SdkSchemaJsonEncoding
         return $this->version;
     }
     /**
-     * The schema's version, `sha256:<hex>`, which changes whenever code generated from the schema would: its perks, products, store mappings, locations or native component contracts. Enabling a store or another paywall using a component leaves it as it is.
+     * The schema's version, `sha256:<hex>`, which changes whenever code generated from the schema would: its perks, products, store mappings, locations or native component contracts. Enabling a store or another flow using a component leaves it as it is.
      *
      * @param string $version
      *

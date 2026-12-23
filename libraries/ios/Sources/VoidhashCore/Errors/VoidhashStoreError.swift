@@ -14,11 +14,36 @@ public struct VoidhashStoreError: Error, Equatable, Sendable, CustomStringConver
     public let message: String
     /// Why the store refused a purchase, when it said; `nil` for every other failure.
     public let reason: VoidhashPurchaseFailureReason?
+    /// Whether this failure of a purchase came before the store's sheet could open, or is the
+    /// store's word that it sold nothing. `false` says nothing either way. Whoever knows it says
+    /// so, since ``code`` does not; it is no part of what makes two errors equal.
+    @_spi(VoidhashFlows) public private(set) var nothingBought = false
 
     public init(code: String, message: String, reason: VoidhashPurchaseFailureReason? = nil) {
         self.code = code
         self.message = message
         self.reason = reason
+    }
+
+    public static func == (one: VoidhashStoreError, other: VoidhashStoreError) -> Bool {
+        return one.code == other.code && one.message == other.message && one.reason == other.reason
+    }
+
+    /// Runs what a purchase does before the store is asked to sell: failing there, it bought
+    /// nothing.
+    @_spi(VoidhashFlows) public static func beforeStoreSheet<T>(_ body: () throws -> T) throws -> T {
+        do {
+            return try body()
+        } catch let error as VoidhashStoreError {
+            throw error.withNothingBought()
+        }
+    }
+
+    /// This error of a purchase that sold nothing for certain.
+    @_spi(VoidhashFlows) public func withNothingBought() -> VoidhashStoreError {
+        var error = self
+        error.nothingBought = true
+        return error
     }
 
     public var description: String {
@@ -122,8 +147,8 @@ extension VoidhashStoreError {
         code: "WINDOW_SCENE_NOT_FOUND",
         message: "Could not find window scene for UI presentation")
 
-    public static let paywallPresenterNotAvailable = VoidhashStoreError(
-        code: "PAYWALL_PRESENTER_NOT_AVAILABLE",
+    public static let presenterNotAvailable = VoidhashStoreError(
+        code: "PRESENTER_NOT_AVAILABLE",
         message: "Could not resolve active UIViewController")
 
     /// A purchase named an offer that cannot be bought now: the store does not offer it to this

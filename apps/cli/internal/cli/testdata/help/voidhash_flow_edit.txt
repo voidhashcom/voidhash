@@ -1,0 +1,31 @@
+Rename a flow without changing its slug.
+
+By default, SDKs from 0.5.0 add a close button to screens with no way to leave. Use --hard-paywall
+to disable that button or --hard-paywall=false to restore it. Deploy a new build for the change to
+take effect.
+
+Usage:
+  voidhash flow edit [flow] [flags]
+
+Arguments:
+  flow  The flow's slug, name or id
+
+Flags:
+      --app <app>     The app to act on: its id, slug, organization/slug or name (default: this
+                      directory's app, then your default app)
+      --hard-paywall  Mark it as meant to keep people in it until they buy or finish, so apps add no
+                      close button; =false lets apps add one
+  -h, --help          Show help for this command
+      --json          Print the API objects as JSON, for scripts
+      --name <name>   Its new name
+  -q, --quiet         Print only ids, one per line
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash flow edit summer-sale --name "Summer sale 2027"
+  voidhash flow edit pro --hard-paywall

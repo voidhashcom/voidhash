@@ -48,11 +48,11 @@ unchanged.
 - `INVALID_ARGUMENT`: The link cannot carry this content, such as a path that does not begin with a
   single slash. The message says what to change.
 
-### Paywall Errors
+### Flow Errors
 
-- `PAYWALL_UNAVAILABLE`: No paywall configuration has ever been cached for this location and the
-  server cannot be reached. Not a failure: hide the paywall and try again once the device is back
-  online. `getPaywallForLocation()` returns it as an `Err`; `presentFlow()` reports it as
+- `FLOW_UNAVAILABLE`: No flow configuration has ever been cached for this location and the
+  server cannot be reached. Not a failure: hide the flow and try again once the device is back
+  online. `getFlowForLocation()` returns it as an `Err`; `presentFlow()` reports it as
   `FLOW_UNAVAILABLE`.
 
 A flow that could not be shown is not a result: `presentFlow()` rejects with a `VoidhashError`
@@ -64,9 +64,9 @@ carrying one of these codes:
 - `FLOW_RENDERER_MISSING` means the bundled native renderer is unavailable. Rebuild the app
   with the same SDK version as your JavaScript bundle.
 - `FLOW_UNSUPPORTED_PACKAGE`: The paywall was published in a format this SDK version cannot draw.
-- `FLOW_PRODUCTS_UNAVAILABLE`: The paywall sells a product the store returned no price for, or the
-  store's products could not be read (in development mode, a product the simulated store does not
-  sell); nothing was shown. A flow that sells nothing is not affected.
+- `FLOW_PRODUCTS_UNAVAILABLE`: The store has none of the products the paywall sells (in development
+  mode, the simulated store sells none of them); nothing was shown. While the store is slow or can't
+  be reached, the paywall is shown with the prices missing. A flow that sells nothing is not affected.
 - `FLOW_PRESENTATION_FAILED`: There was nothing to present from, or the renderer failed.
 - `FLOW_DISABLED`: The client was created with `enabled: false`.
 
@@ -146,7 +146,7 @@ and are shared by the iOS and Android SDKs where both platforms have the failure
 ### Platform-specific Errors
 
 - `WINDOW_SCENE_NOT_FOUND`: Could not find window scene for UI presentation
-- `PAYWALL_PRESENTER_NOT_AVAILABLE`: Could not resolve active UIViewController
+- `PRESENTER_NOT_AVAILABLE`: Could not resolve active UIViewController
 - `CURRENT_ACTIVITY_NULL`: Current activity returned null
 - `ITEM_ALREADY_OWNED`: Android. Google Play says the user already owns the product, so `purchase()`
   cannot buy it again. Offer to restore instead. The SDK then checks the store in the background and
@@ -199,7 +199,7 @@ on every request the SDK makes:
 
 A transient failure never produces a `VoidhashError`:
 
-- Reads (`hasPerk`, `getCurrentPerson`, `getFeatureFlags`, `getPaywallForLocation`) answer from the
+- Reads (`hasPerk`, `getCurrentPerson`, `getFeatureFlags`, `getFlowForLocation`) answer from the
   cached value and mark it `isStale`.
 - Writes that can wait (`capture`, `identify`, `setPersonAttributes`, `setPersonAttributesSync`,
   store receipt sync) are queued on device and retried until the server accepts them.
@@ -208,7 +208,7 @@ A transient failure never produces a `VoidhashError`:
 - `init()` resolves once local state is loaded, whatever the network is doing.
 
 The only failures the SDK cannot absorb are reads for which no fallback exists — a paywall location
-it has never resolved (`PAYWALL_UNAVAILABLE`), or a read with an empty cache behind a rejected
+it has never resolved (`FLOW_UNAVAILABLE`), or a read with an empty cache behind a rejected
 publishable key (`AUTHENTICATION_FAILED`, surfaced once) — verdicts of the Voidhash API on a direct
 write (`identify()`, `identifySync()` and `setPersonAttributesSync()` return them as an `Err`), and
 programmer

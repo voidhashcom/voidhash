@@ -64,19 +64,21 @@ enum FlowPermissions {
     /// flows read as unavailable.
     static func handler(
         of permission: String, app: [String: FlowPermissionHandler],
+        trackingPurpose: @escaping @Sendable () -> String? = appTrackingPurpose,
         warn: @escaping VoidhashWarningHandler
     ) -> FlowPermissionHandler? {
-        return app[permission] ?? builtIn(permission, warn: warn)
+        return app[permission] ?? builtIn(permission, trackingPurpose: trackingPurpose, warn: warn)
     }
 
     /// A permission that is unsupported on this device answers unavailable.
-    static func builtIn(_ permission: String, warn: @escaping VoidhashWarningHandler)
-        -> FlowPermissionHandler?
-    {
+    private static func builtIn(
+        _ permission: String, trackingPurpose: @escaping @Sendable () -> String?,
+        warn: @escaping VoidhashWarningHandler
+    ) -> FlowPermissionHandler? {
         if permission == FlowCapability.tracking.rawValue {
             return FlowPermissionHandler(
-                status: { trackingStatus() },
-                request: { await requestTracking(warn: warn) })
+                status: { trackingStatus(purpose: trackingPurpose()) },
+                request: { await requestTracking(purpose: trackingPurpose(), warn: warn) })
         }
         guard permission == FlowCapability.notifications.rawValue else {
             return nil
@@ -86,20 +88,22 @@ enum FlowPermissions {
             request: { await requestNotifications(warn: warn) })
     }
 
-    static var canRequestTracking: Bool {
+    /// The app's own reason for tracking, which iOS shows in its prompt.
+    static let appTrackingPurpose: @Sendable () -> String? = {
+        Bundle.main.object(forInfoDictionaryKey: "NSUserTrackingUsageDescription") as? String
+    }
+
+    static func canRequestTracking(purpose: String? = appTrackingPurpose()) -> Bool {
         #if os(iOS)
-            guard !ExtensionSafeApplication.isAppExtension,
-                let reason = Bundle.main.object(
-                    forInfoDictionaryKey: "NSUserTrackingUsageDescription") as? String
-            else { return false }
-            return !reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            guard !ExtensionSafeApplication.isAppExtension, let purpose else { return false }
+            return !purpose.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         #else
             return false
         #endif
     }
 
-    private static func trackingStatus() -> FlowPermissionStatus {
-        guard canRequestTracking else { return .unavailable }
+    private static func trackingStatus(purpose: String?) -> FlowPermissionStatus {
+        guard canRequestTracking(purpose: purpose) else { return .unavailable }
         switch TrackingAuthorizationStatus.current {
         case .authorized: return .granted
         case .denied, .restricted: return .denied
@@ -108,8 +112,10 @@ enum FlowPermissions {
     }
 
     @MainActor
-    static func requestTracking(warn: VoidhashWarningHandler) async -> FlowPermissionResult {
-        switch trackingStatus() {
+    static func requestTracking(purpose: String?, warn: VoidhashWarningHandler) async
+        -> FlowPermissionResult
+    {
+        switch trackingStatus(purpose: purpose) {
         case .unavailable:
             warn("Tracking permission is unavailable. On iOS the app needs NSUserTrackingUsageDescription.")
             return .unavailable
@@ -141,6 +147,7 @@ enum FlowPermissions {
 
     private static func notificationStatus() async -> FlowPermissionStatus {
         #if os(iOS)
+            guard ExtensionSafeApplication.hasNotificationCenter else { return .unavailable }
             switch await UNUserNotificationCenter.current().notificationSettings()
                 .authorizationStatus
             {
@@ -163,6 +170,7 @@ enum FlowPermissions {
         -> FlowPermissionResult
     {
         #if os(iOS)
+            guard ExtensionSafeApplication.hasNotificationCenter else { return .unavailable }
             do {
                 let granted = try await UNUserNotificationCenter.current().requestAuthorization(
                     options: [.alert, .badge, .sound])

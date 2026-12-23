@@ -1328,271 +1328,6 @@ export const groupCoreClient = <ProjectIdError>(
         client.commentsUpdate(resolvedProjectId, request.params["commentId"], request.payload),
       ),
   },
-  componentDevSessions: {
-    create: (request: {
-      payload: Parameters<VoidhashCoreClient["componentDevSessionsCreate"]>[1];
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentDevSessionsCreate(resolvedProjectId, request.payload),
-      ),
-    delete: (request: { params: { readonly devSessionId: string } }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentDevSessionsDelete(resolvedProjectId, request.params["devSessionId"]),
-      ),
-    get: (request: { params: { readonly devSessionId: string } }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentDevSessionsGet(resolvedProjectId, request.params["devSessionId"]),
-      ),
-    list: (request?: { params?: { readonly cursor?: string; readonly limit?: number } }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentDevSessionsList(resolvedProjectId, {
-          cursor: request?.params?.["cursor"],
-          limit: request?.params?.["limit"],
-        }),
-      ),
-    update: (request: {
-      params: { readonly devSessionId: string };
-      payload: Parameters<VoidhashCoreClient["componentDevSessionsUpdate"]>[2];
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentDevSessionsUpdate(
-          resolvedProjectId,
-          request.params["devSessionId"],
-          request.payload,
-        ),
-      ),
-  },
-  componentRegistry: {
-    createInstall: (request: {
-      payload: Parameters<VoidhashCoreClient["componentRegistryCreateInstall"]>[1];
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentRegistryCreateInstall(resolvedProjectId, request.payload),
-      ),
-    createVersionFromBundle: (request: {
-      payload: Parameters<VoidhashCoreClient["componentRegistryCreateVersionFromBundle"]>[1];
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentRegistryCreateVersionFromBundle(resolvedProjectId, request.payload),
-      ),
-    createVersionFromComponent: (request: {
-      payload: Parameters<VoidhashCoreClient["componentRegistryCreateVersionFromComponent"]>[1];
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentRegistryCreateVersionFromComponent(resolvedProjectId, request.payload),
-      ),
-    deleteInstall: (request: { params: { readonly installId: string } }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentRegistryDeleteInstall(resolvedProjectId, request.params["installId"]),
-      ),
-    get: (request: { params: { readonly registryComponentId: string } }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentRegistryGet(resolvedProjectId, request.params["registryComponentId"]),
-      ),
-    getInstall: (request: { params: { readonly installId: string } }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentRegistryGetInstall(resolvedProjectId, request.params["installId"]),
-      ),
-    getInstallReview: (request: {
-      params: { readonly registryComponentId: string; readonly versionRange?: string };
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentRegistryGetInstallReview(
-          resolvedProjectId,
-          request.params["registryComponentId"],
-          { versionRange: request.params["versionRange"] },
-        ),
-      ),
-    getPublisher: () =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentRegistryGetPublisher(resolvedProjectId),
-      ),
-    getVersion: (request: {
-      params: { readonly registryComponentId: string; readonly versionId: string };
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentRegistryGetVersion(
-          resolvedProjectId,
-          request.params["registryComponentId"],
-          request.params["versionId"],
-        ),
-      ),
-    getVersionFile: (request: {
-      params: {
-        readonly registryComponentId: string;
-        readonly file: "icon" | "thumbnail" | "readme" | "agent_guide";
-        readonly versionId: string;
-        readonly state?: string;
-      };
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentRegistryGetVersionFile(
-          resolvedProjectId,
-          request.params["registryComponentId"],
-          request.params["file"],
-          { versionId: request.params["versionId"], state: request.params["state"] },
-        ),
-      ),
-    list: (request?: {
-      params?: { readonly cursor?: string; readonly limit?: number; readonly slug?: string };
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentRegistryList(resolvedProjectId, {
-          cursor: request?.params?.["cursor"],
-          limit: request?.params?.["limit"],
-          slug: request?.params?.["slug"],
-        }),
-      ),
-    listInstalls: (request?: { params?: { readonly cursor?: string; readonly limit?: number } }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentRegistryListInstalls(resolvedProjectId, {
-          cursor: request?.params?.["cursor"],
-          limit: request?.params?.["limit"],
-        }),
-      ),
-    listVersions: (request: {
-      params: {
-        readonly registryComponentId: string;
-        readonly cursor?: string;
-        readonly limit?: number;
-        readonly version?: string;
-      };
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentRegistryListVersions(
-          resolvedProjectId,
-          request.params["registryComponentId"],
-          {
-            cursor: request.params["cursor"],
-            limit: request.params["limit"],
-            version: request.params["version"],
-          },
-        ),
-      ),
-    update: (request: {
-      params: { readonly registryComponentId: string };
-      payload: Parameters<VoidhashCoreClient["componentRegistryUpdate"]>[2];
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentRegistryUpdate(
-          resolvedProjectId,
-          request.params["registryComponentId"],
-          request.payload,
-        ),
-      ),
-    updateInstall: (request: {
-      params: { readonly installId: string };
-      payload: Parameters<VoidhashCoreClient["componentRegistryUpdateInstall"]>[2];
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentRegistryUpdateInstall(
-          resolvedProjectId,
-          request.params["installId"],
-          request.payload,
-        ),
-      ),
-    updateVersion: (request: {
-      params: { readonly registryComponentId: string; readonly versionId: string };
-      payload: Parameters<VoidhashCoreClient["componentRegistryUpdateVersion"]>[3];
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentRegistryUpdateVersion(
-          resolvedProjectId,
-          request.params["registryComponentId"],
-          request.params["versionId"],
-          request.payload,
-        ),
-      ),
-    upsertPublisher: (request: {
-      payload: Parameters<VoidhashCoreClient["componentRegistryUpsertPublisher"]>[1];
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentRegistryUpsertPublisher(resolvedProjectId, request.payload),
-      ),
-  },
-  components: {
-    createVersionFromModule: (request: {
-      payload: Parameters<VoidhashCoreClient["componentsCreateVersionFromModule"]>[1];
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentsCreateVersionFromModule(resolvedProjectId, request.payload),
-      ),
-    createVersionFromSource: (request: {
-      payload: Parameters<VoidhashCoreClient["componentsCreateVersionFromSource"]>[1];
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentsCreateVersionFromSource(resolvedProjectId, request.payload),
-      ),
-    delete: (request: { params: { readonly componentId: string } }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentsDelete(resolvedProjectId, request.params["componentId"]),
-      ),
-    get: (request: { params: { readonly componentId: string } }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentsGet(resolvedProjectId, request.params["componentId"]),
-      ),
-    getVersion: (request: {
-      params: { readonly componentId: string; readonly versionId: string };
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentsGetVersion(
-          resolvedProjectId,
-          request.params["componentId"],
-          request.params["versionId"],
-        ),
-      ),
-    list: (request?: {
-      params?: { readonly cursor?: string; readonly limit?: number; readonly slug?: string };
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentsList(resolvedProjectId, {
-          cursor: request?.params?.["cursor"],
-          limit: request?.params?.["limit"],
-          slug: request?.params?.["slug"],
-        }),
-      ),
-    listUses: (request?: { params?: { readonly cursor?: string; readonly limit?: number } }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentsListUses(resolvedProjectId, {
-          cursor: request?.params?.["cursor"],
-          limit: request?.params?.["limit"],
-        }),
-      ),
-    listVersions: (request: {
-      params: {
-        readonly componentId: string;
-        readonly cursor?: string;
-        readonly limit?: number;
-        readonly version?: number;
-      };
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentsListVersions(resolvedProjectId, request.params["componentId"], {
-          cursor: request.params["cursor"],
-          limit: request.params["limit"],
-          version: request.params["version"],
-        }),
-      ),
-    update: (request: {
-      params: { readonly componentId: string };
-      payload: Parameters<VoidhashCoreClient["componentsUpdate"]>[2];
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentsUpdate(resolvedProjectId, request.params["componentId"], request.payload),
-      ),
-    updateVersion: (request: {
-      params: { readonly componentId: string; readonly versionId: string };
-      payload: Parameters<VoidhashCoreClient["componentsUpdateVersion"]>[3];
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.componentsUpdateVersion(
-          resolvedProjectId,
-          request.params["componentId"],
-          request.params["versionId"],
-          request.payload,
-        ),
-      ),
-  },
   connectedApps: {
     delete: (request: { params: { readonly connectedAppId: string } }) =>
       client.connectedAppsDelete(request.params["connectedAppId"]),
@@ -1997,6 +1732,171 @@ export const groupCoreClient = <ProjectIdError>(
         client.filesUpdate(resolvedProjectId, request.params["fileId"], request.payload),
       ),
   },
+  flows: {
+    addLocation: (request: { params: { readonly flowId: string; readonly locationId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.flowsAddLocation(
+          resolvedProjectId,
+          request.params["flowId"],
+          request.params["locationId"],
+        ),
+      ),
+    archive: (request: { params: { readonly flowId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.flowsArchive(resolvedProjectId, request.params["flowId"]),
+      ),
+    create: (request: { payload: Parameters<VoidhashCoreClient["flowsCreate"]>[1] }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.flowsCreate(resolvedProjectId, request.payload),
+      ),
+    createBuild: (request: {
+      params: { readonly flowId: string };
+      payload: Parameters<VoidhashCoreClient["flowsCreateBuild"]>[2];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.flowsCreateBuild(resolvedProjectId, request.params["flowId"], request.payload),
+      ),
+    delete: (request: { params: { readonly flowId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.flowsDelete(resolvedProjectId, request.params["flowId"]),
+      ),
+    deployBuild: (request: { params: { readonly flowId: string; readonly buildId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.flowsDeployBuild(
+          resolvedProjectId,
+          request.params["flowId"],
+          request.params["buildId"],
+        ),
+      ),
+    duplicate: (request: {
+      params: { readonly flowId: string };
+      payload: Parameters<VoidhashCoreClient["flowsDuplicate"]>[2];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.flowsDuplicate(resolvedProjectId, request.params["flowId"], request.payload),
+      ),
+    get: (request: { params: { readonly flowId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.flowsGet(resolvedProjectId, request.params["flowId"]),
+      ),
+    getBuild: (request: { params: { readonly flowId: string; readonly buildId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.flowsGetBuild(
+          resolvedProjectId,
+          request.params["flowId"],
+          request.params["buildId"],
+        ),
+      ),
+    getBuildWithdrawal: (request: {
+      params: { readonly flowId: string; readonly buildId: string };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.flowsGetBuildWithdrawal(
+          resolvedProjectId,
+          request.params["flowId"],
+          request.params["buildId"],
+        ),
+      ),
+    list: (request?: {
+      params?: {
+        readonly cursor?: string;
+        readonly limit?: number;
+        readonly isArchived?: "true" | "false";
+        readonly slug?: string;
+      };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.flowsList(resolvedProjectId, {
+          cursor: request?.params?.["cursor"],
+          limit: request?.params?.["limit"],
+          isArchived: request?.params?.["isArchived"],
+          slug: request?.params?.["slug"],
+        }),
+      ),
+    listBuilds: (request: {
+      params: {
+        readonly flowId: string;
+        readonly cursor?: string;
+        readonly limit?: number;
+        readonly isWithdrawn?: "true" | "false";
+      };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.flowsListBuilds(resolvedProjectId, request.params["flowId"], {
+          cursor: request.params["cursor"],
+          limit: request.params["limit"],
+          isWithdrawn: request.params["isWithdrawn"],
+        }),
+      ),
+    listLocations: (request: {
+      params: { readonly flowId: string; readonly cursor?: string; readonly limit?: number };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.flowsListLocations(resolvedProjectId, request.params["flowId"], {
+          cursor: request.params["cursor"],
+          limit: request.params["limit"],
+        }),
+      ),
+    listUses: (request: {
+      params: { readonly flowId: string; readonly cursor?: string; readonly limit?: number };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.flowsListUses(resolvedProjectId, request.params["flowId"], {
+          cursor: request.params["cursor"],
+          limit: request.params["limit"],
+        }),
+      ),
+    removeLocation: (request: {
+      params: { readonly flowId: string; readonly locationId: string };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.flowsRemoveLocation(
+          resolvedProjectId,
+          request.params["flowId"],
+          request.params["locationId"],
+        ),
+      ),
+    setEnvironment: (request: {
+      params: { readonly flowId: string; readonly environment: "production" | "test" };
+      payload: Parameters<VoidhashCoreClient["flowsSetEnvironment"]>[3];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.flowsSetEnvironment(
+          resolvedProjectId,
+          request.params["flowId"],
+          request.params["environment"],
+          request.payload,
+        ),
+      ),
+    unarchive: (request: { params: { readonly flowId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.flowsUnarchive(resolvedProjectId, request.params["flowId"]),
+      ),
+    update: (request: {
+      params: { readonly flowId: string };
+      payload: Parameters<VoidhashCoreClient["flowsUpdate"]>[2];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.flowsUpdate(resolvedProjectId, request.params["flowId"], request.payload),
+      ),
+    withdrawBuild: (request: { params: { readonly flowId: string; readonly buildId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.flowsWithdrawBuild(
+          resolvedProjectId,
+          request.params["flowId"],
+          request.params["buildId"],
+        ),
+      ),
+  },
+  flowTemplates: {
+    list: (request?: { params?: { readonly cursor?: string; readonly limit?: number } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.flowTemplatesList(resolvedProjectId, {
+          cursor: request?.params?.["cursor"],
+          limit: request?.params?.["limit"],
+        }),
+      ),
+  },
   identityVerification: {
     get: () =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
@@ -2070,6 +1970,160 @@ export const groupCoreClient = <ProjectIdError>(
           resolvedProjectId,
           request.params["eventName"],
           request.payload,
+        ),
+      ),
+  },
+  locations: {
+    archive: (request: { params: { readonly locationId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.locationsArchive(resolvedProjectId, request.params["locationId"]),
+      ),
+    clearShowing: (request: {
+      params: { readonly locationId: string; readonly environment?: "production" | "test" };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.locationsClearShowing(resolvedProjectId, request.params["locationId"], {
+          environment: request.params["environment"],
+        }),
+      ),
+    create: (request: { payload: Parameters<VoidhashCoreClient["locationsCreate"]>[1] }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.locationsCreate(resolvedProjectId, request.payload),
+      ),
+    get: (request: { params: { readonly locationId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.locationsGet(resolvedProjectId, request.params["locationId"]),
+      ),
+    getDefaultAnswer: (request: {
+      params: { readonly locationId: string; readonly interfaceRevision?: number };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.locationsGetDefaultAnswer(resolvedProjectId, request.params["locationId"], {
+          interfaceRevision: request.params["interfaceRevision"],
+        }),
+      ),
+    list: (request?: {
+      params?: {
+        readonly cursor?: string;
+        readonly limit?: number;
+        readonly isArchived?: "true" | "false";
+        readonly slug?: string;
+      };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.locationsList(resolvedProjectId, {
+          cursor: request?.params?.["cursor"],
+          limit: request?.params?.["limit"],
+          isArchived: request?.params?.["isArchived"],
+          slug: request?.params?.["slug"],
+        }),
+      ),
+    listPins: (request: {
+      params: {
+        readonly locationId: string;
+        readonly cursor?: string;
+        readonly limit?: number;
+        readonly environment?: "production" | "test";
+      };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.locationsListPins(resolvedProjectId, request.params["locationId"], {
+          cursor: request.params["cursor"],
+          limit: request.params["limit"],
+          environment: request.params["environment"],
+        }),
+      ),
+    listRules: (request: {
+      params: {
+        readonly locationId: string;
+        readonly cursor?: string;
+        readonly limit?: number;
+        readonly environment?: "production" | "test";
+      };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.locationsListRules(resolvedProjectId, request.params["locationId"], {
+          cursor: request.params["cursor"],
+          limit: request.params["limit"],
+          environment: request.params["environment"],
+        }),
+      ),
+    listShowings: (request: {
+      params: { readonly locationId: string; readonly cursor?: string; readonly limit?: number };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.locationsListShowings(resolvedProjectId, request.params["locationId"], {
+          cursor: request.params["cursor"],
+          limit: request.params["limit"],
+        }),
+      ),
+    removePin: (request: {
+      params: {
+        readonly locationId: string;
+        readonly identity: string;
+        readonly environment?: "production" | "test";
+      };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.locationsRemovePin(
+          resolvedProjectId,
+          request.params["locationId"],
+          request.params["identity"],
+          { environment: request.params["environment"] },
+        ),
+      ),
+    replaceRules: (request: {
+      params: { readonly locationId: string; readonly environment?: "production" | "test" };
+      payload: Parameters<VoidhashCoreClient["locationsReplaceRules"]>[2]["payload"];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.locationsReplaceRules(resolvedProjectId, request.params["locationId"], {
+          params: { environment: request.params["environment"] },
+          payload: request.payload,
+        }),
+      ),
+    setInterface: (request: {
+      params: { readonly locationId: string };
+      payload: Parameters<VoidhashCoreClient["locationsSetInterface"]>[2];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.locationsSetInterface(
+          resolvedProjectId,
+          request.params["locationId"],
+          request.payload,
+        ),
+      ),
+    setShowing: (request: {
+      params: { readonly locationId: string; readonly environment?: "production" | "test" };
+      payload: Parameters<VoidhashCoreClient["locationsSetShowing"]>[2]["payload"];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.locationsSetShowing(resolvedProjectId, request.params["locationId"], {
+          params: { environment: request.params["environment"] },
+          payload: request.payload,
+        }),
+      ),
+    update: (request: {
+      params: { readonly locationId: string };
+      payload: Parameters<VoidhashCoreClient["locationsUpdate"]>[2];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.locationsUpdate(resolvedProjectId, request.params["locationId"], request.payload),
+      ),
+    upsertPin: (request: {
+      params: {
+        readonly locationId: string;
+        readonly identity: string;
+        readonly environment?: "production" | "test";
+      };
+      payload: Parameters<VoidhashCoreClient["locationsUpsertPin"]>[3]["payload"];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.locationsUpsertPin(
+          resolvedProjectId,
+          request.params["locationId"],
+          request.params["identity"],
+          { params: { environment: request.params["environment"] }, payload: request.payload },
         ),
       ),
   },
@@ -2541,358 +2595,6 @@ export const groupCoreClient = <ProjectIdError>(
           request.params["externalId"],
           request.payload,
         ),
-      ),
-  },
-  paywallLocations: {
-    archive: (request: { params: { readonly paywallLocationId: string } }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallLocationsArchive(resolvedProjectId, request.params["paywallLocationId"]),
-      ),
-    clearShowing: (request: {
-      params: { readonly paywallLocationId: string; readonly environment?: "production" | "test" };
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallLocationsClearShowing(
-          resolvedProjectId,
-          request.params["paywallLocationId"],
-          { environment: request.params["environment"] },
-        ),
-      ),
-    create: (request: { payload: Parameters<VoidhashCoreClient["paywallLocationsCreate"]>[1] }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallLocationsCreate(resolvedProjectId, request.payload),
-      ),
-    get: (request: { params: { readonly paywallLocationId: string } }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallLocationsGet(resolvedProjectId, request.params["paywallLocationId"]),
-      ),
-    getDefaultAnswer: (request: {
-      params: { readonly paywallLocationId: string; readonly interfaceRevision?: number };
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallLocationsGetDefaultAnswer(
-          resolvedProjectId,
-          request.params["paywallLocationId"],
-          { interfaceRevision: request.params["interfaceRevision"] },
-        ),
-      ),
-    list: (request?: {
-      params?: {
-        readonly cursor?: string;
-        readonly limit?: number;
-        readonly isArchived?: "true" | "false";
-        readonly slug?: string;
-      };
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallLocationsList(resolvedProjectId, {
-          cursor: request?.params?.["cursor"],
-          limit: request?.params?.["limit"],
-          isArchived: request?.params?.["isArchived"],
-          slug: request?.params?.["slug"],
-        }),
-      ),
-    listPins: (request: {
-      params: {
-        readonly paywallLocationId: string;
-        readonly cursor?: string;
-        readonly limit?: number;
-        readonly environment?: "production" | "test";
-      };
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallLocationsListPins(resolvedProjectId, request.params["paywallLocationId"], {
-          cursor: request.params["cursor"],
-          limit: request.params["limit"],
-          environment: request.params["environment"],
-        }),
-      ),
-    listRules: (request: {
-      params: {
-        readonly paywallLocationId: string;
-        readonly cursor?: string;
-        readonly limit?: number;
-        readonly environment?: "production" | "test";
-      };
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallLocationsListRules(resolvedProjectId, request.params["paywallLocationId"], {
-          cursor: request.params["cursor"],
-          limit: request.params["limit"],
-          environment: request.params["environment"],
-        }),
-      ),
-    listShowings: (request: {
-      params: {
-        readonly paywallLocationId: string;
-        readonly cursor?: string;
-        readonly limit?: number;
-      };
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallLocationsListShowings(
-          resolvedProjectId,
-          request.params["paywallLocationId"],
-          { cursor: request.params["cursor"], limit: request.params["limit"] },
-        ),
-      ),
-    removePin: (request: {
-      params: {
-        readonly paywallLocationId: string;
-        readonly identity: string;
-        readonly environment?: "production" | "test";
-      };
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallLocationsRemovePin(
-          resolvedProjectId,
-          request.params["paywallLocationId"],
-          request.params["identity"],
-          { environment: request.params["environment"] },
-        ),
-      ),
-    replaceRules: (request: {
-      params: { readonly paywallLocationId: string; readonly environment?: "production" | "test" };
-      payload: Parameters<VoidhashCoreClient["paywallLocationsReplaceRules"]>[2]["payload"];
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallLocationsReplaceRules(
-          resolvedProjectId,
-          request.params["paywallLocationId"],
-          { params: { environment: request.params["environment"] }, payload: request.payload },
-        ),
-      ),
-    setInterface: (request: {
-      params: { readonly paywallLocationId: string };
-      payload: Parameters<VoidhashCoreClient["paywallLocationsSetInterface"]>[2];
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallLocationsSetInterface(
-          resolvedProjectId,
-          request.params["paywallLocationId"],
-          request.payload,
-        ),
-      ),
-    setShowing: (request: {
-      params: { readonly paywallLocationId: string; readonly environment?: "production" | "test" };
-      payload: Parameters<VoidhashCoreClient["paywallLocationsSetShowing"]>[2]["payload"];
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallLocationsSetShowing(resolvedProjectId, request.params["paywallLocationId"], {
-          params: { environment: request.params["environment"] },
-          payload: request.payload,
-        }),
-      ),
-    update: (request: {
-      params: { readonly paywallLocationId: string };
-      payload: Parameters<VoidhashCoreClient["paywallLocationsUpdate"]>[2];
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallLocationsUpdate(
-          resolvedProjectId,
-          request.params["paywallLocationId"],
-          request.payload,
-        ),
-      ),
-    upsertPin: (request: {
-      params: {
-        readonly paywallLocationId: string;
-        readonly identity: string;
-        readonly environment?: "production" | "test";
-      };
-      payload: Parameters<VoidhashCoreClient["paywallLocationsUpsertPin"]>[3]["payload"];
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallLocationsUpsertPin(
-          resolvedProjectId,
-          request.params["paywallLocationId"],
-          request.params["identity"],
-          { params: { environment: request.params["environment"] }, payload: request.payload },
-        ),
-      ),
-  },
-  paywalls: {
-    addLocation: (request: {
-      params: { readonly paywallId: string; readonly paywallLocationId: string };
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallsAddLocation(
-          resolvedProjectId,
-          request.params["paywallId"],
-          request.params["paywallLocationId"],
-        ),
-      ),
-    archive: (request: { params: { readonly paywallId: string } }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallsArchive(resolvedProjectId, request.params["paywallId"]),
-      ),
-    create: (request: { payload: Parameters<VoidhashCoreClient["paywallsCreate"]>[1] }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallsCreate(resolvedProjectId, request.payload),
-      ),
-    createBuild: (request: {
-      params: { readonly paywallId: string };
-      payload: Parameters<VoidhashCoreClient["paywallsCreateBuild"]>[2];
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallsCreateBuild(resolvedProjectId, request.params["paywallId"], request.payload),
-      ),
-    delete: (request: { params: { readonly paywallId: string } }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallsDelete(resolvedProjectId, request.params["paywallId"]),
-      ),
-    deployBuild: (request: { params: { readonly paywallId: string; readonly buildId: string } }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallsDeployBuild(
-          resolvedProjectId,
-          request.params["paywallId"],
-          request.params["buildId"],
-        ),
-      ),
-    duplicate: (request: {
-      params: { readonly paywallId: string };
-      payload: Parameters<VoidhashCoreClient["paywallsDuplicate"]>[2];
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallsDuplicate(resolvedProjectId, request.params["paywallId"], request.payload),
-      ),
-    get: (request: { params: { readonly paywallId: string } }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallsGet(resolvedProjectId, request.params["paywallId"]),
-      ),
-    getBuild: (request: { params: { readonly paywallId: string; readonly buildId: string } }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallsGetBuild(
-          resolvedProjectId,
-          request.params["paywallId"],
-          request.params["buildId"],
-        ),
-      ),
-    getBuildWithdrawal: (request: {
-      params: { readonly paywallId: string; readonly buildId: string };
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallsGetBuildWithdrawal(
-          resolvedProjectId,
-          request.params["paywallId"],
-          request.params["buildId"],
-        ),
-      ),
-    list: (request?: {
-      params?: {
-        readonly cursor?: string;
-        readonly limit?: number;
-        readonly isArchived?: "true" | "false";
-        readonly slug?: string;
-      };
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallsList(resolvedProjectId, {
-          cursor: request?.params?.["cursor"],
-          limit: request?.params?.["limit"],
-          isArchived: request?.params?.["isArchived"],
-          slug: request?.params?.["slug"],
-        }),
-      ),
-    listBuilds: (request: {
-      params: {
-        readonly paywallId: string;
-        readonly cursor?: string;
-        readonly limit?: number;
-        readonly isWithdrawn?: "true" | "false";
-      };
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallsListBuilds(resolvedProjectId, request.params["paywallId"], {
-          cursor: request.params["cursor"],
-          limit: request.params["limit"],
-          isWithdrawn: request.params["isWithdrawn"],
-        }),
-      ),
-    listLocations: (request: {
-      params: { readonly paywallId: string; readonly cursor?: string; readonly limit?: number };
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallsListLocations(resolvedProjectId, request.params["paywallId"], {
-          cursor: request.params["cursor"],
-          limit: request.params["limit"],
-        }),
-      ),
-    listUses: (request: {
-      params: { readonly paywallId: string; readonly cursor?: string; readonly limit?: number };
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallsListUses(resolvedProjectId, request.params["paywallId"], {
-          cursor: request.params["cursor"],
-          limit: request.params["limit"],
-        }),
-      ),
-    removeLocation: (request: {
-      params: { readonly paywallId: string; readonly paywallLocationId: string };
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallsRemoveLocation(
-          resolvedProjectId,
-          request.params["paywallId"],
-          request.params["paywallLocationId"],
-        ),
-      ),
-    restoreBuild: (request: { params: { readonly paywallId: string; readonly buildId: string } }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallsRestoreBuild(
-          resolvedProjectId,
-          request.params["paywallId"],
-          request.params["buildId"],
-        ),
-      ),
-    setEnvironment: (request: {
-      params: { readonly paywallId: string; readonly environment: "production" | "test" };
-      payload: Parameters<VoidhashCoreClient["paywallsSetEnvironment"]>[3];
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallsSetEnvironment(
-          resolvedProjectId,
-          request.params["paywallId"],
-          request.params["environment"],
-          request.payload,
-        ),
-      ),
-    unarchive: (request: { params: { readonly paywallId: string } }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallsUnarchive(resolvedProjectId, request.params["paywallId"]),
-      ),
-    update: (request: {
-      params: { readonly paywallId: string };
-      payload: Parameters<VoidhashCoreClient["paywallsUpdate"]>[2];
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallsUpdate(resolvedProjectId, request.params["paywallId"], request.payload),
-      ),
-    withdrawBuild: (request: {
-      params: { readonly paywallId: string; readonly buildId: string };
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallsWithdrawBuild(
-          resolvedProjectId,
-          request.params["paywallId"],
-          request.params["buildId"],
-        ),
-      ),
-  },
-  paywallTemplates: {
-    list: (request?: {
-      params?: {
-        readonly cursor?: string;
-        readonly limit?: number;
-        readonly kind?: "paywall" | "onboarding" | "feedback" | "reactivation" | "custom";
-      };
-    }) =>
-      Effect.flatMap(projectId, (resolvedProjectId) =>
-        client.paywallTemplatesList(resolvedProjectId, {
-          cursor: request?.params?.["cursor"],
-          limit: request?.params?.["limit"],
-          kind: request?.params?.["kind"],
-        }),
       ),
   },
   perks: {

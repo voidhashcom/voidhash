@@ -61,11 +61,11 @@ class ExperimentJsonEncoding
      */
     protected $secondaryMetricEventNames;
     /**
-     * The paywall locations whose traffic the experiment splits, `pw_loc_...`.
+     * The locations whose traffic the experiment splits, `pw_loc_...`.
      *
      * @var list<string>
      */
-    protected $paywallLocationIds;
+    protected $locationIds;
     /**
      * The feature flags the experiment's arms give a value, `ff_...`. While it runs, each takes the value of the end user's arm, after the flag's switch and overrides and before its rules. Not `featureFlagId`, which assigns the arms.
      *
@@ -309,25 +309,25 @@ class ExperimentJsonEncoding
         return $this;
     }
     /**
-     * The paywall locations whose traffic the experiment splits, `pw_loc_...`.
+     * The locations whose traffic the experiment splits, `pw_loc_...`.
      *
      * @return list<string>
      */
-    public function getPaywallLocationIds(): array
+    public function getLocationIds(): array
     {
-        return $this->paywallLocationIds;
+        return $this->locationIds;
     }
     /**
-     * The paywall locations whose traffic the experiment splits, `pw_loc_...`.
+     * The locations whose traffic the experiment splits, `pw_loc_...`.
      *
-     * @param list<string> $paywallLocationIds
+     * @param list<string> $locationIds
      *
      * @return self
      */
-    public function setPaywallLocationIds(array $paywallLocationIds): self
+    public function setLocationIds(array $locationIds): self
     {
-        $this->initialized['paywallLocationIds'] = true;
-        $this->paywallLocationIds = $paywallLocationIds;
+        $this->initialized['locationIds'] = true;
+        $this->locationIds = $locationIds;
         return $this;
     }
     /**

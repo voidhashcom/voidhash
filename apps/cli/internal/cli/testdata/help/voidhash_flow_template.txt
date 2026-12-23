@@ -1,0 +1,18 @@
+Start a new flow from a template with 'voidhash flow create --template <template>'.
+
+Usage:
+  voidhash flow template <command> [flags]
+
+Commands:
+  list       List the templates, with the products each one sells and the links it opens.
+
+Flags:
+  -h, --help  Show help for this command
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Run 'voidhash flow template <command> --help' for more about a command.

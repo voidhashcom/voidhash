@@ -32,10 +32,10 @@ import com.voidhash.sdk.analytics.ScreenView
 import com.voidhash.sdk.api.DevelopmentPurchaseRequest
 import com.voidhash.sdk.api.FeatureFlag
 import com.voidhash.sdk.api.PaywallAnswer
-import com.voidhash.sdk.api.PurchasePaywallContext
+import com.voidhash.sdk.api.PurchaseFlowContext
 import com.voidhash.sdk.api.SYNC_TRANSACTION_INTENT_RESTORE
 import com.voidhash.sdk.api.SyncTransactionRequest
-import com.voidhash.sdk.api.ResolvedPaywall
+import com.voidhash.sdk.api.ResolvedFlow
 import com.voidhash.sdk.api.VoidhashApiClient
 import com.voidhash.sdk.api.VoidhashPerson
 import com.voidhash.sdk.billing.BillingEnginePort
@@ -88,9 +88,13 @@ import com.voidhash.sdk.flows.BundledFlows
 import com.voidhash.sdk.flows.FlowEngineCapabilities
 import com.voidhash.sdk.flows.FlowHost
 import com.voidhash.sdk.flows.FlowCoordinator
+import com.voidhash.sdk.flows.FlowDisplay
+import com.voidhash.sdk.flows.FlowOffer
 import com.voidhash.sdk.flows.FlowPreviews
 import com.voidhash.sdk.flows.EXPOSURE_TOKEN_PROPERTY
 import com.voidhash.sdk.flows.FLOW_HANDED_OFF_EVENT
+import com.voidhash.sdk.flows.FlowDeliveryTrust
+import com.voidhash.sdk.flows.FlowSubjectGeneration
 import com.voidhash.sdk.flows.FlowPackageStore
 import com.voidhash.sdk.flows.flowProperties
 import com.voidhash.sdk.platform.PlatformInfo
@@ -156,6 +160,9 @@ private const val FLAGS_CACHE_STALE_TIME_MS = 1000L * 60 * 5
 /** 7 days — a paywall configuration is usable for a week without contact. */
 private const val PAYWALL_CACHE_TTL_MS = 1000L * 60 * 60 * 24 * 7
 
+/** Where the subject generation of flow resolves is kept, for the identity in effect. */
+private const val FLOW_SUBJECT_GENERATION_CACHE_KEY = "flow-subject-generation"
+
 /**
  * 5 minutes — after this a location's cached answer of a flow is refreshed behind the read: a
  * release withdrawn or a location switched off reaches an online device within this window of its
@@ -171,6 +178,9 @@ private const val PAYWALL_CACHE_STALE_TIME_MS = 1000L * 60 * 5
  * a minute.
  */
 private const val EMPTY_PAYWALL_CACHE_STALE_TIME_MS = 1000L * 60
+
+/** Prefix of the answers one person gave one flow. */
+internal const val FLOW_STATE_KEY_PREFIX = "flow-state:"
 
 /** 90 days — a flow's saved variables outlive any break between two presentations. */
 private const val FLOW_STATE_TTL_MS = 1000L * 60 * 60 * 24 * 90
@@ -252,7 +262,7 @@ private fun noPersonEntry(): JSONObject = JSONObject().put("none", true)
 
 private fun isNoPersonEntry(raw: JSONObject): Boolean = raw.optBoolean("none") && !raw.has("personId")
 
-private class PaywallRefresh(val answer: PaywallAnswer?)
+private class PaywallRefresh(val answer: PaywallAnswer?, val raw: JSONObject? = null)
 
 /** A cache entry that decoded; distinguishes a decoded `null` from an undecodable entry. */
 private class Decoded<out T>(val value: T)
@@ -525,7 +535,7 @@ class VoidhashClient internal constructor(
      */
     private val flowEngine: () -> FlowEngineCapabilities? = { null },
     /** Opens a link a flow asked for. */
-    private val openUrl: (String) -> Unit = {},
+    private val openUrl: (url: String, written: Boolean) -> Unit = { _, _ -> },
     /** The handler of a permission a flow reads or asks for; `null` for one no handler knows. */
     private val permissionHandler: (String) -> FlowPermissionHandler? = { null },
     private val diagnostics: DiagnosticEmitter = DiagnosticEmitter(),
@@ -556,6 +566,7 @@ class VoidhashClient internal constructor(
      * renderer, when no package is ever loaded.
      */
     private val flowPackages: FlowPackageStore? = null,
+    private val flowTrust: FlowDeliveryTrust = FlowDeliveryTrust("", null),
     /** The flows the app bundles, read only when a presentation falls back to one; `null` for none. */
     private val bundledFlows: BundledFlows? = null,
     /** Where the bundled flows are read, off the caller's thread. */
@@ -564,6 +575,9 @@ class VoidhashClient internal constructor(
     private val adConsentStore = AdConsentStore(cacheManager)
     private val readOnlyFlag = AtomicBoolean(readOnly)
     private val schemaRef = AtomicReference<RuntimeSchema?>(null)
+
+    /** Whether the schema is known, or asking for it has failed: until then a flow waits for it. */
+    private val schemaSettled = MutableStateFlow(false)
     private val billingReady = AtomicBoolean(false)
     private val initMutex = Mutex()
 
@@ -580,6 +594,29 @@ class VoidhashClient internal constructor(
      * a signed-out user's person and flags back into the cache, where nothing deletes them.
      */
     private val identityEpoch = AtomicLong(0)
+
+    /** The subject generation flow resolves report and signed flows are verified against. */
+    private val subjectGeneration = FlowSubjectGeneration(
+        read = {
+            cacheManager.awaitWarmBlocking()
+            cacheManager.getString(FLOW_SUBJECT_GENERATION_CACHE_KEY)?.value
+        },
+        write = { record ->
+            if (record == null) {
+                cacheManager.delete(FLOW_SUBJECT_GENERATION_CACHE_KEY)
+            } else {
+                cacheManager.set(FLOW_SUBJECT_GENERATION_CACHE_KEY, record)
+            }
+        },
+        identity = { identityStore.getDistinctId() },
+    )
+
+    /**
+     * The subject generation [distinctId] reports to an [engine] that runs signed flows; `null` for
+     * any other engine, which is shown no signed flow. Reads storage: call it off the main thread.
+     */
+    private fun flowSubjectGeneration(distinctId: String, engine: FlowEngineCapabilities?): String? =
+        if (engine?.runsSignedFlows == true) subjectGeneration.current(distinctId) else null
     private var lastIdentifiedId: String? = null
     private val billingConnectionMutex = Mutex()
 
@@ -733,25 +770,30 @@ class VoidhashClient internal constructor(
     private val lastReconnectRefreshAt = AtomicLong(NEVER_REFRESHED)
     private val lastValidationRefreshAt = AtomicLong(NEVER_REFRESHED)
 
+    /** Keeps answers saved as the identity switches from outliving the deletion of the identity's. */
+    private val flowStateLock = Any()
+
     /** What a flow reaches of the client. */
     private val flowHost = object : FlowHost {
-        override suspend fun products(): List<VoidhashProduct> = getProducts()
+        // One that is still running counts: it asks for the products itself.
+        override val initialized: Boolean get() = this@VoidhashClient.initialized || initMutex.isLocked
 
-        override suspend fun purchase(product: VoidhashProduct) {
-            purchaseForFlow(product, offerId = null, paywallContext = null)
+        override suspend fun products(): List<VoidhashProduct> {
+            // Without a schema `getProducts` answers an empty list, which a flow would take for a
+            // store that sells none of its products.
+            if (initialized && !closed.get() && schemaRef.get() == null) {
+                schemaSettled.first { it }
+                requireSchema()
+            }
+            return getProducts()
         }
 
-        override suspend fun purchase(product: VoidhashProduct, offerId: String) {
-            purchaseForFlow(product, offerId, paywallContext = null)
-        }
+        override fun owner(): String? =
+            if (enabled && !closed.get() && untilUnlock == null) identityStore.getDistinctId() else null
 
-        override suspend fun purchase(
-            product: VoidhashProduct,
-            offerId: String?,
-            paywallContext: PurchasePaywallContext,
-        ) {
-            purchaseForFlow(product, offerId, paywallContext)
-        }
+        override suspend fun checkout(
+            product: VoidhashProduct, offerId: String?, flowContext: PurchaseFlowContext?,
+        ): VoidhashPurchaseResult = purchaseForFlow(product, offerId, flowContext)
 
         override suspend fun restorePurchases(): RestoreOutcome = restoreForFlow()
 
@@ -770,20 +812,33 @@ class VoidhashClient internal constructor(
         override suspend fun permissionStatus(activity: Activity, permission: String): FlowPermissionStatus =
             permissionHandler(permission)?.status(activity) ?: FlowPermissionStatus.UNAVAILABLE
 
-        override suspend fun requestPermission(activity: Activity, permission: String): FlowPermissionResult =
-            permissionHandler(permission)?.request(activity) ?: FlowPermissionResult.UNAVAILABLE
-
-        override fun openUrl(url: String) = this@VoidhashClient.openUrl(url)
-
-        override fun loadState(key: String): JSONObject? =
-            cacheManager.getObject(flowStateCacheKey(identityStore.getDistinctId(), key))?.value
-
-        override fun saveState(key: String, variables: JSONObject) {
-            cacheManager.set(flowStateCacheKey(identityStore.getDistinctId(), key), variables, ttlMs = FLOW_STATE_TTL_MS)
+        override suspend fun requestPermission(activity: Activity, permission: String): FlowPermissionResult {
+            val handler = permissionHandler(permission) ?: return FlowPermissionResult.UNAVAILABLE
+            val result = handler.request(activity)
+            // The prompt never leaves the app, so no foreground follows it that would tell Voidhash.
+            if (permission == FlowCapability.NOTIFICATIONS.wireName) push.onFlowAsked(activity)
+            return result
         }
 
-        override fun clearState(key: String) {
-            cacheManager.delete(flowStateCacheKey(identityStore.getDistinctId(), key))
+        override fun openUrl(url: String, written: Boolean) = this@VoidhashClient.openUrl(url, written)
+
+        override fun person(): String = identityStore.getDistinctId()
+
+        // The cache serves expired entries; answers this old are deleted instead.
+        override fun loadState(person: String, key: String): JSONObject? {
+            val saved = cacheManager.getObject(flowStateCacheKey(person, key)) ?: return null
+            if (saved.isExpired) clearState(person, key)
+            return saved.value.takeUnless { saved.isExpired }
+        }
+
+        override fun saveState(person: String, key: String, variables: JSONObject) = synchronized(flowStateLock) {
+            if (identityStore.getDistinctId() == person) {
+                cacheManager.set(flowStateCacheKey(person, key), variables, ttlMs = FLOW_STATE_TTL_MS)
+            }
+        }
+
+        override fun clearState(person: String, key: String) {
+            cacheManager.delete(flowStateCacheKey(person, key))
         }
     }
 
@@ -1034,15 +1089,21 @@ class VoidhashClient internal constructor(
     /**
      * Gives the identity now in effect the next generation and announces it, before anything else
      * is read or announced for it. Call where the identity changed, with [identityMutex] held.
+     * [samePerson] when both ids are one person's: an anonymous visitor who signed in.
      */
-    private fun adoptIdentity(previousDistinctId: String, distinctId: String) {
-        // A visitor's answers go into the user they sign in as, with the link. Another user's stay theirs.
-        adConsentStore.follow(
-            previousDistinctId,
-            distinctId,
-            isSamePerson = isAnonymousDistinctId(previousDistinctId) && !isAnonymousDistinctId(distinctId),
-        )
+    private fun adoptIdentity(
+        previousDistinctId: String,
+        distinctId: String,
+        samePerson: Boolean = isAnonymousDistinctId(previousDistinctId) && !isAnonymousDistinctId(distinctId),
+    ) {
+        // A visitor's answers go into the user they sign in as, with the link, and back when it is
+        // refused. Another user's stay theirs.
+        adConsentStore.follow(previousDistinctId, distinctId, isSamePerson = samePerson)
         identityGeneration = identityGenerations.incrementAndGet()
+        flowCoordinator?.personChanged(previousDistinctId, distinctId, samePerson)
+        // A flow answer signed for the identity before is never accepted for this one. Without a
+        // renderer no generation is ever started, so there is nothing to delete.
+        if (previousDistinctId.isNotEmpty()) subjectGeneration.forget(mayBeStored = flowsEnabled)
         // Whoever the person was, they are not the one this identity knows.
         personState.value = cacheManager.getObject(personCacheKey(distinctId))
             ?.let { decodeCachedPerson(distinctId, it.value)?.value }
@@ -1267,6 +1328,7 @@ class VoidhashClient internal constructor(
                 ?: schemaManager.resolveSchema(distinctId, localOnly = true, refresh = bootRefresh)
             if (schema != null) {
                 schemaRef.compareAndSet(null, schema)
+                schemaSettled.value = true
             }
             identityMutex.withLock {
                 announceCachedPerson(
@@ -1404,8 +1466,16 @@ class VoidhashClient internal constructor(
             val refreshed = refreshPaywallShared(cacheKey, distinctId, location, revision) != null
             if (!refreshed && staleOnly) return
             val cached = cacheManager.get(cacheKey)?.value as? JSONObject
+            if (flowTrust.required && cached != null && withContext(ioDispatcher) {
+                flowTrust.verify(
+                    cached, distinctId, location, revision, flowEngine(), moment(),
+                    generation = flowSubjectGeneration(distinctId, flowEngine()),
+                )
+            } == null) continue
             val answer = cached?.let { decodeCached(cacheKey, it, PaywallAnswer::fromJson) }?.value ?: continue
-            runQuietly("preload the flow package for $location") { flowCoordinator?.preload(location, answer) }
+            runQuietly("preload the flow package for $location") {
+                flowCoordinator?.preload(location, answer, signed = flowTrust.required)
+            }
         }
     }
 
@@ -1731,39 +1801,37 @@ class VoidhashClient internal constructor(
     private suspend fun purchaseProduct(
         product: VoidhashProduct,
         options: VoidhashPurchaseOptions,
-        paywallContext: PurchasePaywallContext? = null,
+        flowContext: PurchaseFlowContext? = null,
         fromFlow: Boolean = false,
     ): VoidhashPurchaseResult {
-        if (untilUnlock != null) throw deviceLocked("start a purchase")
-        if (!enabled) return VoidhashPurchaseResult.Disabled
-        if (closed.get()) throw clientShutDown()
-        if (readOnlyFlag.get()) {
-            throw VoidhashException(
-                "READ_ONLY_PURCHASE_NOT_ALLOWED",
-                "Read-only mode is enabled. Purchasing is disabled for observer-only operation.",
-            )
+        val schema = beforeStoreSheet {
+            if (untilUnlock != null) throw deviceLocked("start a purchase")
+            if (!enabled) return VoidhashPurchaseResult.Disabled
+            if (closed.get()) throw clientShutDown()
+            if (readOnlyFlag.get()) {
+                throw VoidhashException(
+                    "READ_ONLY_PURCHASE_NOT_ALLOWED",
+                    "Read-only mode is enabled. Purchasing is disabled for observer-only operation.",
+                )
+            }
+            requireSchema()
         }
-        val schema = requireSchema()
-        return orchestrator.purchase(product, schema, options, paywallContext, refusesSecondSubscription = fromFlow)
+        return orchestrator.purchase(product, schema, options, flowContext, refusesSecondSubscription = fromFlow)
     }
 
     /**
      * Buys [product] for a flow, with the offer [offerId] the flow names or else the automatic one.
-     * A flow knows only success and failure, so anything but a purchase throws: `USER_CANCELLED`,
-     * `PURCHASE_PENDING`, or `CONFIGURATION_MISSING` for a disabled client. A flow never replaces a
+     * Keeps the provider's cancellation, pending and sync outcomes. A flow never replaces a
      * subscription: buying one while the Play account has another that is purchased, renewing and not
      * suspended fails with `SUBSCRIPTION_ALREADY_ACTIVE` before Play's sheet opens, so the person is not billed twice.
      */
-    private suspend fun purchaseForFlow(product: VoidhashProduct, offerId: String?, paywallContext: PurchasePaywallContext?) {
+    private suspend fun purchaseForFlow(
+        product: VoidhashProduct, offerId: String?, flowContext: PurchaseFlowContext?,
+    ): VoidhashPurchaseResult {
         val options = VoidhashPurchaseOptions(
             offer = offerId?.let { VoidhashOfferSelection.Id(it) } ?: VoidhashOfferSelection.Automatic,
         )
-        when (withPurchaseInFlight { purchaseProduct(product, options, paywallContext, fromFlow = true) }) {
-            is VoidhashPurchaseResult.Purchased -> Unit
-            VoidhashPurchaseResult.Pending -> throw VoidhashException("PURCHASE_PENDING", "The payment is pending")
-            VoidhashPurchaseResult.Cancelled -> throw VoidhashException("USER_CANCELLED", "The user cancelled the purchase")
-            VoidhashPurchaseResult.Disabled -> throw VoidhashException("CONFIGURATION_MISSING", "Voidhash is disabled")
-        }
+        return withPurchaseInFlight { purchaseProduct(product, options, flowContext, fromFlow = true) }
     }
 
     /**
@@ -2427,11 +2495,12 @@ class VoidhashClient internal constructor(
                         if (switch.carriedSnapshot) cacheManager.delete(personCacheKey(externalUserId))
                         if (switch.carriedFlagKeys.isNotEmpty()) forgetCarriedFlags(externalUserId)
                         reloadFlagState()
-                        // Not linked after all: a visitor keeps the answers they gave.
-                        if (isAnonymousDistinctId(previousDistinctId)) {
-                            adConsentStore.follow(externalUserId, previousDistinctId, isSamePerson = true)
+                        if (previousDistinctId != externalUserId) {
+                            // Refused: an anonymous visitor who tried to sign in is still themselves.
+                            adoptIdentity(
+                                externalUserId, previousDistinctId, samePerson = isAnonymousDistinctId(previousDistinctId),
+                            )
                         }
-                        if (previousDistinctId != externalUserId) adoptIdentity(externalUserId, previousDistinctId)
                     } else if (currentDistinctId != previousDistinctId) {
                         invalidateIdentityState(previousDistinctId)
                     }
@@ -3081,7 +3150,7 @@ class VoidhashClient internal constructor(
         cacheManager.delete(personCacheKey(distinctId))
         cacheManager.deleteByPrefix("flags:$distinctId:")
         cacheManager.deleteByPrefix("paywall:$distinctId:")
-        cacheManager.deleteByPrefix("flow-state:$distinctId:")
+        synchronized(flowStateLock) { cacheManager.deleteByPrefix("$FLOW_STATE_KEY_PREFIX$distinctId:") }
     }
 
     /**
@@ -3189,13 +3258,14 @@ class VoidhashClient internal constructor(
     private suspend fun refreshFlags(distinctId: String, keys: List<String>): List<FeatureFlag> {
         val epoch = identityEpoch.get()
         val creditedAt = targetingChangedAt
+        val askedAt = sdkClock.elapsed()
         val flags = apiClient.evaluateFlags(distinctId, keys)
         identityMutex.withLock {
             if (!isCurrentIdentity(distinctId, epoch)) return@withLock
             cacheManager.set(
                 flagsCacheKey(distinctId, keys),
                 encodeFlags(flags),
-                staleTimeMs = staleTime(FLAGS_CACHE_STALE_TIME_MS, creditedAt),
+                staleTimeMs = staleTime(FLAGS_CACHE_STALE_TIME_MS, askedAt, creditedAt),
             )
             publishFlags(keys, flags)
             announce(ClientEvent.Flags(FlagsState(distinctId, identityGeneration, keys.ifEmpty { null }, flags, false)))
@@ -3998,9 +4068,17 @@ class VoidhashClient internal constructor(
     private fun needsRefresh(hit: CacheHit<*>?): Boolean =
         hit == null || hit.isStale || hit.createdAt <= targetingChangedAt
 
-    /** How long an answer stays fresh: not at all when the ad credited at [creditedAt] changed while it was asked for. */
-    private fun staleTime(staleTimeMs: Long, creditedAt: Long): Long =
-        if (creditedAt != targetingChangedAt) 1L else staleTimeMs
+    /**
+     * How long an answer asked for at [askedAt] stays fresh, counted from the asking: one that was
+     * on its way while the app was suspended is as old as that time. Not at all when the ad
+     * credited at [creditedAt] changed meanwhile.
+     */
+    private fun staleTime(staleTimeMs: Long, askedAt: Long, creditedAt: Long): Long {
+        if (creditedAt != targetingChangedAt) return 1L
+        val left = staleTimeMs - (sdkClock.elapsed() - askedAt)
+        // The cache takes 0 for "never stale", and a deadline already past as it is.
+        return if (left > 0) left else -1L
+    }
 
     internal fun targetingAttribution(id: String): JSONObject? {
         val result = attributionState.value
@@ -4405,10 +4483,8 @@ class VoidhashClient internal constructor(
      *   drawn; [FlowException.reason] says why. A flow that is not on its way to the screen within
      *   15 seconds of this call, because its paywall is still being resolved or its package
      *   downloaded, is not shown any more: that is [FlowFailure.UNAVAILABLE], and what was being
-     *   fetched is cached for the next call. A flow that sells products is shown only once Google
-     *   Play has a price for each of them, within the same 15 seconds: when the store cannot be
-     *   read, or lacks one of them, nothing is shown and the reason is
-     *   [FlowFailure.PRODUCTS_UNAVAILABLE]. Once shown, a flow stays for as long as the user takes.
+     *   fetched is cached for the next call. Prices load independently. Checkout becomes available
+     *   when a product has a current quote. Once shown, a flow stays for as long as the user takes.
      */
     suspend fun presentFlow(
         activity: Activity,
@@ -4438,6 +4514,10 @@ class VoidhashClient internal constructor(
 
         // From here on `dismissFlow()` cancels the presentation, also while it is being resolved,
         // and its deadline runs.
+        val epoch = identityEpoch.get()
+        val subject = identityStore.getDistinctId()
+        val engine = flowEngine()
+        val key = paywallCacheKey(subject, location, engine, interfaceRevision)
         val presentation = coordinator.beginPresentation(location, activity)
         try {
             // The refresh behind a read runs on the SDK's scope, so a dismissal or the deadline
@@ -4461,8 +4541,8 @@ class VoidhashClient internal constructor(
             } else {
                 null
             }
-            val shown = answer ?: bundled?.answer
-            if (shown == null) {
+            val assigned = answer ?: bundled?.answer
+            if (assigned == null) {
                 // A cold failed read is unavailable. A fresh or cached negative answer means the
                 // backend deliberately assigned no flow to this person.
                 throw if (resolved.isStale && resolved.isExpired) {
@@ -4472,10 +4552,36 @@ class VoidhashClient internal constructor(
                 }
             }
 
+            val offer = if (bundled != null) {
+                if (assigned.paywall.locationSlug != location) {
+                    throw FlowException(FlowFailure.UNAVAILABLE, "The flow assignment has changed")
+                }
+                val hash = assigned.paywall.flowPackage?.sha256
+                FlowOffer(
+                    assigned,
+                    FlowDisplay(
+                        allowed = { hash == null || flowPackages?.isWithdrawn(hash) != true },
+                        quarantine = { if (hash != null) flowPackages?.quarantine(hash) },
+                    ),
+                )
+            } else {
+                val admitted = try {
+                    admitFlow(key, subject, epoch, location, interfaceRevision)
+                } catch (_: FlowException) {
+                    // A refresh landing just now records its decision before its answer: the answer
+                    // read is refused already, and the one that replaces it is there once it is done.
+                    presentation.unlessEnded { singleFlight.join<PaywallRefresh>(key) } ?: return presentation.endedUnshown()
+                    admitFlow(key, subject, epoch, location, interfaceRevision)
+                }
+                admitted ?: throw FlowException(FlowFailure.NOT_ASSIGNED, "No flow is assigned to \"$location\"")
+            }
+
             // The store sheet of a purchase started from the flow launches from this activity.
             activitySink(activity)
             try {
-                return coordinator.present(activity, location, shown, presentation, input, actions, bundled?.bytes)
+                return coordinator.present(
+                    activity, location, offer.answer, presentation, input, actions, bundled?.bytes, offer.display,
+                )
             } finally {
                 // A flow presented in this one's place keeps the activity it was presented from.
                 if (!coordinator.isPresenting) activitySink(null)
@@ -4484,6 +4590,78 @@ class VoidhashClient internal constructor(
             presentation.close()
         }
     }
+
+    /**
+     * Admits the newest answer cached under [key], which may have landed since the one the
+     * presentation read; `null` when that newest answer is that nothing is assigned.
+     *
+     * An admitted flow stays admitted. A newer answer, the end of this one's time and a change of
+     * identity decide what the next presentation shows; only the withdrawal of its package takes
+     * the permission back.
+     */
+    private suspend fun admitFlow(
+        key: String, subject: String, epoch: Long, location: String, revision: Int,
+    ): FlowOffer? {
+        val hit = cacheManager.get(key)
+        val failure = paywallFailures[key]
+        if (hit == null || closed.get() || !isCurrentIdentity(subject, epoch) ||
+            gate?.isPaused == true || failure != null && failure != FailureClass.TRANSIENT
+        ) throw FlowException(FlowFailure.UNAVAILABLE, "The flow assignment has changed")
+        if (hit.value !is JSONObject) return null
+        return offer(hit, key, subject, epoch, location, revision)
+            ?: throw FlowException(FlowFailure.UNAVAILABLE, "Invalid flow assignment")
+    }
+
+    /**
+     * The flow [hit] assigns, and what a presentation may do with it; `null` when [subject] may
+     * not be shown it.
+     *
+     * [shown] is for the flow this device showed here last, which stands in while the package of
+     * the one in force cannot be downloaded. It is shown as the flow it is: with its own signed
+     * assignment and products, to the same person, for as long as it was signed for.
+     */
+    private suspend fun offer(
+        hit: CacheHit<*>, key: String, subject: String, epoch: Long, location: String, revision: Int, shown: Boolean = false,
+    ): FlowOffer? {
+        val engine = flowEngine()
+        val raw = hit.value as? JSONObject ?: return null
+        val answer = PaywallAnswer.fromJson(raw) ?: return null
+        // How long a signed answer may be shown is its verification's to say.
+        if (answer.paywall.locationSlug != location || !flowTrust.required && hit.isExpired) return null
+        val permit = if (flowTrust.required) {
+            withContext(ioDispatcher) {
+                flowTrust.verify(
+                    raw, subject, location, revision, engine, moment(),
+                    generation = flowSubjectGeneration(subject, engine), shown = shown,
+                )
+            } ?: return null
+        } else null
+        if (!isCurrentIdentity(subject, epoch)) return null
+        val packages = flowPackages
+        val hash = answer.paywall.flowPackage?.sha256
+        return FlowOffer(
+            answer,
+            FlowDisplay(
+                allowed = { permit?.allowed?.invoke() != false && (hash == null || packages?.isWithdrawn(hash) != true) },
+                confirm = {
+                    if (permit?.confirm?.invoke() != false) {
+                        cacheManager.setWithDeadlines("$key:shown", raw, staleAt = null, expiresAt = hit.expiresAt)
+                        if (hash != null) packages?.shown(location, hash)
+                    }
+                },
+                quarantine = { if (hash != null) packages?.quarantine(hash) },
+                journalScope = permit?.journalScope,
+                previous = {
+                    if (shown) null else {
+                        cacheManager.get("$key:shown")?.let { offer(it, key, subject, epoch, location, revision, shown = true) }
+                    }
+                },
+            ),
+        )
+    }
+
+    /** Now, for what must not depend on the device's clock being right. */
+    private fun moment() = FlowDeliveryTrust.Moment(clock(), sdkClock.elapsed())
 
     /**
      * Presents the flow assigned to a typed [location] above [activity], as the untyped
@@ -4710,6 +4888,8 @@ class VoidhashClient internal constructor(
      */
     internal fun publishSchema(schema: RuntimeSchema) {
         val wasMissing = schemaRef.getAndSet(schema) == null
+        schemaSettled.value = true
+        if (wasMissing) flowCoordinator?.productsKnown()
         if (wasMissing && billingReady.get()) {
             scope.launch {
                 runQuietly("reconcile observed transactions after schema refresh") {
@@ -4719,24 +4899,29 @@ class VoidhashClient internal constructor(
         }
     }
 
+    /** The schema could not be fetched; the refresh tries again and publishes it once it can. */
+    internal fun schemaUnavailable() {
+        schemaSettled.value = true
+    }
+
     /**
-     * Resolves the paywall release assigned to [location] without presenting it. Answered from
+     * Resolves the flow release assigned to [location] without presenting it. Answered from
      * the seven-day configuration cache first. `null` while no renderer is configured.
      *
      * Handing the answer to the app counts the person in the A/B test that chose it, as
      * presenting it would: an answer chosen by a test is reported as `$paywall_handed_off` on
      * every call that returns it, also one made only to see what the location shows.
      */
-    suspend fun resolvePaywall(location: String): ResolvedPaywall? =
-        resolvePaywallState(location).value
+    suspend fun resolveFlow(location: String): ResolvedFlow? =
+        resolveFlowState(location).value
 
     /**
-     * [resolvePaywall] with the freshness of the returned configuration attached. [revision] is
+     * [resolveFlow] with the freshness of the returned configuration attached. [revision] is
      * the revision of the location's interface the answer is for; left out, the one the app
      * configured or last presented the location with.
      */
-    suspend fun resolvePaywallState(location: String, revision: Int? = null): Stale<ResolvedPaywall?> {
-        takenOverBy?.let { return it.resolvePaywallState(location, revision) }
+    suspend fun resolveFlowState(location: String, revision: Int? = null): Stale<ResolvedFlow?> {
+        takenOverBy?.let { return it.resolveFlowState(location, revision) }
         val state = readPaywall(location, revision)
         state.value?.let { reportHandOff(location, it) }
         return Stale(state.value?.paywall, state.isStale, state.isExpired)
@@ -4769,20 +4954,40 @@ class VoidhashClient internal constructor(
                 hit to PaywallRefresh(null)
             } else {
                 decodeCached(cacheKey, raw, PaywallAnswer::fromJson)
-                    ?.let { decoded -> hit to PaywallRefresh(decoded.value) }
+                    ?.let { decoded -> hit to PaywallRefresh(decoded.value, raw) }
             }
         }
 
+        // How long a signed answer may be shown is its verification's to say: the dates of the
+        // cache follow the device's clock, which may be wrong.
         val state = readThrough(
             key = cacheKey,
             cached = cached?.second,
             isStale = needsRefresh(cached?.first),
-            isExpired = cached?.first?.isExpired == true,
+            isExpired = !flowTrust.required && cached?.first?.isExpired == true,
         ) { refreshPaywall(distinctId, location, interfaceRevision) }
             .value
 
+        var permit: FlowDeliveryTrust.Permit? = null
+        if (flowTrust.required && state.value?.raw != null) {
+            permit = withContext(ioDispatcher) {
+                flowTrust.verify(
+                    state.value.raw, distinctId, location, interfaceRevision, flowEngine(), moment(), stale = state.isStale,
+                    generation = flowSubjectGeneration(distinctId, flowEngine()),
+                )
+            }
+            if (permit == null) {
+                // Refused by the refresh this read started, whose answer replaces it.
+                val fresh = if (state.isStale) singleFlight.join<PaywallRefresh>(cacheKey) else null
+                return fresh?.let { Stale(it.answer) } ?: Stale(null, isStale = true, isExpired = true)
+            }
+        }
+        // An answer cached unverified by an earlier version is dropped as a refused one is.
+        if (!flowTrust.required && state.value?.raw != null && !FlowDeliveryTrust.unsignedAllowed(state.value.raw, flowEngine())) {
+            return Stale(null, isStale = true, isExpired = true)
+        }
         if (state.value?.answer != null) rememberLocation(location)
-        return Stale(state.value?.answer, state.isStale, state.isExpired)
+        return Stale(state.value?.answer, state.isStale || permit?.stale == true, state.isExpired)
     }
 
     /**
@@ -4791,6 +4996,7 @@ class VoidhashClient internal constructor(
      * long ago, none whose package an answer listed as withdrawn, and none the renderer cannot draw.
      */
     private suspend fun bundledFlow(coordinator: FlowCoordinator, location: String, revision: Int): BundledFlows.Flow? {
+        if (flowTrust.required) return null
         val bundledFlows = bundledFlows ?: return null
         val key = paywallCacheKey(identityStore.getDistinctId(), location, flowEngine(), revision)
         // Any answer cached here, an empty one included, was the server's; a failed read of a
@@ -4821,16 +5027,16 @@ class VoidhashClient internal constructor(
     private class PaywallJson(val raw: JSONObject?)
 
     /**
-     * The server's paywall answer for [location] as JSON, `"null"` when no paywall is assigned, for
-     * a host that renders flows itself or not at all: unlike [resolvePaywallState] it resolves
-     * without a renderer too. Cache-first like it; throws `PAYWALL_UNAVAILABLE` when nothing is
-     * cached and the server gives no answer. Handing it over is reported as [resolvePaywall]
+     * The server's answer for [location] as JSON, `"null"` when no flow is assigned, for
+     * a host that renders flows itself or not at all: unlike [resolveFlowState] it resolves
+     * without a renderer too. Cache-first like it; throws `FLOW_UNAVAILABLE` when nothing is
+     * cached and the server gives no answer. Handing it over is reported as [resolveFlow]
      * reports it, and the JSON leaves out the answer's exposure token, which is the SDK's alone.
      */
     @VoidhashHostApi
-    suspend fun resolvePaywallJson(location: String): String {
-        takenOverBy?.let { return it.resolvePaywallJson(location) }
-        if (untilUnlock != null) throw deviceLocked("resolve a paywall")
+    suspend fun resolveFlowJson(location: String): String {
+        takenOverBy?.let { return it.resolveFlowJson(location) }
+        if (untilUnlock != null) throw deviceLocked("resolve a flow")
         if (!enabled) return "null"
         cacheManager.awaitWarm()
         val distinctId = identityStore.getDistinctId()
@@ -4842,12 +5048,27 @@ class VoidhashClient internal constructor(
             key = "$cacheKey#json",
             cached = cached?.second,
             isStale = needsRefresh(cached?.first),
-            isExpired = cached?.first?.isExpired == true,
-        ) { PaywallJson(fetchPaywall(distinctId, location, revision)) }
+            isExpired = !flowTrust.required && cached?.first?.isExpired == true,
+        ) {
+            try {
+                PaywallJson(fetchPaywall(distinctId, location, revision))
+            } finally {
+                flowCoordinator?.packagesWithdrawn()
+            }
+        }
         surfaceAuthenticationFailure(answeredWithNothing = read.value.value == null)
         val answer = read.value.value
-            ?: throw VoidhashException("PAYWALL_UNAVAILABLE", "The paywall for \"$location\" could not be resolved")
+            ?: throw VoidhashException("FLOW_UNAVAILABLE", "The flow for \"$location\" could not be resolved")
         val raw = answer.raw ?: return "null"
+        if (flowTrust.required && withContext(ioDispatcher) {
+            flowTrust.verify(
+                raw, distinctId, location, revision, flowEngine(), moment(), stale = read.value.isStale,
+                generation = flowSubjectGeneration(distinctId, flowEngine()),
+            )
+        } == null) throw VoidhashException("FLOW_UNAVAILABLE", "Invalid flow assignment")
+        if (!flowTrust.required && !FlowDeliveryTrust.unsignedAllowed(raw, flowEngine())) {
+            throw VoidhashException("FLOW_UNAVAILABLE", "Invalid flow assignment")
+        }
         PaywallAnswer.fromJson(raw)?.let { resolved ->
             rememberLocation(location)
             reportHandOff(location, resolved)
@@ -4871,14 +5092,20 @@ class VoidhashClient internal constructor(
         } catch (error: CancellationException) {
             throw error
         } catch (error: Throwable) {
-            onWarning("Failed to refresh the paywall cache: ${error.message}")
+            onWarning("Failed to refresh the flow cache: ${error.message}")
             null
         }
     }
 
     private suspend fun refreshPaywall(distinctId: String, location: String, revision: Int): PaywallRefresh {
         if (!flowsEnabled) return PaywallRefresh(null)
-        return PaywallRefresh(fetchPaywall(distinctId, location, revision)?.let(PaywallAnswer::fromJson))
+        val raw = try {
+            fetchPaywall(distinctId, location, revision)
+        } finally {
+            // An answer that is refused still counts for what it withdraws.
+            flowCoordinator?.packagesWithdrawn()
+        }
+        return PaywallRefresh(raw?.let(PaywallAnswer::fromJson), raw)
     }
 
     /**
@@ -4897,17 +5124,63 @@ class VoidhashClient internal constructor(
         val engine = flowEngine()
         val failureKey = paywallCacheKey(distinctId, location, engine, revision)
         val creditedAt = targetingChangedAt
+        val askedAt = sdkClock.elapsed()
+        val before = if (flowTrust.required) {
+            withContext(ioDispatcher) { flowTrust.observe(distinctId, location) }
+                ?: throw VoidhashException("INVALID_PAYLOAD", "Could not read the flow assignment")
+        } else null
+        // Only an engine that runs signed flows reports one; any other resolves as before.
+        val generation = if (engine?.runsSignedFlows == true) {
+            withContext(ioDispatcher) { flowSubjectGeneration(distinctId, engine) }
+        } else null
         val raw = try {
-            apiClient.resolvePaywallRaw(distinctId, location, engine, revision, reportsExposure = true)
+            if (before == null) {
+                val result = if (generation == null) {
+                    apiClient.resolveFlowRaw(distinctId, location, engine, revision, reportsExposure = true)
+                } else {
+                    apiClient.resolveFlowRaw(distinctId, location, engine, revision, true, null, generation)
+                }
+                // Without signing roots nothing is verified, so no answer this engine may only be
+                // shown signed is cached or handed over: refused as a failed verification is.
+                if (result != null && !FlowDeliveryTrust.unsignedAllowed(result, engine)) {
+                    throw VoidhashException("INVALID_PAYLOAD", "Invalid flow assignment")
+                }
+                result
+            } else {
+                val nonce = java.util.UUID.randomUUID().toString()
+                val result = apiClient.resolveFlowRaw(
+                    distinctId, location, engine, revision, reportsExposure = true, nonce = nonce, generation = generation,
+                )
+                if (result != null && withContext(ioDispatcher) {
+                        flowTrust.verify(result, distinctId, location, revision, engine, moment(), nonce, generation = generation) == null
+                    }
+                ) throw VoidhashException("INVALID_PAYLOAD", "Invalid flow assignment")
+                result
+            }
         } catch (error: CancellationException) {
             throw error
-        } catch (error: Throwable) {
-            paywallFailures[failureKey] = classifyFailure(error)
+        } catch (error: FlowDeliveryTrust.OutOfOrder) {
+            // An answer that arrived after a newer one changes nothing here but what it withdraws,
+            // which the check above recorded.
             throw error
+        } catch (error: Throwable) {
+            // Only Voidhash's own refusal ends the flow this device holds. An answer that is
+            // unreadable, unproven or for another engine counts as no answer at all.
+            val failure = if (error is VoidhashApiException) classifyFailure(error) else FailureClass.TRANSIENT
+            if (failure != FailureClass.TRANSIENT) {
+                if (before != null && !withContext(ioDispatcher) { flowTrust.deny(before) }) throw error
+                cacheManager.delete("$failureKey:shown")
+            }
+            paywallFailures[failureKey] = failure
+            throw error
+        }
+        if (raw == null && before != null && !withContext(ioDispatcher) { flowTrust.deny(before) }) {
+            throw VoidhashException("INVALID_PAYLOAD", "Flow assignment changed")
         }
         paywallFailures.remove(failureKey)
         identityMutex.withLock {
             if (isCurrentIdentity(distinctId, epoch)) {
+                if (raw == null) cacheManager.delete("$failureKey:shown")
                 // Stored under the engine and the revision the request reported, the ones the
                 // answer was decided for.
                 cacheManager.set(
@@ -4916,6 +5189,7 @@ class VoidhashClient internal constructor(
                     ttlMs = PAYWALL_CACHE_TTL_MS,
                     staleTimeMs = staleTime(
                         if (raw == null) EMPTY_PAYWALL_CACHE_STALE_TIME_MS else PAYWALL_CACHE_STALE_TIME_MS,
+                        askedAt,
                         creditedAt,
                     ),
                 )
@@ -5532,7 +5806,7 @@ class VoidhashClient internal constructor(
     }
 
     /** Where the variables of the flow [key] names are saved for [distinctId]. */
-    private fun flowStateCacheKey(distinctId: String, key: String): String = "flow-state:$distinctId:$key"
+    private fun flowStateCacheKey(distinctId: String, key: String): String = "$FLOW_STATE_KEY_PREFIX$distinctId:$key"
 
     private fun encodeFlags(flags: List<FeatureFlag>): JSONArray = JSONArray(
         flags.map { flag ->

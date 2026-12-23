@@ -71,11 +71,11 @@ class InsightInput
      */
     protected $filters;
     /**
-     * @var ExploreStoreDimension|ExploreProductDimension|ExploreCountryDimension|ExploreBillingPeriodDimension|ExplorePaywallDimension|ExplorePlacementDimension|ExploreOfferDimension|ExploreAcquisitionSourceDimension|ExplorePlanDimension|ExploreTraitDimension|ExplorePropertyDimension|ExploreCohortDimension|ExploreGroupDimension
+     * @var ExploreStoreDimension|ExploreProductDimension|ExploreCountryDimension|ExploreBillingPeriodDimension|ExploreFlowDimension|ExplorePlacementDimension|ExploreOfferDimension|ExploreAcquisitionSourceDimension|ExplorePlanDimension|ExploreTraitDimension|ExplorePropertyDimension|ExploreCohortDimension|ExploreGroupDimension
      */
     protected $split;
     /**
-     * @var ExploreStoreDimension|ExploreProductDimension|ExploreCountryDimension|ExploreBillingPeriodDimension|ExplorePaywallDimension|ExplorePlacementDimension|ExploreOfferDimension|ExploreAcquisitionSourceDimension|ExplorePlanDimension|ExploreTraitDimension|ExplorePropertyDimension|ExploreCohortDimension|ExploreGroupDimension
+     * @var ExploreStoreDimension|ExploreProductDimension|ExploreCountryDimension|ExploreBillingPeriodDimension|ExploreFlowDimension|ExplorePlacementDimension|ExploreOfferDimension|ExploreAcquisitionSourceDimension|ExplorePlanDimension|ExploreTraitDimension|ExplorePropertyDimension|ExploreCohortDimension|ExploreGroupDimension
      */
     protected $secondSplit;
     /**
@@ -337,14 +337,14 @@ class InsightInput
         return $this;
     }
     /**
-     * @return ExploreStoreDimension|ExploreProductDimension|ExploreCountryDimension|ExploreBillingPeriodDimension|ExplorePaywallDimension|ExplorePlacementDimension|ExploreOfferDimension|ExploreAcquisitionSourceDimension|ExplorePlanDimension|ExploreTraitDimension|ExplorePropertyDimension|ExploreCohortDimension|ExploreGroupDimension
+     * @return ExploreStoreDimension|ExploreProductDimension|ExploreCountryDimension|ExploreBillingPeriodDimension|ExploreFlowDimension|ExplorePlacementDimension|ExploreOfferDimension|ExploreAcquisitionSourceDimension|ExplorePlanDimension|ExploreTraitDimension|ExplorePropertyDimension|ExploreCohortDimension|ExploreGroupDimension
      */
     public function getSplit()
     {
         return $this->split;
     }
     /**
-     * @param ExploreStoreDimension|ExploreProductDimension|ExploreCountryDimension|ExploreBillingPeriodDimension|ExplorePaywallDimension|ExplorePlacementDimension|ExploreOfferDimension|ExploreAcquisitionSourceDimension|ExplorePlanDimension|ExploreTraitDimension|ExplorePropertyDimension|ExploreCohortDimension|ExploreGroupDimension $split
+     * @param ExploreStoreDimension|ExploreProductDimension|ExploreCountryDimension|ExploreBillingPeriodDimension|ExploreFlowDimension|ExplorePlacementDimension|ExploreOfferDimension|ExploreAcquisitionSourceDimension|ExplorePlanDimension|ExploreTraitDimension|ExplorePropertyDimension|ExploreCohortDimension|ExploreGroupDimension $split
      *
      * @return self
      */
@@ -355,14 +355,14 @@ class InsightInput
         return $this;
     }
     /**
-     * @return ExploreStoreDimension|ExploreProductDimension|ExploreCountryDimension|ExploreBillingPeriodDimension|ExplorePaywallDimension|ExplorePlacementDimension|ExploreOfferDimension|ExploreAcquisitionSourceDimension|ExplorePlanDimension|ExploreTraitDimension|ExplorePropertyDimension|ExploreCohortDimension|ExploreGroupDimension
+     * @return ExploreStoreDimension|ExploreProductDimension|ExploreCountryDimension|ExploreBillingPeriodDimension|ExploreFlowDimension|ExplorePlacementDimension|ExploreOfferDimension|ExploreAcquisitionSourceDimension|ExplorePlanDimension|ExploreTraitDimension|ExplorePropertyDimension|ExploreCohortDimension|ExploreGroupDimension
      */
     public function getSecondSplit()
     {
         return $this->secondSplit;
     }
     /**
-     * @param ExploreStoreDimension|ExploreProductDimension|ExploreCountryDimension|ExploreBillingPeriodDimension|ExplorePaywallDimension|ExplorePlacementDimension|ExploreOfferDimension|ExploreAcquisitionSourceDimension|ExplorePlanDimension|ExploreTraitDimension|ExplorePropertyDimension|ExploreCohortDimension|ExploreGroupDimension $secondSplit
+     * @param ExploreStoreDimension|ExploreProductDimension|ExploreCountryDimension|ExploreBillingPeriodDimension|ExploreFlowDimension|ExplorePlacementDimension|ExploreOfferDimension|ExploreAcquisitionSourceDimension|ExplorePlanDimension|ExploreTraitDimension|ExplorePropertyDimension|ExploreCohortDimension|ExploreGroupDimension $secondSplit
      *
      * @return self
      */

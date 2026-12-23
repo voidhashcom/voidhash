@@ -11,7 +11,21 @@ open class VoidhashException(
     val code: String,
     val description: String,
     cause: Throwable? = null,
-) : RuntimeException("$code: $description", cause)
+) : RuntimeException("$code: $description", cause) {
+    /**
+     * Whether this failure of a purchase came before the store's sheet could open, so nothing was
+     * bought. `false` says nothing either way. Whoever knows it says so, since the code does not.
+     */
+    internal var nothingBought: Boolean = false
+}
+
+/** Runs what a purchase does before the store is asked to sell: failing there, it bought nothing. */
+internal inline fun <T> beforeStoreSheet(block: () -> T): T = try {
+    block()
+} catch (error: VoidhashException) {
+    error.nothingBought = true
+    throw error
+}
 
 /**
  * A purchase the store refused, with the store's reason when it gave one.

@@ -19,7 +19,7 @@ class SchemaLocationJsonEncoding
      */
     protected $description;
     /**
-     * What an app provides at the location: the inputs it passes to a flow, the outputs and outcomes it reads back and the app actions it handles, with the `revision` it is at. A paywall can be shown at the location only when its deployed flow asks for nothing the interface lacks, and code generated for an app is built from it.
+     * What an app provides at the location: the inputs it passes to a flow, the outputs and outcomes it reads back and the app actions it handles, with the `revision` it is at. A flow can be shown at the location only when its deployed build asks for nothing the interface lacks, and code generated for an app is built from it.
      *
      * @var LocationInterface
      */
@@ -31,7 +31,7 @@ class SchemaLocationJsonEncoding
      */
     protected $name;
     /**
-     * The location's slug, which the app shows paywalls by.
+     * The location's slug, which the app shows flows by.
      *
      * @var string
      */
@@ -59,7 +59,7 @@ class SchemaLocationJsonEncoding
         return $this;
     }
     /**
-     * What an app provides at the location: the inputs it passes to a flow, the outputs and outcomes it reads back and the app actions it handles, with the `revision` it is at. A paywall can be shown at the location only when its deployed flow asks for nothing the interface lacks, and code generated for an app is built from it.
+     * What an app provides at the location: the inputs it passes to a flow, the outputs and outcomes it reads back and the app actions it handles, with the `revision` it is at. A flow can be shown at the location only when its deployed build asks for nothing the interface lacks, and code generated for an app is built from it.
      *
      * @return LocationInterface
      */
@@ -68,7 +68,7 @@ class SchemaLocationJsonEncoding
         return $this->interface;
     }
     /**
-     * What an app provides at the location: the inputs it passes to a flow, the outputs and outcomes it reads back and the app actions it handles, with the `revision` it is at. A paywall can be shown at the location only when its deployed flow asks for nothing the interface lacks, and code generated for an app is built from it.
+     * What an app provides at the location: the inputs it passes to a flow, the outputs and outcomes it reads back and the app actions it handles, with the `revision` it is at. A flow can be shown at the location only when its deployed build asks for nothing the interface lacks, and code generated for an app is built from it.
      *
      * @param LocationInterface $interface
      *
@@ -103,7 +103,7 @@ class SchemaLocationJsonEncoding
         return $this;
     }
     /**
-     * The location's slug, which the app shows paywalls by.
+     * The location's slug, which the app shows flows by.
      *
      * @return string
      */
@@ -112,7 +112,7 @@ class SchemaLocationJsonEncoding
         return $this->slug;
     }
     /**
-     * The location's slug, which the app shows paywalls by.
+     * The location's slug, which the app shows flows by.
      *
      * @param string $slug
      *

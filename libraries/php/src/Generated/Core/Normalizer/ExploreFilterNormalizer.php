@@ -48,7 +48,7 @@ class ExploreFilterNormalizer implements DenormalizerInterface, NormalizerInterf
             } elseif (is_array($data['dimension']) and (\array_key_exists('kind', $data['dimension']) and $data['dimension']['kind'] == 'billing_period')) {
                 $value = $this->denormalizer->denormalize($data['dimension'], \Voidhash\Generated\Core\Model\ExploreBillingPeriodDimension::class, 'json', $context);
             } elseif (is_array($data['dimension']) and (\array_key_exists('kind', $data['dimension']) and $data['dimension']['kind'] == 'paywall')) {
-                $value = $this->denormalizer->denormalize($data['dimension'], \Voidhash\Generated\Core\Model\ExplorePaywallDimension::class, 'json', $context);
+                $value = $this->denormalizer->denormalize($data['dimension'], \Voidhash\Generated\Core\Model\ExploreFlowDimension::class, 'json', $context);
             } elseif (is_array($data['dimension']) and (\array_key_exists('kind', $data['dimension']) and $data['dimension']['kind'] == 'placement')) {
                 $value = $this->denormalizer->denormalize($data['dimension'], \Voidhash\Generated\Core\Model\ExplorePlacementDimension::class, 'json', $context);
             } elseif (is_array($data['dimension']) and (\array_key_exists('kind', $data['dimension']) and $data['dimension']['kind'] == 'offer')) {

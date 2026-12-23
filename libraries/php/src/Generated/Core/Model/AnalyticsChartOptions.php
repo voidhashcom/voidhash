@@ -49,7 +49,7 @@ class AnalyticsChartOptions
      */
     protected $period;
     /**
-     * Only the paywall location with this id; a paywall chart covers every location without it.
+     * Only the location with this id; a flow chart covers every location without it.
      *
      * @var string|null
      */
@@ -205,7 +205,7 @@ class AnalyticsChartOptions
         return $this;
     }
     /**
-     * Only the paywall location with this id; a paywall chart covers every location without it.
+     * Only the location with this id; a flow chart covers every location without it.
      *
      * @return string|null
      */
@@ -214,7 +214,7 @@ class AnalyticsChartOptions
         return $this->placementId;
     }
     /**
-     * Only the paywall location with this id; a paywall chart covers every location without it.
+     * Only the location with this id; a flow chart covers every location without it.
      *
      * @param string|null $placementId
      *

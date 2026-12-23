@@ -25,7 +25,13 @@ class SdkResolvedPaywallJsonEncoding
      */
     protected $showing;
     /**
-     * The SHA-256 hashes, as hex, of flow packages withdrawn as bad that the app may hold for this location: never show one of them, not even as the package last shown here when the served one cannot be downloaded. At most 20, the most recently withdrawn of the flows read here; never the served package's hash. Left out when none is, as most answers are, and by servers that predate withdrawals.
+     * Signed flow delivery v2. Verify the release against the exact requirements string, which says what an app needs to show the flow. Verify the assignment for this installation, audience, identity generation, nonce and location until expiresAt (Unix milliseconds).
+     *
+     * @var SdkResolvedPaywallJsonEncodingProof|null
+     */
+    protected $proof;
+    /**
+     * SHA-256 hashes of withdrawn flow packages in hex, newest withdrawal first. Never show these packages, including from cache. The complete list contains up to 200 distinct hashes, up to 100 from the location's own flow and 100 from the flow served. It excludes the served package and is omitted when empty.
      *
      * @var list<string>|null
      */
@@ -75,7 +81,29 @@ class SdkResolvedPaywallJsonEncoding
         return $this;
     }
     /**
-     * The SHA-256 hashes, as hex, of flow packages withdrawn as bad that the app may hold for this location: never show one of them, not even as the package last shown here when the served one cannot be downloaded. At most 20, the most recently withdrawn of the flows read here; never the served package's hash. Left out when none is, as most answers are, and by servers that predate withdrawals.
+     * Signed flow delivery v2. Verify the release against the exact requirements string, which says what an app needs to show the flow. Verify the assignment for this installation, audience, identity generation, nonce and location until expiresAt (Unix milliseconds).
+     *
+     * @return SdkResolvedPaywallJsonEncodingProof|null
+     */
+    public function getProof(): ?SdkResolvedPaywallJsonEncodingProof
+    {
+        return $this->proof;
+    }
+    /**
+     * Signed flow delivery v2. Verify the release against the exact requirements string, which says what an app needs to show the flow. Verify the assignment for this installation, audience, identity generation, nonce and location until expiresAt (Unix milliseconds).
+     *
+     * @param SdkResolvedPaywallJsonEncodingProof|null $proof
+     *
+     * @return self
+     */
+    public function setProof(?SdkResolvedPaywallJsonEncodingProof $proof): self
+    {
+        $this->initialized['proof'] = true;
+        $this->proof = $proof;
+        return $this;
+    }
+    /**
+     * SHA-256 hashes of withdrawn flow packages in hex, newest withdrawal first. Never show these packages, including from cache. The complete list contains up to 200 distinct hashes, up to 100 from the location's own flow and 100 from the flow served. It excludes the served package and is omitted when empty.
      *
      * @return list<string>|null
      */
@@ -84,7 +112,7 @@ class SdkResolvedPaywallJsonEncoding
         return $this->withdrawnPackages;
     }
     /**
-     * The SHA-256 hashes, as hex, of flow packages withdrawn as bad that the app may hold for this location: never show one of them, not even as the package last shown here when the served one cannot be downloaded. At most 20, the most recently withdrawn of the flows read here; never the served package's hash. Left out when none is, as most answers are, and by servers that predate withdrawals.
+     * SHA-256 hashes of withdrawn flow packages in hex, newest withdrawal first. Never show these packages, including from cache. The complete list contains up to 200 distinct hashes, up to 100 from the location's own flow and 100 from the flow served. It excludes the served package and is omitted when empty.
      *
      * @param list<string>|null $withdrawnPackages
      *

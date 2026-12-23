@@ -37,8 +37,8 @@ class DeployExperimentVariantBodyJsonEncodingNormalizer implements DenormalizerI
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
-        if (\array_key_exists('paywallLocationId', $data)) {
-            $object->setPaywallLocationId($data['paywallLocationId']);
+        if (\array_key_exists('locationId', $data)) {
+            $object->setLocationId($data['locationId']);
         }
         if (\array_key_exists('buildId', $data)) {
             $object->setBuildId($data['buildId']);
@@ -51,7 +51,7 @@ class DeployExperimentVariantBodyJsonEncodingNormalizer implements DenormalizerI
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
     {
         $dataArray = [];
-        $dataArray['paywallLocationId'] = $data->getPaywallLocationId();
+        $dataArray['locationId'] = $data->getLocationId();
         $dataArray['buildId'] = $data->getBuildId();
         if ($data->isInitialized('environment') && null !== $data->getEnvironment()) {
             $dataArray['environment'] = $data->getEnvironment();

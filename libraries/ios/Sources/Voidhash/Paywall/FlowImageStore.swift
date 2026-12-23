@@ -103,12 +103,18 @@ public actor FlowImageStore {
     /// Whether `data` starts as an image of a format the renderer decodes: PNG, JPEG, WebP or
     /// GIF, told by the same leading bytes the renderer goes by.
     public static func isImage(_ data: Data) -> Bool {
+        imageType(data) != nil
+    }
+
+    /// The encoded type, independent of file extension or server response headers.
+    @_spi(VoidhashFlows)
+    public static func imageType(_ data: Data) -> String? {
         let head = [UInt8](data.prefix(12))
-        return head.starts(with: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
-            || head.starts(with: [0xff, 0xd8, 0xff])
-            || head.starts(with: Array("GIF8".utf8))
-            || (head.count == 12 && head.starts(with: Array("RIFF".utf8))
-                && Array(head[8...]) == Array("WEBP".utf8))
+        if head.starts(with: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) { return "image/png" }
+        if head.starts(with: [0xff, 0xd8, 0xff]) { return "image/jpeg" }
+        if head.starts(with: "GIF87a".utf8) || head.starts(with: "GIF89a".utf8) { return "image/gif" }
+        if head.starts(with: "RIFF".utf8), head.dropFirst(8).starts(with: "WEBP".utf8) { return "image/webp" }
+        return nil
     }
 
     /// Throws ``FlowImageMismatch`` unless `image` hashes to `sha256`, the hex SHA-256 its flow's
@@ -125,13 +131,18 @@ public actor FlowImageStore {
     /// for an image its flow's build pinned to `sha256`, none that hashes to it. Reading it
     /// counts as showing it.
     public func image(at urlString: String, sha256: String?) -> Data? {
-        guard let file = file(for: urlString), let stored = try? Data(contentsOf: file) else {
+        guard let file = file(for: urlString),
+            let handle = try? FileHandle(forReadingFrom: file) else { return nil }
+        defer { try? handle.close() }
+        let limit = Self.maxImageBytes + Self.digestLength
+        guard let stored = try? handle.read(upToCount: limit + 1), stored.count <= limit else {
+            try? FileManager.default.removeItem(at: file)
             return nil
         }
         let image = stored.dropFirst(FlowImageStore.digestLength)
         let digest = SHA256.hash(data: image)
         guard stored.count > FlowImageStore.digestLength,
-            Data(digest) == stored.prefix(FlowImageStore.digestLength),
+            Data(digest) == stored.prefix(FlowImageStore.digestLength), Self.isImage(image),
             sha256 == nil || FlowPackageStore.hex(digest) == sha256?.lowercased()
         else {
             try? FileManager.default.removeItem(at: file)

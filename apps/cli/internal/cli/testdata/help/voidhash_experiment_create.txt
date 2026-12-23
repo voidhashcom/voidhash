@@ -1,9 +1,9 @@
 Set up an experiment as a draft, optionally with its arms. Nothing changes for end users until it is
 started.
 
-An arm shows a paywall at a paywall location (--arm NAME=PAYWALL with --location, or
-NAME=LOCATION:PAYWALL), gives feature flags a value (--flag KEY=VALUE,VALUE, one value per arm), or
-both. The first arm is the control unless --control names another.
+An arm shows a flow at a location (--arm NAME=FLOW with --location, or NAME=LOCATION:FLOW), gives
+feature flags a value (--flag KEY=VALUE,VALUE, one value per arm), or both. The first arm is the
+control unless --control names another.
 
 Without an audience it enrolls everyone who reaches it. --people, --new-within, --when, --in and
 --enroll set one: which end users by when they were first seen, the conditions (written as a flag
@@ -16,22 +16,22 @@ Usage:
 Flags:
       --app <app>                The app to act on: its id, slug, organization/slug or name
                                  (default: this directory's app, then your default app)
-      --arm <NAME=PAYWALL>       An arm as NAME=PAYWALL (with --location) or
-                                 NAME=LOCATION:PAYWALL[,LOCATION:PAYWALL], the control first.
-                                 Replaces the arms (can be repeated)
+      --arm <NAME=FLOW>          An arm as NAME=FLOW (with --location) or
+                                 NAME=LOCATION:FLOW[,LOCATION:FLOW], the control first. Replaces the
+                                 arms (can be repeated)
       --control <name>           Which --arm is the control, by its name (default: the first)
       --enroll <share>           The share of the matching end users it enrolls, such as 50%
                                  (default: 100%); once it has started it can only be raised
       --flag <KEY=VALUE,VALUE>   A feature flag the arms set, as KEY=VALUE,VALUE with one value per
                                  --arm, in order: on, off, or one of the flag's variant keys; an
-                                 --arm needs no paywall then (can be repeated)
+                                 --arm needs no flow then (can be repeated)
   -h, --help                     Show help for this command
       --hypothesis <hypothesis>  What you expect to happen
       --in <cohort>              Enroll only members of a static cohort, written cohort:<id>; repeat
                                  it for any of several. Replaces the audience's cohorts (can be
                                  repeated)
       --json                     Print the API objects as JSON, for scripts
-      --location <location>      The paywall location every --arm NAME=PAYWALL shows at
+      --location <location>      The location every --arm NAME=FLOW shows at
       --metric <event>           The event that counts as a conversion (default:
                                  purchase_completed); fixed once it starts
       --name <name>              Its name, such as Annual-first onboarding

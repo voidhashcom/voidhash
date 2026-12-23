@@ -89,12 +89,12 @@ class AnalyticsChartOptionsResultNormalizer implements DenormalizerInterface, No
             }
             $object->setPlacements($values_6);
         }
-        if (\array_key_exists('paywalls', $data)) {
+        if (\array_key_exists('flows', $data)) {
             $values_7 = [];
-            foreach ($data['paywalls'] as $value_7) {
+            foreach ($data['flows'] as $value_7) {
                 $values_7[] = $this->denormalizer->denormalize($value_7, \Voidhash\Generated\Core\Model\Objects1::class, 'json', $context);
             }
-            $object->setPaywalls($values_7);
+            $object->setFlows($values_7);
         }
         if (\array_key_exists('offers', $data)) {
             $values_8 = [];
@@ -180,10 +180,10 @@ class AnalyticsChartOptionsResultNormalizer implements DenormalizerInterface, No
         }
         $dataArray['placements'] = $values_6;
         $values_7 = [];
-        foreach ($data->getPaywalls() as $value_7) {
+        foreach ($data->getFlows() as $value_7) {
             $values_7[] = $this->normalizer->normalize($value_7, 'json', $context);
         }
-        $dataArray['paywalls'] = $values_7;
+        $dataArray['flows'] = $values_7;
         $values_8 = [];
         foreach ($data->getOffers() as $value_8) {
             $values_8[] = $this->normalizer->normalize($value_8, 'json', $context);

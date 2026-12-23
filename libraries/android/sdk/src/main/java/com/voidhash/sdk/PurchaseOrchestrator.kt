@@ -6,7 +6,7 @@ import com.voidhash.core.billing.BillingProductDetail
 import com.voidhash.core.billing.BillingProductType
 import com.voidhash.core.billing.BillingSubscriptionReplacement
 import com.voidhash.sdk.api.DevelopmentPurchaseRequest
-import com.voidhash.sdk.api.PurchasePaywallContext
+import com.voidhash.sdk.api.PurchaseFlowContext
 import com.voidhash.sdk.api.SYNC_TRANSACTION_INTENT_PURCHASE
 import com.voidhash.sdk.api.SYNC_TRANSACTION_INTENT_RESTORE
 import com.voidhash.sdk.api.SYNC_TRANSACTION_INTENT_SYNC
@@ -428,7 +428,7 @@ internal class PurchaseOrchestrator(
      * A product the user already owns fails with `ITEM_ALREADY_OWNED`, and starts a scan of the
      * store that delivers and finishes what the SDK owns of it.
      *
-     * With [paywallContext], the receipt names the paywall the purchase was started from, also
+     * With [flowContext], the receipt names the paywall the purchase was started from, also
      * when Google Play completes a pending purchase later.
      *
      * With [VoidhashPurchaseOptions.replacing], the purchase replaces the subscription it names
@@ -449,9 +449,36 @@ internal class PurchaseOrchestrator(
         product: VoidhashProduct,
         schema: RuntimeSchema,
         options: VoidhashPurchaseOptions = VoidhashPurchaseOptions(),
-        paywallContext: PurchasePaywallContext? = null,
+        flowContext: PurchaseFlowContext? = null,
         refusesSecondSubscription: Boolean = false,
     ): VoidhashPurchaseResult {
+        val offer = beforeStoreSheet { offerToBuy(product, schema, options, refusesSecondSubscription) }
+        val sheetProductIds = listOfNotNull(product.storeProductId, options.replacing?.product?.storeProductId).distinct()
+        sheetProductIds.forEach { openSheets.merge(it, 1, Int::plus) }
+        val bought = try {
+            buy(product, schema, options, offer.token, flowContext)?.also { bought ->
+                // From here on its update is this purchase's answer, whenever the observer gets to it.
+                if (bought.transaction.purchaseState == "purchased") answeredTransactions += announcementKey(bought.transaction)
+            }
+        } finally {
+            sheetProductIds.forEach { productId -> openSheets.computeIfPresent(productId) { _, sheets -> (sheets - 1).takeIf { it > 0 } } }
+        }
+        if (bought == null) return VoidhashPurchaseResult.Cancelled
+        if (bought.transaction.purchaseState == "pending") return VoidhashPurchaseResult.Pending
+        val transaction = bought.transaction
+        return VoidhashPurchaseResult.Purchased(
+            transaction.toPublic(offer.offer),
+            synced = complete(transaction, schema, bought.readOnlyAtPurchaseStart, bought.distinctId, flowContext),
+        )
+    }
+
+    /** What [purchase] buys [product] with, once nothing the SDK knows of stands in its way. */
+    private suspend fun offerToBuy(
+        product: VoidhashProduct,
+        schema: RuntimeSchema,
+        options: VoidhashPurchaseOptions,
+        refusesSecondSubscription: Boolean,
+    ): OfferChoice {
         if (options.quantity != 1) {
             throw VoidhashException(
                 "INVALID_ARGUMENT",
@@ -467,23 +494,7 @@ internal class PurchaseOrchestrator(
             )
         }
         if (refusesSecondSubscription && options.replacing == null) requireNoOtherSubscription(product)
-        val sheetProductIds = listOfNotNull(product.storeProductId, options.replacing?.product?.storeProductId).distinct()
-        sheetProductIds.forEach { openSheets.merge(it, 1, Int::plus) }
-        val bought = try {
-            buy(product, schema, options, offer.token, paywallContext)?.also { bought ->
-                // From here on its update is this purchase's answer, whenever the observer gets to it.
-                if (bought.transaction.purchaseState == "purchased") answeredTransactions += announcementKey(bought.transaction)
-            }
-        } finally {
-            sheetProductIds.forEach { productId -> openSheets.computeIfPresent(productId) { _, sheets -> (sheets - 1).takeIf { it > 0 } } }
-        }
-        if (bought == null) return VoidhashPurchaseResult.Cancelled
-        if (bought.transaction.purchaseState == "pending") return VoidhashPurchaseResult.Pending
-        val transaction = bought.transaction
-        return VoidhashPurchaseResult.Purchased(
-            transaction.toPublic(offer.offer),
-            synced = complete(transaction, schema, bought.readOnlyAtPurchaseStart, bought.distinctId, paywallContext),
-        )
+        return offer
     }
 
     /** The Play offer token a purchase buys with, and the offer it applies as its transaction names it. */
@@ -744,7 +755,7 @@ internal class PurchaseOrchestrator(
         schema: RuntimeSchema,
         options: VoidhashPurchaseOptions,
         offerToken: String?,
-        paywallContext: PurchasePaywallContext?,
+        flowContext: PurchaseFlowContext?,
     ): Bought? {
         val replacing = options.replacing
         // Pinned at purchase start: a purchase this SDK owns must still be
@@ -779,7 +790,7 @@ internal class PurchaseOrchestrator(
             .apply { if (inheritsAccountToken) put("distinctId", distinctId) }
             .apply { if (accountToken == null) put(NO_ACCOUNT_TOKEN_FIELD, true) }
             .apply { if (replacedToken != null) put("replaces", replacedToken) }
-            .apply { if (paywallContext != null) put("paywallContext", paywallContext.toJson()) }
+            .apply { if (flowContext != null) put("paywallContext", flowContext.toJson()) }
         val markers = reportedProductIds.map { productId -> writeLaunchMarker(productId, launch, accountToken ?: ownAccountToken) }
         // Play announces a purchase to the observer before the buy that made it gets its answer.
         // One that will carry no account id has nothing else to be known by until it is marked.
@@ -853,10 +864,10 @@ internal class PurchaseOrchestrator(
                 true,
                 ttlMs = SDK_STARTED_PURCHASE_TTL_MS,
             )
-            if (paywallContext != null) {
+            if (flowContext != null) {
                 cacheManager.set(
                     PURCHASE_PAYWALL_KEY_PREFIX + bought.processingKey,
-                    paywallContext.toJson().toString(),
+                    flowContext.toJson().toString(),
                     ttlMs = SDK_STARTED_PURCHASE_TTL_MS,
                 )
             }
@@ -888,7 +899,7 @@ internal class PurchaseOrchestrator(
         schema: RuntimeSchema,
         readOnlyAtPurchaseStart: Boolean,
         distinctId: String,
-        paywallContext: PurchasePaywallContext?,
+        flowContext: PurchaseFlowContext?,
     ): Boolean {
 
         // Syncing, finishing with the store and refreshing the person run on [syncScope], so the
@@ -943,7 +954,7 @@ internal class PurchaseOrchestrator(
                 transaction.processingKey,
                 distinctId,
                 syncRequest(transaction, schema, SYNC_TRANSACTION_INTENT_PURCHASE)
-                    .copy(isStartedBySdk = true, paywallContext = paywallContext),
+                    .copy(isStartedBySdk = true, flowContext = flowContext),
             )
         }
         val callerWaiting = AtomicBoolean(true)
@@ -1232,7 +1243,7 @@ internal class PurchaseOrchestrator(
                     },
                 ).copy(
                     isStartedBySdk = isStartedBySdk(transaction),
-                    paywallContext = if (restoreDistinctId == null) purchasePaywall(transaction) else null,
+                    flowContext = if (restoreDistinctId == null) purchasePaywall(transaction) else null,
                 ),
                 restoreDistinctId,
             )
@@ -1664,7 +1675,7 @@ internal class PurchaseOrchestrator(
                     // server may acknowledge it.
                     isStartedBySdk = inFlightMutex.withLock { entry.ownerClaimed },
                     // A restore is not a sale, so it never names a paywall.
-                    paywallContext = if (restoreIdentity == null) purchasePaywall(transaction) else null,
+                    flowContext = if (restoreIdentity == null) purchasePaywall(transaction) else null,
                 )
                 // Recorded before the request so a crash, a kill, or an outage between here
                 // and the backend's answer cannot lose a purchase the user already paid for.
@@ -1971,12 +1982,12 @@ internal class PurchaseOrchestrator(
     }
 
     /** The paywall [purchase] started [transaction]'s purchase from, if it did. */
-    private fun purchasePaywall(transaction: StoreTransaction): PurchasePaywallContext? {
+    private fun purchasePaywall(transaction: StoreTransaction): PurchaseFlowContext? {
         val stored = cacheManager.getString(PURCHASE_PAYWALL_KEY_PREFIX + transaction.processingKey)
             ?.takeUnless { it.isExpired }
             ?.let { hit -> runCatching { JSONObject(hit.value) }.getOrNull() }
         return (stored ?: launchOf(transaction)?.optJSONObject("paywallContext"))
-            ?.let(PurchasePaywallContext::fromJson)
+            ?.let(PurchaseFlowContext::fromJson)
     }
 
     /**

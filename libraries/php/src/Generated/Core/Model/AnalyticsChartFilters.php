@@ -31,7 +31,7 @@ class AnalyticsChartFilters
      */
     protected $countries;
     /**
-     * Only paywall presentations whose package came from these sources: `network` (downloaded), `cache`, `bundled` (shipped in the app), `other`, or `unknown` for presentations that name none.
+     * Only flow presentations whose package came from these sources: `network` (downloaded), `cache`, `bundled` (shipped in the app), `other`, or `unknown` for presentations that name none.
      *
      * @var list<string>|null
      */
@@ -127,7 +127,7 @@ class AnalyticsChartFilters
         return $this;
     }
     /**
-     * Only paywall presentations whose package came from these sources: `network` (downloaded), `cache`, `bundled` (shipped in the app), `other`, or `unknown` for presentations that name none.
+     * Only flow presentations whose package came from these sources: `network` (downloaded), `cache`, `bundled` (shipped in the app), `other`, or `unknown` for presentations that name none.
      *
      * @return list<string>|null
      */
@@ -136,7 +136,7 @@ class AnalyticsChartFilters
         return $this->packageSources;
     }
     /**
-     * Only paywall presentations whose package came from these sources: `network` (downloaded), `cache`, `bundled` (shipped in the app), `other`, or `unknown` for presentations that name none.
+     * Only flow presentations whose package came from these sources: `network` (downloaded), `cache`, `bundled` (shipped in the app), `other`, or `unknown` for presentations that name none.
      *
      * @param list<string>|null $packageSources
      *

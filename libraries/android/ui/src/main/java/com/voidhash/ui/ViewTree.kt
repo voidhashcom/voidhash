@@ -26,8 +26,20 @@ internal class ViewTree(private val context: Context, private val host: NodeHost
         /** The batch reset the tree. */
         var reset = false
 
+        /** The batch created views. */
+        var created = false
+        var haptic: HapticEffect? = null
+
         /** Views the batch created, changed the props of or moved. */
         val changed = ArrayList<NodeView>()
+    }
+
+    var onScrollSample: ((ScrollNodeView) -> Unit)? = null
+    var onPageSettled: ((Int, Int) -> Unit)? = null
+
+    private fun cancelPageMotions(node: NodeView) {
+        (node as? ScrollNodeView)?.cancelPageMotion()
+        for (child in node.childNodes) cancelPageMotions(child)
     }
 
     val root = NodeView(context, 0, NodeKind.VIEW, host)
@@ -84,7 +96,7 @@ internal class ViewTree(private val context: Context, private val host: NodeHost
                 ViewOperation.Reset -> {
                     focusRequest = null
                     TextInputNodeView.withoutRefocus { for (node in nodes.values) node.detachFromParent() }
-                    for (node in nodes.values) (node as? ExternalNodeView)?.disposeComponent()
+                    disposeComponents()
                     nodes.clear()
                     dirty.clear()
                     root.setChildren(emptyList())
@@ -101,8 +113,13 @@ internal class ViewTree(private val context: Context, private val host: NodeHost
                         existing.detachFromParent()
                     }
                     val node = make(operation.id, NodeKind.of(operation.kind))
+                    if (node is ScrollNodeView) {
+                        node.onScrollSample = { onScrollSample?.invoke(it) }
+                        node.onPageSettled = { key -> onPageSettled?.invoke(node.nodeId, key) }
+                    }
                     nodes[operation.id] = node
                     dirty[operation.id] = node
+                    changes.created = true
                     if (node.kind == NodeKind.SCREEN && showsPackage) changes.enteredScreens.add(node)
                 }
                 is ViewOperation.Props -> {
@@ -113,6 +130,7 @@ internal class ViewTree(private val context: Context, private val host: NodeHost
                     val wasClosing = node.props["closing"]?.bool == true
                     node.merge(operation.props)
                     if (node.kind == NodeKind.SCREEN && !wasClosing && node.props["closing"]?.bool == true) {
+                        cancelPageMotions(node)
                         changes.closingScreens.add(node)
                     }
                     dirty[operation.id] = node
@@ -150,6 +168,7 @@ internal class ViewTree(private val context: Context, private val host: NodeHost
                     if (node === focusRequest) focusRequest = null
                     TextInputNodeView.withoutRefocus { node.detachFromParent() }
                     (node as? ExternalNodeView)?.disposeComponent()
+                    (node as? ScrollNodeView)?.releaseMotion()
                     dirty.remove(operation.id)
                     if (node.kind == NodeKind.SCREEN) changes.deletedScreens.add(node)
                 }
@@ -161,6 +180,7 @@ internal class ViewTree(private val context: Context, private val host: NodeHost
                         canvas.show(operation.drawList, operation.images)
                     }
                 }
+                is ViewOperation.Haptic -> changes.haptic = operation.effect
                 is ViewOperation.TextFocus -> {
                     val field = nodes[operation.id] as? TextInputNodeView
                     if (field == null) {
@@ -207,7 +227,10 @@ internal class ViewTree(private val context: Context, private val host: NodeHost
 
     /** Disposes of every native component shown: the tree's host goes for good. */
     fun disposeComponents() {
-        for (node in nodes.values) (node as? ExternalNodeView)?.disposeComponent()
+        for (node in nodes.values) {
+            (node as? ExternalNodeView)?.disposeComponent()
+            (node as? ScrollNodeView)?.releaseMotion()
+        }
     }
 
     /** Shows a loaded image in every view that names it. */

@@ -20,9 +20,9 @@ Arguments:
 Flags:
       --app <app>                  The app to act on: its id, slug, organization/slug or name
                                    (default: this directory's app, then your default app)
-      --arm <NAME=PAYWALL>         An arm as NAME=PAYWALL (with --location) or
-                                   NAME=LOCATION:PAYWALL[,LOCATION:PAYWALL], the control first.
-                                   Replaces the arms (can be repeated)
+      --arm <NAME=FLOW>            An arm as NAME=FLOW (with --location) or
+                                   NAME=LOCATION:FLOW[,LOCATION:FLOW], the control first. Replaces
+                                   the arms (can be repeated)
       --clear-audience             Take the audience away, so it enrolls everyone
       --control <name>             Which --arm is the control, by its name (default: the first)
       --description <description>  What it is for
@@ -30,14 +30,14 @@ Flags:
                                    (default: 100%); once it has started it can only be raised
       --flag <KEY=VALUE,VALUE>     A feature flag the arms set, as KEY=VALUE,VALUE with one value
                                    per --arm, in order: on, off, or one of the flag's variant keys;
-                                   an --arm needs no paywall then (can be repeated)
+                                   an --arm needs no flow then (can be repeated)
   -h, --help                       Show help for this command
       --hypothesis <hypothesis>    What you expect to happen
       --in <cohort>                Enroll only members of a static cohort, written cohort:<id>;
                                    repeat it for any of several. Replaces the audience's cohorts
                                    (can be repeated)
       --json                       Print the API objects as JSON, for scripts
-      --location <location>        The paywall location every --arm NAME=PAYWALL shows at
+      --location <location>        The location every --arm NAME=FLOW shows at
       --metric <event>             The event that counts as a conversion (default:
                                    purchase_completed); fixed once it starts
       --name <name>                Its new name

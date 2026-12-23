@@ -22,14 +22,15 @@ import java.io.InputStream
  * A bundled flow is used only when the device has no answer for the location, cached or fresh,
  * and cannot get one; never when Voidhash answered that the location shows nothing, however long
  * ago; never when its revision is not the one the app presents; never when its package is
- * withdrawn, which any answer since may have said, or is one the renderer cannot draw. Nothing is
+ * withdrawn, which any answer since may have said, or is one the renderer cannot draw; and never
+ * for a package of format 19 or later, which is shown only under a signed assignment. Nothing is
  * read until a presentation needs it.
  *
  * @param open opens a file of the folder by name, `null` when there is none.
  */
 internal class BundledFlows(private val open: (name: String) -> InputStream?) {
     /** A verified bundled flow: the answer it stands for, without an exposure token, and its package. */
-    class Flow(val answer: PaywallAnswer, val bytes: ByteArray)
+    class Flow(val answer: PaywallAnswer, val bytes: ByteArray, val notAfter: Long? = null)
 
     /**
      * The verified flow bundled for [location] at interface [revision], unless it is past its
@@ -65,11 +66,12 @@ internal class BundledFlows(private val open: (name: String) -> InputStream?) {
                 "it was taken for revision $bundledRevision of the location's interface, and the app presents revision $revision",
             )
         }
-        if (json.has("notAfter")) {
+        val expiry = if (json.has("notAfter")) {
             val notAfter = (json.opt("notAfter") as? String)?.let(::parseTimestamp)
                 ?: return skip("its notAfter is not a timestamp such as 2026-12-31T00:00:00Z")
             if (now > notAfter) return skip("it is past its notAfter")
-        }
+            notAfter
+        } else null
         // Its exposure was counted, if ever, where the answer was taken; the withdrawn packages
         // that count are those the device has heard of.
         json.remove("withdrawnPackages")
@@ -79,12 +81,17 @@ internal class BundledFlows(private val open: (name: String) -> InputStream?) {
             return skip("$location.json is the answer for \"${answer.paywall.locationSlug}\"")
         }
         val reference = answer.paywall.flowPackage ?: return skip("its answer names no flow package")
+        // A flow of format 19 is shown only under a signed, live assignment for this
+        // installation, which a file in the app cannot carry.
+        if (reference.abiVersion >= FlowEngineCapabilities.DELIVERED_PACKAGE_ABI) {
+            return skip("a flow of package format ${reference.abiVersion} is shown only when Voidhash assigns it")
+        }
         val bytes = read("$location.vhfp", MAX_FLOW_PACKAGE_BYTES)
             ?: return skip("$location.vhfp is missing or larger than a flow package may be")
         if (FlowPackageStore.sha256Hex(bytes) != reference.sha256.lowercase()) {
             return skip("$location.vhfp does not match the SHA-256 its answer names")
         }
-        return Flow(answer, bytes)
+        return Flow(answer, bytes, expiry)
     }
 
     /** The bytes of [name], or `null` when it is missing, unreadable or longer than [maxBytes]. */

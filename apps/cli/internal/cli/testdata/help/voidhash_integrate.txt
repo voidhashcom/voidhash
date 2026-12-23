@@ -47,8 +47,8 @@ Flags:
       --dry-run              Show what would happen, and change nothing
   -h, --help                 Show help for this command
       --json                 Print the result as JSON, for scripts
-      --location <location>  The slug of the paywall location the app presents; created when the app
-                             has none by it
+      --location <location>  The slug of the location the app presents; created when the app has
+                             none by it
       --mcp                  Also add the Voidhash MCP server to your AI agents (default: asks in a
                              terminal)
       --model <model>        The model the agent works with, named as that agent names its models

@@ -87,9 +87,9 @@ final class FlowPresentationReport {
 
     let location: String
     /// When the app asked to present, in monotonic milliseconds.
-    private let startedAt: Double
+    let startedAt: Double
     /// The answer being shown, once resolved to one with a flow package.
-    private var answer: SdkResolvedPaywall?
+    private var answer: SdkResolvedFlow?
     /// Where the package shown came from, which every event about the flow carries once it is
     /// known as `packageSource`: `network` (downloaded for this presentation), `cache` (already
     /// on the device, a fallback to an earlier package included) or `bundled` (the app's own).
@@ -106,7 +106,7 @@ final class FlowPresentationReport {
     }
 
     /// The presentation shows `answer`; until then it reports nothing.
-    func show(_ answer: SdkResolvedPaywall) {
+    func show(_ answer: SdkResolvedFlow) {
         self.answer = answer
     }
 
@@ -124,17 +124,17 @@ final class FlowPresentationReport {
     }
 
     /// The properties naming the flow `answer` shows at `location`.
-    static func flowProperties(location: String, answer: SdkResolvedPaywall)
+    static func flowProperties(location: String, answer: SdkResolvedFlow)
         -> [String: JSONValue]
     {
         var context: [String: JSONValue] = ["paywall_location": .string(location)]
         let showing = answer.showing
         context["paywallLocationId"] = .string(answer.location.id)
         context["paywallShowingId"] = .string(showing.id)
-        if let paywallId = showing.paywallId ?? showing.paywall?.id {
-            context["paywallId"] = .string(paywallId)
+        if let flowId = showing.flowId ?? showing.flow?.id {
+            context["paywallId"] = .string(flowId)
         }
-        if let releaseId = showing.paywallReleaseId ?? showing.paywallRelease?.releaseId {
+        if let releaseId = showing.flowReleaseId ?? showing.flowRelease?.releaseId {
             context["paywallReleaseId"] = .string(releaseId)
         }
         return context
@@ -142,7 +142,7 @@ final class FlowPresentationReport {
 
     /// The SHA-256 of the package shown, once the answer is known.
     var packageSha256: String? {
-        return answer?.showing.paywallRelease?.flowPackage?.sha256
+        return answer?.showing.flowRelease?.flowPackage?.sha256
     }
 
     /// The image at `url`, which the package pins, arrived as other bytes than its build
@@ -157,7 +157,7 @@ final class FlowPresentationReport {
 
     /// The flow runtime reported its view at `now`, with its `flow_screen_*` properties.
     func viewed(at now: Double, screen: [String: JSONValue]) -> FlowAnalyticsEvent? {
-        guard !isViewed else {
+        guard !reportedFirst, answer != nil else {
             return nil
         }
         isViewed = true

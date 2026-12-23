@@ -1,4 +1,4 @@
-Show an experiment: its status, what counts as a conversion, who it may enroll, the paywall each arm
+Show an experiment: its status, what counts as a conversion, who it may enroll, the flow each arm
 shows where and the value it gives each flag. With --json the experiment carries its arms as "arms".
 
 Usage:

@@ -189,14 +189,49 @@ internal class ResolvedFont(val typeface: Typeface, val syntheticItalic: Boolean
  * protocol, "Fonts"). Nothing is registered with the system: the files are written to
  * [directory] once, by content, and loaded from there.
  */
-internal class FontRegistry(private val directory: File) {
+internal class FontRegistry(
+    private val directory: File,
+    /**
+     * Hands over the default family's files. Asked once per process and [directory], when text
+     * first needs that family: a flow that carries its own fonts never pays for unpacking them.
+     */
+    private var defaultFonts: (() -> List<DefaultFont>)? = null,
+) {
+    /** A file of the default font, and the CSS weight of its face. */
+    class DefaultFont(val weight: Int, val data: ByteArray)
+
     /** A registered file; [weight] is its declared weight unless registration named another. */
     private class Face(val file: File, val info: FontFile, val weight: Int)
 
     private val families = HashMap<String, MutableList<Face>>()
 
     /** Whether [family] has a font registered. */
-    operator fun contains(family: String): Boolean = families.containsKey(family)
+    operator fun contains(family: String): Boolean =
+        families.containsKey(family) || family == DEFAULT_FAMILY && defaultFonts != null
+
+    private fun registerDefaultFonts() {
+        val files = defaultFonts ?: return
+        defaultFonts = null
+        // A package may carry faces of the same family: they come after the default ones, which
+        // win at equal weight.
+        val carried = families.remove(DEFAULT_FAMILY).orEmpty()
+        val shared = synchronized(defaultFaces) { defaultFaces[directory.path] }
+        if (shared != null) {
+            families[DEFAULT_FAMILY] = ArrayList(shared)
+        } else {
+            val fonts = files()
+            for (font in fonts) {
+                // Named by length too, so an SDK update with other files writes new ones.
+                register(DEFAULT_FAMILY, File(directory, "inter-${font.weight}-${font.data.size}.font"), font.data, font.weight)
+            }
+            val faces = families[DEFAULT_FAMILY].orEmpty()
+            // Files that could not be stored are tried again by the next view.
+            if (faces.isNotEmpty() && faces.size == fonts.size) {
+                synchronized(defaultFaces) { defaultFaces[directory.path] = faces.toList() }
+            }
+        }
+        if (carried.isNotEmpty()) families.getOrPut(DEFAULT_FAMILY) { ArrayList() }.addAll(carried)
+    }
 
     /**
      * Registers a TrueType or OpenType file under [family]; [weight] overrides the weight the file
@@ -236,6 +271,7 @@ internal class FontRegistry(private val directory: File) {
      * slanted.
      */
     fun resolve(family: String, weight: Int, italic: Boolean): ResolvedFont {
+        if (family == DEFAULT_FAMILY || !families.containsKey(family)) registerDefaultFonts()
         val faces = families[family] ?: families[DEFAULT_FAMILY]
         if (faces.isNullOrEmpty()) {
             // No default font registered: the system's, so text still shows.
@@ -285,5 +321,8 @@ internal class FontRegistry(private val directory: File) {
         // Files are named by their content, so what is read from one holds for the process.
         private val fileInfo = HashMap<String, FontFile>()
         private val typefaces = HashMap<String, Typeface>()
+
+        /** The default family's faces by the directory they are kept in, so only the first view unpacks them. */
+        private val defaultFaces = HashMap<String, List<Face>>()
     }
 }

@@ -37,11 +37,11 @@ class ExperimentArmPlacementNormalizer implements DenormalizerInterface, Normali
         if (isset($data['$recursiveRef'])) {
             return new Reference($data['$recursiveRef'], $context['document-origin']);
         }
-        if (\array_key_exists('paywallLocationId', $data)) {
-            $object->setPaywallLocationId($data['paywallLocationId']);
+        if (\array_key_exists('locationId', $data)) {
+            $object->setLocationId($data['locationId']);
         }
-        if (\array_key_exists('paywallId', $data)) {
-            $object->setPaywallId($data['paywallId']);
+        if (\array_key_exists('flowId', $data)) {
+            $object->setFlowId($data['flowId']);
         }
         if (\array_key_exists('builds', $data)) {
             $object->setBuilds($this->denormalizer->denormalize($data['builds'], \Voidhash\Generated\Core\Model\ExperimentArmPlacementBuilds::class, 'json', $context));
@@ -58,8 +58,8 @@ class ExperimentArmPlacementNormalizer implements DenormalizerInterface, Normali
     public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
     {
         $dataArray = [];
-        $dataArray['paywallLocationId'] = $data->getPaywallLocationId();
-        $dataArray['paywallId'] = $data->getPaywallId();
+        $dataArray['locationId'] = $data->getLocationId();
+        $dataArray['flowId'] = $data->getFlowId();
         $dataArray['builds'] = $this->normalizer->normalize($data->getBuilds(), 'json', $context);
         $values = [];
         foreach ($data->getBuildChanges() as $value) {
