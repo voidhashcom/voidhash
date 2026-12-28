@@ -1,5 +1,45 @@
 # voidhash-cli
 
+## 0.7.0
+
+### Minor Changes
+
+- Send your own events to ad networks. `voidhash ads mapping` lists, creates, edits and deletes them, with the last seven days of results and why events weren't sent. Webhooks can subscribe to `installation.attributed`.
+- Send push notifications about a topic with `topicId`, or past an app's limits, quiet hours and topics with `isTransactional`. Sends and deliveries report how many devices were held for quiet hours, over a limit, unsubscribed or dropped, and the API's push limits, quiet hours and topics can be managed. In the CLI, `voidhash push send` takes `--topic` and `--transactional`, and `voidhash push topics` lists the topics. Update before turning limits on: older versions may fail to read the new statuses.
+- List App Store refund requests with the reason, your answer and Apple's decision, and choose what to ask Apple for one person. Every server library adds refund requests to its client, and the CLI adds `voidhash refund` with the settings and policies that answer requests for you.
+- `voidhash computer connect` lets agents you start in Voidhash work on this computer, with the Claude Code or Codex installed on it and its own simulators, devices and tools. They run in the background as you, on macOS and Linux, and only in the folders you allow with `voidhash computer folder add`. `voidhash computer status` shows what is connected, `voidhash computer full-access on` allows threads to work without asking, and `voidhash computer disconnect` ends it. `voidhash init` offers it for the directory it sets up, and `voidhash init --computer` turns it on without asking. It needs an organization that has agents on computers.
+- `voidhash flow build --wait` and `voidhash flow deploy` now list what the flow does: what it sells, the links it opens, the permissions it asks for, and what it asks of the app, sends and records. Deploying to production shows the list before it asks. `--json` output has it as `capabilities`.
+- Breaking change. Use `voidhash flow` to manage flows and `voidhash open flow` to open a design. Update scripts to read `flowId`, `locationId`, `locationIds`, `locationName` and `flows`. Keep using `--hard-paywall` for the close policy.
+- Breaking change: flows no longer have a type. Remove `--kind` from `voidhash flow create` and `voidhash flow template list`; both now refuse it. `voidhash flow template list` shows every template, and flows and templates in `--json` output no longer have `kind`. `voidhash flow list` and `voidhash flow view` no longer show it either.
+- `voidhash-cli types generate` types a flow's outputs as optional: `String?` in Swift and Kotlin, `goal?: string` in TypeScript. An output is missing when the person didn't answer its question. Before, the generated code filled in the location's default. Generate the types again and handle a missing value where you read an output.
+- The CLI no longer supports developing, testing or sharing paywall components. Remove `voidhash dev`, `voidhash new`, `voidhash publish`, `voidhash test`, `voidhash registry` and `voidhash open components` from your scripts. Paywall builds and deployments are unchanged.
+- `voidhash flow create --template` no longer needs every product and link up front. What you leave out is listed after the flow is created and can be chosen later in Studio; the flow cannot be built until it is. On a terminal, the questions now accept "Choose later" for a product and Enter for a link.
+- Send push notifications with an image, buttons and words in several languages, to a cohort, or at a later time. The Go, PHP and Rust clients add `cancel` for one that is still scheduled, as Node.js has it. The CLI adds `voidhash push cancel`, and `voidhash push list` shows how many devices reported a notification under DELIVERED; the number it showed there before is now ACCEPTED.
+
+  In Rust, `CreatePushNotificationBodyJsonEncoding` has new fields, so a struct literal must name them.
+
+- `voidhash types generate` also types the analytics events your app sent in the last 90 days: names and property types for TypeScript, and a function per event for Swift and Kotlin in a second file. `voidhash types check` fails when production received an event a file doesn't list. Set `"events"` on a `types` entry in `voidhash.json` to `"off"` to leave events out, or to `"strict"` to refuse unlisted events and properties in TypeScript.
+- `voidhash experiment view` shows when an experiment on feature flags counts people, `experiment edit --flag-exposure read|fetch` changes it in a draft, and `experiment results` says how many people were counted when their app fetched the flags because its SDK version can't report reads.
+- `voidhash types generate` writes your feature flags for Swift and Kotlin too: `VoidhashFlagKey` holds their keys, and `VoidhashFlagValue` the text values of each flag's variants. `voidhash types check` does not notice a changed flag, so generate again after you change one.
+
+  `voidhash flag evaluate --trait plan=team` tries an attribute the person does not have, without saving it.
+
+- A flow that sells builds and deploys before its products are set up in a store, and an older build can always be deployed again unless it was withdrawn. What is missing in a store is a warning on the build: besides `product-not-in-store`, `no-store-connected` and `store-connections-failing`, a build can warn of `product-one-environment`, `product-no-base-plan` and `offer-not-in-store`.
+- `voidhash analytics reengagement` shows who your links and ads brought back and what they bought. `voidhash ads attribution edit` takes `--reengagement-window-days` and `--ignore-active-within-days`, and `voidhash ads link list` counts how often each link brought someone back.
+- Keep a push notification in the inbox inside your app with `saveToInbox`, until `inboxExpiresAt`, or send it only there with `isInboxOnly`. A sent notification says how many people got it in their inbox and how many read it. In the CLI, `voidhash push send` takes `--inbox`, `--inbox-only` and `--inbox-until`.
+- Report errors from your backend with `captureError`, and list, resolve or ignore the errors of your apps with `voidhash error`. The Node.js library also reads and resolves them through `errorIssues`.
+- Make one-time links that redeem a web purchase in the app. `redemptions.create` takes the Checkout Session of a payment to your own Stripe account and returns the link; you can list and read redemptions, and hear about them with the `purchase.redeemed` and `purchase.redemption_expired` webhooks. The CLI adds `voidhash redemption`.
+- Make the stacks of release builds readable. `voidhash symbols upload` takes source maps, dSYMs and R8 mappings, and the errors of that build then show your functions, files and lines, also those from before the upload. `voidhash symbols list` and `delete` manage what was uploaded, and `voidhash error view` shows the command to run when symbols are missing. The server libraries add `symbols` to their client, and each error says whether its stack has the symbols it needs. See [Readable stacks](https://voidhash.com/docs/guides/error-tracking#readable-stacks).
+- Manage referral programs. `voidhash referral` lists, creates, edits, enables and disables them, shows their results, and lists the friends who joined with their rewards.
+- Inspect setup tasks and verification results for an app and request help with a specific step. The CLI adds `voidhash setup` and checks for events from the selected platform during integration.
+- Set the preview messengers show for an attribution link, list the links people created in your app, and read how many installs each link brought. The CLI adds `--preview-title`, `--preview-description` and `--preview-image` to `voidhash ads link create` and `edit`, `--created-in-app` to `voidhash ads link list`, and `--app-link-web-url` to `voidhash ads attribution edit`.
+- Manage credits. `voidhash credit` creates, renames and archives credit currencies, `voidhash product credits` sets how many a product adds, and `voidhash person credits`, `give-credits` and `take-credits` show and change what a person has.
+- Change what a person's attributes hold without reading them first. `updatePerson()` adds to numbers (`increment`), adds to and removes from lists of text (`addToList`, `removeFromList`), sets attributes, also only once (`set`, `setOnce`), and removes them (`unset`). A call applies whole or not at all. In apps and on the web it is kept on the device until Voidhash has it, and counts once however often it is sent. In the server SDKs, pass an operation id to send a change again safely. `voidhash person edit` takes the same operations, and feature flags can target people whose list or text contains a value.
+
+### Patch Changes
+
+- Paywall withdrawals are permanent. The CLI asks before withdrawing even an unused build and no longer offers `paywall restore`. To deploy a replacement, change the design and build again.
+
 ## 0.6.0
 
 ### Minor Changes

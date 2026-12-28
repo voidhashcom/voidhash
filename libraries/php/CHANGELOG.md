@@ -1,5 +1,59 @@
 # @voidhash/php
 
+## 0.6.0
+
+### Minor Changes
+
+- Send push notifications about a topic with `topicId`, or past an app's limits, quiet hours and topics with `isTransactional`. Sends and deliveries report how many devices were held for quiet hours, over a limit, unsubscribed or dropped, and the API's push limits, quiet hours and topics can be managed. In the CLI, `voidhash push send` takes `--topic` and `--transactional`, and `voidhash push topics` lists the topics. Update before turning limits on: older versions may fail to read the new statuses.
+- Send your own events to Meta, Google and TikTok as conversions. `adConversionMappings` lists, creates, changes and deletes which events are sent, under which name and with what value. The new `installation.attributed` webhook event says where each install came from. See [Send your own events](https://voidhash.com/docs/ads-integration#send-your-own-events).
+- List App Store refund requests with the reason, your answer and Apple's decision, and choose what to ask Apple for one person. Every server library adds refund requests to its client, and the CLI adds `voidhash refund` with the settings and policies that answer requests for you.
+- Send push notifications with an image, buttons and words in several languages, to a cohort, or at a later time. The Go, PHP and Rust clients add `cancel` for one that is still scheduled, as Node.js has it. The CLI adds `voidhash push cancel`, and `voidhash push list` shows how many devices reported a notification under DELIVERED; the number it showed there before is now ACCEPTED.
+
+  In Rust, `CreatePushNotificationBodyJsonEncoding` has new fields, so a struct literal must name them.
+
+- List the events your app sent in the last 90 days, with the types of their properties: `schema.getEvents()` in Node, `Schema.Events` in Go, `schema->events()` in PHP and `schema().events()` in Rust.
+- Evaluating feature flags takes `context.traits`: attributes of the person Voidhash has not stored, for that evaluation only. They answer before the person's stored attributes in targeting rules and A/B test audiences, and are not saved.
+- A flow build now lists everything the flow does outside itself (`capabilities`): the products it sells, the links it opens, the permissions it asks for, and what it asks of the app, sends and records. It is null for a build that is not ready. A build also says whether the flow was set to keep people in it (`isHardPaywall`). Both are null for builds made before they were recorded.
+- Breaking change for management clients. Use flows, locations and flow templates in place of paywalls, paywall locations and paywall templates. Update generated method calls, IDs (`flowId` and `locationId`) and error handling together. Node clients now use `flows`, `locations` and `flowTemplates`.
+
+  The SDK resolver keeps its existing name and accepts optional headers for package flags, draw list version and identity generation.
+
+- A flow that sells builds and deploys before its products are set up in a store, and an older build can always be deployed again unless it was withdrawn. What is missing in a store is a warning on the build: besides `product-not-in-store`, `no-store-connected` and `store-connections-failing`, a build can warn of `product-one-environment`, `product-no-base-plan` and `offer-not-in-store`.
+- Read what links and ads earn by bringing people back to an app they already have: `analytics.reportReengagement` answers by link or campaign. The attribution settings have `reengagement`, for how many days a link is credited and whether recently active people count, and links have `reengagementCount`.
+- Read referrals from your server. `referrals` lists your referral programs and the friends who joined with both people's rewards, and cancels a reward that is still waiting. The `referral.rewarded` webhook event announces every reward given. See [Reward referrals](https://voidhash.com/docs/guides/referrals).
+- Keep a push notification in the inbox inside your app with `saveToInbox`, until `inboxExpiresAt`, or send it only there with `isInboxOnly`. A sent notification says how many people got it in their inbox and how many read it. In the CLI, `voidhash push send` takes `--inbox`, `--inbox-only` and `--inbox-until`.
+- Report errors from your backend with `captureError`, and list, resolve or ignore the errors of your apps with `voidhash error`. The Node.js library also reads and resolves them through `errorIssues`.
+- Breaking change for management clients: flows no longer have a type. Flows and flow templates no longer have `kind`, creating a flow no longer takes it, and listing flow templates no longer filters by it and returns every template. Remove `kind` from these calls.
+- Make one-time links that redeem a web purchase in the app. `redemptions.create` takes the Checkout Session of a payment to your own Stripe account and returns the link; you can list and read redemptions, and hear about them with the `purchase.redeemed` and `purchase.redemption_expired` webhooks. The CLI adds `voidhash redemption`.
+- Make the stacks of release builds readable. `voidhash symbols upload` takes source maps, dSYMs and R8 mappings, and the errors of that build then show your functions, files and lines, also those from before the upload. `voidhash symbols list` and `delete` manage what was uploaded, and `voidhash error view` shows the command to run when symbols are missing. The server libraries add `symbols` to their client, and each error says whether its stack has the symbols it needs. See [Readable stacks](https://voidhash.com/docs/guides/error-tracking#readable-stacks).
+- Give and spend credits from your server. `credits` creates transactions under an idempotency key, reads a person's balances and lists what changed them; a person with too few credits is an answer, not an error. The `credits.changed` webhook event announces every change. See [Sell and spend credits](https://voidhash.com/docs/guides/credits).
+- Remove the client methods and types for managing paywall components, registry publishing and installs, and development sessions. Paywall builds and deployments are unchanged.
+- Remove the operation for restoring a withdrawn paywall build. Withdrawn packages cannot be deployed again. To ship a fix, change the design and deploy a new build.
+- Breaking change: the resource that lists a project's locations is now named for flows. Rename these in your code; the old names are gone and the requests are unchanged.
+
+  | Library | Before                                | After                              |
+  | ------- | ------------------------------------- | ---------------------------------- |
+  | Go      | `client.Paywalls.Locations(ctx)`      | `client.Flows.Locations(ctx)`      |
+  | Go      | `voidhash.PaywallsService`            | `voidhash.FlowsService`            |
+  | Go      | `voidhash.PaywallLocation`            | `voidhash.Location`                |
+  | PHP     | `$client->paywalls->locations()`      | `$client->flows->locations()`      |
+  | PHP     | `Voidhash\Resources\PaywallsResource` | `Voidhash\Resources\FlowsResource` |
+  | Rust    | `client.paywalls().locations()`       | `client.flows().locations()`       |
+  | Rust    | `voidhash::client::PaywallsApi`       | `voidhash::client::FlowsApi`       |
+
+- Set the preview messengers show for an attribution link, list the links people created in your app, and read how many installs each link brought. The CLI adds `--preview-title`, `--preview-description` and `--preview-image` to `voidhash ads link create` and `edit`, `--created-in-app` to `voidhash ads link list`, and `--app-link-web-url` to `voidhash ads attribution edit`.
+- Read whether an app verifies signed identity: its mode, its public keys, and how many requests for signed-in people were signed, by app version.
+- Evaluating feature flags takes `isExposureRecorded`: send `false` to give a person their A/B test variant without counting them in the test, and evaluate again where the flag takes effect. A/B tests carry `flagExposure`, when their flags count a person, and results `exposuresAtFetch`, how many people an older app version had counted as it fetched the flags.
+- Change what a person's attributes hold without reading them first. `updatePerson()` adds to numbers (`increment`), adds to and removes from lists of text (`addToList`, `removeFromList`), sets attributes, also only once (`set`, `setOnce`), and removes them (`unset`). A call applies whole or not at all. In apps and on the web it is kept on the device until Voidhash has it, and counts once however often it is sent. In the server SDKs, pass an operation id to send a change again safely. `voidhash person edit` takes the same operations, and feature flags can target people whose list or text contains a value.
+
+### Patch Changes
+
+- The request that registers a push device takes `enabled` and `permission`: whether the app's own switch for push notifications is on, and what the system lets the app show.
+- Corrected two schema descriptions that still said "paywall" where they mean a flow.
+- A flow preview delivered to a paired device now carries `lease`, a signed permission to show that build on that device for a few minutes.
+- Clarify that withdrawn paywall packages stay blocked. A location can report up to 200 distinct withdrawn package hashes. To ship a fix, change the package and deploy a build with a different digest.
+- Support signed flow delivery. With trusted signing keys installed, the flow presenter verifies the package and assignment before display and rejects expired, withdrawn or replayed assignments.
+
 ## 0.5.0
 
 ### Minor Changes

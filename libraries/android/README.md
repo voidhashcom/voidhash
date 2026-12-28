@@ -27,7 +27,7 @@ dependencyResolutionManagement {
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("com.voidhash:voidhash:0.7.0")
+    implementation("com.voidhash:voidhash:0.8.0")
 }
 ```
 
