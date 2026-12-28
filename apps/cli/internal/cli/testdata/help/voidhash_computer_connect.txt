@@ -1,0 +1,23 @@
+Connect this computer to your Voidhash account and keep it connected in the background, also after a
+restart. Only you can start agents on it. Run it again to restart the program or update it to the
+CLI's version.
+
+Usage:
+  voidhash computer connect [flags]
+
+Flags:
+      --folder <folder>  Let agents work in this folder; repeat for more (default: asks about the
+                         current one) (can be repeated)
+  -h, --help             Show help for this command
+      --name <computer>  What to call this computer in Voidhash (default: its host name)
+  -y, --yes              Make the change without asking for confirmation
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash computer connect
+  voidhash computer connect --folder ~/code/app --name "Work Mac"

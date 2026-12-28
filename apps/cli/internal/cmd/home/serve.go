@@ -11,7 +11,6 @@ import (
 	"fmt"
 	"io"
 	"net"
-	"os"
 	"path/filepath"
 	"sync"
 	"time"
@@ -36,34 +35,15 @@ import (
 // installed beside the CLI, or does not start.
 var ErrNoScreen = errors.New("the screen is not installed")
 
-// screenName is the screen's program, which ships beside the CLI.
-const screenName = "voidhash-tui"
-
-// screenProgram finds the screen: the program VOIDHASH_TUI names, which a
-// source checkout sets, else the one beside the CLI.
+// screenProgram finds the screen: [cli.App.Companion], run with Bun when it
+// is the screen's source.
 func screenProgram(app *cli.App) (name string, args []string, found bool) {
-	if named := app.Getenv("VOIDHASH_TUI"); named != "" {
-		switch filepath.Ext(named) {
-		case ".ts", ".tsx", ".js", ".mjs":
-			return "bun", []string{named}, true
-		}
-		return named, nil, true
+	program, found := app.Companion()
+	switch filepath.Ext(program) {
+	case ".ts", ".tsx", ".js", ".mjs":
+		return "bun", []string{program}, found
 	}
-	executable, err := os.Executable()
-	if err != nil {
-		return "", nil, false
-	}
-	if resolved, err := filepath.EvalSymlinks(executable); err == nil {
-		executable = resolved
-	}
-	candidate := filepath.Join(filepath.Dir(executable), screenName)
-	if app.GOOS == "windows" {
-		candidate += ".exe"
-	}
-	if info, err := os.Stat(candidate); err != nil || info.IsDir() {
-		return "", nil, false
-	}
-	return candidate, nil, true
+	return program, nil, found
 }
 
 // Run shows the screen until the person leaves it, and fails with

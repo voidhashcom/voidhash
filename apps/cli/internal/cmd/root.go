@@ -13,6 +13,7 @@ import (
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/api"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/audit"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/auth"
+	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/computer"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/config"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/credit"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/domain"
@@ -99,7 +100,7 @@ voidhash product list --json`,
 			feedback.New(app),
 		}},
 		{"more", "More", []*cobra.Command{
-			types.New(app), mcp.New(app), api.New(app), auth.New(app), config.New(app),
+			types.New(app), mcp.New(app), computer.New(app), api.New(app), auth.New(app), config.New(app),
 		}},
 	}
 	for _, group := range groups {

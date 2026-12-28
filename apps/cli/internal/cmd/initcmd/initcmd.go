@@ -15,6 +15,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cli"
+	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/computer"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/cmd/types"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/codegen"
 	"github.com/voidhashcom/voidhash/apps/cli/internal/projectconfig"
@@ -44,9 +45,21 @@ voidhash init --app acme/app --yes`,
 	var project string
 	cli.AddAppFlagVar(cmd, &project, "The `app` to set up for: its slug, organization/slug, name or id (default: asks)")
 	yes := cmd.Flags().BoolP("yes", "y", false, "Replace an existing configuration and files without asking")
+	here := cmd.Flags().Bool("computer", false, "Also let agents you start in Voidhash work in this directory, on this computer (see 'voidhash computer')")
 
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
-		return run(cmd, app, project, *yes)
+		if err := run(cmd, app, project, *yes); err != nil {
+			return err
+		}
+		// --yes says nothing about agents: letting them in takes the
+		// person's own answer, or --computer.
+		switch {
+		case *here:
+			return computer.Here(cmd.Context(), app)
+		case app.IsInteractive():
+			return computer.Offer(cmd.Context(), app)
+		}
+		return nil
 	}
 	return cmd
 }

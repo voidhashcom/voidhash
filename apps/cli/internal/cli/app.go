@@ -83,6 +83,8 @@ type App struct {
 	// RunProcess runs a program in a directory, streaming its output: a
 	// package manager, the project's own checks, a coding agent.
 	RunProcess ProcessRunner
+	// Executable is the path of the CLI's own program, with links followed.
+	Executable func() (string, error)
 	// LookPath finds a program on PATH, as exec.LookPath does.
 	LookPath func(name string) (string, error)
 	// OpenURL hands a URL to the person's default browser.
@@ -167,6 +169,7 @@ func NewApp(version string) (*App, error) {
 		Transport:           http.DefaultTransport,
 		RunTool:             credentials.ExecRunner,
 		RunProcess:          ExecProcess,
+		Executable:          ownExecutable,
 		LookPath:            exec.LookPath,
 		OpenURL:             openInBrowser,
 		LoadDirectoryConfig: projectconfig.LoadDirectoryConfig,

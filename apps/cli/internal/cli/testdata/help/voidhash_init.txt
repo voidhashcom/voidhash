@@ -19,6 +19,8 @@ Usage:
 
 Flags:
       --app <app>  The app to set up for: its slug, organization/slug, name or id (default: asks)
+      --computer   Also let agents you start in Voidhash work in this directory, on this computer
+                   (see 'voidhash computer')
   -h, --help       Show help for this command
   -y, --yes        Replace an existing configuration and files without asking
 

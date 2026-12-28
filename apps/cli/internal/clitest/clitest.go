@@ -243,7 +243,8 @@ func NewApp(t testing.TB, options Options) (*cli.App, *Recorder) {
 		RunProcess: func(_ context.Context, process cli.Process) (int, error) {
 			return 0, &toolError{name: process.Name}
 		},
-		LookPath: func(name string) (string, error) { return "", &toolError{name: name} },
+		Executable: func() (string, error) { return filepath.Join(options.Home, "installed", "voidhash"), nil },
+		LookPath:   func(name string) (string, error) { return "", &toolError{name: name} },
 		OpenURL: func(url string) error {
 			recorder.mu.Lock()
 			defer recorder.mu.Unlock()

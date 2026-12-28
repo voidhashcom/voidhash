@@ -86,6 +86,7 @@ Team and settings:
 More:
   types                    Generate and check the type files of the app's slugs.
   mcp                      Connect AI agents to Voidhash over MCP.
+  computer                 Let agents you start in Voidhash work on this computer.
   api                      Find, describe and call any operation of the Voidhash API.
   auth                     Sign the CLI in and out, and see who it is signed in as.
   config                   Show the CLI settings: API and dashboard URLs, credential, default app

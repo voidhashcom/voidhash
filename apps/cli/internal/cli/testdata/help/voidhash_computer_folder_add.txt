@@ -1,0 +1,22 @@
+Let agents work in a folder and the folders inside it.
+
+Usage:
+  voidhash computer folder add [folder] [flags]
+
+Arguments:
+  folder  The folder (default: the current directory)
+
+Flags:
+  -h, --help   Show help for this command
+      --trust  Also use the folder's own Claude Code and Codex settings, whose hooks and MCP servers
+               run programs as you (default: asks)
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash computer folder add
+  voidhash computer folder add ~/code/app --trust

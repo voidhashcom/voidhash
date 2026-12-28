@@ -155,6 +155,8 @@ function buildScreen(target) {
         nativeDir,
         "--out",
         output,
+        "--version",
+        version,
       ],
       { cwd: screenRoot, stdio: "inherit" },
     );

@@ -1,0 +1,24 @@
+Let agents you start in Voidhash work on this computer, with its simulators, devices and tools. They
+run in the background as you, with the Claude Code or Codex installed here, and only in the folders
+you allow.
+
+Usage:
+  voidhash computer <command> [flags]
+
+Commands:
+  connect      Connect this computer to your Voidhash account.
+  status       Show whether this computer is connected, and what agents may do on it.
+  disconnect   Disconnect this computer and stop the agents working on it.
+  folder       Choose the folders agents may work in on this computer.
+  full-access  Allow or forbid agents to work without asking on this computer.
+
+Flags:
+  -h, --help  Show help for this command
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Run 'voidhash computer <command> --help' for more about a command.

@@ -1,0 +1,22 @@
+Allow or forbid Full Access on this computer: threads set to it then run commands and change files,
+also outside their folder, without asking you. It is off until you allow it, which can only be done
+here.
+
+Usage:
+  voidhash computer full-access <on|off> [flags]
+
+Arguments:
+  on|off  Whether agents may work without asking
+
+Flags:
+  -h, --help  Show help for this command
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash computer full-access on
+  voidhash computer full-access off
