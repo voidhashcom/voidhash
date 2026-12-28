@@ -9,11 +9,8 @@ layer on top provides a Resend-style resource client.
 ## Install
 
 ```sh
-cargo add voidhash --git https://github.com/voidhashcom/voidhash
+cargo add voidhash
 ```
-
-The crate is not on crates.io yet; `Cargo.lock` records the commit you
-installed.
 
 ## Usage
 

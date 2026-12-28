@@ -7,13 +7,8 @@ provides a Resend-style resource client.
 
 ## Install
 
-The package is not on Packagist yet. Install it from a clone of this
-repository, as a Composer path repository:
-
-```
-git clone https://github.com/voidhashcom/voidhash.git third_party/voidhash
-composer config repositories.voidhash path third_party/voidhash/libraries/php
-composer require voidhash/voidhash-php:@dev
+```sh
+composer require voidhash/voidhash-php
 ```
 
 ## Usage

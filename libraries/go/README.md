@@ -11,8 +11,7 @@ layer on top provides a Resend-style resource client.
 go get github.com/voidhashcom/voidhash/libraries/go
 ```
 
-Versions are tagged `libraries/go/v<version>`; while none is, `go get`
-installs the newest commit.
+To install a specific release, append `@v<version>` to the module path.
 
 ## Usage
 
