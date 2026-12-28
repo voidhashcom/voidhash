@@ -31,9 +31,8 @@ optional.
 
 ## Present a flow at a location
 
-Location delivery is gated on signed assignments. This release has no production
-verification keys. It declines unsigned responses and cannot show a live location
-until signing is available. Web flows can show screens, open links and record events
+The presenter shows only flows that Voidhash signed for your project, the page and the
+person, and declines every other response. Web flows can show screens, open links and record events
 and attributes. A flow that sells is shown with its prices and purchases as unavailable:
 nothing is charged, and the rest of the flow works.
 

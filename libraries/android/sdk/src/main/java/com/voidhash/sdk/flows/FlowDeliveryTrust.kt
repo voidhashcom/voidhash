@@ -23,18 +23,20 @@ import java.security.spec.X509EncodedKeySpec
 internal class FlowDeliveryTrust(
     publishableKey: String,
     directory: File?,
-    private val roots: List<Root> = production,
+    private val roots: List<Root> = emptyList(),
     private val installation: Installation? = null,
 ) {
+    /**
+     * One root serves every project. What it signs names the organization, project, environment and
+     * the hash of the publishable key it is for, and is checked with this app's own key, so an
+     * answer for another project or environment never verifies here.
+     */
     class Root(
         val keyId: String,
-        val organizationId: String,
-        val projectId: String,
-        val environment: String,
         val release: ByteArray,
         val assignment: ByteArray,
-        val validFrom: Long,
-        val validUntil: Long,
+        val validFrom: Long = 0,
+        val validUntil: Long = Long.MAX_VALUE,
     )
 
     /**
@@ -169,7 +171,36 @@ internal class FlowDeliveryTrust(
     }
 
     companion object {
-        val production = emptyList<Root>()
+        private fun spki(base64: String): ByteArray = base64.decodeBase64()?.toByteArray() ?: ByteArray(0)
+
+        /**
+         * The keys flows of released apps are signed with: the one in use, and one kept offline to
+         * change to without an app update.
+         */
+        val production = listOf(
+            Root(
+                "flow-2026-12",
+                spki("MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEbl76Ng6ghU+dLKGEx7uO14zCRVAHt7NBy2pS5YNv+q9naeq/jhVC4Y24Xtd0KkiVJMz2nNg9aCh+N6o6yGFaoA=="),
+                spki("MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEtaBYGbEnVZps4iwq/+iYDdY83UGaaFsRVR3yEddOj0JiI2/ZGJbVCv8SHBcEoQy9SBdXsoJOi8E6XhC/Kg9kzw=="),
+            ),
+            Root(
+                "flow-2026-12-backup",
+                spki("MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEfsWeC+DWVhkfC6wAW0oKFb46q9pTB9CfPmkEQfHvyWGn8Kvt3G+bF5ihhlDQRh+OzSThi0nNxJsYbtIJCXLe1w=="),
+                spki("MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEwehI+RHkKBVPyCIl7vU7bLdtQWfVslHlbjo1QeZy00Jiqn6KYlcWS0y5GP+hoO6Th/Eme0+AINtKkj1biVSEaA=="),
+            ),
+        )
+
+        /** Signs for servers under development. It is no secret, so only a debug build trusts it. */
+        val development =
+            Root(
+                "development",
+                spki("MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEldbNJW59COYxDDEsfKoTlJDDgFUOvk7xOxlR3WrenhyZPeuDK3fbaqgYfD/0OxefTkpgU8UDjCtfJ310e50VPg=="),
+                spki("MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEa4jLZ5liSQzy42WRLvfUjDR5cvKBqaeh88w94zUn+gZuy6ypPu99gICPsqTSJSXRm/tcZe1dcNerNe+APxAjow=="),
+            )
+
+        /** The roots an app trusts. */
+        fun roots(isDebugBuild: Boolean): List<Root> = if (isDebugBuild) production + development else production
+
         private const val STALE_MS = 300_000L
         private const val MARK_MS = 3_600_000L
         private const val MAX_EPOCH = 9_007_199_254_740_991L
@@ -288,11 +319,6 @@ internal class FlowDeliveryTrust(
     /** The environment this app's own key belongs to; never one an answer names. */
     val environment = if (publishableKey.startsWith("vh_pk_test_")) "test" else "production"
 
-    /**
-     * Whether a preview needs a signed lease: as soon as this SDK holds a key for the app's
-     * environment. Until then a preview is checked by its package hash alone.
-     */
-    val checksPreviews = roots.any { it.environment == environment }
     private val credential = if (required) hash(publishableKey) else ""
     private val file = directory?.let { File(it, "flow-delivery-$credential.json") }
     private fun scope(subject: String, location: String) = hash(message(listOf(subject, location)))
@@ -384,11 +410,11 @@ internal class FlowDeliveryTrust(
     /**
      * Until when, on the clock [now] was read from, this device may show the build [delivery] holds,
      * or `null` when it may not. The lease answers this poll, so its time runs from here: neither
-     * clock is compared with the server's. Without a key for the app's environment there is nothing to check it with,
-     * and no end. With one, a build without a valid lease is refused.
+     * clock is compared with the server's. Without a key there is nothing to check it with, and no
+     * end. With one, a build without a valid lease is refused.
      */
     fun verifyPreview(delivery: JSONObject, request: PreviewRequest, now: Long): Long? {
-        if (!checksPreviews) return Long.MAX_VALUE
+        if (!required) return Long.MAX_VALUE
         val installation = installation ?: return null
         try {
             val lease = delivery.optJSONObject("lease") ?: return null
@@ -396,18 +422,16 @@ internal class FlowDeliveryTrust(
             val nonce = lease.getString("nonce")
             val issued = lease.getLong("issuedAt")
             val expiry = lease.getLong("expiresAt")
-            val root = roots.firstOrNull {
-                it.keyId == lease.getString("keyId") && it.organizationId == lease.getString("organizationId") &&
-                    it.projectId == lease.getString("projectId") && it.environment == lease.getString("environment")
-            } ?: return null
-            if (root.environment != environment || nonce.isEmpty() || nonce != request.nonce ||
+            val root = roots.firstOrNull { it.keyId == lease.getString("keyId") } ?: return null
+            if (lease.getString("environment") != environment || nonce.isEmpty() || nonce != request.nonce ||
                 issued < 0 || issued < root.validFrom ||
                 expiry > root.validUntil || expiry <= issued || !pkg.isNull("runtime")
             ) return null
             val productIds = pkg.getJSONArray("productIds").let { list -> List(list.length()) { list.getString(it) } }
             val signed = message(
                 listOf(
-                    "vh.flow.preview.1", root.keyId, root.organizationId, root.projectId, root.environment, credential,
+                    "vh.flow.preview.1", root.keyId, lease.getString("organizationId"), lease.getString("projectId"),
+                    environment, credential,
                     installation.platform, installation.flavor, installation.sdk, installation.sdkVersion,
                     installation.bundleId, installation.storefront.orEmpty(),
                     request.code, hash(request.token), hash(request.distinctId),
@@ -458,10 +482,10 @@ internal class FlowDeliveryTrust(
             val build = showing.getJSONObject("paywallRelease")
             val pkg = build.getJSONObject("flowPackage")
             val proof = raw.getJSONObject("proof")
-            val root = roots.firstOrNull {
-                it.keyId == proof.getString("keyId") && it.organizationId == proof.getString("organizationId") &&
-                    it.projectId == proof.getString("projectId") && it.environment == proof.getString("environment")
-            } ?: return null
+            val root = roots.firstOrNull { it.keyId == proof.getString("keyId") } ?: return null
+            if (proof.getString("environment") != environment) return null
+            val organization = proof.getString("organizationId")
+            val project = proof.getString("projectId")
             val issued = proof.getLong("issuedAt")
             val expiry = proof.getLong("expiresAt")
             val epoch = proof.getLong("epoch")
@@ -474,7 +498,7 @@ internal class FlowDeliveryTrust(
             // of the presentation's durable choice journal, which a signed flow never lacks. The
             // release stays out of it, so deploying the flow again keeps what a person was given.
             // The campaign comes from the package.
-            val journalFields = listOf(root.organizationId, root.projectId, root.environment, generation, paywall)
+            val journalFields = listOf(organization, project, environment, generation, paywall)
             if (!journalFields.all(::journalField)) return null
             val sha256 = pkg.getString("sha256")
             val abi = pkg.get("abiVersion")
@@ -497,7 +521,7 @@ internal class FlowDeliveryTrust(
             val requirements = proof.getString("requirements")
             if (!satisfies(JSONObject(requirements), engine, installation)) return null
 
-            val tenant = listOf(root.keyId, root.organizationId, root.projectId, root.environment, credential)
+            val tenant = listOf(root.keyId, organization, project, environment, credential)
             val headers = engine.headers()
             val reported = listOf(
                 installation.platform, installation.flavor, installation.sdk, installation.sdkVersion,

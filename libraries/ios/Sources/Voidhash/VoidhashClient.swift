@@ -125,8 +125,9 @@ public actor VoidhashClient {
         /// The renderer used when ``VoidhashOptions/flowRenderer`` names none. A real app finds
         /// the one it linked; tests link a stand-in provider, so they find none unless they ask.
         var linkedFlowRenderer: @Sendable () -> (any FlowRenderer)? = { nil }
-        /// The keys signed flows are verified with. Production ships none; tests provide their own.
-        var flowDeliveryRoots: [FlowDeliveryTrust.Root] = FlowDeliveryTrust.production
+        /// The keys signed flows are verified with. A real app has those built into the SDK; tests
+        /// provide their own.
+        var flowDeliveryRoots: [FlowDeliveryTrust.Root] = []
         /// Where signed flow decisions are kept; `nil` for the Keychain.
         var flowDeliveryStorage: FlowDeliveryTrust.Storage?
 
@@ -137,6 +138,11 @@ public actor VoidhashClient {
             dependencies.appWasUpdated = InstallMeasurement.systemAppWasUpdated
             dependencies.linkedFlowRenderer = { FlowRendererDiscovery.linkedRenderer() }
             dependencies.observesAppStoreEvents = true
+            #if DEBUG
+                dependencies.flowDeliveryRoots = FlowDeliveryTrust.roots(isDebugConfiguration: true)
+            #else
+                dependencies.flowDeliveryRoots = FlowDeliveryTrust.roots(isDebugConfiguration: false)
+            #endif
             dependencies.pushInbox = .shared
             dependencies.referralDeviceId = ReferralDevice.id
             #if os(iOS)

@@ -29,9 +29,9 @@
             let panel = FlowPreviewPanel(
                 renderer: renderer, client: client, headers: headers, session: session, trust: trust, now: now)
             if headers.isDebugBuild {
-                log(trust.checksPreviews
+                log(trust.required
                     ? "Device preview shows only builds signed for this device."
-                    : "Device preview checks a build's contents, not its signature: this SDK version has no signing key for the \(trust.environment) environment.")
+                    : "Device preview checks a build's contents, not its signature: this client has no signing key.")
             }
             panel.modalPresentationStyle = .fullScreen
             self.panel = panel

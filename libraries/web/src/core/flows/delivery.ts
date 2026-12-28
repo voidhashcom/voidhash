@@ -21,23 +21,56 @@ const hash = /^[a-f0-9]{64}$/;
 const refused = new Set<string>();
 const encoder = new TextEncoder();
 
+/** One root serves every project. What it signs names the organization, project,
+ * environment and the hash of the publishable key it is for, and is checked with this
+ * page's own key, so an answer for another project or environment never verifies. */
 interface Root {
   keyId: string;
-  organizationId: string;
-  projectId: string;
-  environment: "production" | "test";
   release: string;
   assignment: string;
-  validFrom: number;
-  validUntil: number;
+  validFrom?: number;
+  validUntil?: number;
 }
 
 export interface Authority {
   roots: readonly Root[];
 }
 
-// Provisioned in a reviewed SDK build. Web has no unsigned delivery mode.
-const production: Authority = { roots: [] };
+// The key in use, and one kept offline to change to without a new SDK version.
+export const production: Authority = {
+  roots: [
+    {
+      keyId: "flow-2026-12",
+      release:
+        "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEbl76Ng6ghU+dLKGEx7uO14zCRVAHt7NBy2pS5YNv+q9naeq/jhVC4Y24Xtd0KkiVJMz2nNg9aCh+N6o6yGFaoA==",
+      assignment:
+        "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEtaBYGbEnVZps4iwq/+iYDdY83UGaaFsRVR3yEddOj0JiI2/ZGJbVCv8SHBcEoQy9SBdXsoJOi8E6XhC/Kg9kzw==",
+    },
+    {
+      keyId: "flow-2026-12-backup",
+      release:
+        "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEfsWeC+DWVhkfC6wAW0oKFb46q9pTB9CfPmkEQfHvyWGn8Kvt3G+bF5ihhlDQRh+OzSThi0nNxJsYbtIJCXLe1w==",
+      assignment:
+        "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEwehI+RHkKBVPyCIl7vU7bLdtQWfVslHlbjo1QeZy00Jiqn6KYlcWS0y5GP+hoO6Th/Eme0+AINtKkj1biVSEaA==",
+    },
+  ],
+};
+
+/** Signs for servers under development. It is no secret, so only a local page trusts it. */
+export const development: Root = {
+  keyId: "development",
+  release:
+    "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEldbNJW59COYxDDEsfKoTlJDDgFUOvk7xOxlR3WrenhyZPeuDK3fbaqgYfD/0OxefTkpgU8UDjCtfJ310e50VPg==",
+  assignment:
+    "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEa4jLZ5liSQzy42WRLvfUjDR5cvKBqaeh88w94zUn+gZuy6ypPu99gICPsqTSJSXRm/tcZe1dcNerNe+APxAjow==",
+};
+
+/** What a page trusts. Web has no unsigned delivery mode. */
+export function trusted(hostname: string): Authority {
+  return /^(localhost|127\.0\.0\.1|\[::1\])$|\.local$/.test(hostname)
+    ? { roots: [...production.roots, development] }
+    : production;
+}
 
 function bytes(raw: string) {
   return Uint8Array.from(atob(raw), (char) => char.charCodeAt(0));
@@ -89,22 +122,22 @@ const text = (value: unknown): value is string => typeof value === "string" && v
  * project it to the display contract. No credentials, merchant responses or
  * unrelated fields are kept. The signed times are never compared with this
  * device's clock, which may be wrong by years. */
-export async function authenticate(raw: string, expected: Expected, keys: Authority = production) {
+export async function authenticate(
+  raw: string,
+  expected: Expected,
+  keys: Authority = trusted(location.hostname),
+) {
   const { location: at, showing, proof, withdrawnPackages }: SdkResolvedPaywall = JSON.parse(raw);
   const release = showing?.paywallRelease;
   const pkg = release?.flowPackage;
   const withdrawn = withdrawnPackages ?? [];
   const { installation } = expected;
   check(proof && installation.length === 14 && installation.every((v) => typeof v === "string"));
-  const root = keys.roots.find(
-    (key) =>
-      key.keyId === proof.keyId &&
-      key.organizationId === proof.organizationId &&
-      key.projectId === proof.projectId &&
-      key.environment === proof.environment,
-  );
+  const root = keys.roots.find((key) => key.keyId === proof.keyId);
   check(
     root &&
+      proof.environment ===
+        (expected.publishableKey.startsWith("vh_pk_test_") ? "test" : "production") &&
       at &&
       at.slug === expected.location &&
       text(at.id) &&
@@ -144,9 +177,9 @@ export async function authenticate(raw: string, expected: Expected, keys: Author
       text(expected.generation) &&
       Number.isSafeInteger(expected.revision) &&
       Number.isSafeInteger(proof.issuedAt) &&
-      proof.issuedAt >= root.validFrom &&
+      proof.issuedAt >= (root.validFrom ?? 0) &&
       Number.isSafeInteger(proof.expiresAt) &&
-      proof.expiresAt <= root.validUntil &&
+      proof.expiresAt <= (root.validUntil ?? Infinity) &&
       proof.expiresAt > proof.issuedAt &&
       proof.expiresAt - proof.issuedAt <= 7 * day,
   );

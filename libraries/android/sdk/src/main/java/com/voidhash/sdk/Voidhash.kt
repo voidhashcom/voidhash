@@ -531,7 +531,8 @@ object Voidhash {
 
         val flowTrust = FlowDeliveryTrust(
             key,
-            if (FlowDeliveryTrust.production.isEmpty()) null else applicationContext.noBackupFilesDir,
+            applicationContext.noBackupFilesDir,
+            FlowDeliveryTrust.roots(platformInfo.isDebugBuild),
             installation = headers.flowInstallation(),
         )
 

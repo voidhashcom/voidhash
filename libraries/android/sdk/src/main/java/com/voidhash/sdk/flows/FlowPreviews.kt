@@ -73,11 +73,11 @@ internal class FlowPreviews(
         val session = Preview(activity, api())
         preview = session
         debugLog?.invoke(
-            if (trust.checksPreviews) {
+            if (trust.required) {
                 "Device preview shows only builds signed for this device."
             } else {
-                "Device preview checks a build's contents, not its signature: this SDK version has no " +
-                    "signing key for the ${trust.environment} environment."
+                "Device preview checks a build's contents, not its signature: this client has no " +
+                    "signing key."
             },
         )
         session.start()

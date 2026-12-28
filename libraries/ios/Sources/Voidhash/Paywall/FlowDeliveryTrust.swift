@@ -5,20 +5,44 @@ import Security
 
 /// Signing keys are provisioned in the SDK, never learned from a resolve or package.
 final class FlowDeliveryTrust: @unchecked Sendable {
+    ///
+    /// One root serves every project. What it signs names the organization, project, environment
+    /// and the hash of the publishable key it is for, and is checked with this app's own key, so
+    /// an answer for another project or environment never verifies here.
     struct Root: Sendable {
-        let keyId, organizationId, projectId, environment: String
+        let keyId: String
         let release, assignment: Data // DER SubjectPublicKeyInfo
-        let validFrom, validUntil: Int64
+        var validFrom: Int64 = 0
+        var validUntil: Int64 = .max
     }
 
-    static let production: [Root] = []
+    private static func spki(_ base64: String) -> Data { Data(base64Encoded: base64) ?? Data() }
+
+    /// The keys flows of released apps are signed with: the one in use, and one kept offline to
+    /// change to without an app update.
+    static let production: [Root] = [
+        Root(keyId: "flow-2026-12",
+             release: spki("MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEbl76Ng6ghU+dLKGEx7uO14zCRVAHt7NBy2pS5YNv+q9naeq/jhVC4Y24Xtd0KkiVJMz2nNg9aCh+N6o6yGFaoA=="),
+             assignment: spki("MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEtaBYGbEnVZps4iwq/+iYDdY83UGaaFsRVR3yEddOj0JiI2/ZGJbVCv8SHBcEoQy9SBdXsoJOi8E6XhC/Kg9kzw==")),
+        Root(keyId: "flow-2026-12-backup",
+             release: spki("MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEfsWeC+DWVhkfC6wAW0oKFb46q9pTB9CfPmkEQfHvyWGn8Kvt3G+bF5ihhlDQRh+OzSThi0nNxJsYbtIJCXLe1w=="),
+             assignment: spki("MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEwehI+RHkKBVPyCIl7vU7bLdtQWfVslHlbjo1QeZy00Jiqn6KYlcWS0y5GP+hoO6Th/Eme0+AINtKkj1biVSEaA==")),
+    ]
+    /// Signs for servers under development. It is no secret, so only a debug build trusts it.
+    static let development =
+        Root(keyId: "development",
+             release: spki("MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEldbNJW59COYxDDEsfKoTlJDDgFUOvk7xOxlR3WrenhyZPeuDK3fbaqgYfD/0OxefTkpgU8UDjCtfJ310e50VPg=="),
+             assignment: spki("MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEa4jLZ5liSQzy42WRLvfUjDR5cvKBqaeh88w94zUn+gZuy6ypPu99gICPsqTSJSXRm/tcZe1dcNerNe+APxAjow=="))
+
+    /// The roots an app trusts by default.
+    static func roots(isDebugConfiguration: Bool) -> [Root] {
+        isDebugConfiguration ? production + [development] : production
+    }
+
     private let roots: [Root]
     var required: Bool { !roots.isEmpty }
     /// The environment this app's own key belongs to; never one an answer names.
     let environment: String
-    /// Whether a preview needs a signed lease: as soon as this SDK holds a key for the app's
-    /// environment. Until then a preview is checked by its package hash alone.
-    var checksPreviews: Bool { roots.contains { $0.environment == environment } }
 
     struct Permit: Sendable {
         let stale: Bool
@@ -186,7 +210,7 @@ final class FlowDeliveryTrust: @unchecked Sendable {
     nonisolated(unsafe) private static var withdrawn: [String: Set<String>] = [:]
 
     init(
-        publishableKey: String, roots: [Root] = production, storage: Storage? = nil,
+        publishableKey: String, roots: [Root] = [], storage: Storage? = nil,
         installation: Installation? = nil, warn: @escaping @Sendable (String) -> Void = { _ in }
     ) {
         self.roots = roots
@@ -343,8 +367,8 @@ final class FlowDeliveryTrust: @unchecked Sendable {
             !installation.bundleId.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
             let generation, !generation.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
             !proof.nonce.isEmpty, nonce == nil || nonce == proof.nonce,
-            let root = roots.first(where: { $0.keyId == proof.keyId && $0.organizationId == proof.organizationId
-                && $0.projectId == proof.projectId && $0.environment == proof.environment }),
+            proof.environment == environment,
+            let root = roots.first(where: { $0.keyId == proof.keyId }),
             proof.epoch > 0, proof.epoch <= 9_007_199_254_740_991,
             proof.issuedAt >= 0, proof.issuedAt >= root.validFrom,
             proof.expiresAt <= root.validUntil, proof.expiresAt > proof.issuedAt,
@@ -460,15 +484,14 @@ final class FlowDeliveryTrust: @unchecked Sendable {
 
     /// Whether this device may show the build `answer` delivers, and until when, on the clock
     /// `now` was read from. The lease answers this poll, so its time runs from here: neither
-    /// clock is compared with the server's. Without a key for the app's environment there is nothing to check it with,
-    /// and no end. With one, a build without a valid lease is refused.
+    /// clock is compared with the server's. Without a key there is nothing to check it with, and no
+    /// end. With one, a build without a valid lease is refused.
     func verifyPreview(_ build: FlowPreviewBuild, for request: PreviewRequest, now: Double) throws -> Int64 {
-        guard checksPreviews else { return .max }
+        guard required else { return .max }
         let pkg = build.flowPackage
         guard let lease = build.lease, let installation,
             !request.nonce.isEmpty, lease.nonce == request.nonce, lease.environment == environment,
-            let root = roots.first(where: { $0.keyId == lease.keyId && $0.organizationId == lease.organizationId
-                && $0.projectId == lease.projectId && $0.environment == lease.environment }),
+            let root = roots.first(where: { $0.keyId == lease.keyId }),
             lease.issuedAt >= 0, lease.issuedAt >= root.validFrom,
             lease.expiresAt <= root.validUntil, lease.expiresAt > lease.issuedAt,
             pkg.runtime == nil, let ends = pkg.shouldEndFlowOnPurchase
