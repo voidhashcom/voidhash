@@ -1,5 +1,11 @@
 # @voidhash/node
 
+## 0.9.0
+
+### Minor Changes
+
+- Add the API's website conversion destinations, saved ad measurement scopes, ads measurement report and payment coverage report.
+
 ## 0.8.0
 
 ### Minor Changes

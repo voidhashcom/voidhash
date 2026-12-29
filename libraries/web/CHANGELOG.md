@@ -1,5 +1,15 @@
 # @voidhash/web
 
+## 0.4.0
+
+### Minor Changes
+
+- Add `adAttributionConsentSource: "app"` (`data-ad-attribution-consent-source` on the script tag) for sites whose consent tool asks about ads. Every page then waits for the tool's answer before it sends a click or ad ID, whatever an earlier visit or another tab allowed. The default, `"sdk"`, keeps using the saved answer.
+
+### Patch Changes
+
+- Fix `VoidhashProvider` recording a page view when it unmounts just as its client finishes starting, for example on the way to a page you keep out of analytics.
+
 ## 0.3.0
 
 ### Minor Changes

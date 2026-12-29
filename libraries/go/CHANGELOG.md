@@ -1,5 +1,11 @@
 # @voidhash/go
 
+## 0.7.0
+
+### Minor Changes
+
+- Send a website's payments to its Meta Pixel and preview them first (`ListWebsiteDestinations`, `PreviewWebsiteDestination`, `UpsertWebsiteDestination`, `DeleteWebsiteDestination`), and read the event name and id to send from the browser (`GetWebsiteConversionEvent`). Compare what ad platforms report with what Voidhash measured (`ReportMeasurement`, `ListMeasurementScopes` and the calls that save scopes), and check that payments were recorded (`ReportPaymentCoverage`).
+
 ## 0.6.0
 
 ### Minor Changes

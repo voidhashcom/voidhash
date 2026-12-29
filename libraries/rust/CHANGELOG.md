@@ -1,5 +1,11 @@
 # @voidhash/rust
 
+## 0.7.0
+
+### Minor Changes
+
+- Add the API's website conversion destinations, saved ad measurement scopes, ads measurement report and payment coverage report.
+
 ## 0.6.0
 
 ### Minor Changes

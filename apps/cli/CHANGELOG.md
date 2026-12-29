@@ -1,5 +1,15 @@
 # voidhash-cli
 
+## 0.8.0
+
+### Minor Changes
+
+- Add `voidhash ads website` to send a website's payments to its Meta Pixel and preview them first, `voidhash ads report measurement` and `voidhash ads scope` to compare what ad platforms report with what Voidhash measured, and `voidhash provider coverage` to check that payments were recorded.
+
+### Patch Changes
+
+- Fix the days of `voidhash analytics chart` and `voidhash insights`: a period such as `--last 28d` now covers exactly that many days, cut at midnight in `--timezone`, instead of one bucket more cut at midnight in UTC.
+
 ## 0.7.0
 
 ### Minor Changes
